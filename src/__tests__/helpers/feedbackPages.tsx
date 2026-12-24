@@ -117,7 +117,10 @@ export const setupFeedback = async ({
         <JotaiProvider>
           <SystemMessage />
           {withLayout ? (
-            <MainLayoutContent isAuthenticated={!isNil(viewer)}>
+            <MainLayoutContent
+              isAuthenticated={!isNil(viewer)}
+              discordDmPrompt={null}
+            >
               {page}
             </MainLayoutContent>
           ) : (

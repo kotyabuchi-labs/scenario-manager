@@ -27,7 +27,10 @@ export const PageStoryFrame = ({
     <NuqsTestingAdapter hasMemory searchParams={searchParams}>
       <AuthProvider initialUser={user}>
         <SystemMessage />
-        <MainLayoutContent isAuthenticated={Boolean(user)}>
+        <MainLayoutContent
+          isAuthenticated={Boolean(user)}
+          discordDmPrompt={null}
+        >
           {children}
         </MainLayoutContent>
       </AuthProvider>

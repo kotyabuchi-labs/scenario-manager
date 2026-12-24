@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "bacbf1b46c2de00f2d9da4e9972ebbc41bd8b35b5877eafe54d12b2baa8c7a40",
+    "fingerprint": "0b70fde80b0815a33798403985b9af318e5a9a542d3ba58b9de266b0c6fa0f06",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -10,20 +10,25 @@
       },
       {"path": "node_modules/@tsconfig/strictest/package.json", "hash": "30c11cee325b3788d634c05738d52e4d7dffe42ca12fae0401b229ec8a75179e"},
       {"path": "package.json", "hash": "6bbef0f54071a5c5318cd964a8d1930015fe25352fc7a88edf2bbfa1e2d0b9f3"},
-      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "5f5b0d9b48662767527b13b0380e332202ffbe4551c87b556df59e36ffa3dc77"},
-      {"path": "src/app/(auth)/logout/actions.ts", "hash": "41e5e7d57d25614e7b31e869f915ae30743937d4cedaf9886fa3baa2242b4509"},
+      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "09e80e14273b56177edcfcd25836ff4a077ea0610507c8873aa76b26f7f9b872"},
+      {"path": "src/app/(auth)/logout/actions.ts", "hash": "fb3523e13360ea271366c77e46afd3935904841f1ea00f090b1a29b1c3de5dcb"},
       {"path": "src/app/(auth)/logout/page.tsx", "hash": "3b6370b04a5e0900820b2582baa1ed83ed58d21745b812b97a160fa26cba99c0"},
       {"path": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx", "hash": "f9112758d94f41ab705513cbd4c382796d879bd19e0d632280280e117a696f98"},
       {"path": "src/app/(main)/_components/DesktopHeader/FeedbackPostAction.tsx", "hash": "ef039eb14a5d714aebf17435407105da3facc07d406faf60a847b01558c227cf"},
       {"path": "src/app/(main)/_components/DesktopHeader/UserMenu.tsx", "hash": "29da4f443f2d1d42d4731e67fb78096f17571a07aaf758d8e6da5db937948758"},
       {"path": "src/app/(main)/_components/DesktopHeader/styles.ts", "hash": "1b3b1c52f2dd4be8c8d631f10d7e73d2835fbd7e87b549915adef128941ff4e2"},
+      {"path": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "hash": "8b7367978d02ea0e6486ce5881cb7742a67e5b015a18b7682fdcf4459f1aa41d"},
+      {"path": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "hash": "ce7d1f85eddc8e9b488d2a80d15a0dff6bb72a6c50ad4268efbfda4d91d68a11"},
+      {"path": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "hash": "c0ff72edc52215de309f32775862725b682288f70ffd2358e3e3c6396773b731"},
+      {"path": "src/app/(main)/_components/DiscordDmPrompt/index.ts", "hash": "f3cdc2ebe3f535dc440c87b68a29bf24ed50d8156af337cb78702909c2ef2900"},
+      {"path": "src/app/(main)/_components/DiscordDmPrompt/schema.ts", "hash": "5b1450a3f00944197ba3d33ad3480e05d1005e8486744e3af2b65f417997aa9f"},
       {
         "path": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
         "hash": "d57bc5972814742e7d14f051afcfabc9ceb71a32798d881ebf7b02d72ff2d145"
       },
       {
         "path": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-        "hash": "08a740093297465ddef8518a531e34487bf41510152e198b1ca6cf7fc270a47d"
+        "hash": "89cd0991284cfa126888df9d9f5f6ea12e699118868c7216cfd1aac5c176e77b"
       },
       {
         "path": "src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx",
@@ -153,7 +158,7 @@
       {"path": "src/app/(main)/home/page.tsx", "hash": "4468fdd1ca46cd4c23f0ad9eb3decc803287ed6f09c408615836b41fcf645094"},
       {"path": "src/app/(main)/home/styles.ts", "hash": "a19df131bce7908d60c3e5460ee5ded71cd11519ebbffc0d61fe0e3f9c931541"},
       {"path": "src/app/(main)/home/viewModel.ts", "hash": "549b79763bfa3874c6ed75b6a071d9957ac7b8f74dff55a0c5a05265d4a2fedc"},
-      {"path": "src/app/(main)/layout.tsx", "hash": "94462615428ea204dbd6f6c8e91d4d33d96a476dea6d4009372a5e2a8caceea1"},
+      {"path": "src/app/(main)/layout.tsx", "hash": "7208c0c7f5df7cc587d3007d4f449e47792c0e1f952be9eb045f4109c172ab08"},
       {
         "path": "src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx",
         "hash": "dbd5b427c1d694e84460d555a865ec681c8e96cadbf3f0d4af74581ea23a72d2"
@@ -241,7 +246,7 @@
       {"path": "src/app/(main)/profile/_components/ProfileSettings.tsx", "hash": "f986fb7d3e0004df3d8b0faf9aba8c3017ddcf88b541fb3825d1140eda63912f"},
       {"path": "src/app/(main)/profile/_components/schema.ts", "hash": "2db7b7fcb5e9f80bd4d84bb4e2b1888bfb70424c1f91368a428920ae25a08272"},
       {"path": "src/app/(main)/profile/_components/styles.ts", "hash": "38cd38346a2d325ea843d4066da9aa8bdab782e25b2eabde227e05a7406fbae0"},
-      {"path": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "hash": "b909f8505ef6f166f654dd34e2bae2c1a735f1e25e7d0d12d0318bc6519d1219"},
+      {"path": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "hash": "656b8cc534554fd19512422f7abe8d9ec40866cb3a15329338cf40d9cebd2dd9"},
       {"path": "src/app/(main)/profile/actions.ts", "hash": "86c706b010b236ccc21e57d414b82ae544fbba5aa9338425844a6d6e8a5a7b2f"},
       {"path": "src/app/(main)/profile/adapter.ts", "hash": "6db9de0549c212d644b30e00fb0ea25845b79a3f13e1111e933b391efab54dbd"},
       {"path": "src/app/(main)/profile/error.tsx", "hash": "851e01e4ba52769d832f5152c46290139a2fd28dd6b26acdc9eaaaf97876561c"},
@@ -1412,6 +1417,10 @@
       {"path": "src/components/blocks/CreationLayout/CreationSubmitNote.tsx", "hash": "398b988af31b86ea221db76e483c8966b6abcfa2ff07c7d42dd8a1762cf29638"},
       {"path": "src/components/blocks/CreationLayout/index.ts", "hash": "95d0926a3ed5c2f8acda17e6d22bd2000660aa8c8e1d062a948e8814be5b10a2"},
       {"path": "src/components/blocks/CreationLayout/styles.ts", "hash": "e279df61fb3443f21bca84ddffcb89c018a01d040ec2d4c67db197ea92d06a70"},
+      {"path": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "hash": "ee910e566f5771000a4504f9f2218f1e272ac1a50afee6f737baefe2228d275e"},
+      {"path": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "hash": "0a6b83c2a109ff453994ae1c5c6b73b5e74d78f4ed3bfc712e45b53aadae8a93"},
+      {"path": "src/components/blocks/DiscordDmConsent/index.ts", "hash": "7eb3d095872c47d31972dd21108a127cb8e5fbd680d2e30448d8ebbc9b126674"},
+      {"path": "src/components/blocks/DiscordDmConsent/styles.ts", "hash": "ca867ea1deb40435f39ff21638066f109091df9d902a338697a8a53d5686cd67"},
       {"path": "src/components/blocks/EmptyState/EmptyState.tsx", "hash": "c6ff7536daa83e8a5fc39b48294297d96c364aefc38b96fecb20d133f5ff349f"},
       {"path": "src/components/blocks/EmptyState/index.ts", "hash": "8482b97e5091d90af2c204d5f4a76acd19351bb38beb6711a26ee4f6bb296a64"},
       {"path": "src/components/blocks/EmptyState/styles.ts", "hash": "d8e5b73c53e98aa206ad4f92d9af893f49a8079442e3c5d1f339b3947a944f0d"},
@@ -1579,15 +1588,14 @@
       {"path": "src/components/blocks/SignupModal/SignupCompletionFooter.tsx", "hash": "107394c6a1fd89b5b9d0685d924417db044ea67319ca9f2662dfd85ab39f732d"},
       {"path": "src/components/blocks/SignupModal/SignupDetailsFooter.tsx", "hash": "bbf8b02efe19d25010a6b10285175dfc746289b3eaa97848cd57eea55a5e5cd9"},
       {"path": "src/components/blocks/SignupModal/SignupDetailsForm.tsx", "hash": "61b1bb02363ea915b6a824ea8e7fa0f8f821bf34da5a0cb616dc5b6df27e8525"},
-      {"path": "src/components/blocks/SignupModal/SignupModal.tsx", "hash": "7d75400715166a4c2d17e63432ad8059011da63152b7b6580354fb6de7fbf65c"},
-      {"path": "src/components/blocks/SignupModal/SignupNotification.tsx", "hash": "1854bfd340bfe71358a836e9776741eb96ecd0a097ce5911bb497ab0d3f51a38"},
-      {"path": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "hash": "fc138a480ba6f3d647726f37a989d5444d1e0971f7c680637a429c09e89a9844"},
+      {"path": "src/components/blocks/SignupModal/SignupModal.tsx", "hash": "fda26b9ecaec48381499378413bacb1e81595453b75cb72759b0146c7e752a6f"},
+      {"path": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "hash": "a77df37c09c11704ee352cca5957e5fa7c5894f02559b23f59846df327fc49d2"},
       {"path": "src/components/blocks/SignupModal/SignupSteps.tsx", "hash": "772f52cb92e7c48a382bfe0deb156782adc6d8cec66064cac45f51f052c70558"},
       {"path": "src/components/blocks/SignupModal/UserNameStatusMessage.tsx", "hash": "d4fef187fb1af33247b084dae433c3bff959bb13c8e87f06e4d7efe828f86ac4"},
       {"path": "src/components/blocks/SignupModal/actions.ts", "hash": "9d6f2c5f680025f2c18c9c6b1b9cc2a97ce1390266455f7679ba7e35a5d02bc8"},
       {"path": "src/components/blocks/SignupModal/index.ts", "hash": "6a1cf8643349db5f3abd0401395f328e31f17a49057bba6e3feb76bfa043f01a"},
       {"path": "src/components/blocks/SignupModal/schema.ts", "hash": "9c628775fe597db7945e12fb34541fe2fe8ee9039f849efa5de7c4ad735acaba"},
-      {"path": "src/components/blocks/SignupModal/styles.ts", "hash": "d18956f8d3c369b1cb607b1654439960eb370d4b7e520029cb087454e502ddf7"},
+      {"path": "src/components/blocks/SignupModal/styles.ts", "hash": "4a62efc3d61afb1ca985be1d6f44a14ba4b606252279535759825d579039fbbb"},
       {"path": "src/components/blocks/SignupModal/useUserNameCheck.ts", "hash": "92012b7abd5278fb5eb9e118f8eea6611ede5707e2c976e6628133f1fec307d5"},
       {"path": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx", "hash": "fee776523c751a14464031da62d4fed0deedccb67113bd5bad36e395f4719c5e"},
       {"path": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx", "hash": "08bedff464e186319064fced7d14b4b00b79b240497049aeceb1b75cfcf0da94"},
@@ -1728,7 +1736,7 @@
       {"path": "src/db/currentUser.ts", "hash": "f92e0380f82264c5fb201cffad786d58ec7a9086433e15f4f29694aac2bb62ea"},
       {"path": "src/db/enum.ts", "hash": "63a898156e8c4c3c17b07697b477fd0029b3c1cd73da174e3a310e04bc1fc9ed"},
       {"path": "src/db/helpers.ts", "hash": "c58edb09d5ccf8daac3d86d0dbb78345d0bffb9c77be67d25d1f3a23515c2655"},
-      {"path": "src/db/types.ts", "hash": "a324991046174a8f9b1367e2adfff90e1c61c6c9b382c8ad465d0b4a624d56e6"},
+      {"path": "src/db/types.ts", "hash": "53c70e9c3d5f7b41f1efd5dc6be7676e128859b47792bb6f033f3a1a07bb03bd"},
       {"path": "src/env.d.ts", "hash": "0fa0b02a2843e528b95fb326b95745ee4ba0b6ac07008def6e81292ac977ca7d"},
       {"path": "src/hooks/use-toggle-state.tsx", "hash": "6293e8e170d123cd12a024f8faff2494c316163e844891f32bb7e3dbe726447f"},
       {"path": "src/hooks/useDebouncedValue.ts", "hash": "0016d7cd8fe1b3e58e609d1d196390e43bab06f076ad9b4fd1ce93cc6102aad4"},
@@ -1746,6 +1754,7 @@
       {"path": "src/lib/availability/timeBlockUtils.ts", "hash": "24ad0316cfc2d44bd39f43142f73b97f8d5baf34d5c4ab9bc64b9dff9f1e409c"},
       {"path": "src/lib/create-style-context.tsx", "hash": "4c5f75d91def2bc4f0e8fb76010cd4a3815f0eb9c5d2f26b23e8f3cce135ef96"},
       {"path": "src/lib/currentUser.ts", "hash": "9072bbc8fd1745fa89b11502fc0e19cfdbcefd0f1b49118aefc96cb56b7d09d4"},
+      {"path": "src/lib/discordLoginMarker.ts", "hash": "5e62fdb84907b3634433f0df4fbb7f982bbe0ad10ab566258b5d503396a21339"},
       {"path": "src/lib/feedbackElement.ts", "hash": "1d6d73c991f72e760ba533a8f6accaf2eebf508f411c97a1c91994e9e68fe529"},
       {"path": "src/lib/formatters.ts", "hash": "42136e195743fbcfd62af25b14dc2bceae336c4e2137ce22d45d86ccf3af0db0"},
       {"path": "src/lib/getSessionActionData.ts", "hash": "c4d8df4c4f3fc00c8de9da1a3a3341bc997c4fb5ed24457adb03aefc52eb6542"},
@@ -1954,8 +1963,15 @@
     {
       "id": "action:src/app/(auth)/logout/actions.ts#logout",
       "kind": "action",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 13, "column": 14},
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 15, "column": 14},
       "symbol": "logout",
+      "slots": []
+    },
+    {
+      "id": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "kind": "action",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 28, "column": 14},
+      "symbol": "answerDiscordDm",
       "slots": []
     },
     {
@@ -2241,7 +2257,7 @@
     {
       "id": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 49, "column": 14},
       "symbol": "GET",
       "url": "/auth/callback",
       "slots": [],
@@ -2421,35 +2437,35 @@
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 20},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 49, "column": 20},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 126, "column": 29},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 132, "column": 29},
       "symbol": "createPopupResponse",
       "slots": []
     },
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 42, "column": 21},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 44, "column": 21},
       "symbol": "recordLogin",
       "slots": []
     },
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 16, "column": 23},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 18, "column": 23},
       "symbol": "refreshAvatar",
       "slots": []
     },
     {
       "id": "function:src/app/(auth)/logout/actions.ts#logout",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 13, "column": 23},
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 15, "column": 23},
       "symbol": "logout",
       "slots": []
     },
@@ -2503,6 +2519,48 @@
       "slots": []
     },
     {
+      "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 30, "column": 32},
+      "symbol": "DiscordDmPrompt",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleAnswer",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 62, "column": 24},
+      "symbol": "handleAnswer",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleClose",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 51, "column": 23},
+      "symbol": "handleClose",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 28, "column": 32},
+      "symbol": "answerDiscordDm",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 19, "column": 14},
+      "symbol": "fail",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 12, "column": 36},
+      "symbol": "saveDiscordDmAnswer",
+      "slots": []
+    },
+    {
       "id": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
       "kind": "function",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx", "line": 26, "column": 34},
@@ -2512,7 +2570,7 @@
     {
       "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
       "kind": "function",
-      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 26, "column": 34},
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 32, "column": 34},
       "symbol": "MainLayoutContent",
       "slots": []
     },
@@ -3401,7 +3459,7 @@
     {
       "id": "function:src/app/(main)/layout.tsx#MainLayout",
       "kind": "function",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 16, "column": 1},
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 18, "column": 1},
       "symbol": "MainLayout",
       "slots": []
     },
@@ -3772,7 +3830,7 @@
     {
       "id": "function:src/app/(main)/profile/_components/useDiscordDmPreference.ts#useDiscordDmPreference/save",
       "kind": "function",
-      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 21, "column": 16},
+      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 27, "column": 16},
       "symbol": "save",
       "slots": []
     },
@@ -9855,6 +9913,27 @@
       "slots": []
     },
     {
+      "id": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 16, "column": 39},
+      "symbol": "DiscordDmAnswerButtons",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons/handleAnswerClick",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 22, "column": 5},
+      "symbol": "handleAnswerClick",
+      "slots": []
+    },
+    {
+      "id": "function:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx#DiscordDmExplanation",
+      "kind": "function",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "line": 37, "column": 37},
+      "symbol": "DiscordDmExplanation",
+      "slots": []
+    },
+    {
       "id": "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState",
       "kind": "function",
       "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 11, "column": 27},
@@ -11220,24 +11299,10 @@
       "slots": []
     },
     {
-      "id": "function:src/components/blocks/SignupModal/SignupNotification.tsx#SignupNotification",
-      "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 37, "column": 35},
-      "symbol": "SignupNotification",
-      "slots": []
-    },
-    {
       "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
       "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 18, "column": 41},
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 16, "column": 41},
       "symbol": "SignupNotificationFooter",
-      "slots": []
-    },
-    {
-      "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
-      "kind": "function",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5},
-      "symbol": "handleAnswerClick",
       "slots": []
     },
     {
@@ -12617,6 +12682,13 @@
       "kind": "function",
       "source": {"file": "src/lib/currentUser.ts", "line": 55, "column": 21},
       "symbol": "isSignedOut",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/discordLoginMarker.ts#createDiscordLoginMarker",
+      "kind": "function",
+      "source": {"file": "src/lib/discordLoginMarker.ts", "line": 13, "column": 41},
+      "symbol": "createDiscordLoginMarker",
       "slots": []
     },
     {
@@ -14824,6 +14896,36 @@
       "id": "module:src/app/(main)/_components/DesktopHeader/styles.ts",
       "kind": "module",
       "source": {"file": "src/app/(main)/_components/DesktopHeader/styles.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/_components/DiscordDmPrompt/adapter.ts",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/_components/DiscordDmPrompt/index.ts",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/index.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/app/(main)/_components/DiscordDmPrompt/schema.ts",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/schema.ts", "line": 1, "column": 1},
       "slots": []
     },
     {
@@ -18706,6 +18808,30 @@
       "slots": []
     },
     {
+      "id": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/DiscordDmConsent/index.ts",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/index.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "kind": "module",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
       "id": "module:src/components/blocks/EmptyState/EmptyState.tsx",
       "kind": "module",
       "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 1, "column": 1},
@@ -19495,12 +19621,6 @@
       "id": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "kind": "module",
       "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 1, "column": 1},
-      "slots": []
-    },
-    {
-      "id": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
-      "kind": "module",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 1, "column": 1},
       "slots": []
     },
     {
@@ -20416,6 +20536,7 @@
       "slots": []
     },
     {"id": "module:src/lib/currentUser.ts", "kind": "module", "source": {"file": "src/lib/currentUser.ts", "line": 1, "column": 1}, "slots": []},
+    {"id": "module:src/lib/discordLoginMarker.ts", "kind": "module", "source": {"file": "src/lib/discordLoginMarker.ts", "line": 7, "column": 1}, "slots": []},
     {"id": "module:src/lib/feedbackElement.ts", "kind": "module", "source": {"file": "src/lib/feedbackElement.ts", "line": 2, "column": 1}, "slots": []},
     {"id": "module:src/lib/formatters.ts", "kind": "module", "source": {"file": "src/lib/formatters.ts", "line": 1, "column": 1}, "slots": []},
     {
@@ -21275,6 +21396,13 @@
       "navigation": "direct"
     },
     {
+      "id": "rpc:answer_current_user_discord_dm",
+      "kind": "rpc",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 17, "column": 44},
+      "symbol": "answer_current_user_discord_dm",
+      "slots": []
+    },
+    {
       "id": "rpc:count_feedbacks_by_category_and_status",
       "kind": "rpc",
       "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 132, "column": 35},
@@ -21306,7 +21434,7 @@
     {
       "id": "rpc:record_current_user_login",
       "kind": "rpc",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 43, "column": 27},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 45, "column": 27},
       "symbol": "record_current_user_login",
       "slots": []
     },
@@ -21482,7 +21610,7 @@
     {
       "id": "table:users",
       "kind": "table",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 28, "column": 27},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 30, "column": 27},
       "symbol": "users",
       "slots": []
     },
@@ -21499,7 +21627,13 @@
       "from": "action:src/app/(auth)/logout/actions.ts#logout",
       "to": "function:src/app/(auth)/logout/actions.ts#logout",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 13, "column": 14}
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 15, "column": 14}
+    },
+    {
+      "from": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "kind": "exports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 28, "column": 14}
     },
     {
       "from": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
@@ -21745,7 +21879,7 @@
       "from": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 49, "column": 14}
     },
     {
       "from": "api:src/app/api/avatars/[...key]/route.ts#GET",
@@ -21859,85 +21993,91 @@
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 104, "column": 10}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 100, "column": 16}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 86, "column": 18}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 110, "column": 10}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 94, "column": 16}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 92, "column": 18}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 79, "column": 13}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 85, "column": 13}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 80, "column": 13}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 86, "column": 13}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 61, "column": 46}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 67, "column": 46}
+    },
+    {
+      "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
+      "to": "function:src/lib/discordLoginMarker.ts#createDiscordLoginMarker",
+      "kind": "calls",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 65, "column": 25}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 52, "column": 28}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 54, "column": 28}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
       "to": "rpc:record_current_user_login",
       "kind": "uses",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 43, "column": 27}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 45, "column": 27}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "function:src/lib/storage/discordAvatar.ts#deleteAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 35, "column": 36}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 37, "column": 36}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "function:src/lib/storage/discordAvatar.ts#deleteAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 38, "column": 33}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 40, "column": 33}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "function:src/lib/storage/discordAvatar.ts#syncDiscordAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 21, "column": 24}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 23, "column": 24}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "to": "table:users",
       "kind": "uses",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 28, "column": 27}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 30, "column": 27}
     },
     {
       "from": "function:src/app/(auth)/logout/actions.ts#logout",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 14, "column": 26}
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 16, "column": 26}
     },
     {
       "from": "function:src/app/(auth)/logout/actions.ts#logout",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 18, "column": 12}
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 20, "column": 12}
     },
     {
       "from": "function:src/app/(auth)/logout/page.tsx#LogoutPage",
@@ -21986,6 +22126,108 @@
       "to": "function:src/hooks/useLogout.ts#useLogout/handleLogout",
       "kind": "calls",
       "source": {"file": "src/app/(main)/_components/DesktopHeader/UserMenu.tsx", "line": 23, "column": 29}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleAnswer",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 62, "column": 24}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleClose",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 51, "column": 23}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 34, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 41, "column": 31}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 42, "column": 52}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 47, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 52, "column": 38}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 44, "column": 23}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/lib/currentUser.ts#getCurrentUserId",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 31, "column": 24}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 55, "column": 10}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 22, "column": 6}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 16, "column": 28}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 24, "column": 11}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 28, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 23, "column": 11}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 26, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "to": "rpc:answer_current_user_discord_dm",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 17, "column": 44}
     },
     {
       "from": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
@@ -23893,19 +24135,19 @@
       "from": "function:src/app/(main)/layout.tsx#MainLayout",
       "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 26, "column": 43}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 29, "column": 43}
     },
     {
       "from": "function:src/app/(main)/layout.tsx#MainLayout",
       "to": "function:src/lib/supabase/discordAuth.ts#getDiscordMeta",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 42, "column": 28}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 51, "column": 28}
     },
     {
       "from": "function:src/app/(main)/layout.tsx#MainLayout",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 17, "column": 26}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 19, "column": 26}
     },
     {
       "from": "function:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx#NotificationCategories",
@@ -24343,7 +24585,7 @@
       "from": "function:src/app/(main)/profile/_components/useDiscordDmPreference.ts#useDiscordDmPreference",
       "to": "function:src/app/(main)/profile/_components/useDiscordDmPreference.ts#useDiscordDmPreference/save",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 21, "column": 16}
+      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 27, "column": 16}
     },
     {
       "from": "function:src/app/(main)/profile/actions.ts#updateDiscordDmPreference",
@@ -36462,6 +36704,24 @@
       "source": {"file": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx", "line": 80, "column": 5}
     },
     {
+      "from": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons",
+      "to": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons/handleAnswerClick",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 38, "column": 18}
+    },
+    {
+      "from": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons",
+      "to": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons/handleAnswerClick",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 47, "column": 18}
+    },
+    {
+      "from": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons",
+      "to": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons/handleAnswerClick",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 22, "column": 5}
+    },
+    {
       "from": "function:src/components/blocks/FeedbackElement/ElementSummary.tsx#ElementSummary",
       "to": "function:src/lib/feedbackElement.ts#getFeedbackElementKindLabel",
       "kind": "calls",
@@ -38286,24 +38546,6 @@
       "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 194, "column": 16}
     },
     {
-      "from": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
-      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 46, "column": 20}
-    },
-    {
-      "from": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
-      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 55, "column": 20}
-    },
-    {
-      "from": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
-      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
-      "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5}
-    },
-    {
       "from": "function:src/components/blocks/SignupModal/UserNameStatusMessage.tsx#UserNameStatusMessage",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
@@ -38872,6 +39114,12 @@
       "to": "module:src/components/elements/modal/modal.tsx",
       "kind": "unresolved",
       "source": {"file": "src/components/elements/modal/modal.tsx", "line": 79, "column": 52}
+    },
+    {
+      "from": "function:src/components/elements/modal/modal.tsx#Modal/rootProps/onOpenChange",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleClose",
+      "kind": "calls",
+      "source": {"file": "src/components/elements/modal/modal.tsx", "line": 101, "column": 40}
     },
     {
       "from": "function:src/components/elements/modal/modal.tsx#Modal/rootProps/onOpenChange",
@@ -43630,85 +43878,97 @@
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 20}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 49, "column": 20}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 126, "column": 29}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 132, "column": 29}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 42, "column": 21}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 44, "column": 21}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 16, "column": 23}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 18, "column": 23}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 10, "column": 16}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 12, "column": 16}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "module:src/db/helpers.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 3, "column": 1}
-    },
-    {
-      "from": "module:src/app/(auth)/auth/callback/route.ts",
-      "to": "module:src/lib/logger.ts",
-      "kind": "imports",
       "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
-      "to": "module:src/lib/storage/discordAvatar.ts",
+      "to": "module:src/lib/discordLoginMarker.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/(auth)/auth/callback/route.ts",
+      "to": "module:src/lib/storage/discordAvatar.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/app/(auth)/auth/callback/route.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/logout/actions.ts",
       "to": "function:src/app/(auth)/logout/actions.ts#logout",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 13, "column": 23}
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 15, "column": 23}
     },
     {
       "from": "module:src/app/(auth)/logout/actions.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 10, "column": 16}
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 12, "column": 16}
     },
     {
       "from": "module:src/app/(auth)/logout/actions.ts",
-      "to": "module:src/lib/logger.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 6, "column": 1}
-    },
-    {
-      "from": "module:src/app/(auth)/logout/actions.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/discordLoginMarker.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/logout/actions.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/app/(auth)/logout/actions.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 9, "column": 1}
+    },
+    {
+      "from": "module:src/app/(auth)/logout/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(auth)/logout/page.tsx",
@@ -43897,6 +44157,126 @@
       "source": {"file": "src/app/(main)/_components/DesktopHeader/styles.ts", "line": 1, "column": 1}
     },
     {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 30, "column": 32}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleAnswer",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 62, "column": 24}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleClose",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 51, "column": 23}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 69, "column": 30}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "module:src/app/(main)/_components/DiscordDmPrompt/schema.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 7, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "module:src/components/blocks/DiscordDmConsent/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 13, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "to": "module:src/components/elements/modal/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 17, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 28, "column": 32}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 19, "column": 14}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 17, "column": 16}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "module:src/app/(main)/_components/DiscordDmPrompt/adapter.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "module:src/app/(main)/_components/DiscordDmPrompt/schema.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "module:src/lib/currentUser.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 13, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 14, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 15, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/adapter.ts",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 12, "column": 36}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/adapter.ts",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/adapter.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 4, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/DiscordDmPrompt/index.ts",
+      "to": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+      "kind": "exports",
+      "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/index.ts", "line": 1, "column": 1}
+    },
+    {
       "from": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
       "to": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
       "kind": "contains",
@@ -43936,73 +44316,79 @@
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
       "to": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 26, "column": 34}
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 32, "column": 34}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
       "to": "module:src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 1, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
-      "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx",
+      "to": "module:src/app/(main)/_components/DiscordDmPrompt/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/app/(main)/_components/MainLayoutContent/styles.ts",
+      "to": "module:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/app/(main)/_components/SignupModalWrapper.tsx",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 2, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/AuthPrompt/index.ts",
+      "to": "module:src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx",
       "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/BottomNav/index.ts",
+      "to": "module:src/app/(main)/_components/MainLayoutContent/styles.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/GlobalHeader/index.tsx",
+      "to": "module:src/app/(main)/_components/SignupModalWrapper.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 9, "column": 1}
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/NotificationBell/index.ts",
+      "to": "module:src/components/blocks/AuthPrompt/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/SideMenu/index.ts",
+      "to": "module:src/components/blocks/BottomNav/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
-      "to": "module:src/components/blocks/SpeedDialFAB/index.ts",
+      "to": "module:src/components/blocks/GlobalHeader/index.tsx",
       "kind": "imports",
       "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 12, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+      "to": "module:src/components/blocks/NotificationBell/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 13, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+      "to": "module:src/components/blocks/SideMenu/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 14, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+      "to": "module:src/components/blocks/SpeedDialFAB/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 15, "column": 1}
     },
     {
       "from": "module:src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx",
@@ -48142,49 +48528,55 @@
       "from": "module:src/app/(main)/layout.tsx",
       "to": "function:src/app/(main)/layout.tsx#MainLayout",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 16, "column": 1}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 18, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 14, "column": 16}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 16, "column": 16}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
       "to": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 3, "column": 1}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
       "to": "module:src/context/index.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
       "to": "module:src/db/helpers.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/layout.tsx", "line": 6, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/layout.tsx",
-      "to": "module:src/lib/logger.ts",
-      "kind": "imports",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
-      "to": "module:src/lib/supabase/discordAuth.ts",
+      "to": "module:src/lib/discordLoginMarker.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/logger.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/layout.tsx", "line": 9, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/layout.tsx",
+      "to": "module:src/lib/supabase/discordAuth.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 10, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/layout.tsx",
+      "to": "module:src/lib/supabase/server.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/layout.tsx", "line": 11, "column": 1}
     },
     {
       "from": "module:src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx",
@@ -49480,19 +49872,19 @@
       "from": "module:src/app/(main)/profile/_components/useDiscordDmPreference.ts",
       "to": "function:src/app/(main)/profile/_components/useDiscordDmPreference.ts#useDiscordDmPreference/save",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 21, "column": 16}
+      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 27, "column": 16}
     },
     {
       "from": "module:src/app/(main)/profile/_components/useDiscordDmPreference.ts",
       "to": "function:src/app/(main)/profile/actions.ts#updateDiscordDmPreference",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 29, "column": 23}
+      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 35, "column": 23}
     },
     {
       "from": "module:src/app/(main)/profile/_components/useDiscordDmPreference.ts",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 31, "column": 17}
+      "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 37, "column": 17}
     },
     {
       "from": "module:src/app/(main)/profile/_components/useDiscordDmPreference.ts",
@@ -74693,6 +75085,144 @@
       "source": {"file": "src/components/blocks/CreationLayout/styles.ts", "line": 61, "column": 41}
     },
     {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "to": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleAnswer",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 25, "column": 7}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "to": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 16, "column": 39}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "to": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons/handleAnswerClick",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 22, "column": 5}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
+      "kind": "calls",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 25, "column": 7}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "to": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 1, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 3, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx",
+      "to": "function:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx#DiscordDmExplanation",
+      "kind": "contains",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "line": 37, "column": 37}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx",
+      "to": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "line": 8, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/index.ts",
+      "to": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+      "kind": "exports",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/index.ts", "line": 1, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/index.ts",
+      "to": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx",
+      "kind": "exports",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/index.ts", "line": 2, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 16, "column": 25}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 23, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 3, "column": 28}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 31, "column": 23}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 44, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 54, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 61, "column": 28}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 67, "column": 21}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 75, "column": 25}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 80, "column": 27}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 84, "column": 30}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 9, "column": 22}
+    },
+    {
+      "from": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+      "to": "module:styled-system/css/index.d.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 1, "column": 1}
+    },
+    {
       "from": "module:src/components/blocks/EmptyState/EmptyState.tsx",
       "to": "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState",
       "kind": "contains",
@@ -80034,6 +80564,12 @@
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
+      "to": "module:src/components/blocks/DiscordDmConsent/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 19, "column": 1}
+    },
+    {
+      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/blocks/SignupModal/SignupBasicForm.tsx",
       "kind": "imports",
       "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 9, "column": 1}
@@ -80064,21 +80600,15 @@
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
-      "to": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
+      "to": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
       "kind": "imports",
       "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 14, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
-      "to": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
-      "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 15, "column": 1}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/blocks/SignupModal/SignupSteps.tsx",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 16, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 15, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
@@ -80090,13 +80620,13 @@
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/blocks/SignupModal/schema.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 17, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 16, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
       "to": "module:src/components/blocks/SignupModal/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 18, "column": 1}
+      "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 17, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupModal.tsx",
@@ -80111,46 +80641,22 @@
       "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 21, "column": 1}
     },
     {
-      "from": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
-      "to": "function:src/components/blocks/SignupModal/SignupNotification.tsx#SignupNotification",
-      "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 37, "column": 35}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
-      "to": "module:src/components/blocks/SignupModal/styles.ts",
-      "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 8, "column": 1}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
-      "to": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal/handleAnswer",
-      "kind": "calls",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 29, "column": 7}
-    },
-    {
       "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
       "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
       "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 18, "column": 41}
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 16, "column": 41}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
-      "to": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
-      "kind": "contains",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5}
+      "to": "module:src/components/blocks/DiscordDmConsent/index.ts",
+      "kind": "imports",
+      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
       "to": "module:src/components/blocks/SignupModal/styles.ts",
       "kind": "imports",
       "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 3, "column": 1}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
-      "to": "module:src/components/elements/button/button.tsx",
-      "kind": "imports",
-      "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/components/blocks/SignupModal/SignupNotificationFooter.tsx",
@@ -80294,79 +80800,19 @@
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 128, "column": 34}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 128, "column": 27}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 135, "column": 37}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 139, "column": 31}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 142, "column": 27}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 150, "column": 23}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 163, "column": 27}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 173, "column": 27}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 180, "column": 28}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 186, "column": 33}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 194, "column": 37}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 199, "column": 39}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 203, "column": 27}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 214, "column": 31}
-    },
-    {
-      "from": "module:src/components/blocks/SignupModal/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
-      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 223, "column": 32}
+      "source": {"file": "src/components/blocks/SignupModal/styles.ts", "line": 148, "column": 32}
     },
     {
       "from": "module:src/components/blocks/SignupModal/styles.ts",
@@ -85205,6 +85651,12 @@
       "source": {"file": "src/lib/currentUser.ts", "line": 11, "column": 1}
     },
     {
+      "from": "module:src/lib/discordLoginMarker.ts",
+      "to": "function:src/lib/discordLoginMarker.ts#createDiscordLoginMarker",
+      "kind": "contains",
+      "source": {"file": "src/lib/discordLoginMarker.ts", "line": 13, "column": 41}
+    },
+    {
       "from": "module:src/lib/feedbackElement.ts",
       "to": "function:src/lib/feedbackElement.ts#getFeedbackElementKindLabel",
       "kind": "contains",
@@ -88725,7 +89177,7 @@
       "from": "route:src/app/(auth)/auth/callback/route.ts",
       "to": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 49, "column": 14}
     },
     {
       "from": "route:src/app/(auth)/auth/callback/route.ts",
@@ -90418,7 +90870,7 @@
         "id": "surface-site:04c191bdcd8d69a7bc19a750dc90dad9f2794f717d9de751d828db22971a5753",
         "ownerId": "function:src/app/(main)/layout.tsx#MainLayout",
         "tag": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
-        "source": {"file": "src/app/(main)/layout.tsx", "line": 51, "column": 7, "startLine": 51, "endLine": 53},
+        "source": {"file": "src/app/(main)/layout.tsx", "line": 60, "column": 7, "startLine": 60, "endLine": 69},
         "locator": ["render", "function:src/context/auth-context.tsx#AuthProvider"],
         "kind": "mount"
       },
@@ -96161,7 +96613,7 @@
         "id": "surface-site:3a140efe783b935eff124c1fddf2f3e4ba7f0f6bf4ef4aaafb377127782631b5",
         "ownerId": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
         "tag": "function:src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx#RefetchNotificationsOnNavigation",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 32, "column": 5, "startLine": 32, "endLine": 32},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 39, "column": 5, "startLine": 39, "endLine": 39},
         "locator": ["render", "intrinsic:div"],
         "kind": "mount"
       },
@@ -109334,7 +109786,7 @@
         "id": "surface-site:b39e4daaf151b13cf05f8e65fc79c626276b6d1aa026d80b9a8684b17032ead8",
         "ownerId": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
         "tag": "function:src/app/(main)/_components/MainLayoutContent/ResetListReturnPosition.tsx#ResetListReturnPosition",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 31, "column": 5, "startLine": 31, "endLine": 31},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 38, "column": 5, "startLine": 38, "endLine": 38},
         "locator": ["render", "intrinsic:div"],
         "kind": "mount"
       },
@@ -112656,7 +113108,7 @@
         "id": "surface-site:d011d2cc21f4d95073d55530d219ef5d0cd821be0f931be37f1cf70a87cabd87",
         "ownerId": "function:src/app/(main)/layout.tsx#MainLayout",
         "tag": "function:src/context/auth-context.tsx#AuthProvider",
-        "source": {"file": "src/app/(main)/layout.tsx", "line": 47, "column": 5, "startLine": 47, "endLine": 54},
+        "source": {"file": "src/app/(main)/layout.tsx", "line": 56, "column": 5, "startLine": 56, "endLine": 70},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -113833,7 +114285,7 @@
         "id": "surface-site:dd6807c1a142dcda39987f3b9aa604792e05b15efbe632ebcee7f931876b8b1a",
         "ownerId": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
         "tag": "function:src/components/blocks/AuthPrompt/AuthPromptProvider.tsx#AuthPromptProvider",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 34, "column": 5, "startLine": 34, "endLine": 44},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 41, "column": 5, "startLine": 41, "endLine": 54},
         "locator": ["render", "intrinsic:div"],
         "kind": "mount"
       },
@@ -117815,7 +118267,7 @@
         "id": "surface-site:ffdd3dd162132b33d0dbee9d53e925e8b0212995ed4a6a135f0720180fd141c0",
         "ownerId": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
         "tag": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 33, "column": 5, "startLine": 33, "endLine": 33},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 40, "column": 5, "startLine": 40, "endLine": 40},
         "locator": ["render", "intrinsic:div"],
         "kind": "mount"
       },
@@ -140455,25 +140907,25 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 25, "column": 5},
+                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 31, "column": 5},
                 "from": {"kind": "node", "nodeId": "function:src/app/(main)/profile/_components/useDiscordDmPreference.ts#useDiscordDmPreference/save"},
                 "to": {"kind": "handler", "siteId": "surface-site:64f7e812300e667a8e92ae5675ef06f6a1e8d5375fd9ecb4b910491d8097929b"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 29, "column": 23},
+                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 35, "column": 23},
                 "from": {"kind": "handler", "siteId": "surface-site:64f7e812300e667a8e92ae5675ef06f6a1e8d5375fd9ecb4b910491d8097929b"},
                 "to": {"kind": "node", "nodeId": "action:src/app/(main)/profile/actions.ts#updateDiscordDmPreference"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 31, "column": 17},
+                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 37, "column": 17},
                 "from": {"kind": "handler", "siteId": "surface-site:64f7e812300e667a8e92ae5675ef06f6a1e8d5375fd9ecb4b910491d8097929b"},
                 "to": {"kind": "node", "nodeId": "function:src/types/result.ts#err"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 34, "column": 7},
+                "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 40, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:64f7e812300e667a8e92ae5675ef06f6a1e8d5375fd9ecb4b910491d8097929b"},
                 "to": {"kind": "handler", "siteId": "surface-site:64f7e812300e667a8e92ae5675ef06f6a1e8d5375fd9ecb4b910491d8097929b"}
               }
@@ -262137,7 +262589,79 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 30, "column": 14},
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 53, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Default"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 55, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "syntaxHash": "9014a01c05f27280b5bf7607998adedf8fe7860d37c52d705acdc638419fcf19",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Mobile"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 60, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "syntaxHash": "b4886ef0d2dbdc0833766736b2c614cced0ed136b193d8427fedf4f3f58dd226",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Submitting"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 76, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "syntaxHash": "36c9f1923af3d031fb938fd5b9db1659244b1fe604255ea4e8a20a7f5db5d279",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#SaveError"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 87, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "syntaxHash": "34d83904ced9d1687301e248d47e4c5a60c5fcd7a0146548f9b42cd0e477fb52",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#AlreadyAnswered"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 99, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "syntaxHash": "c82397a97ca634b6ef56a78270c1d7ddb8f0b188357ec52045254a228d885ad1",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#ViewerChanged"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 31, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
           "syntaxHash": "2ffca0f70ae620af87be03eaa1179f7106eddf0c89a6c6d41e8a373dfdcea390",
@@ -262149,7 +262673,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 31, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 32, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
           "syntaxHash": "f9c5fc9466d8aad0f1b64e3afae69a171a32f30169728d202501147e5eeec116",
@@ -262161,7 +262685,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 36, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 37, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
           "syntaxHash": "28120495053791d83f06e633a81342330d10a29effa2cb424166d4ce8b970002",
@@ -274173,6 +274697,66 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 21, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx",
+          "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx#Default"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 23, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx",
+          "syntaxHash": "ac55992dbf495558a8793850cdc09428bd11321139a195ed0538aba7adcc66d2",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx#Accepting"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 28, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx",
+          "syntaxHash": "aed7e2edf20e471ff8612f7727d3e4e36334bf98352038eb346de246b7d353f1",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx#Declining"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx", "line": 15, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx",
+          "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx#Default"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx", "line": 17, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx",
+          "syntaxHash": "9014a01c05f27280b5bf7607998adedf8fe7860d37c52d705acdc638419fcf19",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx#Mobile"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
         "source": {"file": "src/components/blocks/EmptyState/EmptyState.stories.tsx", "line": 23, "column": 14},
         "anchor": {
           "ownerId": "module:src/components/blocks/EmptyState/EmptyState.stories.tsx",
@@ -278165,7 +278749,7 @@
     "storyReferences": [
       {
         "id": "function:src/app/(auth)/logout/actions.ts#logout",
-        "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 13, "column": 23},
+        "source": {"file": "src/app/(auth)/logout/actions.ts", "line": 15, "column": 23},
         "kind": "symbol"
       },
       {
@@ -278214,23 +278798,93 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#AlreadyAnswered/play",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 90, "column": 9},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#SaveError/play",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 79, "column": 9},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Submitting/beforeEach",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 62, "column": 15},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Submitting/play",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 68, "column": 9},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#ViewerChanged/play",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 102, "column": 9},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#accept",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 40, "column": 16},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#failWith",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 33, "column": 18},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#meta/render",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 22, "column": 11},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 30, "column": 32},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleAnswer",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 62, "column": 24},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt/handleClose",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 51, "column": 23},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 28, "column": 32},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/actions.ts#fail",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 19, "column": 14},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/DiscordDmPrompt/adapter.ts#saveDiscordDmAnswer",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 12, "column": 36},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx#AuthPopupListener",
         "source": {"file": "src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx", "line": 26, "column": 34},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SideMenuExpanded/play",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 39, "column": 9},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 40, "column": 9},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#meta/render",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 22, "column": 11},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 23, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 26, "column": 34},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx", "line": 32, "column": 34},
         "kind": "symbol"
       },
       {
@@ -279275,7 +279929,7 @@
       },
       {
         "id": "function:src/app/(main)/profile/_components/useDiscordDmPreference.ts#useDiscordDmPreference/save",
-        "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 21, "column": 16},
+        "source": {"file": "src/app/(main)/profile/_components/useDiscordDmPreference.ts", "line": 27, "column": 16},
         "kind": "symbol"
       },
       {
@@ -284382,6 +285036,21 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 16, "column": 39},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx#DiscordDmAnswerButtons/handleAnswerClick",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 22, "column": 5},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx#DiscordDmExplanation",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "line": 37, "column": 37},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/components/blocks/EmptyState/EmptyState.tsx#EmptyState",
         "source": {"file": "src/components/blocks/EmptyState/EmptyState.tsx", "line": 11, "column": 27},
         "kind": "symbol"
@@ -285622,18 +286291,8 @@
         "kind": "symbol"
       },
       {
-        "id": "function:src/components/blocks/SignupModal/SignupNotification.tsx#SignupNotification",
-        "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 37, "column": 35},
-        "kind": "symbol"
-      },
-      {
         "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter",
-        "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 18, "column": 41},
-        "kind": "symbol"
-      },
-      {
-        "id": "function:src/components/blocks/SignupModal/SignupNotificationFooter.tsx#SignupNotificationFooter/handleAnswerClick",
-        "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 26, "column": 5},
+        "source": {"file": "src/components/blocks/SignupModal/SignupNotificationFooter.tsx", "line": 16, "column": 41},
         "kind": "symbol"
       },
       {
@@ -287079,6 +287738,11 @@
       {"id": "function:src/lib/currentUser.ts#getCurrentUserId", "source": {"file": "src/lib/currentUser.ts", "line": 68, "column": 33}, "kind": "symbol"},
       {"id": "function:src/lib/currentUser.ts#isSignedOut", "source": {"file": "src/lib/currentUser.ts", "line": 55, "column": 21}, "kind": "symbol"},
       {
+        "id": "function:src/lib/discordLoginMarker.ts#createDiscordLoginMarker",
+        "source": {"file": "src/lib/discordLoginMarker.ts", "line": 13, "column": 41},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/lib/feedbackElement.ts#getFeedbackElementKindLabel",
         "source": {"file": "src/lib/feedbackElement.ts", "line": 18, "column": 44},
         "kind": "symbol"
@@ -287563,6 +288227,36 @@
       {
         "id": "module:src/app/(main)/_components/DesktopHeader/styles.ts",
         "source": {"file": "src/app/(main)/_components/DesktopHeader/styles.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/_components/DiscordDmPrompt/actions.ts",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/actions.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/_components/DiscordDmPrompt/adapter.ts",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/_components/DiscordDmPrompt/index.ts",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/index.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/_components/DiscordDmPrompt/schema.ts",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/schema.ts", "line": 1, "column": 1},
         "kind": "symbol"
       },
       {
@@ -291516,6 +292210,36 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/DiscordDmConsent/index.ts",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/index.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/components/blocks/DiscordDmConsent/styles.ts",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/styles.ts", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/components/blocks/EmptyState/EmptyState.stories.tsx",
         "source": {"file": "src/components/blocks/EmptyState/EmptyState.stories.tsx", "line": 1, "column": 1},
         "kind": "symbol"
@@ -292378,11 +293102,6 @@
       {
         "id": "module:src/components/blocks/SignupModal/SignupModal.tsx",
         "source": {"file": "src/components/blocks/SignupModal/SignupModal.tsx", "line": 1, "column": 1},
-        "kind": "symbol"
-      },
-      {
-        "id": "module:src/components/blocks/SignupModal/SignupNotification.tsx",
-        "source": {"file": "src/components/blocks/SignupModal/SignupNotification.tsx", "line": 1, "column": 1},
         "kind": "symbol"
       },
       {
@@ -293308,6 +294027,7 @@
       },
       {"id": "module:src/lib/create-style-context.tsx", "source": {"file": "src/lib/create-style-context.tsx", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/currentUser.ts", "source": {"file": "src/lib/currentUser.ts", "line": 1, "column": 1}, "kind": "symbol"},
+      {"id": "module:src/lib/discordLoginMarker.ts", "source": {"file": "src/lib/discordLoginMarker.ts", "line": 7, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/feedbackElement.ts", "source": {"file": "src/lib/feedbackElement.ts", "line": 2, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/formatters.ts", "source": {"file": "src/lib/formatters.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/getSessionActionData.ts", "source": {"file": "src/lib/getSessionActionData.ts", "line": 1, "column": 1}, "kind": "symbol"},
@@ -293437,6 +294157,11 @@
       {"id": "module:styled-system/types/jsx.d.ts", "source": {"file": "styled-system/types/jsx.d.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:styled-system/types/recipe.d.ts", "source": {"file": "styled-system/types/recipe.d.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {
+        "id": "rpc:answer_current_user_discord_dm",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/adapter.ts", "line": 17, "column": 44},
+        "kind": "symbol"
+      },
+      {
         "id": "rpc:count_feedbacks_by_category_and_status",
         "source": {"file": "src/app/(main)/feedback/adapter.ts", "line": 132, "column": 35},
         "kind": "symbol"
@@ -293505,18 +294230,48 @@
         "kind": "entry"
       },
       {
+        "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#AlreadyAnswered",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 87, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Default",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 53, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Mobile",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 55, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#SaveError",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 76, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#Submitting",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 60, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx#ViewerChanged",
+        "source": {"file": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx", "line": 99, "column": 14},
+        "kind": "entry"
+      },
+      {
         "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#Guest",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 31, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 32, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SideMenuExpanded",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 36, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 37, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SignedIn",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 30, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 31, "column": 14},
         "kind": "entry"
       },
       {
@@ -298693,6 +299448,31 @@
       {
         "id": "src/components/blocks/ConfirmDialog/ConfirmDialog.stories.tsx#WithError",
         "source": {"file": "src/components/blocks/ConfirmDialog/ConfirmDialog.stories.tsx", "line": 109, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx#Accepting",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 23, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx#Declining",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 28, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx#Default",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.stories.tsx", "line": 21, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx#Default",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx", "line": 15, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx#Mobile",
+        "source": {"file": "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.stories.tsx", "line": 17, "column": 14},
         "kind": "entry"
       },
       {

@@ -475,30 +475,6 @@ describe('SignupModal', () => {
     },
   );
 
-  it('通知の手順に、届くお知らせと、任意であること・後から変えられること・届かない場合があることを表示する', () => {
-    render(<Step3Default />);
-
-    const notices = within(
-      screen.getByRole('list', { name: 'DMで届くお知らせ' }),
-    ).getAllByRole('listitem');
-    expect(notices).toHaveLength(3);
-    expect(notices[0]).toHaveTextContent(/スケジュール提出のリマインド.*20時/);
-    expect(notices[1]).toHaveTextContent(/日程確定のリマインド.*20時/);
-    expect(notices[2]).toHaveTextContent(
-      /セッション開始前のお知らせ.*前日と1時間前/,
-    );
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent(
-      '受け取らなくても、アプリはすべての機能を使えます。',
-    );
-    expect(dialog).toHaveTextContent(
-      'あとから設定の「通知」でいつでも切り替えられます。',
-    );
-    expect(dialog).toHaveTextContent(
-      'Discordのプライバシー設定によっては、DMが届かないことがあります。',
-    );
-  });
-
   it(
     '「受け取る」を選ぶと、入力と同意を登録して完了の表示に進む',
     {

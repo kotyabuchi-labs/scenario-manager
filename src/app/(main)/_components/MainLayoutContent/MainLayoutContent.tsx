@@ -1,4 +1,7 @@
+import { isNil } from 'ramda';
+
 import { DesktopHeader } from '../DesktopHeader/DesktopHeader';
+import { DiscordDmPrompt } from '../DiscordDmPrompt';
 import { SignupModalWrapper } from '../SignupModalWrapper';
 import { AuthPopupListener } from './AuthPopupListener';
 import { ResetListReturnPosition } from './ResetListReturnPosition';
@@ -12,9 +15,12 @@ import { SideMenu } from '@/components/blocks/SideMenu';
 import { SpeedDialFAB } from '@/components/blocks/SpeedDialFAB';
 
 import type { PropsWithChildren } from 'react';
+import type { DiscordDmPromptProps } from '../DiscordDmPrompt';
 
 type MainLayoutContentProps = PropsWithChildren<{
   isAuthenticated: boolean;
+  /** 登録済みの利用者へのDM通知の確認。未ログイン・未登録なら null */
+  discordDmPrompt: DiscordDmPromptProps | null;
 }>;
 
 /**
@@ -26,6 +32,7 @@ type MainLayoutContentProps = PropsWithChildren<{
 export const MainLayoutContent = ({
   children,
   isAuthenticated,
+  discordDmPrompt,
 }: MainLayoutContentProps) => (
   <div className={styles.mainLayout_container}>
     <ResetListReturnPosition />
@@ -41,6 +48,9 @@ export const MainLayoutContent = ({
       <BottomNav />
       <SpeedDialFAB isAuthenticated={isAuthenticated} />
       <SignupModalWrapper />
+      {!isNil(discordDmPrompt) && (
+        <DiscordDmPrompt key={discordDmPrompt.userId} {...discordDmPrompt} />
+      )}
     </AuthPromptProvider>
   </div>
 );

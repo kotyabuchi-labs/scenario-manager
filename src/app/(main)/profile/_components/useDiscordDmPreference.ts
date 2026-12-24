@@ -12,8 +12,14 @@ type DiscordDmSaveResult = Awaited<
 >;
 
 /** 切り替えをその場で表示に反映しながら保存し、失敗したら最後に保存した設定へ戻す。 */
-export const useDiscordDmPreference = (initialEnabled: boolean) => {
-  const [savedEnabled, setSavedEnabled] = useState(initialEnabled);
+export const useDiscordDmPreference = (currentEnabled: boolean) => {
+  const [savedEnabled, setSavedEnabled] = useState(currentEnabled);
+  const [receivedEnabled, setReceivedEnabled] = useState(currentEnabled);
+  // DM 通知の確認や別のタブで設定が変わり、画面が取り直されたら、いまの設定に合わせる
+  if (currentEnabled !== receivedEnabled) {
+    setReceivedEnabled(currentEnabled);
+    setSavedEnabled(currentEnabled);
+  }
   const [enabled, setOptimisticEnabled] = useOptimistic(savedEnabled);
   const [result, setResult] = useState<DiscordDmSaveResult | null>(null);
   const [isPending, startTransition] = useTransition();

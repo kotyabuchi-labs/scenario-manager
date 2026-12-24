@@ -11,12 +11,12 @@ import { SignupCompletion } from './SignupCompletion';
 import { SignupCompletionFooter } from './SignupCompletionFooter';
 import { SignupDetailsFooter } from './SignupDetailsFooter';
 import { SignupDetailsForm } from './SignupDetailsForm';
-import { SignupNotification } from './SignupNotification';
 import { SignupNotificationFooter } from './SignupNotificationFooter';
 import { SignupSteps } from './SignupSteps';
 import { signupFormSchema, signupStep2Schema } from './schema';
 import * as styles from './styles';
 
+import { DiscordDmExplanation } from '@/components/blocks/DiscordDmConsent';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
 
@@ -182,7 +182,7 @@ export const SignupModal = ({
           />
         );
       case 3:
-        return <SignupNotification headingRef={notificationHeadingRef} />;
+        return <DiscordDmExplanation headingRef={notificationHeadingRef} />;
       case 4:
         return <SignupCompletion />;
     }

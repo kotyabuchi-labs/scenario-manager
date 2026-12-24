@@ -7381,6 +7381,57 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-decline",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-accept",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1dfb09f278497768ab3f9bede899743a23464f18e1cbfa9a019a37badbfb5975",
+      "serialGroup": null,
+      "caseId": "dm-prompt-signed-out",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/feedback-element.spec.ts",
       "titlePath": [
         "投稿者とほかの利用者が要素つきの投稿を開いても、選んだ要素の情報は渡されない"
@@ -7752,6 +7803,57 @@
       "serialGroup": null,
       "caseId": "session-history-detail-ongoing-redirect",
       "variant": "confirmed-player",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-decline",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-accept",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1dfb09f278497768ab3f9bede899743a23464f18e1cbfa9a019a37badbfb5975",
+      "serialGroup": null,
+      "caseId": "dm-prompt-signed-out",
+      "variant": "recipient",
       "binding": "main"
     },
     {
@@ -8313,6 +8415,40 @@
       "serialGroup": null,
       "caseId": "storybook-user-detail-own-profile-link",
       "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/discord-dm-consent.spec.ts",
+      "titlePath": [
+        "DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/discord-dm-consent.spec.ts\",[\"DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6d90fdba85758637c4db632d2e097cf1c9aba0f3748b3ab0325001bf4b89bb5a",
+      "serialGroup": null,
+      "caseId": "storybook-dm-consent-focus",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/discord-dm-consent.spec.ts",
+      "titlePath": [
+        "スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/discord-dm-consent.spec.ts\",[\"スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f20ecfd7d2587c9926365ebba9c23a4dfcd575e2e73a2596b01379a79700ab3b",
+      "serialGroup": null,
+      "caseId": "storybook-dm-consent-mobile",
+      "variant": "mobile",
       "binding": "main"
     },
     {

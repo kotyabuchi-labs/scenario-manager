@@ -1,6 +1,8 @@
+import { cookies } from 'next/headers';
 import { isNil } from 'ramda';
 
 import { selectCurrentUser } from '@/db/helpers';
+import { createDiscordLoginMarker } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
@@ -58,6 +60,10 @@ export const GET = async (request: Request) => {
       } = await supabase.auth.getUser();
 
       if (authUser) {
+        // 画像の写し直しの失敗に左右されないよう、先に残す
+        const cookieStore = await cookies();
+        cookieStore.set(createDiscordLoginMarker(authUser.id, request.url));
+
         const { data: existingUser } = await selectCurrentUser(supabase)
           .select('user_id, nickname, image')
           .maybeSingle();
