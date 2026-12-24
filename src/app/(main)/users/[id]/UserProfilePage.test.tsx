@@ -23,7 +23,8 @@ vi.mock('./adapter', () => ({
       createdAt: '2026-10-31T15:00:00',
       lastloginAt: null,
     }),
-  getUserPlayRecords: async () => ok([]),
+  getUserPlayRecords: async () => ok({ records: [], isLimited: false }),
+  getCompletedPlays: async () => ok([]),
   getUserReviews: async () => ok([]),
 }));
 vi.mock('./_components/UserDetailContent', () => ({

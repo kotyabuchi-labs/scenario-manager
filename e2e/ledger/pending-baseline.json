@@ -410,20 +410,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "page:src/app/(main)/users/[id]/page.tsx",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "route:src/app/(auth)/auth/callback/route.ts",
         "aspect": "contract",
         "layer": null,
