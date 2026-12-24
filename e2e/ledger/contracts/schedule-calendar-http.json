@@ -77,6 +77,30 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインの呼び出しは 401 で拒否し、日程を1件も返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-list.md",
+          "src/app/(main)/sessions/__tests__/sessionList.integration.test.ts",
+          "src/app/api/sessions/calendar/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []
@@ -237,6 +261,43 @@
               {
                 "role": "observer",
                 "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインの呼び出しは 401 で拒否し、スケジュールを1件も返さない。ログイン中は、同じセッションにほかの参加者のスケジュールがあっても、自分が出したものだけを返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-list.md",
+          "src/app/(main)/sessions/__tests__/sessionList.integration.test.ts",
+          "src/app/api/sessions/calendar/availability/route.ts",
+          "src/app/(main)/sessions/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }
