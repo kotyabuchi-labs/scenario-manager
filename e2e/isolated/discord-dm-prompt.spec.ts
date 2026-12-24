@@ -23,6 +23,13 @@ const loginWithDiscord = (context: BrowserContext, authUserId: string) =>
     },
   ]);
 
+/** 受け手の fixture は通知が1件以上あることを照合するので、確認とは関係のない通知を1件置く。 */
+const NOTIFICATION = {
+  type: 'APPLICATION_APPROVED',
+  isRead: false,
+  minutesAgo: 5,
+} as const;
+
 const ANSWERS = [
   { caseId: 'dm-prompt-accept', name: '受け取る', enabled: true },
   { caseId: 'dm-prompt-decline', name: '受け取らない', enabled: false },
@@ -32,7 +39,8 @@ for (const { caseId, name, enabled } of ANSWERS) {
   test(
     `未回答の利用者には次にDiscordでログインしたときに確認が出て、「${name}」と答えると再ログインしても出ない`,
     { tag: [`@case:${caseId}`, '@variant:recipient', '@binding:main'] },
-    async ({ actors, asActor }) => {
+    async ({ seedNotificationInbox, actors, asActor }) => {
+      await seedNotificationInbox({ notifications: [NOTIFICATION] });
       const context = await asActor('applicant');
       const { authUserId } = actors.applicant.identity;
       if (isNil(authUserId)) throw new Error('操作者の Auth ID がありません。');
@@ -82,7 +90,8 @@ test(
   {
     tag: ['@case:dm-prompt-signed-out', '@variant:recipient', '@binding:main'],
   },
-  async ({ actors, asActor }) => {
+  async ({ seedNotificationInbox, actors, asActor }) => {
+    await seedNotificationInbox({ notifications: [NOTIFICATION] });
     const context = await asActor('applicant');
     const { authUserId } = actors.applicant.identity;
     if (isNil(authUserId)) throw new Error('操作者の Auth ID がありません。');
