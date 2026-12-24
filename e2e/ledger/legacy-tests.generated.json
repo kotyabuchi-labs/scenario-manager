@@ -8469,6 +8469,74 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/home-activity.spec.ts",
+      "titlePath": [
+        "ホームの最近のアクティビティを1920pxで種類ごとに絞り込む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-activity.spec.ts\",[\"ホームの最近のアクティビティを1920pxで種類ごとに絞り込む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c898a637c08eaae0f8386c27650856c98a57b21639a3cd51852d5fe127ec1e3e",
+      "serialGroup": null,
+      "caseId": "storybook-home-activity-filter",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-activity.spec.ts",
+      "titlePath": [
+        "ホームの最近のアクティビティを390pxで種類ごとに絞り込む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-activity.spec.ts\",[\"ホームの最近のアクティビティを390pxで種類ごとに絞り込む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c898a637c08eaae0f8386c27650856c98a57b21639a3cd51852d5fe127ec1e3e",
+      "serialGroup": null,
+      "caseId": "storybook-home-activity-filter",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-load-errors.spec.ts",
+      "titlePath": [
+        "ホームの取得の失敗と再試行を1920pxで確認する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-load-errors.spec.ts\",[\"ホームの取得の失敗と再試行を1920pxで確認する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a508c6dfe201d6e9874f8a582c38c1aa246d850a1df8c7fb3578139738773f36",
+      "serialGroup": null,
+      "caseId": "storybook-home-load-error-retry",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-load-errors.spec.ts",
+      "titlePath": [
+        "ホームの取得の失敗と再試行を390pxで確認する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-load-errors.spec.ts\",[\"ホームの取得の失敗と再試行を390pxで確認する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a508c6dfe201d6e9874f8a582c38c1aa246d850a1df8c7fb3578139738773f36",
+      "serialGroup": null,
+      "caseId": "storybook-home-load-error-retry",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/input-appearance.spec.ts",
       "titlePath": [
         "field の地・リングとアイコンによるフォーカスを確認する"

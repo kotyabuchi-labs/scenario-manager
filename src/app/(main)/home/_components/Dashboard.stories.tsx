@@ -1,7 +1,12 @@
+import { startTransition, useRef, useState } from 'react';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { useRouter } from 'next/navigation';
+
 import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
+import { waitForMockAction } from '../../../../../.storybook/mocks/actionDelay';
 import HomeLoading from '../loading';
 import {
   mockActivities,
@@ -17,6 +22,33 @@ import { HomeGuest } from './HomeGuest';
 import { HomeUnavailable } from './HomeUnavailable';
 
 import type { Meta, StoryObj } from '@storybook/react';
+
+type RetryRecoversProps = {
+  failed: React.ReactNode;
+  recovered: React.ReactNode;
+};
+
+/** 「再試行」の1回目はもう一度失敗し、2回目でサーバーから取り直せた画面に変わる。 */
+const RetryRecovers = ({ failed, recovered }: RetryRecoversProps) => {
+  const router = useRouter();
+  const hasRetried = useRef(false);
+  const [isRecovered, setIsRecovered] = useState(false);
+
+  const refresh = () => {
+    if (hasRetried.current) {
+      setIsRecovered(true);
+      return;
+    }
+    hasRetried.current = true;
+    startTransition(() => waitForMockAction());
+  };
+
+  return (
+    <AppRouterContext value={{ ...router, refresh }}>
+      {isRecovered ? recovered : failed}
+    </AppRouterContext>
+  );
+};
 
 const meta = {
   title: 'Pages/Home/ホーム',
@@ -86,6 +118,30 @@ export const ActivityLoadError: Story = {
   args: { activities: null },
 };
 
+export const AllSectionsLoadError: Story = {
+  name: 'すべての区画の読み込み失敗',
+  args: {
+    todos: null,
+    upcoming: null,
+    nextSession: 'unavailable',
+    scenarios: null,
+    activities: null,
+    calendarDates: null,
+  },
+  render: (args) => (
+    <RetryRecovers
+      failed={<HomeDashboard {...args} />}
+      recovered={<HomeDashboard {...meta.args} />}
+    />
+  ),
+};
+
+export const AllSectionsLoadErrorMobile: Story = {
+  ...AllSectionsLoadError,
+  name: 'すべての区画の読み込み失敗（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
 export const Mobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
@@ -109,7 +165,12 @@ export const Medium: Story = {
 
 export const Unavailable: Story = {
   name: 'ホームの取得失敗',
-  render: () => <HomeUnavailable />,
+  render: (args) => (
+    <RetryRecovers
+      failed={<HomeUnavailable />}
+      recovered={<HomeDashboard {...args} />}
+    />
+  ),
 };
 
 export const Loading: Story = {

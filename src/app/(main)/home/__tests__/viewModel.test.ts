@@ -127,6 +127,7 @@ describe('getHomeViewModel', () => {
       data: {
         todos: section === 'todos' ? null : [],
         upcoming: section === 'upcoming' ? null : empty,
+        nextSession: section === 'upcoming' ? 'unavailable' : null,
         scenarios: section === 'scenarios' ? null : scenariosWithFavorites,
         activities: section === 'activities' ? null : [],
         calendarDates: section === 'calendar' ? null : [],

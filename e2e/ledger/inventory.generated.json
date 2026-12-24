@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "ab9d05ede99324e79db2a448c55f11c713714d9aff6cd5316337d47deb15b77b",
+    "fingerprint": "107278a625419f7ca72ded05b7371e5fa468e9e11cce37d455359e66fe595bb0",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -125,30 +125,30 @@
       {"path": "src/app/(main)/feedback/layout.tsx", "hash": "37e708ce46a7a1c17da1e27032de01509b880080685de654e0e768fadeb40e58"},
       {"path": "src/app/(main)/feedback/page.tsx", "hash": "e08f059fe61bfa039ebef4ae5e2ee5db0c3551210c65d0cf80c1ac1b02be81e3"},
       {"path": "src/app/(main)/feedback/searchParams.ts", "hash": "bd8be39b44d6203963c99a5630c775522e42f71447dec06f3d39720c3cafe504"},
-      {"path": "src/app/(main)/home/_components/ActivityTimeline.tsx", "hash": "565f04a87912a5137e9537025c7170333889877e046ed8c2c4cc1d32e9d352dd"},
-      {"path": "src/app/(main)/home/_components/HeroSection.tsx", "hash": "e725864f06b30d90e1d84520c7895a03ff3d1a95f6db5f6a545e9bab7b36b2ea"},
-      {"path": "src/app/(main)/home/_components/HomeCalendar.tsx", "hash": "c5fa282be400f13227961062836393c22876f9d30e1632dc21a9b80e8f77a456"},
+      {"path": "src/app/(main)/home/_components/ActivityTimeline.tsx", "hash": "e511be5d30149d597c6156b13df299da247839716fe3685cbf6441f789c8469e"},
+      {"path": "src/app/(main)/home/_components/HeroSection.tsx", "hash": "d4755b32e2e5208b8d8425ed9d89cb67705c72e88c4b9ff9d848a54c58d05ef9"},
+      {"path": "src/app/(main)/home/_components/HomeCalendar.tsx", "hash": "d3065e16406f816d1e02d60c2c3422705436d2f470fd988b257dfebe2729e1a2"},
       {"path": "src/app/(main)/home/_components/HomeDashboard.tsx", "hash": "28c407e2955485f80cd02f12aca69e55c80740e6569a8d23f34fb30610e05366"},
       {"path": "src/app/(main)/home/_components/HomeGuest.tsx", "hash": "94cb72049dc1851a827bdea5a541a900aa1ff62d2859eb914e7f63f2a37b2041"},
       {"path": "src/app/(main)/home/_components/HomePanels.tsx", "hash": "de505ca690074e1d6afdb5186183668346f6c731e7e77e4690cfead9355b6742"},
-      {"path": "src/app/(main)/home/_components/HomeUnavailable.tsx", "hash": "a7428eb756c2e4724269e2e714706029159deae3a0ef2583a3c30d75b9b6b472"},
-      {"path": "src/app/(main)/home/_components/NewScenarios.tsx", "hash": "f6bff4cfa1518adda7ef98bebce57e48120dec02c69f71ed37498c4cd98fa311"},
+      {"path": "src/app/(main)/home/_components/HomeUnavailable.tsx", "hash": "55b8defa8aa1c4b310ca07d57966e0ee7782d65cb81dfcb154d9b739f6b2c152"},
+      {"path": "src/app/(main)/home/_components/NewScenarios.tsx", "hash": "9dd29adb27f3f644464bcef10465553d9154fea5ee95aff922263f8ebd191061"},
+      {"path": "src/app/(main)/home/_components/SectionLoadError.tsx", "hash": "0d1cd150acfcdef2ed9030b13fdf9cfba0ce8afaeb9ac840597b3b8a85f79f14"},
       {"path": "src/app/(main)/home/_components/SystemNotice.tsx", "hash": "611b8e3485f3b44e60b553a6a04c62c722e870ae80df8a725519c24024eb67d8"},
       {"path": "src/app/(main)/home/_components/TodoSection/TodoCard.tsx", "hash": "67724bcf8f86c22f39e48a7b5fdae6e183c255ec039a4bdc10ba2c7fea36c81a"},
       {"path": "src/app/(main)/home/_components/TodoSection/TodoCardSkeleton.tsx", "hash": "9fd958345a32dc50d7c4f9313bb40c1e3c39ef18f7145d3d227789df0cedac27"},
-      {"path": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "hash": "0bd685cad4597b9ff1f036de2f8195fb60a52fa096c2b27dbe4521f9b18b99d3"},
+      {"path": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "hash": "1acd3b84c9b56d69ad4a782cbcad62ee7931a21eff90debf20ec1180da509922"},
       {"path": "src/app/(main)/home/_components/TodoSection/index.ts", "hash": "626c8ddeb0c08f7b630006773003c1ba10b5edf61d57e7e5528b8696975685f5"},
       {"path": "src/app/(main)/home/_components/TodoSection/styles.ts", "hash": "6f47a0d224bf6467b8543b40fc89a28f27feca60b85814db948b9fe0f368a331"},
-      {"path": "src/app/(main)/home/_components/UpcomingSessions.tsx", "hash": "7e9b14f383c3ff128548dcabaf8cc533833f62ac31bb82d07649222de073fde8"},
+      {"path": "src/app/(main)/home/_components/UpcomingSessions.tsx", "hash": "e7913fd34951411501cde94832cfff019c7a84078f25c698c275cc066a3833e6"},
       {"path": "src/app/(main)/home/_components/_mocks.ts", "hash": "7f8d514635f3fea892d5d7292354c204e354a2d882fb63f81bfdeff43933633b"},
       {"path": "src/app/(main)/home/adapter.ts", "hash": "14ae65e0894212e2947563da7570020c2acf0c36806be2214cae3f270f8cb66e"},
       {"path": "src/app/(main)/home/date.ts", "hash": "985073899f28f011c47bb5b95f72639a92248cd5e98f29e5652647ff5cc32d04"},
       {"path": "src/app/(main)/home/interface.ts", "hash": "cdb904029f0fe94deb617ae4fb5aa8ac501caa753c291d4b31f288896ed21bf2"},
       {"path": "src/app/(main)/home/loading.tsx", "hash": "bf3821da922ef33a8a2d5f186bb299cb43d9cb8352648bab3cdd4cbd2d77c650"},
-      {"path": "src/app/(main)/home/messages.ts", "hash": "f9fe39f808c0e5cf488475ed92c1f1ae7b3328224595d56e1c5fd953652ea801"},
       {"path": "src/app/(main)/home/page.tsx", "hash": "4468fdd1ca46cd4c23f0ad9eb3decc803287ed6f09c408615836b41fcf645094"},
-      {"path": "src/app/(main)/home/styles.ts", "hash": "6438388bbbf166615c45c229b2d7b96e65e944613079965748d0bec1876d6007"},
-      {"path": "src/app/(main)/home/viewModel.ts", "hash": "0399e8dbd2c546a993fe541967070192a82cff96084a72e42c2df5d95c177b49"},
+      {"path": "src/app/(main)/home/styles.ts", "hash": "a19df131bce7908d60c3e5460ee5ded71cd11519ebbffc0d61fe0e3f9c931541"},
+      {"path": "src/app/(main)/home/viewModel.ts", "hash": "549b79763bfa3874c6ed75b6a071d9957ac7b8f74dff55a0c5a05265d4a2fedc"},
       {"path": "src/app/(main)/layout.tsx", "hash": "94462615428ea204dbd6f6c8e91d4d33d96a476dea6d4009372a5e2a8caceea1"},
       {
         "path": "src/app/(main)/notifications/_components/NotificationCategories/NotificationCategories.tsx",
@@ -276,7 +276,7 @@
       },
       {
         "path": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
-        "hash": "40429aba974b43c3e3d19d60bd220200c7e8b7270061028143095d06d0dc6e39"
+        "hash": "521a8950383b070025a1be07a84b5816f48ba03f4428833c824648d7c02e6184"
       },
       {
         "path": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/index.ts",
@@ -3112,8 +3112,15 @@
     {
       "id": "function:src/app/(main)/home/_components/HeroSection.tsx#HeroSection",
       "kind": "function",
-      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 13, "column": 28},
+      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 22, "column": 28},
       "symbol": "HeroSection",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/home/_components/HeroSection.tsx#getSubtitle",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 13, "column": 21},
+      "symbol": "getSubtitle",
       "slots": []
     },
     {
@@ -3147,7 +3154,7 @@
     {
       "id": "function:src/app/(main)/home/_components/HomeUnavailable.tsx#HomeUnavailable",
       "kind": "function",
-      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 5, "column": 32},
+      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 6, "column": 32},
       "symbol": "HomeUnavailable",
       "slots": []
     },
@@ -3156,6 +3163,13 @@
       "kind": "function",
       "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 13, "column": 29},
       "symbol": "NewScenarios",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 17, "column": 33},
+      "symbol": "SectionLoadError",
       "slots": []
     },
     {
@@ -3266,21 +3280,21 @@
     {
       "id": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "kind": "function",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 50, "column": 33},
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 52, "column": 33},
       "symbol": "getHomeViewModel",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
       "kind": "function",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 23, "column": 38},
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 25, "column": 38},
       "symbol": "getNewScenariosWithFavorites",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/home/viewModel.ts#getNextSessionView",
       "kind": "function",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 31, "column": 35},
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 33, "column": 35},
       "symbol": "getNextSessionView",
       "slots": []
     },
@@ -3805,7 +3819,7 @@
     {
       "id": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
       "kind": "function",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 17, "column": 35},
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 19, "column": 35},
       "symbol": "RecruitmentSummary",
       "slots": []
     },
@@ -14599,6 +14613,12 @@
       "slots": []
     },
     {
+      "id": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+      "kind": "module",
+      "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
       "id": "module:src/app/(main)/home/_components/SystemNotice.tsx",
       "kind": "module",
       "source": {"file": "src/app/(main)/home/_components/SystemNotice.tsx", "line": 1, "column": 1},
@@ -14663,12 +14683,6 @@
       "id": "module:src/app/(main)/home/loading.tsx",
       "kind": "module",
       "source": {"file": "src/app/(main)/home/loading.tsx", "line": 1, "column": 1},
-      "slots": []
-    },
-    {
-      "id": "module:src/app/(main)/home/messages.ts",
-      "kind": "module",
-      "source": {"file": "src/app/(main)/home/messages.ts", "line": 1, "column": 1},
       "slots": []
     },
     {"id": "module:src/app/(main)/home/page.tsx", "kind": "module", "source": {"file": "src/app/(main)/home/page.tsx", "line": 1, "column": 1}, "slots": []},
@@ -22485,10 +22499,22 @@
       "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 125, "column": 20}
     },
     {
+      "from": "function:src/app/(main)/home/_components/HeroSection.tsx#HeroSection",
+      "to": "function:src/app/(main)/home/_components/HeroSection.tsx#getSubtitle",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 36, "column": 47}
+    },
+    {
       "from": "function:src/app/(main)/home/_components/HomeGuest.tsx#HomeGuest",
       "to": "function:src/components/blocks/AuthPrompt/authPromptContext.ts#useAuthPrompt",
       "kind": "calls",
       "source": {"file": "src/app/(main)/home/_components/HomeGuest.tsx", "line": 10, "column": 26}
+    },
+    {
+      "from": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 26, "column": 21}
     },
     {
       "from": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
@@ -22806,91 +22832,91 @@
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/adapter.ts#callback:cache:7ff3865d3a32645d0840ba9632913ed177b82fda17dc3dadd99a00713b9aa762:0",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 58, "column": 24}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 60, "column": 24}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/adapter.ts#getHomeTodos",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 65, "column": 5}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 67, "column": 5}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/adapter.ts#getRecentActivity",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 68, "column": 5}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 70, "column": 5}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/adapter.ts#getSessionDatesForRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 69, "column": 5}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 71, "column": 5}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/adapter.ts#getUpcomingSessions",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 66, "column": 5}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 68, "column": 5}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/date.ts#getHomeCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 63, "column": 43}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 65, "column": 43}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 67, "column": 5}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 69, "column": 5}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/app/(main)/home/viewModel.ts#getNextSessionView",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 97, "column": 20}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 102, "column": 11}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/lib/sessionSchedule.ts#formatSessionDateLong",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 94, "column": 19}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 96, "column": 19}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/lib/sessionSchedule.ts#getTokyoDate",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 62, "column": 17}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 64, "column": 17}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 51, "column": 26}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 53, "column": 26}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
       "to": "function:src/app/(main)/home/adapter.ts#getNewScenarios",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 24, "column": 27}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 26, "column": 27}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
       "to": "function:src/app/(main)/scenarios/adapter.ts#withScenarioFavorites",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 27, "column": 19}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 29, "column": 19}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 27, "column": 10}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 29, "column": 10}
     },
     {
       "from": "function:src/app/(main)/home/viewModel.ts#getNextSessionView",
       "to": "function:src/lib/sessionSchedule.ts#formatSessionDateLong",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 39, "column": 21}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 41, "column": 21}
     },
     {
       "from": "function:src/app/(main)/layout.tsx#MainLayout",
@@ -23628,13 +23654,13 @@
       "from": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
       "to": "function:src/lib/formatters.ts#formatPlaytime",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 30, "column": 20}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 37, "column": 20}
     },
     {
       "from": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
       "to": "function:src/lib/sessionSchedule.ts#toSessionSchedule",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 22, "column": 16}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 24, "column": 16}
     },
     {
       "from": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx#RecruitmentDetailRoute",
@@ -45073,15 +45099,15 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/ActivityTimeline.tsx",
-      "to": "module:src/app/(main)/home/messages.ts",
+      "to": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 4, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/ActivityTimeline.tsx",
       "to": "module:src/app/(main)/home/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/ActivityTimeline.tsx",
@@ -45105,7 +45131,13 @@
       "from": "module:src/app/(main)/home/_components/HeroSection.tsx",
       "to": "function:src/app/(main)/home/_components/HeroSection.tsx#HeroSection",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 13, "column": 28}
+      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 22, "column": 28}
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/HeroSection.tsx",
+      "to": "function:src/app/(main)/home/_components/HeroSection.tsx#getSubtitle",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 13, "column": 21}
     },
     {
       "from": "module:src/app/(main)/home/_components/HeroSection.tsx",
@@ -45121,15 +45153,15 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/HomeCalendar.tsx",
-      "to": "module:src/app/(main)/home/messages.ts",
+      "to": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 6, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/HomeCalendar.tsx",
       "to": "module:src/app/(main)/home/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 7, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/HomeCalendar.tsx",
@@ -45255,7 +45287,13 @@
       "from": "module:src/app/(main)/home/_components/HomeUnavailable.tsx",
       "to": "function:src/app/(main)/home/_components/HomeUnavailable.tsx#HomeUnavailable",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 5, "column": 32}
+      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 6, "column": 32}
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/HomeUnavailable.tsx",
+      "to": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 2, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/HomeUnavailable.tsx",
@@ -45267,7 +45305,7 @@
       "from": "module:src/app/(main)/home/_components/HomeUnavailable.tsx",
       "to": "module:src/components/blocks/BrowsePanel/index.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 3, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/NewScenarios.tsx",
@@ -45277,15 +45315,15 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/NewScenarios.tsx",
-      "to": "module:src/app/(main)/home/messages.ts",
+      "to": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 4, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/NewScenarios.tsx",
       "to": "module:src/app/(main)/home/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/NewScenarios.tsx",
@@ -45304,6 +45342,24 @@
       "to": "module:src/components/elements/link-button/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 9, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+      "to": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 17, "column": 33}
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+      "to": "module:src/app/(main)/home/styles.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 6, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+      "to": "module:src/components/elements/button/button.tsx",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 8, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/SystemNotice.tsx",
@@ -45397,6 +45453,12 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
+      "to": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 5, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
       "to": "module:src/app/(main)/home/_components/TodoSection/TodoCard.tsx",
       "kind": "imports",
       "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 7, "column": 1}
@@ -45409,15 +45471,9 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
-      "to": "module:src/app/(main)/home/messages.ts",
-      "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 4, "column": 1}
-    },
-    {
-      "from": "module:src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
       "to": "module:src/app/(main)/home/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
@@ -45517,15 +45573,15 @@
     },
     {
       "from": "module:src/app/(main)/home/_components/UpcomingSessions.tsx",
-      "to": "module:src/app/(main)/home/messages.ts",
+      "to": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/UpcomingSessions.tsx", "line": 4, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/UpcomingSessions.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/UpcomingSessions.tsx",
       "to": "module:src/app/(main)/home/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/_components/UpcomingSessions.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/home/_components/UpcomingSessions.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/_components/UpcomingSessions.tsx",
@@ -46017,19 +46073,19 @@
       "from": "module:src/app/(main)/home/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/home/styles.ts", "line": 313, "column": 31}
-    },
-    {
-      "from": "module:src/app/(main)/home/styles.ts",
-      "to": "module:styled-system/css/css.d.ts",
-      "kind": "uses",
       "source": {"file": "src/app/(main)/home/styles.ts", "line": 32, "column": 25}
     },
     {
       "from": "module:src/app/(main)/home/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/home/styles.ts", "line": 321, "column": 29}
+      "source": {"file": "src/app/(main)/home/styles.ts", "line": 329, "column": 31}
+    },
+    {
+      "from": "module:src/app/(main)/home/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/home/styles.ts", "line": 337, "column": 29}
     },
     {
       "from": "module:src/app/(main)/home/styles.ts",
@@ -46093,6 +46149,12 @@
     },
     {
       "from": "module:src/app/(main)/home/styles.ts",
+      "to": "module:styled-system/css/cva.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/home/styles.ts", "line": 313, "column": 26}
+    },
+    {
+      "from": "module:src/app/(main)/home/styles.ts",
       "to": "module:styled-system/css/cx.d.ts",
       "kind": "uses",
       "source": {"file": "src/app/(main)/home/styles.ts", "line": 225, "column": 41}
@@ -46104,70 +46166,76 @@
       "source": {"file": "src/app/(main)/home/styles.ts", "line": 1, "column": 1}
     },
     {
+      "from": "module:src/app/(main)/home/styles.ts",
+      "to": "module:styled-system/types/recipe.d.ts",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/home/styles.ts", "line": 313, "column": 26}
+    },
+    {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 50, "column": 33}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 52, "column": 33}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 23, "column": 38}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 25, "column": 38}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "function:src/app/(main)/home/viewModel.ts#getNextSessionView",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 31, "column": 35}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 33, "column": 35}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 21, "column": 16}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 23, "column": 16}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/app/(main)/home/adapter.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 2, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/app/(main)/home/date.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 10, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 12, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/app/(main)/scenarios/adapter.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 1, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/lib/logger.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 12, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/lib/sessionSchedule.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 15, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 14, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 16, "column": 1}
     },
     {
       "from": "module:src/app/(main)/home/viewModel.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 15, "column": 1}
+      "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 17, "column": 1}
     },
     {
       "from": "module:src/app/(main)/layout.tsx",
@@ -48255,49 +48323,49 @@
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 17, "column": 35}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 19, "column": 35}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "function:src/lib/sessionSchedule.ts#formatSessionDateLong",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 59, "column": 18}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 66, "column": 18}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "function:src/lib/sessionSchedule.ts#formatSessionTime",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 62, "column": 18}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 69, "column": 18}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 3, "column": 1}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 1, "column": 1}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "module:src/components/elements/card/card.tsx",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 5, "column": 1}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 3, "column": 1}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "module:src/db/enum.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 6, "column": 1}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 4, "column": 1}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "module:src/lib/formatters.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 7, "column": 1}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx",
       "to": "module:src/lib/sessionSchedule.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 8, "column": 1}
+      "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/index.ts",
@@ -89757,6 +89825,14 @@
         "event": "submit"
       },
       {
+        "id": "surface-site:1ff18d4ae6e63d3ecd41530c6537a11f80d086c22ff2ed022322f3743f5a9fed",
+        "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Unavailable/render",
+        "tag": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#RetryRecovers",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 169, "column": 5, "startLine": 169, "endLine": 172},
+        "locator": ["render"],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:1ff5ce0dff2216a64a9f25e539e2997a921f1567b9ff3486cbc2280305254d91",
         "ownerId": "function:src/app/(main)/sessions/history/_components/HistoryYearSummary/HistoryYearSummary.tsx#HistoryYearSummary",
         "tag": "array:map:SUMMARY_STATS",
@@ -99749,6 +99825,14 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:7b2edda381d1e18c3e85f124083d459a7f95835d56bfce013d7005658dc09c78",
+        "ownerId": "function:src/app/(main)/home/_components/HomeUnavailable.tsx#HomeUnavailable",
+        "tag": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 14},
+        "locator": ["render", "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel", "intrinsic:div"],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:7bcdbadcd400a1051f30a0449724d94568f8501a639533c004b2ab8cc8231f33",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
         "tag": "array:map:@item[*]",
@@ -100430,7 +100514,7 @@
         "id": "surface-site:8328c7cc9b34257d02cf05f5aa79bbe66aa209c5d758bf4af228ddda2ffb5aeb",
         "ownerId": "function:src/app/(main)/home/_components/HomeUnavailable.tsx#HomeUnavailable",
         "tag": "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel",
-        "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 8, "column": 5, "startLine": 8, "endLine": 17},
+        "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 9, "column": 5, "startLine": 9, "endLine": 16},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -102345,6 +102429,14 @@
         "event": "click"
       },
       {
+        "id": "surface-site:93aa720eef112631d9fbe86c03982743570dd3168dd45e4f000b9c3a7968516e",
+        "ownerId": "function:src/app/(main)/home/_components/UpcomingSessions.tsx#UpcomingSessions",
+        "tag": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/UpcomingSessions.tsx", "line": 55, "column": 9, "startLine": 55, "endLine": 55},
+        "locator": ["render", "intrinsic:section", "when:true"],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:93b297845f8244ee2d72dc91258a82404abadbd15abdd82abc6a5e7897040c70",
         "ownerId": "function:src/app/(main)/home/loading.tsx#HomeLoading",
         "tag": "function:src/components/elements/skeleton/skeleton.tsx#Skeleton",
@@ -103064,6 +103156,14 @@
           "key=second",
           "nth:1"
         ],
+        "kind": "mount"
+      },
+      {
+        "id": "surface-site:99222742c95a39fdc32296eacf2fe51baf668b6388f3bb0fd5d689b3f4e8352e",
+        "ownerId": "function:src/app/(main)/home/_components/TodoSection/TodoSection.tsx#TodoSection",
+        "tag": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 41, "column": 9, "startLine": 41, "endLine": 41},
+        "locator": ["render", "intrinsic:section", "when:true"],
         "kind": "mount"
       },
       {
@@ -105385,7 +105485,7 @@
         "id": "surface-site:aedd761614c39b70252e88c79eb201d371e83547d2cb385682abe7a6f0c713bd",
         "ownerId": "function:src/app/(main)/home/_components/HeroSection.tsx#HeroSection",
         "tag": "package:next/link#default",
-        "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 56, "column": 11, "startLine": 54, "endLine": 60},
+        "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 61, "column": 11, "startLine": 59, "endLine": 65},
         "locator": ["render", "when:true", "intrinsic:section"],
         "kind": "interaction",
         "event": "navigate"
@@ -105962,7 +106062,7 @@
         "id": "surface-site:b556e1e050cefd6e0d1f9a0ff7df3cc8bf098c54af057fffd4817fd4ad108a79",
         "ownerId": "function:src/app/(main)/home/_components/HomeCalendar.tsx#HomeCalendar",
         "tag": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar",
-        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 39, "column": 5, "startLine": 39, "endLine": 49},
+        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 36, "column": 5, "startLine": 36, "endLine": 46},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -107059,7 +107159,7 @@
         "id": "surface-site:c0e4d9ac1d0b46a4aac2832c7f1be8c1e0c361d0b539f5a1e65db63ff84cedc3",
         "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Loading/render",
         "tag": "function:src/app/(main)/home/loading.tsx#HomeLoading",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 117, "column": 17, "startLine": 117, "endLine": 117},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 178, "column": 17, "startLine": 178, "endLine": 178},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -109178,7 +109278,7 @@
         "id": "surface-site:d1bf996e8748156e2248c49ee0798cefb274e4fcaa2b9da5730736190194ed78",
         "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Guest/render",
         "tag": "function:src/app/(main)/home/_components/HomeGuest.tsx#HomeGuest",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 66, "column": 17, "startLine": 66, "endLine": 66},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 98, "column": 17, "startLine": 98, "endLine": 98},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -111621,6 +111721,14 @@
         "event": "click"
       },
       {
+        "id": "surface-site:e96b586a85a1d1ade5380fa85fe41554c2758dd9e85c2b7f53fdd959b13fd60e",
+        "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#AllSectionsLoadError/render",
+        "tag": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#RetryRecovers",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 132, "column": 5, "startLine": 132, "endLine": 135},
+        "locator": ["render"],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:e98d0a2467349dff0ddb16d84719e7ef6af08207d9a8818415ec2954336fabab",
         "ownerId": "function:src/app/(main)/users/[id]/_components/UserDetailContent.tsx#UserDetailContent",
         "tag": "function:src/app/(main)/users/[id]/_components/UserReviewsSection.tsx#UserReviewsSection",
@@ -112871,6 +112979,14 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:f57023c9f444e403d6132eae5e24f39c168f64a04755cf6bf6d2df93f76ad6bb",
+        "ownerId": "function:src/app/(main)/home/_components/ActivityTimeline.tsx#ActivityTimeline",
+        "tag": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 128, "column": 11, "startLine": 128, "endLine": 128},
+        "locator": ["render", "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel", "intrinsic:div", "when:false"],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:f5768dd77867275db79048a7ed79123f1e008b46921b86eb2afebe8c8cff721c",
         "ownerId": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ScheduleWorkspaceSkeleton.tsx#ScheduleWorkspaceSkeleton",
         "tag": "function:src/components/elements/skeleton/skeleton.tsx#Skeleton",
@@ -113172,6 +113288,14 @@
         "kind": "mount"
       },
       {
+        "id": "surface-site:f778a9c1678945c9bc73c85ea423849fcb869ce06d4b427abf93d5170e947496",
+        "ownerId": "function:src/app/(main)/home/_components/HomeCalendar.tsx#HomeCalendar",
+        "tag": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 27, "column": 9, "startLine": 27, "endLine": 27},
+        "locator": ["render", "intrinsic:section"],
+        "kind": "mount"
+      },
+      {
         "id": "surface-site:f79fbc486a3a99858cc4335273c93706cd6d422e69e4b7b2c54dc628d224fe96",
         "ownerId": "function:src/components/blocks/FeedbackModal/FeedbackModal.tsx#FeedbackModal",
         "tag": "function:src/components/elements/field-error/field-error.tsx#FieldError",
@@ -113373,6 +113497,15 @@
           "nth:0"
         ],
         "kind": "mount"
+      },
+      {
+        "id": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "ownerId": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "tag": "export:src/components/elements/button/button.tsx#Button",
+        "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+        "locator": ["render", "intrinsic:div"],
+        "kind": "interaction",
+        "event": "click"
       },
       {
         "id": "surface-site:f974f53216237d622bd4d41a2cb1fda054181499b24aec6d0a3748f8cb1e3ef9",
@@ -113735,14 +113868,6 @@
         "kind": "mount"
       },
       {
-        "id": "surface-site:fbf72c6ecf80005893a283b4bd8e2bc6c76d470d03f3dfeb72b1c9d455073928",
-        "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Unavailable/render",
-        "tag": "function:src/app/(main)/home/_components/HomeUnavailable.tsx#HomeUnavailable",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 112, "column": 17, "startLine": 112, "endLine": 112},
-        "locator": ["render"],
-        "kind": "mount"
-      },
-      {
         "id": "surface-site:fc05fd5e416f163d6af61f886732f4df51f346fb336c2014c2e8a8cfecc64d58",
         "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailSkeleton.tsx#ScenarioDetailSkeleton",
         "tag": "function:src/components/elements/skeleton/skeleton.tsx#Skeleton",
@@ -113836,6 +113961,14 @@
           "function:src/components/elements/skeleton/SkeletonStatus.tsx#SkeletonStatus",
           "nth:1"
         ],
+        "kind": "mount"
+      },
+      {
+        "id": "surface-site:fca436c811e782a53817cb7091b76c496f286d176c615359e31f057f515377e3",
+        "ownerId": "function:src/app/(main)/home/_components/NewScenarios.tsx#NewScenarios",
+        "tag": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 34, "column": 9, "startLine": 34, "endLine": 34},
+        "locator": ["render", "intrinsic:section", "when:true"],
         "kind": "mount"
       },
       {
@@ -116056,13 +116189,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 56, "column": 11, "startLine": 54, "endLine": 60},
+                "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 61, "column": 11, "startLine": 59, "endLine": 65},
                 "from": {"kind": "site", "siteId": "surface-site:a0af4d536cba8b88f10eb76b48fd0ad08b81b1dabd5cdcea2a8b454720bbeff6"},
                 "to": {"kind": "site", "siteId": "surface-site:aedd761614c39b70252e88c79eb201d371e83547d2cb385682abe7a6f0c713bd"}
               },
               {
                 "kind": "navigate-to",
-                "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 56, "column": 17},
+                "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 61, "column": 17},
                 "from": {"kind": "site", "siteId": "surface-site:aedd761614c39b70252e88c79eb201d371e83547d2cb385682abe7a6f0c713bd"},
                 "to": {"kind": "node", "nodeId": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"}
               }
@@ -117488,6 +117621,131 @@
           }
         ],
         "bindingDigest": "315f287f30f355480cff6c5a594d9e53cd0df59d9a63fce9bdf3219951e58dba"
+      },
+      {
+        "id": "surface:0832b3afff9978998e151c37fb7a765acca2d9e90fcc157dad79be15dd2d4334",
+        "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
+        "mountSiteIds": [
+          "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af",
+          "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759",
+          "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:75e6d32c7186bb6ba9d6b4f8e2e2a30d89b4cc832854b730b2f2bb82a06f5a52",
+          "surface-site:d3c186d12255ab306651ace7a64861a3dee1beb835d4c4d0ece0bbb2ddaa29d9",
+          "surface-site:7d6d9b0e11383bea88bf4bba6abb0daf2470a4b047d7db94fe7b6ded2a02b87d",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:f57023c9f444e403d6132eae5e24f39c168f64a04755cf6bf6d2df93f76ad6bb"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/page.tsx", "line": 17, "column": 10, "startLine": 17, "endLine": 17},
+                "from": {"kind": "node", "nodeId": "page:src/app/(main)/home/page.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 23, "column": 3, "startLine": 23, "endLine": 49},
+                "from": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"},
+                "to": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 30, "column": 7, "startLine": 30, "endLine": 37},
+                "from": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"},
+                "to": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 34, "column": 14, "startLine": 34, "endLine": 34},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:75e6d32c7186bb6ba9d6b4f8e2e2a30d89b4cc832854b730b2f2bb82a06f5a52"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 48, "column": 15, "startLine": 48, "endLine": 48},
+                "from": {"kind": "site", "siteId": "surface-site:75e6d32c7186bb6ba9d6b4f8e2e2a30d89b4cc832854b730b2f2bb82a06f5a52"},
+                "to": {"kind": "site", "siteId": "surface-site:d3c186d12255ab306651ace7a64861a3dee1beb835d4c4d0ece0bbb2ddaa29d9"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 116, "column": 5, "startLine": 116, "endLine": 131},
+                "from": {"kind": "site", "siteId": "surface-site:d3c186d12255ab306651ace7a64861a3dee1beb835d4c4d0ece0bbb2ddaa29d9"},
+                "to": {"kind": "site", "siteId": "surface-site:7d6d9b0e11383bea88bf4bba6abb0daf2470a4b047d7db94fe7b6ded2a02b87d"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:7d6d9b0e11383bea88bf4bba6abb0daf2470a4b047d7db94fe7b6ded2a02b87d"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/ActivityTimeline.tsx", "line": 128, "column": 11, "startLine": 128, "endLine": 128},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:f57023c9f444e403d6132eae5e24f39c168f64a04755cf6bf6d2df93f76ad6bb"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:f57023c9f444e403d6132eae5e24f39c168f64a04755cf6bf6d2df93f76ad6bb"},
+                "to": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 18},
+                "from": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 24},
+                "from": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "e4aece453c6bf2ae0a01da5a06bd8aab4c759c086ee3209b744954e29e0980cf"
       },
       {
         "id": "surface:08832664b567b457f022204b3d6ac6a07e8fdb5165c8cc62d155dbf5262d1e31",
@@ -120554,6 +120812,103 @@
           }
         ],
         "bindingDigest": "4447fe609cb806bd8a31f4179182b549d192ededae6af334f5d1ae43c222ef53"
+      },
+      {
+        "id": "surface:0dc8e1cff5c3820f1f0d76058fc640c60c38353d300aafdfe2fb9fcf7eda69d2",
+        "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
+        "mountSiteIds": [
+          "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af",
+          "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759",
+          "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264",
+          "surface-site:f1fdbafec03b28d6a3adac61e8f59bc3e481668eaad5cdc71d02df5f7d274d77",
+          "surface-site:fca436c811e782a53817cb7091b76c496f286d176c615359e31f057f515377e3"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/page.tsx", "line": 17, "column": 10, "startLine": 17, "endLine": 17},
+                "from": {"kind": "node", "nodeId": "page:src/app/(main)/home/page.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 23, "column": 3, "startLine": 23, "endLine": 49},
+                "from": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"},
+                "to": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 30, "column": 7, "startLine": 30, "endLine": 37},
+                "from": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"},
+                "to": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 33, "column": 49, "startLine": 33, "endLine": 33},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 45, "column": 9, "startLine": 45, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264"},
+                "to": {"kind": "site", "siteId": "surface-site:f1fdbafec03b28d6a3adac61e8f59bc3e481668eaad5cdc71d02df5f7d274d77"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 34, "column": 9, "startLine": 34, "endLine": 34},
+                "from": {"kind": "site", "siteId": "surface-site:f1fdbafec03b28d6a3adac61e8f59bc3e481668eaad5cdc71d02df5f7d274d77"},
+                "to": {"kind": "site", "siteId": "surface-site:fca436c811e782a53817cb7091b76c496f286d176c615359e31f057f515377e3"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:fca436c811e782a53817cb7091b76c496f286d176c615359e31f057f515377e3"},
+                "to": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 18},
+                "from": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 24},
+                "from": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "d9de07446407cdf7202c8a5e21c79315ec8831202cd91040f8c63a709b6c8059"
       },
       {
         "id": "surface:0dcf9753b0b62018ace3aa93bdeb83881ee7d8ff33101150438676d6157b7377",
@@ -131947,6 +132302,82 @@
           }
         ],
         "bindingDigest": "c635fdf3802864cab7291936c2a2379c2e9920213f42ae92ca22869b3007110b"
+      },
+      {
+        "id": "surface:27f8cfacf5809cafbc6370f0615af5ec51b3c952e258e4ddb293f6514177f8af",
+        "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
+        "mountSiteIds": [
+          "surface-site:76b26cc7d32940de1591819837264549a4429804c6a5c88d240554b2327e2fd6",
+          "surface-site:8328c7cc9b34257d02cf05f5aa79bbe66aa209c5d758bf4af228ddda2ffb5aeb",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:7b2edda381d1e18c3e85f124083d459a7f95835d56bfce013d7005658dc09c78"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/page.tsx", "line": 16, "column": 43, "startLine": 16, "endLine": 16},
+                "from": {"kind": "node", "nodeId": "page:src/app/(main)/home/page.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:76b26cc7d32940de1591819837264549a4429804c6a5c88d240554b2327e2fd6"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 9, "column": 5, "startLine": 9, "endLine": 16},
+                "from": {"kind": "site", "siteId": "surface-site:76b26cc7d32940de1591819837264549a4429804c6a5c88d240554b2327e2fd6"},
+                "to": {"kind": "site", "siteId": "surface-site:8328c7cc9b34257d02cf05f5aa79bbe66aa209c5d758bf4af228ddda2ffb5aeb"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:8328c7cc9b34257d02cf05f5aa79bbe66aa209c5d758bf4af228ddda2ffb5aeb"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 14, "column": 9, "startLine": 14, "endLine": 14},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:7b2edda381d1e18c3e85f124083d459a7f95835d56bfce013d7005658dc09c78"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:7b2edda381d1e18c3e85f124083d459a7f95835d56bfce013d7005658dc09c78"},
+                "to": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 18},
+                "from": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 24},
+                "from": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "fd53a98d2b4c0383a16c31875d9a933f702068a4726de9f2310f84a59b411b71"
       },
       {
         "id": "surface:29907ae8dbcafd4e920f905e9311790362957123aa80064b004abca2136927d6",
@@ -160812,6 +161243,103 @@
         "bindingDigest": "0fa4835cd1a773cf4b368467db56588e0f5cbea049cd526bcf3221413a7789e8"
       },
       {
+        "id": "surface:6d8f30242d5dc4dacd43f71dd2d1391688057dd1dce832d18f7bf7fc2831a56b",
+        "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
+        "mountSiteIds": [
+          "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af",
+          "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759",
+          "surface-site:98116f18f8878a9efb57ab16356a9b9b1a965a6b0c610526ecebd45b409a2a1e",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:e3086ed046a09c321b75a5086a82aae53c9726c398f76fdca0986300485a9e94",
+          "surface-site:ec9b1e92915aeac6aaf2b8e8cb26777bbc9823093cd80ebcc100fdfeb6e94015",
+          "surface-site:f778a9c1678945c9bc73c85ea423849fcb869ce06d4b427abf93d5170e947496"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/page.tsx", "line": 17, "column": 10, "startLine": 17, "endLine": 17},
+                "from": {"kind": "node", "nodeId": "page:src/app/(main)/home/page.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 23, "column": 3, "startLine": 23, "endLine": 49},
+                "from": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"},
+                "to": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 23, "column": 7, "startLine": 23, "endLine": 29},
+                "from": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"},
+                "to": {"kind": "site", "siteId": "surface-site:98116f18f8878a9efb57ab16356a9b9b1a965a6b0c610526ecebd45b409a2a1e"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:98116f18f8878a9efb57ab16356a9b9b1a965a6b0c610526ecebd45b409a2a1e"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 28, "column": 48, "startLine": 28, "endLine": 28},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:e3086ed046a09c321b75a5086a82aae53c9726c398f76fdca0986300485a9e94"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 32, "column": 9, "startLine": 32, "endLine": 37},
+                "from": {"kind": "site", "siteId": "surface-site:e3086ed046a09c321b75a5086a82aae53c9726c398f76fdca0986300485a9e94"},
+                "to": {"kind": "site", "siteId": "surface-site:ec9b1e92915aeac6aaf2b8e8cb26777bbc9823093cd80ebcc100fdfeb6e94015"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 27, "column": 9, "startLine": 27, "endLine": 27},
+                "from": {"kind": "site", "siteId": "surface-site:ec9b1e92915aeac6aaf2b8e8cb26777bbc9823093cd80ebcc100fdfeb6e94015"},
+                "to": {"kind": "site", "siteId": "surface-site:f778a9c1678945c9bc73c85ea423849fcb869ce06d4b427abf93d5170e947496"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:f778a9c1678945c9bc73c85ea423849fcb869ce06d4b427abf93d5170e947496"},
+                "to": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 18},
+                "from": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 24},
+                "from": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "be6f56935558bc376af2a3e2d370bf97482be851c8aff528e84a6983666ec785"
+      },
+      {
         "id": "surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd",
         "siteId": "surface-site:579a20c2357d146a7292f7e0087fee52fc17a4d2da4299a960eaff5874f9a467",
         "entry": {"kind": "product", "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"},
@@ -168627,7 +169155,7 @@
             "flow": [
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 66, "column": 17, "startLine": 66, "endLine": 66},
+                "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 98, "column": 17, "startLine": 98, "endLine": 98},
                 "from": {"kind": "node", "nodeId": "src/app/(main)/home/_components/Dashboard.stories.tsx#Guest"},
                 "to": {"kind": "site", "siteId": "surface-site:d1bf996e8748156e2248c49ee0798cefb274e4fcaa2b9da5730736190194ed78"}
               },
@@ -175251,7 +175779,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 39, "column": 5, "startLine": 39, "endLine": 49},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 36, "column": 5, "startLine": 36, "endLine": 46},
                 "from": {"kind": "site", "siteId": "surface-site:ec9b1e92915aeac6aaf2b8e8cb26777bbc9823093cd80ebcc100fdfeb6e94015"},
                 "to": {"kind": "site", "siteId": "surface-site:b556e1e050cefd6e0d1f9a0ff7df3cc8bf098c54af057fffd4817fd4ad108a79"}
               },
@@ -178456,6 +178984,103 @@
         "bindingDigest": "c8b706b1089fe44cfc68634f8273eb25c7739101b932c90db2f59ed8254acf25"
       },
       {
+        "id": "surface:8f9d03064de1393161389a8d932a080790bb15c3d6ddbc15d9b5d697539060a4",
+        "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
+        "mountSiteIds": [
+          "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af",
+          "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759",
+          "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264",
+          "surface-site:ec56d95069a5c249410b5965cc1078e549079acdceb7b26325359491e301a812",
+          "surface-site:99222742c95a39fdc32296eacf2fe51baf668b6388f3bb0fd5d689b3f4e8352e"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/page.tsx", "line": 17, "column": 10, "startLine": 17, "endLine": 17},
+                "from": {"kind": "node", "nodeId": "page:src/app/(main)/home/page.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 23, "column": 3, "startLine": 23, "endLine": 49},
+                "from": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"},
+                "to": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 30, "column": 7, "startLine": 30, "endLine": 37},
+                "from": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"},
+                "to": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 33, "column": 49, "startLine": 33, "endLine": 33},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 43, "column": 9, "startLine": 43, "endLine": 43},
+                "from": {"kind": "site", "siteId": "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264"},
+                "to": {"kind": "site", "siteId": "surface-site:ec56d95069a5c249410b5965cc1078e549079acdceb7b26325359491e301a812"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoSection.tsx", "line": 41, "column": 9, "startLine": 41, "endLine": 41},
+                "from": {"kind": "site", "siteId": "surface-site:ec56d95069a5c249410b5965cc1078e549079acdceb7b26325359491e301a812"},
+                "to": {"kind": "site", "siteId": "surface-site:99222742c95a39fdc32296eacf2fe51baf668b6388f3bb0fd5d689b3f4e8352e"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:99222742c95a39fdc32296eacf2fe51baf668b6388f3bb0fd5d689b3f4e8352e"},
+                "to": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 18},
+                "from": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 24},
+                "from": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "919e41ae709a63d3691c88da348272bd8d5817ca393359f6247548c361bb78fd"
+      },
+      {
         "id": "surface:905435caab552cd7733609aa9fd6f5179328b15fc28478513b81a05fe5846ac6",
         "siteId": "surface-site:cd403e76a925006d98eab02c031aa6449209d852e17dc2dcb4e0b3f649ce4095",
         "entry": {"kind": "storybook", "id": "src/components/elements/card/card.stories.tsx#AllVariants"},
@@ -179134,7 +179759,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 39, "column": 5, "startLine": 39, "endLine": 49},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 36, "column": 5, "startLine": 36, "endLine": 46},
                 "from": {"kind": "site", "siteId": "surface-site:ec9b1e92915aeac6aaf2b8e8cb26777bbc9823093cd80ebcc100fdfeb6e94015"},
                 "to": {"kind": "site", "siteId": "surface-site:b556e1e050cefd6e0d1f9a0ff7df3cc8bf098c54af057fffd4817fd4ad108a79"}
               },
@@ -179158,13 +179783,13 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 46, "column": 7},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 43, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar", "name": "onNextMonth"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 47, "column": 27},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 44, "column": 27},
                 "from": {"kind": "prop", "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar", "name": "onNextMonth"},
                 "to": {"kind": "handler", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"}
               }
@@ -179711,7 +180336,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 39, "column": 5, "startLine": 39, "endLine": 49},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 36, "column": 5, "startLine": 36, "endLine": 46},
                 "from": {"kind": "site", "siteId": "surface-site:ec9b1e92915aeac6aaf2b8e8cb26777bbc9823093cd80ebcc100fdfeb6e94015"},
                 "to": {"kind": "site", "siteId": "surface-site:b556e1e050cefd6e0d1f9a0ff7df3cc8bf098c54af057fffd4817fd4ad108a79"}
               },
@@ -179735,13 +180360,13 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 43, "column": 7},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 40, "column": 7},
                 "from": {"kind": "handler", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar", "name": "onPreviousMonth"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 44, "column": 28},
+                "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 41, "column": 28},
                 "from": {"kind": "prop", "ownerId": "function:src/components/blocks/MiniCalendar/MiniCalendar.tsx#MiniCalendar", "name": "onPreviousMonth"},
                 "to": {"kind": "handler", "siteId": "surface-site:6bc32ffad14518f13d8c654b404d4b450648d02b6c2a628929c79c9170c38a03"}
               }
@@ -228248,6 +228873,103 @@
         "bindingDigest": "b913e9b318fdc9287e5c0f185d92d2ac8cf1137126d5230bb11bd58f9bd50bb1"
       },
       {
+        "id": "surface:fd2494ce59a583a9f77eb084e0da0aea65ac9afe41726f62fd08d59382a203e3",
+        "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4",
+        "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
+        "mountSiteIds": [
+          "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af",
+          "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759",
+          "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde",
+          "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+          "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+          "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+          "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264",
+          "surface-site:197d00cafb513f2a3034a78bd863ecadc3c9bf64c5348832cf1efac360bc3133",
+          "surface-site:93aa720eef112631d9fbe86c03982743570dd3168dd45e4f000b9c3a7968516e"
+        ],
+        "branches": [
+          {
+            "role": "handler",
+            "flow": [
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/page.tsx", "line": 17, "column": 10, "startLine": 17, "endLine": 17},
+                "from": {"kind": "node", "nodeId": "page:src/app/(main)/home/page.tsx"},
+                "to": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 23, "column": 3, "startLine": 23, "endLine": 49},
+                "from": {"kind": "site", "siteId": "surface-site:d4f7f5c938f2b7a7aa6ab047bed4ef6cc1113bfe3041ac3b6b8388342a1d86af"},
+                "to": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 30, "column": 7, "startLine": 30, "endLine": 37},
+                "from": {"kind": "site", "siteId": "surface-site:3495463687a1584033b23c7edb494edab82bda4ebaeb22b5067346c8fd30a759"},
+                "to": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 55, "column": 7, "startLine": 55, "endLine": 61},
+                "from": {"kind": "site", "siteId": "surface-site:9c0a132d51f54f89065aa8918f06aba94a2765c529280fa676715dc96f12cfde"},
+                "to": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/elements/scroll-area/scroll-area.tsx", "line": 87, "column": 12, "startLine": 87, "endLine": 87},
+                "from": {"kind": "site", "siteId": "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9"},
+                "to": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "line": 60, "column": 10, "startLine": 60, "endLine": 60},
+                "from": {"kind": "site", "siteId": "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e"},
+                "to": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"}
+              },
+              {
+                "kind": "pass-prop",
+                "source": {"file": "src/app/(main)/home/_components/HomePanels.tsx", "line": 33, "column": 49, "startLine": 33, "endLine": 33},
+                "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
+                "to": {"kind": "site", "siteId": "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/HomeDashboard.tsx", "line": 44, "column": 9, "startLine": 44, "endLine": 44},
+                "from": {"kind": "site", "siteId": "surface-site:4a4472a9c7acb516adb9024e5306a04f8595971f8c1bf3b8892abd1994186264"},
+                "to": {"kind": "site", "siteId": "surface-site:197d00cafb513f2a3034a78bd863ecadc3c9bf64c5348832cf1efac360bc3133"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/UpcomingSessions.tsx", "line": 55, "column": 9, "startLine": 55, "endLine": 55},
+                "from": {"kind": "site", "siteId": "surface-site:197d00cafb513f2a3034a78bd863ecadc3c9bf64c5348832cf1efac360bc3133"},
+                "to": {"kind": "site", "siteId": "surface-site:93aa720eef112631d9fbe86c03982743570dd3168dd45e4f000b9c3a7968516e"}
+              },
+              {
+                "kind": "render",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 9, "startLine": 35, "endLine": 45},
+                "from": {"kind": "site", "siteId": "surface-site:93aa720eef112631d9fbe86c03982743570dd3168dd45e4f000b9c3a7968516e"},
+                "to": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 18},
+                "from": {"kind": "site", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              },
+              {
+                "kind": "invoke-handler",
+                "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 42, "column": 24},
+                "from": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"},
+                "to": {"kind": "handler", "siteId": "surface-site:f92ba223686f825a9f6c3c2aca8c7cdec72f75502aec9b8c6096d4db888b38e4"}
+              }
+            ],
+            "resolution": {"kind": "local"}
+          }
+        ],
+        "bindingDigest": "45ce448917a8ca619526eca24f2d664aad86bef0a11298ab17c2e29874cb9b40"
+      },
+      {
         "id": "surface:fd339a18a8edd8fe698e85c560315be9ccfaff6912626e6cd87e5588bedae31d",
         "siteId": "surface-site:c564d127553d065328dab36ae80000fe793c1831cf4a03b42985c927db417ac2",
         "entry": {"kind": "product", "id": "page:src/app/(main)/home/page.tsx"},
@@ -234285,7 +235007,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 44, "column": 68},
+        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 41, "column": 68},
         "anchor": {
           "ownerId": "function:src/app/(main)/home/_components/HomeCalendar.tsx#HomeCalendar",
           "syntaxHash": "ac97ea7248623bba02e5e8cd076340259858f47264e9a81e2ba242ef6475527f",
@@ -234309,7 +235031,7 @@
       {
         "code": "SURFACE_CALLBACK_UNKNOWN",
         "message": "操作のcallbackの供給元または関数実体を確定できません。",
-        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 47, "column": 67},
+        "source": {"file": "src/app/(main)/home/_components/HomeCalendar.tsx", "line": 44, "column": 67},
         "anchor": {
           "ownerId": "function:src/app/(main)/home/_components/HomeCalendar.tsx#HomeCalendar",
           "syntaxHash": "ac97ea7248623bba02e5e8cd076340259858f47264e9a81e2ba242ef6475527f",
@@ -248314,6 +249036,30 @@
       {
         "code": "SURFACE_UNRESOLVED_COMPONENT",
         "message": "JSXのコンポーネント実体を確定できません。",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 47, "column": 5},
+        "anchor": {
+          "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#RetryRecovers",
+          "syntaxHash": "eee325ed3d23159023d62e773ba68714a7b9c812ad2bc250afa3b365f1bb09ba",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#AllSectionsLoadError"},
+        "mountSiteIds": ["surface-site:e96b586a85a1d1ade5380fa85fe41554c2758dd9e85c2b7f53fdd959b13fd60e"]
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_COMPONENT",
+        "message": "JSXのコンポーネント実体を確定できません。",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 47, "column": 5},
+        "anchor": {
+          "ownerId": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#RetryRecovers",
+          "syntaxHash": "eee325ed3d23159023d62e773ba68714a7b9c812ad2bc250afa3b365f1bb09ba",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Unavailable"},
+        "mountSiteIds": ["surface-site:1ff18d4ae6e63d3ecd41530c6537a11f80d086c22ff2ed022322f3743f5a9fed"]
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_COMPONENT",
+        "message": "JSXのコンポーネント実体を確定できません。",
         "source": {"file": "src/app/(main)/home/_components/TodoSection/TodoCard.tsx", "line": 36, "column": 13},
         "anchor": {
           "ownerId": "function:src/app/(main)/home/_components/TodoSection/TodoCard.tsx#TodoCard",
@@ -255246,31 +255992,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 121, "column": 3},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
-          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#LoadingMobile"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 58, "column": 14},
-        "anchor": {
-          "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
-          "syntaxHash": "dd0866315fdb370b1cedb98cd4595c7ff27c75dfbfa5452d3c18406ac9cf1b52",
-          "occurrence": 0
-        },
-        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Default"},
-        "mountSiteIds": []
-      },
-      {
-        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
-        "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 69, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 101, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
           "syntaxHash": "b498b7d8cf8e069501b04abff6595268547bb6aae3f3060b096406e6fce7d672",
@@ -255282,7 +256004,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 79, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 111, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
           "syntaxHash": "e3a2913b10bddeb9282da94b4983a6660292e6dfbcaef37880bc369959098355",
@@ -255294,7 +256016,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 84, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 116, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
           "syntaxHash": "dead7a333427f6d254e8e927fced838d3115fbac5377ea0229a477b95975dfa8",
@@ -255306,7 +256028,19 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 89, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 140, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#AllSectionsLoadErrorMobile"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 145, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
           "syntaxHash": "9014a01c05f27280b5bf7607998adedf8fe7860d37c52d705acdc638419fcf19",
@@ -255318,13 +256052,37 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 94, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 150, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
           "syntaxHash": "2d32d1f3a3444fb2a52ab34ed8f3ff88a520f2ba9f24e63c23157af4340267a6",
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Medium"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 182, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 1
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#LoadingMobile"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 90, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/home/_components/Dashboard.stories.tsx",
+          "syntaxHash": "dd0866315fdb370b1cedb98cd4595c7ff27c75dfbfa5452d3c18406ac9cf1b52",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Default"},
         "mountSiteIds": []
       },
       {
@@ -255373,6 +256131,18 @@
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/HeroSection.stories.tsx#NoSession"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/home/_components/HeroSection.stories.tsx", "line": 61, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/home/_components/HeroSection.stories.tsx",
+          "syntaxHash": "402f4757e72153f410a6b85e80bbae1a4e35334035b828d68cd019c79d9a43aa",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/HeroSection.stories.tsx#ScheduleLoadError"},
         "mountSiteIds": []
       },
       {
@@ -255469,6 +256239,18 @@
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/NewScenarios.stories.tsx#LoadError"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/home/_components/SectionLoadError.stories.tsx", "line": 16, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/home/_components/SectionLoadError.stories.tsx",
+          "syntaxHash": "4450d75047f68cad7b0a60698c1c82050141e9be4c37755cf958d9e0ac25bcf6",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/home/_components/SectionLoadError.stories.tsx#Default"},
         "mountSiteIds": []
       },
       {
@@ -270359,23 +271141,43 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#AllSectionsLoadError/render",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 131, "column": 11},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Guest/render",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 66, "column": 11},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 98, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Loading/render",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 117, "column": 11},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 178, "column": 11},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#RetryRecovers",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 32, "column": 23},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#RetryRecovers/refresh",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 37, "column": 19},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/home/_components/Dashboard.stories.tsx#Unavailable/render",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 112, "column": 11},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 168, "column": 11},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/home/_components/HeroSection.tsx#HeroSection",
-        "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 13, "column": 28},
+        "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 22, "column": 28},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/home/_components/HeroSection.tsx#getSubtitle",
+        "source": {"file": "src/app/(main)/home/_components/HeroSection.tsx", "line": 13, "column": 21},
         "kind": "symbol"
       },
       {
@@ -270415,12 +271217,17 @@
       },
       {
         "id": "function:src/app/(main)/home/_components/HomeUnavailable.tsx#HomeUnavailable",
-        "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 5, "column": 32},
+        "source": {"file": "src/app/(main)/home/_components/HomeUnavailable.tsx", "line": 6, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/home/_components/NewScenarios.tsx#NewScenarios",
         "source": {"file": "src/app/(main)/home/_components/NewScenarios.tsx", "line": 13, "column": 29},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/home/_components/SectionLoadError.tsx#SectionLoadError",
+        "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 17, "column": 33},
         "kind": "symbol"
       },
       {
@@ -270495,17 +271302,17 @@
       },
       {
         "id": "function:src/app/(main)/home/viewModel.ts#getHomeViewModel",
-        "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 50, "column": 33},
+        "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 52, "column": 33},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/home/viewModel.ts#getNewScenariosWithFavorites",
-        "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 23, "column": 38},
+        "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 25, "column": 38},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/home/viewModel.ts#getNextSessionView",
-        "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 31, "column": 35},
+        "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 33, "column": 35},
         "kind": "symbol"
       },
       {
@@ -270950,7 +271757,7 @@
       },
       {
         "id": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx#RecruitmentSummary",
-        "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 17, "column": 35},
+        "source": {"file": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentSummary.tsx", "line": 19, "column": 35},
         "kind": "symbol"
       },
       {
@@ -279236,6 +280043,16 @@
         "kind": "symbol"
       },
       {
+        "id": "module:src/app/(main)/home/_components/SectionLoadError.stories.tsx",
+        "source": {"file": "src/app/(main)/home/_components/SectionLoadError.stories.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
+        "id": "module:src/app/(main)/home/_components/SectionLoadError.tsx",
+        "source": {"file": "src/app/(main)/home/_components/SectionLoadError.tsx", "line": 1, "column": 1},
+        "kind": "symbol"
+      },
+      {
         "id": "module:src/app/(main)/home/_components/SystemNotice.stories.tsx",
         "source": {"file": "src/app/(main)/home/_components/SystemNotice.stories.tsx", "line": 1, "column": 1},
         "kind": "symbol"
@@ -279299,7 +280116,6 @@
       {"id": "module:src/app/(main)/home/date.ts", "source": {"file": "src/app/(main)/home/date.ts", "line": 2, "column": 1}, "kind": "symbol"},
       {"id": "module:src/app/(main)/home/interface.ts", "source": {"file": "src/app/(main)/home/interface.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/app/(main)/home/loading.tsx", "source": {"file": "src/app/(main)/home/loading.tsx", "line": 1, "column": 1}, "kind": "symbol"},
-      {"id": "module:src/app/(main)/home/messages.ts", "source": {"file": "src/app/(main)/home/messages.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/app/(main)/home/styles.ts", "source": {"file": "src/app/(main)/home/styles.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/app/(main)/home/viewModel.ts", "source": {"file": "src/app/(main)/home/viewModel.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {
@@ -284964,52 +285780,62 @@
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#ActivityLoadError",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 84, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 116, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#AllSectionsLoadError",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 131, "column": 11},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#AllSectionsLoadErrorMobile",
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 140, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Default",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 58, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 90, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Empty",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 69, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 101, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Guest",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 66, "column": 11},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 98, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Loading",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 117, "column": 11},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 178, "column": 11},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#LoadingMobile",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 121, "column": 3},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 182, "column": 3},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Medium",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 94, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 150, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Mobile",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 89, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 145, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#TodoLoadError",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 79, "column": 14},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 111, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/home/_components/Dashboard.stories.tsx#Unavailable",
-        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 112, "column": 11},
+        "source": {"file": "src/app/(main)/home/_components/Dashboard.stories.tsx", "line": 168, "column": 11},
         "kind": "entry"
       },
       {
@@ -285025,6 +285851,11 @@
       {
         "id": "src/app/(main)/home/_components/HeroSection.stories.tsx#Past",
         "source": {"file": "src/app/(main)/home/_components/HeroSection.stories.tsx", "line": 47, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/home/_components/HeroSection.stories.tsx#ScheduleLoadError",
+        "source": {"file": "src/app/(main)/home/_components/HeroSection.stories.tsx", "line": 61, "column": 14},
         "kind": "entry"
       },
       {
@@ -285070,6 +285901,11 @@
       {
         "id": "src/app/(main)/home/_components/NewScenarios.stories.tsx#Mobile",
         "source": {"file": "src/app/(main)/home/_components/NewScenarios.stories.tsx", "line": 38, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/home/_components/SectionLoadError.stories.tsx#Default",
+        "source": {"file": "src/app/(main)/home/_components/SectionLoadError.stories.tsx", "line": 16, "column": 14},
         "kind": "entry"
       },
       {

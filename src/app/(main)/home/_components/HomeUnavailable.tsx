@@ -1,4 +1,5 @@
 import * as styles from '../styles';
+import { SectionLoadError } from './SectionLoadError';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 
@@ -10,9 +11,7 @@ export const HomeUnavailable = () => (
         <h2 id="home-unavailable-title" className={styles.statusTitle}>
           ホームを表示できませんでした
         </h2>
-        <p className={styles.statusDescription}>
-          ページを再読み込みして、もう一度お試しください。
-        </p>
+        <SectionLoadError subject="利用者情報" align="start" />
       </div>
     </BrowsePanel>
   </>
