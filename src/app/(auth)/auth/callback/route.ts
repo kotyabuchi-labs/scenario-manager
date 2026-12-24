@@ -38,6 +38,12 @@ const refreshAvatar = async (
   if (!isNil(user.image)) await deleteAvatar(user.image, user.user_id);
 };
 
+/** 最終ログインを記録する。失敗してもログインは止めない。 */
+const recordLogin = async (supabase: SupabaseClient) => {
+  const { error } = await supabase.rpc('record_current_user_login');
+  if (!isNil(error)) logger.error`最終ログインを記録できませんでした: ${error}`;
+};
+
 export const GET = async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
@@ -69,11 +75,14 @@ export const GET = async (request: Request) => {
         };
 
         if (existingUser) {
-          await refreshAvatar(
-            supabase,
-            existingUser,
-            discordMeta.avatarUrl ?? null,
-          );
+          await Promise.all([
+            recordLogin(supabase),
+            refreshAvatar(
+              supabase,
+              existingUser,
+              discordMeta.avatarUrl ?? null,
+            ),
+          ]);
           return createPopupResponse({
             type: 'success',
             redirectTo: '/home',

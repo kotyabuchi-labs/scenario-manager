@@ -172,6 +172,10 @@
       "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
     },
     {
+      "path": "src/db/__tests__/recordLogin.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、最終ログインを記録するRPCが呼んだ本人の行だけを今の時刻にし、未ログインの呼び出しと列への直接の書き込みを拒否することを検証する。"
+    },
+    {
       "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
     }
@@ -208,6 +212,10 @@
     {
       "path": "src/app/api/sessions/__tests__/failures.test.ts",
       "reason": "Supabaseクライアントとセッションのadapterをモックし、SDKのエラークラスだけを使って、取得の失敗に応じたHTTPの応答を検証する。"
+    },
+    {
+      "path": "src/app/api/feedback/screenshots/__tests__/route.test.ts",
+      "reason": "Supabaseクライアントとフィードバックのadapter・R2をモックし、SDKのエラークラスだけを使って、画像の配信APIの応答を検証する。"
     },
     {
       "path": "src/db/__tests__/selectCurrentUser.test.ts",

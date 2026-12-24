@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: なし
-- 関連する計画: [共通要件を、既存のテストで入口ごとに確かめる](../../docs/plans/common-criteria-shared-test-evidence.md)
+- 関連する計画: common-criteria-shared-test-evidence（fc7555b6）
 
 ## 1. 目的
 
