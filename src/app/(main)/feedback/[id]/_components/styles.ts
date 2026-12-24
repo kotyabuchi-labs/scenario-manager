@@ -209,6 +209,28 @@ export const adminInfo_link = css({
   '& > svg': { display: 'inline', ms: '1', verticalAlign: 'middle' },
 });
 
+export const adminElement_selector = css({ display: 'grid', gap: '1.5' });
+
+export const adminElement_code = css({
+  px: '3',
+  py: '2.5',
+  bg: 'bg.sunken',
+  borderRadius: 'control.sm',
+  fontSize: 'xs',
+  lineHeight: 'relaxed',
+  color: 'text.body',
+  // 投稿者が送った値なので、改行も含めてコピーされる内容をそのまま見せる
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
+});
+
+export const adminElement_copy = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '2.5',
+});
+
 // === ActionSection ===
 
 export const actionSection = css({

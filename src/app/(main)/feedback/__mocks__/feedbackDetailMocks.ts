@@ -1,6 +1,10 @@
 import { exampleFeedback, feedbackWithScreenshot } from './feedbackMocks';
 
-import type { CommentWithUser, FeedbackDetail } from '../interface';
+import type {
+  CommentWithUser,
+  FeedbackDetail,
+  FeedbackElementDetail,
+} from '../interface';
 
 export const mockComments: CommentWithUser[] = [
   {
@@ -55,6 +59,7 @@ export const mockFeedbackDetail: FeedbackDetail = {
     { status: 'TRIAGED', changedAt: '2026-11-20T10:00:00Z' },
     { status: 'PLANNED', changedAt: '2026-11-25T10:00:00Z' },
   ],
+  element: null,
   mergedFeedbacks: [
     mockDuplicateFeedback,
     {
@@ -64,6 +69,19 @@ export const mockFeedbackDetail: FeedbackDetail = {
       createdAt: '2026-11-23T12:00:00Z',
     },
   ],
+};
+
+/** 運営だけに渡る、投稿に添えられた画面の要素。 */
+export const mockFeedbackElement: FeedbackElementDetail = {
+  label: '夜鳴きの街 オープンキャンペーン',
+  kind: 'LINK',
+  selector:
+    'main > div:nth-of-type(2) > article:nth-of-type(1) > a:nth-of-type(1)',
+  positionX: 500,
+  positionY: 188,
+  width: 674,
+  height: 159,
+  imageUrl: '/storybook/scenario-umibe.jpg',
 };
 
 /** 運営だけに渡る、送ったときの情報。 */
@@ -79,4 +97,5 @@ export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
   comments: [],
   mergedFeedbacks: [],
   statusHistory: [],
+  element: null,
 };

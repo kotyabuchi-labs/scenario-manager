@@ -1557,6 +1557,88 @@
     }
   },
   {
+    "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      }
+    ]
+  },
+  {
     "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
     "criteria": [
       {
@@ -2019,6 +2101,13 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "surface:3f90aa2c544c7dc1f2da5dedad6d179640417eb63915f2ac927624de23b32148",
+    "exempt": {
+      "reason": "文字列をクリップボードに写すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
   },
   {
     "target": "surface:42d539b9de2fec2494ac4296ffefa7a71f984c6f80dfde9513e83ce0be067210",

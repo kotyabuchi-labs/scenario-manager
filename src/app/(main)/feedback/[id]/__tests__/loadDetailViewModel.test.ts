@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
+import {
+  mockFeedbackDetail,
+  mockFeedbackElement,
+} from '../../__mocks__/feedbackDetailMocks';
 import { getFeedbackById } from '../../adapter';
 import { getFeedbackAuth } from '../../getFeedbackAuth';
 import { getFeedbackDetailViewModel } from '../loadDetailViewModel';
@@ -17,6 +20,7 @@ const MODERATOR_ONLY = {
   pageUrl: 'https://example.com/recruitments',
   browserInfo: 'テスト用のブラウザー | 390x844',
   appVersion: '5e895ce0123456789abcdef0123456789abcdef0',
+  element: mockFeedbackElement,
 } as const;
 
 const loadAs = async (userId: string, role: 'MEMBER' | 'MODERATOR') => {
@@ -61,6 +65,7 @@ describe('getFeedbackDetailViewModel', () => {
       pageUrl: null,
       browserInfo: null,
       appVersion: null,
+      element: null,
     });
   });
 });

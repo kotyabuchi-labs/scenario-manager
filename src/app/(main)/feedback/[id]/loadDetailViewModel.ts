@@ -47,6 +47,7 @@ export const getFeedbackDetailViewModel = async (
           pageUrl: null,
           browserInfo: null,
           appVersion: null,
+          element: null,
         },
     isAuthor: user?.user_id === feedback.userId,
     isLoggedIn: !isNil(user),

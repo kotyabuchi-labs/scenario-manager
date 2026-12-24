@@ -3,10 +3,11 @@ import { CursorClick, ImageBroken } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { AttachmentRemoveButton } from './AttachmentRemoveButton';
-import { ElementSummary } from './ElementSummary';
 import * as styles from './styles';
 import { useObjectUrl } from './useObjectUrl';
 
+import { ElementSummary } from '@/components/blocks/FeedbackElement';
+import * as elementStyles from '@/components/blocks/FeedbackElement/styles';
 import { Button } from '@/components/elements/button/button';
 import { Spinner } from '@/components/elements/spinner/spinner';
 
@@ -59,16 +60,16 @@ export const ElementField = ({
 
   return (
     <section aria-label="選んだ要素" className={styles.selectedElement}>
-      <div className={styles.elementFrame}>
+      <div className={elementStyles.elementFrame}>
         {/* 中身だけを差し替えて読み上げられるよう、枠は常に置く */}
         <output id={statusId} className={styles.elementStatus}>
           {isPreparing ? (
-            <span className={styles.elementPlaceholder}>
+            <span className={elementStyles.elementPlaceholder}>
               <Spinner size="sm" />
               見た目を準備しています
             </span>
           ) : isNil(value.image) ? (
-            <span className={styles.elementPlaceholder}>
+            <span className={elementStyles.elementPlaceholder}>
               <ImageBroken size={18} aria-hidden />
               見た目を表示できませんでした
             </span>
@@ -77,7 +78,7 @@ export const ElementField = ({
         {isNil(previewUrl) ? null : (
           // biome-ignore lint/performance/noImgElement: 作った画像の Object URL を表示するため
           <img
-            className={styles.elementPreview}
+            className={elementStyles.elementPreview}
             src={previewUrl}
             alt="選んだ要素の見た目"
           />

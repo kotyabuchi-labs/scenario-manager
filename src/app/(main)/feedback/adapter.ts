@@ -10,7 +10,7 @@ import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
-import type { Database } from '@/db/types';
+import type { Database, Tables } from '@/db/types';
 
 type FeedbackCategory = Database['public']['Enums']['feedback_category'];
 type FeedbackStatus = Database['public']['Enums']['feedback_status'];
@@ -21,6 +21,7 @@ import type {
   CommentWithUser,
   FeedbackCounts,
   FeedbackDetail,
+  FeedbackElementDetail,
   FeedbackSearchParams,
   FeedbackSearchResult,
   FeedbackSortOption,
@@ -62,6 +63,16 @@ const toScreenshotUrl = (
   return `/api/feedback/screenshots/${encodedKey}`;
 };
 
+/** 添えられた要素の行を、画像を取得するための URL を付けて返す */
+const toElementDetail = ({
+  feedback_id: feedbackId,
+  has_image: hasImage,
+  ...element
+}: Tables<'feedback_elements'>): FeedbackElementDetail => ({
+  ...camelCaseKeys(element),
+  imageUrl: hasImage ? `/api/feedback/elements/${feedbackId}/image` : null,
+});
+
 /** Supabase行をキャメルケースに変換しFeedbackDetailとして返す */
 const toFeedbackDetail = (
   row: Pick<FeedbackTableRow, 'screenshot_url'> & Record<string, unknown>,
@@ -69,6 +80,7 @@ const toFeedbackDetail = (
   hasVoted: boolean,
   mergedFeedbacks: MergedFeedback[],
   statusHistory: FeedbackDetail['statusHistory'],
+  element: FeedbackDetail['element'],
 ): FeedbackDetail => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
@@ -78,6 +90,7 @@ const toFeedbackDetail = (
     hasVoted,
     mergedFeedbacks,
     statusHistory,
+    element,
   } as unknown as FeedbackDetail;
 };
 
@@ -240,7 +253,7 @@ export const getFeedbackById = async (
     const { data, error } = await supabase
       .from('feedbacks')
       .select(
-        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at)',
+        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at), element:feedback_elements(*)',
       )
       .order('changed_at', {
         ascending: true,
@@ -289,7 +302,7 @@ export const getFeedbackById = async (
       toCommentWithUser(c),
     );
 
-    const { status_history, ...feedback } = data;
+    const { status_history, element, ...feedback } = data;
     return ok(
       toFeedbackDetail(
         feedback,
@@ -297,6 +310,8 @@ export const getFeedbackById = async (
         hasVoted,
         mergedFeedbacks,
         camelCaseRows(status_history),
+        // 運営以外には、DB が要素の行を返さない
+        isNil(element) ? null : toElementDetail(element),
       ),
     );
   } catch (e) {

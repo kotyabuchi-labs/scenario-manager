@@ -5,6 +5,10 @@ import {
 } from '../../../e2e/fixtures/fixtureSchema';
 import { ledgerSchema } from '../../../e2e/ledger/schema';
 import { discoverySchema } from '../discoverySchema';
+import {
+  FEEDBACK_ELEMENT_CASES,
+  FEEDBACK_ELEMENT_ROLES,
+} from '../feedbackElementIsolatedPolicy';
 import { NOTIFICATION_INBOX_CASES } from '../notificationIsolatedPolicy';
 import {
   SCENARIO_CREATE_CASES,
@@ -38,12 +42,17 @@ const createKinds = Object.keys(SCENARIO_CREATE_CASES).map((caseId) => ({
   variant: SCENARIO_CREATE_VARIANT,
   projects,
 }));
+// 要素つきの投稿の case も、照合の表の行から作る
+const elementKinds = Object.entries(FEEDBACK_ELEMENT_CASES).map(
+  ([caseId, { variant }]) => ({ caseId, variant, projects }),
+);
 // 実登録の1つ1つ（case と variant の組）。project ごとに1件ずつの test になる
 const kinds = [
   { caseId: 'schedule-confirm-persist', variant: 'creator-only', projects },
   { caseId: 'schedule-confirm-persist', variant: 'keeper-only', projects },
   { caseId: 'session-application-round-trip', variant: 'applicant', projects },
   { caseId: 'feedback-vote-round-trip', variant: 'voter', projects },
+  ...elementKinds,
   ...inboxKinds,
   {
     caseId: 'session-application-signed-out',
@@ -65,8 +74,14 @@ export const scheduleEvidenceFixture = () => {
   const isInbox = (variant: string) => variant === 'recipient';
   const isSignedOut = (variant: string) => variant === 'signed-out';
   const isCreate = (variant: string) => variant === SCENARIO_CREATE_VARIANT;
+  const elementCase = (variant: string) =>
+    Object.values(FEEDBACK_ELEMENT_CASES).find(
+      (definition) => definition.variant === variant,
+    );
+  const isElement = (variant: string) => elementCase(variant) !== undefined;
   // 投票・通知の受け手・シナリオの登録・ログインが切れた申請の case は、見ている側（observer）の利用者を持たない
   const hasObserver = (variant: string) =>
+    (!isElement(variant) || elementCase(variant)?.observer !== undefined) &&
     !isVote(variant) &&
     !isInbox(variant) &&
     !isCreate(variant) &&
@@ -76,11 +91,13 @@ export const scheduleEvidenceFixture = () => {
       ? 'session-application.spec.ts'
       : isVote(variant)
         ? 'feedback-vote.spec.ts'
-        : isInbox(variant)
-          ? 'notifications.spec.ts'
-          : isCreate(variant)
-            ? 'scenario-create.spec.ts'
-            : 'schedule.spec.ts';
+        : isElement(variant)
+          ? 'feedback-element.spec.ts'
+          : isInbox(variant)
+            ? 'notifications.spec.ts'
+            : isCreate(variant)
+              ? 'scenario-create.spec.ts'
+              : 'schedule.spec.ts';
   const operatorOf = (variant: string) =>
     isVote(variant)
       ? 'outsider'
@@ -88,7 +105,7 @@ export const scheduleEvidenceFixture = () => {
         ? 'applicant'
         : isCreate(variant)
           ? 'creator-only'
-          : variant;
+          : (elementCase(variant)?.operator ?? variant);
   const executions = variants.flatMap((variant) =>
     projects.map((project) => ({
       profile: 'isolated',
@@ -103,7 +120,7 @@ export const scheduleEvidenceFixture = () => {
                 role: 'observer',
                 actor: isApplication(variant)
                   ? 'creator-only'
-                  : 'confirmed-player',
+                  : (elementCase(variant)?.observer ?? 'confirmed-player'),
               },
             ]
           : []),
@@ -133,7 +150,10 @@ export const scheduleEvidenceFixture = () => {
               { target: 'page:sample', aspect: 'persist', layer: 'browser' },
             ],
             executions: executions.filter(
-              ({ variant }) => !isApplication(variant) && hasObserver(variant),
+              ({ variant }) =>
+                !isApplication(variant) &&
+                !isElement(variant) &&
+                hasObserver(variant),
             ),
             testBindings: ['main'],
           },
@@ -200,6 +220,32 @@ export const scheduleEvidenceFixture = () => {
             testBindings: ['main'],
           },
         ],
+      },
+      {
+        scenarioId: 'feedback-element',
+        title: '要素つきの投稿',
+        cases: elementKinds.map((kind) => ({
+          caseId: kind.caseId,
+          title: kind.caseId,
+          status: 'implemented',
+          layer: 'browser',
+          fixture: 'feedback-element',
+          roles: hasObserver(kind.variant)
+            ? ['operator', 'observer']
+            : ['operator'],
+          checks: [
+            {
+              target:
+                'function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo',
+              aspect: 'render',
+              layer: 'browser',
+            },
+          ],
+          executions: executions.filter(
+            ({ variant }) => variant === kind.variant,
+          ),
+          testBindings: ['main'],
+        })),
       },
       {
         scenarioId: 'notifications-page',
@@ -297,16 +343,22 @@ export const scheduleEvidenceFixture = () => {
           : isCreate(kind.variant)
             ? 20 +
               10 * createKinds.findIndex(({ caseId }) => caseId === kind.caseId)
-            : isSignedOut(kind.variant)
-              ? 30
-              : kind.variant === 'creator-only'
-                ? 10
-                : 20,
+            : isElement(kind.variant)
+              ? 20 +
+                10 *
+                  elementKinds.findIndex(({ caseId }) => caseId === kind.caseId)
+              : isSignedOut(kind.variant)
+                ? 30
+                : kind.variant === 'creator-only'
+                  ? 10
+                  : 20,
         column: 3,
         titlePath:
           isInbox(kind.variant) || isCreate(kind.variant)
             ? [kind.caseId]
-            : isApplication(kind.variant) || !hasObserver(kind.variant)
+            : isApplication(kind.variant) ||
+                isElement(kind.variant) ||
+                !hasObserver(kind.variant)
               ? [kind.variant]
               : ['日程', kind.variant],
         project,
@@ -326,18 +378,20 @@ export const scheduleEvidenceFixture = () => {
   const data = expected.map((entry, index) => {
     const actorKinds = isVote(entry.variant)
       ? ['creator-only', 'outsider']
-      : isInbox(entry.variant)
-        ? ['applicant', 'keeper-only']
-        : isCreate(entry.variant)
-          ? ['creator-only']
-          : [
-              'creator-only',
-              entry.fixture === 'session-application'
-                ? 'applicant'
-                : 'keeper-only',
-              'confirmed-player',
-              'outsider',
-            ];
+      : isElement(entry.variant)
+        ? FEEDBACK_ELEMENT_ROLES
+        : isInbox(entry.variant)
+          ? ['applicant', 'keeper-only']
+          : isCreate(entry.variant)
+            ? ['creator-only']
+            : [
+                'creator-only',
+                entry.fixture === 'session-application'
+                  ? 'applicant'
+                  : 'keeper-only',
+                'confirmed-player',
+                'outsider',
+              ];
     const actors = actorKinds.map((kind, actor) => ({
       kind,
       authUserId: `00000000-0000-4000-8000-${String(index * 4 + actor + 1).padStart(12, '0')}`,
@@ -446,16 +500,34 @@ export const scheduleEvidenceFixture = () => {
                     status: 'removed',
                   },
                 ]
-              : [
-                  {
-                    resource: {
-                      kind: 'game_sessions',
-                      id: sessionId,
-                      createdBy: at(actors, 0).appUserId,
+              : isElement(entry.variant)
+                ? [
+                    {
+                      resource: {
+                        kind: 'feedbacks',
+                        id: sessionId,
+                        userId: at(actors, 0).appUserId,
+                      },
+                      status: 'removed',
                     },
-                    status: 'removed',
-                  },
-                ]),
+                    {
+                      resource: {
+                        kind: 'feedback_elements',
+                        feedbackId: sessionId,
+                      },
+                      status: 'removed',
+                    },
+                  ]
+                : [
+                    {
+                      resource: {
+                        kind: 'game_sessions',
+                        id: sessionId,
+                        createdBy: at(actors, 0).appUserId,
+                      },
+                      status: 'removed',
+                    },
+                  ]),
         ...(entry.fixture === 'session-application'
           ? [
               {
@@ -501,6 +573,7 @@ export const scheduleEvidenceFixture = () => {
               owner,
               actors:
                 isVote(entry.variant) ||
+                isElement(entry.variant) ||
                 isInbox(entry.variant) ||
                 isCreate(entry.variant)
                   ? actors
@@ -574,6 +647,12 @@ export const scheduleEvidenceFixture = () => {
         title: 'feedback-vote.spec.ts',
         file: 'feedback-vote.spec.ts',
         specs: specsOf('feedback-vote.spec.ts'),
+        suites: [],
+      },
+      {
+        title: 'feedback-element.spec.ts',
+        file: 'feedback-element.spec.ts',
+        specs: specsOf('feedback-element.spec.ts'),
         suites: [],
       },
       {

@@ -6,9 +6,9 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { ElementSummary } from '../ElementSummary';
 import * as styles from './styles';
 
+import { ElementSummary } from '@/components/blocks/FeedbackElement';
 import { Button } from '@/components/elements/button/button';
 
 import type { ElementDescription } from './describeElement';

@@ -4,10 +4,12 @@ import { useId, useRef, useState, useTransition } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LockSimple } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { updateStatusAction } from '../../actions';
 import { ADMIN_NOTE_MAX_LENGTH, adminSectionSchema } from '../schema';
 import { FeedbackContextInfo } from './FeedbackContextInfo';
+import { FeedbackElementInfo } from './FeedbackElementInfo';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
@@ -48,6 +50,7 @@ type AdminSectionProps = {
     | 'pageUrl'
     | 'browserInfo'
     | 'appVersion'
+    | 'element'
   >;
   onOptimisticSave: (values: AdminSectionFormValues) => void;
 };
@@ -208,6 +211,12 @@ export const AdminSection = ({
 
         <Divider className={styles.adminSection_divider} />
         <FeedbackContextInfo context={feedback} />
+        {isNil(feedback.element) ? null : (
+          <>
+            <Divider className={styles.adminSection_divider} />
+            <FeedbackElementInfo element={feedback.element} />
+          </>
+        )}
       </section>
     </Card>
   );
