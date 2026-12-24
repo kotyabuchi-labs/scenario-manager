@@ -4,15 +4,15 @@ import { GET } from '../route';
 
 import { err, ok } from '@/types/result';
 
-const { getUser, getScreenshot, isScreenshotKeyReferenced } = vi.hoisted(
-  () => ({
-    getUser: vi.fn(),
+const { getCurrentUserId, getScreenshot, isScreenshotKeyReferenced } =
+  vi.hoisted(() => ({
+    getCurrentUserId: vi.fn(),
     getScreenshot: vi.fn(),
     isScreenshotKeyReferenced: vi.fn(),
-  }),
-);
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  }));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/currentUser')>()),
+  getCurrentUserId,
 }));
 vi.mock('@/app/(main)/feedback/adapter', () => ({
   isScreenshotKeyReferenced,
@@ -34,7 +34,7 @@ const request = (key: string[]) =>
 describe('GET /api/feedback/screenshots/[...key]', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
+    getCurrentUserId.mockResolvedValue(ok('user-1'));
     isScreenshotKeyReferenced.mockResolvedValue(true);
   });
 
@@ -69,7 +69,9 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   });
 
   it('未ログインには 401 を返し、キーもストレージも見ない', async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getCurrentUserId.mockResolvedValue(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
 
     const response = await request(['feedback-screenshots', `${FILE}.png`]);
 

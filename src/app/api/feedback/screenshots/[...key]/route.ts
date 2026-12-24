@@ -1,29 +1,26 @@
-import { NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
 import { isScreenshotKeyReferenced } from '@/app/(main)/feedback/adapter';
+import {
+  currentUserFailureResponse,
+  getCurrentUserId,
+} from '@/lib/currentUser';
 import { FEEDBACK_IMAGE_TYPES } from '@/lib/storage/feedbackImageRules';
 import { FEEDBACK_SCREENSHOT_EXTENSIONS } from '@/lib/storage/feedbackScreenshotRules';
 import {
   getScreenshot,
   isScreenshotKey,
 } from '@/lib/storage/feedbackScreenshots';
-import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
-/** ログイン済みのユーザーに、フィードバックで参照されている画像を返す。 */
+/** 登録済みの利用者に、フィードバックで参照されている画像を返す。 */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ key: string[] }> },
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (isNil(user)) {
-    return NextResponse.json({ error: 'ログインが必要です' }, { status: 401 });
-  }
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return currentUserFailureResponse(viewer.error);
 
   const key = (await params).key.join('/');
   if (!isScreenshotKey(key) || !(await isScreenshotKeyReferenced(key))) {

@@ -489,27 +489,22 @@
       "common.error.api-forbidden",
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-unavailable",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
+      "common.error.authorization-unknown#auth-unavailable",
+      "common.error.authorization-unknown#profile-unavailable",
       "common.error.diagnostic-log",
       "common.error.read-result",
-      "common.error.safe-response#auth-unavailable",
       "common.error.safe-response#reference-unavailable",
-      "common.error.visibility-unknown"
+      "common.error.visibility-unknown#auth-unavailable",
+      "common.error.visibility-unknown#profile-unavailable"
     ],
     "api:src/app/api/feedback/search/route.ts#GET": [
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-unauthenticated",
-      "common.error.api-unavailable",
-      "common.error.api-unregistered",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
+      "common.error.authorization-unknown#auth-unavailable",
+      "common.error.authorization-unknown#profile-unavailable",
       "common.error.diagnostic-log",
-      "common.error.read-result",
-      "common.error.safe-response",
-      "common.error.visibility-unknown"
+      "common.error.visibility-unknown#auth-unavailable",
+      "common.error.visibility-unknown#profile-unavailable"
     ],
     "api:src/app/api/notifications/summary/route.ts#GET": [
       "common.error.api-internal",
