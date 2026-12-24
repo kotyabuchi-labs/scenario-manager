@@ -25,6 +25,21 @@ const requestFrom = (path: string) =>
     headers: { 'cf-connecting-ip': CLIENT_IP },
   });
 
+const SCREENSHOT_PATH =
+  '/api/feedback/screenshots/feedback/00000000-0000-4000-8000-000000000001';
+const AVATAR_PATH = `/api/avatars/01KFVSER000000000000000001/${'a'.repeat(32)}`;
+
+const expectLimited = async (path: string) => {
+  expect(unstable_doesMiddlewareMatch({ config, url: path })).toBe(true);
+  const limit = mockLimiter(false);
+
+  const response = await middleware(requestFrom(path));
+
+  expect(limit).toHaveBeenCalledExactlyOnceWith({ key: CLIENT_IP });
+  expect(response.status).toBe(429);
+  expect(updateSession).not.toHaveBeenCalled();
+};
+
 describe('middleware の回数の制限', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -35,17 +50,43 @@ describe('middleware の回数の制限', () => {
     'フィードバックの検索 API は、回数の上限に達した接続元に 429 を返し、先の処理に進まない',
     { meta: { commonEvidence: ['feedback-search-rate-limited'] } },
     async () => {
-      const path = '/api/feedback/search?q=tag';
-      expect(unstable_doesMiddlewareMatch({ config, url: path })).toBe(true);
-      const limit = mockLimiter(false);
-
-      const response = await middleware(requestFrom(path));
-
-      expect(limit).toHaveBeenCalledExactlyOnceWith({ key: CLIENT_IP });
-      expect(response.status).toBe(429);
-      expect(updateSession).not.toHaveBeenCalled();
+      await expectLimited('/api/feedback/search?q=tag');
     },
   );
+
+  it(
+    '添付画像の配信 API は、回数の上限に達した接続元に 429 を返し、先の処理に進まない',
+    { meta: { commonEvidence: ['feedback-screenshot-rate-limited'] } },
+    async () => {
+      for (const extension of ['png', 'jpg', 'webp']) {
+        await expectLimited(`${SCREENSHOT_PATH}.${extension}`);
+      }
+    },
+  );
+
+  it(
+    'アイコンの配信 API は、回数の上限に達した接続元に 429 を返し、先の処理に進まない',
+    { meta: { commonEvidence: ['avatar-rate-limited'] } },
+    async () => {
+      for (const extension of ['png', 'jpg', 'webp', 'gif']) {
+        await expectLimited(`${AVATAR_PATH}.${extension}`);
+      }
+    },
+  );
+
+  it('画像の拡張子で終わる URL も、画面と同じように回数を数える', async () => {
+    await expectLimited('/feedback/example.png');
+  });
+
+  it('アイコンは、上限の内なら認証を更新せずに返す', async () => {
+    // 誰にでも同じ応答を長く使い回させるので、Cookie を付けない。
+    mockLimiter(true);
+
+    const response = await middleware(requestFrom(`${AVATAR_PATH}.png`));
+
+    expect(response.status).toBe(200);
+    expect(updateSession).not.toHaveBeenCalled();
+  });
 
   it('上限の内なら、認証の更新に進む', async () => {
     mockLimiter(true);

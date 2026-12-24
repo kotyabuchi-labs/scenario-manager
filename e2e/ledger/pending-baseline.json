@@ -18,20 +18,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/feedback/actions.ts#checkRateLimitAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
         "aspect": "contract",
         "layer": null,
@@ -368,20 +354,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "layout:src/app/layout.tsx",
         "aspect": "contract",
         "layer": null,
@@ -425,20 +397,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "page:src/app/(auth)/logout/page.tsx",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "page:src/app/(main)/users/[id]/page.tsx",
         "aspect": "contract",
         "layer": null,
         "caseId": null,

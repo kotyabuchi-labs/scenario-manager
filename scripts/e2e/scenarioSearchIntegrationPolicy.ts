@@ -64,6 +64,45 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'scenario-create-duplicate': { 'creator-only': 'creator-only' },
   'scenario-create-direct-write': { outsider: 'outsider' },
   'scenario-create-creator-deleted': { 'creator-only': 'creator-only' },
+  'user-detail-readable-sessions': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'user-detail-history-scope': { anonymous: 'anonymous' },
+  'user-detail-history-limit': { anonymous: 'anonymous' },
+  'user-detail-recruitments': { 'confirmed-player': 'confirmed-player' },
+  'user-detail-reviews': { anonymous: 'anonymous' },
+  'session-list-guest': { anonymous: 'anonymous' },
+  'session-list-scope': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-list-groups': { 'confirmed-player': 'confirmed-player' },
+  'session-list-order': { 'confirmed-player': 'confirmed-player' },
+  'session-list-participant-count': { 'confirmed-player': 'confirmed-player' },
+  'session-list-next': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-list-availability-own': { 'creator-only': 'creator-only' },
+  'session-access-read': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-access-not-found': { anonymous: 'anonymous', outsider: 'outsider' },
+  'session-access-search': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

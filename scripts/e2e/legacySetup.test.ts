@@ -11,7 +11,7 @@ vi.mock('../../e2e/fixtures/legacyContext', () => ({
   legacyContextFromEnvironment: vi.fn(),
 }));
 
-const { legacyContextFromEnvironment } = await import(
+const { legacyAdmin, legacyContextFromEnvironment } = await import(
   '../../e2e/fixtures/legacyContext'
 );
 
@@ -33,6 +33,20 @@ const configFor = (project: string, workers: number) =>
       { name: project, retries: 0, use: { baseURL: ISOLATED_BASE_URL } },
     ],
   }) as unknown as FullConfig;
+
+describe('legacySetup の接続先', () => {
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('専用runnerの外から直接流すと、アプリの接続設定を使わず通信前に止める', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co');
+    vi.mocked(legacyContextFromEnvironment).mockReturnValue(undefined);
+    await expect(legacySetup(configFor('chromium', 2))).rejects.toThrow(
+      'test:e2e:legacy:local',
+    );
+    expect(legacyAdmin).not.toHaveBeenCalled();
+  });
+});
 
 describe('legacySetup の worker 数', () => {
   beforeEach(() => vi.clearAllMocks());

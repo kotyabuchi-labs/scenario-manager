@@ -46,7 +46,7 @@ export default defineConfig({
     // 通常のStorybookとはポートを分け、起動中の古い画面を使い回さない。
     command: isVerification
       ? 'node --import tsx scripts/e2e/storybookVerificationServer.ts'
-      : `node --import tsx scripts/e2e/cachedBuild.ts storybook && pnpm exec vite preview --outDir ${STORYBOOK_TEST_OUTPUT} --host 127.0.0.1 --port ${ISOLATED_STORYBOOK_PORT} --strictPort`,
+      : `node --import tsx scripts/e2e/cachedBuild.ts && pnpm exec vite preview --outDir ${STORYBOOK_TEST_OUTPUT} --host 127.0.0.1 --port ${ISOLATED_STORYBOOK_PORT} --strictPort`,
     // 別の worktree の preview が同じポートで先に立っても、それを待ち受けの完了とみなさない。
     // 待つのはこの worktree のビルドが書く印で、ほかの preview では 404 になる。
     url: isVerification

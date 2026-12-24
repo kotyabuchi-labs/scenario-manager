@@ -53,7 +53,7 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 scheduleは日曜18:30 UTC（月曜03:30 JST）。欠落・不正なイベント、shallow history、HEAD不一致、複数merge-baseは失敗する。pushでbeforeがzeroまたはGit objectとして存在しないときは、静的診断の `historicalComparison` が `unavailable` になる。beforeが存在しても比較元にbaselineが未導入なら `baseline-not-introduced` と記録する。いずれもpush専用の外部承認 `E2E_LEDGER_BOOTSTRAP_APPROVAL` が必要で、event、repository、ref、before、head、現行baseline digestを実行ごとに照合する。破損・非commit・Git実行失敗を不存在扱いしない。
 
-merge_groupとpushで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
+merge_groupとpushで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
 
 初回PRでbaseにbaselineとlegacy目録の両方が未導入なら、既存M1の外部承認 `{base, head, digest}` を必要とする。承認されたHEADに含まれる固定祖先 `933c68933c82578e54019f5ca924fbaafcd8c08b` の目録を使い、祖先関係とsmokeキーの固定digestを各jobで検査する。manifestに由来を残し、初回は全requiredへ広げる。一方だけの欠落、承認不一致、origin不在、同数のキー入替えは失敗する。このPR承認をpushの別tupleへ流用しない。承認値の登録は本実装では行わない。
 
@@ -87,7 +87,7 @@ quality-receipt（`schemaVersion: 2`）の `e2eTools` は、`test:e2e-tools` を
 
 CI公開artifactは `test-results/ci/plan`、`integration`、`isolated`、`storybook`、`legacy-desktop`、`legacy-mobile`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
 
-CIコマンドが失敗すると、Actionsログに段階と固定エラーコードを出す。分かる場合は品質チェック名、検証ID、指摘件数、後始末状態も含む。実行して落ちたテストは、計画で宣言済みのものに限り、最大20件までファイルの相対パスとタイトルを出す。名前は列挙時の宣言から取り、実行結果からは終わり方（`status`。`timedOut` なら時間切れ）と落ちた行（`failedAt`。プロジェクト内のファイルと行番号）だけを添える。エラー本文やtraceは含めない。照合で止まった場合は、外れた比較（固定入力・検証計画・収集結果のdigest、実行中のイベント・Git snapshot・固定入力の変化、未コミット変更）を固定名で出す。比較した値や差分は出さない。専用環境を起動できなかったときは `CI_ENVIRONMENT_START_FAILED` とし、失敗した段階と原因の分類を `environmentFailures` に固定名で出す（読み方は [専用環境](./e2e-environment.md#起動に失敗したときの原因)）。後始末の `complete` は全stageの資源解放を照合できたことを示す。`unknown` には未起動のstageや証拠不足が含まれ、資源の残留は確定していない。その実行で新規保存できた `failure.json` だけを成功判定の成果物と分け、別名のartifactで7日保存する。
+CIコマンドが失敗すると、Actionsログに段階と固定エラーコードを出す。静的台帳の検査が指摘で止まったときは、`[e2e-static]` の行に `STATIC_LEDGER_ISSUES` と、指摘のコードごとの件数（`issueCounts`）を出す。対象と本文は出さないので、`pnpm e2e:ledger:check` で確かめる。分かる場合は品質チェック名、検証ID、指摘件数、後始末状態も含む。実行して落ちたテストは、計画で宣言済みのものに限り、最大20件までファイルの相対パスとタイトルを出す。名前は列挙時の宣言から取り、実行結果からは終わり方（`status`。`timedOut` なら時間切れ）と落ちた行（`failedAt`。プロジェクト内のファイルと行番号）だけを添える。エラー本文やtraceは含めない。照合で止まった場合は、外れた比較（固定入力・検証計画・収集結果のdigest、実行中のイベント・Git snapshot・固定入力の変化、未コミット変更）を固定名で出す。比較した値や差分は出さない。専用環境を起動できなかったときは `CI_ENVIRONMENT_START_FAILED` とし、失敗した段階と原因の分類を `environmentFailures` に固定名で出す（読み方は [専用環境](./e2e-environment.md#起動に失敗したときの原因)）。後始末の `complete` は全stageの資源解放を照合できたことを示す。`unknown` には未起動のstageや証拠不足が含まれ、資源の残留は確定していない。その実行で新規保存できた `failure.json` だけを成功判定の成果物と分け、別名のartifactで7日保存する。
 
 private log、認証state、DB接続情報、raw trace、`test-results` 全体はアップロードしない。調査用traceは所有runのローカル成果物として扱う。JSONのchecksumは別実行の取り違えを防ぐもので、改ざん不能な署名ではない。assertionの意味、未移行テストの網羅、業務要件の完全性は別途レビューする。
 

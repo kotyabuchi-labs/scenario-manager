@@ -1,83 +1,5 @@
 [
   {
-    "target": "action:src/app/(main)/feedback/actions.ts#checkRateLimitAction",
-    "criteria": [
-      {
-        "id": "common.error.action-reason",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.atomic-operation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.auth-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.authorization-unknown",
-        "conditions": []
-      },
-      {
-        "id": "common.error.destructive-compensation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.diagnostic-log",
-        "conditions": []
-      },
-      {
-        "id": "common.error.precondition-read",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.read-result",
-        "conditions": []
-      },
-      {
-        "id": "common.error.retry-duplicate",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
-        "conditions": []
-      },
-      {
-        "id": "common.error.write-result",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.zero-affected",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      }
-    ]
-  },
-  {
     "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
     "criteria": [
       {
@@ -554,7 +476,17 @@
       },
       {
         "id": "common.error.api-rate-limit",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-rate-limited"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unauthenticated",
