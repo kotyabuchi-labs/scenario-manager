@@ -16,6 +16,12 @@ const rule = z.strictObject({
   paths: z.array(impactPathSchema).min(1),
 });
 
+const broadRule = rule.extend({
+  // テストの環境そのもの（fixture・DB・runner の設定）か。
+  // develop 向けの PR では、これに当たる変更だけを app 以外の全件に広げる。
+  isEnvironment: z.literal(true).optional(),
+});
+
 const feature = rule.extend({
   targets: z.array(text),
   caseIds: z.array(id),
@@ -26,8 +32,8 @@ export const impactRulesSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
     features: z.array(feature),
-    alwaysFull: z.array(rule),
-    databaseWide: z.array(rule),
+    alwaysFull: z.array(broadRule),
+    databaseWide: z.array(broadRule),
     docsOnly: z.array(
       rule.extend({
         // ディレクトリ指定は配下の .md だけに効く（matchesDocsPath）。

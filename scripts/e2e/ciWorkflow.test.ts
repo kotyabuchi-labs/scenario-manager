@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { QUALITY_CHECK_NAMES } from './qualityChecks';
@@ -11,17 +12,41 @@ const workflow = readFileSync(
   'utf8',
 );
 
-it('CIのquality jobは固定の品質検査をすべて1回ずつ流す', () => {
+const DEVELOP_QUEUE =
+  "github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop'";
+
+it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、developのキューだけlintと型に絞る', () => {
   // 検査を足したのにCIで流さないまま最終ゲートを通すことを防ぐ。
   // 短い検査は1つのjobに空白区切りでまとめる。
-  const matrices = [...workflow.matchAll(/^ {8}checks: \[(.*)\]$/gmu)].map(
-    ([, list]) =>
-      (list ?? '')
-        .split(',')
-        .flatMap((item) => item.trim().replace(/^'|'$/gu, '').split(' ')),
-  );
-  expect(matrices).toEqual([[...QUALITY_CHECK_NAMES]]);
+  const matrices = [
+    ...workflow.matchAll(
+      /^ {8}checks: \$\{\{ fromJSON\((.*) && '(\[.*\])' \|\| '(\[.*\])'\) \}\}$/gmu,
+    ),
+  ];
+  expect(matrices).toHaveLength(1);
+  const [[, condition, queue = '', all = ''] = []] = matrices;
+  const checks = (list: string) =>
+    z
+      .array(z.string())
+      .parse(JSON.parse(list))
+      .flatMap((item) => item.split(' '));
+  expect(condition).toBe(DEVELOP_QUEUE);
+  expect(checks(queue)).toEqual(['check:ci', 'typecheck']);
+  expect(checks(all)).toEqual([...QUALITY_CHECK_NAMES]);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
+});
+
+it('全件の再利用を調べるのはmainのキューだけにする', () => {
+  expect(workflow).toContain(
+    "    if: github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main'\n",
+  );
+});
+
+it('fixturesを飛ばすのは、再利用できるときとdevelopのキューだけにする', () => {
+  const [, fixtures] = workflow.split(/^ {2}fixtures:$/mu);
+  expect(fixtures).toContain(
+    `if: ${'${{'} !cancelled() && needs.reuse.outputs.reuse != 'true' && !(${DEVELOP_QUEUE}) }}`,
+  );
 });
 
 it('1つのjobにまとめた品質検査は、前の検査が落ちても残りを流してから失敗にする', () => {

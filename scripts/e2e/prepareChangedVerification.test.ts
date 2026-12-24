@@ -645,6 +645,63 @@ describe('変更選択の準備境界', () => {
     }
   });
 
+  const useEventPolicy = (value: unknown) => {
+    const eventPolicy = githubEventPolicySchema.parse({
+      schemaVersion: 1,
+      repository: 'owner/repository',
+      head: revisions.head,
+      staticBase: { kind: 'comparison', sha: revisions.base },
+      ...(typeof value === 'object' ? value : {}),
+    });
+    vi.mocked(resolveRevisions).mockResolvedValue({
+      ...revisions,
+      mode: 'ci',
+      eventPolicy,
+    });
+  };
+
+  it('develop向けのPRは、CIの計画でだけ直接関係の選択を使う', async () => {
+    useEventPolicy({
+      event: 'pull_request',
+      eventRef: 'refs/pull/1/merge',
+      impactBase: revisions.base,
+      execution: 'direct-plus-smoke',
+    });
+    const planned = await prepareChangedVerification({
+      root,
+      prefix,
+      env,
+      deferRunnerSelection: true,
+    });
+    expect(planned.decision.mode).toBe('direct');
+    // 直接関係するケースが無ければ、ここでは空のまま渡し、固定smokeは分割で足す。
+    expect(planned.effective).toBeNull();
+    // 生成物の由来が証明できるかで選ぶケースが変わらないよう、証明を使わない。
+    expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
+    const local = await prepareChangedVerification({ root, prefix, env });
+    expect(local.decision.mode).toBe('docs-only');
+  });
+
+  it('developのキューは差分を選ばず、全件の計画を分割に渡す', async () => {
+    useEventPolicy({
+      event: 'merge_group',
+      eventRef: `refs/heads/gh-readonly-queue/develop/pr-1-${revisions.head}`,
+      impactBase: null,
+      execution: 'static-only',
+    });
+    expectFull(
+      await prepareChangedVerification({
+        root,
+        prefix,
+        env,
+        deferRunnerSelection: true,
+      }),
+      'FORCED_FULL',
+    );
+    expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
+    expect(vi.mocked(buildSnapshotInventories)).not.toHaveBeenCalled();
+  });
+
   it('Playwrightの表現不能だけを全件に拡大し、元の全件planと理由を保存する', async () => {
     configurePartialSelection();
     vi.mocked(selectedPreparation).mockImplementationOnce(() => {

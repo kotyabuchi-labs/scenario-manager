@@ -4,9 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { APP_SMOKE_CASE } from './ciBootstrap';
 import {
   createCiPartitionManifest,
+  isEmptyPlan,
   validateCiPartitionManifest,
 } from './ciPartition';
-import { ciPartitionFixture } from './fixtures/ciPartition';
+import {
+  ciPartitionFixture,
+  developQueueFixture,
+  directFixture,
+} from './fixtures/ciPartition';
 import { githubEventPolicySchema } from './githubEventSchema';
 import { legacyKey } from './legacy';
 import { selectionReason } from './selectionSchema';
@@ -199,6 +204,74 @@ describe('CIの有効計画とowner分割', () => {
       ...plans['legacy-desktop'].allowedExtraTests,
       ...plans['legacy-mobile'].allowedExtraTests,
     ]).toEqual(input.fullPlan.allowedExtraTests);
+  });
+
+  it('developのキューではshardをすべて空にし、app登録と移行目録の照合は残す', () => {
+    const input = developQueueFixture();
+    const { manifest, plans } = createCiPartitionManifest(input);
+    expect(Object.values(plans).every(isEmptyPlan)).toBe(true);
+    // 全件を流していないことが、証跡のdigestの違いで分かる。
+    expect(manifest.fullPlanDigest).toBe(
+      digestVerificationPlan(input.fullPlan),
+    );
+    expect(manifest.effectivePlanDigest).not.toBe(manifest.fullPlanDigest);
+    expect(validateCiPartitionManifest({ ...input, manifest })).toEqual({
+      manifest,
+      plans,
+    });
+    // 全件の分割を書き込んだ計画は、作り直した計画と一致しない。
+    const full = createCiPartitionManifest(ciPartitionFixture()).manifest;
+    expect(() =>
+      validateCiPartitionManifest({
+        ...input,
+        manifest: { ...manifest, shards: full.shards },
+      }),
+    ).toThrow();
+    input.legacy.registered.pop();
+    expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
+  });
+
+  it('develop向けのPRは選んだケースと固定smokeだけを流し、appを流さない', () => {
+    const input = directFixture();
+    input.changeDecision.requestedRequiredKeys = [input.isolatedRow.key];
+    const { manifest, plans } = createCiPartitionManifest(input);
+    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
+    expect(isEmptyPlan(plans['legacy-desktop'])).toBe(true);
+    expect(isEmptyPlan(plans['legacy-mobile'])).toBe(true);
+    expect(manifest.changeDecision?.coverageGaps).toEqual(
+      input.changeDecision.coverageGaps,
+    );
+    expect(validateCiPartitionManifest({ ...input, manifest })).toEqual({
+      manifest,
+      plans,
+    });
+  });
+
+  it('develop向けのPRのrunner fallbackは、app以外の全件に広げる', () => {
+    const input = directFixture();
+    const { manifest, plans } = createCiPartitionManifest({
+      ...input,
+      runnerSelectionFallback: true,
+    });
+    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
+    expect(plans.storybook.requirements).toEqual([input.storyRow]);
+    expect(isEmptyPlan(plans['legacy-desktop'])).toBe(true);
+    expect(isEmptyPlan(plans['legacy-mobile'])).toBe(true);
+    expect(manifest.projectionReasons.map(({ code }) => code)).toContain(
+      'RUNNER_SELECTION_UNREPRESENTABLE',
+    );
+  });
+
+  it('直接関係だけの選択はdevelop向けのPRに限り、main向けでは受け付けない', () => {
+    const direct = directFixture();
+    const main = ciPartitionFixture();
+    expect(() =>
+      createCiPartitionManifest({ ...direct, eventPolicy: main.eventPolicy }),
+    ).toThrow(/実行方針/u);
+    expect(() =>
+      createCiPartitionManifest({ ...main, eventPolicy: direct.eventPolicy }),
+    ).toThrow(/実行方針/u);
   });
 
   it('app必須のreplacementが移行目録から消えた場合は失敗する', () => {
