@@ -25,7 +25,6 @@ export const prepareScheduleCheck = async (root: string) => {
       root,
       profile: 'isolated',
       config: 'playwright.isolated.config.ts',
-      setupProjects: [],
     }),
   ]);
   if (ledgerResult.status === 'rejected') throw ledgerResult.reason;

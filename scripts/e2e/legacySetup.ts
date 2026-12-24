@@ -13,7 +13,8 @@ import type { FullConfig } from '@playwright/test';
 /** PlaywrightのglobalSetup入口。検査が通るまで旧testのbodyを実行しない。 */
 export default async function legacySetup(config: FullConfig) {
   const local = legacyContextFromEnvironment();
-  if (isNil(local)) throw new Error('専用legacy runnerから実行してください。');
+  if (isNil(local))
+    throw new Error('pnpm test:e2e:legacy:local から実行してください。');
   const { connection, context } = local;
   if (
     process.env.SCENARIO_E2E_RUN_ID !== connection.manifest.runId ||
