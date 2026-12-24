@@ -248,7 +248,7 @@ describe('getTestProjects', () => {
     const root = fileURLToPath(new URL('../..', import.meta.url));
     const projects = getTestProjects(root);
     expect(projects.integration).toHaveLength(11);
-    expect(projects['integration-verified']).toHaveLength(29);
+    expect(projects['integration-verified']).toHaveLength(33);
     expect(projects.unit).toContain(
       'src/app/(main)/home/__tests__/adapter.test.ts',
     );

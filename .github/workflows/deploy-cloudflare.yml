@@ -28,6 +28,11 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # フィードバックに、送った人が開いていた画面のコミットとして記録する
+          NEXT_PUBLIC_APP_VERSION: ${{ github.sha }}
+          # Server Action の ID はこの鍵から作られる。ビルドのたびに変わると、
+          # デプロイの前から開いている画面からの送信が届かないので、固定する
+          NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
 
       - name: Replace unused @vercel/og WASM with empty stubs
         run: |

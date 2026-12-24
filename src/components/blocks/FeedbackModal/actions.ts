@@ -2,9 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
-import { ulid } from 'ulid';
 
 import { EDIT_FAILED_MESSAGE, POST_FAILED_MESSAGE } from './messages';
+import { type CreateFeedbackResult, saveFeedback } from './saveFeedback';
 import {
   feedbackContextSchema,
   feedbackFormSchema,
@@ -20,19 +20,11 @@ import { Roles } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
-import {
-  deleteScreenshot,
-  putScreenshot,
-} from '@/lib/storage/feedbackScreenshots';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
-import type { FeedbackFormValues } from './schema';
-
-type CreateFeedbackResult = {
-  feedbackId: string;
-};
+import type { FeedbackElement, FeedbackFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'feedback']);
 
@@ -41,6 +33,7 @@ const logger = getAppLogger(['app', 'feedback']);
  */
 export const createFeedbackAction = async (
   formData: FormData,
+  element: FeedbackElement | null,
 ): Promise<Result<CreateFeedbackResult, ActionFailure>> => {
   // 認証確認
   const supabase = await createClient();
@@ -60,10 +53,16 @@ export const createFeedbackAction = async (
     description: formData.get('description'),
     screenshot:
       attachment instanceof File && attachment.size > 0 ? attachment : null,
+    element,
   });
   if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    // 要素の情報は利用者が直せる項目ではないので、どこが正しくなくても同じ文言にする
     return err({
-      message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      message:
+        issue?.path[0] === 'element'
+          ? '選んだ要素の情報を送れません'
+          : (issue?.message ?? 'バリデーションエラー'),
     });
   }
 
@@ -90,60 +89,16 @@ export const createFeedbackAction = async (
     }
   }
 
-  const feedbackId = ulid();
-  const { category, title, description, screenshot } = parsed.data;
-  const { pageUrl, browserInfo } = feedbackContextSchema.parse({
-    pageUrl: formData.get('pageUrl'),
-    browserInfo: formData.get('browserInfo'),
+  const result = await saveFeedback({
+    ...parsed.data,
+    ...feedbackContextSchema.parse({
+      pageUrl: formData.get('pageUrl'),
+      browserInfo: formData.get('browserInfo'),
+      appVersion: formData.get('appVersion'),
+    }),
   });
-  const uploadedKeys: string[] = [];
-  let insertSucceeded = false;
-
-  try {
-    if (!isNil(screenshot)) {
-      const upload = await putScreenshot(screenshot);
-      if (!upload.success) {
-        return err({ message: 'スクリーンショットを保存できませんでした' });
-      }
-      uploadedKeys.push(upload.data);
-    }
-
-    const { error } = await supabase.from('feedbacks').insert({
-      feedback_id: feedbackId,
-      user_id: user.user_id,
-      category,
-      title,
-      description,
-      page_url: pageUrl,
-      browser_info: browserInfo,
-      screenshot_url: uploadedKeys[0] ?? null,
-    });
-
-    if (!isNil(error)) {
-      logger.error`フィードバックを保存できませんでした: ${error}`;
-      return err({ message: POST_FAILED_MESSAGE });
-    }
-    insertSucceeded = true;
-  } catch (error) {
-    logger.error`フィードバックを保存できませんでした: ${error}`;
-    return err({ message: POST_FAILED_MESSAGE });
-  } finally {
-    if (!insertSucceeded) {
-      for (const key of uploadedKeys) {
-        try {
-          const deletion = await deleteScreenshot(key);
-          if (!deletion.success) {
-            logger.warn`スクリーンショットを削除できませんでした: ${key} ${deletion.error}`;
-          }
-        } catch (error) {
-          logger.warn`スクリーンショットを削除できませんでした: ${key} ${error}`;
-        }
-      }
-    }
-  }
-
-  revalidatePath('/feedback', 'layout');
-  return ok({ feedbackId });
+  if (result.success) revalidatePath('/feedback', 'layout');
+  return result;
 };
 
 /**

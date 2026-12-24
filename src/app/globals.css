@@ -73,3 +73,17 @@ html {
     background-color: var(--colors-primary-hover);
   }
 }
+
+/*
+ * フィードバックに添える要素を選んでいる間（elementPicker）。
+ * 押せない部品と iframe はイベントを出さないので、親に当てて、位置から探す。
+ */
+html[data-element-picking] :is(:disabled, iframe) {
+  pointer-events: none;
+}
+
+html[data-element-picking] body > :not([data-element-picker]) * {
+  cursor: crosshair;
+  /* リンクの長押しで、開くメニューを出さない（iOS） */
+  -webkit-touch-callout: none;
+}
