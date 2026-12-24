@@ -31,7 +31,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "390pxの本人のユーザー詳細Storyで「目次」ボタンを押すと目次のダイアログが開き、「目次を閉じる」で閉じるとボタンにフォーカスが戻る。開き直してEscでも閉じられる。",
+        "expectation": "390pxの本人のユーザー詳細Storyで「目次」ボタンを押すと目次のダイアログが開き、「目次を閉じる」で閉じるとボタンにフォーカスが戻る。開き直してEscでも閉じられる。節はプロフィールのあとに1列で並び、目次は画面の下端に付いて開く。",
         "basis": [
           "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
           ".storybook/tests/detail-panel-controls.spec.ts"
@@ -42,6 +42,13 @@
             "project": "",
             "runtime": "storybook",
             "variant": "user-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
             "actorBindings": []
           }
         ]
@@ -131,7 +138,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの本人のユーザー詳細Storyで、プロフィール編集のリンクボタンが1つ表示され、遷移先が /profile になる。",
+        "expectation": "1920pxの本人のユーザー詳細Storyで、プロフィール編集のリンクボタンが1つ表示され、遷移先が /profile になる。プロフィールの面は節の左、目次は節の右に並ぶ。",
         "basis": [
           "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
           ".storybook/tests/detail-panel-controls.spec.ts"
@@ -142,6 +149,13 @@
             "project": "",
             "runtime": "storybook",
             "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
             "actorBindings": []
           }
         ]
