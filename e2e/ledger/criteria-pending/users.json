@@ -1,6 +1,5 @@
 [
   "users.a11y.role-filter",
-  "users.profile.last-login-recorded",
   "users.url.by-user-name",
   "users.url.renamed-not-found",
   "users.url.site-links"

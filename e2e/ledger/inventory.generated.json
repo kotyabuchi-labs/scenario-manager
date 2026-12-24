@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "9a53da335eec8356f65f78c1cd05175e8a4a9762e350206af90b4bb4caf71f1a",
+    "fingerprint": "1b5d343f158e9fcc98a20bbf0e1501b0bdc9e59ad4b00ce1ccaff95b82b15c63",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -10,7 +10,7 @@
       },
       {"path": "node_modules/@tsconfig/strictest/package.json", "hash": "30c11cee325b3788d634c05738d52e4d7dffe42ca12fae0401b229ec8a75179e"},
       {"path": "package.json", "hash": "668bb640de723915c85583fdb0fefd103433a7b85c7e11e249080c9d2fa445c1"},
-      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "433f47d33bbd41581244376dead30a97ba4c6017c30b45846ea617e4629755d2"},
+      {"path": "src/app/(auth)/auth/callback/route.ts", "hash": "5f5b0d9b48662767527b13b0380e332202ffbe4551c87b556df59e36ffa3dc77"},
       {"path": "src/app/(auth)/logout/actions.ts", "hash": "0240ba68d016f88f86a2dd0aca508a5bfbca94142cbd31225cf24acb50e7a7ee"},
       {"path": "src/app/(auth)/logout/page.tsx", "hash": "f641298d25d9c943ba12b327bb7292aa5b7d2423e74c6ebf4ef36902d80f1cd7"},
       {"path": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx", "hash": "fa311fe70c15bf072353c6da0b9c56bd180269e18c3fa0f067a11d4c61d379a6"},
@@ -1684,7 +1684,7 @@
       {"path": "src/db/currentUser.ts", "hash": "f92e0380f82264c5fb201cffad786d58ec7a9086433e15f4f29694aac2bb62ea"},
       {"path": "src/db/enum.ts", "hash": "63a898156e8c4c3c17b07697b477fd0029b3c1cd73da174e3a310e04bc1fc9ed"},
       {"path": "src/db/helpers.ts", "hash": "c5bd9f048a9d70bf170199493ebc69325be56d683179cb205509d3821bd9ff3d"},
-      {"path": "src/db/types.ts", "hash": "3f1e99ae04e3e6d2d53bd352bbf9701280cf77b0f3829e4ea25726ae7cde106d"},
+      {"path": "src/db/types.ts", "hash": "dc3f08da61c510ae54c29e5ae9f996dacd6ee80b421a1a37cf0c7dcf25bd2205"},
       {"path": "src/env.d.ts", "hash": "0fa0b02a2843e528b95fb326b95745ee4ba0b6ac07008def6e81292ac977ca7d"},
       {"path": "src/hooks/use-toggle-state.tsx", "hash": "6293e8e170d123cd12a024f8faff2494c316163e844891f32bb7e3dbe726447f"},
       {"path": "src/hooks/useDebouncedValue.ts", "hash": "0016d7cd8fe1b3e58e609d1d196390e43bab06f076ad9b4fd1ce93cc6102aad4"},
@@ -2190,7 +2190,7 @@
     {
       "id": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "api",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14},
       "symbol": "GET",
       "url": "/auth/callback",
       "slots": [],
@@ -2352,15 +2352,22 @@
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 20},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 20},
       "symbol": "GET",
       "slots": []
     },
     {
       "id": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "function",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 117, "column": 29},
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 126, "column": 29},
       "symbol": "createPopupResponse",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "kind": "function",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 42, "column": 21},
+      "symbol": "recordLogin",
       "slots": []
     },
     {
@@ -20370,6 +20377,13 @@
     },
     {"id": "rpc:get_current_user", "kind": "rpc", "source": {"file": "src/db/helpers.ts", "line": 91, "column": 3}, "symbol": "get_current_user", "slots": []},
     {
+      "id": "rpc:record_current_user_login",
+      "kind": "rpc",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 43, "column": 27},
+      "symbol": "record_current_user_login",
+      "slots": []
+    },
+    {
       "id": "rpc:register_current_user",
       "kind": "rpc",
       "source": {"file": "src/components/blocks/SignupModal/actions.ts", "line": 60, "column": 29},
@@ -20797,7 +20811,7 @@
       "from": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14}
     },
     {
       "from": "api:src/app/api/avatars/[...key]/route.ts#GET",
@@ -20899,37 +20913,49 @@
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 77, "column": 18}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 104, "column": 10}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 85, "column": 16}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 86, "column": 18}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 95, "column": 10}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 94, "column": 16}
+    },
+    {
+      "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
+      "to": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "kind": "calls",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 79, "column": 13}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 72, "column": 17}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 80, "column": 13}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/db/helpers.ts#selectCurrentUser",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 55, "column": 46}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 61, "column": 46}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "to": "function:src/lib/supabase/server.ts#createClient",
       "kind": "calls",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 46, "column": 28}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 52, "column": 28}
+    },
+    {
+      "from": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "to": "rpc:record_current_user_login",
+      "kind": "uses",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 43, "column": 27}
     },
     {
       "from": "function:src/app/(auth)/auth/callback/route.ts#refreshAvatar",
@@ -41722,13 +41748,19 @@
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 20}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 20}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
       "to": "function:src/app/(auth)/auth/callback/route.ts#createPopupResponse",
       "kind": "contains",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 117, "column": 29}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 126, "column": 29}
+    },
+    {
+      "from": "module:src/app/(auth)/auth/callback/route.ts",
+      "to": "function:src/app/(auth)/auth/callback/route.ts#recordLogin",
+      "kind": "contains",
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 42, "column": 21}
     },
     {
       "from": "module:src/app/(auth)/auth/callback/route.ts",
@@ -85005,7 +85037,7 @@
       "from": "route:src/app/(auth)/auth/callback/route.ts",
       "to": "api:src/app/(auth)/auth/callback/route.ts#GET",
       "kind": "exports",
-      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 41, "column": 14}
+      "source": {"file": "src/app/(auth)/auth/callback/route.ts", "line": 47, "column": 14}
     },
     {
       "from": "route:src/app/(auth)/auth/callback/route.ts",

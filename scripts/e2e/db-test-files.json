@@ -168,6 +168,10 @@
       "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
     },
     {
+      "path": "src/db/__tests__/recordLogin.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、最終ログインを記録するRPCが呼んだ本人の行だけを今の時刻にし、未ログインの呼び出しと列への直接の書き込みを拒否することを検証する。"
+    },
+    {
       "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
     }
