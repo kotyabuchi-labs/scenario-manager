@@ -1154,6 +1154,22 @@
       "legacy": []
     },
     {
+      "base": "92f666483eb529ef1ef91c2790c82c9955df3f76",
+      "policy": [
+        {
+          "deltaId": "61c999609e204ee13da91c40b006b7df7163eeab2326dbe8f0eee319801be212",
+          "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
+          "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        },
+        {
+          "deltaId": "80341e5e1934aa761095dfe474ec0656e50da9c5ff71141d6ecc5e0106747611",
+          "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
+          "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
       "policy": [
         {

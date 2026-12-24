@@ -275,7 +275,9 @@ const headerImages = () =>
     const entry =
       within(header).queryByRole('link', { name: 'マイページ' }) ??
       within(header).getByRole('button', { name: 'ユーザーメニュー: はるか' });
-    return entry.querySelector('img')?.getAttribute('src') ?? null;
+    const src = entry.querySelector('img')?.src;
+    // next/image は onError を渡すと src を絶対 URL に書き直すので、パスで比べる
+    return isNil(src) ? null : new URL(src).pathname;
   });
 
 const completeSignup = async (user: ReturnType<typeof userEvent.setup>) => {

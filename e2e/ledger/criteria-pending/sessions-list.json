@@ -1,11 +1,7 @@
 [
-  "sessions.list.a11y.errors-announced",
   "sessions.list.calendar.mobile-agenda",
-  "sessions.list.calendar.month-nav-history",
   "sessions.list.calendar.month-sessions-mobile",
   "sessions.list.card.open-detail",
-  "sessions.list.empty.scheduled-create",
-  "sessions.list.sort.same-day-by-time",
   "sessions.list.sync.after-confirm-date",
   "sessions.list.sync.after-create",
   "sessions.list.sync.after-submit-availability"

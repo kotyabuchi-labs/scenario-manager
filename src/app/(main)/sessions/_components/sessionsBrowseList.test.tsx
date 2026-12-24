@@ -656,6 +656,7 @@ describe('取得の途中・失敗・空', () => {
         criteria: [
           'sessions.list.error.section-fetch',
           'sessions.list.error.section-retry',
+          'sessions.list.a11y.errors-announced',
         ],
       },
     },
@@ -704,8 +705,15 @@ describe('取得の途中・失敗・空', () => {
   );
 
   it(
-    '参加予定が無ければ、その旨と募集一覧へのボタンを出す',
-    { meta: { criteria: ['sessions.list.empty.scheduled'] } },
+    '参加予定が無ければ、その旨と、募集一覧・作成の画面へのボタンを出す',
+    {
+      meta: {
+        criteria: [
+          'sessions.list.empty.scheduled',
+          'sessions.list.empty.scheduled-create',
+        ],
+      },
+    },
     async () => {
       setupSessionsBrowse({ sessions: [adjusting] });
       const region = within(sectionRegion(SCHEDULED));
@@ -715,6 +723,9 @@ describe('取得の途中・失敗・空', () => {
       expect(
         region.getByRole('link', { name: '公開卓を探す' }),
       ).toHaveAttribute('href', '/recruitments');
+      expect(
+        region.getByRole('link', { name: 'セッションを作成する' }),
+      ).toHaveAttribute('href', '/sessions/new');
     },
   );
 

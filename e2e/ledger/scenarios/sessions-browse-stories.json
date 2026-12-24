@@ -230,14 +230,19 @@
       },
       {
         "caseId": "storybook-sessions-browse-empty",
-        "title": "参加予定が空のセッション一覧で公開卓を探すリンクを出す",
+        "title": "参加予定が空のセッション一覧で公開卓を探すリンクと作成のリンクを出す",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "sessions-browse-stories",
         "roles": [],
         "checks": [
           {
-            "target": "surface:ee1f4ab9ba462141994b85c654ce79079a99623bc6faf0fbdea565775fcd2842",
+            "target": "surface:41866d5b80def078f17a46dab32b65de5bee9bd4ef7c6717c69a34fd2abe55d3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:09391f0414899752e6d0efde1b1b4501f0578d3c4ab492ea48fac95047ee01b8",
             "aspect": "render",
             "layer": "storybook"
           }

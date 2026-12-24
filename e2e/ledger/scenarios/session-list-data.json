@@ -162,7 +162,7 @@
       },
       {
         "caseId": "session-list-order",
-        "title": "開催日順は開催日の早い順・作成の古い順、登録日順は作成の新しい順に並ぶ",
+        "title": "開催日順は開催日と開始時刻の早い順・作成の古い順、登録日順は作成の新しい順に並ぶ",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -191,6 +191,7 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.list.sort.default-date",
+          "sessions.list.sort.same-day-by-time",
           "sessions.list.sort.unscheduled-oldest-first",
           "sessions.list.sort.created-desc"
         ]

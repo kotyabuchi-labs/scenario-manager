@@ -88,3 +88,26 @@ test(
     await expect(backLink).toHaveAttribute('href', '/sessions/history');
   },
 );
+
+test(
+  '参加履歴が無い過去のセッションでは公開卓を探すリンクだけを出す',
+  {
+    tag: [
+      '@case:storybook-session-history-empty',
+      '@variant:empty-1280',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, 'pages-sessions-履歴--empty');
+    const main = page.getByRole('main');
+    await expect(main.getByText('参加履歴はまだありません')).toBeVisible();
+    await expect(
+      main.getByRole('link', { name: '公開卓を探す' }),
+    ).toHaveAttribute('href', '/recruitments');
+    await expect(
+      main.getByRole('link', { name: 'セッションを作成する' }),
+    ).toHaveCount(0);
+  },
+);

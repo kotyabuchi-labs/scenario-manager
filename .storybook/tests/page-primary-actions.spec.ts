@@ -314,6 +314,8 @@ test(
         .fill('削除する');
       // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
       const confirm = dialog.getByRole('button', { name: /削除する/ });
+      // 確認の語を入れる前も押せない状態なので、押せるようになってから押す
+      await expect(confirm).not.toHaveAttribute('aria-disabled', 'true');
       await pauseMockActions(page);
       await confirm.click();
       await expect(confirm).toHaveAttribute('aria-disabled', 'true');
