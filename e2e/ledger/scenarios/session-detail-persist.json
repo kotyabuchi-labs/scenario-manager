@@ -1,0 +1,260 @@
+[
+  {
+    "scenarioId": "session-detail-persist",
+    "title": "セッション詳細で保存したあとの表示",
+    "cases": [
+      {
+        "caseId": "session-detail-edits-persist",
+        "title": "作成者が基本情報と GMメモを保存し、再読み込みしても変えた値が表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateBasicInfoAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateMemoAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.info.edit-persists",
+          "sessions.detail.memo.persists"
+        ]
+      },
+      {
+        "caseId": "session-detail-links-persist",
+        "title": "作成者がリンクを追加・変更・削除するたびに、参加者が開き直した詳細に反映される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#upsertLinkAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#deleteLinkAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.links.persists"]
+      },
+      {
+        "caseId": "session-detail-sheet-persist",
+        "title": "参加者が保存したキャラシの URL が、主催者の開いた詳細のカードにリンクで出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateCharacterSheetAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.sheet.edit-persists"]
+      },
+      {
+        "caseId": "session-detail-close-recruiting-persist",
+        "title": "作成者が募集を締め切ると、再読み込みしても準備中のままで、ほかの利用者に参加申請が出ない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.phase.close-recruiting-persists"]
+      },
+      {
+        "caseId": "session-detail-not-found",
+        "title": "存在しないセッションの詳細を開くと、見つからないことを示すページが出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.view.not-found"]
+      }
+    ]
+  }
+]

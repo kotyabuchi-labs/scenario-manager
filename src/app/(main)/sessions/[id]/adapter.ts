@@ -422,10 +422,10 @@ export const updateSessionBasicInfo = async (
       const { count, error: countError } = await supabase
         .from('session_participants')
         .select('*', { count: 'exact' })
-        .limit(0)
         .eq('session_id', sessionId)
         .eq('participant_type', ParticipantTypes.PLAYER.value)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value);
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+        .limit(0);
 
       if (countError) {
         logger.error`参加者数取得エラー: ${countError.message}`;

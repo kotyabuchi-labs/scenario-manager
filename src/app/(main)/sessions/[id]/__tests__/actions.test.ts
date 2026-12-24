@@ -50,7 +50,13 @@ describe('updateBasicInfoAction', () => {
       })
       .mockResolvedValueOnce({ data: { scenario_id: null }, error: null });
     // 1行の読み出しと、確定したプレイヤーの数（2人）の両方に答える。
-    const read = { eq: () => read, maybeSingle, count: 2, error: null };
+    const read = {
+      eq: () => read,
+      limit: () => read,
+      maybeSingle,
+      count: 2,
+      error: null,
+    };
     updateEq.mockReturnValue({
       eq: updateEq,
       select: vi.fn().mockResolvedValue({
@@ -211,6 +217,7 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
         const updateEq = vi.fn(() => ({ eq: updateEq, select: saved }));
         const read = {
           eq: () => read,
+          limit: () => read,
           maybeSingle: async () => ({
             data: {
               created_by_id: 'host-1',

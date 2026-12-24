@@ -7772,6 +7772,91 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "リンクの追加・変更・削除は、参加者が開いた詳細に反映される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"リンクの追加・変更・削除は、参加者が開いた詳細に反映される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "168f1dcdd7c0b499e64bf42812a931b94783c46b9aa49d4aa9f95c9530faa71b",
+      "serialGroup": null,
+      "caseId": "session-detail-links-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "dade9d749e0052ae5b36d6fe17faf5e7570105634a9e0df864e09d3d623121bc",
+      "serialGroup": null,
+      "caseId": "session-detail-close-recruiting-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "5a0c44441bff7c910614eb2a5d020dada0495542ed6b3638088bcf50ed272c94",
+      "serialGroup": null,
+      "caseId": "session-detail-sheet-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "基本情報と GMメモは、保存して再読み込みしても変えた値のまま"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"基本情報と GMメモは、保存して再読み込みしても変えた値のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "f07d90fe28933d056a6df88dbfc975d9a5d71c39bd78fc9be6d29b6630527cea",
+      "serialGroup": null,
+      "caseId": "session-detail-edits-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "存在しないセッションの詳細を開くと、見つからないことを示すページが出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"存在しないセッションの詳細を開くと、見つからないことを示すページが出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "643f6b1059162c8290c397fd82da5a04a78294f3ce9b7a70d527972a62465038",
+      "serialGroup": null,
+      "caseId": "session-detail-not-found",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/session-history-detail.spec.ts",
       "titlePath": [
         "確定した参加者は終わったセッションを履歴の詳細で開ける"
@@ -8126,6 +8211,91 @@
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "リンクの追加・変更・削除は、参加者が開いた詳細に反映される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"リンクの追加・変更・削除は、参加者が開いた詳細に反映される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "168f1dcdd7c0b499e64bf42812a931b94783c46b9aa49d4aa9f95c9530faa71b",
+      "serialGroup": null,
+      "caseId": "session-detail-links-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "dade9d749e0052ae5b36d6fe17faf5e7570105634a9e0df864e09d3d623121bc",
+      "serialGroup": null,
+      "caseId": "session-detail-close-recruiting-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "5a0c44441bff7c910614eb2a5d020dada0495542ed6b3638088bcf50ed272c94",
+      "serialGroup": null,
+      "caseId": "session-detail-sheet-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "基本情報と GMメモは、保存して再読み込みしても変えた値のまま"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"基本情報と GMメモは、保存して再読み込みしても変えた値のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "f07d90fe28933d056a6df88dbfc975d9a5d71c39bd78fc9be6d29b6630527cea",
+      "serialGroup": null,
+      "caseId": "session-detail-edits-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "存在しないセッションの詳細を開くと、見つからないことを示すページが出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"存在しないセッションの詳細を開くと、見つからないことを示すページが出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "643f6b1059162c8290c397fd82da5a04a78294f3ce9b7a70d527972a62465038",
+      "serialGroup": null,
+      "caseId": "session-detail-not-found",
+      "variant": "detail",
       "binding": "main"
     },
     {
