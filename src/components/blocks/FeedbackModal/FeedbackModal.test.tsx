@@ -405,7 +405,7 @@ describe('FeedbackModal', () => {
 
   it('送信失敗時に入力を保持して再送信できる', async () => {
     vi.mocked(createFeedbackAction).mockResolvedValueOnce(
-      err(new Error('もう一度お試しください')),
+      err({ message: 'もう一度お試しください' }),
     );
     const user = userEvent.setup();
     const dialog = await renderDialog();

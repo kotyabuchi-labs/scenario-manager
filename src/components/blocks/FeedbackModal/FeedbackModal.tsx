@@ -30,6 +30,7 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { EDIT_FAILED_MESSAGE, POST_FAILED_MESSAGE } from './messages';
 import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
@@ -211,8 +212,8 @@ export const FeedbackModal = ({
     if (isPending || isPreparingScreenshot) return;
     setServerError(null);
     const failureMessage = isEditMode
-      ? '更新に失敗しました'
-      : '送信に失敗しました';
+      ? EDIT_FAILED_MESSAGE
+      : POST_FAILED_MESSAGE;
 
     startTransition(async () => {
       try {
@@ -221,7 +222,7 @@ export const FeedbackModal = ({
           : await createFeedbackAction(toFeedbackFormData(data));
 
         if (!result.success) {
-          setServerError(result.error?.message ?? failureMessage);
+          setServerError(result.error.message);
           return;
         }
       } catch {
