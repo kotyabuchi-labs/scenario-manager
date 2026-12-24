@@ -10,7 +10,7 @@
 | `contracts/*.json` | 手書き | 入口ごとに、確かめる観点・期待・実行条件 |
 | `scenarios/*.json` | 手書き | caseごとに、どの入口のどの観点を、どの実行条件で確かめるか |
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
-| `legacy-execution.json` | 手書き | app の test（`playwright.config.ts` の test）すべての扱い |
+| `legacy-execution.json` | 手書き | app の test（`playwright.legacy-local.config.ts` の test）すべての扱い |
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由、旧 test を移した理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
@@ -34,7 +34,7 @@
 
 | profile | 設定 | project | runtime | 使う場面 |
 | --- | --- | --- | --- | --- |
-| `app` | `playwright.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
+| `app` | `playwright.legacy-local.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
 | `isolated` | `playwright.isolated.config.ts`（`e2e/isolated/`） | `chromium` `mobile-chrome` | `next-production` | 自分専用のデータを作って変更・権限を確かめる |
 | `storybook` | `.storybook/playwright.config.ts` | `""`（空文字） | `storybook` | 部品・ページの状態の見た目と操作 |
 | `integration` | `vitest.integration.verified.config.ts` | `integration` | `vitest-node` | Action・RPC を DB 付きで直接呼ぶ |
@@ -188,7 +188,7 @@ isolated の test は、既定で PC（`chromium`）とスマホ（`mobile-chrom
 
 ### 5. app の test なら `legacy-execution.json` にも書く
 
-`playwright.config.ts` の test（profile `app`）は、tag の有無にかかわらず、project ごとに `legacy-execution.json` の1行が要る。isolated・Storybook・integration の test は要らない。
+`playwright.legacy-local.config.ts` の test（profile `app`）は、tag の有無にかかわらず、project ごとに `legacy-execution.json` の1行が要る。isolated・Storybook・integration の test は要らない。
 
 1. `pnpm e2e:ledger:update` を実行する。
 2. `legacy-tests.generated.json` の `registered` から、新しい test の `key` と `fingerprint` を写す（project ごとに1行ある）。
@@ -212,11 +212,11 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較元のSHA>
 ```
 
-テスト自体は profile ごとに流す。`test-results/` を消さないよう、出力先は別のフォルダーにする。
+テスト自体は profile ごとに流す。Storybook は、`test-results/` を消さないよう、出力先を別のフォルダーにする。
 
 | profile | コマンド |
 | --- | --- |
-| app | `pnpm test:e2e <spec> --output <別フォルダー>` |
+| app | `pnpm test:e2e:legacy:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
 | storybook | `pnpm test:storybook <spec> --output <別フォルダー>` |
 | isolated・integration | 専用DBが要る。`pnpm e2e:verify:changed --base <比較元> --no-shadow` で変更に関係するcaseだけを流す（Dockerとローカルの Supabase CLI が必要） |
 
@@ -318,7 +318,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 | `local` | 旧 test。専用DB（legacy-local）でそのまま流す |
 | `replacement` | 旧 test を、新しい case の test に置き換えた |
 | `existing-skip` / `existing-fixme` | 比較元で既に skip・fixme だった。成功には数えない |
-| `deferred-live` | 外部サイトに依存するため延期（`E2E_LIVE_IMPORT=1` のときだけ） |
+| `deferred-live` | 外部サイトに依存するため、どのコマンドでも流さない |
 
 ## 手順3: 契約・case を縮める
 

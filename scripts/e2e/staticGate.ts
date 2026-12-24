@@ -99,18 +99,20 @@ export const collectStaticState = async (
     integrationResult,
   ] = await Promise.allSettled([
     loadLedgerWithLocations(root),
-    discover({ root, profile: 'app', config: 'playwright.config.ts' }),
+    discover({
+      root,
+      profile: 'app',
+      config: 'playwright.legacy-local.config.ts',
+    }),
     discover({
       root,
       profile: 'storybook',
       config: '.storybook/playwright.config.ts',
-      setupProjects: [],
     }),
     discover({
       root,
       profile: 'isolated',
       config: 'playwright.isolated.config.ts',
-      setupProjects: [],
     }),
     discoverIntegration({ root }),
   ]);
