@@ -466,12 +466,19 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: true, officialComment: false },
     statusHistory: false,
   },
+  'feedback-vote-closed': {
+    operators: { applicant: 'applicant', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: true,
+  },
   'feedback-vote-user-deleted': {
     operators: { applicant: 'applicant' },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: true, officialComment: false },
-    statusHistory: false,
+    statusHistory: true,
   },
   // 画像と要素の付いた投稿の削除と、要素の画像の取得。投稿は Action が作る。
   'feedback-delete-images': {
