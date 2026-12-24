@@ -120,10 +120,10 @@ DM通知に未回答の登録済みの利用者が Discord でログインして
 
 ### Step 3-1. 確認のダイアログ
 
-- [ ] 完了
+- [x] 完了
 
-- 満たす criteria: `auth.dm.existing-cannot-dismiss`、`auth.dm.existing-close`、`auth.dm.pending`、`auth.dm.existing-save-failure`、`auth.dm.concurrent-answer-error`、`auth.dm.concurrent-answer-dismiss`、`auth.dm.explanation`、`auth.dm.optional-consent`、`auth.dm.change-later`、`auth.dm.delivery-caveat`、`auth.a11y.dm-dialog`、`auth.a11y.dm-focus`、`auth.a11y.dm-error`、`auth.layout.dm-mobile`
-- 対象ファイル: `src/app/(main)/_components/DiscordDmPrompt/`（`DiscordDmPrompt.tsx`・`useDiscordDmAnswer.ts`・Story・test・`index.ts`）、`src/components/blocks/DiscordDmConsent/` のテスト、`.storybook/tests/discord-dm-consent.spec.ts`（新規）、`e2e/ledger/contracts/`・`scenarios/`
+- 満たす criteria: `auth.dm.existing-cannot-dismiss`、`auth.dm.existing-close`、`auth.dm.pending`、`auth.dm.existing-save-failure`、`auth.dm.concurrent-answer-error`、`auth.dm.concurrent-answer-dismiss`、`auth.dm.explanation`、`auth.dm.optional-consent`、`auth.dm.change-later`、`auth.dm.delivery-caveat`、`auth.a11y.dm-dialog`、`auth.a11y.dm-focus`、`auth.a11y.dm-error`、`auth.layout.dm-mobile`、`auth.dm.existing-viewer-changed`（Batch 1 のレビューで、別の利用者に替わったときの約束として足した）
+- 対象ファイル: `src/app/(main)/_components/DiscordDmPrompt/`（`DiscordDmPrompt.tsx`・Story・test・`index.ts`）、`dmConsentScreens.test.tsx`（登録の3手順目と確認の両方を確かめる）、`.storybook/tests/discord-dm-consent.spec.ts`（新規）、`e2e/ledger/contracts/`・`scenarios/`
 - 変更内容:
   - 題名「Discordの通知」。押したあとの表示・失敗・回答済み・取り直しは component テストで確かめる
   - 回答済みと分かったら回答ボタンを「閉じる」に替え、Escape でも閉じられるようにする
@@ -154,7 +154,7 @@ DM通知に未回答の登録済みの利用者が Discord でログインして
   - テストの `next/headers` の共通モックには `get` が無いので、レイアウトと callback のテストで差し替える
   - プロフィール設定のスイッチは、最初に受け取った値を持ち続ける。/profile の上で回答したときに古い表示が残らないよう、受け取る値が変わったら保存値を合わせる
   - レイアウト: 本人の行に `discord_dm_answered_at` を足して読み、出すかどうかをサーバーで決める。利用者 ID を `key` にし、別の人に替わったら画面の状態を引き継がない
-  - isolated（PC・スマホ）: 目印のある未回答の人に出て、回答すると閉じ、開き直しても出ない／目印の無い未回答の人には開き直しても出ず、目印が付くと出る／受け取る・受け取らないのどちらで回答済みでも、目印があっても出ない
+  - isolated（PC・スマホ）: 目印のある未回答の人に出て、回答すると閉じ、開き直しても出ない／目印の無い未回答の人には開き直しても出ず、目印が付くと出る／受け取る・受け取らないのどちらで回答済みでも、目印があっても出ない／ホーム画面で確認を開いたまま別のタブでログアウトして回答すると、保存しなかったことを知らせ、閉じるとゲストの画面になる（`/home` は未ログインの要求を `/` へ転送するので、Action の応答が届くかを確かめる）
 
 ### Step 4-2. 文書をそろえる
 

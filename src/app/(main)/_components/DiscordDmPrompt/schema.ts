@@ -15,9 +15,13 @@ export const DISCORD_DM_ANSWER_FAILURE_MESSAGES = {
   failed: '回答を保存できませんでした。もう一度お試しください',
 } as const;
 
+/** 応答が届かず、保存できたかどうかが分からないときの文。 */
+export const DISCORD_DM_ANSWER_UNCONFIRMED_MESSAGE =
+  '回答を保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みしてください';
+
 /**
  * 回答を保存できなかった理由。画面の動きが理由ごとに変わる。
- * already-answered は閉じられるようにし、viewer-changed は画面を取り直し、failed は再試行を促す。
+ * already-answered と viewer-changed はもう答えられないので閉じられるようにし（閉じたあとに画面を取り直す）、failed は再試行を促す。
  */
 type DiscordDmAnswerFailureReason =
   keyof typeof DISCORD_DM_ANSWER_FAILURE_MESSAGES;

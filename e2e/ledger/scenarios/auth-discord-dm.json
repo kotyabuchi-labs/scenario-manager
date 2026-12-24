@@ -314,6 +314,68 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-dm-consent-focus",
+        "title": "DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.a11y.dm-focus"]
+      },
+      {
+        "caseId": "storybook-dm-consent-mobile",
+        "title": "スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.layout.dm-mobile"]
       }
     ]
   }

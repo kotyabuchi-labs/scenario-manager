@@ -276,6 +276,10 @@
   kind: behavior
   status: active
   statement: 別のタブで回答済みだと分かった利用者は、確認画面を閉じてアプリの利用を続けられる
+- id: auth.dm.existing-viewer-changed
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者へのDM確認を表示したあとに、別のタブでログアウトしたか別の利用者がログインしていたときは、その確認で回答すると保存しなかったことを示すエラーが表示され、確認を閉じると画面がいまのログインの状態に切り替わる
 - id: auth.avatar.refresh-failure
   kind: behavior
   status: active
@@ -360,7 +364,7 @@
   reason: 後の操作には保存できなかったことを表示し、すでに記録された回答を上書きしないと決めた（ユーザー確認 2026-12-20）
 - id: auth.decision.dm-viewer-check
   status: accepted
-  decision: 登録済みの人への確認の回答は、確認を表示した利用者といまログインしている利用者が同じときだけ保存する。違うとき・ログアウトしていたときは保存せず、画面をいまの状態に取り直す
+  decision: 登録済みの人への確認の回答は、確認を表示した利用者といまログインしている利用者が同じときだけ保存する。違うとき・ログアウトしていたときは保存せず、そのことを知らせ、閉じたあとに画面をいまの状態に取り直す
   reason: 確認を開いたまま別のアカウントでログインし直した人の回答にしないため。ログアウトした人を閉じられない確認に残さないため（ユーザー確認 2026-12-23）
 - id: auth.decision.dm-single-switch
   status: accepted

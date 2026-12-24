@@ -288,5 +288,75 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "登録済みの利用者への「Discordの通知」の確認を開くと「DiscordのDMで通知を受け取りますか？」にフォーカスが移る。1920pxでTabとShift+Tabをボタンの数の2周分より多く押しても、フォーカスはダイアログの中に留まる。幅360px・高さ560pxでは、お知らせ3種類と注意書きをスクロールで最後まで画面に出せ、横にはみ出さず、「受け取らない」「受け取る」のどちらも押せて、押すと確認が閉じる。",
+        "basis": [
+          ".storybook/tests/discord-dm-consent.spec.ts",
+          "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
+          "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+          "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+          "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/SignupModal/SignupModal.tsx#SignupModal",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "新規登録の「プロフィール設定」の3手順目を開くと「DiscordのDMで通知を受け取りますか？」にフォーカスが移る。1920pxでTabとShift+Tabをボタンの数の2周分より多く押しても、フォーカスはダイアログの中に留まる。幅360px・高さ560pxでは、お知らせ3種類と注意書きをスクロールで最後まで画面に出せ、横にはみ出さず、「受け取らない」「受け取る」のどちらも押せて、押すと登録が終わり「はじめる」が出る。",
+        "basis": [
+          ".storybook/tests/discord-dm-consent.spec.ts",
+          "src/components/blocks/SignupModal/SignupModal.stories.tsx",
+          "src/components/blocks/SignupModal/SignupModal.tsx",
+          "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
+          "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

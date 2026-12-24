@@ -7974,6 +7974,40 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/discord-dm-consent.spec.ts",
+      "titlePath": [
+        "DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/discord-dm-consent.spec.ts\",[\"DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6d90fdba85758637c4db632d2e097cf1c9aba0f3748b3ab0325001bf4b89bb5a",
+      "serialGroup": null,
+      "caseId": "storybook-dm-consent-focus",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/discord-dm-consent.spec.ts",
+      "titlePath": [
+        "スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/discord-dm-consent.spec.ts\",[\"スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f20ecfd7d2587c9926365ebba9c23a4dfcd575e2e73a2596b01379a79700ab3b",
+      "serialGroup": null,
+      "caseId": "storybook-dm-consent-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/feedback-browse-operations.spec.ts",
       "titlePath": [
         "スマホのフィードバック一覧で絞り込みのシートを開き、条件を変えてから一覧に戻れる"
