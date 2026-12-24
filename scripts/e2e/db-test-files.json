@@ -76,6 +76,10 @@
       "reason": "所有fixtureと実利用者JWTで、フィードバックの削除Actionの削除、本人以外と受付中でない投稿と不正なIDの拒否、票・コメント・履歴の連鎖の削除を検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/feedbackElements.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、要素の情報の読み書きの権限と、投稿と要素を作るRPCの保存・原子性・拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
@@ -176,12 +180,16 @@
       "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
     },
     {
-      "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
-      "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
+      "path": "src/app/api/feedback/elements/[feedbackId]/image/__tests__/route.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、要素の画像を取得できるのが運営だけであることと、返る内容を検証する。"
     },
     {
       "path": "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
-      "reason": "投稿の Action と表への直接の書き込みを利用者JWTで呼び、保存される値と拒否を専用DBで検証する。"
+      "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否と、運営だけが使う項目を利用者が決められないことを検証する。"
+    },
+    {
+      "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
+      "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
     },
     {
       "path": "src/db/__tests__/recordLogin.integration.test.ts",

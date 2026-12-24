@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { WarningCircle } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
+import { useImageLoadError } from './useImageLoadError';
 
 type FeedbackScreenshotProps = {
   url: string;
@@ -11,7 +11,7 @@ type FeedbackScreenshotProps = {
 
 /** 詳細に添付画像を表示し、読み込みに失敗したときは代替文を表示する。 */
 export const FeedbackScreenshot = ({ url }: FeedbackScreenshotProps) => {
-  const [hasLoadError, setHasLoadError] = useState(false);
+  const { hasLoadError, imageRef, handleError } = useImageLoadError();
 
   if (hasLoadError) {
     return (
@@ -37,13 +37,8 @@ export const FeedbackScreenshot = ({ url }: FeedbackScreenshotProps) => {
         alt="添付されたスクリーンショット"
         aria-hidden="true"
         loading="lazy"
-        // ハイドレーション前に読み込みが失敗すると onError は届かないので、付いた時点でも確かめる
-        ref={(image) => {
-          if (image?.complete && image.naturalWidth === 0) {
-            setHasLoadError(true);
-          }
-        }}
-        onError={() => setHasLoadError(true)}
+        ref={imageRef}
+        onError={handleError}
       />
     </a>
   );

@@ -1157,9 +1157,25 @@
       "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
       "policy": [
         {
+          "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",
+          "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
+          "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "c07281e463afdb026158b1409338429ed61649ac",
+      "policy": [
+        {
           "deltaId": "10e3ba5ea637fab3182ede5e3cee15ea327f1defd86e8848108529f5f1cf0ee1",
           "reason": "コメントの契約に、投稿のコメント数がコメントの件数と同じになることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-comment.json"
+        },
+        {
+          "deltaId": "4ddee7ce3c2607bcb3ff360f11204db7116fc231a141eee63a29ba2118ff4d35",
+          "reason": "投稿の契約に、運営だけが使う項目が空のまま保存されることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
         },
         {
           "deltaId": "4e4ea7e31b2ec775706f2bcee1b83f2b2cb7327b3a568f2c4c64636309725307",
@@ -1167,13 +1183,18 @@
           "reference": "e2e/ledger/scenarios/feedback-status.json"
         },
         {
-          "deltaId": "5e566470f490c6be7ec9357d247c58b911b951f074164836168a6fdf0cc54e57",
+          "deltaId": "70d44e1a6a778f532126981e3ed23b7b762e3731cacd995d2548298660aff721",
+          "reason": "投稿の契約に、種類・題名・詳細の正しくない投稿を理由別に拒否することの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "a51f0623e9e8977eecc7e0d6d6349a94e8d0d4b82ad942a030f7f7f185a2281f",
           "reason": "投稿の削除の契約に、票・コメント・状態の履歴も消えることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-delete.json"
         },
         {
           "deltaId": "a8cb09d8a28bfc7d88933dea28e8a40d41be3c09a16b18f68d6883cda2b789ed",
-          "reason": "投稿の削除の権限の契約に、DB を直接呼んだときの拒否の期待を書き足した。今までの拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reason": "投稿の削除の権限の契約に、DB を直接呼んだときの拒否の期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-delete.json"
         }
       ],

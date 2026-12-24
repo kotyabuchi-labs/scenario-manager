@@ -4,6 +4,15 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { deleteFeedbackAction, updateStatusAction } from '../actions';
 
+import {
+  readElementsAsModerator,
+  readOwnPosts,
+  sendPostWithImages,
+} from '@/__tests__/helpers/feedbackPosts';
+import {
+  failNextBucketOperation,
+  storedObjects,
+} from '@/__tests__/helpers/integrationBucket';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
   feedbackIdOf,
@@ -134,6 +143,108 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
       },
     );
   }
+
+  test(
+    '画像と要素の付いた投稿を消すと、要素の行も、保存先の画像2枚も無くなる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-delete-images',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        async (fixture, evidence) => {
+          const { actors, journal } = fixture;
+          const deleted = await sendPostWithImages(fixture);
+          const kept = await sendPostWithImages(fixture);
+          expect(storedObjects()).toHaveLength(4);
+
+          const result = await withIntegrationRequest(
+            actors['creator-only'],
+            journal.ownerTag,
+            () => deleteFeedbackAction(deleted.feedbackId),
+          );
+
+          expect(result.success).toBe(true);
+          // 消した投稿の分だけが無くなり、ほかの投稿の分は残る
+          expect(
+            (await readOwnPosts(actors['creator-only'])).map(
+              ({ feedback_id }) => feedback_id,
+            ),
+          ).toEqual([kept.feedbackId]);
+          expect(
+            (
+              await readElementsAsModerator(actors, [
+                deleted.feedbackId,
+                kept.feedbackId,
+              ])
+            ).map(({ feedback_id }) => feedback_id),
+          ).toEqual([kept.feedbackId]);
+          expect(storedObjects().map(({ key }) => key)).toEqual(kept.imageKeys);
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '保存先の画像を消せなければ投稿を残し、もう一度消すと投稿も画像も無くなる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-delete-image-failed',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        async (fixture, evidence) => {
+          const { actors, journal } = fixture;
+          const { feedbackId } = await sendPostWithImages(fixture);
+          const before = {
+            posts: await readOwnPosts(actors['creator-only']),
+            elements: await readElementsAsModerator(actors, [feedbackId]),
+            images: storedObjects(),
+          };
+          expect(before.posts).toHaveLength(1);
+          vi.mocked(revalidatePath).mockClear();
+          const remove = () =>
+            withIntegrationRequest(
+              actors['creator-only'],
+              journal.ownerTag,
+              () => deleteFeedbackAction(feedbackId),
+            );
+
+          failNextBucketOperation('delete');
+          expect((await remove()).success).toBe(false);
+          expect({
+            posts: await readOwnPosts(actors['creator-only']),
+            elements: await readElementsAsModerator(actors, [feedbackId]),
+            images: storedObjects(),
+          }).toEqual(before);
+          expect(revalidatePath).not.toHaveBeenCalled();
+
+          expect((await remove()).success).toBe(true);
+          expect(await readOwnPosts(actors['creator-only'])).toEqual([]);
+          expect(await readElementsAsModerator(actors, [feedbackId])).toEqual(
+            [],
+          );
+          expect(storedObjects()).toEqual([]);
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+      );
+    },
+  );
 
   test(
     '形の正しくないIDの削除を拒否し、投稿を保持する',

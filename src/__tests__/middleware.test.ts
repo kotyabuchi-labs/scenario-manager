@@ -27,6 +27,8 @@ const requestFrom = (path: string) =>
 
 const SCREENSHOT_PATH =
   '/api/feedback/screenshots/feedback/00000000-0000-4000-8000-000000000001';
+const ELEMENT_IMAGE_PATH =
+  '/api/feedback/elements/01KFVSER000000000000000001/image';
 const AVATAR_PATH = `/api/avatars/01KFVSER000000000000000001/${'a'.repeat(32)}`;
 
 const expectLimited = async (path: string) => {
@@ -61,6 +63,14 @@ describe('middleware の回数の制限', () => {
       for (const extension of ['png', 'jpg', 'webp']) {
         await expectLimited(`${SCREENSHOT_PATH}.${extension}`);
       }
+    },
+  );
+
+  it(
+    '選んだ要素の画像の API は、回数の上限に達した接続元に 429 を返し、先の処理に進まない',
+    { meta: { commonEvidence: ['feedback-element-image-rate-limited'] } },
+    async () => {
+      await expectLimited(ELEMENT_IMAGE_PATH);
     },
   );
 
