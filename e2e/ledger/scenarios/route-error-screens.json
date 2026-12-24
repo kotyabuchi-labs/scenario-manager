@@ -73,9 +73,7 @@
             "actorBindings": []
           }
         ],
-        "testBindings": [
-          "main"
-        ]
+        "testBindings": ["main"]
       }
     ]
   }

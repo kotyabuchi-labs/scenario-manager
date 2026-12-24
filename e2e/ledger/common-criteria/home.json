@@ -132,10 +132,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -198,10 +195,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -223,10 +217,7 @@
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -263,10 +254,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -329,10 +317,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -354,10 +339,7 @@
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -401,10 +383,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -467,10 +446,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -492,10 +468,7 @@
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -539,10 +512,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -605,10 +575,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -630,10 +597,7 @@
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -691,10 +655,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -757,10 +718,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -782,10 +740,7 @@
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -1020,10 +975,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -1086,10 +1038,7 @@
               },
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
@@ -1111,10 +1060,7 @@
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
-                "variants": [
-                  "desktop",
-                  "mobile"
-                ]
+                "variants": ["desktop", "mobile"]
               }
             ]
           }
