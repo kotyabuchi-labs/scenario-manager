@@ -897,7 +897,27 @@
       },
       {
         "id": "common.error.api-not-found",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "unreferenced",
+            "expectation": "どの投稿にも添付されていないキーには404を返す",
+            "evidence": [
+              {
+                "case": "auth-feedback-screenshot-unreferenced",
+                "variants": ["unreferenced-key"]
+              }
+            ]
+          },
+          {
+            "id": "object-missing",
+            "expectation": "投稿から参照されていても、保存先に画像が無ければ404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-object-missing"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-rate-limit",
@@ -919,7 +939,11 @@
           {
             "id": "expired-session",
             "expectation": "セッションが失効している呼び出しに401を返す",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-expired-session"
+              }
+            ]
           }
         ]
       },
@@ -952,7 +976,27 @@
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先からの読み取りに失敗したとき、応答にエラーの中身を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-storage-failure"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、応答にエラーの中身を含めない",
+            "evidence": []
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照を確かめられないとき、応答にエラーの中身を含めない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.visibility-unknown",
@@ -1001,7 +1045,17 @@
       },
       {
         "id": "common.error.api-rate-limit",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、検索せずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-rate-limited"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unauthenticated",
@@ -1841,7 +1895,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -1852,7 +1916,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で続きの取得が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -1870,15 +1949,50 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗したとき、0件の文も「すべて表示しました」の文も出ない",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、取得できなかったことと「再試行」が出て、押すと続きが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗しても、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -1974,7 +2088,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行にも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -1985,7 +2109,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で再試行が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -2003,7 +2142,22 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "縮めた一覧を一度も取得できていないまま再試行に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
@@ -2022,7 +2176,26 @@
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-retry-failed",
+            "expectation": "続きの取得の再試行にも失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "refetch-failed",
+            "expectation": "表示済みの一覧の取り直しと、その再試行に失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-refetch-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -2566,7 +2739,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行にも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -2577,7 +2760,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で再試行が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -2595,7 +2793,27 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "一覧を一度も取得できていないまま再試行に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          },
+          {
+            "id": "count-unavailable",
+            "expectation": "狭い画面で一覧を一度も取得できていないとき、絞り込みのシートは「0件を表示」と出さない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
@@ -2614,7 +2832,26 @@
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-retry-failed",
+            "expectation": "続きの取得の再試行にも失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "refetch-failed",
+            "expectation": "表示済みの一覧の取り直しと、その再試行に失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-refetch-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -2901,7 +3138,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -2912,7 +3159,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で続きの取得が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -2930,15 +3192,50 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、取得できなかったことと「再試行」が出て、押すと続きが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗しても、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",

@@ -498,21 +498,19 @@
       "common.error.api-forbidden",
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-not-found",
       "common.error.api-rate-limit",
-      "common.error.api-unauthenticated#expired-session",
       "common.error.api-unavailable",
       "common.error.auth-distinction",
       "common.error.authorization-unknown",
       "common.error.diagnostic-log",
       "common.error.read-result",
-      "common.error.safe-response",
+      "common.error.safe-response#auth-unavailable",
+      "common.error.safe-response#reference-unavailable",
       "common.error.visibility-unknown"
     ],
     "api:src/app/api/feedback/search/route.ts#GET": [
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-rate-limit",
       "common.error.api-unauthenticated",
       "common.error.api-unavailable",
       "common.error.api-unregistered",
@@ -1191,11 +1189,8 @@
       "common.error.safe-message"
     ],
     "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.read-empty-distinction",
-      "common.error.read-retry",
-      "common.error.refresh-preserve",
+      "common.error.login-prompt#user-info-unavailable",
+      "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
@@ -1238,10 +1233,8 @@
       "common.error.unregistered-prompt"
     ],
     "surface:39353aec2357b2efcb343fb70247e3eb50899a5f0c63c3e99f65daceb3c77557": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.read-empty-distinction",
-      "common.error.refresh-preserve",
+      "common.error.login-prompt#user-info-unavailable",
+      "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
@@ -2038,10 +2031,9 @@
       "common.error.unregistered-prompt"
     ],
     "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.read-empty-distinction",
-      "common.error.refresh-preserve",
+      "common.error.login-prompt#user-info-unavailable",
+      "common.error.read-empty-distinction#count-unavailable",
+      "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
@@ -2331,11 +2323,8 @@
       "common.error.unregistered-prompt"
     ],
     "surface:e4220500f523c61b9a333f5f39971a22eb147fc4ed7bc927a6ad12e82e83eba5": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.read-empty-distinction",
-      "common.error.read-retry",
-      "common.error.refresh-preserve",
+      "common.error.login-prompt#user-info-unavailable",
+      "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],

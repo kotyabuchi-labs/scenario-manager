@@ -8477,7 +8477,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-admin.spec.ts\",[\"選んだ時点の画像を読み込めないときは、代わりの文と要素のほかの情報が出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "a79ef700baba1000ff747381db739576cb5bc19aa250846e47446ec12c3db91a",
+      "fingerprint": "f1501932895214b9017f67382ea68ea6c56fb325b68a970744ae86840f4af533",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-image-error",
       "variant": "moderator-image-error-1920",
