@@ -14,6 +14,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { InputFingerprint } from './fingerprint';
 import type { GithubEventPolicy } from './githubEventSchema';
+import type { Inventory } from './inventorySchema';
 
 const staticBindingSchema = ciPartitionManifestSchema.pick({
   workflow: true,
@@ -41,6 +42,7 @@ type CiStaticReportOptions = {
   bootstrapApproval?: string | undefined;
   ledgerRebaselineApproval?: string | undefined;
   inputs?: InputFingerprint;
+  inventory: Inventory;
 };
 
 /** 静的ゲート成果物の欠落・古いイベント・別baselineも集約で拒否する。 */
@@ -49,7 +51,7 @@ export const assertCiStaticReport = (
   raw: unknown,
   policy: GithubEventPolicy,
   binding: CiStaticBinding,
-  options: CiStaticReportOptions = {},
+  options: CiStaticReportOptions,
 ) => {
   const report = reportSchema.parse(raw);
   if (
