@@ -9671,6 +9671,23 @@
     {
       "file": ".storybook/tests/session-applications.spec.ts",
       "titlePath": [
+        "GM の枠の申請は、GM が入れ替わることを確かめてから承認する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"GM の枠の申請は、GM が入れ替わることを確かめてから承認する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "04504edec9214d94a1f3775c4ac5936f4b88b61c869f582d7bdae10fc23431c3",
+      "serialGroup": null,
+      "caseId": "storybook-session-keeper-replace",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
         "主催者は申請者のページへ進み、並び替え、承認・拒否を確定できる"
       ],
       "project": "",

@@ -1322,7 +1322,6 @@
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
       "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:5e9a09287648ec72a345722f1e234390c5af840f65384ca772e7e04d607f8560": [
@@ -1519,7 +1518,6 @@
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
       "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:8064a6728128e5713e02307f915d9a920f4352e9f1f704775673575790d81c9a": [

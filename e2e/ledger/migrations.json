@@ -587,6 +587,31 @@
       ]
     },
     {
+      "base": "fa1642abbd2e1a019aca065bf9852648f25b8c3a",
+      "policy": [
+        {
+          "deltaId": "2004b43dce4eeeae787cab8c661f71ab38bfbdaf70bf9c0d4f069863cf47f24e",
+          "reason": "画面で見ていた枠から変わった申請の承認を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/sessions/participantAdapter.ts"
+        },
+        {
+          "deltaId": "82560ed10948220964fbf5ed7e4447a1c828813390bfd64a6153b58c22befa67",
+          "reason": "入れ替わったあとの前の GM の承認と、申請者による枠の変更を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        },
+        {
+          "deltaId": "eb41ee0b26dabe1ee8f6545d9bd1c7741ebb1a946363a352dc5a66d2bb254373",
+          "reason": "入れ替わったあとの前の GM の拒否の操作を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        },
+        {
+          "deltaId": "edc9ef40690f0c2de9063c95bfac1d08cf4b86e014a2a01711d496c8ff790d3e",
+          "reason": "GM の枠の申請を承認すると GM が決まる・入れ替わる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        }
+      ]
+    },
+    {
       "base": "0821100892d3a013a201702803d6e8b914ab8269",
       "policy": [
         {

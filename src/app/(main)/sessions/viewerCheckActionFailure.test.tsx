@@ -266,6 +266,7 @@ describe('利用者を確認できないときのセッションの操作', () =
         application={application}
         sessionId={sessionId}
         canReview
+        keeper={null}
       />
     );
     const operations: Operation[] = [

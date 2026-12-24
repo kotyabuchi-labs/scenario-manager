@@ -16,6 +16,7 @@ const meta = {
       scheduleDate: '2026-12-13',
       maxParticipantCount: 4,
       remainingSeatCount: 2,
+      keeper: null,
       scheduleTimeBlocks: [
         { startAt: '2026-12-13T05:00:00Z', endAt: '2026-12-13T09:00:00Z' },
       ],

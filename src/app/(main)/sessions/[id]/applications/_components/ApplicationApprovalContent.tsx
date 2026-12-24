@@ -6,6 +6,7 @@ import { isNil } from 'ramda';
 
 import {
   getApplicationOverview,
+  getExpectedKeeper,
   type OptimisticStatus,
 } from '../applicationOverview';
 import { searchParamsParsers } from '../searchParams';
@@ -79,6 +80,11 @@ export const ApplicationApprovalContent = ({
     isPlayerSeatFull,
     spectatorCount,
   } = getApplicationOverview(applications, optimisticStatuses, params, summary);
+  const keeper = getExpectedKeeper(
+    applications,
+    optimisticStatuses,
+    summary.keeper,
+  );
 
   // 操作したボタンは承認・拒否のあと一覧から消えるため、フォーカスを一覧の見出しへ移す。
   useEffect(() => {
@@ -155,6 +161,7 @@ export const ApplicationApprovalContent = ({
                       optimisticStatus={optimisticStatus}
                       isPlayerSeatFull={isPlayerSeatFull}
                       canReview={canReview}
+                      keeper={keeper}
                       onStatusChange={(userId, next) =>
                         updateOptimisticStatuses({ userId, status: next })
                       }

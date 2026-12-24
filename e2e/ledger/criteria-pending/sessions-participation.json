@@ -1,8 +1,6 @@
 [
   "sessions.participation.a11y.bulk-reject-error-focus",
   "sessions.participation.a11y.bulk-reject-focus",
-  "sessions.participation.a11y.keeper-replace-focus",
-  "sessions.participation.a11y.keeper-warning-described",
   "sessions.participation.a11y.review-error-announced",
   "sessions.participation.access.pending-rows-db",
   "sessions.participation.access.private-fields-db",
@@ -14,10 +12,7 @@
   "sessions.participation.review.bulk-reject-done",
   "sessions.participation.review.bulk-reject-in-progress-shown",
   "sessions.participation.review.bulk-reject-recruiting-hidden",
-  "sessions.participation.review.keeper-replace-cancel",
-  "sessions.participation.review.keeper-replace-warning",
   "sessions.participation.rule.bulk-reject-atomic",
   "sessions.participation.rule.bulk-reject-phase",
-  "sessions.participation.rule.bulk-reject-phase-rejected",
-  "sessions.participation.withdraw.keeper-warning"
+  "sessions.participation.rule.bulk-reject-phase-rejected"
 ]

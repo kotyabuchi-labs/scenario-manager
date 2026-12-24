@@ -106,6 +106,55 @@ test(
 );
 
 test(
+  'GM の枠の申請は、GM が入れ替わることを確かめてから承認する',
+  {
+    tag: [
+      '@case:storybook-session-keeper-replace',
+      '@variant:manager-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-sessions-参加申請管理--keeper-replace');
+    const card = page.getByRole('article', { name: 'つばささんの申請' });
+    const approveButton = card.getByRole('button', {
+      name: 'つばさの申請を承認する',
+      exact: true,
+    });
+    const dialog = page.getByRole('alertdialog', {
+      name: 'GMが入れ替わります',
+      exact: true,
+    });
+
+    await test.step('確認は、Escと「キャンセル」で閉じ、申請は残る', async () => {
+      await approveButton.click();
+      await expect(dialog).toContainText('はるかさんは参加から外れ');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await approveButton.click();
+      await expect(dialog).toBeVisible();
+      await dialog
+        .getByRole('button', { name: 'キャンセル', exact: true })
+        .click();
+      await expect(dialog).toHaveCount(0);
+      await expect(approveButton).toBeVisible();
+      await expect(page.getByText(/申請を承認しました$/)).toHaveCount(0);
+    });
+
+    await test.step('確認で承認すると、承認したことを知らせる', async () => {
+      await approveButton.click();
+      await dialog
+        .getByRole('button', { name: '承認する', exact: true })
+        .click();
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByRole('status')).toHaveText(
+        'つばささんの申請を承認しました',
+      );
+    });
+  },
+);
+
+test(
   '権限を確認できなかったときは、再試行でページを読み直す',
   {
     tag: [

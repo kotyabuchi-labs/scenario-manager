@@ -12,6 +12,7 @@ import {
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
   applicant,
+  CREATOR_ID,
   createDetail,
   createMember,
   gm,
@@ -446,6 +447,78 @@ describe('辞退', () => {
           expect(withdraw()).toBeNull();
         }
       }
+    },
+  );
+
+  it(
+    '参加している GM の操作のメニューにだけ辞退が出て、参加していない作成者と終わったセッションには出ない',
+    { meta: { criteria: ['sessions.participation.withdraw.keeper-entry'] } },
+    async () => {
+      const user = userEvent.setup();
+      const withdrawItem = async (
+        viewerId: string,
+        sessionPhase: SessionDetail['sessionPhase'],
+      ) => {
+        await openAs(viewerId, { sessionPhase });
+        await user.click(
+          screen.getByRole('button', { name: 'セッションの操作' }),
+        );
+        await screen.findAllByRole('menuitem');
+        return screen.queryByRole('menuitem', { name: '辞退する' });
+      };
+      for (const phase of [
+        'RECRUITING',
+        'PREPARATION',
+        'IN_PROGRESS',
+      ] as const) {
+        expect(await withdrawItem(gm.userId, phase), phase).toBeVisible();
+        expect(await withdrawItem(CREATOR_ID, phase), phase).toBeNull();
+      }
+      for (const sessionPhase of ['COMPLETED', 'CANCELLED'] as const) {
+        await openAs(gm.userId, { sessionPhase });
+        expect(screen.queryByText('辞退する')).toBeNull();
+      }
+    },
+  );
+
+  it(
+    'GM が操作のメニューから辞退を開くと、GM がいなくなることを説明として伝える',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.withdraw.keeper-warning',
+          'sessions.participation.a11y.keeper-warning-described',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const openMenu = async () => {
+        await user.click(
+          screen.getByRole('button', { name: 'セッションの操作' }),
+        );
+        return screen.findByRole('menuitem', { name: 'セッションを取り消す' });
+      };
+      await openAs(CREATOR_ID);
+      await openMenu();
+      expect(screen.queryByRole('menuitem', { name: '辞退する' })).toBeNull();
+
+      await openAs(gm.userId);
+      await openMenu();
+      await user.click(screen.getByRole('menuitem', { name: '辞退する' }));
+      const dialog = await screen.findByRole('dialog', {
+        name: 'セッションから辞退しますか？',
+      });
+      expect(within(dialog).getByText('GMがいなくなります。')).toBeVisible();
+      expect(dialog).toHaveAccessibleDescription(/GMがいなくなります/);
+      expect(dialog).not.toHaveTextContent('GMに参加辞退の連絡を送ります');
+      await user.type(reasonField(dialog), '都合がつかなくなった');
+      vi.mocked(withdrawFromSessionAction).mockResolvedValue(ok(undefined));
+      await press(user, dialog, '辞退する');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(withdrawFromSessionAction).toHaveBeenCalledExactlyOnceWith(id, {
+        reason: '都合がつかなくなった',
+      });
     },
   );
 

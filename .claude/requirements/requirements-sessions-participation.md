@@ -302,6 +302,10 @@
   kind: behavior
   status: active
   statement: セッションの GM が「辞退する」を押すと、辞退のダイアログに「GM がいなくなります」が表示される
+- id: sessions.participation.withdraw.keeper-entry
+  kind: behavior
+  status: active
+  statement: 確定した参加者として登録されている GM が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示され、参加していない作成者には表示されない
 - id: sessions.participation.withdraw.persists
   kind: behavior
   status: active
@@ -644,7 +648,7 @@
 - id: sessions.decision.participation-keeper-withdraw
   status: accepted
   decision: GM も辞退できる。辞退するとセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る。辞退のダイアログで GM がいなくなることを示す
-  reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる
+  reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる。入口は、GM には参加者の操作カードが無く、普段使わない操作なので「セッションの操作」のメニューに置く。参加者向けの「GM に連絡を送る」という案内は、GM 本人には当てはまらないので出さない
   rejected:
     - GM には辞退を出さない: GM が抜けるには、ほかの人の GM の申請を待つしかなくなる
 - id: sessions.decision.participation-bulk-reject-atomic

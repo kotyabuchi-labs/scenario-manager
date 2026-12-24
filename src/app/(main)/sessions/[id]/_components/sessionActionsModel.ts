@@ -44,6 +44,7 @@ const getManagerActions = (
   schedulePhase: string,
   sessionId: string,
   hasAvailabilitySubmission: boolean,
+  isConfirmedKeeper: boolean,
 ): SessionActionDescriptor[] => {
   const actions: SessionActionDescriptor[] = [];
   const availabilityActionLabel = hasAvailabilitySubmission
@@ -116,6 +117,18 @@ const getManagerActions = (
       icon: 'check-circle',
       variant: 'primary',
       dialog: 'complete',
+    });
+  }
+
+  if (isConfirmedKeeper) {
+    actions.push({
+      id: 'withdraw',
+      placement: 'menu',
+      type: 'button',
+      label: '辞退する',
+      icon: 'sign-out',
+      variant: 'danger',
+      dialog: 'withdraw',
     });
   }
 
@@ -209,6 +222,7 @@ const getAvailableSessionActions = (
   participantStatus?: string,
   sessionId?: string,
   hasAvailabilitySubmission = false,
+  isConfirmedKeeper = false,
 ): SessionActionDescriptor[] => {
   if (isEndedPhase(phase)) return [];
 
@@ -219,6 +233,7 @@ const getAvailableSessionActions = (
         schedulePhase,
         sessionId ?? '',
         hasAvailabilitySubmission,
+        isConfirmedKeeper,
       );
     case 'participant':
       return getParticipantActions(

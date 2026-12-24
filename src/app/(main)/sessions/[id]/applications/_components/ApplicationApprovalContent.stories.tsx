@@ -140,6 +140,7 @@ const summary: ApplicationSessionSummary = {
   scheduleDate: null,
   maxParticipantCount: 0,
   remainingSeatCount: 0,
+  keeper: null,
   scheduleTimeBlocks: [],
 };
 

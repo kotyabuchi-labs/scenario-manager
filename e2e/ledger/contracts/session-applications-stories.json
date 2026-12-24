@@ -223,5 +223,105 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:97051660786e3553ea075468719a4e5d55f8da4dbd66f0739ad1f6de82db55bf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの GM の交代のStoryで、交代の確認を開いてEscを押すと、確認が閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2e3f501cb77ccdbac262c5cc785747366ebe8662b4a187e87e3db97213ed4df6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの GM の交代のStoryで、交代の確認をEscで閉じたあと、同じ申請の「承認する」から確認をもう一度開ける。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2643d08c2a65c037d5aa7d5f3b888612c7bcea0d4c768bf742393968fc4c1b61",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの GM の交代のStoryで、交代の確認で「キャンセル」を押すと確認が閉じ、申請は残ったまま、承認の知らせも出ない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5e0b6b261e6220f9f6529961b20a56a2159dcaa80b43aae1e8b4a8fb0c3b4ccb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの GM の交代のStoryで、交代の確認で「承認する」を押すと、確認が閉じ、その人の申請を承認したことが表示される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

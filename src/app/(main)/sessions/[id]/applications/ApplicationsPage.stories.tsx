@@ -23,6 +23,7 @@ const summary: ApplicationSessionSummary = {
   scheduleDate: '2026-12-13T05:00:00Z',
   maxParticipantCount: 3,
   remainingSeatCount: 2,
+  keeper: null,
   scheduleTimeBlocks: [
     { startAt: '2026-12-13T05:00:00Z', endAt: '2026-12-13T09:00:00Z' },
   ],
@@ -143,6 +144,31 @@ export const SeatsFull: Story = {
 export const Ended: Story = {
   name: '完了',
   args: { summary: { ...summary, sessionPhase: 'COMPLETED' } },
+};
+
+/** GM が決まっているセッションに、GM の枠の申請が届いている。 */
+export const KeeperReplace: Story = {
+  name: 'GM の交代',
+  args: {
+    summary: {
+      ...summary,
+      keeper: {
+        userId: '01HUSER0000000000000000009',
+        userName: 'haruka',
+        nickname: 'はるか',
+      },
+    },
+    applications: [
+      application({
+        id: '01HUSER0000000000000000006',
+        name: 'tsubasa',
+        nickname: 'つばさ',
+        participantType: 'KEEPER',
+        appliedAt: '2026-11-29T05:00:00Z',
+        message: 'このシナリオは2回回したことがあります。',
+      }),
+    ],
+  },
 };
 
 /** 申請がまだ無い。 */
