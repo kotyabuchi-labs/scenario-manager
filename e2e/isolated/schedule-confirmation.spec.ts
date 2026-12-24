@@ -10,6 +10,7 @@ import {
   toScheduleInput,
 } from '../helpers/schedule-confirmation';
 import { ScheduleConfirmPage } from '../pages/schedule-confirm-page';
+import { SessionsPage } from '../pages/sessions-page';
 
 import type {
   CalendarAvailabilityData,
@@ -37,6 +38,9 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
       const operatorPage = await operatorContext.newPage();
       const observerPage = await observerContext.newPage();
       const confirm = new ScheduleConfirmPage(operatorPage);
+      const list = new SessionsPage(operatorPage);
+      const cardIn = (section: '参加予定' | '日程調整・募集中') =>
+        list.upcomingCard(section, `E2E session ${sessionId}`);
       const initial = await readScheduleSnapshot(operator.client, sessionId);
       expect(initial.session).toMatchObject({
         created_by_id: sessionFixture.creatorId,
@@ -99,9 +103,22 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
       ] as const;
       for (const { blocks, viewport, view } of steps) {
         await operatorPage.setViewportSize(viewport);
-        await confirm.goto(sessionId);
+        const isFirst = previousIds.length === 0;
+        if (isFirst) {
+          await list.gotoPersonal('upcoming');
+          await expect(cardIn('日程調整・募集中')).toHaveCount(1);
+          await expect(cardIn('参加予定')).toHaveCount(0);
+          await cardIn('日程調整・募集中').getByRole('link').click();
+          await operatorPage
+            .getByRole('link', { name: '日程を確定する', exact: true })
+            .filter({ visible: true })
+            .first()
+            .click();
+        } else {
+          await confirm.goto(sessionId);
+        }
         await expect(confirm.pageTitle).toBeVisible();
-        if (previousIds.length > 0) {
+        if (!isFirst) {
           await confirm.expectCandidates(first);
           await confirm.removeAllTimeBlocks();
         }
@@ -109,7 +126,13 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
         await confirm.expectCandidates(blocks);
         await confirm.confirm(view);
         await expect(confirm.successMessage).toBeVisible();
-        await operatorPage.reload();
+        if (isFirst) {
+          // 読み直さずに一覧へ移っても、カードは日程の決まった区画に移っている
+          await list.openPersonalFromMenu();
+          await expect(cardIn('参加予定')).toHaveCount(1);
+          await expect(cardIn('日程調整・募集中')).toHaveCount(0);
+        }
+        await confirm.goto(sessionId);
         await confirm.expectCandidates(blocks);
 
         const saved = await expectPersistedSchedule(
@@ -126,7 +149,7 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
             previousIds.includes(block.game_schedule_time_block_id),
           ),
         ).toBe(false);
-        if (previousIds.length === 0) {
+        if (isFirst) {
           // 初回の枠は表示月の月初以降に始まる。月をまたぐ場合は翌月に開始する枠を照合から外す。
           const displayMonth = localStart.slice(0, 7);
           const startsInDisplayMonth = (startAt: string) =>
