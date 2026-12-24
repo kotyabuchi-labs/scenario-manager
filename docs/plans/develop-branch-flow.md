@@ -128,32 +128,32 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 2-1. 6時間ごとの全件
 
-- [ ] 完了
+- [x] 完了
 
-- 対象ファイル: `.github/workflows/full-test-kick.yml`（新規）、`scripts/e2e/fullTestDue.ts` とテスト（新規）、`test.yml`
+- 対象ファイル: `.github/workflows/full-test-kick.yml`（新規）、`.github/scripts/full-test/kick.cjs`・`runs.cjs`（新規。依存の install が要らない `actions/github-script` で動かす。`issue-pipeline` と同じ形）、テスト `scripts/e2e/fullTest.test.ts`、`test.yml`
 - 変更内容: develop への push と cron `23 * * * *` で起動し、次のどれかなら何もしない: 全件が実行中／前回の全件の SHA が先端と同じ（成否を問わず、中断は除く）／前回の開始から6時間未満。どれでもなければ `workflow_dispatch` で develop の Test を起動する
-- `test.yml` の `push: develop` と週1回の `schedule` は消す。全件の run を `workflow_dispatch` だけにすると、「この SHA で全件が通った」を run の成功だけで判定でき、判定だけで終わった run と混ざらない。`GITHUB_TOKEN` からの起動でも `workflow_dispatch` は動く
+- `test.yml` の `push: develop` と週1回の `schedule` は消す。全件の run を `workflow_dispatch` だけにすると、「この SHA で全件が通った」を run の成功だけで判定でき、判定だけで終わった run と混ざらない。`GITHUB_TOKEN` からの起動でも `workflow_dispatch` は動く。`push`・`schedule` のイベントを読む `scripts/e2e/githubEvent.ts` などの分岐は使われなくなるので、Step 4-3 で消す
 - 切り替え前は develop が古いので、既定のブランチが develop のときだけ起動する
 
 ### Step 2-2. 全件が落ちたときの Issue
 
-- [ ] 完了
+- [x] 完了
 
-- 対象ファイル: `.github/workflows/full-test-report.yml`（新規。Test の `workflow_run`）
+- 対象ファイル: `.github/workflows/full-test-report.yml`（新規。Test の `workflow_run`）、`.github/scripts/full-test/report.cjs`（新規）
 - 変更内容: develop の `workflow_dispatch` の Test が失敗したら、Issue を1件作るか追記する。前回成功した SHA との比較リンクと、その間の PR を載せる。成功したら閉じる
 - 揺れと判断したときは、run の「Re-run all jobs」で流し直す
 
 ### Step 2-3. リリースの検査
 
-- [ ] 完了
+- [x] 完了
 
-- 対象ファイル: `.github/workflows/release-gate.yml`（新規）、`scripts/release/`（判定とテスト、新規）、`.github/workflows/deploy-cloudflare.yml`
+- 対象ファイル: `.github/workflows/release-gate.yml`（新規）、`.github/scripts/release/gate.cjs`（新規）とテスト `scripts/e2e/releaseGate.test.ts`、`.github/workflows/deploy-cloudflare.yml`
 - 変更内容: main 向けの PR のうち、head が `release/` か `hotfix/` のものに job `Release gate` を流す。全件の証拠・マージ結果の一致・本番用ビルドを確かめる。それ以外の head は、切り替え後は失敗にする
 - デプロイのあとに、本番の主な画面が開くことを確かめる step を足す。戻す先の版も実行結果に残す
 
 ### Step 2-4. リリースの手順をスキルにする
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.skillshare/skills/release/SKILL.md`（新規）と生成物
 - 変更内容: `/release` で、最後に全件が通った SHA を探す → `release/<日付>` を切る → 上の表を埋めた PR を main に作る → マイグレーションの適用と Bot のデプロイの要否を示して確認を取る。本番 DB への適用と main へのマージは、毎回こちゃぶちさんの承認を待つ
@@ -174,7 +174,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 - [ ] 完了
 
 - 2026-12-24 に、こちゃぶちさんの依頼で develop を main の `1849aae6` まで進めた。develop は main の履歴に含まれるので、強制 push も退避用の tag も要らない
-- 切り替えまでは develop に直接コミットを入れず、main から早送りするだけにする。`push: develop` の全件を何度も起動しないよう、合わせ直すのは Batch 2 が main に入ったあとと、切り替えの直前の2回にする
+- 切り替えまでは develop に直接コミットを入れず、main から早送りするだけにする。`push: develop` の全件を何度も起動しないよう、合わせ直すのは Batch 2 が main に入ったあと（`push: develop` が無くなる）と、切り替えの直前にする
 
 1. main のキューに入っている PR が終わるのを待ち、新しく入れない
 2. develop を main の先端まで早送りする（`git push origin origin/main:refs/heads/develop`。早送りできなければ止めて、develop だけにあるコミットを調べる）
@@ -199,6 +199,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 - [ ] PR を1件 develop のキューに通し、軽い検査だけで入ること、本番へのデプロイが動かないこと
 - [ ] 1回目の定期の全件が自動で始まること
+- [ ] その全件が終わったとき Full Test Report が動くこと（`GITHUB_TOKEN` で起動した run の終了で `workflow_run` が動くかは、公式の説明に明記が無い）。動かなければ `test.yml` の最後の job から呼ぶ
 
 問題があれば、既定のブランチと main のルールセットを元の値に戻し、PR の base を main に戻す。
 
@@ -242,6 +243,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 - [ ] 完了
 
 - 対象ファイル: `test.yml` の `reuse` job と main 向けの条件、`scripts/e2e/mergeQueueReuse.ts` とテスト、main のキュー用の全件の分岐、`feat/ui-local-test-prerequisite` の指定
+- `scripts/e2e/githubEvent.ts`・`githubEventSchema.ts`・`migrationBase.ts` などの `push`・`schedule` の分岐と、push 専用の外部承認（`E2E_LEDGER_BOOTSTRAP_APPROVAL` のうち push の分）、`docs/testing/e2e-quality.md` のその説明を消す。全件は `workflow_dispatch` だけになったため
 - PandaCSS の生成物の由来の証明（`scripts/e2e/pandaProvenance.ts` と、選択で使う `UNVERSIONED_RUNTIME_INPUT` の扱い）を消す。いまは証明が成立しておらず、消しても手元の選択は変わらない
 
 ### Review Checkpoint: Batch 4
@@ -272,7 +274,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 1. main から `hotfix/<名前>` を切って直す
 2. そのブランチで Test を手動で起動し、全件を通す（約20分）
 3. main への PR を Release gate に通してマージする
-4. 同じ修正を develop への PR でも入れる。忘れると、次のリリースが Release gate で止まる
+4. main を develop に取り込む PR を入れる（Merge commit。cherry-pick だと履歴がつながらず、次のリリースがコンフリクトしうる）。忘れると、次のリリースが Release gate で止まる
 
 ## ファイル一覧
 
@@ -283,8 +285,8 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 | `.github/workflows/full-test-kick.yml` | 全件を流す時期かを判定して起動する |
 | `.github/workflows/full-test-report.yml` | 全件の失敗を Issue にする |
 | `.github/workflows/release-gate.yml` | main に出してよいかの検査 |
-| `scripts/e2e/fullTestDue.ts` | 6時間・変更ありの判定 |
-| `scripts/release/` | 全件の証拠とマージ結果の照合、リリースの PR の本文 |
+| `.github/scripts/full-test/` | 6時間・変更ありの判定と、失敗の Issue |
+| `.github/scripts/release/` | 全件の証拠とマージ結果の照合 |
 | `.skillshare/skills/release/SKILL.md` | リリースの手順 |
 
 ### 変更ファイル

@@ -13,6 +13,7 @@ targets:
       # Codex を動かす側の手順（codex-implement）と、Claude の Artifact を使う手順（mock-design）は Codex では使えない
       # gen-test はユーザーとの確認と専用 DB を起動するテストの実行を含み、Codex ハーネスの制約（テストを流さない・DB に接続しない）と合わない
       # pr-artifact は PR に公開する手順で、Codex は PR を作らず外部へ接続しない
+      # release は本番 DB と main に触る手順で、ユーザーの承認を取りながら進める
       exclude:
         - build-feature
         - codex-implement
@@ -20,6 +21,7 @@ targets:
         - gen-test
         - mock-design
         - pr-artifact
+        - release
 
 ignore:
   - .DS_Store
