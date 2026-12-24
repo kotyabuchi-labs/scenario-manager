@@ -191,6 +191,34 @@ describe('必要観点と実登録の照合', () => {
     }
   });
 
+  it('絞った契約の既定観点は、絞る前の契約で判定する', () => {
+    const { ledger, inventory, contract, requirement } = fixture();
+    const declared = structuredClone(contract);
+    contract.requirements = [{ ...requirement, aspect: 'error-feedback' }];
+    const derive = (contracts?: typeof ledger.contracts) => {
+      const result = deriveRequirements(inventory, ledger, contracts);
+      return {
+        issues: result.issues.map(({ code }) => code),
+        deficiencies: result.deficiencies.map(({ aspect }) => aspect),
+        requirements: [
+          ...new Set(result.requirements.map(({ aspect }) => aspect)),
+        ],
+      };
+    };
+    expect(derive([declared])).toEqual({
+      issues: [],
+      deficiencies: [],
+      requirements: ['error-feedback'],
+    });
+    // 絞る前の契約を渡さない・渡した中に対象が無いときは、免除とみなす
+    for (const contracts of [undefined, []])
+      expect(derive(contracts)).toEqual({
+        issues: ['ALL_DEFAULT_ASPECTS_EXEMPT'],
+        deficiencies: ['persist'],
+        requirements: ['error-feedback'],
+      });
+  });
+
   it('許容layerと実行行の直積を作らない', () => {
     const { ledger, inventory } = fixture();
     const result = deriveRequirements(inventory, ledger);

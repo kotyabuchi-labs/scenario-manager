@@ -91,21 +91,18 @@ export const prepareVerificationDetails = async (
       root,
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     }),
     shared?.collection.isolated ??
       discover({
         root,
         profile: 'isolated',
         config: 'playwright.isolated.config.ts',
-        setupProjects: [],
       }),
     shared?.collection.storybook ??
       discover({
         root,
         profile: 'storybook',
         config: '.storybook/playwright.config.ts',
-        setupProjects: [],
       }),
     shared?.collection.integration ?? discoverIntegration({ root }),
   ]);

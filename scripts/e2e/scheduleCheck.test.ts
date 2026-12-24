@@ -72,7 +72,6 @@ describe('日程browserの実行入口', () => {
       root: '/repository',
       profile: 'isolated',
       config: 'playwright.isolated.config.ts',
-      setupProjects: [],
     });
     expect(validateLedger).toHaveBeenCalledOnce();
     expect(runIsolatedCheck).toHaveBeenCalledWith(

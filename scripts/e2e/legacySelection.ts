@@ -15,6 +15,8 @@ type LegacySelectionInput = {
   execution: unknown;
   currentLegacy: unknown;
   project: string;
+  /** 指定した spec だけを流す診断実行用。全登録の照合は省かない。 */
+  spec?: string | undefined;
 };
 
 const state = (
@@ -35,7 +37,7 @@ export const legacyAppEntries = (manifest: LegacyManifest) =>
   );
 
 /**
- * currentLegacyはguard付きdiscover(profile=app, setupProjects=[])を
+ * currentLegacyはguard付きdiscover(profile=app)を
  * buildLegacyへ渡して生成する。保存済み旧台帳の再代入は実行証跡にならない。
  */
 export const validateLegacyDiscovery = ({
@@ -79,14 +81,19 @@ export const createLegacySelection = (input: LegacySelectionInput) => {
     execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
   );
   const entries = legacyAppEntries(currentLegacy)
-    .filter((entry) => entry.project === input.project)
+    .filter(
+      (entry) =>
+        entry.project === input.project &&
+        (isNil(input.spec) || entry.file === input.spec),
+    )
     .filter(
       (entry) => dispositions.get(entry.key)?.disposition !== 'deferred-live',
     )
     .sort((left, right) =>
       left.key < right.key ? -1 : left.key > right.key ? 1 : 0,
     );
-  if (entries.length === 0) throw new Error('選択対象のprojectがありません。');
+  if (entries.length === 0)
+    throw new Error('選択対象のprojectまたはspecがありません。');
   const lines = entries.map((entry) => {
     if (
       !entry.project ||
