@@ -7432,6 +7432,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "通知が6件以上あると、パネルには新しい順に5件だけが並ぶ"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notification-bell.spec.ts\",[\"通知が6件以上あると、パネルには新しい順に5件だけが並ぶ\"],0]",
+      "profile": "isolated",
+      "fingerprint": "2c6390919a3cb2ee94eebff74a64a25fa55d4e98b9d3393b2a557d52cd962edf",
+      "serialGroup": null,
+      "caseId": "notification-bell-panel-latest-five",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/notifications.spec.ts",
       "titlePath": [
         "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"

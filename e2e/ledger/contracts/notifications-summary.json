@@ -6,7 +6,7 @@
       {
         "aspect": "response",
         "layers": ["integration"],
-        "expectation": "通知のfixtureで運営が状態を変えて投稿者あての通知を1件作ったあと、投稿者の新規リクエストでGETすると、HTTP 200とCache-Control: private, no-storeを返し、未読の件数1と、操作した人・フィードバックを埋め込んだその通知を新しい通知として返す。Action境界と同じ利用者Cookieでの観測とする。",
+        "expectation": "通知のfixtureで運営が状態を変えて投稿者あての通知を1件作ったあと、投稿者の新規リクエストでGETすると、HTTP 200とCache-Control: private, no-storeを返し、未読の件数1と、操作した人・フィードバックを埋め込んだその通知を新しい通知として返す。対象のセッション・公式のコメント・受け手の利用者が削除されたあとと、作られてから180日を過ぎた通知の削除の処理のあとは、消えた通知を件数にも一覧にも含めず、ほかの通知は残す。Action境界と同じ利用者Cookieでの観測とする。",
         "basis": [
           "docs/plans/notifications.md#step-20-1-通知を読む-adapter-と、ベル用の-route-handler",
           "src/app/api/notifications/summary/route.ts",
@@ -22,6 +22,54 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "session-deleted",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "comment-deleted",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "recipient-deleted",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "expired-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }

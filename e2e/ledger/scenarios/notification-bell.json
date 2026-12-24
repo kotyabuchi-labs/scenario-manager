@@ -132,6 +132,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["notifications.bell.mark-all-read-persists"]
+      },
+      {
+        "caseId": "notification-bell-panel-latest-five",
+        "title": "通知が6件以上あると、パネルには新しい順に5件だけが並ぶ",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/NotificationBell/NotificationBell.tsx#NotificationBell",
+            "aspect": "response",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.bell.panel-latest-five"]
       }
     ]
   }

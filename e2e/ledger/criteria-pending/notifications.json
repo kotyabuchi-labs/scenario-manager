@@ -1,21 +1,15 @@
 [
   "notifications.a11y.no-link-row",
-  "notifications.access.no-content-edit",
-  "notifications.bell.panel-latest-five",
   "notifications.create.application-received-keeper",
   "notifications.create.bulk-rejected",
   "notifications.create.keeper-replaced",
   "notifications.create.no-notice-on-scenario-cleared",
-  "notifications.create.no-self-notice",
   "notifications.create.no-voter-notice",
   "notifications.create.participant-withdrawn-keeper",
   "notifications.create.scenario-decided",
   "notifications.display.bulk-rejected",
   "notifications.display.keeper-replaced",
   "notifications.display.scenario-decided",
-  "notifications.lifecycle.recipient-deleted",
-  "notifications.lifecycle.retention",
-  "notifications.lifecycle.target-deleted",
   "notifications.link.left-session-followers-only",
   "notifications.link.left-session-public"
 ]

@@ -160,6 +160,13 @@ describe('固定catalogとのschema再現性', () => {
         c.triggers.pop();
       },
     },
+    {
+      title: '定期処理',
+      subject: 'scheduledJobs:',
+      change: (c: EnvironmentCatalog) => {
+        c.scheduledJobs.pop();
+      },
+    },
   ])('$titleが1件不足すれば拒否する', ({ subject, change }) => {
     const catalog = fixture();
     change(catalog);

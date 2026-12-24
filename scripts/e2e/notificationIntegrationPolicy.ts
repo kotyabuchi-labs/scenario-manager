@@ -51,7 +51,7 @@ const REMIND_SESSION = {
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
-/** 利用者の行だけを見る case（DM通知の設定、公開しない列）のセッション。 */
+/** セッションの中身に触れない case（DM通知の設定、公開しない列、通知の削除）のセッション。 */
 const USER_ROW_SESSION = {
   session: 'created',
   participants: ['creator-only', 'keeper-only', 'confirmed-player'],
@@ -90,6 +90,7 @@ export const NOTIFICATION_CASES: Readonly<
     operators: {
       'notify-creator': 'applicant',
       'notify-creator-on-reapply': 'applicant',
+      'notify-creator-keeper-once': 'applicant',
     },
     session: 'created',
     participants: [
@@ -136,7 +137,10 @@ export const NOTIFICATION_CASES: Readonly<
   },
   // 確定した参加者が辞退し、作成者に辞退の通知ができる。
   'notifications-create-participant-withdrawn': {
-    operators: { 'notify-creator-on-withdrawal': 'confirmed-player' },
+    operators: {
+      'notify-creator-on-withdrawal': 'confirmed-player',
+      'no-self-notice-on-keeper-withdrawal': 'keeper-only',
+    },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: null,
@@ -287,6 +291,27 @@ export const NOTIFICATION_CASES: Readonly<
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },
     statusHistory: true,
+  },
+  // 対象のセッション・コメントが消えると通知も消える。準備で参加者が辞退し、運営が状態を変えて公式のコメントを書く。
+  'notifications-lifecycle-target-deleted': {
+    operators: {
+      'session-deleted': 'creator-only',
+      'comment-deleted': 'creator-only',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  // 受け手の利用者が消えると、その人あての通知も消える。
+  'notifications-lifecycle-recipient-deleted': {
+    operators: { 'recipient-deleted': 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // 作られてから180日を過ぎた通知を消す。
+  'notifications-lifecycle-retention': {
+    operators: { 'expired-only': 'outsider' },
+    ...USER_ROW_SESSION,
   },
   // 通知の要約の読み出し。準備で運営が状態を変え、投稿者あての通知を1件作る。
   'notifications-summary-read': {

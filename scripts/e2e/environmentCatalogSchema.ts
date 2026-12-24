@@ -104,6 +104,15 @@ export const environmentCatalogSchema = z.strictObject({
       definition: named,
     }),
   ),
+  // pg_cron の定期処理。関数があっても、動かす job が無ければ約束は守られない
+  scheduledJobs: z.array(
+    z.strictObject({
+      name: named,
+      schedule: named,
+      command: named,
+      active: z.boolean(),
+    }),
+  ),
   auth: z.strictObject({
     usersIdType: text.nullable(),
     usersIdNotNull: z.boolean(),

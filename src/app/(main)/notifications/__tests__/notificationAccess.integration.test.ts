@@ -543,6 +543,10 @@ describe.sequential('通知の読み出しの利用者JWT境界', () => {
             { recipient_id: fixture.actors.outsider.identity.appUserId },
             { created_at: '2000-01-01T00:00:00Z' },
             { actor_id: null },
+            { session_id: fixture.session.sessionId },
+            { feedback_id: null },
+            { comment_id: null },
+            { feedback_status: 'DONE' },
           ] as const) {
             const updated = await creator.client
               .from('notifications')

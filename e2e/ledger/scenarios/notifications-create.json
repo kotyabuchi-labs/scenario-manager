@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "notifications-create-application-received",
-        "title": "参加申請で作成者に参加申請が届いた通知が1件できる",
+        "title": "参加申請で作成者と作成者でない GM に参加申請が届いた通知が1件ずつできる",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -35,6 +35,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "notify-creator-on-reapply",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "notify-creator-keeper-once",
             "actorBindings": [
               {
                 "role": "operator",
@@ -141,7 +153,7 @@
       },
       {
         "caseId": "notifications-create-participant-withdrawn",
-        "title": "確定した参加者の辞退で作成者に辞退の通知が1件できる",
+        "title": "確定した参加者の辞退で作成者と作成者でない GM に辞退の通知が1件ずつできる",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -165,10 +177,25 @@
                 "actor": "confirmed-player"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "no-self-notice-on-keeper-withdrawal",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.participant-withdrawn"]
+        "satisfies": [
+          "notifications.create.no-self-notice",
+          "notifications.create.participant-withdrawn"
+        ]
       },
       {
         "caseId": "notifications-create-no-notice-on-cancel",
@@ -261,7 +288,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.no-self-notice"]
       },
       {
         "caseId": "notifications-create-unread-on-create",
@@ -335,7 +363,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.date-confirmed"]
+        "satisfies": [
+          "notifications.create.date-confirmed",
+          "notifications.create.no-self-notice"
+        ]
       },
       {
         "caseId": "notifications-create-session-cancelled",
@@ -366,7 +397,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.session-cancelled"]
+        "satisfies": [
+          "notifications.create.no-self-notice",
+          "notifications.create.session-cancelled"
+        ]
       },
       {
         "caseId": "notifications-create-session-cancelled-by-phase",
@@ -396,7 +430,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.no-self-notice"]
       },
       {
         "caseId": "notifications-create-feedback-status-changed",
@@ -521,6 +556,111 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["notifications.lifecycle.feedback-deleted"]
+      },
+      {
+        "caseId": "notifications-lifecycle-target-deleted",
+        "title": "対象のセッション・コメントが削除されると、その対象の通知だけがすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/notifications/summary/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "session-deleted",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "comment-deleted",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.lifecycle.target-deleted"]
+      },
+      {
+        "caseId": "notifications-lifecycle-recipient-deleted",
+        "title": "利用者が削除されると、その利用者あての通知だけがすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/notifications/summary/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "recipient-deleted",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.lifecycle.recipient-deleted"]
+      },
+      {
+        "caseId": "notifications-lifecycle-retention",
+        "title": "作られてから180日を過ぎた通知だけが、既読・未読を問わず消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/notifications/summary/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "expired-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.lifecycle.retention"]
       }
     ]
   }

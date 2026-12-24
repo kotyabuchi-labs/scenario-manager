@@ -9,6 +9,7 @@ import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidenc
 import {
   createIntegrationAdminClient,
   withNotificationIntegrationFixture,
+  withUserRowRemoved,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
@@ -31,7 +32,6 @@ const CHECK =
   'action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability';
 const TAKEN = 'このユーザーIDは既に使用されています';
 
-type UserRow = Database['public']['Tables']['users']['Row'];
 type Fixture = NotificationIntegrationFixture;
 
 /** ほかの利用者の行が変わっていないことまで見るため、RLS を通さずに全員の行を読む。 */
@@ -110,18 +110,6 @@ const run = (
     operation,
   );
 
-/** 操作の間に作られた行を消し、fixture が作った行に戻す。 */
-const restoreUserRow = async (row: UserRow) => {
-  const admin = createIntegrationAdminClient();
-  const removed = await admin
-    .from('users')
-    .delete()
-    .eq('auth_user_id', row.auth_user_id);
-  if (!isNil(removed.error)) throw removed.error;
-  const { error } = await admin.from('users').insert(row);
-  if (!isNil(error)) throw error;
-};
-
 /** 利用者の行だけを消して未登録の状態にし、その本人の request の中で操作して、元の行に戻す。 */
 const withoutUserRow = (
   fixture: Fixture,
@@ -129,21 +117,9 @@ const withoutUserRow = (
   operation: () => Promise<void>,
 ) =>
   // request は始めるときに登録済みの本人かを確かめるので、行を消すのは request の中で行う
-  asUser(fixture, kind, async () => {
-    const removed = await createIntegrationAdminClient()
-      .from('users')
-      .delete()
-      .eq('user_id', appUserId(fixture, kind))
-      .select('*')
-      .single();
-    const row = removed.data;
-    if (isNil(row)) throw removed.error;
-    try {
-      await operation();
-    } finally {
-      await restoreUserRow(row);
-    }
-  });
+  asUser(fixture, kind, () =>
+    withUserRowRemoved(appUserId(fixture, kind), operation),
+  );
 
 describe.sequential('プロフィールの更新', () => {
   test(

@@ -148,6 +148,12 @@ const canonical = (catalog: EnvironmentCatalog) => ({
       definition: sqlKey(trigger.definition),
     })),
   ),
+  scheduledJobs: ordered(
+    catalog.scheduledJobs.map((job) => ({
+      ...job,
+      command: sqlKey(job.command),
+    })),
+  ),
   auth: { ...catalog.auth, roles: [...catalog.auth.roles].sort() },
 });
 
@@ -199,6 +205,7 @@ export const checkEnvironmentCatalog = (input: unknown) => {
     'policies',
     'functions',
     'triggers',
+    'scheduledJobs',
   ] as const)
     compare(category, current[category], expected[category]);
   for (const category of ['schema', 'auth'] as const)

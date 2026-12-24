@@ -83,6 +83,10 @@
       "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
     },
     {
+      "path": "src/app/(main)/notifications/__tests__/notificationLifecycle.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、対象・受け手の削除と180日の期限で通知が消えることを、実DBの連鎖と削除の関数で検証する。"
+    },
+    {
       "path": "src/app/(main)/profile/__tests__/discordDm.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、Discord DM通知の設定のActionとRPCが本人の受信設定と回答日時だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
     },
