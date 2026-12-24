@@ -1,4 +1,4 @@
-# セッション作成（失敗時の振る舞い） 要件定義書
+# セッション作成（招待した GM・失敗時の振る舞い） 要件定義書
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
@@ -16,7 +16,7 @@
 
 ### 対象
 
-セッション作成画面と、参加者・シナリオの検索、登録の失敗。
+セッション作成画面と、参加者・シナリオの検索、登録の失敗。GM として招待した人の扱い。
 
 ### 範囲外
 
@@ -33,6 +33,10 @@
 ## 6. 業務ルールと不変条件
 
 ```criteria
+- id: sessions.new.rule.invited-keeper
+  kind: invariant
+  status: active
+  statement: 作成者が GM 以外の枠で参加するセッションを、GM として招待した人を入れて作ると、招待の並びで最初の GM がそのセッションの GM になり、主催者として扱われる
 - id: sessions.new.rule.filter-failure
   kind: invariant
   status: active
@@ -72,7 +76,16 @@
 
 ## 9. 決定事項
 
-共通の判断は [共通エラーハンドリング](requirements-common.md) を参照する。
+エラーの共通の判断は [共通エラーハンドリング](requirements-common.md) を参照する。
+
+```decisions
+- id: sessions.decision.new-invited-keeper
+  status: accepted
+  decision: 作成のときに GM として招待した人を、セッションの GM（主催者）として登録する。GM を2人以上招待したときは、招待の並びで最初の人を GM にし、ほかの人は GM の枠の参加者のままにする
+  reason: 2026-12-24 にユーザーが決めた。招待した GM が申請を承認できず、申請や辞退の通知も届かなかった
+  rejected:
+    - 参加者としてだけ登録する: GM として招いた人が、申請の承認も日程の確定もできない
+```
 
 ## 10. 未決定事項
 

@@ -1,0 +1,65 @@
+[
+  {
+    "scenarioId": "home-load-errors",
+    "title": "ホームの取得の失敗と再試行",
+    "cases": [
+      {
+        "caseId": "storybook-home-load-error-retry",
+        "title": "取得に失敗した5つの区画と利用者情報の失敗の画面で、「再試行」を押すと取り直す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:0832b3afff9978998e151c37fb7a765acca2d9e90fcc157dad79be15dd2d4334",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0dc8e1cff5c3820f1f0d76058fc640c60c38353d300aafdfe2fb9fcf7eda69d2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:27f8cfacf5809cafbc6370f0615af5ec51b3c952e258e4ddb293f6514177f8af",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6d8f30242d5dc4dacd43f71dd2d1391688057dd1dce832d18f7bf7fc2831a56b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8f9d03064de1393161389a8d932a080790bb15c3d6ddbc15d9b5d697539060a4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fd2494ce59a583a9f77eb084e0da0aea65ac9afe41726f62fd08d59382a203e3",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

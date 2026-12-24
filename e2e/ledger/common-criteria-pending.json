@@ -9,7 +9,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result"
     ],
     "action:src/app/(main)/feedback/actions.ts#createCommentAction": [
@@ -101,7 +100,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result",
       "common.error.zero-affected"
     ],
@@ -455,7 +453,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result"
     ],
     "api:src/app/(auth)/auth/callback/route.ts#GET": [
@@ -730,11 +727,7 @@
     "page:src/app/(main)/home/page.tsx": [
       "common.error.announce",
       "common.error.login-prompt",
-      "common.error.partial-read",
-      "common.error.read-empty-distinction",
-      "common.error.read-retry",
       "common.error.refresh-preserve",
-      "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
     "page:src/app/(main)/notifications/page.tsx": [

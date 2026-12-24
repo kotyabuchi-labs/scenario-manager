@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LandingPage } from '../_components/landing';
 import MainLayout from './layout';
+import UserProfilePage from './users/[id]/page';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
@@ -22,6 +23,7 @@ import { GET as authCallback } from '@/app/(auth)/auth/callback/route';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
+import { ok } from '@/types/result';
 
 import type { ReactElement } from 'react';
 import type { Database } from '@/db/types';
@@ -142,6 +144,28 @@ vi.mock('@/lib/logger', () => ({
 }));
 vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => ({ env: { SCENARIO_IMAGES: bucket } }),
+}));
+vi.mock('./users/[id]/adapter', () => ({
+  getUserById: async (id: string) => {
+    const row = server.row;
+    return ok(
+      isNil(row) || row.user_id !== id
+        ? null
+        : {
+            userId: row.user_id,
+            userName: 'haruka',
+            nickname: row.nickname,
+            bio: null,
+            image: row.image,
+            createdAt: '2026-10-31T15:00:00',
+            lastloginAt: null,
+          },
+    );
+  },
+  getHostedRecruitments: async () => ok([]),
+  getUserPlayRecords: async () => ok({ records: [], isLimited: false }),
+  getCompletedPlays: async () => ok([]),
+  getUserReviews: async () => ok([]),
 }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('next/headers', () => ({
@@ -544,6 +568,55 @@ describe('認証のあと', () => {
       expect(await screen.findByText('はるかの内容')).toBeVisible();
       expect(currentUrl()).toBe('/sessions?view=list');
       expect(await userMenu()).toBeVisible();
+    },
+  );
+
+  /** 表示名を Discord の名前から変えて登録を終える。画面の取り直しは終わらせない。 */
+  const signUpAsAkari = async () => {
+    signIn();
+    const user = await openPage('/scenarios');
+    router.refresh.mockImplementation(() => {});
+    const nickname = await screen.findByRole('textbox', { name: /表示名/ });
+    await user.clear(nickname);
+    await user.type(nickname, 'あかり');
+    await completeSignup(user);
+    await waitFor(() => expect(signupDialog()).toBeNull());
+    return user;
+  };
+
+  it(
+    '登録を終えて「はじめる」を押すと、画面の取り直しを待たずに、登録で入れた表示名がヘッダーに出る',
+    { meta: { criteria: ['profile.signup.after-complete'] } },
+    async () => {
+      const user = await signUpAsAkari();
+
+      await user.click(
+        await screen.findByRole('button', { name: 'ユーザーメニュー: あかり' }),
+      );
+      expect(await screen.findByText('あかり')).toBeVisible();
+    },
+  );
+
+  it(
+    '登録を終えたあと、画面の取り直しを待たずにマイページを開くと、自分の利用者のページが出る',
+    { meta: { criteria: ['profile.signup.after-complete-my-page'] } },
+    async () => {
+      await signUpAsAkari();
+
+      const links = await screen.findAllByRole('link', { name: 'マイページ' });
+      // サイドメニューと、スマホのヘッダーのアバター
+      expect(links).toHaveLength(2);
+      for (const link of links) {
+        const [, id = ''] =
+          /^\/users\/([^/]+)$/.exec(link.getAttribute('href') ?? '') ?? [];
+        const { unmount } = render(
+          await UserProfilePage({ params: Promise.resolve({ id }) }),
+        );
+        expect(
+          screen.getByRole('heading', { level: 1, name: 'あかり' }),
+        ).toBeVisible();
+        unmount();
+      }
     },
   );
 });

@@ -10,11 +10,6 @@
       ]
     },
     {
-      "path": "src/app/(main)/profile/__tests__/adapter.test.ts",
-      "reason": "DB fixtureで利用者を作成し、プロフィールの取得・更新を実DBで検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
       "path": "src/app/(main)/scenarios/[id]/__tests__/adapter.test.ts",
       "reason": "DB fixtureでシナリオ・レビュー・参加予定を作成し、実アダプターを検証する。",
       "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
@@ -96,8 +91,16 @@
       "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
     },
     {
+      "path": "src/app/(main)/notifications/__tests__/notificationLifecycle.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、対象・受け手の削除と180日の期限で通知が消えることを、実DBの連鎖と削除の関数で検証する。"
+    },
+    {
       "path": "src/app/(main)/profile/__tests__/discordDm.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、Discord DM通知の設定のActionとRPCが本人の受信設定と回答日時だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
+    },
+    {
+      "path": "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、プロフィールの更新と初回の登録のActionが本人の行だけを保存し、未ログイン・他人の行・権限や認証の列への書き込みと、重なるユーザーID・2人目の登録を拒否することを検証する。"
     },
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
@@ -164,6 +167,10 @@
       "reason": "所有fixtureと実利用者JWTで、セッション作成RPCの本人拘束、匿名拒否と失敗時の全rollbackを検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/__tests__/keeperWithdrawal.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、作成者でない GM の辞退が、セッションの GM を空にして主催者の権限を外し、作成者が GM の枠の申請を承認できる状態に戻すことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/__tests__/participationNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加の出来事のActionが作る通知の種類・受け手・操作した人を、各利用者の通知を読み直して検証する。"
     },
@@ -198,6 +205,14 @@
     {
       "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
+    },
+    {
+      "path": "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botのチャンネル作成が途中で失敗しても、その場か定期処理で片付くことを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botが確認できない情報に基づくDMと、記録に失敗したDMの再送をしないことを検証する。Discord APIだけを偽物に置き換える。"
     }
   ],
   "mockedFiles": [
@@ -248,6 +263,10 @@
     {
       "path": "src/app/(main)/users/[id]/userDetail.test.tsx",
       "reason": "HTTPの応答をfetchで決めたSupabaseクライアントに差し替え、画面の表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/profile/profilePage.test.tsx",
+      "reason": "認証の応答だけを持つクライアントと本人の行に差し替え、画面の表示と操作を検証する。"
     },
     {
       "path": "src/lib/__tests__/currentUser.test.ts",

@@ -1,8 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
-import { assert, describe, expect, it } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { mockTodos } from '../_mocks';
 import { TodoSection } from './TodoSection';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 
 describe('TodoSection', () => {
   it('タスクの種類・件数・説明と、セッション名・操作のリンクを表示する', () => {
@@ -61,11 +65,24 @@ describe('TodoSection', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
-  it('取得に失敗したときはエラーを表示する', () => {
-    render(<TodoSection todos={null} />);
+  it(
+    '取得に失敗したときはエラーを表示する',
+    {
+      meta: {
+        criteria: ['home.error.todo-load'],
+        commonEvidence: ['home-todo-failure'],
+      },
+    },
+    () => {
+      render(<TodoSection todos={null} />);
 
-    expect(screen.getByText(/読み込めませんでした/)).toBeInTheDocument();
-    expect(screen.queryByText('0件')).not.toBeInTheDocument();
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
-  });
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '返事や提出が必要な卓を取得できませんでした',
+      );
+      expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
+      expect(screen.queryByText('返事や提出が必要な卓はありません')).toBeNull();
+      expect(screen.queryByText('0件')).not.toBeInTheDocument();
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    },
+  );
 });

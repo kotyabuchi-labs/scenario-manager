@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { DesktopHeader } from './DesktopHeader';
 
@@ -32,7 +32,6 @@ const meta = {
     backgrounds: { disable: true },
     nextjs: { appDirectory: true, navigation: { pathname: '/scenarios' } },
   },
-  args: { onLogout: fn(async () => {}) },
   decorators: [
     (Story) => (
       <div style={{ padding: '24px', background: 'var(--colors-bg-page)' }}>

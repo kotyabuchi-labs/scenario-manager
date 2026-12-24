@@ -21,8 +21,6 @@ type MainLayoutContentProps = PropsWithChildren<{
   isAuthenticated: boolean;
   /** 登録済みの利用者へのDM通知の確認。未ログイン・未登録なら null */
   discordDmPrompt: DiscordDmPromptProps | null;
-  /** PC ヘッダーのユーザーメニューから呼ぶログアウトの Server Action */
-  onLogout: () => Promise<void>;
 }>;
 
 /**
@@ -35,7 +33,6 @@ export const MainLayoutContent = ({
   children,
   isAuthenticated,
   discordDmPrompt,
-  onLogout,
 }: MainLayoutContentProps) => (
   <div className={styles.mainLayout_container}>
     <ResetListReturnPosition />
@@ -45,7 +42,7 @@ export const MainLayoutContent = ({
       <SideMenu />
       <div className={styles.mainLayout_column}>
         <GlobalHeader />
-        <DesktopHeader onLogout={onLogout} />
+        <DesktopHeader />
         <main className={styles.mainLayout_content}>{children}</main>
       </div>
       <BottomNav />

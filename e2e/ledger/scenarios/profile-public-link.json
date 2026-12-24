@@ -72,7 +72,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["profile.view.public-link"]
       }
     ]
   }

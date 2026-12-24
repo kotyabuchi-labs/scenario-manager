@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
@@ -9,6 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const routeError = new Error('Storybookでエラー画面を表示するためのデータ');
 
 const RouteErrorScreens = () => {
+  const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
@@ -31,6 +33,12 @@ const RouteErrorScreens = () => {
         <UserError
           error={routeError}
           retry={() => setUserRetries((count) => count + 1)}
+        />
+      </section>
+      <section aria-label="プロフィール設定" data-retry-count={profileRetries}>
+        <ProfileError
+          error={routeError}
+          retry={() => setProfileRetries((count) => count + 1)}
         />
       </section>
     </main>

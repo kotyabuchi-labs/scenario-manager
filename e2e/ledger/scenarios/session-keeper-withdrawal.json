@@ -1,0 +1,39 @@
+[
+  {
+    "scenarioId": "session-keeper-withdrawal",
+    "title": "GM の辞退",
+    "cases": [
+      {
+        "caseId": "session-keeper-withdrawal",
+        "title": "作成者でない GM の辞退でセッションの GM が空になり、GM の枠の申請を承認できる状態に戻る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-vacates",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.keeper-withdraw-vacates"]
+      }
+    ]
+  }
+]

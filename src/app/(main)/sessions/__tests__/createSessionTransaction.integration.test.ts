@@ -20,10 +20,11 @@ type Fixture = Parameters<
 >[0];
 type Operator = Fixture['actors']['creator-only' | 'keeper-only' | 'anonymous'];
 
-/** 作成者を KEEPER、承認済み参加者を招待メンバーとしてセッションを作る引数。 */
+/** 作成者（既定は KEEPER）と招待メンバーでセッションを作る引数。 */
 const rpcArguments = (
   fixture: Fixture,
-  invited: { userId: string; participantType: 'PLAYER' }[],
+  invited: { userId: string; participantType: 'PLAYER' | 'KEEPER' }[],
+  creatorType: 'KEEPER' | 'PLAYER' = 'KEEPER',
 ): CreateSessionRpcArgs => ({
   p_game_session_id: fixture.session.sessionId,
   p_user_id: fixture.actors['creator-only'].identity.appUserId,
@@ -35,7 +36,7 @@ const rpcArguments = (
   p_tools: null,
   p_is_beginner_friendly: false,
   p_visibility: 'PUBLIC',
-  p_creator_participant_type: 'KEEPER',
+  p_creator_participant_type: creatorType,
   p_initial_availability_time_blocks: [],
   p_invited_members: invited,
 });
@@ -211,6 +212,74 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
           completeIntegrationCheck(evidence, TARGET, 'atomicity');
         },
         { session: 'reserve-for-rpc' },
+      );
+    },
+  );
+
+  test(
+    '作成者がプレイヤーのとき、GM として招待した人の並びで最初の人がセッションの GM になり、主催者の操作ができる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-create-invited-keeper',
+          variant: 'invited-keepers',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        async (fixture, evidence) => {
+          const { actors, session } = fixture;
+          const keeper = actors['keeper-only'].identity.appUserId;
+          const secondKeeper = actors['confirmed-player'].identity.appUserId;
+          const result = await callRpc(
+            actors['creator-only'],
+            rpcArguments(
+              fixture,
+              [
+                { userId: keeper, participantType: 'KEEPER' },
+                { userId: secondKeeper, participantType: 'KEEPER' },
+              ],
+              'PLAYER',
+            ),
+          );
+          expect(result.error).toBeNull();
+          await session.recordCreated();
+
+          const { session: rows, participants } = await snapshot(fixture);
+          expect(rows).toEqual([
+            expect.objectContaining({
+              created_by_id: actors['creator-only'].identity.appUserId,
+              keeper_id: keeper,
+            }),
+          ]);
+          // GM が何人いても、参加者としては招待したとおりに残る
+          for (const userId of [keeper, secondKeeper])
+            expect(participants).toContainEqual({
+              user_id: userId,
+              participant_type: 'KEEPER',
+              participant_status: 'CONFIRMED',
+            });
+
+          // 主催者だけができる更新は、GM になった人には通り、2人目には通らない
+          const updateAs = async (kind: 'keeper-only' | 'confirmed-player') =>
+            (
+              await actors[kind].client
+                .from('game_sessions')
+                .update({ session_description: `${kind} が更新` })
+                .eq('game_session_id', session.sessionId)
+                .select('session_description')
+            ).data;
+          expect(await updateAs('keeper-only')).toEqual([
+            { session_description: 'keeper-only が更新' },
+          ]);
+          expect(await updateAs('confirmed-player')).toEqual([]);
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+        { session: 'reserve-for-rpc-with-keeper' },
       );
     },
   );

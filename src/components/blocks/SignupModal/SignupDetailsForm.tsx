@@ -1,11 +1,11 @@
 import { useWatch } from 'react-hook-form';
 import { isNil } from 'ramda';
 
-import { SIGNUP_DETAILS_MAX_LENGTH } from './schema';
 import * as styles from './styles';
 
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Textarea } from '@/components/elements/textarea';
+import { PROFILE_TEXT_MAX_LENGTH } from '@/lib/profileFields';
 
 import type { ComponentProps } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -32,8 +32,10 @@ export const SignupDetailsForm = ({
     useWatch({ control, name: 'favoriteScenarios' }) ?? '';
   const bioId = `${formId}-bio`;
   const bioCountId = `${bioId}-count`;
+  const bioErrorId = `${bioId}-error`;
   const scenariosId = `${formId}-favorite-scenarios`;
   const scenariosCountId = `${scenariosId}-count`;
+  const scenariosErrorId = `${scenariosId}-error`;
 
   return (
     <form
@@ -48,41 +50,49 @@ export const SignupDetailsForm = ({
       </div>
       <FormField
         id={bioId}
-        label={`自己紹介（${SIGNUP_DETAILS_MAX_LENGTH}文字以内）`}
+        label={`自己紹介（${PROFILE_TEXT_MAX_LENGTH}文字以内）`}
         error={errors.bio}
+        errorId={bioErrorId}
       >
         <Textarea
           id={bioId}
           rows={3}
           focusStyle="field"
-          maxLength={SIGNUP_DETAILS_MAX_LENGTH}
-          aria-describedby={bioCountId}
+          maxLength={PROFILE_TEXT_MAX_LENGTH}
+          aria-describedby={
+            isNil(errors.bio) ? bioCountId : `${bioCountId} ${bioErrorId}`
+          }
           aria-invalid={!isNil(errors.bio)}
           placeholder="例: TRPGが大好きです。CoC7版をメインに遊んでいます。"
           {...register('bio')}
         />
         <span id={bioCountId} className={styles.charCounter}>
-          {bio.length} / {SIGNUP_DETAILS_MAX_LENGTH}文字
+          {bio.length} / {PROFILE_TEXT_MAX_LENGTH}文字
         </span>
       </FormField>
 
       <FormField
         id={scenariosId}
-        label={`好きなシナリオ（${SIGNUP_DETAILS_MAX_LENGTH}文字以内）`}
+        label={`好きなシナリオ（${PROFILE_TEXT_MAX_LENGTH}文字以内）`}
         error={errors.favoriteScenarios}
+        errorId={scenariosErrorId}
       >
         <Textarea
           id={scenariosId}
           rows={2}
           focusStyle="field"
-          maxLength={SIGNUP_DETAILS_MAX_LENGTH}
-          aria-describedby={scenariosCountId}
+          maxLength={PROFILE_TEXT_MAX_LENGTH}
+          aria-describedby={
+            isNil(errors.favoriteScenarios)
+              ? scenariosCountId
+              : `${scenariosCountId} ${scenariosErrorId}`
+          }
           aria-invalid={!isNil(errors.favoriteScenarios)}
           placeholder="例: 狂気山脈、悪霊の家"
           {...register('favoriteScenarios')}
         />
         <span id={scenariosCountId} className={styles.charCounter}>
-          {favoriteScenarios.length} / {SIGNUP_DETAILS_MAX_LENGTH}文字
+          {favoriteScenarios.length} / {PROFILE_TEXT_MAX_LENGTH}文字
         </span>
       </FormField>
     </form>
