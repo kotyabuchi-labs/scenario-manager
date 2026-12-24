@@ -170,6 +170,14 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/app/(main)/feedback/__tests__/rateLimit.test.ts",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、投稿とコメントの回数の上限を、Actionから件数の問い合わせまでつなげて検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/FeedbackModal.limit.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、ダイアログを開いたあとに投稿の上限へ達したときの表示を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.test.ts",
       "reason": "Supabase SDKのfetchをvi.fnに固定し、投票のトグルが投票済みなら削除だけ・未投票なら追加だけを送ることを検証する。"
     },
