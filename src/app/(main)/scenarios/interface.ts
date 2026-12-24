@@ -15,11 +15,14 @@ type ScenarioWithRelations = Scenario & {
   reviewCount?: number;
 };
 
+// 検索する範囲。端が無い側は制限なし
+type SearchRange = { min?: number; max?: number };
+
 // 検索パラメータ
 type SearchParams = {
   systemIds?: string[];
-  playerCount?: { min: number; max: number };
-  playtime?: { min: number; max: number };
+  playerCount?: SearchRange;
+  playtime?: SearchRange;
   tagIds?: string[];
   scenarioName?: string;
   authorName?: string;
@@ -112,6 +115,7 @@ export type {
   ScenarioWithRelations,
   ScenarioListItem,
   SearchParams,
+  SearchRange,
   SortOption,
   ScenarioCategoryCounts,
   SearchResult,
