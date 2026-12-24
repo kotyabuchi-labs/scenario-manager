@@ -277,4 +277,11 @@ describe('TagsInput', () => {
       expect(listbox).toHaveAttribute('aria-expanded', 'true');
     });
   });
+
+  it('入れたタグに、利用者が書いた内容の印を付ける', () => {
+    render(<WithTags />);
+    for (const tag of screen.getAllByRole('option')) {
+      expect(tag).toHaveAttribute('data-user-value');
+    }
+  });
 });

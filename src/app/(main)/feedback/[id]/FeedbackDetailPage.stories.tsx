@@ -2,8 +2,10 @@ import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
   mockComments,
   mockDuplicateFeedback,
+  mockFeedbackContext,
   mockFeedbackDetail,
   mockFeedbackDetailWithScreenshot,
+  mockFeedbackElement,
 } from '../__mocks__/feedbackDetailMocks';
 import {
   authorFeedback,
@@ -82,6 +84,7 @@ export const AsAuthor: Story = {
       updatedAt: authorFeedback.createdAt,
       statusHistory: [],
       mergedFeedbacks: [],
+      element: null,
     },
   },
   parameters: {
@@ -158,6 +161,8 @@ export const AsModerator: Story = {
     isModerator: true,
     feedback: {
       ...mockFeedbackDetail,
+      ...mockFeedbackContext,
+      element: mockFeedbackElement,
       mergedFeedbacks: [],
       adminNote: '次のアップデートで対応予定です。',
     },

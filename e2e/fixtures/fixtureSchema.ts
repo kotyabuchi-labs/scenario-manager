@@ -64,6 +64,8 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     feedbackId: ulid,
     userId: ulid,
   }),
+  // 1つの投稿に1つまで。主キーは投稿のID。
+  z.strictObject({ kind: z.literal('feedback_elements'), feedbackId: ulid }),
   // 状態を変えるとトリガーが作る。変えた人は退会で null になる。
   z.strictObject({
     kind: z.literal('feedback_status_history'),
@@ -127,6 +129,8 @@ export const fixtureResourceKey = (resource: FixtureResource): string => {
       return `${resource.kind}:${resource.sessionId}:${resource.userId}`;
     case 'feedback_votes':
       return `${resource.kind}:${resource.feedbackId}:${resource.userId}`;
+    case 'feedback_elements':
+      return `${resource.kind}:${resource.feedbackId}`;
     case 'feedback_status_history':
       return `${resource.kind}:${resource.feedbackId}:${resource.changedAt}`;
     case 'user_scenario_preferences':
@@ -239,7 +243,8 @@ export const fixtureManifestSchema = z
           resource.kind === 'feedback_votes') &&
           has('feedbacks', resource.feedbackId) &&
           has('users', resource.userId)) ||
-        (resource.kind === 'feedback_status_history' &&
+        ((resource.kind === 'feedback_status_history' ||
+          resource.kind === 'feedback_elements') &&
           has('feedbacks', resource.feedbackId)) ||
         (resource.kind === 'game_schedule_time_blocks' &&
           has('game_sessions', resource.sessionId) &&

@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { parseHttpUrl } from '@/lib/httpUrl';
+
 const BOOTH_HOST = 'booth.pm';
 
 /** 配布 URL のホストから出典名を判定し、配布ページのリンクを返す。 */
@@ -8,14 +10,8 @@ export const getDistributionSource = (
 ): { label: string; url: string } | null => {
   if (isNil(distributeUrl)) return null;
 
-  let url: URL;
-  try {
-    url = new URL(distributeUrl);
-  } catch {
-    return null;
-  }
-
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  const url = parseHttpUrl(distributeUrl);
+  if (isNil(url)) return null;
 
   const { hostname, href } = url;
   if (hostname === BOOTH_HOST || hostname.endsWith(`.${BOOTH_HOST}`)) {
