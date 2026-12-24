@@ -335,6 +335,71 @@ describe('シナリオの取得の失敗', () => {
   );
 
   it(
+    '並び順や条件を変えた取得に失敗しても、表示済みのカードを残して失敗を知らせる',
+    { meta: { criteria: ['scenarios.browse.error.fetch-failed'] } },
+    async () => {
+      let isFailing = false;
+      vi.mocked(setFavoriteForCurrentUserAction).mockResolvedValue(
+        ok(undefined),
+      );
+      const { user, fetcher, requests } = setupScenarioBrowse({
+        select: (query) => {
+          if (isFailing) throw new Error('取得の失敗');
+          return query.get('sort') === 'oldest'
+            ? manyScenarios.toReversed()
+            : manyScenarios;
+        },
+      });
+      const shownNames = manyNames.slice(0, 20);
+      await waitFor(() => expect(cardNames()).toEqual(shownNames));
+
+      isFailing = true;
+      await chooseSort(user, '古い順');
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(FETCH_ERROR_MESSAGE);
+      expect(cardNames()).toEqual(shownNames);
+      expect(screen.getByText('検索結果：45件')).toBeInTheDocument();
+      expect(loadMoreButton()).not.toBeInTheDocument();
+      // 続けて条件を変えた取得にも失敗しても、残したカードは消えない。
+      await user.type(searchBox(), '海辺{Enter}');
+      await waitFor(() => expect(requests().at(-1)).toContain('q=海辺'));
+      await waitFor(() =>
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          FETCH_ERROR_MESSAGE,
+        ),
+      );
+      expect(cardNames()).toEqual(shownNames);
+
+      // 残したカードのお気に入りも、保存した状態になる。
+      const favorite = () =>
+        screen.getAllByRole('button', { name: /お気に入り/ })[0] as HTMLElement;
+      await user.click(favorite());
+      await waitFor(() =>
+        expect(favorite()).toHaveAttribute('aria-pressed', 'true'),
+      );
+
+      // 再試行の応答を待つ間も、押したボタンが残ってフォーカスを失わない。
+      isFailing = false;
+      const response = Promise.withResolvers<void>();
+      const search = fetcher.getMockImplementation();
+      fetcher.mockImplementationOnce(async (...args) => {
+        await response.promise;
+        return search?.(...args) ?? failedResponse();
+      });
+      const retry = await screen.findByRole('button', { name: '再試行' });
+      await user.click(retry);
+      await waitFor(() => expect(retry).toHaveTextContent('読み込み中...'));
+      expect(retry).toHaveFocus();
+      expect(cardNames()).toEqual(shownNames);
+      response.resolve();
+      await waitFor(() =>
+        expect(cardNames()).toEqual(manyNames.toReversed().slice(0, 20)),
+      );
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it(
     '条件が長すぎると検索せず、alert で知らせて、それまでの結果と入力を残す',
     {
       meta: {

@@ -1,6 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { loadSearchParams, toSearchParams } from '../searchParams';
 import { scenarios } from './ScenarioListPanel/fixtures';
 
 import {
@@ -28,6 +30,9 @@ beforeEach(() => {
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
+
+/** つまみを持ったまま待つ時間。止まってから反映するまでの待ち（300ms）より長くする */
+const HOLD_DURATION_MS = 500;
 
 type Browse = ReturnType<typeof setupScenarioBrowse>;
 
@@ -66,7 +71,74 @@ const raiseMinimum = async ({ user }: Browse, name: string) => {
   await user.keyboard('{ArrowRight}');
 };
 
+/** 見つからない名前の扱いだけは、検索 API と同じ変換で決める一覧 */
+const setupUnknownNames = async () => {
+  const browse = setupScenarioBrowse({
+    select: (query) =>
+      toSearchParams(loadSearchParams(query)).hasUnmatched ? [] : scenarios,
+  });
+  await waitFor(() => expect(cardNames()).toEqual(allNames));
+  return browse;
+};
+
+/** 見つからない名前の知らせ。検索中の表示も status なので、文で選ぶ */
+const unknownNameStatus = async (message: string) => {
+  const status = (await screen.findByText(message)).closest(
+    'output, [role="status"]',
+  );
+  expect(status).toBeInTheDocument();
+};
+
 describe('検索欄での検索', () => {
+  it(
+    '登録されていないタグ・システムを含めて検索すると、0件になり、見つからないことを知らせる',
+    { meta: { criteria: ['scenarios.browse.keyword.unknown-name-included'] } },
+    async () => {
+      const browse = await setupUnknownNames();
+      for (const [query, message] of [
+        ['tags:未登録', 'タグ『未登録』は見つかりません'],
+        ['system:不明', 'システム『不明』は見つかりません'],
+      ] as const) {
+        await search(browse, query);
+        await unknownNameStatus(message);
+        expect(
+          await screen.findByText(
+            '条件に一致するシナリオが見つかりませんでした',
+          ),
+        ).toBeVisible();
+        expect(screen.getByText('検索結果：0件')).toBeInTheDocument();
+        expect(cardNames()).toEqual([]);
+
+        await search(browse, '');
+        await waitFor(() => expect(cardNames()).toEqual(allNames));
+        expect(screen.queryByText(message)).not.toBeInTheDocument();
+      }
+    },
+  );
+
+  it(
+    '登録されていないタグ・システムを除いて検索すると、見つからないことを知らせ、その条件が無いときと同じ結果を出す',
+    { meta: { criteria: ['scenarios.browse.keyword.unknown-name-excluded'] } },
+    async () => {
+      const browse = await setupUnknownNames();
+      for (const [query, message] of [
+        ['-tags:未登録', 'タグ『未登録』は見つかりません'],
+        ['-system:不明', 'システム『不明』は見つかりません'],
+      ] as const) {
+        const requestCount = browse.requests().length;
+        await search(browse, query);
+        await unknownNameStatus(message);
+        await waitFor(() =>
+          expect(browse.requests().length).toBeGreaterThan(requestCount),
+        );
+        await waitFor(() =>
+          expect(screen.queryByText('検索中')).not.toBeInTheDocument(),
+        );
+        expect(cardNames()).toEqual(allNames);
+      }
+    },
+  );
+
   it(
     '入力している間は結果も URL も変わらず、Enter で検索する',
     { meta: { criteria: ['scenarios.browse.keyword.enter-to-search'] } },
@@ -391,6 +463,55 @@ describe('一覧の URL', () => {
       expect(filterPanel().getByText('2〜4人')).toBeVisible();
       expect(filterPanel().getByText('3〜6時間')).toBeVisible();
       expect(category('プレイ済み')).toBeChecked();
+    },
+  );
+});
+
+describe('左の絞り込みのスライダー', () => {
+  it(
+    '動かしている間は結果も URL も変わらず、離した時点で変わる',
+    { meta: { criteria: ['scenarios.browse.filter.slider-on-release'] } },
+    async () => {
+      // jsdom には大きさが無いので、スライダーの帯だけ幅 100px として扱う。
+      const track = new DOMRect(0, 0, 100, 10);
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        track,
+      );
+      for (const [name, param] of [
+        ['プレイ人数', 'minPlayer'],
+        ['プレイ時間', 'minPlaytime'],
+      ] as const) {
+        const { user, requests, onUrlUpdate, lastUrl, unmount } =
+          await setupNarrowed();
+        const [minimum] = await filterPanel().findAllByRole('slider', { name });
+        if (isNil(minimum)) throw new Error(`${name}のつまみがありません。`);
+        const before = minimum.getAttribute('aria-valuenow');
+
+        await user.pointer([
+          { keys: '[MouseLeft>]', target: minimum, coords: { x: 0, y: 5 } },
+          { target: minimum, coords: { x: 50, y: 5 } },
+        ]);
+        await waitFor(() =>
+          expect(minimum).not.toHaveAttribute('aria-valuenow', before),
+        );
+        await act(
+          () => new Promise((resolve) => setTimeout(resolve, HOLD_DURATION_MS)),
+        );
+        expect(requests()).toEqual(['']);
+        expect(onUrlUpdate).not.toHaveBeenCalled();
+        expect(cardNames()).toEqual(allNames);
+
+        const moved = minimum.getAttribute('aria-valuenow');
+        await user.pointer({
+          keys: '[/MouseLeft]',
+          target: minimum,
+          coords: { x: 50, y: 5 },
+        });
+        await waitFor(() => expect(cardNames()).toEqual([seaside?.name]));
+        expect(requests()).toEqual(['', `${param}=${moved}`]);
+        await waitFor(() => expect(lastUrl()?.get(param)).toBe(moved));
+        unmount();
+      }
     },
   );
 });
