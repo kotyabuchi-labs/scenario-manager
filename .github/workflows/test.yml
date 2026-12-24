@@ -217,10 +217,6 @@ jobs:
           binary="$(command -v supabase)"
           test "$(head -c 4 "$binary" | od -An -tx1 | tr -d '[:space:]')" = 7f454c46
           test "$(supabase --version)" = 2.75.0
-      # 起動のときに取らせると、レジストリの混雑で理由が残らないまま落ちる。
-      - &pull-supabase-images
-        name: Pull Supabase images
-        run: bash scripts/ci/pull-supabase-images.sh
       - id: verify
         run: pnpm e2e:ci shard integration
         env:
@@ -263,7 +259,6 @@ jobs:
       - *download-plan
       - *setup-supabase
       - *verify-supabase
-      - *pull-supabase-images
       - &install-chromium
         run: pnpm exec playwright install --with-deps chromium
       - id: verify
@@ -343,7 +338,6 @@ jobs:
       - *download-plan
       - *setup-supabase
       - *verify-supabase
-      - *pull-supabase-images
       - *install-chromium
       - id: verify
         run: pnpm e2e:ci shard legacy-desktop
@@ -384,7 +378,6 @@ jobs:
       - *download-plan
       - *setup-supabase
       - *verify-supabase
-      - *pull-supabase-images
       - *install-chromium
       - id: verify
         run: pnpm e2e:ci shard legacy-mobile
