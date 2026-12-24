@@ -1,0 +1,5 @@
+[
+  "auth.viewer.api-unavailable",
+  "auth.viewer.api-unregistered",
+  "auth.viewer.unregistered-denied"
+]

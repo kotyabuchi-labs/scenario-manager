@@ -92,6 +92,23 @@ test.describe('シナリオの検索条件', () => {
       } else {
         await expect(panel).toBeVisible();
         await expect(trigger).toBeHidden();
+        const panelItems = await scenariosPage.getFilterItems();
+        expect(panelItems.length).toBeGreaterThan(0);
+
+        // 一覧の領域の幅が 1072px を下回ると、左のパネルが同じ項目のシートに替わる
+        await scenariosPage.resizeListArea(1072);
+        await expect(panel).toBeVisible();
+        await expect(trigger).toBeHidden();
+        await scenariosPage.resizeListArea(1071);
+        await expect(panel).toBeHidden();
+        await expect(trigger).toBeVisible();
+        await trigger.click();
+        await expect(sheet).toBeVisible();
+        expect(await scenariosPage.getFilterItems()).toEqual(panelItems);
+        await page.keyboard.press('Escape');
+        await expect(sheet).toBeHidden();
+        await scenariosPage.resizeListArea(1072);
+        await expect(panel).toBeVisible();
       }
 
       const filters = isMobile ? sheet : panel;
@@ -105,9 +122,30 @@ test.describe('シナリオの検索条件', () => {
       ).toHaveCount(0);
 
       if (isMobile) {
-        await sheet.getByRole('button', { name: /^\d+件を表示$/ }).click();
+        // 1回押すと「含む」、2回押すと「除外」になる
+        const system = sheet
+          .getByRole('group', { name: 'システム', exact: true })
+          .getByRole('checkbox')
+          .first();
+        const show = sheet.getByRole('button', { name: /^\d+件を表示$/ });
+        const initialLabel = await show.innerText();
+        await system.click();
+        await expect(page).toHaveURL(/(?:\?|&)systems=/);
+        await system.click();
+        await expect(page).toHaveURL(/(?:\?|&)notSystems=/);
+        await expect(show).not.toHaveText(initialLabel);
+        const count = Number.parseInt(await show.innerText(), 10);
+        await show.click();
         await expect(sheet).toBeHidden();
-        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        // 条件を選ぶとボタンに条件の数が付くため、名前の先頭で探す
+        await expect(scenariosPage.filterButton).toHaveAttribute(
+          'aria-expanded',
+          'false',
+        );
+        await expect(scenariosPage.resultCount).toHaveText(
+          `検索結果：${count}件`,
+        );
+        await expect(page).toHaveURL(/(?:\?|&)notSystems=/);
       }
     },
   );
@@ -478,31 +516,50 @@ test.describe('シナリオの検索条件', () => {
       ],
     },
     async ({ page }) => {
-      await scenariosPage.openFilters();
-      await scenariosPage.filters
-        .locator('[data-scope="radio-group"][data-part="item"]')
-        .filter({ hasText: 'お気に入り' })
-        .click();
-
+      const personalCategories = ['お気に入り', 'プレイ済み', '未プレイ'];
       const dialog = page.getByRole('dialog', { name: 'ログイン / 新規登録' });
-      await expect(dialog).toBeVisible();
-      await expect(dialog).toContainText(
-        'お気に入りやプレイ記録で絞り込むにはログインが必要です。',
-      );
-      await expect(page).not.toHaveURL(/(?:\?|&)is=fav(?:&|$)/);
-      // 選択を取り消したので、本物のラジオ（読み上げに使われる）も「すべて」のまま。
-      // ダイアログ（モーダル）が開いている間は他の部分が支援技術から隠れるため、閉じてから確かめる
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
+      await scenariosPage.openFilters();
       const category = scenariosPage.filters.getByRole('radiogroup', {
         name: '分類',
       });
-      await expect(
-        category.getByRole('radio', { name: /^すべて/ }),
-      ).toBeChecked();
-      await expect(
-        category.getByRole('radio', { name: 'お気に入り' }),
-      ).not.toBeChecked();
+      const items = category.locator(
+        '[data-scope="radio-group"][data-part="item"]',
+      );
+      // 件数は「すべて」にだけ付く
+      await expect(items).toHaveText([/^すべて.*\d$/, ...personalCategories]);
+
+      for (const name of personalCategories) {
+        await items.filter({ hasText: name }).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toContainText(
+          'お気に入りやプレイ記録で絞り込むにはログインが必要です。',
+        );
+        await expect(page).not.toHaveURL(/(?:\?|&)is=/);
+        // 選択を取り消したので、本物のラジオ（読み上げに使われる）も「すべて」のまま。
+        // ダイアログ（モーダル）が開いている間は他の部分が支援技術から隠れるため、閉じてから確かめる
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expect(
+          category.getByRole('radio', { name: /^すべて/ }),
+        ).toBeChecked();
+        await expect(category.getByRole('radio', { name })).not.toBeChecked();
+      }
+
+      for (const query of ['?is=fav', '?is=played', '?notIs=fav']) {
+        await scenariosPage.goto(query);
+        await expect(
+          scenariosPage.listPane.getByText(
+            'ログインするとお気に入りやプレイ記録で絞り込めます',
+          ),
+        ).toBeVisible();
+        await expect(
+          scenariosPage.listPane.getByRole('button', {
+            name: 'ログイン',
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(scenariosPage.scenarioCards).toHaveCount(0);
+      }
     },
   );
 });

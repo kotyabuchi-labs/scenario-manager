@@ -1,0 +1,359 @@
+[
+  {
+    "scenarioId": "scenario-search-api",
+    "title": "シナリオ検索 API の条件・並び順・分類の権限",
+    "cases": [
+      {
+        "caseId": "scenario-search-names",
+        "title": "シナリオ名と作者は文字を含むものに絞り、作者を除いても作者の無いシナリオは残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.keyword.name-partial",
+          "scenarios.browse.filter.author-partial",
+          "scenarios.browse.filter.author-excluded-keeps-unset"
+        ]
+      },
+      {
+        "caseId": "scenario-search-selections",
+        "title": "システムはどれか、タグはすべてに当てはまるものに絞り、除いたタグを持つものは外す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.filter.system-any",
+          "scenarios.browse.filter.tag-all",
+          "scenarios.browse.filter.exclude-any"
+        ]
+      },
+      {
+        "caseId": "scenario-search-exclusions",
+        "title": "検索欄で「-」を付けた条件に当てはまるシナリオを除く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.keyword.exclude"]
+      },
+      {
+        "caseId": "scenario-search-ranges",
+        "title": "人数と時間は範囲が重なるものに絞り、登録されていない端は制限なしとして扱う",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.filter.players-overlap",
+          "scenarios.browse.filter.playtime-overlap",
+          "scenarios.browse.filter.unset-range-included"
+        ]
+      },
+      {
+        "caseId": "scenario-search-order",
+        "title": "指定した順に並べ、値が同じなら新しいもの、時間の登録が無いものは最後にする",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.sort.default",
+          "scenarios.browse.sort.oldest",
+          "scenarios.browse.sort.playtime",
+          "scenarios.browse.sort.tie"
+        ]
+      },
+      {
+        "caseId": "scenario-search-categories",
+        "title": "お気に入り・プレイ済み・未プレイを選ぶと、自分の記録に合うシナリオだけになる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.filter.category"]
+      },
+      {
+        "caseId": "scenario-search-category-counts",
+        "title": "分類の件数は自分の記録から数え、ほかの条件を変えても変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.filter.category-counts"]
+      },
+      {
+        "caseId": "scenario-search-category-guest",
+        "title": "未ログインで分類を条件にすると、APIでもRPCでも1件も返さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.access.guest-category-returns-nothing"]
+      },
+      {
+        "caseId": "scenario-search-category-own",
+        "title": "ほかの利用者だけのお気に入りは、自分のお気に入りに出ない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.access.category-own-records-only"]
+      },
+      {
+        "caseId": "scenario-search-public",
+        "title": "条件なしの検索は、登録されたすべてのシナリオを対象にする",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.public-all"]
+      }
+    ]
+  }
+]

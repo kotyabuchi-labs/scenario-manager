@@ -7,6 +7,12 @@ import {
   NOTIFICATION_INBOX_FIXTURE,
   notificationInboxCase,
 } from './notificationIsolatedPolicy';
+import {
+  SCENARIO_CREATE_CASES,
+  SCENARIO_CREATE_FIXTURE,
+  SCENARIO_CREATE_VARIANT,
+  scenarioCreateCase,
+} from './scenarioCreateIsolatedPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -55,7 +61,8 @@ type ScheduleExpectation = {
     | 'schedule'
     | typeof APPLICATION_FIXTURE
     | typeof FEEDBACK_VOTE_FIXTURE
-    | typeof NOTIFICATION_INBOX_FIXTURE;
+    | typeof NOTIFICATION_INBOX_FIXTURE
+    | typeof SCENARIO_CREATE_FIXTURE;
   operator: string;
   observer: string | undefined;
 };
@@ -80,6 +87,12 @@ const hasExpectedIsolatedActors = ({
       operator === 'applicant' &&
       isNil(observer) &&
       variant === notificationInboxCase(caseId)?.variant
+    );
+  if (fixture === SCENARIO_CREATE_FIXTURE)
+    return (
+      operator === 'creator-only' &&
+      isNil(observer) &&
+      variant === SCENARIO_CREATE_VARIANT
     );
   if (caseId === APPLICATION_SIGNED_OUT_CASE)
     return (
@@ -109,6 +122,7 @@ const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
     return APPLICATION_FIXTURE;
   if (caseId === FEEDBACK_VOTE_CASE) return FEEDBACK_VOTE_FIXTURE;
   if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
+  if (!isNil(scenarioCreateCase(caseId))) return SCENARIO_CREATE_FIXTURE;
   return 'schedule';
 };
 
@@ -334,6 +348,17 @@ export const createScheduleExpectations = (
       )
         throw new Error('通知の受け手のcaseの必要条件が不足しています。');
     }
+    for (const caseId of Object.keys(SCENARIO_CREATE_CASES))
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.fixture === SCENARIO_CREATE_FIXTURE &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error('シナリオの登録のcaseの必要条件が不足しています。');
   }
   return expected;
 };

@@ -64,6 +64,6 @@ export const emptyCriteriaState = (): CriteriaState => ({
 /** 要件定義書が無い一時リポジトリの静的証跡。 */
 export const emptyCriteriaCoverage = () => ({
   criteria: [],
-  pending: { schemaVersion: 1 as const, ids: [] },
+  pending: {},
   downgraded: [],
 });

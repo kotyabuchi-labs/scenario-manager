@@ -105,16 +105,20 @@ beforeEach(() => {
 });
 
 describe('ScenarioFavoriteButton', () => {
-  it.each([
-    false,
-    true,
-  ])('お気に入りが %s のときもシナリオ名でボタンを識別できる', (isFavorite) => {
-    setup(isFavorite);
+  it(
+    'シナリオ名でボタンを識別でき、お気に入りかどうかを aria-pressed で伝える',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.favorite-name'] },
+    },
+    () => {
+      setup(false);
+      setup(true);
 
-    expect(
-      screen.getByRole('button', { name: buttonName, pressed: isFavorite }),
-    ).toBeVisible();
-  });
+      const [off, on] = screen.getAllByRole('button', { name: buttonName });
+      expect(off).toHaveAttribute('aria-pressed', 'false');
+      expect(on).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
   it('保存だけを待ち、一覧の再取得が終わる前に操作できる', async () => {
     const request = Promise.withResolvers<Result<void, SaveFailure>>();

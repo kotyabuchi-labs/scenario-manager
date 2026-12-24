@@ -52,11 +52,15 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 - 前の実行の心拍が10分以上途絶えると、待っている実行は自分の札を外し、`GATE_QUEUE_STALLED` で終わる。表示された worktree・pid・最後の心拍・段を `pnpm gate:queue --json` と持ち主の実行ログで確かめる。ほかのセッションの process は止めず、持ち主に状況を伝える。待つのを自分でやめるときは Ctrl+C。
 - `pnpm gate:queue pause` で新しい実行を始めないようにし（実行中のものは最後まで続ける）、`pnpm gate:queue resume` で再開する。PC を別の用途に使いたいときに使う。
 
+## CI でのイメージの取得
+
+CI の Supabase を使う job は、環境を起動する前に `scripts/ci/pull-supabase-images.sh` で5つのイメージを取る。ghcr.io と public.ecr.aws を替えながら4回まで取り直し、失敗の理由をログに出す。どちらから取っても、CLI が探す名前（[イメージの取得元](#イメージの取得元)）を付ける。取得できなければ、この step で job が落ちる。この step が通ったあとに起動で落ちたら、[起動に失敗したときの原因](#起動に失敗したときの原因)の分類を見る。イメージの一覧は `scripts/lib/supabase-images.sh` にあり、下のクラウド用のスクリプトと共有する。
+
 ## クラウドのコンテナで回す
 
 Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
 
-- クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さない。スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `public.ecr.aws/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
+- スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `ghcr.io/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
 - ほかに、dockerd の起動、Supabase CLI の `~/.local/bin` への導入、Playwright が期待する版の名前でコンテナ同梱の Chromium を `~/.cache/ms-playwright` にリンクする（runner は `PLAYWRIGHT_BROWSERS_PATH` を子プロセスへ渡さないため）。
 - Node は CI と同じ 24.12.0 を nodejs.org から取り、`PATH` の先頭に置く。
 - 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:legacy:local --project chromium` が成功した。
@@ -72,3 +76,26 @@ Windowsのコンソール中断run `ec388f20b189`では、プロセスツリー�
 レビューでchildの終了待ちとnative CLI実体の解決を修正後、run `248addee4e6b`でも協調中断を再検証した。cleanup complete、Docker資源0に加え、OSの該当CLIプロセス0・占有lock0を別途確認した。最終の基盤テストは36 files / 679件成功、lint・型検査成功。レビューは全6観点OK（未解消0）で、記録は`docs/reviews/diff-review-2026-11-04-7.md`。
 
 run directoryには`manifest.json`、`owner.json`、`runtime.json`、`replay.json`を保存する。CLIの標準出力/標準エラーは資格情報を含み得るため、`start.private.log`へ保存し、チャットや公開artifactへそのまま出さない。`test-results/`全体はGit対象外。POSIXでは秘密logの作成modeを0600に指定し、WindowsではdirectoryのACLにも依存する。
+
+### イメージの取得元
+
+専用 Supabase のイメージは `ghcr.io/supabase` から取る（`environmentProbe.ts` の `IMAGE_REGISTRY` を、起動のコマンドにだけ `SUPABASE_INTERNAL_IMAGE_REGISTRY` として渡す）。CI とクラウドの準備スクリプトは、同じ値を読んで、先に取ったイメージの名前を合わせる。CLI の既定の `public.ecr.aws` は、CI の共用 IP で匿名取得の上限に当たり、イメージの無い1回目の起動が時々失敗した（2026-12-24 に `image-pull` / `rate-limited` と確認）。どちらも Supabase が同じイメージを配る公式の配布元で、使う5つの digest が一致することを確かめてある。`supabase/setup-cli` も CI で同じ値を設定するが、子プロセスには許可した環境変数しか渡さないので届かない。
+
+### 起動に失敗したときの原因
+
+`supabase start` が失敗すると、`start.private.log` を固定名だけの原因に分類し（`scripts/e2e/environmentStartFailure.ts`）、`replay.json` の `startFailure` に残す。CI では、失敗したジョブのログの末尾にある `"status":"failed"` の JSON の行と `failure.json` が `CI_ENVIRONMENT_START_FAILED` になり、`environmentFailures` に stage・失敗した段階（`phase`）・分類（`start`）が入る。CLI の出力そのものは、伏せ字にしても出さない。
+
+`phase` は `preflight`（起動前の資源の確認）→ `start`（`supabase start`）→ `observe-resources`・`record-resources`・`check-connection`・`mark-running`（起動した資源の照合と接続の確認）のどこで止まったかを示す。分類の `start` が付くのは、`supabase start` が失敗してそのログを読めたときだけ。付いていなければ `phase` で段階を絞り、`pnpm e2e:environment:check` で手元に再現して、終了時に表示される run の記録を見る。
+
+| 項目（`start` の中） | 読み方 |
+|---|---|
+| `step` | CLI がどこまで進んだか。`prepare`（イメージのまとめ取得まで）→ `database` → `schema` → `migrations` → `seed` → `services` → `health-checks` |
+| `reason` | 最終エラーの種類。`image-pull`・`container-health`（健康確認を通らなかった。起動中のまま・不健全・停止）・`container-start`・`container-exit`・`database-connection`・`sql`・`docker-api`。`not-finished` は後片付けまで進まずに CLI が終わった（runner の制限時間30分や出力の上限による打ち切りを含む。`[ci-timing]` の所要時間で見分ける）、`unknown` はどれにも当たらない |
+| `detail` | 直接の原因。取得や接続は `rate-limited`（レジストリの上限超過）・`denied`（拒否）・`server-error`（相手の 5xx）・`dns`（名前解決）・`timeout`・`network`（切断・到達不能）、runner は `docker-unreachable`・`no-space`・`port-in-use`・`killed`（強制終了。メモリ不足など）、コンテナの状態は `starting`・`unhealthy`・`exited`。`unknown` はどれにも当たらない |
+| `services` | 最終エラーが指すサービス。取り直しを尽くした `image-pull` では、最後の取り直しの表示にあるイメージから読む |
+| `pullRetries` | イメージを1つずつ取り直した回数。CLI のまとめ取得の中の再試行は、ログに出ないので数えられない |
+
+- 原因は、CLI が最後に出すエラーだけで決める。途中に出るコンテナのログは、認証情報を含みうるうえ、原因とは限らないため使わない。
+- 文言は CLI 2.75.0 のソースに合わせている。CLI の版を上げるときは照合し直す。`unknown` が出たら、同じ失敗を手元で再現して `start.private.log` の文言を確かめ、分類を足す。
+- 起動しなかった段のテストは実行されていないので、成功として扱わない。`failure.json` の保持は7日なので、分類を Issue に控えてから、CI の全ジョブを流し直す。
+- 1回の分類だけでは再試行や時間の延長を足さない。控えた分類が続いていることを確かめてから、その原因に合う対策を選ぶ。

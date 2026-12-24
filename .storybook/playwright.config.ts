@@ -24,6 +24,8 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   workers: 2,
+  // 確定と取り消しを続けて確かめる長いテストは、手元でも20秒ほどかかる。isolated と同じ上限にする。
+  timeout: 60_000,
   reporter: [
     ['list'],
     ...playwrightVerificationReporter(

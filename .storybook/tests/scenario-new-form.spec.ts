@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { isNil } from 'ramda';
 
 import type { Page } from '@playwright/test';
 
@@ -51,16 +52,38 @@ test(
       ).toHaveAttribute('href', '/scenarios');
     });
 
-    await test.step('目次の項目は節へのリンクで、押すと今いる節になる', async () => {
+    await test.step('目次の項目を押すと、その節まで表示が移り、今いる節になる', async () => {
       const toc = sidebar.getByRole('navigation', {
         name: '目次',
         exact: true,
       });
-      const item = toc.getByRole('link', { name: /プレイ条件/ });
-      await expect(item).toHaveAttribute('href', '#play');
-      await expect(item).not.toHaveAttribute('aria-current', 'location');
-      await item.click();
-      await expect(item).toHaveAttribute('aria-current', 'location');
+      await expect(toc.getByRole('link')).toHaveText([
+        /^基本/,
+        /^概要とタグ/,
+        /^プレイ条件/,
+        /^配布/,
+      ]);
+      // 押す前から見えている節では表示が移ったことを確かめられないので、
+      // 画面を低くして、押す節がいつも画面の外にある順に回る。
+      const viewport = page.viewportSize();
+      if (isNil(viewport)) throw new Error('画面の大きさを取得できません');
+      await page.setViewportSize({ width: viewport.width, height: 600 });
+      for (const [name, href] of [
+        ['配布', '#distribute'],
+        ['基本', '#basic'],
+        ['プレイ条件', '#play'],
+        ['概要とタグ', '#overview'],
+      ] as const) {
+        const item = toc.getByRole('link', { name: new RegExp(name) });
+        const heading = form.getByRole('heading', { name, exact: true });
+        await expect(heading).not.toBeInViewport();
+        await expect(item).toHaveAttribute('href', href);
+        await expect(item).not.toHaveAttribute('aria-current', 'location');
+        await item.click();
+        await expect(item).toHaveAttribute('aria-current', 'location');
+        await expect(heading).toBeInViewport();
+      }
+      await page.setViewportSize(viewport);
     });
 
     await test.step('必須の3項目を入れると、登録ボタンが押せる状態になる', async () => {

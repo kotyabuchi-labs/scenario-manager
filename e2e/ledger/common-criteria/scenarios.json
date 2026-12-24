@@ -83,20 +83,6 @@
     "target": "rpc:count_scenario_players",
     "criteria": [
       {
-        "id": "common.error.action-reason",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
-        }
-      },
-      {
-        "id": "common.error.atomic-operation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "SQL RPCはJWT受理後のDB実行であり、認証サービスへの問い合わせとアプリ側の利用者情報取得結果の分類は呼出元の責務。DB内認可の失敗はauthorizationで検証",
@@ -111,33 +97,12 @@
         }
       },
       {
-        "id": "common.error.destructive-compensation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.diagnostic-log",
         "conditions": []
       },
       {
-        "id": "common.error.precondition-read",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.read-result",
         "conditions": []
-      },
-      {
-        "id": "common.error.retry-duplicate",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
-        }
       },
       {
         "id": "common.error.safe-response",
@@ -148,20 +113,6 @@
         "notApplicable": {
           "reason": "公開のシナリオ別集計で利用者を特定できる情報は返さず、閲覧者のログインや個人データの閲覧権限を決める必要がない",
           "reference": "supabase/migrations/0028_enable_rls_on_public_tables.sql"
-        }
-      },
-      {
-        "id": "common.error.write-result",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
-        }
-      },
-      {
-        "id": "common.error.zero-affected",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
         }
       }
     ]

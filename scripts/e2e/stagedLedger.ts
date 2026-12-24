@@ -27,9 +27,10 @@ const EXCLUDED_FILES = new Set([
   'legacy-tests.generated.json',
   'migrations.json',
   'pending-baseline.json',
-  'criteria-pending.json',
   'common-criteria-pending.json',
 ]);
+// 要件定義書ごとの不足基準（生成物）。
+const CRITERIA_PENDING_FILE = /^criteria-pending\/[^/]+\.json$/u;
 const SCOPE = {
   schemaVersion: 1,
   scope: 'git-index-ledger-json',
@@ -83,7 +84,8 @@ export const checkStagedLedger = (root: string) => {
       if (mode !== '100644' && mode !== '100755')
         return failed('LEDGER_PATH_UNSUPPORTED');
       const name = path.slice(LEDGER_ROOT.length + 1);
-      if (EXCLUDED_FILES.has(name)) continue;
+      if (EXCLUDED_FILES.has(name) || CRITERIA_PENDING_FILE.test(name))
+        continue;
       if (
         !/^(?:profiles|fixtures|execution-groups|exceptions)\.json$/u.test(
           name,

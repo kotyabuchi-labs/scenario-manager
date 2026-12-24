@@ -85,7 +85,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.access.guest-can-browse",
+          "scenarios.browse.favorite.card-outside-link"
+        ]
       },
       {
         "caseId": "legacy-scenario-result-count",
@@ -216,7 +220,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.list.open-detail"]
       },
       {
         "caseId": "legacy-scenario-sort-url",

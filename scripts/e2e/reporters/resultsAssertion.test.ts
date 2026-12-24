@@ -86,6 +86,21 @@ test('pass', () => expect(true).toBe(true));`,
         )
         .map(({ titlePath }) => titlePath.at(-1)),
     ).toEqual(['body assertion']);
+    expect(
+      report.tests.map(({ titlePath, results }) => [
+        titlePath.at(-1),
+        results[0]?.failedAt,
+      ]),
+    ).toEqual([
+      ['body assertion', { file: 'main.spec.ts', line: 2 }],
+      ['hook assertion', { file: 'main.spec.ts', line: 4 }],
+      ['fixture assertion', { file: 'main.spec.ts', line: 8 }],
+      [
+        'different error after caught expect',
+        { file: 'main.spec.ts', line: 14 },
+      ],
+      ['pass', undefined],
+    ]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

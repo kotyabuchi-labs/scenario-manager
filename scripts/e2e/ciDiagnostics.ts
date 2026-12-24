@@ -3,14 +3,23 @@ import { z } from 'zod';
 
 import { ciFailedCheckSchema } from './ciCheckFailure';
 import { ciShardIdSchema, ciWorkflowSchema } from './ciPartitionSchema';
+import { publicEnvironmentFailureSchema } from './environmentStartFailure';
 import {
   approvalFailureReasonSchema,
   approvalRequestSchema,
 } from './ledgerRebaseline';
 import { surfaceReplayDiagnosticSchema } from './surfaceReplayFailure';
-import { verificationContextSchema } from './verificationSchema';
+import { verificationTestKey } from './verificationPlan';
+import {
+  verificationAttemptSchema,
+  verificationContextSchema,
+  verificationReportSchema,
+} from './verificationSchema';
 
-import type { VerificationPlan } from './verificationSchema';
+import type {
+  VerificationPlan,
+  VerificationStageResult,
+} from './verificationSchema';
 
 export const ciJobSchema = z.enum([
   'plan',
@@ -47,6 +56,12 @@ const failedTestSchema = z.strictObject({
   // 実行環境の場所を出さないよう、プロジェクト内の相対パスだけを受け入れる。
   file: failedTestText.regex(/^(?![\\/])(?![A-Za-z]:)/u),
   titlePath: z.array(failedTestText).min(1).max(MAX_FAILED_TEST_TITLES),
+  // 時間切れか途中の失敗かと、どの行で落ちたか。分からないときは出さない。
+  status: verificationAttemptSchema.shape.status.optional(),
+  failedAt: verificationAttemptSchema.shape.failedAt,
+});
+const ciEnvironmentFailureSchema = publicEnvironmentFailureSchema.extend({
+  stageId: verificationContextSchema.shape.stageId,
 });
 const ciProgressSchema = z.strictObject({
   phase: ciPhaseSchema,
@@ -55,6 +70,7 @@ const ciProgressSchema = z.strictObject({
   // 確認できた場合だけcompleteとする。unknownは回収漏れの断定を含まない。
   cleanup: z.enum(['complete', 'unknown']).optional(),
   failedTests: z.array(failedTestSchema).max(MAX_FAILED_TESTS).optional(),
+  environmentFailures: z.array(ciEnvironmentFailureSchema).optional(),
 });
 
 type CiJob = z.infer<typeof ciJobSchema>;
@@ -102,6 +118,11 @@ const phaseFailure = {
   readonly [string, string]
 >;
 
+const environmentStartFailure = [
+  'CI_ENVIRONMENT_START_FAILED',
+  '専用環境を起動できず、その段のテストは実行していません。environmentFailuresの読み方はdocs/testing/e2e-environment.mdの「起動に失敗したときの原因」にあります。',
+] as const;
+
 /** 許可済みフィールドだけを保持し、前の段階で判明したrunner IDと件数を引き継ぐ。 */
 export const advanceCiProgress = (
   previous: CiProgressUpdate,
@@ -109,27 +130,59 @@ export const advanceCiProgress = (
 ): CiProgressUpdate => {
   const next = ciProgressSchema.safeParse(rawUpdate);
   if (!next.success) return previous;
-  const { phase, verificationId, issueCount, cleanup, failedTests } = next.data;
+  const {
+    phase,
+    verificationId,
+    issueCount,
+    cleanup,
+    failedTests,
+    environmentFailures,
+  } = next.data;
   return {
     phase,
     verificationId: verificationId ?? previous.verificationId,
     issueCount: issueCount ?? previous.issueCount,
     cleanup: cleanup ?? previous.cleanup,
     failedTests: failedTests ?? previous.failedTests,
+    environmentFailures: environmentFailures ?? previous.environmentFailures,
   };
 };
 
 const clipText = (value: string) =>
   [...value].slice(0, MAX_FAILED_TEST_TEXT).join('');
 
+const findFailedAttempts = (
+  stages: readonly Pick<VerificationStageResult, 'report'>[],
+) =>
+  new Map(
+    stages.flatMap(({ report }) => {
+      const parsed = verificationReportSchema.safeParse(report);
+      if (!parsed.success) return [];
+      return parsed.data.tests.flatMap((test) => {
+        const attempt = test.results.find(({ errorCount }) => errorCount > 0);
+        return isNil(attempt)
+          ? []
+          : [
+              [
+                verificationTestKey(parsed.data.profile, test),
+                attempt,
+              ] as const,
+            ];
+      });
+    }),
+  );
+
 /**
  * 実行して落ちたテストを、計画で宣言済みのものに限って公開診断の形にする。
- * 名前は列挙時の宣言（リポジトリのテスト定義）から取り、実行時の出力やエラー本文は使わない。
+ * 名前は列挙時の宣言（リポジトリのテスト定義）から取る。
+ * 実行結果からは終わり方と落ちた行だけを取り、出力やエラー本文は使わない。
  */
 export const toPublicFailedTests = (
   issues: readonly { code: string; subject: string }[],
   plan: Pick<VerificationPlan, 'requirements' | 'allowedExtraTests'>,
+  stages: readonly Pick<VerificationStageResult, 'report'>[],
 ) => {
+  const attempts = findFailedAttempts(stages);
   const declared = new Map(
     [...plan.requirements, ...plan.allowedExtraTests].map((entry) => [
       entry.key,
@@ -144,6 +197,7 @@ export const toPublicFailedTests = (
     const entry = declared.get(subject);
     if (!failure.success || isNil(entry) || reported.has(subject)) continue;
     reported.add(subject);
+    const attempt = attempts.get(subject);
     const failedTest = failedTestSchema.safeParse({
       code: failure.data,
       profile: entry.profile,
@@ -152,6 +206,8 @@ export const toPublicFailedTests = (
       titlePath: entry.test.titlePath
         .slice(-MAX_FAILED_TEST_TITLES)
         .map(clipText),
+      status: attempt?.status,
+      failedAt: attempt?.failedAt,
     });
     if (failedTest.success) failedTests.push(failedTest.data);
   }
@@ -182,7 +238,11 @@ export const createCiFailure = (input: {
   );
   const [code, message] = interrupted
     ? (['CI_INTERRUPTED', 'CI検証は中断されました。'] as const)
-    : phaseFailure[progress.phase];
+    : progress.phase === 'receipt' &&
+        !isNil(progress.environmentFailures) &&
+        progress.environmentFailures.length > 0
+      ? environmentStartFailure
+      : phaseFailure[progress.phase];
   const attempt = env.GITHUB_RUN_ATTEMPT;
   const runId = env.GITHUB_RUN_ID;
   const workflow = ciWorkflowSchema.safeParse({

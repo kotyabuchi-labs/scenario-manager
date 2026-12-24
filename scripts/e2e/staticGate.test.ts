@@ -11,7 +11,6 @@ import {
 
 import { baselineDigest, pendingKey, serializeBaseline } from './baseline';
 import { serializeCommonPending } from './commonCriteria';
-import { serializeCriteriaPending } from './criteriaCoverage';
 import { emptyCommonCoverage } from './fixtures/commonCriteria';
 import {
   behaviorRequirementsFixture,
@@ -261,11 +260,6 @@ const save = (root: string, state: StaticState) => {
     `${JSON.stringify(state.legacy, null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
-  writeArtifact(
-    root,
-    ARTIFACTS.criteriaPending,
-    serializeCriteriaPending(emptyCriteriaCoverage().pending),
-  );
   writeArtifact(
     root,
     ARTIFACTS.commonPending,

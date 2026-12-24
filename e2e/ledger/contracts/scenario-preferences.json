@@ -6,7 +6,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "setFavoriteForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、お気に入りの保存で is_like が true、解除で false になる。先に遊んだを付けた行では解除しても is_played を保ち、/scenarios/<id> と /home を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。",
+        "expectation": "setFavoriteForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、お気に入りの保存で is_like が true、解除で false になる。先に遊んだを付けた行では解除しても is_played を保ち、/scenarios/<id> と /home を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。 同じ利用者が同じシナリオに持つ行は、利用者JWTでもサービスロールでも2件目を作れず 23505 で拒否される。シナリオか利用者を削除すると、その行だけがすべて消え、ほかのシナリオとほかの利用者の行は残る。",
         "basis": [
           "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
@@ -66,7 +66,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "setFavoriteForCurrentUserAction。存在しないシナリオIDを渡すと保存を拒否し、そのIDにも fixture のシナリオにも設定行を作らず、再検証も呼ばない。",
+        "expectation": "setFavoriteForCurrentUserAction。存在しないシナリオIDを渡すと保存を拒否し、そのIDにも fixture のシナリオにも設定行を作らず、再検証も呼ばない。 利用者JWTとサービスロールで表に直接書いても 23503 で拒否される。",
         "basis": [
           "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
@@ -86,6 +86,30 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Actionが書く user_scenario_preferences は、ほかの利用者のJWTで表を直接呼んでも、他人の行を作る・上書きする・自分の行を他人に付け替えると 42501 で拒否され、他人の行の変更と削除は0件になり、行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-detail.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []
@@ -97,7 +121,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "togglePlayedForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、最初の操作で is_played が true の行を作り、もう一度で false に戻す。お気に入りを付けた行でも is_like を保ち、/scenarios/<id> を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。",
+        "expectation": "togglePlayedForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、最初の操作で is_played が true の行を作り、もう一度で false に戻す。お気に入りを付けた行でも is_like を保ち、/scenarios/<id> を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。 同じ利用者が同じシナリオに持つ行は、利用者JWTでもサービスロールでも2件目を作れず 23505 で拒否される。シナリオか利用者を削除すると、その行だけがすべて消え、ほかのシナリオとほかの利用者の行は残る。",
         "basis": [
           "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
@@ -157,7 +181,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "togglePlayedForCurrentUserAction。存在しないシナリオIDを渡すと保存を拒否し、そのIDにも fixture のシナリオにも設定行を作らず、再検証も呼ばない。",
+        "expectation": "togglePlayedForCurrentUserAction。存在しないシナリオIDを渡すと保存を拒否し、そのIDにも fixture のシナリオにも設定行を作らず、再検証も呼ばない。 利用者JWTとサービスロールで表に直接書いても 23503 で拒否される。",
         "basis": [
           "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
@@ -173,6 +197,98 @@
               {
                 "role": "operator",
                 "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Actionが書く user_scenario_preferences は、ほかの利用者のJWTで表を直接呼んでも、他人の行を作る・上書きする・自分の行を他人に付け替えると 42501 で拒否され、他人の行の変更と削除は0件になり、行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-detail.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:count_scenario_players",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "詳細ページの表示データを組み立てると、未ログインでもログイン中でも、そのシナリオをプレイ済みにした利用者の人数が返る。お気に入りだけの利用者は数えず、プレイ済みにした利用者がいなければ0人になる。ほかの利用者だけが記録したシナリオでも、閲覧者のお気に入りとプレイ済みは未選択のまま人数だけが返る。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-detail.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/viewModel.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインの利用者は user_scenario_preferences を直接・利用者で絞って・シナリオからの埋め込みで読むと 42501 で拒否され、この関数でシナリオごとの人数だけを読める。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-detail.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
               }
             ]
           }
