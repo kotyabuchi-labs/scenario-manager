@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EndedSessionDetailContent } from './EndedSessionDetailContent';
 
@@ -55,6 +55,14 @@ const statFor = (label: string) => {
   return within(tile);
 };
 
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-12-10T03:00:00Z'), toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('EndedSessionDetailContent', () => {
   it('完了した卓の見出し、役割、日本時間の完了日と3つの数値を表示する', () => {
     render(<EndedSessionDetailContent view={view} />);
@@ -76,6 +84,29 @@ describe('EndedSessionDetailContent', () => {
     expect(statFor('参加者').getByText('2人')).toBeVisible();
     expect(statFor('参加者').getByText('GM 1・PL 1')).toBeVisible();
   });
+
+  it(
+    '完了した日が今年でなければ年も表示し、今年かどうかは日本時間で決める',
+    { meta: { criteria: ['sessions.history.detail.completed-date-year'] } },
+    () => {
+      // 日本時間では 2027年1月1日 0:30
+      vi.setSystemTime(new Date('2026-12-31T15:30:00Z'));
+      const { unmount } = render(
+        <EndedSessionDetailContent
+          view={{ ...view, completedAt: '2026-12-31T14:59:00Z' }}
+        />,
+      );
+      expect(screen.getByText('2026年12月31日に完了')).toBeVisible();
+      unmount();
+
+      render(
+        <EndedSessionDetailContent
+          view={{ ...view, completedAt: '2026-12-31T15:00:00Z' }}
+        />,
+      );
+      expect(screen.getByText('1月1日に完了')).toBeVisible();
+    },
+  );
 
   it('確定した日程があっても中止なら完了日とプレイ時間を表示しない', () => {
     render(
