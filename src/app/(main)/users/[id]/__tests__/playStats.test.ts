@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getPlayStats, groupPlayRecordsByMonth } from '../playStats';
 
-import type { PlayRecord } from '../interface';
+import type { CompletedPlay, PlayRecord } from '../interface';
 
 const makeRecord = (overrides: Partial<PlayRecord> = {}): PlayRecord => ({
   gameSessionId: 'session-1',
@@ -16,11 +16,10 @@ const makeRecord = (overrides: Partial<PlayRecord> = {}): PlayRecord => ({
   ...overrides,
 });
 
-const system = (systemName: string): PlayRecord['scenario'] => ({
-  scenarioId: 'scenario-1',
-  name: 'テストシナリオ',
-  systemName,
-});
+const makePlay = (
+  role: CompletedPlay['role'],
+  systemName: string | null = null,
+): CompletedPlay => ({ role, systemName });
 
 describe('getPlayStats', () => {
   it('記録がないときは回数とシステムを空の状態で返す', () => {
@@ -31,17 +30,11 @@ describe('getPlayStats', () => {
     });
   });
 
-  it('中止と観戦をGM・PL回数から除き、完了した記録のシステムを数える', () => {
+  it('観戦をGM・PL回数から除き、システムには数える', () => {
     const result = getPlayStats([
-      makeRecord({ role: 'GM', scenario: system('アリアンロッド') }),
-      makeRecord(),
-      makeRecord({ role: '観戦', scenario: system('アリアンロッド') }),
-      makeRecord({
-        sessionPhase: 'CANCELLED',
-        role: 'GM',
-        scenario: system('ソード・ワールド'),
-      }),
-      makeRecord({ sessionPhase: 'CANCELLED', role: 'PL' }),
+      makePlay('GM', 'アリアンロッド'),
+      makePlay('PL'),
+      makePlay('観戦', 'アリアンロッド'),
     ]);
 
     expect(result).toEqual({
@@ -53,9 +46,7 @@ describe('getPlayStats', () => {
 
   it('回数順、同数ならシステム名順で先頭3つを返す', () => {
     const result = getPlayStats(
-      ['エ', 'ウ', 'イ', 'ア', 'エ'].map((name) =>
-        makeRecord({ scenario: system(name) }),
-      ),
+      ['エ', 'ウ', 'イ', 'ア', 'エ'].map((name) => makePlay('PL', name)),
     );
 
     expect(result.frequentSystems).toEqual([

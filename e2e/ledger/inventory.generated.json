@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "ba68b6e4da118e0f8ea91746357a65b5caa47645426c67a4631ab6eec38a7706",
+    "fingerprint": "2de7d9439f5006561a81dfad228b3127589fa8f75038dfc475db1e61aec9a0ed",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1112,7 +1112,7 @@
       {"path": "src/app/(main)/sessions/_components/UpcomingTab/index.ts", "hash": "22a5b119bd6f80a0a65f2f03a4561dd1a85765ed6a65a2723a24ec3fb94c56bb"},
       {"path": "src/app/(main)/sessions/_components/UpcomingTab/styles.ts", "hash": "55e74d18d8d3cdb650ee498f42329db2a42a05d15d9629b1bc5c32cf8f0e9b80"},
       {"path": "src/app/(main)/sessions/_components/useUpcomingFilters.ts", "hash": "94697f7607ec08d4847263cd391ae4ccc3f51a4d76a783969fdceab6c265d198"},
-      {"path": "src/app/(main)/sessions/adapter.ts", "hash": "875ca621d3be4c012110aaed78630ca24bd1b94885ab9d5fbddbdf597bc4d824"},
+      {"path": "src/app/(main)/sessions/adapter.ts", "hash": "64c8366cfae3fc14ffbcf960ff2a7b16ee661cb5e1f89b816915fede35000eae"},
       {"path": "src/app/(main)/sessions/calendarMonth.ts", "hash": "95bc1eb41490d64c0d00b749b4f3d9bba7a041948cd30c99b06855119acb6102"},
       {"path": "src/app/(main)/sessions/calendarRange.ts", "hash": "f910dd62dbb27657d006bd5d968562b427a2275817e7d2f79c3eace5d9b6867a"},
       {"path": "src/app/(main)/sessions/error.tsx", "hash": "7023b1d565d16b50d1f3e70ca72c94f390eb13c9bfcd82259e9474d353ca83da"},
@@ -1240,7 +1240,7 @@
       {"path": "src/app/(main)/sessions/history/layout.tsx", "hash": "ba984cd99076bc16dc4e7303194abb2c4f25d16126c4270d60c0403832f27421"},
       {"path": "src/app/(main)/sessions/history/page.tsx", "hash": "bc002c3b738d8ed8d068249273aa3599e3aeac119885a78b6d0c7d0fc6b7b7bb"},
       {"path": "src/app/(main)/sessions/historyOverview.ts", "hash": "592a0a2158dff68b42f964421ace755c5afc517d9fe9ef9bf08505f5adfe17bf"},
-      {"path": "src/app/(main)/sessions/interface.ts", "hash": "e36af53da10aa597c29a46f68ed2867eb28019a6254fe8ca4bfa37674810f319"},
+      {"path": "src/app/(main)/sessions/interface.ts", "hash": "0f14ed38530fe029948a2d8335ea30e3e1c9161ae0ee1c3b506c8cf4c4dfe205"},
       {"path": "src/app/(main)/sessions/listQueries.ts", "hash": "24f022423dd4757f5867f7d46b8843b3570373f169ef53f0fb696cf1197e7f97"},
       {"path": "src/app/(main)/sessions/loading.tsx", "hash": "11a1a6cb25a9a264f8c89023f137cf9d4406f88de0d4c20494995f0d34d878dc"},
       {"path": "src/app/(main)/sessions/new/_components/BasicInfoSection.tsx", "hash": "24996e810999e2919eb291eae5540cc3d12ff9722f9f52629a5a6625b0d9780f"},
@@ -1330,20 +1330,20 @@
         "path": "src/app/(main)/users/[id]/_components/HostedRecruitmentsSection.tsx",
         "hash": "b95a1b3a3b2f73f7d048364c9831519ae6c29064efafdaf4a14a764e3a154032"
       },
-      {"path": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "hash": "53379facb4f47b28d7a59c71f76192211f70594dd5569cc03e1a0bf593c36e64"},
+      {"path": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "hash": "b81fdf2ae3b5726b822149e091aaf98d5cdd32d0d56a39ff508158cd47c31862"},
       {"path": "src/app/(main)/users/[id]/_components/UserDetailContent.tsx", "hash": "716ca586cdeecc26e282a589f94fab1c1cf2f47a1834e6c4cfc41c219357fd07"},
       {"path": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx", "hash": "5717b9b6c20f9ac789b0e83daaa981cb938c01c6f55c6a5e508c0b367b7fe523"},
       {"path": "src/app/(main)/users/[id]/_components/UserReviewsSection.tsx", "hash": "cdb34ffad4364b1809b685dbe9869237cbbb7a2bb0bd3eb15fedb174bc1e8a1c"},
-      {"path": "src/app/(main)/users/[id]/_components/styles.ts", "hash": "65e276abb54e53d19d6d0353416ceb10ab8dcd088e7008e218c5bec70b0f0a79"},
-      {"path": "src/app/(main)/users/[id]/adapter.ts", "hash": "77e8c2fd2270cc9b68dc7b5a47f0bb78d4e38e35d9a5f15ec8db5b5c60c4b304"},
+      {"path": "src/app/(main)/users/[id]/_components/styles.ts", "hash": "d762fc615fc792bb930f2b8c8cf3d14087fbddc3a740ce37ddcb92eda99e5ca4"},
+      {"path": "src/app/(main)/users/[id]/adapter.ts", "hash": "2d3705110b9f1e1b6e2d74f5067433cc6d413e0bebe10cf453ad215baca50536"},
       {"path": "src/app/(main)/users/[id]/error.tsx", "hash": "a1feea961f17aae169dd1a2af63022bee6384c028d74cbb4e91e46e355ad0518"},
-      {"path": "src/app/(main)/users/[id]/interface.ts", "hash": "783b37197086980d32c84a76a6de580b36abb12a1c2801bf0ef80b52fd781005"},
+      {"path": "src/app/(main)/users/[id]/interface.ts", "hash": "2d61dd4a685d4c161a28648286d7c6f1abc14a2de7585edee74b09fcd436c889"},
       {"path": "src/app/(main)/users/[id]/loading.tsx", "hash": "33c073a5ad40bebce2df8a37215940fade1a43567ec0d4dedc526c724e5302b9"},
       {"path": "src/app/(main)/users/[id]/page.tsx", "hash": "9840e6bacb688c03879368ca96ec9c73d375a60b566281c7f244730ad1d3415e"},
-      {"path": "src/app/(main)/users/[id]/playStats.ts", "hash": "e1f7129e32b09dfa210b90c7034e0eac9aa3036e0c5043c333a06fc7eb08acf6"},
+      {"path": "src/app/(main)/users/[id]/playStats.ts", "hash": "33f5befd1eed9d6cba6a985f0a4c638ee2b8a17e95cae3d5514ba2a4b18d53c8"},
       {"path": "src/app/(main)/users/[id]/sections.ts", "hash": "a68beb9110fc88df3b3674eb45cc2bc3a83464ce0eaebb2556ec178a6d28780e"},
       {"path": "src/app/(main)/users/[id]/styles.ts", "hash": "38e90f00a5108fcce431083c0da2fd62365df370dd4596b3494318e9875bc565"},
-      {"path": "src/app/(main)/users/[id]/viewModel.ts", "hash": "418e50d68450591da61eeed6311ce3a87b0d5d1b343c5da2b0ce7c467bf4f839"},
+      {"path": "src/app/(main)/users/[id]/viewModel.ts", "hash": "3f2e1ed31c852200fe703376a472925c2f2fbdebe4c7bb34cf3a9476eb9a90cc"},
       {"path": "src/app/_components/DevTools.tsx", "hash": "deee9015911773bffec274c1e8a1793979610fb311974220694c905ec5e966c1"},
       {"path": "src/app/_components/InteractionModalityTracker.tsx", "hash": "763bc665c570ab09aba5c59c0867fc684e67129dfb916aad0e51a46e010258ac"},
       {"path": "src/app/_components/landing/AuthAction.tsx", "hash": "a9a4ba396511589592fda2b6e5a9c70c2a751db11d37740805b0a0563a2fa54c"},
@@ -1730,6 +1730,7 @@
       {"path": "src/lib/storage/scenarioImages.ts", "hash": "3f76ccdb545628e4601fdbfe86e339ef4542b423582fd8031418321b824ef489"},
       {"path": "src/lib/supabase/client.ts", "hash": "f80d22c759158d0e04cf3b6d317404b99be2aa607b96efdee455c2920dec05bf"},
       {"path": "src/lib/supabase/discordAuth.ts", "hash": "7c85d641739bb54bd0b740c9908ae10a5b3dfebcc4d324959e37fe3edc1049f8"},
+      {"path": "src/lib/supabase/filterValue.ts", "hash": "0e1bb0c4172bcca6cfe5780bf5be6e45adb9add569a2ee14612ee6d874685282"},
       {"path": "src/lib/supabase/middleware.ts", "hash": "38519f893542589ff8d25084629dca4bb855ce6c250bea0f6226eff189779447"},
       {"path": "src/lib/supabase/server.ts", "hash": "4f6b329d420d8aa14ef3c14fc72440aabf8f77393a77be1c142b7523a8cc4ed6"},
       {"path": "src/lib/supabase/transform.ts", "hash": "2c49cdd961d8eda46c9cd1695da41b2f2ac7e1b555aefa9a62aa26d0894062fd"},
@@ -7863,126 +7864,126 @@
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 354, "column": 18},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 369, "column": 18},
       "symbol": "chunkIds",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1112, "column": 30},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1127, "column": 30},
       "symbol": "getAllSystems",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 40},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 40},
       "symbol": "getCalendarAvailability",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 36},
       "symbol": "getCalendarSessions",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 756, "column": 43},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 771, "column": 43},
       "symbol": "getConfirmedHistoryParticipantIds",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 657, "column": 27},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 672, "column": 27},
       "symbol": "getHistoryEntries",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 804, "column": 35},
       "symbol": "getHistoryOverview",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 720, "column": 32},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 735, "column": 32},
       "symbol": "getHistoryParticipants",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 844, "column": 35},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 859, "column": 35},
       "symbol": "getHistorySessions",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 362, "column": 39},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 377, "column": 39},
       "symbol": "getNextUpcomingSession",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 317, "column": 27},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 332, "column": 27},
       "symbol": "getScheduleBlocks",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 436, "column": 30},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 451, "column": 30},
       "symbol": "getScopedSessionPage",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23},
       "symbol": "compareText",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 498, "column": 26},
       "symbol": "makeCountQuery",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 453, "column": 21},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 468, "column": 21},
       "symbol": "makeQuery",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 267, "column": 25},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 282, "column": 25},
       "symbol": "getSessionScope",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 562, "column": 36},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 577, "column": 36},
       "symbol": "getUpcomingSessions",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 58, "column": 37},
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 59, "column": 37},
       "symbol": "searchPublicSessions",
       "slots": []
     },
@@ -9116,14 +9117,14 @@
     {
       "id": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 30, "column": 35},
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 31, "column": 35},
       "symbol": "PlayHistorySection",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection/callback:prop:d4fc778aa19b1efcbecc5e54a0d04e76480a4a7a598d70ee553321610b36abca:0",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 91, "column": 24},
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 92, "column": 24},
       "symbol": "callback:prop:d4fc778aa19b1efcbecc5e54a0d04e76480a4a7a598d70ee553321610b36abca:0",
       "slots": []
     },
@@ -9149,45 +9150,66 @@
       "slots": []
     },
     {
+      "id": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 176, "column": 34},
+      "symbol": "getCompletedPlays",
+      "slots": []
+    },
+    {
       "id": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 161, "column": 38},
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 216, "column": 38},
       "symbol": "getHostedRecruitments",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/users/[id]/adapter.ts#getPlayRole",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 46, "column": 21},
+      "symbol": "getPlayRole",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/adapter.ts#getSessionStart",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 38, "column": 25},
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 40, "column": 25},
       "symbol": "getSessionStart",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 46, "column": 28},
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 66, "column": 28},
       "symbol": "getUserById",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 71, "column": 35},
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 91, "column": 35},
       "symbol": "getUserPlayRecords",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 78, "column": 23},
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 96, "column": 23},
       "symbol": "makeQuery",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 187, "column": 31},
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 242, "column": 31},
       "symbol": "getUserReviews",
+      "slots": []
+    },
+    {
+      "id": "function:src/app/(main)/users/[id]/adapter.ts#playedByFilter",
+      "kind": "function",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 60, "column": 24},
+      "symbol": "playedByFilter",
       "slots": []
     },
     {
@@ -9221,21 +9243,21 @@
     {
       "id": "function:src/app/(main)/users/[id]/playStats.ts#comparePlayRecordsByStart",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 17, "column": 42},
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 19, "column": 42},
       "symbol": "comparePlayRecordsByStart",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/playStats.ts#getPlayStats",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 22, "column": 29},
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 24, "column": 29},
       "symbol": "getPlayStats",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/users/[id]/playStats.ts#getStartTime",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 11, "column": 22},
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 13, "column": 22},
       "symbol": "getStartTime",
       "slots": []
     },
@@ -9256,7 +9278,7 @@
     {
       "id": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "kind": "function",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 32, "column": 33},
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 37, "column": 33},
       "symbol": "getUserViewModel",
       "slots": []
     },
@@ -12590,6 +12612,13 @@
       "kind": "function",
       "source": {"file": "src/lib/supabase/discordAuth.ts", "line": 8, "column": 48},
       "symbol": "getDiscordAccountIdFromAuthUser",
+      "slots": []
+    },
+    {
+      "id": "function:src/lib/supabase/filterValue.ts#quoteFilterValue",
+      "kind": "function",
+      "source": {"file": "src/lib/supabase/filterValue.ts", "line": 2, "column": 33},
+      "symbol": "quoteFilterValue",
       "slots": []
     },
     {
@@ -19601,6 +19630,12 @@
       "id": "module:src/lib/supabase/discordAuth.ts",
       "kind": "module",
       "source": {"file": "src/lib/supabase/discordAuth.ts", "line": 1, "column": 1},
+      "slots": []
+    },
+    {
+      "id": "module:src/lib/supabase/filterValue.ts",
+      "kind": "module",
+      "source": {"file": "src/lib/supabase/filterValue.ts", "line": 2, "column": 1},
       "slots": []
     },
     {
@@ -31730,691 +31765,703 @@
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1114, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1129, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1121, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1136, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1130, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1145, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1124, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1139, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "to": "table:scenario_systems",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1115, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1130, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1061, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1076, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1054, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1069, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#getCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 42}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1074, "column": 42}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#isCalendarMonthInRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1050, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1065, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1053, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1068, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1051, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1066, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1105, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1120, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1057, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1072, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1094, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1109, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "to": "table:session_availability_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1063, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1078, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 952, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 967, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 984, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 999, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1000, "column": 31}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1015, "column": 31}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 941, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 956, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#getCalendarRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 62}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 961, "column": 62}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/app/(main)/sessions/calendarRange.ts#isCalendarMonthInRange",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 937, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 952, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 940, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 955, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1039, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1010, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 938, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1054, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 962, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 953, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 975, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 977, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 995, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 990, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1037, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1052, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 944, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 959, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 980, "column": 41}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 995, "column": 41}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_schedule_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 954, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 969, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 967, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1001, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 986, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 982, "column": 39}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 764, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 779, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 774, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 785, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 800, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 766, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 781, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 675, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 690, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 661, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 676, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 687, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 702, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 717, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 732, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 677, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 692, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 823, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 838, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 795, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 810, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 822, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/app/(main)/sessions/historyOverview.ts#aggregateHistoryOverview",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 852, "column": 15}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 794, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 809, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 839, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 854, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 837, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 852, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 725, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 740, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 738, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 753, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 753, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 768, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 728, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 743, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 855, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 870, "column": 27}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 896, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 911, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 897, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 912, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 880, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 895, "column": 30}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 854, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 869, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 924, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 939, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 878, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 893, "column": 40}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 892, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 907, "column": 43}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 922, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 937, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 383, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 398, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 392, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 407, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 368, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 383, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/lib/sessionSchedule.ts#compareSessionSchedules",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 406, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 421, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/lib/sessionSchedule.ts#getUpcomingSessionSchedule",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 399, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 414, "column": 26}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 367, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 382, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 390, "column": 33}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 405, "column": 33}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 431, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 446, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 421, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 436, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 424, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 439, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 384, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 399, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 325, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 340, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 334, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 349, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 343, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 358, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "to": "table:game_schedule_time_blocks",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 327, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 342, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 500, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 515, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 501, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 516, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 508, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 523, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 498, "column": 26}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 521, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 536, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 453, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 468, "column": 21}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 515, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 530, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 522, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 537, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 555, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 570, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 484, "column": 19}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 499, "column": 19}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 454, "column": 17}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 469, "column": 17}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 287, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 302, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 298, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 313, "column": 23}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 313, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 328, "column": 10}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 292, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 307, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 280, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 295, "column": 35}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 599, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 614, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 585, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 600, "column": 30}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 572, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 587, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/lib/getSessionActionData.ts#getSessionActionData",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 600, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 615, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 570, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 585, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 638, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 653, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 576, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 591, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 636, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 651, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 178, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 193, "column": 15}
+    },
+    {
+      "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
+      "to": "function:src/lib/supabase/filterValue.ts#quoteFilterValue",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 116, "column": 27}
+    },
+    {
+      "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
+      "to": "function:src/lib/supabase/filterValue.ts#quoteFilterValue",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 136, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 69, "column": 28}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 70, "column": 28}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 168, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 183, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 203, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 218, "column": 37}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 205, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 220, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 257, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 272, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 66, "column": 14}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 67, "column": 14}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 179, "column": 9}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 194, "column": 9}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 255, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 270, "column": 12}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 68, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 69, "column": 43}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 79, "column": 17}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 80, "column": 17}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 186, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 201, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "to": "table:session_participants",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 193, "column": 7}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 208, "column": 7}
     },
     {
       "from": "function:src/app/(main)/sessions/calendarMonth.ts#getCalendarAvailabilityEntries",
@@ -34340,157 +34387,211 @@
       "from": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
       "to": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection/callback:prop:d4fc778aa19b1efcbecc5e54a0d04e76480a4a7a598d70ee553321610b36abca:0",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 91, "column": 24}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 92, "column": 24}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getPlayRole",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 200, "column": 17}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#playedByFilter",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 192, "column": 13}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 180, "column": 28}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 211, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 197, "column": 31}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 207, "column": 58}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "to": "table:game_sessions",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 183, "column": 37}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "to": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 168, "column": 28}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 223, "column": 28}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 182, "column": 12}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 237, "column": 12}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 179, "column": 12}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 234, "column": 12}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getSessionStart",
       "to": "function:src/lib/sessionSchedule.ts#withUtcOffsetFallback",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 40, "column": 35}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 42, "column": 35}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
-      "to": "function:src/lib/supabase/server.ts#createDbClient",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 55, "column": 28}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
-      "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 63, "column": 36}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
-      "to": "function:src/types/result.ts#err",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 66, "column": 12}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
-      "to": "function:src/types/result.ts#ok",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 63, "column": 12}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
-      "to": "table:users",
-      "kind": "uses",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 56, "column": 35}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
-      "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 102, "column": 7}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
-      "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
-      "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 97, "column": 7}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
-      "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
-      "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 78, "column": 23}
-    },
-    {
-      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
       "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 75, "column": 28}
     },
     {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
+      "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 83, "column": 36}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 86, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 83, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
+      "to": "table:users",
+      "kind": "uses",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 76, "column": 35}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 115, "column": 7}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 120, "column": 7}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 96, "column": 23}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
+      "to": "function:src/lib/supabase/server.ts#createDbClient",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 95, "column": 28}
+    },
+    {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 156, "column": 12}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 171, "column": 12}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 153, "column": 12}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 165, "column": 12}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#playedByFilter",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 110, "column": 13}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
       "to": "table:game_sessions",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 79, "column": 7}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 97, "column": 7}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getSessionStart",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 215, "column": 27}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 270, "column": 27}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/lib/reviewRole.ts#getReviewRole",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 217, "column": 17}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 272, "column": 17}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/lib/supabase/server.ts#createDbClient",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 191, "column": 28}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 246, "column": 28}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 209, "column": 14}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 264, "column": 14}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 210, "column": 46}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 265, "column": 46}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/types/result.ts#err",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 224, "column": 12}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 279, "column": 12}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 206, "column": 31}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 261, "column": 31}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 220, "column": 50}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 275, "column": 50}
     },
     {
       "from": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "to": "table:user_reviews",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 194, "column": 37}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 249, "column": 37}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/adapter.ts#playedByFilter",
+      "to": "function:src/lib/supabase/filterValue.ts#quoteFilterValue",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 61, "column": 19}
     },
     {
       "from": "function:src/app/(main)/users/[id]/page.tsx#UserProfilePage",
@@ -34508,13 +34609,13 @@
       "from": "function:src/app/(main)/users/[id]/playStats.ts#comparePlayRecordsByStart",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#getStartTime",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 18, "column": 21}
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 20, "column": 21}
     },
     {
       "from": "function:src/app/(main)/users/[id]/playStats.ts#comparePlayRecordsByStart",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#getStartTime",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 18, "column": 3}
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 20, "column": 3}
     },
     {
       "from": "function:src/app/(main)/users/[id]/playStats.ts#groupPlayRecordsByMonth",
@@ -34536,81 +34637,87 @@
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 44, "column": 7}
+    },
+    {
+      "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 38, "column": 5}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 45, "column": 7}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 36, "column": 5}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 42, "column": 7}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 37, "column": 5}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 43, "column": 7}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 39, "column": 5}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 46, "column": 7}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#getPlayStats",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 58, "column": 16}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 66, "column": 16}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#groupPlayRecordsByMonth",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 59, "column": 18}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 68, "column": 15}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/lib/formatters.ts#formatMonthDayJst",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 57, "column": 9}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 65, "column": 9}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/lib/formatters.ts#formatYearMonthJst",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 54, "column": 18}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 62, "column": 18}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/lib/pageViewerId.ts#getPageViewerId",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 40, "column": 5}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 47, "column": 7}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/lib/sessionSchedule.ts#withUtcOffsetFallback",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 54, "column": 37}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 62, "column": 37}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/lib/sessionSchedule.ts#withUtcOffsetFallback",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 57, "column": 27}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 65, "column": 27}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 44, "column": 32}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 51, "column": 32}
     },
     {
       "from": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "to": "function:src/types/result.ts#ok",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 51, "column": 10}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 59, "column": 10}
     },
     {
       "from": "function:src/app/_components/landing/AuthAction.tsx#AuthAction",
@@ -64957,169 +65064,169 @@
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 354, "column": 18}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 369, "column": 18}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1112, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1127, "column": 30}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 40}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 40}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 756, "column": 43}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 771, "column": 43}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 657, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 672, "column": 27}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 804, "column": 35}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 720, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 735, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 844, "column": 35}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 859, "column": 35}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 362, "column": 39}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 377, "column": 39}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 317, "column": 27}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 332, "column": 27}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 436, "column": 30}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 451, "column": 30}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 533, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 548, "column": 26}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 538, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 553, "column": 24}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 544, "column": 12}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 559, "column": 12}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 498, "column": 26}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 453, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 468, "column": 21}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 267, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 282, "column": 25}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 562, "column": 36}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 577, "column": 36}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 58, "column": 37}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 59, "column": 37}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/participantCount.ts#countConfirmedParticipants",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 551, "column": 23}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 566, "column": 23}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/app/(main)/sessions/sessionCardAction.ts#getSessionCardActionLabel",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 632, "column": 22}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 647, "column": 22}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/availability/timeBlockUtils.ts#calcTotalTimeBlockMinutes",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 917, "column": 15}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 932, "column": 15}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 53, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 54, "column": 16}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1126, "column": 16}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1141, "column": 16}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 549, "column": 10}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 564, "column": 10}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
       "to": "function:src/lib/supabase/transform.ts#camelCaseKeys",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 550, "column": 42}
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 565, "column": 42}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
@@ -65183,21 +65290,27 @@
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/supabase/filterValue.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 23, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
-      "to": "module:src/lib/supabase/transform.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 24, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/adapter.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/supabase/transform.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 25, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/sessions/adapter.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 26, "column": 1}
     },
     {
       "from": "module:src/app/(main)/sessions/calendarMonth.ts",
@@ -68971,61 +69084,67 @@
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
       "to": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 30, "column": 35}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 31, "column": 35}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
       "to": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection/callback:prop:d4fc778aa19b1efcbecc5e54a0d04e76480a4a7a598d70ee553321610b36abca:0",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 91, "column": 24}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 92, "column": 24}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
       "to": "function:src/lib/sessionSchedule.ts#toSessionSchedule",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 55, "column": 23}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 56, "column": 23}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
       "to": "module:src/app/(main)/users/[id]/_components/styles.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 6, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 7, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
-      "to": "module:src/app/(main)/users/[id]/sections.ts",
+      "to": "module:src/app/(main)/users/[id]/playStats.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 5, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
-      "to": "module:src/components/blocks/BrowsePanel/index.ts",
+      "to": "module:src/app/(main)/users/[id]/sections.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 8, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 6, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
-      "to": "module:src/components/blocks/PlayHistoryRow/index.ts",
+      "to": "module:src/components/blocks/BrowsePanel/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 9, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
-      "to": "module:src/components/elements/toggle-group/index.ts",
+      "to": "module:src/components/blocks/PlayHistoryRow/index.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 14, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
-      "to": "module:src/db/enum.ts",
+      "to": "module:src/components/elements/toggle-group/index.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 15, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
-      "to": "module:src/lib/sessionSchedule.ts",
+      "to": "module:src/db/enum.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 16, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx",
+      "to": "module:src/lib/sessionSchedule.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 17, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/_components/UserDetailContent.tsx",
@@ -69229,6 +69348,12 @@
       "from": "module:src/app/(main)/users/[id]/_components/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
+      "source": {"file": "src/app/(main)/users/[id]/_components/styles.ts", "line": 158, "column": 36}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/_components/styles.ts",
+      "to": "module:styled-system/css/css.d.ts",
+      "kind": "uses",
       "source": {"file": "src/app/(main)/users/[id]/_components/styles.ts", "line": 21, "column": 29}
     },
     {
@@ -69305,57 +69430,81 @@
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 176, "column": 34}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 161, "column": 38}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 216, "column": 38}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/adapter.ts",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getPlayRole",
+      "kind": "calls",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 150, "column": 17}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/adapter.ts",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#getPlayRole",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 46, "column": 21}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getSessionStart",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 132, "column": 21}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 144, "column": 21}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getSessionStart",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 38, "column": 25}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 40, "column": 25}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 46, "column": 28}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 66, "column": 28}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 71, "column": 35}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 91, "column": 35}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 78, "column": 23}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 96, "column": 23}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 187, "column": 31}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 242, "column": 31}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/adapter.ts",
+      "to": "function:src/app/(main)/users/[id]/adapter.ts#playedByFilter",
+      "kind": "contains",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 60, "column": 24}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/lib/availability/timeBlockUtils.ts#calcTotalTimeBlockMinutes",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 136, "column": 17}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 148, "column": 17}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
       "to": "function:src/lib/logger.ts#getAppLogger",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 23, "column": 16}
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 24, "column": 16}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
@@ -69401,21 +69550,27 @@
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
-      "to": "module:src/lib/supabase/server.ts",
+      "to": "module:src/lib/supabase/filterValue.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 15, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
-      "to": "module:src/lib/supabase/transform.ts",
+      "to": "module:src/lib/supabase/server.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 16, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/adapter.ts",
-      "to": "module:src/types/result.ts",
+      "to": "module:src/lib/supabase/transform.ts",
       "kind": "imports",
       "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 17, "column": 1}
+    },
+    {
+      "from": "module:src/app/(main)/users/[id]/adapter.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 18, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/error.tsx",
@@ -69511,19 +69666,19 @@
       "from": "module:src/app/(main)/users/[id]/playStats.ts",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#comparePlayRecordsByStart",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 17, "column": 42}
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 19, "column": 42}
     },
     {
       "from": "module:src/app/(main)/users/[id]/playStats.ts",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#getPlayStats",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 22, "column": 29}
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 24, "column": 29}
     },
     {
       "from": "module:src/app/(main)/users/[id]/playStats.ts",
       "to": "function:src/app/(main)/users/[id]/playStats.ts#getStartTime",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 11, "column": 22}
+      "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 13, "column": 22}
     },
     {
       "from": "module:src/app/(main)/users/[id]/playStats.ts",
@@ -69589,7 +69744,7 @@
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 32, "column": 33}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 37, "column": 33}
     },
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
@@ -69601,31 +69756,31 @@
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/app/(main)/users/[id]/playStats.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 9, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 10, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/lib/formatters.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 11, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 12, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/lib/pageViewerId.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 12, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 13, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/lib/sessionSchedule.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 13, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 14, "column": 1}
     },
     {
       "from": "module:src/app/(main)/users/[id]/viewModel.ts",
       "to": "module:src/types/result.ts",
       "kind": "imports",
-      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 14, "column": 1}
+      "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 15, "column": 1}
     },
     {
       "from": "module:src/app/_components/DevTools.tsx",
@@ -82288,6 +82443,12 @@
       "source": {"file": "src/lib/supabase/discordAuth.ts", "line": 8, "column": 48}
     },
     {
+      "from": "module:src/lib/supabase/filterValue.ts",
+      "to": "function:src/lib/supabase/filterValue.ts#quoteFilterValue",
+      "kind": "contains",
+      "source": {"file": "src/lib/supabase/filterValue.ts", "line": 2, "column": 33}
+    },
+    {
       "from": "module:src/lib/supabase/middleware.ts",
       "to": "function:src/lib/supabase/middleware.ts#updateSession",
       "kind": "contains",
@@ -87192,7 +87353,7 @@
         "id": "surface-site:0b808e7f33665d043dcde5d89c277f7375a507df9abdb62e9d5e3b8bd6dc5b6d",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "value:history",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 98, "column": 45, "startLine": 98, "endLine": 98},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 99, "column": 45, "startLine": 99, "endLine": 99},
         "locator": ["render", "intrinsic:section", "intrinsic:div"],
         "kind": "mount"
       },
@@ -92961,7 +93122,7 @@
         "id": "surface-site:40d04b0f56f8ac17ab4c7b56191a2cd87509ad5c5b27350d27bad6a2f446cb43",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "function:src/components/blocks/PlayHistoryRow/PlayHistoryMonth.tsx#PlayHistoryMonth",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 50, "column": 11, "startLine": 50, "endLine": 68},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 51, "column": 11, "startLine": 51, "endLine": 69},
         "locator": [
           "render",
           "array:[\"@item[*]\",\"render\",\"value:history\",\"when:true\",\"function:src/components/blocks/PlayHistoryRow/PlayHistoryMonths.tsx#PlayHistoryMonths\",\"key=.heading\"]"
@@ -96733,7 +96894,7 @@
         "id": "surface-site:61908352a737a75f86ddd5d870846d44a33c0a3d95aa49611a4aa3812e7d9489",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "function:src/components/blocks/PlayHistoryRow/PlayHistoryMonths.tsx#PlayHistoryMonths",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 48, "column": 7, "startLine": 48, "endLine": 70},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 49, "column": 7, "startLine": 49, "endLine": 71},
         "locator": ["render", "value:history", "when:true"],
         "kind": "mount"
       },
@@ -99463,7 +99624,7 @@
         "id": "surface-site:7dd2736cb70a52286f244ab1692efd9f3752d8511318dab02987d676defd420f",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "function:src/components/elements/toggle-group/toggle-group.tsx#ToggleGroup",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 86, "column": 7, "startLine": 86, "endLine": 97},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 87, "column": 7, "startLine": 87, "endLine": 98},
         "locator": ["render", "intrinsic:section"],
         "kind": "mount"
       },
@@ -105689,7 +105850,7 @@
         "id": "surface-site:b75e552db88a6f84762bda2054f975c4e584fe0cf0a2d2d966f4a748a36dedf6",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "array:map:@item[*]",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 49, "column": 10, "startLine": 49, "endLine": 69},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 50, "column": 10, "startLine": 50, "endLine": 70},
         "locator": [
           "render",
           "value:history",
@@ -107839,7 +108000,7 @@
         "id": "surface-site:cb4ba9c2cdf2144df9acef1dbc753c1ad60a7bc0e8c8cb50c75e14c37ab48fff",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "function:src/components/blocks/PlayHistoryRow/PlayHistoryRow.tsx#PlayHistoryRow",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 52, "column": 15, "startLine": 52, "endLine": 66},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 53, "column": 15, "startLine": 53, "endLine": 67},
         "locator": [
           "render",
           "array:[\"@item[*]\",\"render\",\"value:history\",\"when:true\",\"function:src/components/blocks/PlayHistoryRow/PlayHistoryMonths.tsx#PlayHistoryMonths\",\"key=.heading\"]",
@@ -112390,7 +112551,7 @@
         "id": "surface-site:f54511d3e5b90b4a5b2b208abbd89e91509e23b936eec44e8e8ff0959c7d530c",
         "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
         "tag": "array:map:@item[*]",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 51, "column": 14, "startLine": 51, "endLine": 67},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 52, "column": 14, "startLine": 52, "endLine": 68},
         "locator": [
           "render",
           "function:src/components/blocks/PlayHistoryRow/PlayHistoryMonth.tsx#PlayHistoryMonth",
@@ -157243,7 +157404,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 86, "column": 7, "startLine": 86, "endLine": 97},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 87, "column": 7, "startLine": 87, "endLine": 98},
                 "from": {"kind": "site", "siteId": "surface-site:f903fecddd17a1518a06ed0241b8a657c8f2e80d8fc5c1a2a62981c1d88b25df"},
                 "to": {"kind": "site", "siteId": "surface-site:7dd2736cb70a52286f244ab1692efd9f3752d8511318dab02987d676defd420f"}
               },
@@ -157267,7 +157428,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 91, "column": 9},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 92, "column": 9},
                 "from": {"kind": "handler", "siteId": "surface-site:301dad77917af088330381ed2ecd15faffd45c5934ae06400bb81889fa43fc88"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/elements/toggle-group/toggle-group.tsx#ToggleGroup", "name": "onValueChange"}
               },
@@ -195946,13 +196107,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 98, "column": 45, "startLine": 98, "endLine": 98},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 99, "column": 45, "startLine": 99, "endLine": 99},
                 "from": {"kind": "site", "siteId": "surface-site:f903fecddd17a1518a06ed0241b8a657c8f2e80d8fc5c1a2a62981c1d88b25df"},
                 "to": {"kind": "site", "siteId": "surface-site:0b808e7f33665d043dcde5d89c277f7375a507df9abdb62e9d5e3b8bd6dc5b6d"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 48, "column": 7, "startLine": 48, "endLine": 70},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 49, "column": 7, "startLine": 49, "endLine": 71},
                 "from": {"kind": "site", "siteId": "surface-site:0b808e7f33665d043dcde5d89c277f7375a507df9abdb62e9d5e3b8bd6dc5b6d"},
                 "to": {"kind": "site", "siteId": "surface-site:61908352a737a75f86ddd5d870846d44a33c0a3d95aa49611a4aa3812e7d9489"}
               },
@@ -195964,13 +196125,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 49, "column": 10, "startLine": 49, "endLine": 69},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 50, "column": 10, "startLine": 50, "endLine": 70},
                 "from": {"kind": "site", "siteId": "surface-site:56b43a62c52a0ef98ed08392dc48940719e4892c457d356c87e4db63f93b8948"},
                 "to": {"kind": "site", "siteId": "surface-site:b75e552db88a6f84762bda2054f975c4e584fe0cf0a2d2d966f4a748a36dedf6"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 50, "column": 11, "startLine": 50, "endLine": 68},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 51, "column": 11, "startLine": 51, "endLine": 69},
                 "from": {"kind": "site", "siteId": "surface-site:b75e552db88a6f84762bda2054f975c4e584fe0cf0a2d2d966f4a748a36dedf6"},
                 "to": {"kind": "site", "siteId": "surface-site:40d04b0f56f8ac17ab4c7b56191a2cd87509ad5c5b27350d27bad6a2f446cb43"}
               },
@@ -195994,13 +196155,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 51, "column": 14, "startLine": 51, "endLine": 67},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 52, "column": 14, "startLine": 52, "endLine": 68},
                 "from": {"kind": "site", "siteId": "surface-site:5f46dc5a4b5c582b2b7797d08cec088c440cf556eeaf3c14e7d43d77cfff5b3e"},
                 "to": {"kind": "site", "siteId": "surface-site:f54511d3e5b90b4a5b2b208abbd89e91509e23b936eec44e8e8ff0959c7d530c"}
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 52, "column": 15, "startLine": 52, "endLine": 66},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 53, "column": 15, "startLine": 53, "endLine": 67},
                 "from": {"kind": "site", "siteId": "surface-site:f54511d3e5b90b4a5b2b208abbd89e91509e23b936eec44e8e8ff0959c7d530c"},
                 "to": {"kind": "site", "siteId": "surface-site:cb4ba9c2cdf2144df9acef1dbc753c1ad60a7bc0e8c8cb50c75e14c37ab48fff"}
               },
@@ -196018,7 +196179,7 @@
               },
               {
                 "kind": "pass-prop",
-                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 54, "column": 17},
+                "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 55, "column": 17},
                 "from": {"kind": "handler", "siteId": "surface-site:eb7ffb1d9032419cdbc32b533169b30c22b4a435483a0c799108cf5f9f7700e6"},
                 "to": {"kind": "prop", "ownerId": "function:src/components/blocks/PlayHistoryRow/PlayHistoryRow.tsx#PlayHistoryRow", "name": "href"}
               }
@@ -232867,7 +233028,7 @@
       {
         "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
         "message": "遷移先のpathnameと直接routeを一意に確定できません。",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 54, "column": 23},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 55, "column": 23},
         "anchor": {
           "ownerId": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
           "syntaxHash": "e9e7315d41d6bdb6c1ab5af3beaf135c3501f4d12fad6e3f52999f0075d30923",
@@ -265154,7 +265315,19 @@
         "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx", "line": 35, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx",
-          "syntaxHash": "ea8595289dd122bd0265a188c11ab181eeee656b43bdca6a4f8f8349eebcc312",
+          "syntaxHash": "3bd083b7a7abc9c2f8aaf2d5452d1961a99d1b47a4bc281e14d447a230af9150",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx#Limited"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx", "line": 39, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx",
+          "syntaxHash": "9c62f0d55565901444406bfc1961a0f0316aaf8cac54debcf07cecb73ac7ffa8",
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx#Empty"},
@@ -274697,92 +274870,92 @@
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#chunkIds",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 354, "column": 18},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 369, "column": 18},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getAllSystems",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1112, "column": 30},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1127, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarAvailability",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1044, "column": 40},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 1059, "column": 40},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 931, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 946, "column": 36},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getConfirmedHistoryParticipantIds",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 756, "column": 43},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 771, "column": 43},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryEntries",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 657, "column": 27},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 672, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryOverview",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 789, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 804, "column": 35},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistoryParticipants",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 720, "column": 32},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 735, "column": 32},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getHistorySessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 844, "column": 35},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 859, "column": 35},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getNextUpcomingSession",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 362, "column": 39},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 377, "column": 39},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScheduleBlocks",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 317, "column": 27},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 332, "column": 27},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 436, "column": 30},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 451, "column": 30},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/compareText",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 527, "column": 23},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 542, "column": 23},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeCountQuery",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 483, "column": 26},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 498, "column": 26},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getScopedSessionPage/makeQuery",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 453, "column": 21},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 468, "column": 21},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getSessionScope",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 267, "column": 25},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 282, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#getUpcomingSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 562, "column": 36},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 577, "column": 36},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/adapter.ts#searchPublicSessions",
-        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 58, "column": 37},
+        "source": {"file": "src/app/(main)/sessions/adapter.ts", "line": 59, "column": 37},
         "kind": "symbol"
       },
       {
@@ -275702,7 +275875,7 @@
       },
       {
         "id": "function:src/app/(main)/users/[id]/_components/PlayHistorySection.tsx#PlayHistorySection",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 30, "column": 35},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx", "line": 31, "column": 35},
         "kind": "symbol"
       },
       {
@@ -275721,33 +275894,48 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/users/[id]/adapter.ts#getCompletedPlays",
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 176, "column": 34},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/users/[id]/adapter.ts#getHostedRecruitments",
-        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 161, "column": 38},
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 216, "column": 38},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/users/[id]/adapter.ts#getPlayRole",
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 46, "column": 21},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/adapter.ts#getSessionStart",
-        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 38, "column": 25},
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 40, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserById",
-        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 46, "column": 28},
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 66, "column": 28},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords",
-        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 71, "column": 35},
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 91, "column": 35},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserPlayRecords/makeQuery",
-        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 78, "column": 23},
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 96, "column": 23},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/adapter.ts#getUserReviews",
-        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 187, "column": 31},
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 242, "column": 31},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/users/[id]/adapter.ts#playedByFilter",
+        "source": {"file": "src/app/(main)/users/[id]/adapter.ts", "line": 60, "column": 24},
         "kind": "symbol"
       },
       {
@@ -275762,17 +275950,17 @@
       },
       {
         "id": "function:src/app/(main)/users/[id]/playStats.ts#comparePlayRecordsByStart",
-        "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 17, "column": 42},
+        "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 19, "column": 42},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/playStats.ts#getPlayStats",
-        "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 22, "column": 29},
+        "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 24, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/users/[id]/playStats.ts#getStartTime",
-        "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 11, "column": 22},
+        "source": {"file": "src/app/(main)/users/[id]/playStats.ts", "line": 13, "column": 22},
         "kind": "symbol"
       },
       {
@@ -275787,7 +275975,7 @@
       },
       {
         "id": "function:src/app/(main)/users/[id]/viewModel.ts#getUserViewModel",
-        "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 32, "column": 33},
+        "source": {"file": "src/app/(main)/users/[id]/viewModel.ts", "line": 37, "column": 33},
         "kind": "symbol"
       },
       {
@@ -278599,6 +278787,11 @@
       {
         "id": "function:src/lib/supabase/discordAuth.ts#getDiscordAccountIdFromAuthUser",
         "source": {"file": "src/lib/supabase/discordAuth.ts", "line": 8, "column": 48},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/lib/supabase/filterValue.ts#quoteFilterValue",
+        "source": {"file": "src/lib/supabase/filterValue.ts", "line": 2, "column": 33},
         "kind": "symbol"
       },
       {"id": "function:src/lib/supabase/server.ts#createClient", "source": {"file": "src/lib/supabase/server.ts", "line": 10, "column": 29}, "kind": "symbol"},
@@ -284359,6 +284552,7 @@
       {"id": "module:src/lib/storage/imageType.ts", "source": {"file": "src/lib/storage/imageType.ts", "line": 2, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/supabase/client.ts", "source": {"file": "src/lib/supabase/client.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/supabase/discordAuth.ts", "source": {"file": "src/lib/supabase/discordAuth.ts", "line": 1, "column": 1}, "kind": "symbol"},
+      {"id": "module:src/lib/supabase/filterValue.ts", "source": {"file": "src/lib/supabase/filterValue.ts", "line": 2, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/supabase/server.ts", "source": {"file": "src/lib/supabase/server.ts", "line": 1, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/supabase/transform.ts", "source": {"file": "src/lib/supabase/transform.ts", "line": 8, "column": 1}, "kind": "symbol"},
       {"id": "module:src/lib/systemColor.ts", "source": {"file": "src/lib/systemColor.ts", "line": 1, "column": 1}, "kind": "symbol"},
@@ -289433,12 +289627,17 @@
       },
       {
         "id": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx#Empty",
-        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx", "line": 35, "column": 14},
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx", "line": 39, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx#GM",
         "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx", "line": 26, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx#Limited",
+        "source": {"file": "src/app/(main)/users/[id]/_components/PlayHistorySection.stories.tsx", "line": 35, "column": 14},
         "kind": "entry"
       },
       {

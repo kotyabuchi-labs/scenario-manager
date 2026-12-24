@@ -29,6 +29,11 @@ type PlayRecord = Pick<
   participants: PlayParticipant[];
 };
 
+/** 完了したセッション1件のうち、回数を数えるのに使う分 */
+type CompletedPlay = Pick<PlayRecord, 'role'> & {
+  systemName: ScenarioSystemRow['name'] | null;
+};
+
 type PlayParticipant = Pick<User, 'userId' | 'image'> & {
   nickname: User['nickname'] | null;
 };
@@ -48,4 +53,10 @@ type UserProfilePageProps = {
   }>;
 };
 
-export type { PlayRecord, User, UserProfilePageProps, UserReview };
+export type {
+  CompletedPlay,
+  PlayRecord,
+  User,
+  UserProfilePageProps,
+  UserReview,
+};
