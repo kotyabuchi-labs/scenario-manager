@@ -110,6 +110,8 @@ test(
     );
     const element = await openElementInfo(page);
 
+    // 画像は画面に入る手前まで読み込まれない（loading="lazy"）
+    await element.scrollIntoViewIfNeeded();
     await expect(
       element.getByText('見た目の画像を表示できません', { exact: true }),
     ).toBeVisible();
