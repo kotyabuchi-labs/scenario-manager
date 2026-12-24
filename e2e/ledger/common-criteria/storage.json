@@ -30,7 +30,17 @@
       },
       {
         "id": "common.error.api-rate-limit",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "avatar-rate-limited"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unauthenticated",
