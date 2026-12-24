@@ -490,7 +490,6 @@
       "common.error.api-forbidden",
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-rate-limit",
       "common.error.authorization-unknown#auth-unavailable",
       "common.error.authorization-unknown#profile-unavailable",
       "common.error.diagnostic-log",
