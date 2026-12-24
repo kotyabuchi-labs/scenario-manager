@@ -1,22 +1,24 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { SignupModal } from '@/components/blocks/SignupModal';
 import { useAuth } from '@/context';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+
+import type { RegisteredUser } from '@/components/blocks/SignupModal';
 
 export const SignupModalWrapper = () => {
   const { isNewUser, discordMeta, setUser } = useAuth();
   const { addMessage } = useSystemMessageActions();
   const router = useRouter();
 
-  const handleComplete = () => {
-    if (discordMeta) {
+  const handleComplete = (registeredUser: RegisteredUser | null) => {
+    if (discordMeta && !isNil(registeredUser)) {
       setUser({
-        userId: '',
+        ...registeredUser,
         discordId: discordMeta.discordId,
-        nickname: discordMeta.displayName ?? '',
         avatar: discordMeta.avatarUrl,
         role: 'MEMBER',
       });
@@ -33,8 +35,8 @@ export const SignupModalWrapper = () => {
       isOpen={true}
       defaultUserName={discordMeta.userName ?? ''}
       defaultNickname={discordMeta.displayName ?? ''}
-      onComplete={handleComplete}
       {...(discordMeta.avatarUrl && { avatarUrl: discordMeta.avatarUrl })}
+      onComplete={handleComplete}
     />
   );
 };

@@ -8,6 +8,7 @@ import { ArrowRight } from '@phosphor-icons/react/ssr';
 import { registerUser } from './actions';
 import { SignupBasicForm } from './SignupBasicForm';
 import { SignupCompletion } from './SignupCompletion';
+import { SignupCompletionFooter } from './SignupCompletionFooter';
 import { SignupDetailsFooter } from './SignupDetailsFooter';
 import { SignupDetailsForm } from './SignupDetailsForm';
 import { SignupNotification } from './SignupNotification';
@@ -19,16 +20,19 @@ import * as styles from './styles';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
 
-import type { Ref } from 'react';
+import type { AuthUser } from '@/context';
 import type {
   SignupFormValues,
   SignupStep2Input,
   SignupStep2Values,
 } from './schema';
 
+type RegisteredUser = Pick<AuthUser, 'userId' | 'nickname'>;
+
 type SignupModalProps = {
   isOpen: boolean;
-  onComplete: () => void;
+  /** 「はじめる」で呼ぶ。登録した内容は、登録を経ずに完了の画面を開いたとき（Story など）だけ null になる */
+  onComplete: (registeredUser: RegisteredUser | null) => void;
   defaultUserName?: string;
   defaultNickname?: string;
   avatarUrl?: string;
@@ -47,15 +51,6 @@ const renderBasicFooter = (formId: string) => (
   </Button>
 );
 
-const renderCompletionFooter = (
-  startRef: Ref<HTMLButtonElement>,
-  onComplete: () => void,
-) => (
-  <Button ref={startRef} type="button" w="full" onClick={onComplete}>
-    はじめる
-  </Button>
-);
-
 /** 初回ログイン時のプロフィール設定を案内する。 */
 export const SignupModal = ({
   isOpen,
@@ -71,6 +66,9 @@ export const SignupModal = ({
   const [serverError, setServerError] = useState<string | null>(null);
   /** 画面が変わったことを、フォーカスの移動とは別に読み上げる文。 */
   const [announcement, setAnnouncement] = useState('');
+  const [registeredUser, setRegisteredUser] = useState<RegisteredUser | null>(
+    null,
+  );
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [isSubmitting, startTransition] = useTransition();
   const previousStep = useRef(step);
@@ -141,6 +139,10 @@ export const SignupModal = ({
           return;
         }
         setAnnouncement('登録が完了しました！');
+        setRegisteredUser({
+          userId: result.userId,
+          nickname: step1Form.getValues('nickname'),
+        });
         setStep(4);
       } catch {
         setServerError('ユーザー登録に失敗しました');
@@ -207,7 +209,13 @@ export const SignupModal = ({
           />
         );
       case 4:
-        return renderCompletionFooter(startRef, onComplete);
+        return (
+          <SignupCompletionFooter
+            startRef={startRef}
+            registeredUser={registeredUser}
+            onComplete={onComplete}
+          />
+        );
     }
   };
 
@@ -233,4 +241,4 @@ export const SignupModal = ({
   );
 };
 
-export type { SignupModalProps };
+export type { RegisteredUser, SignupModalProps };
