@@ -117,7 +117,11 @@
 - id: profile.view.load-error
   kind: behavior
   status: active
-  statement: ログイン済みの利用者がプロフィール設定を開いたときに自分のプロフィールの取得に失敗すると、トップへ移らずに、取得に失敗したことと再試行のボタンが表示される
+  statement: ログイン済みの利用者がプロフィール設定を開いたときに、ログインの確認か自分のプロフィールの取得に失敗すると、トップへ移らず、ログインの案内も出ずに、取得に失敗したことと再試行のボタンが表示される
+- id: profile.view.unregistered
+  kind: behavior
+  status: active
+  statement: 初回の登録を終えていない人がプロフィール設定を開くと、別の URL へ移らずに登録のダイアログが開き、登録を終えると、登録した表示名とユーザーIDが入った編集の画面に変わる
 - id: profile.view.avatar-from-discord
   kind: behavior
   status: active
