@@ -3,6 +3,11 @@ import { isNil } from 'ramda';
 import { bindDiscovery } from './discoveryBindings';
 import { discoverySchema } from './discoverySchema';
 import {
+  FEEDBACK_ELEMENT_CASES,
+  FEEDBACK_ELEMENT_FIXTURE,
+  feedbackElementCase,
+} from './feedbackElementIsolatedPolicy';
+import {
   NOTIFICATION_INBOX_CASES,
   NOTIFICATION_INBOX_FIXTURE,
   notificationInboxCase,
@@ -61,6 +66,7 @@ type ScheduleExpectation = {
     | 'schedule'
     | typeof APPLICATION_FIXTURE
     | typeof FEEDBACK_VOTE_FIXTURE
+    | typeof FEEDBACK_ELEMENT_FIXTURE
     | typeof NOTIFICATION_INBOX_FIXTURE
     | typeof SCENARIO_CREATE_FIXTURE;
   operator: string;
@@ -87,6 +93,11 @@ const hasExpectedIsolatedActors = ({
       operator === 'applicant' &&
       isNil(observer) &&
       variant === notificationInboxCase(caseId)?.variant
+    );
+  if (fixture === FEEDBACK_ELEMENT_FIXTURE)
+    return isDeepStrictEqual(
+      { variant, operator, observer },
+      { observer: undefined, ...feedbackElementCase(caseId) },
     );
   if (fixture === SCENARIO_CREATE_FIXTURE)
     return (
@@ -122,6 +133,7 @@ const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
     return APPLICATION_FIXTURE;
   if (caseId === FEEDBACK_VOTE_CASE) return FEEDBACK_VOTE_FIXTURE;
   if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
+  if (!isNil(feedbackElementCase(caseId))) return FEEDBACK_ELEMENT_FIXTURE;
   if (!isNil(scenarioCreateCase(caseId))) return SCENARIO_CREATE_FIXTURE;
   return 'schedule';
 };
@@ -348,6 +360,17 @@ export const createScheduleExpectations = (
       )
         throw new Error('通知の受け手のcaseの必要条件が不足しています。');
     }
+    for (const caseId of Object.keys(FEEDBACK_ELEMENT_CASES))
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.fixture === FEEDBACK_ELEMENT_FIXTURE &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error('要素つきの投稿のcaseの必要条件が不足しています。');
     for (const caseId of Object.keys(SCENARIO_CREATE_CASES))
       if (
         expected.filter(

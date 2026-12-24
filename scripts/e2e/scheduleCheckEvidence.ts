@@ -13,6 +13,10 @@ import { APPLICATION_RESOURCE_KINDS } from './evidence/applicationResources';
 import { checkNotificationInboxJournal } from './evidence/notificationInboxJournal';
 import { checkScenarioCreateJournal } from './evidence/scenarioCreateJournal';
 import {
+  FEEDBACK_ELEMENT_FIXTURE,
+  FEEDBACK_ELEMENT_ROLES,
+} from './feedbackElementIsolatedPolicy';
+import {
   NOTIFICATION_INBOX_FIXTURE,
   NOTIFICATION_INBOX_ROLES,
 } from './notificationIsolatedPolicy';
@@ -171,6 +175,7 @@ const checkFixture = (
   }
   const identities = actors.data.actors;
   const isFeedbackVote = expected.fixture === 'feedback-vote';
+  const isElement = expected.fixture === FEEDBACK_ELEMENT_FIXTURE;
   const isInbox = expected.fixture === NOTIFICATION_INBOX_FIXTURE;
   const isCreate = expected.fixture === SCENARIO_CREATE_FIXTURE;
   const roles =
@@ -178,14 +183,18 @@ const checkFixture = (
       ? APPLICATION_ROLES
       : isFeedbackVote
         ? FEEDBACK_VOTE_ROLES
-        : isInbox
-          ? NOTIFICATION_INBOX_ROLES
-          : isCreate
-            ? SCENARIO_CREATE_ROLES
-            : ROLES;
-  // 投票・通知の受け手・シナリオの登録の fixture は匿名の actor を作らない。
+        : isElement
+          ? FEEDBACK_ELEMENT_ROLES
+          : isInbox
+            ? NOTIFICATION_INBOX_ROLES
+            : isCreate
+              ? SCENARIO_CREATE_ROLES
+              : ROLES;
+  // 投票・要素つきの投稿・通知の受け手・シナリオの登録の fixture は匿名の actor を作らない。
   const actorKinds =
-    isFeedbackVote || isInbox || isCreate ? roles : ['anonymous', ...roles];
+    isFeedbackVote || isElement || isInbox || isCreate
+      ? roles
+      : ['anonymous', ...roles];
   if (
     identities.length !== actorKinds.length ||
     actorKinds.some(
@@ -251,6 +260,7 @@ const checkFixture = (
   // 登録の fixture はセッションを作らない。通知の受け手の fixture はキーパーがセッションを作るので、作成者の照合は上で行う。
   if (
     !isFeedbackVote &&
+    !isElement &&
     !isInbox &&
     !isCreate &&
     (sessions.length !== 1 ||
@@ -278,6 +288,19 @@ const checkFixture = (
       votes[0]?.userId !== voter?.appUserId
     )
       add('FEEDBACK_VOTE_RESOURCES_MISMATCH', subject);
+  }
+  if (isElement) {
+    const [post, element, ...others] = journal.resources
+      .map(({ resource }) => resource)
+      .filter(({ kind }) => !['auth-user', 'users'].includes(kind));
+    if (
+      post?.kind !== 'feedbacks' ||
+      element?.kind !== 'feedback_elements' ||
+      others.length > 0 ||
+      post.userId !== creator?.appUserId ||
+      element.feedbackId !== post.id
+    )
+      add('FEEDBACK_ELEMENT_RESOURCES_MISMATCH', subject);
   }
   if (expected.fixture === 'session-application') {
     if (

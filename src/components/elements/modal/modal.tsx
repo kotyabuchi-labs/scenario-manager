@@ -31,6 +31,10 @@ type ModalProps = Pick<
   dismissible?: boolean;
   showCloseButton?: boolean;
   initialFocus?: 'field' | 'close' | (() => HTMLElement | null);
+  /** 閉じたあとにフォーカスを移す要素。null なら、開く前にフォーカスがあった要素に戻す。 */
+  finalFocus?: () => HTMLElement | null;
+  /** ダイアログの外に出すもの。ダイアログを閉じている間も描く。 */
+  outside?: ReactNode;
   description?: ReactNode;
   alert?: string | null;
   /** 開いたあとに状態が変わり、閉じるボタンへフォーカスを移したいときに使う。 */
@@ -57,6 +61,8 @@ export const Modal = ({
   closeOnInteractOutside = false,
   closeOnEscape = true,
   initialFocus = 'field',
+  finalFocus,
+  outside,
   description,
   alert,
   closeButtonRef,
@@ -102,9 +108,16 @@ export const Modal = ({
     lazyMount: true,
     unmountOnExit: true,
     initialFocusEl: getInitialFocus,
+    finalFocusEl: finalFocus,
   };
 
-  const triggerElement = trigger ? <Trigger asChild>{trigger}</Trigger> : null;
+  // 開いていなくても出すもの
+  const triggerElement = (
+    <>
+      {trigger ? <Trigger asChild>{trigger}</Trigger> : null}
+      {outside}
+    </>
+  );
 
   const frame = (
     <>

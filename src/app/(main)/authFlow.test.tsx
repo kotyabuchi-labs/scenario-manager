@@ -33,7 +33,12 @@ import type { Database } from '@/db/types';
 
 type UserRow = Pick<
   Database['public']['Tables']['users']['Row'],
-  'user_id' | 'discord_account_id' | 'nickname' | 'image' | 'role'
+  | 'user_id'
+  | 'discord_account_id'
+  | 'nickname'
+  | 'image'
+  | 'role'
+  | 'discord_dm_answered_at'
 >;
 
 type RegisterParams = Pick<
@@ -48,19 +53,24 @@ const discordAvatarUrl = (hash: string) =>
   `https://cdn.discordapp.com/avatars/100/${hash}.png`;
 const avatarPath = (userId: string, hash: string) =>
   `/api/avatars/${userId}/${hash}.png`;
+const ANSWERED_AT = '2026-12-24T00:00:00Z';
 const AUTHORIZE_URL = 'https://auth.example/authorize';
 
-const { bucket, router, server, signInWithOAuth } = vi.hoisted(() => ({
-  bucket: { put: vi.fn(), delete: vi.fn() },
-  router: { push: vi.fn(), refresh: vi.fn() },
-  signInWithOAuth: vi.fn(),
-  /** 認証サーバーと users テーブルの代わり */
-  server: {
-    isSignedIn: false,
-    discordAvatarUrl: null as string | null,
-    row: null as UserRow | null,
-  },
-}));
+const { bucket, cookieJar, router, server, signInWithOAuth } = vi.hoisted(
+  () => ({
+    /** ブラウザーが持つ Cookie。コールバックが残し、共通の外枠が読む */
+    cookieJar: new Map<string, string>(),
+    bucket: { put: vi.fn(), delete: vi.fn() },
+    router: { push: vi.fn(), refresh: vi.fn() },
+    signInWithOAuth: vi.fn(),
+    /** 認証サーバーと users テーブルの代わり */
+    server: {
+      isSignedIn: false,
+      discordAvatarUrl: null as string | null,
+      row: null as UserRow | null,
+    },
+  }),
+);
 
 const buildClient = () => ({
   auth: {
@@ -97,6 +107,7 @@ const buildClient = () => ({
         nickname: params?.p_nickname ?? '',
         image: params?.p_image ?? null,
         role: 'MEMBER',
+        discord_dm_answered_at: ANSWERED_AT,
       };
       return Promise.resolve({ error: null });
     }
@@ -133,6 +144,16 @@ vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => ({ env: { SCENARIO_IMAGES: bucket } }),
 }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) => {
+      const value = cookieJar.get(name);
+      return isNil(value) ? undefined : { name, value };
+    },
+    set: ({ name, value }: { name: string; value: string }) =>
+      cookieJar.set(name, value),
+  }),
+}));
 vi.mock('next/navigation', () => ({
   usePathname: () => window.location.pathname,
   useRouter: () => router,
@@ -197,13 +218,17 @@ const returnFromDiscord = async (windowName: 'discord-auth' | '') => {
   return callbackWindow;
 };
 
-const register = (image: string | null = null) => {
+const register = (
+  image: string | null = null,
+  answeredAt: string | null = ANSWERED_AT,
+) => {
   server.row = {
     user_id: USER_ID,
     discord_account_id: '100',
     nickname: 'はるか',
     image,
     role: 'MEMBER',
+    discord_dm_answered_at: answeredAt,
   };
 };
 const signIn = () => {
@@ -244,6 +269,7 @@ beforeEach(() => {
     discordAvatarUrl: null,
     row: null,
   });
+  cookieJar.clear();
   window.sessionStorage.clear();
   signInWithOAuth.mockResolvedValue({
     data: { url: AUTHORIZE_URL },
@@ -475,6 +501,19 @@ describe('認証のあと', () => {
       expect(signupDialog()).toBeNull();
     },
   );
+
+  it('DM通知に未回答の登録済みの人には、ログインしたままでは尋ねず、認証から戻ると尋ねる', async () => {
+    register(null, null);
+    signIn();
+    await openPage('/scenarios');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await returnFromDiscord('discord-auth');
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Discordの通知' }),
+    ).toBeInTheDocument();
+  });
 
   it(
     'まだ登録していない人が認証から戻ると、プロフィール登録が自動で開く',

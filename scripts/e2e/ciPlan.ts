@@ -80,6 +80,7 @@ export const planCiVerification = async (
       bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
+      inventory: selection.inventory,
     })),
     snapshotDigest: initial.snapshot.digest,
     inputsDigest: initial.inputs.digest,

@@ -177,6 +177,7 @@ export const TagsInput = ({
             role="option"
             aria-selected="true"
             className={styles.tagsInputItem}
+            data-user-value
           >
             {tag}
             {!disabled && (

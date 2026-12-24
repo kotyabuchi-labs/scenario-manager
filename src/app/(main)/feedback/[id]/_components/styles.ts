@@ -170,6 +170,67 @@ export const adminSection_result = cva({
   variants: { isError: { true: { color: 'error.default' } } },
 });
 
+export const adminSection_divider = css({ my: '4' });
+
+export const adminInfo = css({ display: 'grid', gap: '2.5', minW: '0' });
+
+export const adminInfo_title = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+export const adminInfo_list = css({ display: 'grid', gap: '1.5', m: '0' });
+
+export const adminInfo_row = css({
+  display: 'grid',
+  gridTemplateColumns: 'token(sizes.20) minmax(0, 1fr)',
+  alignItems: 'baseline',
+  gap: '2.5',
+});
+
+export const adminInfo_label = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const adminInfo_value = css({
+  m: '0',
+  fontSize: 'sm',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+});
+
+export const adminInfo_link = css({
+  fontWeight: 'semibold',
+  textUnderlineOffset: '0.5',
+  _hover: { textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  '& > svg': { display: 'inline', ms: '1', verticalAlign: 'middle' },
+});
+
+export const adminElement_selector = css({ display: 'grid', gap: '1.5' });
+
+export const adminElement_code = css({
+  px: '3',
+  py: '2.5',
+  bg: 'bg.sunken',
+  borderRadius: 'control.sm',
+  fontSize: 'xs',
+  lineHeight: 'relaxed',
+  color: 'text.body',
+  // 投稿者が送った値なので、改行も含めてコピーされる内容をそのまま見せる
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
+});
+
+export const adminElement_copy = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '2.5',
+});
+
 // === ActionSection ===
 
 export const actionSection = css({

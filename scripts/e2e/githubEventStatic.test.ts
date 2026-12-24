@@ -25,7 +25,6 @@ import {
   surfaceLedgerFixture,
 } from './fixtures/surfaceLedger';
 import { parseGithubEvent, resolveGithubEventPolicy } from './githubEvent';
-import { serializeInventory } from './inventory';
 import {
   LedgerRebaselineApprovalError,
   pendingAdditionsDigest,
@@ -100,7 +99,6 @@ const createFixture = () => {
       'scenarios/schedule.json': ledger.scenarios,
     }))
       json(`e2e/ledger/${name}`, value);
-    repo.write(ARTIFACTS.inventory, serializeInventory(state.inventory));
     json(ARTIFACTS.legacy, state.legacy);
     json(ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
     if (withBaseline) json(ARTIFACTS.baseline, state.baseline);
@@ -882,7 +880,9 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       baselineDigest: digest,
     };
     expect(
-      assertCiStaticReport(root, report, revisions.eventPolicy, binding),
+      assertCiStaticReport(root, report, revisions.eventPolicy, binding, {
+        inventory: state.inventory,
+      }),
     ).toMatchObject({
       historicalComparison: 'baseline-not-introduced',
     });
@@ -892,6 +892,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
         { ...report, historicalComparison: 'unavailable' },
         revisions.eventPolicy,
         binding,
+        { inventory: state.inventory },
       ),
     ).toThrow('由来');
   });
