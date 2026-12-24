@@ -617,6 +617,68 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
+  // 登録済みで未回答の利用者の、DM通知の確認への回答
+  'dm-answer-save': {
+    operators: {
+      'accept-and-decline': [
+        { role: 'operator', actor: 'creator-only' },
+        { role: 'co-operator', actor: 'outsider' },
+      ],
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-concurrent': {
+    operators: {
+      'several-tabs': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-account-switch': {
+    operators: {
+      'switched-account': [
+        { role: 'operator', actor: 'outsider' },
+        { role: 'co-operator', actor: 'creator-only' },
+      ],
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-guest-deny': {
+    operators: {
+      anonymous: 'anonymous',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-unregistered-deny': {
+    operators: {
+      unregistered: 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-own-only': {
+    operators: {
+      outsider: 'outsider',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-invalid': {
+    operators: {
+      'not-boolean': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-atomic': {
+    operators: {
+      'null-answer': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-unavailable': {
+    operators: {
+      'auth-outage': 'creator-only',
+      'lookup-outage': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
   'notifications-remind-no-targets': {
     operators: {
