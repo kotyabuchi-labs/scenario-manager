@@ -1141,6 +1141,22 @@
       "base": "acbf483b3647aa3da8f3fc75e8293caeb515bf9c",
       "policy": [
         {
+          "deltaId": "2036383d212f6ac5b12662093c77fec66a68d49ca98056e3a89095d7c3277920",
+          "reason": "新しい関数の契約で、RLS を適用外とした。対象の行は引数ではなく呼んだ人の認証から決め、本人の行だけが変わることは persist で確かめる。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
+        },
+        {
+          "deltaId": "31167b66c83d2e55d2fda606ebe9042a5fdf7110cd6d666acade74129ca4b4c4",
+          "reason": "新しい関数の契約で、atomicity を適用外とした。書き込みは1文だけで、途中まで保存された状態にならない。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "c8cf28fab96e49a0ba21f899bf307283761760ca",
+      "policy": [
+        {
           "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",
           "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
           "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"

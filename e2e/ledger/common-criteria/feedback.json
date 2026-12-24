@@ -1342,7 +1342,7 @@
         "id": "common.error.action-reason",
         "notApplicable": {
           "reason": "RPCは直接画面から呼び出す更新Actionではない",
-          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
         }
       },
       {
@@ -1364,7 +1364,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createFeedbackAction が分ける",
-          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
         }
       },
       {
@@ -1386,7 +1386,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "単一トランザクションで投稿と要素を足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
-          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
         }
       },
       {
@@ -1407,7 +1407,7 @@
         "id": "common.error.precondition-read",
         "notApplicable": {
           "reason": "保存の前に存在・状態・重複を読む処理がない。IDの重複・本人・形式は、保存と同じトランザクションの制約とポリシーで確かめる",
-          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
         }
       },
       {
@@ -1458,7 +1458,7 @@
         "id": "common.error.zero-affected",
         "notApplicable": {
           "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
-          "reference": "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
         }
       }
     ]

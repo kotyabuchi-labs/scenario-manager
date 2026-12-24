@@ -583,6 +583,19 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  // 最終ログインの記録。セッションは使わない
+  'users-login-record': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'users-login-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'users-login-unregistered': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   // Discord DM通知の設定。セッションは使わないが、fixture の既定の参加者のまま作る
   'profile-dm-save': {
     operators: { 'creator-only': 'creator-only' },

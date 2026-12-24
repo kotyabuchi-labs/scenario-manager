@@ -97,7 +97,7 @@
         "expectation": "ログイン中の利用者が呼ぶと、投稿と要素の行が渡した値で1件ずつ保存される。すでに要素の付いた投稿に2つ目の要素を入れると一意制約で拒否され、1つ目が残る。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
-          "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "supabase/migrations/20261224110000_add_feedback_elements.sql"
         ],
         "executions": [
           {
@@ -120,7 +120,7 @@
         "expectation": "要素の文言が81文字でCHECK制約に反すると、先に入れた投稿の行も残らない。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
-          "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "supabase/migrations/20261224110000_add_feedback_elements.sql"
         ],
         "executions": [
           {
@@ -143,7 +143,7 @@
         "expectation": "投稿は呼んだ本人のものとして保存される。未ログインは42501で拒否する。他人の投稿が使っているスクリーンショットのキーを付けた投稿は、一意索引で拒否する。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
-          "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "supabase/migrations/20261224110000_add_feedback_elements.sql"
         ],
         "executions": [
           {
@@ -194,7 +194,7 @@
         "expectation": "要素の行は、表の直接の読み取りでも投稿からの埋め込みでも、運営だけに返る。未ログインは42501、投稿者本人とほかの利用者は0件になる。投稿者以外が他人の投稿に要素を付ける操作は、運営を含めて拒否され、要素の行はできない。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
-          "supabase/migrations/20261223150000_add_feedback_elements.sql"
+          "supabase/migrations/20261224110000_add_feedback_elements.sql"
         ],
         "executions": [
           {
