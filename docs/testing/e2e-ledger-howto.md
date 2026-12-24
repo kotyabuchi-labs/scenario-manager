@@ -6,17 +6,20 @@
 
 | ファイル | 書き方 | 役割 |
 | --- | --- | --- |
-| `inventory.generated.json` | 自動（`pnpm e2e:ledger:update`） | コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`） |
 | `contracts/*.json` | 手書き | 入口ごとに、確かめる観点・期待・実行条件 |
 | `scenarios/*.json` | 手書き | caseごとに、どの入口のどの観点を、どの実行条件で確かめるか |
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
-| `legacy-execution.json` | 手書き | app の test（`playwright.config.ts` の test）すべての扱い |
+| `legacy-execution.json` | 手書き | app の test（`playwright.legacy-local.config.ts` の test）すべての扱い |
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由、旧 test を移した理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
 | `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
 | `common-criteria/*.json` | 手書き | 共通要件（`scope` を持つ criteria）が入口ごとに当てはまるかの判定と、確かめた証拠 |
 | `common-criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 入口ごとに、確かめていない共通要件と条件 |
+
+コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`）の目録は、コミットしない。`pnpm e2e:ledger:update` が手元の `test-results/ledger/inventory.json` に書き出し、ID を調べるときと要件のビュワーで使う。検査は毎回ソースから抽出し直し、このファイルを読まない。main を取り込んだあとやコードを変えたあとは、作り直すまで内容が古い。
+
+目録をコミットしていた頃（2026-12 まで）に目録を変えたブランチは、main を取り込むと `e2e/ledger/inventory.generated.json` が「削除と変更」の衝突になる。`git rm e2e/ledger/inventory.generated.json` で消し、ほかの衝突も解いてコミットしてから `pnpm e2e:ledger:update` を流す（目録を残すとコミット時の検査が `LEDGER_PATH_UNSUPPORTED` で止める）。
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
@@ -35,7 +38,7 @@
 
 | profile | 設定 | project | runtime | 使う場面 |
 | --- | --- | --- | --- | --- |
-| `app` | `playwright.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
+| `app` | `playwright.legacy-local.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
 | `isolated` | `playwright.isolated.config.ts`（`e2e/isolated/`） | `chromium` `mobile-chrome` | `next-production` | 自分専用のデータを作って変更・権限を確かめる |
 | `storybook` | `.storybook/playwright.config.ts` | `""`（空文字） | `storybook` | 部品・ページの状態の見た目と操作 |
 | `integration` | `vitest.integration.verified.config.ts` | `integration` | `vitest-node` | Action・RPC を DB 付きで直接呼ぶ |
@@ -84,13 +87,13 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 
 まず `pnpm e2e:ledger:update` で抽出結果を最新にする。
 
-page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#toggleVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`inventory.generated.json` の `nodes[].id` で確かめる。
+page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#toggleVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`test-results/ledger/inventory.json` の `nodes[].id` で確かめる。
 
 画面の操作（`surface`）の ID はハッシュなので、操作を書いたファイルから引く。
 
 ```bash
 node -e '
-const { surfaceAnalysis: s } = require("./e2e/ledger/inventory.generated.json");
+const { surfaceAnalysis: s } = require("./test-results/ledger/inventory.json");
 const sites = new Map(s.sites.map((site) => [site.id, site]));
 for (const b of s.bindings) {
   const site = sites.get(b.siteId);
@@ -189,7 +192,7 @@ isolated の test は、既定で PC（`chromium`）とスマホ（`mobile-chrom
 
 ### 5. app の test なら `legacy-execution.json` にも書く
 
-`playwright.config.ts` の test（profile `app`）は、tag の有無にかかわらず、project ごとに `legacy-execution.json` の1行が要る。isolated・Storybook・integration の test は要らない。
+`playwright.legacy-local.config.ts` の test（profile `app`）は、tag の有無にかかわらず、project ごとに `legacy-execution.json` の1行が要る。isolated・Storybook・integration の test は要らない。
 
 1. `pnpm e2e:ledger:update` を実行する。
 2. `legacy-tests.generated.json` の `registered` から、新しい test の `key` と `fingerprint` を写す（project ごとに1行ある）。
@@ -213,11 +216,11 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較元のSHA>
 ```
 
-テスト自体は profile ごとに流す。`test-results/` を消さないよう、出力先は別のフォルダーにする。
+テスト自体は profile ごとに流す。Storybook は、`test-results/` を消さないよう、出力先を別のフォルダーにする。
 
 | profile | コマンド |
 | --- | --- |
-| app | `pnpm test:e2e <spec> --output <別フォルダー>` |
+| app | `pnpm test:e2e:legacy:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
 | storybook | `pnpm test:storybook <spec> --output <別フォルダー>` |
 | isolated・integration | 専用DBが要る。`pnpm e2e:verify:changed --base <比較元> --no-shadow` で変更に関係するcaseだけを流す（Dockerとローカルの Supabase CLI が必要） |
 
@@ -319,7 +322,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 | `local` | 旧 test。専用DB（legacy-local）でそのまま流す |
 | `replacement` | 旧 test を、新しい case の test に置き換えた |
 | `existing-skip` / `existing-fixme` | 比較元で既に skip・fixme だった。成功には数えない |
-| `deferred-live` | 外部サイトに依存するため延期（`E2E_LIVE_IMPORT=1` のときだけ） |
+| `deferred-live` | 外部サイトに依存するため、どのコマンドでも流さない |
 
 ## 手順3: 契約・case を縮める
 
@@ -482,7 +485,7 @@ it(
 
 | コード | 原因 | 直し方 |
 | --- | --- | --- |
-| `STALE_ARTIFACT` | 生成物がコードと合わない | `pnpm e2e:ledger:update` |
+| `STALE_ARTIFACT` | `legacy-tests.generated.json` が旧 test と合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |

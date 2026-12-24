@@ -73,5 +73,30 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:d84d78179e70e2942ff455af6ca7cb5424a0948e0dbd8b6dafa46092280bc10c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作者のフィードバック詳細Storyで編集のタイトルを書き換えて「キャンセル」で閉じ、編集を開き直すと、書きかけではなく元の投稿のタイトルが入っている。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-edit-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "author-dialogs-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

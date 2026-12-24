@@ -1656,20 +1656,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "surface:d84d78179e70e2942ff455af6ca7cb5424a0948e0dbd8b6dafa46092280bc10c",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "surface:d9e92955349024f728800f51e733f6654c9cd588a3dce4842548875c3cf5cc86",
         "aspect": "contract",
         "layer": null,
@@ -20888,6 +20874,72 @@
         "occurrence": 0
       },
       "bindingDigest": "c3a74af4db9ef97e56e8b3aa568b5f307889f8eeb1bdead3f1c5746a2b372526"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:84a76d2c5a93ea730fe2ce6983617a2032264530f54846512f8ad406eb551a27",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/feedback/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
+        "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:b25f6bf76cd80b73c6fdec155ad485072bef704541e1223928f568c401fb705e",
+        "surface-site:2f81bb6a88df6f7f49b4737aed19bb0384acde3363364114cb2013e5ddd39f2d"
+      ],
+      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx#FeedbackContextInfo",
+        "syntaxHash": "72063eb0e3cd9b5c1c10266854f4fbc43c535a6aff3c1f45b6005ffa4dc2139e",
+        "occurrence": 0
+      },
+      "bindingDigest": "9fba8d1aa9cc38c714cc28a3841fe2166f4da21c32eac6814203ec474c89d00f"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:886cbea796f54db7c284ded20b96aac5c4abe34e48b6ce8b5942c866ef39d93b",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/feedback/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
+        "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:b25f6bf76cd80b73c6fdec155ad485072bef704541e1223928f568c401fb705e",
+        "surface-site:2f81bb6a88df6f7f49b4737aed19bb0384acde3363364114cb2013e5ddd39f2d"
+      ],
+      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx#FeedbackContextInfo",
+        "syntaxHash": "57fa65e910e8fe05830fdb8353cee4e7cce8d6fbd0753aa8a501a85ba1b34290",
+        "occurrence": 0
+      },
+      "bindingDigest": "6b18bc6ada237fcbaae1c35cbf8378af72b8112560d4b394e3c6fc777d63ec57"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:3f90aa2c544c7dc1f2da5dedad6d179640417eb63915f2ac927624de23b32148",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/feedback/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
+        "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:b25f6bf76cd80b73c6fdec155ad485072bef704541e1223928f568c401fb705e",
+        "surface-site:bf38f43d1d996d7999059df649623f6b762f358055f4e913e0ef985a985e6705"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo/handleCopy",
+        "syntaxHash": "0cd25bb5d8308613d74a94eac369a97d18bc2daef3ca135e0d59c33243179558",
+        "occurrence": 0
+      },
+      "bindingDigest": "a697ff19f90fadfee76795f3f0565e4d0d1cb9d88fd4df34b501e34f7629feaf"
     },
     {
       "category": "unresolved-binding",

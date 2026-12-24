@@ -87,6 +87,7 @@ export const ProfileEditForm = () => {
 - スキーマと型は`schema.ts`からエクスポートして使用する
 - Server Actionsと組み合わせる場合も、クライアント側でZodバリデーションを行う
 - エラーメッセージは日本語で記述する
+- 入力中の内容を、入力欄とは別の要素にその場で映すとき（写し、作成画面の「見え方」など）は、映す要素に `data-user-value` を付ける。フィードバックに添える要素の文言と画像から、書きかけの内容を除くための印（`elementPicker/describeElement.ts` の `USER_VALUE_SELECTOR`）
 
 ---
 

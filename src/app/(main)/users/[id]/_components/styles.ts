@@ -154,3 +154,9 @@ export const history_section = css({
 export const history_body = css({
   gridColumn: '1 / -1',
 });
+
+export const history_limitNotice = css({
+  gridColumn: '1 / -1',
+  color: 'text.secondary',
+  fontSize: 'sm',
+});

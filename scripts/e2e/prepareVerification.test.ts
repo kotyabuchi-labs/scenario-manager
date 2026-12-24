@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { ledgerSchema } from '../../e2e/ledger/schema';
+import { readCiFailedCheck } from './ciCheckFailure';
 import { discoverySchema } from './discoverySchema';
 import { inventoryFixture } from './fixtures/selection';
+import { buildInventory } from './inventory';
 import { legacyKey } from './legacy';
 import {
   prepareVerification,
@@ -179,7 +181,6 @@ describe('verification準備の失敗境界', () => {
       root: 'fixture-root',
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     });
     expect(mocks.integration).not.toHaveBeenCalled();
     expect(mocks.validate).toHaveBeenCalledOnce();
@@ -196,8 +197,25 @@ describe('verification準備の失敗境界', () => {
     });
     await expect(
       prepareVerificationDetails('fixture-root', shared),
-    ).rejects.toThrow('静的検査中に実行入力が変化しました');
+    ).rejects.toSatisfy(
+      (error) => readCiFailedCheck(error) === 'inputs-changed',
+    );
     expect(mocks.discover).toHaveBeenCalledTimes(1);
+
+    // 目録だけを受け取った場合は、抽出を省き、ほかの一覧は列挙する。
+    vi.mocked(buildInventory).mockClear();
+    mocks.discover.mockClear();
+    await prepareVerificationDetails('fixture-root', {
+      inputs: shared.inputs,
+      collection: { inventory: shared.collection.inventory },
+    });
+    expect(buildInventory).not.toHaveBeenCalled();
+    expect(mocks.discover.mock.calls.map(([{ profile }]) => profile)).toEqual([
+      'app',
+      'isolated',
+      'storybook',
+    ]);
+    expect(mocks.integration).toHaveBeenCalledOnce();
   });
 
   it('legacy全4projectの選択を明示extraへ保持し、実discoveryと対応させる', async () => {
@@ -365,7 +383,6 @@ describe('verification準備の失敗境界', () => {
       root: 'fixture-root',
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     });
   });
 

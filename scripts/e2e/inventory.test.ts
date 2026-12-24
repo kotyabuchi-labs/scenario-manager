@@ -78,27 +78,21 @@ describe('inventoryの保存', () => {
     );
   });
 
-  it('更新後のcheckは成功し、一時ファイルを残さない', () => {
+  it('古い内容を置き換え、一時ファイルを残さない', () => {
     const root = temporaryRoot();
-    saveInventory(root, 'inventory.json', example(), false);
-    saveInventory(root, 'inventory.json', example(), true);
+    writeFileSync(join(root, 'inventory.json'), 'stale');
+    saveInventory(root, 'inventory.json', example());
+    expect(readFileSync(join(root, 'inventory.json'), 'utf8')).toBe(
+      serializeInventory(example()),
+    );
     expect(readdirSync(root)).toEqual(['inventory.json']);
   });
 
   it('置換に失敗した場合も一時ファイルを残さない', () => {
     const root = temporaryRoot();
     mkdirSync(join(root, 'blocked'));
-    expect(() => saveInventory(root, 'blocked', example(), false)).toThrow();
+    expect(() => saveInventory(root, 'blocked', example())).toThrow();
     expect(readdirSync(root)).toEqual(['blocked']);
-  });
-
-  it('古い生成物をcheckしても書き換えない', () => {
-    const root = temporaryRoot();
-    writeFileSync(join(root, 'inventory.json'), 'stale');
-    expect(() =>
-      saveInventory(root, 'inventory.json', example(), true),
-    ).toThrow('最新ではありません');
-    expect(readFileSync(join(root, 'inventory.json'), 'utf8')).toBe('stale');
   });
 
   it('作業ルート内のsymlinkから外へ出力しない', () => {
@@ -106,14 +100,14 @@ describe('inventoryの保存', () => {
     const outside = temporaryRoot();
     symlinkSync(outside, join(root, 'linked'), 'junction');
     expect(() =>
-      saveInventory(root, 'linked/inventory.json', example(), false),
+      saveInventory(root, 'linked/inventory.json', example()),
     ).toThrow('symlink');
     expect(readdirSync(outside)).toEqual([]);
   });
 
   // 子のNodeがTypeScript本体を含む約500ファイルを読み込む。Windowsでは起動と読込みが重く、
   // 既定の5秒を超えるため、子プロセスを起動するテストと同じ上限にする。
-  it('staleなcheckでも構文エラーの位置を出力し、生成物を変更しない', () => {
+  it('構文エラーがあれば位置を出力して失敗する', () => {
     const root = temporaryRoot();
     execFileSync('git', ['init', '--quiet'], { cwd: root, windowsHide: true });
     mkdirSync(join(root, 'src/app'), { recursive: true });
@@ -127,13 +121,11 @@ describe('inventoryの保存', () => {
         compilerOptions: { noLib: true, types: [] },
       }),
     );
-    writeFileSync(join(root, 'inventory.json'), 'stale');
     const result = spawnSync(
       process.execPath,
       [
         createRequire(import.meta.url).resolve('tsx/cli'),
         fileURLToPath(new URL('./inventory.ts', import.meta.url)),
-        '--check',
         '--output',
         'inventory.json',
       ],
@@ -143,18 +135,13 @@ describe('inventoryの保存', () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toContain('src/app/page.tsx');
     expect(result.stdout).toContain('"severity":"error"');
-    expect(result.stderr).toContain('最新ではありません');
-    expect(readFileSync(join(root, 'inventory.json'), 'utf8')).toBe('stale');
   }, 30_000);
 
-  it('生成物の欠落とルート外の出力を拒否する', () => {
+  it('ルート外への出力を拒否する', () => {
     const root = temporaryRoot();
-    expect(() => saveInventory(root, 'missing.json', example(), true)).toThrow(
-      '最新ではありません',
+    expect(() => saveInventory(root, '../outside.json', example())).toThrow(
+      '作業ルート内',
     );
-    expect(() =>
-      saveInventory(root, '../outside.json', example(), false),
-    ).toThrow('作業ルート内');
     expect(readdirSync(root)).toEqual([]);
   });
 });

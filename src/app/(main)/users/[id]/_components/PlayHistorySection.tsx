@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 
+import { MAX_PLAY_RECORDS } from '../playStats';
 import { userDetailSections } from '../sections';
 import * as styles from './styles';
 
@@ -28,15 +29,15 @@ const ROLE_OPTIONS = [
 
 /** 役割で表示を切り替え、該当する記録を開催年月ごとに表示する。 */
 export const PlayHistorySection = ({
-  playHistory,
+  playHistory: { months, isLimited },
 }: PlayHistorySectionProps) => {
   const headingId = useId();
   const [role, setRole] = useState('all');
   const { id, label } = userDetailSections.history;
   const groups =
     role === 'all'
-      ? playHistory
-      : playHistory
+      ? months
+      : months
           .map(({ heading, records }) => ({
             heading,
             records: records.filter((record) => record.role === role),
@@ -96,6 +97,11 @@ export const PlayHistorySection = ({
         }}
       />
       <div className={styles.history_body}>{history}</div>
+      {isLimited && (
+        <p className={styles.history_limitNotice}>
+          新しい{MAX_PLAY_RECORDS}件を表示しています
+        </p>
+      )}
     </section>
   );
 };

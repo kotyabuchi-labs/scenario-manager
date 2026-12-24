@@ -241,6 +241,7 @@ export const prepareChangedVerification = async (input: {
     revisions,
     eventPolicy,
     prepared,
+    inventory: state.inventory,
     capture,
     graph,
     rules,

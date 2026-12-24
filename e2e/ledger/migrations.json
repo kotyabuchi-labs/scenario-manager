@@ -1154,7 +1154,18 @@
       "legacy": []
     },
     {
-      "base": "8daba57e96c38accb0fb75d921c29a626302cbe6",
+      "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
+      "policy": [
+        {
+          "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",
+          "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
+          "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
       "policy": [
         {
           "deltaId": "61c999609e204ee13da91c40b006b7df7163eeab2326dbe8f0eee319801be212",

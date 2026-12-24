@@ -1,0 +1,143 @@
+[
+  {
+    "target": "page:src/app/(main)/users/[id]/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "存在しない利用者のIDで開くと、タブの題名が「ユーザーが見つかりません」になり、利用者のページの節の代わりに、見つからないことを伝える画面を表示する。",
+        "basis": [
+          "e2e/users/detail.spec.ts",
+          "src/app/(main)/users/[id]/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "not-found",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "not-found",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "利用者のページの表示データの、遊んだセッションの一覧・GM と PL の回数・よく遊ぶシステムは、見ている人が読めるセッションだけから作られる。未ログインと、参加していない利用者には公開のセッションの分だけ、GM と確定した参加者には限定のセッションの分も入る。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
+          "src/app/(main)/users/[id]/viewModel.ts",
+          "src/app/(main)/users/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "利用者のページの表示データの、遊んだセッションは、本人が GM だったか参加が確定した完了・中止のものだけを、開催日時の新しい順に100件まで返す。GM と PL の回数は、その上限に関係なく完了したものをすべて数え、中止と観戦を含めない。主催中の募集は、本人が GM の公開の募集中・準備中だけを、開催日の早い順（未定は最後）に返す。レビューは、本人が書いた分だけを新しい順に返す。",
+        "basis": [
+          ".claude/requirements/requirements-users.md",
+          "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
+          "src/app/(main)/users/[id]/viewModel.ts",
+          "src/app/(main)/users/[id]/adapter.ts",
+          "src/app/(main)/sessions/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

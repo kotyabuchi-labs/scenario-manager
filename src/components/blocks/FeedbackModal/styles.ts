@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const form = css({
   display: 'flex',
@@ -53,30 +53,84 @@ export const categoryTile = css({
   },
 });
 
-export const screenshot = css({
-  display: 'grid',
-  justifyItems: 'start',
-  gap: '1',
-  minW: '0',
+/** 添付のボタンは横に並べ、添えたものは1行ずつ使って見せる */
+export const attachments = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'flex-start',
+  columnGap: '2',
+  rowGap: '4.5',
+});
+
+export const screenshot = cva({
+  base: { display: 'grid', justifyItems: 'start', gap: '1', minW: '0' },
+  variants: { isAttached: { true: { w: 'full' } } },
 });
 
 export const screenshotPreview = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2',
-  maxW: 'full',
-  p: '2',
-  borderRadius: 'xl',
+  gap: '4',
+  w: 'full',
+  p: '3',
+  borderRadius: '2xl-plus',
   bg: 'bg.subtle',
 });
 
+/** 添えた画像の枠。右上の角に、外すボタンを重ねる */
+export const attachmentFrame = css({
+  position: 'relative',
+  flexShrink: '0',
+  p: '2',
+  borderRadius: 'xl-plus',
+  bg: 'bg.page',
+});
+
+export const attachmentRemoveButton = css({
+  position: 'absolute',
+  top: '-2',
+  right: '-2',
+  display: 'grid',
+  placeItems: 'center',
+  w: '6.5',
+  h: '6.5',
+  borderRadius: 'full',
+  bg: 'bg.page',
+  color: 'text.title',
+  boxShadow: 'md',
+  cursor: 'pointer',
+  transitionProperty: 'background',
+  transitionDuration: 'fast',
+  // 見た目より広く、指でも押せる大きさ（44px）にする
+  _before: {
+    content: '""',
+    position: 'absolute',
+    inset: '[calc((100% - {sizes.11}) / 2)]',
+    borderRadius: 'full',
+  },
+  _hover: { bg: 'bg.strong' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  _disabled: { cursor: 'not-allowed', color: 'text.placeholder' },
+});
+
 export const screenshotThumbnail = css({
-  w: '14',
-  h: '10',
-  flexShrink: 0,
+  w: '32',
+  h: '18',
   borderRadius: 'md',
   objectFit: 'contain',
 });
+
+export const selectedElement = css({
+  display: 'grid',
+  gap: '2.5',
+  w: 'full',
+  p: '3',
+  borderRadius: '2xl-plus',
+  bg: 'bg.subtle',
+});
+
+/** 画像があるときは中身が空になるので、枠の並びから外す */
+export const elementStatus = css({ _empty: { position: 'absolute' } });
 
 export const screenshotFilename = css({
   minW: '0',
@@ -92,6 +146,9 @@ export const notice = css({
   fontSize: 'xs',
   color: 'text.secondary',
 });
+
+/** 注意書きの2行目 */
+export const noticeLine = css({ display: 'block' });
 
 export const noticeIcon = css({
   flexShrink: 0,
