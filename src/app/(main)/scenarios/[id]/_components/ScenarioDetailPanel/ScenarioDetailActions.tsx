@@ -5,9 +5,11 @@ import {
   CheckCircle,
   Heart,
   Megaphone,
+  Warning,
 } from '@phosphor-icons/react/ssr';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { useScenarioFavorite } from '../../../_components/useScenarioFavorite';
 import { invalidateScenarioLists } from '../../../listQuery';
@@ -27,8 +29,9 @@ import type { Result } from '@/types/result';
 type ScenarioDetailActionsProps = {
   scenarioId: string;
   isLoggedIn: boolean;
-  isFavorite: boolean;
-  isPlayed: boolean;
+  /** お気に入りとプレイ済みは、自分の記録を読み込めなかったときは null */
+  isFavorite: boolean | null;
+  isPlayed: boolean | null;
   distributeUrl?: string | null;
   onSetFavorite: (isFavorite: boolean) => Promise<Result<void, SaveFailure>>;
   onTogglePlayed: () => Promise<Result<void, SaveFailure>>;
@@ -46,16 +49,18 @@ export const ScenarioDetailActions = ({
   onSetFavorite,
   onTogglePlayed,
 }: ScenarioDetailActionsProps) => {
+  // 未選択に見せると、押したときに逆の状態を保存してしまうので、ボタンを隠す
+  const isPreferenceUnknown = isNil(isFavorite) || isNil(isPlayed);
   const openAuthPrompt = useAuthPrompt();
   const queryClient = useQueryClient();
   const favorite = useScenarioFavorite({
     scenarioId,
-    isFavorite,
+    isFavorite: isFavorite ?? false,
     isLoggedIn,
     onSetFavorite,
   });
   const played = usePreferenceToggle({
-    value: isPlayed,
+    value: isPlayed ?? false,
     onToggle: () => onTogglePlayed(),
     onSaved: () => void invalidateScenarioLists(queryClient),
     errorMessage: PLAYED_ERROR_MESSAGE,
@@ -92,6 +97,7 @@ export const ScenarioDetailActions = ({
           status="secondary"
           size="md"
           className="group"
+          hidden={isPreferenceUnknown}
           aria-pressed={favorite.pressed}
           aria-busy={favorite.isPending}
           // 保存中もフォーカスを外さない（二重実行は usePreferenceToggle が防ぐ）
@@ -111,6 +117,7 @@ export const ScenarioDetailActions = ({
           status="secondary"
           size="md"
           className="group"
+          hidden={isPreferenceUnknown}
           aria-pressed={played.pressed}
           aria-busy={played.isPending}
           aria-disabled={played.isPending}
@@ -136,6 +143,12 @@ export const ScenarioDetailActions = ({
           </IconButton>
         )}
       </div>
+      {isPreferenceUnknown ? (
+        <p className={styles.actions_loadError}>
+          <Warning size={14} aria-hidden="true" />
+          お気に入りとプレイ済みを読み込めませんでした
+        </p>
+      ) : null}
     </div>
   );
 };

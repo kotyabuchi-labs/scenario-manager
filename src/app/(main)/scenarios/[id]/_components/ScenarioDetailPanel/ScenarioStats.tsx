@@ -12,7 +12,8 @@ type ScenarioStatsProps = {
     ScenarioDetail,
     'minPlayer' | 'maxPlayer' | 'minPlaytime' | 'maxPlaytime' | 'avgRating'
   >;
-  playedCount: number;
+  /** 読み込めなかったときは null */
+  playedCount: number | null;
 };
 
 const UNSET_STAT = '—';
@@ -46,7 +47,10 @@ export const ScenarioStats = ({
         ? UNSET_STAT
         : avgRating.toFixed(RATING_FRACTION_DIGITS),
     },
-    { label: 'プレイ済み', value: `${playedCount}人` },
+    {
+      label: 'プレイ済み',
+      value: isNil(playedCount) ? UNSET_STAT : `${playedCount}人`,
+    },
   ];
 
   return (

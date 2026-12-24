@@ -44,7 +44,7 @@ const ScenarioDetailPagePreview = ({
   const items = isListEmpty
     ? []
     : [
-        { ...args.scenario, isFavorite: args.isFavorite },
+        { ...args.scenario, isFavorite: args.isFavorite ?? false },
         ...scenarios.slice(1),
       ];
   const listProps = useScenarioListFixture(items, hasMoreList);
@@ -142,6 +142,11 @@ export const LoggedOut: Story = {
   name: '未ログイン',
   args: detailStoryVariants.loggedOut,
 };
+/** シナリオのほかは、どれも読み込めなかった状態 */
+export const SectionsLoadFailed: Story = {
+  name: '節の読み込みに失敗',
+  args: detailStoryVariants.loadFailed,
+};
 export const NoSessionsLoggedOut: Story = {
   name: '未ログインでセッションなし',
   args: { ...detailStoryVariants.loggedOut, ...detailStoryVariants.noSessions },
@@ -213,6 +218,11 @@ export const MobileLongContent: Story = {
 export const MobileLoggedOut: Story = {
   name: '未ログイン（スマホ）',
   ...LoggedOut,
+  globals: mobileGlobals,
+};
+export const MobileSectionsLoadFailed: Story = {
+  name: '節の読み込みに失敗（スマホ）',
+  args: detailStoryVariants.loadFailed,
   globals: mobileGlobals,
 };
 export const MobileNoSessionsLoggedOut: Story = {

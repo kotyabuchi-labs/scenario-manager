@@ -1127,3 +1127,92 @@ describe('関連セッションと次回の開催', () => {
     },
   );
 });
+
+describe('節ごとの読み込みの失敗', () => {
+  const LOAD_FAILED = '読み込めませんでした';
+  const failure = err(new Error('db'));
+  /** 1つの読み取りだけを失敗させて、詳細を開く。 */
+  const openWithFailure = async (
+    target:
+      | 'getScenarioReviews'
+      | 'getScenarioSessions'
+      | 'getScenarioVideoLinks'
+      | 'getScenarioPlayedCount'
+      | 'getUserScenarioPreference',
+  ) => {
+    const view = buildDetail({
+      playedCount: 3,
+      sessions: [createSession('近い卓', { date: '2026-12-15' })],
+    });
+    vi.mocked(adapter[target]).mockResolvedValue(failure);
+    render(<Providers>{await view}</Providers>);
+  };
+  const failedNotices = () => screen.queryAllByText(LOAD_FAILED);
+
+  it(
+    '関連セッションを読み込めないと、その節だけに読み込めなかったことを出し、作成の案内も次回の開催も出さない',
+    { meta: { criteria: ['scenarios.detail.error.sessions-load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioSessions');
+      const sessions = section('関連セッション');
+      expect(sessions.getByText(LOAD_FAILED)).toBeVisible();
+      expect(sessions.queryByRole('link')).toBeNull();
+      expect(nextSession()).toBeNull();
+      expect(failedNotices()).toHaveLength(1);
+      expect(section('レビュー').getAllByRole('article')).toHaveLength(1);
+    },
+  );
+
+  it(
+    'レビューを読み込めないと、その節だけに読み込めなかったことを出し、件数も0件の案内も出さない',
+    { meta: { criteria: ['scenarios.review.list.load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioReviews');
+      const reviews = section('レビュー');
+      expect(reviews.getByText(LOAD_FAILED)).toBeVisible();
+      expect(reviews.queryByText(/件$/)).toBeNull();
+      expect(reviews.queryByText(/まだレビューがありません/)).toBeNull();
+      expect(reviews.queryByRole('button')).toBeNull();
+      expect(failedNotices()).toHaveLength(1);
+    },
+  );
+
+  it(
+    'プレイ動画を読み込めないと、その節だけに読み込めなかったことを出し、0件の案内を出さない',
+    { meta: { criteria: ['scenarios.video.list.load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioVideoLinks');
+      const videos = section('プレイ動画');
+      expect(videos.getByText(LOAD_FAILED)).toBeVisible();
+      expect(videos.queryByText('まだプレイ動画がありません')).toBeNull();
+      expect(failedNotices()).toHaveLength(1);
+    },
+  );
+
+  it(
+    'プレイ済みの人数を読み込めないと、0人ではなく「—」を出す',
+    { meta: { criteria: ['scenarios.detail.error.played-count-load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioPlayedCount');
+      expect(definitionOf(article(), 'プレイ済み')).toBe('—');
+      expect(failedNotices()).toEqual([]);
+    },
+  );
+
+  it(
+    '自分の記録を読み込めないと、お気に入りとプレイ済みのボタンの代わりに読み込めなかったことを出す',
+    { meta: { criteria: ['scenarios.detail.error.preference-load-failed'] } },
+    async () => {
+      await openWithFailure('getUserScenarioPreference');
+      expect(
+        article().getByText('お気に入りとプレイ済みを読み込めませんでした'),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'お気に入り' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'プレイ済み' })).toBeNull();
+      expect(definitionOf(article(), 'プレイ済み')).toBe('3人');
+      expect(
+        article().getByRole('link', { name: 'このシナリオで募集する' }),
+      ).toBeVisible();
+    },
+  );
+});

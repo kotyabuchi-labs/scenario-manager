@@ -89,6 +89,61 @@ const unknownNameStatus = async (message: string) => {
   expect(status).toBeInTheDocument();
 };
 
+describe('分類の件数を取得できないとき', () => {
+  const unknownCounts = {
+    all: 'unavailable',
+    fav: 'unavailable',
+    played: 'unavailable',
+    unplayed: 'unavailable',
+  } as const;
+
+  it(
+    'ログイン済みなら、件数だけを出さずに一覧を表示し、分類も選べる',
+    {
+      meta: {
+        criteria: [
+          'scenarios.browse.error.category-counts-failed-keeps-list',
+          'scenarios.browse.error.category-counts-failed-hides-counts',
+        ],
+      },
+    },
+    async () => {
+      const { user, lastUrl } = setupScenarioBrowse({
+        searchParams: '?is=fav&notIs=played',
+        categoryCounts: unknownCounts,
+      });
+      await waitFor(() => expect(cardNames()).toEqual(allNames));
+      expect(
+        filterPanel()
+          .getAllByRole('radio')
+          .map((radio) => radio.closest('label')?.textContent),
+      ).toEqual(['すべて', 'お気に入り', 'プレイ済み', '未プレイ']);
+      expect(category('お気に入り')).toBeChecked();
+
+      await user.click(category('未プレイ'));
+      await waitFor(() => expect(lastUrl()?.get('is')).toBe('unplayed'));
+      expect(category('未プレイ')).toBeChecked();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
+  it('一致するシナリオが無くても、ログイン済みならログインを案内しない', async () => {
+    for (const isDetailOpen of [false, true]) {
+      const { unmount } = setupScenarioBrowse({
+        searchParams: '?is=fav',
+        select: () => [],
+        categoryCounts: unknownCounts,
+        isDetailOpen,
+      });
+      expect(
+        await screen.findByRole('button', { name: '条件をリセット' }),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'ログイン' })).toBeNull();
+      unmount();
+    }
+  });
+});
+
 describe('検索欄での検索', () => {
   it(
     '登録されていないタグ・システムを含めて検索すると、0件になり、見つからないことを知らせる',

@@ -112,7 +112,7 @@ describe.sequential('シナリオ詳細の DB の結果', () => {
               '開くシナリオ',
             );
             expect(
-              sessions.map(({ sessionName }) => sessionName).sort(),
+              sessions?.map(({ sessionName }) => sessionName).sort(),
             ).toEqual([...VISIBLE_SESSIONS[variant]].sort());
             completeIntegrationCheck(evidence, PAGE, 'authorization');
           },

@@ -308,7 +308,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでシナリオの詳細の実エラー画面を表示すると、アラートに「シナリオの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでシナリオの詳細の実エラー画面を表示すると、アラートに「シナリオを読み込めませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/scenarios/(browse)/[id]/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",

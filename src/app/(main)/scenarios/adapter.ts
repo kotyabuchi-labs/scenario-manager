@@ -35,14 +35,6 @@ const PREFERENCE_COLUMNS = {
   isPlayed: 'is_played',
 } as const;
 
-/** 件数を取得できなかったときの値。件数は補助的な表示なので、一覧の表示は止めない */
-export const UNKNOWN_CATEGORY_COUNTS: ScenarioCategoryCounts = {
-  all: null,
-  fav: null,
-  played: null,
-  unplayed: null,
-};
-
 const nonEmptyValues = (values?: string[]) => {
   const entries = values?.map((value) => value.trim()).filter(Boolean);
   return entries?.length ? entries : undefined;
@@ -152,7 +144,7 @@ export const searchScenarios = async (
  */
 export const getScenarioCategoryCounts = async (
   userId: string | null,
-): Promise<Result<ScenarioCategoryCounts>> => {
+): Promise<Result<Record<keyof ScenarioCategoryCounts, number | null>>> => {
   try {
     const supabase = await createDbClient();
     const { count: allCount, error: allError } = await supabase

@@ -7,7 +7,9 @@ import {
   FileText,
   Sparkle,
 } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
+import { SectionLoadError } from './SectionLoadError';
 import * as styles from './styles';
 
 import { ReviewCard } from '@/components/blocks/ReviewCard';
@@ -20,11 +22,13 @@ import type { ReviewSortOption, ReviewWithUser } from '../interface';
 
 type ReviewSectionProps = {
   headingId: string;
-  reviews: ReviewWithUser[];
+  /** 読み込めなかったときは null */
+  reviews: ReviewWithUser[] | null;
   totalCount: number;
   currentUserId?: string;
   scenarioId: string;
-  isPlayed: boolean;
+  /** 読み込めなかったときは null */
+  isPlayed: boolean | null;
 };
 
 const STORAGE_KEY_PREFIX = 'hiddenReviews_';
@@ -79,6 +83,9 @@ export const ReviewSection = ({
     setHiddenReviewIds(next);
     saveHiddenReviews(next);
   };
+
+  if (isNil(reviews))
+    return <SectionLoadError headingId={headingId} title="レビュー" />;
 
   const sortedReviews = [...reviews].sort((a, b) => {
     switch (sortOption) {
@@ -147,7 +154,8 @@ export const ReviewSection = ({
           ) : (
             <p className={styles.section_emptyText}>
               <FileText size={14} aria-hidden="true" />
-              まだレビューがありません。プレイしたら感想を書いてみましょう！
+              まだレビューがありません。
+              {isNil(isPlayed) ? null : 'プレイしたら感想を書いてみましょう！'}
             </p>
           )}
         </div>
