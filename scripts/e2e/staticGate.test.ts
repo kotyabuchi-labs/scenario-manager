@@ -179,13 +179,8 @@ const seedFixture = async (root: string) => {
   );
   await write(
     root,
-    'playwright.config.ts',
-    `export default { testDir: './specs', projects: [{ name: 'auth-setup', testMatch: /auth.setup.ts/ }, { name: '', testMatch: /main.spec.ts/, dependencies: ['auth-setup'] }] };`,
-  );
-  await write(
-    root,
-    'specs/auth.setup.ts',
-    `import { test } from '@playwright/test'; test('auth', () => { throw new Error('setup must not execute'); });`,
+    'playwright.legacy-local.config.ts',
+    `export default { testDir: './specs' };`,
   );
   await write(
     root,
