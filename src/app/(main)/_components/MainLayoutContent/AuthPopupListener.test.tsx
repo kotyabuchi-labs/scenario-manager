@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthPopupListener } from './AuthPopupListener';
 
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
-import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
+import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
 
 const routerCalls: string[] = [];
 const addMessage = vi.fn();
@@ -41,6 +41,7 @@ beforeEach(() => {
   routerCalls.length = 0;
   addMessage.mockClear();
   window.sessionStorage.clear();
+  window.sessionStorage.setItem(AUTH_STARTED_AT_KEY, '/scenarios');
 });
 
 afterEach(() => {
@@ -97,11 +98,35 @@ describe('AuthPopupListener', () => {
   it('失敗を受け取るとエラーを通知し、移動しない', async () => {
     render(<AuthPopupListener />);
 
-    postAuthMessage({ type: 'error', message: '認証に失敗しました' });
+    postAuthMessage({ type: 'error' });
 
     await waitFor(() =>
-      expect(addMessage).toHaveBeenCalledWith('danger', '認証に失敗しました'),
+      expect(addMessage).toHaveBeenCalledWith(
+        'danger',
+        'ログインに失敗しました。もう一度お試しください。',
+      ),
     );
     expect(routerCalls).toEqual([]);
+  });
+
+  it('ほかのタブで始めたログインでは、移動も通知もせずに表示だけを取り直す', async () => {
+    window.sessionStorage.clear();
+    render(<AuthPopupListener />);
+
+    postAuthMessage({ type: 'error' });
+    postAuthMessage({ type: 'success', redirectTo: '/home', isNewUser: false });
+
+    await waitFor(() => expect(routerCalls).toEqual(['refresh']));
+    expect(addMessage).not.toHaveBeenCalled();
+  });
+
+  it('前に終えたログインの戻り先を、ほかのタブのログインで使わない', async () => {
+    window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, '/sessions?view=list');
+    render(<AuthPopupListener />);
+
+    postAuthMessage({ type: 'canceled' });
+    postAuthMessage({ type: 'success', redirectTo: '/home', isNewUser: false });
+
+    await waitFor(() => expect(routerCalls).toEqual(['refresh']));
   });
 });

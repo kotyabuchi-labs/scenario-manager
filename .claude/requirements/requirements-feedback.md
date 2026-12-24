@@ -75,6 +75,10 @@
   kind: authorization
   status: active
   statement: 運営以外の利用者が投稿の状態・優先度・運営メモを書き換えようとすると拒否され、値は変わらない。ただし投稿者が検討中の自分の投稿を編集して新規に戻す場合は除く
+- id: feedback.access.comment-count-not-writable
+  kind: authorization
+  status: active
+  statement: 利用者（運営を含む）が投稿のコメント数を直接書き換えようとすると拒否され、コメント数は変わらない
 - id: feedback.access.official-comment-moderator-only
   kind: authorization
   status: active
@@ -466,6 +470,10 @@
   kind: invariant
   status: active
   statement: 利用者が送った投稿は、状態が新規で、優先度・運営メモ・統合先が空のまま作られる。送る側が別の値を指定しても変わらない
+- id: feedback.rule.limits-on-every-path
+  kind: invariant
+  status: active
+  statement: 運営以外の利用者の、保存されている投稿とコメントの件数は、Server Action を通さずに DB を直接呼んだ場合も、同時に送った場合も、1日10件・1時間20件の上限を超えない
 - id: feedback.rule.user-deleted-keeps-posts
   kind: invariant
   status: planned
@@ -701,6 +709,12 @@
   status: accepted
   decision: 回数の上限は、DB に保存された投稿とコメントの件数を数えて判定する
   reason: Cloudflare の環境は処理ごとに状態を持てず、メモリで数えられないため
+- id: feedback.decision.limits-enforced-in-db
+  status: accepted
+  decision: 投稿者による編集・削除の制限と、投稿・コメントの回数の上限は、Server Action に加えて DB でも守る。票数とコメント数は、運営も含めて利用者には書き換えさせない
+  reason: Server Action の判定は利用者に理由を伝えるためのもので、それだけでは DB を直接呼ぶ書き込みと同時の送信を防げないため
+  rejected:
+    - Server Action だけで守る: 上の理由
 - id: feedback.decision.rate-limit-calendar-day
   status: accepted
   decision: 投稿の上限は、日本時間の日付ごとに数える
@@ -737,7 +751,7 @@
 - id: feedback.decision.delete-images-first
   status: accepted
   decision: 投稿の削除では、先に添付の画像を保存先から消し、消せたときだけ投稿を消す
-  reason: 投稿を先に消すと、画像の削除に失敗したときに、どの投稿の画像か分からないファイルが残り続けるため。画像を消したあとで投稿の削除に失敗すると画像の無い投稿が残るが、もう一度削除できる
+  reason: 投稿を先に消すと、画像の削除に失敗したときに、どの投稿の画像か分からないファイルが残り続けるため。画像を消したあとで投稿の削除に失敗すると画像の無い投稿が残るが、もう一度削除できる。画像を消している間に運営が状態を変えたときだけは、投稿は画像の無いまま残り、削除できなくなる
   rejected:
     - 投稿を先に消し、画像の削除の失敗は記録だけする: 利用者が消したつもりの画像が保存先に残る
 - id: feedback.decision.app-version-of-sender

@@ -16,6 +16,7 @@ describe('normalizeAuthReturnTo', () => {
     'https://example.com',
     '//example.com',
     '/\\example.com',
+    '/.//example.com',
     '/auth/callback',
     'javascript:alert(1)',
     null,

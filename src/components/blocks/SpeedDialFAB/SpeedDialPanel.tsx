@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 
 import * as styles from './styles';
 
+import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
 import type { Route } from 'next';
@@ -36,6 +37,7 @@ export const SpeedDialPanel = ({
 }: SpeedDialPanelProps) => {
   const router = useRouter();
   const { login } = useDiscordAuth();
+  const { isUnavailable } = useAuth();
 
   const handleNavigate = (path: Route<string>) => {
     onClose();
@@ -121,14 +123,16 @@ export const SpeedDialPanel = ({
             <ShareNetwork size={20} className={iconClass} />
             シェア
           </button>
-          <button
-            type="button"
-            className={styles.speedDialFAB_menuItem}
-            onClick={handleLogin}
-          >
-            <SignIn size={20} className={iconClass} />
-            ログイン
-          </button>
+          {isUnavailable ? null : (
+            <button
+              type="button"
+              className={styles.speedDialFAB_menuItem}
+              onClick={handleLogin}
+            >
+              <SignIn size={20} className={iconClass} />
+              ログイン
+            </button>
+          )}
         </>
       )}
       <button

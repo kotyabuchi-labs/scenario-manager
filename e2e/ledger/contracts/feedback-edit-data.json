@@ -1,0 +1,182 @@
+[
+  {
+    "target": "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "投稿者が検討中の投稿を直すと、種類・題名・詳細が新しい内容になり、状態が新規に戻って履歴が1件残る。ほかの列は変わらない。一覧と詳細を再検証する。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/components/blocks/FeedbackModal/__tests__/updateFeedback.integration.test.ts",
+          "src/components/blocks/FeedbackModal/actions.ts",
+          "src/app/(main)/feedback/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿者は新規・検討中の投稿だけを直せる。匿名はログイン要求、ほかの利用者と運営は編集権限なし、投稿者でも対応予定の投稿は受付中または検討中のみ編集可能として拒否し、投稿を保持して再検証を呼ばない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/components/blocks/FeedbackModal/__tests__/updateFeedback.integration.test.ts",
+          "src/components/blocks/FeedbackModal/actions.ts",
+          "src/app/(main)/feedback/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "closed",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "形の正しくない ID、101文字の題名、2001文字の詳細を拒否し、投稿を保持して再検証を呼ばない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/components/blocks/FeedbackModal/__tests__/updateFeedback.integration.test.ts",
+          "src/components/blocks/FeedbackModal/actions.ts",
+          "src/app/(main)/feedback/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Action が書く feedbacks は、利用者JWTで表を直接呼んでも、対応予定になった投稿の投稿者と、新規の投稿の運営が種類・題名・詳細のどれを変えても 42501 で拒否され、ほかの利用者では0件になり、投稿は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/components/blocks/FeedbackModal/__tests__/updateFeedback.integration.test.ts",
+          "src/components/blocks/FeedbackModal/actions.ts",
+          "src/app/(main)/feedback/adapter.ts",
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

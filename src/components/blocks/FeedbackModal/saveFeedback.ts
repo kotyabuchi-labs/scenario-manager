@@ -4,6 +4,7 @@ import { ulid } from 'ulid';
 import { POST_FAILED_MESSAGE } from './messages';
 
 import { createFeedback, isFeedbackSaved } from '@/app/(main)/feedback/adapter';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { putElementImage } from '@/lib/storage/feedbackElementImages';
 import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
@@ -11,7 +12,6 @@ import { putScreenshot } from '@/lib/storage/feedbackScreenshots';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
-import type { ActionFailure } from '@/lib/actionFailure';
 import type { FeedbackContext, FeedbackFormValues } from './schema';
 
 type CreateFeedbackArgs = Parameters<typeof createFeedback>[0];
@@ -93,5 +93,5 @@ export const saveFeedback = async ({
   } else {
     logger.error`投稿の有無を確かめられないため、画像を残しました（${imageKeys}）: ${saved.error}`;
   }
-  return err({ message: POST_FAILED_MESSAGE });
+  return err(toActionFailure(created.error, POST_FAILED_MESSAGE));
 };

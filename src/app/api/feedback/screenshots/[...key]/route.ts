@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { imageLoadFailureResponse } from '../../imageLoadFailureResponse';
+
 import { isScreenshotKeyReferenced } from '@/app/(main)/feedback/adapter';
 import {
   currentUserFailureResponse,
@@ -23,9 +25,11 @@ export async function GET(
   if (!viewer.success) return currentUserFailureResponse(viewer.error);
 
   const key = (await params).key.join('/');
-  if (!isScreenshotKey(key) || !(await isScreenshotKeyReferenced(key))) {
-    return new Response(null, { status: 404 });
-  }
+  if (!isScreenshotKey(key)) return new Response(null, { status: 404 });
+
+  const referenced = await isScreenshotKeyReferenced(key);
+  if (!referenced.success) return imageLoadFailureResponse();
+  if (!referenced.data) return new Response(null, { status: 404 });
 
   const result = await getScreenshot(key);
   if (!result.success) {

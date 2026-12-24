@@ -106,6 +106,65 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿に添付された画像は、ログイン済みの利用者にだけ返し、未ログインは401で断る。保存先にあってもどの投稿にも添付されていない画像と、投稿を消したあとの画像は、投稿者・運営にも本文の無い404で断る。利用者か投稿からの参照を障害で確かめられないときは、画像を返さず503を返す。バケットはメモリー上の代わりを使う。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/app/api/feedback/screenshots/[...key]/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "unreferenced",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "deleted-post",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

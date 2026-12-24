@@ -35,4 +35,17 @@ describe('updateSession', () => {
     getUser.mockResolvedValue({ data: { user: null } });
     expect((await open('/scenarios')).headers.get('location')).toBeNull();
   });
+
+  it(
+    'ログイン状態を確認できないときは、ホームからランディングへ移さない',
+    { meta: { criteria: ['auth.error.session-check-failed'] } },
+    async () => {
+      getUser.mockResolvedValue({
+        data: { user: null },
+        error: new Error('fetch failed'),
+      });
+
+      expect((await open('/home')).headers.get('location')).toBeNull();
+    },
+  );
 });

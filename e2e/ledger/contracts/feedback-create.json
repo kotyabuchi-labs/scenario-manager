@@ -89,12 +89,13 @@
       {
         "aspect": "rls",
         "layers": ["integration"],
-        "expectation": "Action が書く feedbacks は、利用者JWTで表を直接呼んでも、ほかの利用者の投稿や、状態・優先度・運営メモ・統合先を指定した投稿を作ると 42501 で拒否され、投稿は増えない。",
+        "expectation": "Action が書く feedbacks は、利用者JWTで表を直接呼んでも、ほかの利用者の投稿や、状態・優先度・運営メモ・統合先を指定した投稿を作ると 42501 で拒否され、投稿は増えない。運営以外の利用者の投稿は、まとめて送っても同時に送っても、日本時間の同じ日に10件までしか作られず、超えた分は PT429 で拒否される。運営は上限にかからない。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
           "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
           "src/components/blocks/FeedbackModal/actions.ts",
-          "supabase/migrations/0028_enable_rls_on_public_tables.sql"
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
         ],
         "executions": [
           {

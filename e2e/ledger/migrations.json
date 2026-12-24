@@ -807,6 +807,17 @@
       "legacy": []
     },
     {
+      "base": "1849aae65f7debb94b8d95ebf4ad064b329ee1a9",
+      "policy": [
+        {
+          "deltaId": "458491710224a8f77f35e7942ac7d26daddb1a11729bfc1a02c80a2d7b2fea11",
+          "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
       "policy": [
         {
@@ -1217,12 +1228,27 @@
       "legacy": []
     },
     {
-      "base": "757fb0c14affb0da28bb6eb09ea9aa40377f5ecf",
+      "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
       "policy": [
         {
-          "deltaId": "458491710224a8f77f35e7942ac7d26daddb1a11729bfc1a02c80a2d7b2fea11",
-          "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
-          "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
+          "deltaId": "1b4331f03e244eabda9ddc350b899736d4d0ea67e71be5656d3f850dfefb8771",
+          "reason": "コメントの RLS の契約に、件数の上限を DB でも守ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-comment.json"
+        },
+        {
+          "deltaId": "66244639957a6d6a2c44f4c97894a378dbcdaa750b727ba6c5e96af031317b1f",
+          "reason": "投稿の RLS の契約に、件数の上限を DB でも守ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "66e3ffb19c064815c7a29dffdbfb64d28f393830dd5d03929c657df0588c0dbf",
+          "reason": "投票の RLS の契約に、票数を直接書き換えられないことの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-vote-data.json"
+        },
+        {
+          "deltaId": "910a0de3ebffdcc63d4858ebd8435d7b2bf022c49a6518ead06ab9ebd41a0c4c",
+          "reason": "投稿の削除の権限の契約に、受付中でない投稿の削除を DB でも断ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
         }
       ],
       "legacy": []

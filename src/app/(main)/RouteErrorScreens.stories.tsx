@@ -1,19 +1,37 @@
 import { useState } from 'react';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
 
+import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
+
 import type { Meta, StoryObj } from '@storybook/react';
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
 const routeError = new Error('Storybookでエラー画面を表示するためのデータ');
 
+const noop = () => {};
+
 const RouteErrorScreens = () => {
+  const [createPageRetries, setCreatePageRetries] = useState(0);
   const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
+
+  // 作成ページは error.tsx ではなく画面の中身として出すので、押すとルーターで取り直す
+  const router: AppRouterInstance = {
+    bfcacheId: 'storybook',
+    back: noop,
+    forward: noop,
+    prefetch: noop,
+    push: noop,
+    replace: noop,
+    refresh: () => setCreatePageRetries((count) => count + 1),
+  };
 
   return (
     <main>
@@ -40,6 +58,11 @@ const RouteErrorScreens = () => {
           error={routeError}
           retry={() => setProfileRetries((count) => count + 1)}
         />
+      </section>
+      <section aria-label="作成ページ" data-retry-count={createPageRetries}>
+        <AppRouterContext value={router}>
+          <ViewerUnavailablePage title="シナリオ登録" />
+        </AppRouterContext>
       </section>
     </main>
   );

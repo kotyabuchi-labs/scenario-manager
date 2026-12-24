@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../[...key]/route';
 
+import { err, ok } from '@/types/result';
+
 const { getUser, isScreenshotKeyReferenced, getCloudflareContext, get } =
   vi.hoisted(() => ({
     getUser: vi.fn(),
@@ -36,7 +38,7 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     getUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
-    isScreenshotKeyReferenced.mockResolvedValue(true);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(true));
     getCloudflareContext.mockReturnValue({
       env: { FEEDBACK_SCREENSHOTS: { get } },
     });
@@ -84,7 +86,7 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   });
 
   it('キーを参照するフィードバックが無ければ404を返し、R2にアクセスしない', async () => {
-    isScreenshotKeyReferenced.mockResolvedValue(false);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(false));
 
     const response = await requestScreenshot();
 
@@ -92,6 +94,24 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect(isScreenshotKeyReferenced).toHaveBeenCalledExactlyOnceWith(KEY);
     expect(getCloudflareContext).not.toHaveBeenCalled();
   });
+
+  it(
+    '投稿からの参照を確かめられなければ503と決まった文言を返し、R2にアクセスしない',
+    { meta: { commonEvidence: ['feedback-screenshot-reference-failure'] } },
+    async () => {
+      isScreenshotKeyReferenced.mockResolvedValue(
+        err(new Error('relation feedbacks does not exist')),
+      );
+
+      const response = await requestScreenshot();
+
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({
+        error: '画像を取得できませんでした。時間をおいて再度お試しください',
+      });
+      expect(getCloudflareContext).not.toHaveBeenCalled();
+    },
+  );
 
   it('参照があると保存したContent-Typeと画像本文を200で返す', async () => {
     const bytes = new Uint8Array([17, 29, 255]);
