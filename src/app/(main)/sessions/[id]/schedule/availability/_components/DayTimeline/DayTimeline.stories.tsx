@@ -56,6 +56,7 @@ const meta = {
     date: new Date('2026-12-12T00:00+09:00'),
     members: [keeper, player],
     blocks: overlappingBlocks,
+    withdrawnMembers: [],
   },
 } satisfies Meta<typeof DayTimeline>;
 
@@ -95,6 +96,30 @@ export const WithSpectator: Story = {
   args: {
     members: [keeper, player, spectator],
     blocks: [...overlappingBlocks, block(spectator, '18:00', '20:00')],
+  },
+};
+
+export const WithWithdrawnMember: Story = {
+  name: '辞退した人がいる日',
+  args: {
+    withdrawnMembers: [
+      {
+        userId: 'withdrawn',
+        userName: '高橋',
+        image: null,
+        timeBlocks: [
+          {
+            availabilityTimeBlockId: 'withdrawn-availability',
+            sessionId: 'session',
+            userId: 'withdrawn',
+            startAt: '2026-12-12T18:00+09:00',
+            endAt: '2026-12-12T21:00+09:00',
+            createdAt: '2026-12-01T12:00+09:00',
+            updatedAt: '2026-12-01T12:00+09:00',
+          },
+        ],
+      },
+    ],
   },
 };
 

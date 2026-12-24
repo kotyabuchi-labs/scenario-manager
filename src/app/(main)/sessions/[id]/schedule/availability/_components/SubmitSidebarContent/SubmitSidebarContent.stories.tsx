@@ -87,6 +87,7 @@ const meta = {
     members,
     myTimeBlocks: [],
     otherUserTimeBlocks,
+    withdrawnMembers: [],
     onClickTimeBlock: fn(() => ({ ok: true as const })),
   },
 } satisfies Meta<typeof SubmitSidebarContent>;
@@ -106,6 +107,30 @@ export const Copied: Story = {
     await expect(
       within(slots).getByRole('button', { name: /21:00.*翌01:00/ }),
     ).toHaveAttribute('aria-pressed', 'true');
+  },
+};
+
+export const WithWithdrawnMember: Story = {
+  name: '辞退した人がいる',
+  args: {
+    withdrawnMembers: [
+      {
+        userId: 'withdrawn',
+        userName: '高橋',
+        image: null,
+        timeBlocks: [
+          {
+            availabilityTimeBlockId: 'withdrawn-availability',
+            sessionId: 'session',
+            userId: 'withdrawn',
+            startAt: new Date('2026-12-12T19:00+09:00').toISOString(),
+            endAt: new Date('2026-12-12T22:00+09:00').toISOString(),
+            createdAt: savedAt,
+            updatedAt: savedAt,
+          },
+        ],
+      },
+    ],
   },
 };
 

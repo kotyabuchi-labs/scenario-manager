@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +12,9 @@ import { confirmScheduleTimeBlocksAction } from './confirm/actions';
 
 import {
   actionBar,
+  closeTab,
+  discardAndLeave,
+  expectToStayWhenCanceled,
   GM,
   HOST,
   openSchedulePage,
@@ -13,15 +22,18 @@ import {
   PLAYER,
   SPECTATOR,
   sessionId,
+  stubNavigation,
   submittedByAll,
   toUtc,
   WITHDRAWN,
 } from '@/__tests__/helpers/schedulePages';
+import { canLeave } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => router,
 }));
 vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
@@ -80,6 +92,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   return () => {
     vi.useRealTimers();
+    Reflect.deleteProperty(window, 'navigation');
     vi.resetAllMocks();
   };
 });
@@ -179,6 +192,35 @@ describe('日程の確定画面の集計', () => {
 
       await user.click(button(/12月11日/));
       expect(bars()).toEqual(['みな 22:00から翌2:00']);
+    },
+  );
+
+  it(
+    '辞退した人が提出していた時間帯は、参加者の並びの一番下に「辞退」と添えて出る',
+    { meta: { criteria: ['sessions.schedule.recommend.withdrawn-shown'] } },
+    async () => {
+      await open({
+        submissions: [
+          ...submittedByAll(['12-12T19:00', '12-12T22:00']),
+          [WITHDRAWN, '12-12T20:00', '12-12T23:00'],
+          [PENDING, '12-12T20:00', '12-12T23:00'],
+        ],
+      });
+
+      const timeline = region(/の参加できる時間$/);
+      expect(
+        timeline
+          .getAllByRole('img')
+          .map((bar) => bar.getAttribute('aria-label')),
+      ).toEqual([
+        '全員（必須） 19:00から22:00',
+        'あき 19:00から22:00',
+        'げん 19:00から22:00',
+        'みな 19:00から22:00',
+        'かい 観戦 19:00から22:00',
+        'はる 辞退 20:00から23:00',
+      ]);
+      expect(timeline.getByText('辞退')).toBeVisible();
     },
   );
 
@@ -439,6 +481,80 @@ describe('日程の確定画面の操作', () => {
       expect(confirmAction.mock.calls[1]).toEqual(confirmAction.mock.calls[0]);
     },
   );
+
+  it(
+    '日程を変えたまま離れようとすると確認が出て、取りやめると選択ごと残る',
+    { meta: { criteria: ['sessions.schedule.confirm.leave-guard'] } },
+    async () => {
+      const user = userEvent.setup();
+      const browser = stubNavigation();
+      confirmAction.mockResolvedValue(ok([]));
+      await open({ confirmed: [['12-12T19:00', '12-12T22:00']] });
+      expect(closeTab()).toBe(true);
+
+      await addTimeBlock('12-13T19:00', '12-13T22:00');
+      await waitFor(() => expect(selected()).toHaveLength(2));
+      const changed = selected();
+
+      await expectToStayWhenCanceled(browser, [router.push, browser.go]);
+      expect(selected()).toEqual(changed);
+
+      // 戻るを選び直すと、止めた行き先へ戻る
+      browser.navigate({ navigationType: 'traverse', delta: -2 });
+      await discardAndLeave();
+      expect(browser.go).toHaveBeenCalledExactlyOnceWith(-2);
+      cleanup();
+
+      // リンクを使わない移動も、選び直すと止めた処理を続ける
+      await open({ confirmed: [['12-12T19:00', '12-12T22:00']] });
+      const leaveByMenu = vi.fn();
+      expect(canLeave(leaveByMenu)).toBe(true);
+      await addTimeBlock('12-13T19:00', '12-13T22:00');
+      await waitFor(() => expect(canLeave(leaveByMenu)).toBe(false));
+      await discardAndLeave();
+      expect(leaveByMenu).toHaveBeenCalledOnce();
+      cleanup();
+
+      // 確定し終えたら止めない
+      await open({ confirmed: [['12-12T19:00', '12-12T22:00']] });
+      await addTimeBlock('12-13T19:00', '12-13T22:00');
+      await waitFor(() => expect(closeTab()).toBe(false));
+      await user.click(confirmButton());
+      await actionBar().findByText('確定日程を保存しました。');
+      expect(closeTab()).toBe(true);
+    },
+  );
+
+  it('過ぎた時間帯は理由を出して加えず、確定済みのものは外しても戻せる', async () => {
+    const user = userEvent.setup();
+    await open({
+      submissions: submittedByAll(
+        ['12-09T19:00', '12-09T22:00'],
+        ['12-08T19:00', '12-08T22:00'],
+      ),
+      confirmed: [['12-09T19:00', '12-09T22:00']],
+    });
+
+    await addTimeBlock('12-10T10:00', '12-10T15:00');
+    expect((await region('日程を追加').findByRole('alert')).textContent).toBe(
+      '過ぎた時間帯は追加できません',
+    );
+    // 理由は、押した候補の行に出る
+    const past = candidate('12/8 (火) 19:00〜22:00');
+    await user.click(past);
+    expect(recommendations().getByRole('alert').textContent).toBe(
+      '過ぎた時間帯は追加できません',
+    );
+    expect(past.closest('li')).toContainElement(
+      recommendations().getByRole('alert'),
+    );
+    expect(selected()).toEqual(['12/9 (水) 19:00から22:00']);
+
+    await user.click(candidate('12/9 (水) 19:00〜22:00'));
+    expect(selected()).toEqual([]);
+    await user.click(candidate('12/9 (水) 19:00〜22:00'));
+    expect(selected()).toEqual(['12/9 (水) 19:00から22:00']);
+  });
 });
 
 describe('おすすめ候補の並び', () => {

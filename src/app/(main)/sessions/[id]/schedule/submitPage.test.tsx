@@ -6,18 +6,26 @@ import { saveAvailabilityTimeBlocksAction } from './availability/actions';
 
 import {
   actionBar,
+  closeTab,
+  discardAndLeave,
+  expectToStayWhenCanceled,
   GM,
   openSchedulePage,
+  PENDING,
   PLAYER,
   SPECTATOR,
   sessionId,
+  stubNavigation,
   toUtc,
+  WITHDRAWN,
 } from '@/__tests__/helpers/schedulePages';
+import { canLeave } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => router,
 }));
 vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
@@ -66,6 +74,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   return () => {
     vi.useRealTimers();
+    Reflect.deleteProperty(window, 'navigation');
     vi.resetAllMocks();
   };
 });
@@ -191,6 +200,29 @@ describe('スケジュールの提出画面', () => {
         expect.stringContaining('この日は参加できる時間がありません'),
       ]);
       expect(byName('かい')).toEqual([expect.stringContaining('19:00〜22:00')]);
+    },
+  );
+
+  it(
+    '辞退した人が提出していた時間帯は、一番下に「辞退」と添えて並び、人数には入らない',
+    { meta: { criteria: ['sessions.schedule.recommend.withdrawn-shown'] } },
+    async () => {
+      await open({
+        submissions: [
+          [GM, '12-12T19:00', '12-12T22:00'],
+          [WITHDRAWN, '12-12T20:00', '12-12T23:00'],
+          [PENDING, '12-12T20:00', '12-12T23:00'],
+        ],
+      });
+      await userEvent.click(day(/12月12日/));
+
+      const rows = others().getAllByRole('listitem');
+      expect(rows).toHaveLength(4);
+      expect(rows.at(-1)).toHaveTextContent(/はる.*20:00〜23:00.*辞退/);
+      expect(others().queryByText('そら')).toBeNull();
+      expect(others().getByText(/提出 1 \/ 3人/)).toBeVisible();
+      // 参加している人の時間帯だけを、自分のスケジュールへ加えられる
+      expect(others().getAllByRole('button')).toHaveLength(1);
     },
   );
 
@@ -339,4 +371,72 @@ describe('スケジュールの提出画面', () => {
       expect(saveAction.mock.calls[1]).toEqual(saveAction.mock.calls[0]);
     },
   );
+
+  it(
+    '未保存の変更があるまま離れようとすると確認が出て、取りやめると変更ごと残る',
+    { meta: { criteria: ['sessions.schedule.submit.leave-guard'] } },
+    async () => {
+      const user = userEvent.setup();
+      const browser = stubNavigation();
+      await open({ submissions: [[PLAYER, '12-13T13:00', '12-13T16:00']] });
+      // 変更が無い間は止めない
+      expect(closeTab()).toBe(true);
+      expect(browser.navigate({ navigationType: 'traverse', delta: -2 })).toBe(
+        true,
+      );
+      expect(canLeave(vi.fn())).toBe(true);
+
+      fill('12-12T13:00', '12-12T16:00');
+      await user.click(day(/^スケジュールを追加$/));
+      await waitFor(() => expect(mine()).toHaveLength(2));
+      const changed = mine();
+
+      await expectToStayWhenCanceled(browser, [router.push, browser.go]);
+      expect(mine()).toEqual(changed);
+      expect(actionBar().getByRole('status')).toHaveTextContent(
+        '未保存の変更があります',
+      );
+
+      // 失敗すると変更が残るので、保存の応答を待つ間も止める
+      saveAction.mockReturnValue(new Promise(() => {}));
+      await user.click(saveButton());
+      expect(
+        actionBar().getByRole('button', { name: '保存中...' }),
+      ).toBeVisible();
+      expect(closeTab()).toBe(false);
+
+      await user.click(actionBar().getByRole('link', { name: 'キャンセル' }));
+      await discardAndLeave();
+      expect(router.push).toHaveBeenCalledExactlyOnceWith(
+        `/sessions/${sessionId}`,
+      );
+    },
+  );
+
+  it('過ぎた時間帯は、理由を出して自分の一覧に加えない', async () => {
+    const user = userEvent.setup();
+    await open({ submissions: [[GM, '12-10T10:00', '12-10T15:00']] });
+
+    // 今日を選んでいる間は、次の30分の境目から始まる
+    expect(screen.getByLabelText('開始', { exact: true })).toHaveValue(
+      '2026-12-10T12:00',
+    );
+    fill('12-10T11:30', '12-10T15:00');
+    await user.click(day(/^スケジュールを追加$/));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      '過ぎた時間帯は追加できません',
+    );
+
+    await user.click(others().getByRole('button', { name: '10:00〜15:00' }));
+    expect(others().getByRole('alert').textContent).toBe(
+      '過ぎた時間帯は追加できません',
+    );
+    expect(mine()).toEqual([]);
+
+    // 自分のスケジュールが変わると、前の理由は消える
+    fill('12-10T12:00', '12-10T15:00');
+    await user.click(day(/^スケジュールを追加$/));
+    await waitFor(() => expect(mine()).toHaveLength(1));
+    expect(others().queryByRole('alert')).toBeNull();
+  });
 });

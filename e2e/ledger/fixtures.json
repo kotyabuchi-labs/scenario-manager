@@ -152,5 +152,9 @@
   {
     "id": "user-detail-stories",
     "actors": []
+  },
+  {
+    "id": "session-schedule-stories",
+    "actors": []
   }
 ]

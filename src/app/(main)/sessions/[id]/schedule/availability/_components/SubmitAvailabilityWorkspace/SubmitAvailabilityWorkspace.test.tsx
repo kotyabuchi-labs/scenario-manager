@@ -24,6 +24,11 @@ import type {
   ScheduleMember,
 } from '../../interface';
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 const myId = 'player-self';
 const sessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const submittedAt = new Date('2026-11-26T12:00+09:00').toISOString();
@@ -93,6 +98,7 @@ const workspaceData: AvailabilityWorkspaceData = {
     makeOtherRow(makeBlock('2026-12-13T18:00', '2026-12-13T21:00'), player),
     makeOtherRow(makeBlock('2026-12-12T23:00', '2026-12-13T01:00'), spectator),
   ],
+  withdrawnMembers: [],
   confirmedScheduleTimeBlocks: [],
 };
 

@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 const THIRTY_MINUTES_MS = 30 * 60 * 1000;
 
 type TimeBlockLike = {
@@ -38,6 +40,39 @@ export const normalizeToThirtyMinutes = (
 
 export const isSameTimeBlock = (a: TimeBlockLike, b: TimeBlockLike): boolean =>
   a.startAt === b.startAt && a.endAt === b.endAt;
+
+/** 開始の順に並んだ2つの一覧が、同じ時間帯だけを持つか。 */
+export const isSameTimeBlocks = (
+  a: readonly TimeBlockLike[],
+  b: readonly TimeBlockLike[],
+): boolean =>
+  a.length === b.length &&
+  a.every((block, index) => {
+    const other = b[index];
+    return !isNil(other) && isSameTimeBlock(block, other);
+  });
+
+export const PAST_TIME_BLOCK_MESSAGE = '過ぎた時間帯は追加できません';
+
+/**
+ * 開始が今より前の時間帯を、新しく加えようとしているか。
+ * 保存済みの時間帯は、過ぎたあとも残したまま保存し直せるように除く。
+ */
+export const hasNewPastTimeBlock = (
+  timeBlocks: readonly TimeBlockLike[],
+  savedTimeBlocks: readonly TimeBlockLike[],
+): boolean => {
+  const now = Date.now();
+  return timeBlocks.some(
+    (block) =>
+      parseTime(block.startAt) < now &&
+      !savedTimeBlocks.some(
+        (saved) =>
+          parseTime(saved.startAt) === parseTime(block.startAt) &&
+          parseTime(saved.endAt) === parseTime(block.endAt),
+      ),
+  );
+};
 
 export const isOverlappingTimeBlock = (
   a: TimeBlockLike,

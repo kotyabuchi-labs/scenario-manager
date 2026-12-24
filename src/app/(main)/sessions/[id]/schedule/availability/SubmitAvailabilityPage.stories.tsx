@@ -1,6 +1,7 @@
 import { addDays, addHours, startOfDay, subMonths } from 'date-fns';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { MoveTracker } from '../../../../../../../.storybook/components/MoveTracker';
 import {
   PageStoryFrame,
   pageStoryUser,
@@ -135,6 +136,7 @@ const buildWorkspaceData = (
     myAvailabilityTimeBlocks,
     myLastSubmittedAt: hasSubmitted ? submittedAt : null,
     otherUserAvailabilityTimeBlocks,
+    withdrawnMembers: [],
     confirmedScheduleTimeBlocks: [],
   };
 };
@@ -259,6 +261,18 @@ export const OtherPersonUnsubmitted: Story = {
       ],
     },
   },
+};
+
+/** 変更を保存しないまま離れようとすると、確認が出る。 */
+export const Leaving: Story = {
+  name: '保存せずに離れる',
+  decorators: [
+    (Story) => (
+      <MoveTracker>
+        <Story />
+      </MoveTracker>
+    ),
+  ],
 };
 
 export const Mobile: Story = {

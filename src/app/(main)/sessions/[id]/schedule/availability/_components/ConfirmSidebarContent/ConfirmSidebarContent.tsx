@@ -30,6 +30,11 @@ import type {
   RecommendationItem,
 } from '../../interface';
 
+/** 押したのに選べなかった候補と、その理由。 */
+type RecommendationError = Pick<RecommendationItem, 'recommendationId'> & {
+  message: string;
+};
+
 type ConfirmSidebarContentProps = {
   groups: RecommendationGroup[];
   selectedTimeBlocks: AvailabilityTimeBlockInput[];
@@ -37,7 +42,7 @@ type ConfirmSidebarContentProps = {
   onRemoveTimeBlock: (index: number) => void;
   isPending?: boolean;
   emptyMessage?: string;
-  errorMessage?: string | undefined;
+  error?: RecommendationError | undefined;
 };
 
 export const ConfirmSidebarContent = ({
@@ -47,7 +52,7 @@ export const ConfirmSidebarContent = ({
   onRemoveTimeBlock,
   isPending = false,
   emptyMessage = 'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。',
-  errorMessage,
+  error,
 }: ConfirmSidebarContentProps) => {
   const recommendationHeadingId = useId();
 
@@ -132,6 +137,14 @@ export const ConfirmSidebarContent = ({
                             </span>
                           ) : null}
                         </button>
+                        {error?.recommendationId === item.recommendationId ? (
+                          <p
+                            className={styles.recommendationError}
+                            role="alert"
+                          >
+                            {error.message}
+                          </p>
+                        ) : null}
                       </li>
                     );
                   })}
@@ -139,11 +152,6 @@ export const ConfirmSidebarContent = ({
               </div>
             ))
           )}
-          {errorMessage ? (
-            <p className={styles.recommendationError} role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
         </div>
       </BrowsePanel>
 
@@ -155,3 +163,5 @@ export const ConfirmSidebarContent = ({
     </div>
   );
 };
+
+export type { RecommendationError };

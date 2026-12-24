@@ -1,0 +1,477 @@
+[
+  {
+    "target": "surface:d4590378e5d7185f60a5ab1ccd4f18a15af4bfdaf687aaa695d0405c71a140f9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、変更を残したまま「キャンセル」のリンクで離れようとすると確認が開き、Escで閉じて画面に残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c76356e9b5ea12c2d923e334535349fbce922a83b125e31969f8854ce2f12a57",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、離れる前の確認を閉じると、確認が画面から消え、変更は残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:576b28de9e4099b9616949b6ba12eca2d70309defaf4bca7fe82642234bfa99a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、離れる前の確認の「キャンセル」を押すと、確認が閉じ、画面を移らず、変更は残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c6c5152edee9bcd4f695d97d295c180f9df9e2eb63b1c9b81f486f356b7b77f3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、離れる前の確認の「変更を捨てて移動」を押すと、セッションの詳細へ移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d7c1f726a35fb8eb3d156a945e84ff3633619b25da7133e9f0a5276d6b403400",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、他の人の時間帯を押すと、自分の一覧に加わって選択済みになる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6b44811b4cb6b85fca58e55c32370eb630b8635e0840d155ab89663137f4de21",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、自分の時間帯の削除を押すと、一覧から消え、他の人の時間帯の選択も外れる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:86425a7bde11c3fd03fc90e9e5147eb7dea8ba0d5d76638b76e1a72de3ec454a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのスケジュールの提出Storyで、変更が残っているときに「キャンセル」を押すと、移る前に確認が出る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:db168d2a255b4c30b69724950b2349ea154f482139c8bc0c3cfea2962f5f2fcb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのスケジュールの提出Storyで、ドロワーの中の他の人の時間帯を押すと選択済みになり、未保存の変更がある旨が出る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/availability/SubmitAvailabilityPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9f8a9eb421c48826dd868273547271ceb5380b812f3d22263f051dd2da0a63e7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、変更を残したまま「キャンセル」のリンクで離れようとすると確認が開き、Escで閉じて画面に残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ee370a0e128b2bb66bbbc87f1bbc34dc9e0f9bd197af42543f6aeeb609dc6008",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、離れる前の確認を閉じると、確認が画面から消え、変更は残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5a50f3990a6f0e11aba58828f24283b738eee4c16895f2a53c3cb4541eff7333",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、離れる前の確認の「キャンセル」を押すと、確認が閉じ、画面を移らず、変更は残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0c5a07d2f2bfb1ddea93a1f9fc76afd8ec26d1a87c2e2f4a936dc7cb144b0b34",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、離れる前の確認の「変更を捨てて移動」を押すと、セッションの詳細へ移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dac69ff84c9e9d4bae89770bfee9e1508ff55f5c8296e88e419b69aa9d079b55",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、おすすめ候補を押すと選択済みになり、選択中の日程に加わる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:10b5037093a2438600d0a3b6abc613bc7c783349a5cef15dc38a5d385a52f503",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの日程の確定Storyで、ドロワーの中のおすすめ候補を押すと選択済みになる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:39ce99731c921707d9bd3c45ac6ee85c16f2bf79d34078ef08aa2551d231b30c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "権限を確認できなかったStoryで、「再試行」を押すと、スケジュールの提出のページを読み直す。",
+        "basis": [
+          "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:156bb436b05d6d4e0eb4d4897f89356417f0ad79ae28a4447dcaa822b5530143",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "権限を確認できなかったStoryで、「再試行」を押すと、日程の確定のページを読み直す。",
+        "basis": [
+          "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3625705d92855a8ad075b6fcccefb04190f627aa939b6d7aa78510be1c6ea143",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、選択中の日程の削除を押すと、一覧から消え、おすすめ候補の選択も外れる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dc003251d2382967f6dfee8809c6a6942235959a009fa418e3b822817e05c63a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの日程の確定Storyで、変更が残っているときに「キャンセル」を押すと、移る前に確認が出る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:87be010922338fb6606ab2655c69551d0e1b1c323b4f1250a38b1b378ed6a2cb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの日程の確定Storyで、ドロワーの中の選択中の日程の削除を押すと、おすすめ候補の選択も外れる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/schedule/confirm/ScheduleConfirmPage.stories.tsx",
+          ".storybook/tests/session-schedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

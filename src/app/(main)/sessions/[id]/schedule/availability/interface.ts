@@ -22,6 +22,7 @@ export type AvailabilityWorkspaceData = {
   myAvailabilityTimeBlocks: AvailabilityTimeBlockRow[];
   myLastSubmittedAt: AvailabilityTimeBlockRow['updatedAt'] | null;
   otherUserAvailabilityTimeBlocks: AvailabilityTimeBlockWithUser[];
+  withdrawnMembers: WithdrawnMember[];
   confirmedScheduleTimeBlocks: ConfirmedScheduleTimeBlockRow[];
 };
 
@@ -82,9 +83,14 @@ type ScheduleMember = RecommendationParticipant &
     isRequired: boolean;
   };
 
+/** スケジュールを提出したあとに辞退した人。集計とおすすめ候補には使わず、表示だけに使う */
+type WithdrawnMember = Pick<UserRow, 'userId' | 'userName' | 'image'> & {
+  timeBlocks: AvailabilityTimeBlockRow[];
+};
+
 export type RecommendationSourceTimeBlock = Pick<
   AvailabilityTimeBlockRow,
   'userId' | 'startAt' | 'endAt'
 >;
 
-export type { ScheduleMember };
+export type { ScheduleMember, WithdrawnMember };

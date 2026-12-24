@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
+import { isNil } from 'ramda';
 
 import { buildDayTimeline, commonLaneName } from './buildDayTimeline';
 import * as styles from './styles';
@@ -9,13 +10,16 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
-import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { Badge } from '@/components/elements/badge';
+import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 import { jst } from '@/lib/jst';
 
 import type { CSSProperties } from 'react';
 import type { BuildDayTimelineInput } from './buildDayTimeline';
 
 type DayTimelineProps = BuildDayTimelineInput;
+
+const unavailableMessage = 'この日は参加できません';
 
 type TimelineScaleStyle = CSSProperties & {
   '--day-timeline-tick-count': number;
@@ -27,12 +31,17 @@ type TimelineBarStyle = CSSProperties & {
 };
 
 /** 選んだ日に参加できる時間を、全員の共通部分と参加者ごとの帯で表示する。 */
-export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
+export const DayTimeline = ({
+  date,
+  members,
+  blocks,
+  withdrawnMembers,
+}: DayTimelineProps) => {
   const headingId = useId();
   const dateLabel = format(date, 'M月d日（EEE）', { ...jst, locale: ja });
-  const { ticks, commonBars, lanes } = useMemo(
-    () => buildDayTimeline({ date, members, blocks }),
-    [date, members, blocks],
+  const { ticks, commonBars, lanes, withdrawnLanes } = useMemo(
+    () => buildDayTimeline({ date, members, blocks, withdrawnMembers }),
+    [date, members, blocks, withdrawnMembers],
   );
   const scaleStyle: TimelineScaleStyle = {
     '--day-timeline-tick-count': ticks.length,
@@ -43,6 +52,7 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
       id: 'common',
       name: commonLaneName,
       tone: 'common' as const,
+      note: null,
       bars: commonBars,
       emptyMessage: hasRequiredMembers
         ? '全員がそろう時間はありません'
@@ -52,10 +62,19 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
       id: member.userId,
       name: member.userName,
       tone: member.isRequired ? ('required' as const) : ('spectator' as const),
+      note: member.isRequired ? null : ParticipantTypes.SPECTATOR.shortLabel,
       bars,
       emptyMessage: member.hasSubmitted
-        ? 'この日は参加できません'
+        ? unavailableMessage
         : 'まだ提出していません',
+    })),
+    ...withdrawnLanes.map(({ member, bars }) => ({
+      id: member.userId,
+      name: member.userName,
+      tone: 'withdrawn' as const,
+      note: ParticipantStatuses.WITHDRAWN.label,
+      bars,
+      emptyMessage: unavailableMessage,
     })),
   ];
 
@@ -73,15 +92,21 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
             読み上げは帯のラベル（名前を含む）で伝えるので、この列は見た目だけ */}
         <div aria-hidden="true" className={styles.dayTimeline_names}>
           <span className={styles.dayTimeline_tickSpacer} />
-          {rows.map(({ id, name, tone }) => (
-            <span key={id} className={styles.dayTimeline_name} title={name}>
+          {rows.map(({ id, name, tone, note }) => (
+            <span
+              key={id}
+              className={styles.dayTimeline_name({ tone })}
+              title={name}
+            >
               <span className={styles.dayTimeline_nameText}>{name}</span>
-              {tone === 'spectator' ? (
+              {isNil(note) ? null : (
                 <>
                   {' '}
-                  <ParticipantRoleBadge participant="SPECTATOR" />
+                  <Badge size="xs" variant="subtle">
+                    {note}
+                  </Badge>
                 </>
-              ) : null}
+              )}
             </span>
           ))}
         </div>
@@ -104,14 +129,14 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
               ))}
             </div>
             <ul className={styles.dayTimeline_lanes}>
-              {rows.map(({ id, name, tone, bars, emptyMessage }) => (
+              {rows.map(({ id, name, tone, note, bars, emptyMessage }) => (
                 <li key={id} className={styles.dayTimeline_lane}>
                   <div className={styles.dayTimeline_track}>
                     {bars.length === 0 ? (
                       <span className={styles.dayTimeline_empty}>
                         {/* 帯が無い行は名前を読み上げで補う */}
                         <span className={styles.srOnly}>
-                          {tone === 'spectator' ? `${name} 観戦` : name}：
+                          {isNil(note) ? name : `${name} ${note}`}：
                         </span>
                         {emptyMessage}
                       </span>

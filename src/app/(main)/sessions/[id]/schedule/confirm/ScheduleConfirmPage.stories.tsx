@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { MoveTracker } from '../../../../../../../.storybook/components/MoveTracker';
 import {
   PageStoryFrame,
   pageStoryUser,
@@ -23,13 +24,15 @@ const sessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const hostUserId = pageStoryUser.userId;
 const playerId = 'player';
 const spectatorId = 'spectator';
-const submittedAt = '2026-12-01T10:00:00+09:00';
+// 過ぎた日時は選べないので、ストーリーを閲覧する時点より先の日付を使う。
+const storyYear = new Date().getFullYear() + 1;
+const submittedAt = `${storyYear}-11-01T10:00:00+09:00`;
 const MIN_PLAYTIME_MINUTES = 240;
 
-/** 2026年12月の日本時間で時間帯を作る。 */
+/** 12月の日本時間で時間帯を作る。 */
 const timeBlock = (day: number, startHour: number, endHour: number) => ({
-  startAt: new Date(Date.UTC(2026, 11, day, startHour - 9)).toISOString(),
-  endAt: new Date(Date.UTC(2026, 11, day, endHour - 9)).toISOString(),
+  startAt: new Date(Date.UTC(storyYear, 11, day, startHour - 9)).toISOString(),
+  endAt: new Date(Date.UTC(storyYear, 11, day, endHour - 9)).toISOString(),
 });
 const firstBlock = timeBlock(7, 19, 22);
 const secondBlock = timeBlock(9, 21, 25);
@@ -108,6 +111,7 @@ const makeWorkspaceData = ({
           ]
         : []),
     ],
+    withdrawnMembers: [],
     confirmedScheduleTimeBlocks: selectedBlocks.map((time, index) => ({
       startAt: time.startAt.replace('.000Z', '+00:00'),
       endAt: time.endAt.replace('.000Z', '+00:00'),
@@ -217,8 +221,8 @@ export const ConfirmSaveError: Story = {
       withSubmissions: false,
       selectedBlocks: [
         {
-          startAt: '2026-03-01T12:00:00.000Z',
-          endAt: '2026-03-01T15:00:00.000Z',
+          startAt: `${storyYear}-03-01T03:00:00.000Z`,
+          endAt: `${storyYear}-03-01T06:00:00.000Z`,
         },
       ],
     }),
@@ -288,6 +292,18 @@ export const NotSubmitted: Story = {
     workspaceData: makeWorkspaceData({ spectatorSubmitted: false }),
     recommendationGroups: [requiredUsersGroup],
   },
+};
+
+/** 変更を保存しないまま離れようとすると、確認が出る。 */
+export const Leaving: Story = {
+  name: '保存せずに離れる',
+  decorators: [
+    (Story) => (
+      <MoveTracker>
+        <Story />
+      </MoveTracker>
+    ),
+  ],
 };
 
 export const Mobile: Story = {

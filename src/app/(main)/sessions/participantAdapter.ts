@@ -420,17 +420,6 @@ export const withdrawFromSession = async (
       return err(new Error(withdrawError.message));
     }
 
-    // 提出済みスケジュールを削除（best-effort: 辞退処理自体は上記で完了済み）
-    const { error: deleteAvailabilityError } = await supabase
-      .from('session_availability_time_blocks')
-      .delete()
-      .eq('session_id', sessionId)
-      .eq('user_id', userId);
-
-    if (deleteAvailabilityError) {
-      logger.warn`辞退後のスケジュール削除でエラー（best-effort）: ${deleteAvailabilityError.message}`;
-    }
-
     logger.info`ユーザー ${userId} がセッション ${sessionId} から辞退`;
 
     return ok(undefined);

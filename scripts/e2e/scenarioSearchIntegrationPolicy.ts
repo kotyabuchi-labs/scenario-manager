@@ -170,6 +170,34 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-self-confirm-denied': { outsider: 'outsider' },
   'session-review-seats': { 'creator-only': 'creator-only' },
   'session-review-unlimited': { 'creator-only': 'creator-only' },
+  'session-schedule-submit': {
+    'creator-only': 'creator-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-submit-guest': { anonymous: 'anonymous' },
+  'session-schedule-submit-non-member': { outsider: 'outsider' },
+  'session-schedule-submit-others-denied': {
+    'creator-only': 'creator-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-submit-phase': { 'confirmed-player': 'confirmed-player' },
+  'session-schedule-read-guest': { anonymous: 'anonymous' },
+  'session-schedule-read-non-member': { outsider: 'outsider' },
+  'session-schedule-withdrawn-kept': { 'confirmed-player': 'confirmed-player' },
+  'session-schedule-deleted-with-owner': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-guest': { anonymous: 'anonymous' },
+  'session-schedule-confirm-non-manager': {
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-phase': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-schedule-confirm-date': { 'creator-only': 'creator-only' },
+  'session-schedule-grid-atomic': { 'creator-only': 'creator-only' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

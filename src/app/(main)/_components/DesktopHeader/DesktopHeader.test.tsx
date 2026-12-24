@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +12,7 @@ import { logout } from '@/app/(auth)/logout/actions';
 import { checkRateLimitAction } from '@/components/blocks/FeedbackModal/actions';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { LEAVE_REQUEST, LeaveRequest } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
 import type { AuthContextType } from '@/context/auth-context';
@@ -354,5 +355,27 @@ describe('DesktopHeader', () => {
         response.resolve(ok(undefined));
       },
     );
+
+    it('保存していない変更で止められたログアウトは、確認のあとで行う', async () => {
+      vi.mocked(logout).mockClear();
+      vi.mocked(logout).mockResolvedValue(ok(undefined));
+      const stopped = vi.fn((event: Event) => event.preventDefault());
+      document.addEventListener(LEAVE_REQUEST, stopped, { once: true });
+      const user = userEvent.setup();
+      renderHeader(<DesktopHeader />);
+      await user.click(
+        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+      );
+      await user.click(
+        await screen.findByRole('menuitem', { name: 'ログアウト' }),
+      );
+      expect(logout).not.toHaveBeenCalled();
+
+      const request = stopped.mock.calls[0]?.[0];
+      if (!(request instanceof LeaveRequest))
+        throw new Error('離れる合図が届いていません');
+      act(() => request.leave());
+      expect(logout).toHaveBeenCalledOnce();
+    });
   });
 });

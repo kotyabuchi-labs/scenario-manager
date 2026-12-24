@@ -5,8 +5,9 @@ import { parseInputValue } from './dateTimeInput';
 
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
 
+// 日本時間と UTC の差は1時間単位なので、分は端末のタイムゾーンによらず UTC で読む
 const isOnGrid = (date: Date) =>
-  date.getMinutes() % THIRTY_MINUTES_MINUTES === 0;
+  date.getUTCMinutes() % THIRTY_MINUTES_MINUTES === 0;
 
 export const timeBlockEditorSchema = z
   .object({ startAt: z.string(), endAt: z.string() })

@@ -1,5 +1,6 @@
-import { cleanup, screen, within } from '@testing-library/react';
-import { vi } from 'vitest';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, vi } from 'vitest';
 
 import { renderRoute } from './renderRoute';
 import { createScheduleDb } from './scheduleDb';
@@ -7,6 +8,7 @@ import { createScheduleDb } from './scheduleDb';
 import SubmitPage from '@/app/(main)/sessions/[id]/schedule/availability/page';
 import ConfirmPage from '@/app/(main)/sessions/[id]/schedule/confirm/page';
 import SessionsErrorPage from '@/app/(main)/sessions/error';
+import { canLeave } from '@/lib/leaveGuard';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { createDbClient } from '@/lib/supabase/server';
 
@@ -137,16 +139,100 @@ export const openSchedulePage = async (
   options: OpenOptions = {},
 ) => {
   cleanup();
-  const { viewerId = HOST } = options;
-  vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
-  vi.mocked(createDbClient).mockResolvedValue(
-    createDb(options) as unknown as Awaited<ReturnType<typeof createDbClient>>,
-  );
-  return renderRoute(
-    () => pages[page]({ params: Promise.resolve({ id: sessionId }) }),
-    SessionsErrorPage,
-  );
+  const load = (loadOptions: OpenOptions) => {
+    const { viewerId = HOST } = loadOptions;
+    vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
+    vi.mocked(createDbClient).mockResolvedValue(
+      createDb(loadOptions) as unknown as Awaited<
+        ReturnType<typeof createDbClient>
+      >,
+    );
+    return pages[page]({ params: Promise.resolve({ id: sessionId }) });
+  };
+  const view = await renderRoute(() => load(options), SessionsErrorPage);
+  return {
+    ...view,
+    /** 開いたまま、サーバーから読み直した内容に替える。 */
+    refresh: async (nextOptions: OpenOptions) =>
+      view.rerender(await load(nextOptions)),
+  };
 };
 
 export const actionBar = () =>
   within(screen.getByRole('region', { name: '選択内容と操作' }));
+
+/** delta は、履歴を動く件数（戻るは負の数）。 */
+type NavigateInit = { navigationType: 'push' | 'traverse'; delta: number };
+const CURRENT_INDEX = 3;
+
+/** 戻る・進むを知らせる Navigation API の代わり（jsdom には無い）。画面を開く前に呼び、終わったら window から消す。 */
+export const stubNavigation = () => {
+  const navigation = Object.assign(new EventTarget(), {
+    currentEntry: { index: CURRENT_INDEX },
+  });
+  const go = vi.spyOn(window.history, 'go').mockReturnValue();
+  Object.defineProperty(window, 'navigation', {
+    configurable: true,
+    value: navigation,
+  });
+  /** 移動を知らせる。止められなければ true を返す */
+  const navigate = ({ navigationType, delta }: NavigateInit) =>
+    navigation.dispatchEvent(
+      Object.assign(new Event('navigate', { cancelable: true }), {
+        navigationType,
+        destination: { index: CURRENT_INDEX + delta },
+      }),
+    );
+  return { go, navigate };
+};
+
+/** タブを閉じる・再読み込みを知らせる。ブラウザーの確認が出るなら false を返す。 */
+export const closeTab = () =>
+  window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+const leaveDialog = () =>
+  screen.findByRole('alertdialog', { name: '保存していない変更があります' });
+
+/**
+ * リンク・戻る・タブを閉じる操作で離れようとすると確認が出て、取りやめると画面に残ることを確かめる。
+ * leftBy には、実際に離れたことを表す呼び出しを渡す。
+ */
+export const expectToStayWhenCanceled = async (
+  { navigate }: ReturnType<typeof stubNavigation>,
+  leftBy: readonly unknown[],
+) => {
+  const user = userEvent.setup();
+  const leaveByMenu = vi.fn();
+  for (const leave of [
+    () => user.click(actionBar().getByRole('link', { name: 'キャンセル' })),
+    () =>
+      user.click(screen.getAllByRole('link', { name: /詳細/ })[0] as Element),
+    async () => {
+      expect(navigate({ navigationType: 'traverse', delta: -2 })).toBe(false);
+    },
+    // メニューの項目やログアウトのように、リンクを使わない移動
+    async () => {
+      expect(canLeave(leaveByMenu)).toBe(false);
+    },
+  ]) {
+    await leave();
+    const dialog = within(await leaveDialog());
+    expect(
+      dialog.getByText('このまま移動すると、変更は失われます。'),
+    ).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  }
+  expect(closeTab()).toBe(false);
+  for (const left of [...leftBy, leaveByMenu])
+    expect(left).not.toHaveBeenCalled();
+};
+
+/** 確認で「変更を捨てて移動」を選ぶ。 */
+export const discardAndLeave = async () => {
+  await userEvent.click(
+    within(await leaveDialog()).getByRole('button', {
+      name: '変更を捨てて移動',
+    }),
+  );
+};

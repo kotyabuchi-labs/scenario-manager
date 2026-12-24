@@ -33,6 +33,7 @@ export class ScheduleConfirmPage extends BasePage {
   readonly endInput: Locator;
   readonly addButton: Locator;
   readonly candidateRows: Locator;
+  private readonly recommendationRows: Locator;
   readonly successMessage: Locator;
   private readonly selectionSummary: Locator;
 
@@ -92,6 +93,9 @@ export class ScheduleConfirmPage extends BasePage {
     });
     this.candidateRows = page
       .getByRole('region', { name: '選択中の日程', exact: true })
+      .getByRole('listitem');
+    this.recommendationRows = page
+      .getByRole('region', { name: 'おすすめ候補', exact: true })
       .getByRole('listitem');
   }
 
@@ -186,6 +190,20 @@ export class ScheduleConfirmPage extends BasePage {
       const count = await this.candidateRows.count();
       for (let index = count - 1; index >= 0; index -= 1) {
         await this.removeCandidate(index);
+      }
+    });
+  }
+
+  /** おすすめ候補が、渡した時間帯のものだけであることを確かめる。 */
+  async expectRecommendations(blocks: readonly AvailabilityTimeBlockInput[]) {
+    await this.withCandidates(async () => {
+      await expect(this.recommendationRows).toHaveCount(blocks.length);
+      for (const [index, block] of blocks.entries()) {
+        await expect(
+          this.recommendationRows
+            .nth(index)
+            .getByText(candidateTimeBlockLabel(block), { exact: true }),
+        ).toBeVisible();
       }
     });
   }

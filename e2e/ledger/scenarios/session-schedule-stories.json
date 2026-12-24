@@ -1,0 +1,205 @@
+[
+  {
+    "scenarioId": "session-schedule-stories",
+    "title": "スケジュールの提出と日程の確定の操作",
+    "cases": [
+      {
+        "caseId": "storybook-schedule-submit-leave",
+        "title": "スケジュールの提出で、他の人の時間帯を足して外し、保存せずに離れる前に確認が出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-schedule-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:d4590378e5d7185f60a5ab1ccd4f18a15af4bfdaf687aaa695d0405c71a140f9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c76356e9b5ea12c2d923e334535349fbce922a83b125e31969f8854ce2f12a57",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:576b28de9e4099b9616949b6ba12eca2d70309defaf4bca7fe82642234bfa99a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c6c5152edee9bcd4f695d97d295c180f9df9e2eb63b1c9b81f486f356b7b77f3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d7c1f726a35fb8eb3d156a945e84ff3633619b25da7133e9f0a5276d6b403400",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6b44811b4cb6b85fca58e55c32370eb630b8635e0840d155ab89663137f4de21",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:86425a7bde11c3fd03fc90e9e5147eb7dea8ba0d5d76638b76e1a72de3ec454a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-schedule-submit-drawer",
+        "title": "スマホのスケジュールの提出で、閉じているドロワーを開き、他の人の時間帯を足す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-schedule-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "submit-390",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:db168d2a255b4c30b69724950b2349ea154f482139c8bc0c3cfea2962f5f2fcb",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["sessions.schedule.submit.mobile-drawer"]
+      },
+      {
+        "caseId": "storybook-schedule-confirm-leave",
+        "title": "日程の確定で、おすすめ候補を選び、保存せずに離れる前に確認が出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-schedule-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:9f8a9eb421c48826dd868273547271ceb5380b812f3d22263f051dd2da0a63e7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ee370a0e128b2bb66bbbc87f1bbc34dc9e0f9bd197af42543f6aeeb609dc6008",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:5a50f3990a6f0e11aba58828f24283b738eee4c16895f2a53c3cb4541eff7333",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0c5a07d2f2bfb1ddea93a1f9fc76afd8ec26d1a87c2e2f4a936dc7cb144b0b34",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:dac69ff84c9e9d4bae89770bfee9e1508ff55f5c8296e88e419b69aa9d079b55",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3625705d92855a8ad075b6fcccefb04190f627aa939b6d7aa78510be1c6ea143",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:dc003251d2382967f6dfee8809c6a6942235959a009fa418e3b822817e05c63a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-schedule-confirm-drawer",
+        "title": "スマホの日程の確定で、件数の付いたボタンからおすすめ候補を開き、選んで外す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-schedule-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "confirm-390",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:10b5037093a2438600d0a3b6abc613bc7c783349a5cef15dc38a5d385a52f503",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:87be010922338fb6606ab2655c69551d0e1b1c323b4f1250a38b1b378ed6a2cb",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["sessions.schedule.confirm.mobile-drawer"]
+      },
+      {
+        "caseId": "storybook-schedule-permission-retry",
+        "title": "日程調整の画面で権限を確認できなかったときは、再試行でページを読み直す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-schedule-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:39ce99731c921707d9bd3c45ac6ee85c16f2bf79d34078ef08aa2551d231b30c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:156bb436b05d6d4e0eb4d4897f89356417f0ad79ae28a4447dcaa822b5530143",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -190,27 +190,52 @@ describe('提出画面と確定画面を開ける人', () => {
 });
 
 describe('提出画面と確定画面の取得の失敗', () => {
-  it(
-    '操作の権限を確認できなければ、詳細へ移さず、確認できなかったことと再試行を出す',
-    { meta: { criteria: ['sessions.schedule.error.permission-check'] } },
-    async () => {
-      const user = userEvent.setup();
-      const failures = [
-        ['submit', PLAYER, 'session_participants'],
-        ['submit', GM, 'game_sessions'],
-        ['confirm', GM, 'game_sessions'],
-      ] as const;
-      for (const [page, viewerId, table] of failures) {
-        refresh.mockClear();
-        await openSchedulePage(page, { viewerId, failing: [table] });
+  const expectToRetryPermissionCheck = async (
+    page: 'submit' | 'confirm',
+    viewerId: string,
+    table: 'session_participants' | 'game_sessions',
+  ) => {
+    const user = userEvent.setup();
+    const view = await openSchedulePage(page, { viewerId, failing: [table] });
+    refresh.mockImplementation(() => view.refresh({ viewerId }));
 
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          /^権限を確認できませんでした。時間をおいて再度お試しください再試行$/,
-        );
-        await user.click(screen.getByRole('button', { name: '再試行' }));
-        await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /^権限を確認できませんでした。時間をおいて再度お試しください再試行$/,
+    );
+    expect(submitForm() ?? confirmForm()).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: '再試行' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(page === 'submit' ? submitForm() : confirmForm()).toBeVisible();
+  };
+
+  it(
+    '提出画面で操作の権限を確認できなければ、詳細へ移さず、確認できなかったことを出し、再試行で読み直す',
+    {
+      meta: {
+        criteria: ['sessions.schedule.error.permission-check'],
+        commonEvidence: ['schedule-submit-permission-check-retry'],
+      },
+    },
+    async () => {
+      for (const [viewerId, table] of [
+        [PLAYER, 'session_participants'],
+        [GM, 'game_sessions'],
+      ] as const) {
+        await expectToRetryPermissionCheck('submit', viewerId, table);
       }
     },
+  );
+
+  it(
+    '確定画面で操作の権限を確認できなければ、詳細へ移さず、確認できなかったことを出し、再試行で読み直す',
+    {
+      meta: {
+        criteria: ['sessions.schedule.error.permission-check'],
+        commonEvidence: ['schedule-confirm-permission-check-retry'],
+      },
+    },
+    () => expectToRetryPermissionCheck('confirm', GM, 'game_sessions'),
   );
 
   it(

@@ -9,6 +9,8 @@ import {
   addMinutes,
   differenceInMinutes,
   format,
+  isSameDay,
+  roundToNearestMinutes,
   toDate,
 } from 'date-fns';
 
@@ -49,10 +51,19 @@ const fields = [
 ] as const;
 
 const startFromSelectedDate = (selectedDate: Date | null): Date => {
-  const base = toDate(selectedDate ?? new Date(), jst.in);
+  const now = new Date();
+  const base = toDate(selectedDate ?? now, jst.in);
   base.setMinutes(base.getMinutes() < 30 ? 0 : 30, 0, 0);
   if (base.getHours() < 9) {
     base.setHours(9, 0, 0, 0);
+  }
+  // 過ぎた時間帯は追加できないので、今日は次の30分の境目より前から始めない
+  if (base < now && isSameDay(base, now, jst)) {
+    return roundToNearestMinutes(now, {
+      ...jst,
+      nearestTo: THIRTY_MINUTES_MINUTES,
+      roundingMethod: 'ceil',
+    });
   }
   return base;
 };
@@ -66,10 +77,9 @@ const roundToNearest30 = (value: string): string => {
   if (Number.isNaN(date.getTime())) {
     return value;
   }
-  const minutes = date.getMinutes();
-  const rounded = minutes < 15 ? 0 : minutes < 45 ? 30 : 60;
-  date.setMinutes(rounded, 0, 0);
-  return toInputValue(date);
+  return toInputValue(
+    roundToNearestMinutes(date, { ...jst, nearestTo: THIRTY_MINUTES_MINUTES }),
+  );
 };
 
 export const AvailabilityTimeBlockEditor = ({
@@ -136,8 +146,8 @@ export const AvailabilityTimeBlockEditor = ({
 
   const handleAdd = ({ startAt, endAt }: TimeBlockEditorValues) => {
     const result = onAddTimeBlock({
-      startAt: new Date(parseInputValue(startAt)).toISOString(),
-      endAt: new Date(parseInputValue(endAt)).toISOString(),
+      startAt: parseInputValue(startAt).toISOString(),
+      endAt: parseInputValue(endAt).toISOString(),
     });
     if (!result.ok) {
       setError('root', { message: result.message });

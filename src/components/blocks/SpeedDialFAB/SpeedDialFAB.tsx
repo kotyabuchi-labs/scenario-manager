@@ -44,6 +44,12 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
     close();
   };
 
+  // 離れる前の確認を取りやめたときに戻れるよう、閉じて隠れる項目からフォーカスを移しておく
+  const handleLeave = () => {
+    toggleRef.current?.focus();
+    handleActionClose();
+  };
+
   const handleFeedbackOpen = () => {
     handleActionClose();
     setIsFeedbackOpen(true);
@@ -95,7 +101,7 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
       >
         <SpeedDialPanel
           isAuthenticated={isAuthenticated}
-          onClose={handleActionClose}
+          onClose={handleLeave}
           onFeedbackOpen={handleFeedbackOpen}
           onScenarioRegister={handleScenarioRegister}
           onShare={handleShare}

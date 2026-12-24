@@ -21,15 +21,25 @@ export const dayTimeline_names = css({
 
 export const dayTimeline_tickSpacer = css(tickRowHeight);
 
-export const dayTimeline_name = css({
-  ...laneHeight,
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1.5',
-  minW: '0',
-  color: 'text.body',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
+export const dayTimeline_name = cva({
+  base: {
+    ...laneHeight,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.5',
+    minW: '0',
+    color: 'text.body',
+    fontSize: 'sm',
+    fontWeight: 'semibold',
+  },
+  variants: {
+    tone: {
+      common: {},
+      required: {},
+      spectator: {},
+      withdrawn: { opacity: 'disabled' },
+    },
+  },
 });
 
 // 長い名前は1行に収めて省略する（全文は title と帯の読み上げで伝える）
@@ -102,6 +112,7 @@ export const dayTimeline_bar = cva({
       common: { bg: 'primary.default' },
       required: { bg: 'primary.300' },
       spectator: { bg: 'neutral.tint' },
+      withdrawn: { bg: 'neutral.tint', opacity: 'disabled' },
     },
   },
 });

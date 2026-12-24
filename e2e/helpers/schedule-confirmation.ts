@@ -36,13 +36,19 @@ export const buildScheduleBlocks = (
 export const toScheduleInput = (iso: string) =>
   new Date(Date.parse(iso) + TOKYO_OFFSET_MS).toISOString().slice(0, 16);
 
-const scheduleDateLabel = (iso: string, spaced: boolean) => {
+/** 日本時間の月と日。 */
+export const scheduleMonthDay = (iso: string) => {
   const local = toScheduleInput(iso);
+  return { month: Number(local.slice(5, 7)), day: Number(local.slice(8, 10)) };
+};
+
+const scheduleDateLabel = (iso: string, spaced: boolean) => {
+  const { month, day } = scheduleMonthDay(iso);
   const weekday = new Intl.DateTimeFormat('ja-JP', {
     weekday: 'short',
     timeZone: TIMEZONE,
   }).format(new Date(iso));
-  return `${Number(local.slice(5, 7))}/${Number(local.slice(8, 10))}${spaced ? ' ' : ''}(${weekday})`;
+  return `${month}/${day}${spaced ? ' ' : ''}(${weekday})`;
 };
 
 const scheduleTimeLabel = (
