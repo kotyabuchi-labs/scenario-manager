@@ -25,19 +25,17 @@ type VideoSectionProps = {
   isPlayed: boolean;
 };
 
+/** 動画の ID がパスに入る YouTube の URL（埋め込み・配信・ショート） */
+const YOUTUBE_ID_PATH = /^\/(?:embed|live|shorts)\/([^/]+)/;
+
 /**
  * YouTube動画IDを抽出する
  */
 const extractYouTubeId = (url: string): string | null => {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
-    /youtube\.com\/embed\/([^&\n?#]+)/,
-  ];
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match?.[1]) return match[1];
-  }
-  return null;
+  if (!URL.canParse(url)) return null;
+  const { hostname, pathname, searchParams } = new URL(url);
+  if (hostname === 'youtu.be') return pathname.slice(1) || null;
+  return searchParams.get('v') ?? YOUTUBE_ID_PATH.exec(pathname)?.[1] ?? null;
 };
 
 /**

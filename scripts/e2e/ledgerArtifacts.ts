@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -50,6 +51,19 @@ export const readArtifact = (
     throw error;
   }
 };
+
+/** 台帳のフォルダー直下にある JSON の名前を返す。フォルダーが無ければ空。 */
+export const listArtifacts = (root: string, directory: string): string[] => {
+  const target = artifactPath(root, directory);
+  if (!existsSync(target)) return [];
+  return readdirSync(target)
+    .filter((name) => name.endsWith('.json'))
+    .sort();
+};
+
+/** 明示的更新からのみ呼び、対象の無くなった生成物を消す。 */
+export const removeArtifact = (root: string, file: string) =>
+  rmSync(artifactPath(root, file));
 
 /** bootstrap・明示的更新からのみ呼び、既存artifactを原子的に置換する。 */
 export const writeArtifact = (root: string, file: string, contents: string) => {

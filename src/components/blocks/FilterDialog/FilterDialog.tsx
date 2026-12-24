@@ -2,6 +2,7 @@
 
 import { Dialog } from '@ark-ui/react/dialog';
 import { X } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
@@ -13,8 +14,8 @@ import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 import type { ReactNode } from 'react';
 
 type FilterDialogProps = {
-  /** 適用中の条件での件数（変更がないときのボタン表記に使う） */
-  totalCount: number;
+  /** 適用中の条件での件数（変更がないときのボタン表記に使う）。取得できていないときは undefined */
+  totalCount: number | undefined;
   /** 適用していない変更があるか */
   isDirty: boolean;
   /** 適用できなかった理由など、ボタンの上に出す案内 */
@@ -75,8 +76,10 @@ export const FilterDialog = ({
         </Button>
         <Button type="button" size="md" className="group" onClick={onApply}>
           <span className={underlineLabelOnDark}>
-            {/* 変更がある間は件数が分からないため、件数ではなく「適用」と表記する */}
-            {isDirty ? 'この条件で表示' : `${totalCount}件を表示`}
+            {/* 件数が分からない間（変更がある・取得できていない）は、件数ではなく「適用」と表記する */}
+            {isDirty || isNil(totalCount)
+              ? 'この条件で表示'
+              : `${totalCount}件を表示`}
           </span>
         </Button>
       </div>

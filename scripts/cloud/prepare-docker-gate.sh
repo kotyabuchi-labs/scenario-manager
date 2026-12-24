@@ -11,15 +11,10 @@ set -euo pipefail
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 BIN_DIR="${HOME}/.local/bin"
 
-# CLI の版はゲートが固定している値（environmentSchema.ts）を正とする。
-CLI_VERSION="$(grep -oP "cliVersion: z\.literal\('\K[0-9.]+" "${ROOT}/scripts/e2e/environmentSchema.ts")"
-
-# イメージの取得元は、専用 Supabase の起動が固定している値（environmentProbe.ts）を正とする。
-IMAGE_REGISTRY="$(grep -oP "^const IMAGE_REGISTRY = '\K[^']+" "${ROOT}/scripts/e2e/environmentProbe.ts")"
-
-# 専用 Supabase が起動する5つのサービス（ほかは environmentProbe.ts で除外している）。
-# 値は CLI の Dockerfile の段の名前（FROM ... AS <名前>）。
-NEEDED_STAGES='^(pg|kong|postgrest|gotrue|storage)$'
+# shellcheck source=scripts/lib/supabase-images.sh
+source "${ROOT}/scripts/lib/supabase-images.sh"
+CLI_VERSION="$(supabase_cli_version "${ROOT}")"
+IMAGE_REGISTRY="$(supabase_image_registry "${ROOT}")"
 
 start_dockerd() {
   if docker info >/dev/null 2>&1; then
@@ -51,12 +46,8 @@ install_cli() {
 }
 
 pull_images() {
-  local dockerfile
-  dockerfile="$(curl -fsSL "https://raw.githubusercontent.com/supabase/cli/v${CLI_VERSION}/pkg/config/templates/Dockerfile")"
-  # 例: "FROM supabase/postgres:17.6.1.075 AS pg" → image と段の名前
-  awk '$1 == "FROM" && $3 == "AS" { print $2, $4 }' <<<"${dockerfile}" |
-    while read -r image stage; do
-      [[ "${stage}" =~ ${NEEDED_STAGES} ]] || continue
+  list_supabase_images "${ROOT}" |
+    while read -r image; do
       local target="${IMAGE_REGISTRY}/supabase/${image##*/}"
       if docker image inspect "${target}" >/dev/null 2>&1; then
         echo "取得済み: ${target}"

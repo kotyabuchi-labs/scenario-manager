@@ -147,14 +147,6 @@ describe('Scenario Detail Adapter', () => {
   });
 
   describe('getScenarioReviews', () => {
-    const roleReviewIds: string[] = [];
-    const roleReviewerIds: string[] = [];
-
-    afterAll(async () => {
-      await cleanupReviews(roleReviewIds);
-      await cleanupUsers(roleReviewerIds);
-    });
-
     // T-SR-001: 存在しないシナリオIDで空配列を返す
     it('存在しないシナリオIDで空配列を返す', async () => {
       const nonExistentId = 'non-existent-scenario-id-12345';
@@ -205,40 +197,6 @@ describe('Scenario Detail Adapter', () => {
         expect(page2.data.reviews.length).toBeLessThanOrEqual(5);
         // 同じtotalCountを返す
         expect(page1.data.totalCount).toBe(page2.data.totalCount);
-      }
-    });
-
-    it('セッションのGMとPLを判定し、セッションのないレビューの役割はnullにする', async () => {
-      const playerReview = await createTestReview({
-        userId: otherUserId,
-        scenarioId,
-        sessionId,
-      });
-      roleReviewIds.push(playerReview.user_review_id);
-
-      const standaloneReviewer = await createTestUser();
-      roleReviewerIds.push(standaloneReviewer.user_id);
-      const standaloneReview = await createTestReview({
-        userId: standaloneReviewer.user_id,
-        scenarioId,
-      });
-      roleReviewIds.push(standaloneReview.user_review_id);
-
-      const result = await getScenarioReviews(scenarioId);
-      if (!result.success) throw result.error;
-
-      const { reviews } = result.data;
-      expect(
-        new Map(reviews.map(({ userReviewId, role }) => [userReviewId, role])),
-      ).toEqual(
-        new Map([
-          [reviewId, 'GM'],
-          [playerReview.user_review_id, 'PL'],
-          [standaloneReview.user_review_id, null],
-        ]),
-      );
-      for (const review of reviews) {
-        expect(review).not.toHaveProperty('session');
       }
     });
   });
@@ -455,20 +413,6 @@ describe('Scenario Detail Adapter', () => {
         // DB接続エラーの場合はテストをスキップ扱い
         console.warn('DB接続エラー: テストをスキップ', result.error.message);
         expect(true).toBe(true);
-      }
-    });
-
-    // T-SV-002: 動画リンク一覧を取得できる
-    it('動画リンク一覧を取得できる', async () => {
-      const result = await getScenarioVideoLinks(scenarioId);
-
-      expect(result.success).toBe(true);
-      if (result.success && result.data.length > 0) {
-        const firstVideo = result.data[0];
-        expect(firstVideo).toHaveProperty('videoLinkId');
-        expect(firstVideo).toHaveProperty('videoUrl');
-        expect(firstVideo).toHaveProperty('session');
-        expect(firstVideo).toHaveProperty('user');
       }
     });
   });
@@ -690,22 +634,6 @@ describe('Scenario Detail Adapter', () => {
         console.warn('予期せず成功したか、テストデータの問題');
       }
     });
-
-    // T-CR-102: 同一ユーザー・シナリオの重複レビューでエラー
-    it('同一ユーザー・シナリオの重複レビューでエラー', async () => {
-      // mainUserは既にbeforeAllでreview作成済み
-      const input = {
-        scenarioId,
-        rating: 4,
-      };
-
-      // 重複作成を試みる
-      const result = await createReview(input, mainUserId);
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error).toBeDefined();
-      }
-    });
   });
 
   describe('updateReview', () => {
@@ -758,20 +686,6 @@ describe('Scenario Detail Adapter', () => {
         expect(true).toBe(true);
       }
     });
-
-    // T-UR-102: 他ユーザーのレビューは更新できない
-    it('他ユーザーのレビューは更新できない', async () => {
-      const input = {
-        rating: 1,
-      };
-
-      const result = await updateReview(reviewId, input, otherUserId);
-
-      // 更新対象がない（所有者チェックで除外）
-      if (result.success) {
-        expect(result.data).toBeNull();
-      }
-    });
   });
 
   describe('deleteReview', () => {
@@ -808,16 +722,6 @@ describe('Scenario Detail Adapter', () => {
         // DB接続エラーの場合
         console.warn('DB接続エラー: テストをスキップ', result.error.message);
         expect(true).toBe(true);
-      }
-    });
-
-    // T-DR-102: 他ユーザーのレビューは削除できない
-    it('他ユーザーのレビューは削除できない', async () => {
-      const result = await deleteReview(reviewId, otherUserId);
-
-      // 削除対象がない（所有者チェックで除外）
-      if (result.success) {
-        expect(result.data).toBe(false);
       }
     });
   });

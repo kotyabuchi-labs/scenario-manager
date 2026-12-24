@@ -12,6 +12,9 @@ import type { AvailabilityTimeBlockInput } from '../../src/app/(main)/sessions/[
 /** 候補のシートが開くのを待つ1回あたりの時間。超えたらクリックが捨てられたとみて押し直す。 */
 const DRAWER_OPEN_TIMEOUT_MS = 2_000;
 
+/** datetime-local の値から日付だけを取り出す。 */
+const toDay = (value: string) => value.slice(0, 'yyyy-MM-dd'.length);
+
 /**
  * 日程確定ページのPage Object
  */
@@ -147,12 +150,19 @@ export class ScheduleConfirmPage extends BasePage {
     // 初期表示の空欄が選択日の既定値に置き換わってから編集する。
     await this.waitForReady();
     const summaryBefore = await this.selectionSummary.innerText();
-    await this.startInput.fill(toScheduleInput(block.startAt));
-    await this.endInput.fill(toScheduleInput(block.endAt));
+    // 追加の前は、開始欄の日付が選択日と一致している。
+    const selectedDay = toDay(await this.startInput.inputValue());
+    const start = toScheduleInput(block.startAt);
+    const end = toScheduleInput(block.endAt);
+    await this.startInput.fill(start);
+    await this.endInput.fill(end);
     await this.addButton.click();
-    // 追加は非同期の検証のあとに反映され、選択日が変わると入力欄が既定値に戻る。
-    // 反映を待たずに次の枠を入力すると、その入力が戻しで上書きされる。
+    // 追加は非同期の検証のあとに反映される。
     await expect(this.selectionSummary).not.toHaveText(summaryBefore);
+    // 選択日が変わると、合計の表示より少し遅れて入力欄が既定値（開始の3時間後など）に戻る。
+    // 戻る前に次の枠を入力すると上書きされるため、2時間の枠の終了が残っている間は待つ。
+    if (toDay(start) !== selectedDay)
+      await expect(this.endInput).not.toHaveValue(end);
   }
 
   /** 指定された位置の枠を削除し、候補数の更新を待つ。 */

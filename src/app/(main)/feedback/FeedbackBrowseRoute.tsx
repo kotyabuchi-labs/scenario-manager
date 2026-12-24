@@ -5,6 +5,7 @@ import { FeedbackBrowseLoginRequired } from './_components/FeedbackBrowseLoginRe
 import { getFeedbackCounts } from './adapter';
 import { getFeedbackAuth } from './getFeedbackAuth';
 
+import { selectCurrentUser } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
 
 export const FeedbackBrowseRoute = async () => {
@@ -12,7 +13,7 @@ export const FeedbackBrowseRoute = async () => {
   if (isNil(user)) return <FeedbackBrowseLoginRequired />;
 
   const [{ data: dbUser }, counts] = await Promise.all([
-    supabase.rpc('get_current_user').select('user_id').maybeSingle(),
+    selectCurrentUser(supabase).select('user_id').maybeSingle(),
     getFeedbackCounts(),
   ]);
 

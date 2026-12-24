@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { isNil } from 'ramda';
 
+import { selectCurrentUser } from '@/db/helpers';
 import { createClient } from '@/lib/supabase/client';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 
@@ -78,8 +79,7 @@ export const AuthProvider = ({
     }
 
     // 本人の行を取得
-    const { data: dbUser, error } = await supabase
-      .rpc('get_current_user')
+    const { data: dbUser, error } = await selectCurrentUser(supabase)
       .select('user_id, discord_account_id, nickname, image, role')
       .maybeSingle();
 

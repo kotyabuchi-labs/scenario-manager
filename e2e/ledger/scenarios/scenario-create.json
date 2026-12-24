@@ -1,0 +1,212 @@
+[
+  {
+    "scenarioId": "scenario-create",
+    "title": "シナリオの登録",
+    "cases": [
+      {
+        "caseId": "scenario-create-saves",
+        "title": "必須の項目だけでも、すべての項目を入れても、操作した利用者のシナリオとして保存する",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.rule.creator-recorded"]
+      },
+      {
+        "caseId": "scenario-create-guest",
+        "title": "未ログインの登録と画像のアップロードを拒否し、何も保存しない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "api:src/app/api/upload/route.ts#POST",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.new.access.create-requires-login",
+          "scenarios.new.access.upload-requires-login"
+        ]
+      },
+      {
+        "caseId": "scenario-image-upload",
+        "title": "画像を保存して公開の URL を返し、対応していないファイルは保存しない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/upload/route.ts#POST",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "api:src/app/api/upload/route.ts#POST",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "scenario-create-duplicate",
+        "title": "同じシステムの同じ名前と、同じ配布URLのシナリオは登録できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.new.validation.duplicate-name-server",
+          "scenarios.new.validation.duplicate-url-server"
+        ]
+      },
+      {
+        "caseId": "scenario-create-direct-write",
+        "title": "DB を直接呼んでも、ほかの利用者のシナリオを作れず、ほかの利用者のシナリオにタグを付けられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.new.access.creator-is-self",
+          "scenarios.new.access.tags-own-scenario-only"
+        ]
+      },
+      {
+        "caseId": "scenario-create-creator-deleted",
+        "title": "登録者を削除しても、登録したシナリオは登録者の無い状態で残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.rule.creator-deleted"]
+      }
+    ]
+  }
+]

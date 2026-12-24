@@ -117,6 +117,7 @@ export const runCiShard = async (
           failedTests: toPublicFailedTests(
             run.verification.issues,
             plans[shard],
+            run.execution?.stages ?? [],
           ),
         }
       : {}),

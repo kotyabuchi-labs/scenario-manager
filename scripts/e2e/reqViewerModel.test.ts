@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  bodyOf,
+  compareDocs,
+  diffDocs,
+  recordSeen,
+  SEEN_LIMIT,
+} from '../req-viewer/diff';
+import {
   alignFeatures,
   buildCoverage,
   buildFeatures,
@@ -343,5 +350,292 @@ describe('matchIssues の語の境界', () => {
       ],
     );
     expect(byCriterion).toEqual({ 'sessions.list.group.today': [2] });
+  });
+});
+
+describe('bodyOf', () => {
+  it('criteria と decisions の囲みを除き、ほかの囲みと本文は残す', () => {
+    const markdown = [
+      '# 通知',
+      '',
+      '本文1',
+      '```criteria',
+      '- id: a.b.c',
+      '```',
+      '',
+      '```ts',
+      'const x = 1;',
+      '```',
+      '```decisions',
+      '- id: a.decision.d',
+      '```',
+      '本文2',
+    ].join('\r\n');
+    expect(bodyOf(markdown)).toBe(
+      ['# 通知', '', '本文1', '', '```ts', 'const x = 1;', '```', '本文2'].join(
+        '\n',
+      ),
+    );
+  });
+
+  it('囲みを足しただけなら、前後の空行の数が違っても同じ本文になる', () => {
+    const before = '前\n\n後';
+    const after = '前\n\n\n```criteria\n- id: a.b.c\n```\n\n後\n';
+    expect(bodyOf(after)).toBe(bodyOf(before));
+  });
+});
+
+describe('diffDocs', () => {
+  const full = (
+    file: string,
+    criteria: BlockItem[] = [],
+    decisions: BlockItem[] = [],
+    markdown = '',
+  ) => ({ ...doc(file, criteria, decisions), title: file, markdown });
+  const A = '.claude/requirements/requirements-a.md';
+  const B = '.claude/requirements/requirements-b.md';
+
+  it('変わっていない文書は出さない。行と節だけの違いは変更にしない', () => {
+    const before = full('requirements-a.md', [
+      item('a.b.c', { statement: 'x' }),
+    ]);
+    const after = full('requirements-a.md', [
+      { ...item('a.b.c', { statement: 'x' }), line: 99, section: '別の節' },
+    ]);
+    expect(diffDocs([before], [after])).toEqual([]);
+  });
+
+  it('変わった項目は、変わった欄だけを前後の文で出す', () => {
+    const before = full('requirements-a.md', [
+      item('a.b.c', {
+        status: 'active',
+        statement: '前の文',
+        kind: 'behavior',
+      }),
+    ]);
+    const after = full('requirements-a.md', [
+      item('a.b.c', { status: 'retired', statement: '前の文', scope: 'page' }),
+    ]);
+    expect(diffDocs([before], [after])).toEqual([
+      {
+        file: A,
+        title: 'requirements-a.md',
+        change: 'changed',
+        bodyChanged: false,
+        items: [
+          {
+            id: 'a.b.c',
+            type: 'criterion',
+            change: 'changed',
+            movedFrom: null,
+            fields: [
+              { key: 'status', before: 'active', after: 'retired' },
+              { key: 'kind', before: 'behavior', after: null },
+              { key: 'scope', before: null, after: 'page' },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('足した項目は ID だけ、消した項目は前の中身を持つ', () => {
+    const before = full(
+      'requirements-a.md',
+      [],
+      [item('a.decision.old', { decision: '前の判断' })],
+    );
+    const after = full('requirements-a.md', [
+      item('a.b.new', { statement: 'y' }),
+    ]);
+    expect(diffDocs([before], [after])[0]?.items).toEqual([
+      {
+        id: 'a.b.new',
+        type: 'criterion',
+        change: 'added',
+        movedFrom: null,
+        fields: [],
+      },
+      {
+        id: 'a.decision.old',
+        type: 'decision',
+        change: 'removed',
+        movedFrom: null,
+        fields: [{ key: 'decision', before: '前の判断', after: null }],
+      },
+    ]);
+  });
+
+  it('別の文書へ移した項目は、削除と追加にせず、移動元を添えて1件にする', () => {
+    const moved = item('a.b.c', { statement: 'x' });
+    const changes = diffDocs(
+      [full('requirements-a.md', [moved]), full('requirements-b.md')],
+      [full('requirements-a.md'), full('requirements-b.md', [moved])],
+    );
+    expect(changes).toEqual([
+      {
+        file: B,
+        title: 'requirements-b.md',
+        change: 'changed',
+        bodyChanged: false,
+        items: [
+          {
+            id: 'a.b.c',
+            type: 'criterion',
+            change: 'changed',
+            movedFrom: A,
+            fields: [],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('捨てた案のような並びは、1件を1行にして比べる', () => {
+    const before = full(
+      'requirements-a.md',
+      [],
+      [item('a.decision.d', { rejected: [{ 案1: '理由1' }] })],
+    );
+    const after = full(
+      'requirements-a.md',
+      [],
+      [
+        item('a.decision.d', {
+          rejected: [{ 案1: '理由1' }, { 案2: '理由2' }],
+        }),
+      ],
+    );
+    expect(diffDocs([before], [after])[0]?.items[0]?.fields).toEqual([
+      {
+        key: 'rejected',
+        before: '案1: 理由1',
+        after: '案1: 理由1\n案2: 理由2',
+      },
+    ]);
+  });
+
+  it('本文だけの変更と、文書の追加・削除を出す', () => {
+    const changes = diffDocs(
+      [
+        full('requirements-a.md', [], [], '前'),
+        full('requirements-gone.md', [], [], '消える'),
+      ],
+      [
+        full('requirements-a.md', [], [], '後'),
+        full('requirements-new.md', [], [], '足した'),
+      ],
+    );
+    expect(
+      changes.map(({ title, change, bodyChanged }) => [
+        title,
+        change,
+        bodyChanged,
+      ]),
+    ).toEqual([
+      ['requirements-a.md', 'changed', true],
+      ['requirements-new.md', 'added', false],
+      ['requirements-gone.md', 'removed', false],
+    ]);
+  });
+});
+
+describe('compareDocs', () => {
+  const full = (file: string, markdown: string) => ({
+    file,
+    title: file,
+    markdown,
+    criteria: [],
+    decisions: [],
+  });
+
+  it('本文の変わった文書にだけ、前後の本文を引けるキーを付ける', () => {
+    const before = [full('a.md', '前の文'), full('b.md', '同じ')];
+    const after = [full('a.md', '今の文'), full('b.md', '同じ')];
+    const diff = compareDocs(before, after, (file) => `old:${file}`);
+    expect(diff.docs.map((d) => [d.file, d.bodyBefore])).toEqual([
+      ['a.md', 'old:a.md'],
+    ]);
+    expect(diff.bodies).toEqual({ 'old:a.md': '前の文', 'a.md': '今の文' });
+  });
+
+  it('足した文書と消した文書には、本文のキーを付けない', () => {
+    const diff = compareDocs(
+      [full('old.md', '消した文書')],
+      [full('new.md', '足した文書')],
+      (file) => `old:${file}`,
+    );
+    expect(diff.docs.map((d) => [d.file, d.change, d.bodyBefore])).toEqual([
+      ['new.md', 'added', null],
+      ['old.md', 'removed', null],
+    ]);
+    expect(diff.bodies).toEqual({});
+  });
+});
+
+describe('recordSeen', () => {
+  const docsOf = (markdown: string) => [
+    {
+      ...doc('requirements-a.md', [item('a.b.c')]),
+      title: 'a',
+      markdown,
+    },
+  ];
+  const contents = (history: ReturnType<typeof recordSeen>) =>
+    history.map(({ at, docs }) => [at, docs[0]?.markdown]);
+
+  it('内容が変わっていれば、今の内容を先頭に足し、前の内容を残す', () => {
+    const first = recordSeen([], docsOf('1版'), 't1');
+    expect(contents(recordSeen(first, docsOf('2版'), 't2'))).toEqual([
+      ['t2', '2版'],
+      ['t1', '1版'],
+    ]);
+  });
+
+  it('同じ内容を読み直しても前の内容は押し出さず、読んだ時刻だけを新しくする', () => {
+    const history = recordSeen(
+      recordSeen([], docsOf('1版'), 't1'),
+      docsOf('2版'),
+      't2',
+    );
+    expect(contents(recordSeen(history, docsOf('2版'), 't3'))).toEqual([
+      ['t3', '2版'],
+      ['t1', '1版'],
+    ]);
+  });
+
+  it('前の内容に戻したときは、同じ内容を2件にしない', () => {
+    const history = recordSeen(
+      recordSeen([], docsOf('1版'), 't1'),
+      docsOf('2版'),
+      't2',
+    );
+    expect(contents(recordSeen(history, docsOf('1版'), 't3'))).toEqual([
+      ['t3', '1版'],
+      ['t2', '2版'],
+    ]);
+  });
+
+  it('前の内容は決めた数だけ残し、古いものから捨てる', () => {
+    let history: ReturnType<typeof recordSeen> = [];
+    for (let i = 0; i <= SEEN_LIMIT + 1; i++)
+      history = recordSeen(history, docsOf(`${i}版`), `t${i}`);
+    expect(history).toHaveLength(SEEN_LIMIT + 1);
+    expect(history.at(-1)?.at).toBe('t1');
+  });
+
+  it('比べるのに要らない欄は覚えない', () => {
+    const [seen] = recordSeen(
+      [],
+      docsOf('1版').map((d) => ({ ...d, feature: 'a', status: '確定' })),
+      't1',
+    );
+    expect(Object.keys(seen?.docs[0] ?? {}).sort()).toEqual([
+      'criteria',
+      'decisions',
+      'file',
+      'markdown',
+      'title',
+    ]);
   });
 });

@@ -15,8 +15,11 @@ import {
   integrationReportSchema,
 } from '../integrationSchema';
 import { notificationCaseDefinition } from '../notificationIntegrationPolicy';
+import { SCENARIO_SEARCH_CASES } from '../scenarioSearchIntegrationPolicy';
+import { checkActorRoster } from './actorRoster';
 import { APPLICATION_RESOURCE_KINDS } from './applicationResources';
 import { checkNotificationJournal } from './notificationJournal';
+import { checkScenarioSearchJournal } from './scenarioSearchJournal';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -92,11 +95,14 @@ const checkAttempt = (
     add('CHECKS_INCOMPLETE', id);
   const isApplication = expected.fixture === 'session-application';
   const isNotification = expected.fixture === 'notification';
+  const isScenarioSearch = expected.fixture === 'scenario-search';
   const notification = notificationCaseDefinition(expected.claim.caseId);
   if (
     Object.hasOwn(APPLICATION_VARIANT_ACTORS, expected.claim.caseId) !==
       isApplication ||
-    isNil(notification) === isNotification
+    isNil(notification) === isNotification ||
+    Object.hasOwn(SCENARIO_SEARCH_CASES, expected.claim.caseId) !==
+      isScenarioSearch
   )
     add('FIXTURE_KIND_MISMATCH', id);
   if (isNotification) {
@@ -112,7 +118,17 @@ const checkAttempt = (
         },
         (code) => add(code, id),
       );
-  } else checkSessionFixture(meta, expected, journal, add);
+  } else if (isScenarioSearch)
+    checkScenarioSearchJournal(
+      {
+        claim: expected.claim,
+        actorBindings: expected.actorBindings,
+        actors: meta.actors,
+        resources: journal.resources,
+      },
+      (code) => add(code, id),
+    );
+  else checkSessionFixture(meta, expected, journal, add);
   checkBindings(meta, expected, journal, add);
 };
 
@@ -125,13 +141,12 @@ const checkSessionFixture = (
 ) => {
   const id = expected.test.testId;
   const isApplication = expected.fixture === 'session-application';
-  const rosterKinds = [
-    'anonymous',
+  const userKinds = [
     'creator-only',
     isApplication ? 'applicant' : 'keeper-only',
     'confirmed-player',
     'outsider',
-  ];
+  ] as const;
   if (isApplication) {
     const actor = applicationIntegrationActor(expected.claim);
     if (
@@ -140,36 +155,15 @@ const checkSessionFixture = (
     )
       add('ACTOR_BINDINGS_MISMATCH', id);
   }
-  if (
-    meta.actors.length !== rosterKinds.length ||
-    rosterKinds.some(
-      (kind) => meta.actors.filter((actor) => actor.kind === kind).length !== 1,
-    )
-  )
-    add('ACTOR_ROSTER_INVALID', id);
   const authenticated = meta.actors.filter(
     (actor) => actor.kind !== 'anonymous',
   );
-  if (
-    new Set(authenticated.map((actor) => actor.authUserId)).size !== 4 ||
-    new Set(authenticated.map((actor) => actor.appUserId)).size !== 4
-  )
-    add('ACTOR_ROSTER_INVALID', id);
-  for (const actor of authenticated) {
-    if (
-      !journal.resources.some(
-        ({ resource }) =>
-          resource.kind === 'auth-user' && resource.id === actor.authUserId,
-      ) ||
-      !journal.resources.some(
-        ({ resource }) =>
-          resource.kind === 'users' &&
-          resource.id === actor.appUserId &&
-          resource.authUserId === actor.authUserId,
-      )
-    )
-      add('ACTOR_MAPPING_MISMATCH', id);
-  }
+  checkActorRoster(
+    meta.actors,
+    journal.resources.map(({ resource }) => resource),
+    userKinds,
+    (code) => add(code, id),
+  );
   const creator = authenticated.find((actor) => actor.kind === 'creator-only');
   if (
     journal.resources.some(

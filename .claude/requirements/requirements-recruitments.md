@@ -58,9 +58,17 @@
   kind: behavior
   status: active
   statement: 縮めた一覧の絞り込みのダイアログのキーワード欄で Enter を押すと、「この条件で表示」を押したときと同じく、変えた条件がまとめて反映され、ダイアログが閉じる
-- id: recruitments.compact.filter.discard
+- id: recruitments.compact.filter.close-discards
   kind: behavior
   status: active
+  statement: 縮めた一覧の絞り込みのダイアログで条件を変え、「この条件で表示」を押さずに Esc か閉じるボタンで閉じると、一覧の結果は変わらず、開き直したダイアログには変える前の条件が表示される
+- id: recruitments.compact.filter.outside-keeps
+  kind: behavior
+  status: active
+  statement: 縮めた一覧の絞り込みのダイアログを開いたまま、右の詳細の余白や入力欄などダイアログの外を押しても、ダイアログは閉じず、変えた条件が残る
+- id: recruitments.compact.filter.discard
+  kind: behavior
+  status: retired
   statement: 縮めた一覧の絞り込みのダイアログで条件を変え、「この条件で表示」を押さずに Esc・閉じるボタン・ダイアログの外側を押す操作のどれかで閉じると、一覧の結果は変わらず、開き直したダイアログには変える前の条件が表示される
 - id: recruitments.compact.filter.reset
   kind: behavior
@@ -79,8 +87,20 @@
 ```criteria
 - id: recruitments.error.search
   kind: behavior
-  status: active
+  status: retired
   statement: 募集の検索に失敗すると、検索条件を保ったまま募集の取得に失敗したことと再試行が表示され、募集なしの表示は出ない
+- id: recruitments.error.search-retry
+  kind: behavior
+  status: active
+  statement: 募集の検索に一時的な障害で失敗すると、検索条件を保ったまま募集の取得に失敗したことと再試行が表示され、募集なしと0件の表示は出ない
+- id: recruitments.error.search-invalid
+  kind: behavior
+  status: active
+  statement: 受け付けられない検索条件（201文字以上のキーワード、開始が終了より後の開催日など）の付いた URL で募集の一覧か縮めた一覧を開くと、検索条件の見直しを促す案内が表示され、再試行・募集なし・0件の表示は出ない。絞り込みを開くと、キーワードの長さか開催日の範囲が誤っている欄にエラーが表示される
+- id: recruitments.list.validation.keyword-too-long
+  kind: behavior
+  status: active
+  statement: 募集の一覧の絞り込みのキーワード欄に201文字以上を入れて Enter を押すと、欄に「キーワードは200文字以内で入力してください」と表示され、入力した文字が残り、一覧の結果と URL は変わらない
 - id: recruitments.list.viewer-check-keeps
   kind: behavior
   status: active
@@ -89,6 +109,10 @@
   kind: behavior
   status: active
   statement: 縮めた一覧の絞り込みのダイアログで、開催日の終了だけを選ぶか、開始を終了より後にして「この条件で表示」を押すと、開催日の欄に範囲のエラーが表示され、ダイアログは閉じず、一覧の結果は変わらない
+- id: recruitments.compact.validation.keyword-too-long
+  kind: behavior
+  status: active
+  statement: 縮めた一覧の絞り込みのダイアログで、キーワード欄に201文字以上を入れて「この条件で表示」か Enter を押すと、欄に「キーワードは200文字以内で入力してください」と表示され、ダイアログは閉じず、変えた条件が残り、一覧の結果は変わらない
 - id: recruitments.compact.validation.query-too-long
   kind: behavior
   status: active
@@ -98,9 +122,13 @@
 ## 8. 非機能要件
 
 ```criteria
-- id: recruitments.compact.a11y.filter-focus-return
+- id: recruitments.compact.a11y.filter-close-focus
   kind: constraint
   status: active
+  statement: 縮めた一覧の絞り込みのダイアログを、Esc・閉じるボタン・「この条件で表示」のどれかで閉じると、フォーカスは「絞り込み」のボタンに戻る
+- id: recruitments.compact.a11y.filter-focus-return
+  kind: constraint
+  status: retired
   statement: 縮めた一覧の絞り込みのダイアログを、Esc・閉じるボタン・「この条件で表示」・外側の余白を押す操作のどれかで閉じると、フォーカスは「絞り込み」のボタンに戻る
 - id: recruitments.compact.a11y.filter-tab-out
   kind: constraint
@@ -124,9 +152,20 @@
   decision: ダイアログのキーワード欄で Enter を押したら、キーワードだけでなく、変えた条件をまとめて反映してダイアログを閉じる
   reason: ダイアログの中の条件は1つのまとまりとして決めるもので、キーワードだけ先に反映すると、どこまで反映したかが分からなくなるため
 - id: recruitments.decision.compact-filter-outside-focus
-  status: accepted
+  status: superseded
   decision: ダイアログの外側の入力欄・ボタン・リンクを押して閉じたときは、フォーカスを「絞り込み」に戻さず、押した先に置く
   reason: 右の詳細の参加申請のメッセージ欄などを押したのに、フォーカスが左の一覧へ移ると入力できないため
+  supersededBy: recruitments.decision.compact-filter-outside-keeps
+- id: recruitments.decision.compact-filter-outside-keeps
+  status: accepted
+  decision: 縮めた一覧の絞り込みのダイアログは、外側を押しても閉じない。閉じるのは Esc・閉じるボタン・「この条件で表示」だけにする。シナリオ詳細も同じ（scenarios.browse.two-pane.filter-outside-keeps）
+  reason: 左の列の一覧を絞り込みに置き換えて見せるもので、本質的には手前に浮くダイアログではないため（2026-12-23 ユーザーの判断）
+  rejected:
+    - 外側を押すと閉じる: 右の詳細を読もうとして押しただけで、選んだ条件が消える
+- id: recruitments.decision.keyword-limit
+  status: accepted
+  decision: キーワードの上限は200文字とし、超えたまま反映しようとしたら、文字を切り捨てずに欄のエラーで知らせる。条件の誤りで取得できないときは、再試行ではなく条件の見直しを案内する
+  reason: 同じ条件で再試行しても必ず失敗するため（common の「入力の誤りは入力の修正を促す」）。切り捨てると、貼り付けた文と違う条件で検索したことに気づけない
 ```
 
 ## 10. 未決定事項

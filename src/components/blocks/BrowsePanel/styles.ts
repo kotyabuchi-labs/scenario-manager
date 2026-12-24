@@ -35,6 +35,8 @@ export const surface = cva({
       filter: {},
       list: {
         '--scroll-area-overflow-y': 'visible',
+        // 角丸で切り取りつつ、中の sticky をページのスクロールに対して効かせる
+        overflow: 'clip',
         // スマホではページ全体が一覧なので、面で囲まずページの地に直接並べる
         mdDown: phoneFlatSurface,
         [desktopList]: {

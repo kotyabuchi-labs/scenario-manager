@@ -42,15 +42,19 @@ it('概要の文字数を更新し、入力欄の説明として関連付ける'
   expect(description).toHaveAttribute('maxlength', '2000');
 });
 
-it('概要の文字数とエラーを同じ入力欄の説明として関連付ける', () => {
-  render(<WithErrors />);
+it(
+  '概要の文字数とエラーを同じ入力欄の説明として関連付ける',
+  { meta: { criteria: ['scenarios.new.a11y.error-described'] } },
+  () => {
+    render(<WithErrors />);
 
-  expect(
-    screen.getByRole('textbox', { name: 'シナリオ概要' }),
-  ).toHaveAccessibleDescription(
-    '0 / 2000 概要は2000文字以内で入力してください',
-  );
-});
+    expect(
+      screen.getByRole('textbox', { name: 'シナリオ概要' }),
+    ).toHaveAccessibleDescription(
+      '0 / 2000 概要は2000文字以内で入力してください',
+    );
+  },
+);
 
 it('タグのエラーをタググループの説明として関連付ける', () => {
   render(

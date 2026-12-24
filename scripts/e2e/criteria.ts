@@ -27,6 +27,12 @@ const HEADINGS = [
 ];
 const SEGMENT = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
+/** 要件定義書 requirements-{名前}.md の名前。ID の規則と、文書ごとの台帳のファイル名に使う。 */
+export const requirementsNameOf = (file: string) =>
+  basename(file)
+    .replace(/^requirements-/, '')
+    .replace(/\.md$/, '');
+
 /** criteria の {機能}.{話題}.{項目} または {機能}.{話題}.{小話題}.{項目} の形式。 */
 /** データの状態と操作の拒否は、DB を通す統合テストでしか確かめたことにしない。 */
 export const requiresIntegration = ({ kind }: { kind: string }) =>
@@ -411,9 +417,7 @@ const readRequirementsFile = (
   });
   result.items = items;
 
-  const stem = basename(file)
-    .replace(/^requirements-/, '')
-    .replace(/\.md$/, '');
+  const stem = requirementsNameOf(file);
   for (const { type, line, value, section } of items) {
     const id = typeof value.id === 'string' ? value.id : '(id なし)';
     const at = (message: string) => report(line, `${id}: ${message}`);

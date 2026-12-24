@@ -84,7 +84,8 @@ export const RecruitmentFilters = ({
 
   const handleApply = async (includeKeyword = false) => {
     const currentRevision = ++revision.current;
-    const isValid = await trigger();
+    // キーワードを確定しない操作は、書きかけのキーワードの長さで止めない
+    const isValid = await trigger(includeKeyword ? undefined : 'dateFrom');
     if (!isValid || currentRevision !== revision.current) return;
 
     const current = getValues();
@@ -128,6 +129,7 @@ export const RecruitmentFilters = ({
       <FormProvider {...methods}>
         <RecruitmentFilterFields
           systems={systems}
+          keywordError={errors.q?.message}
           dateError={errors.dateFrom?.message}
           datePickerKey={datePickerKey}
           portalled={!isSheet}

@@ -20,6 +20,7 @@ import type { SearchFormValues } from './schema';
 
 type RecruitmentFilterFieldsProps = {
   systems: readonly Pick<ScenarioSystem, 'systemId' | 'name'>[];
+  keywordError: string | undefined;
   dateError: string | undefined;
   /** 変えると、DatePicker が保持する入力欄の表示文字列を初期化する */
   datePickerKey: Key;
@@ -55,6 +56,7 @@ const toDatePickerValue = (value: string | undefined) => {
 /** 募集の条件の入力欄。フォームは親の FormProvider から受け取り、いつ反映するかも親が決める。 */
 export const RecruitmentFilterFields = ({
   systems,
+  keywordError,
   dateError,
   datePickerKey,
   portalled,
@@ -66,25 +68,29 @@ export const RecruitmentFilterFields = ({
     register,
     getValues,
     setValue,
+    trigger,
     watch,
     formState: { submitCount },
   } = useFormContext<SearchFormValues>();
   const draft = watch();
   const id = useId();
   const keywordId = `${id}-keyword`;
+  const keywordErrorId = `${id}-keyword-error`;
   const dateHintId = `${id}-date-hint`;
   const dateErrorId = `${id}-date-error`;
+  const keywordErrorRef = useRef<HTMLParagraphElement>(null);
   const dateErrorRef = useRef<HTMLParagraphElement>(null);
 
   // 欄がスクロールで隠れたまま送信すると、何も起きないように見えるため、エラーを見える位置まで送る。
   useEffect(() => {
     if (submitCount === 0) return;
-    dateErrorRef.current?.scrollIntoView?.({ block: 'nearest' });
+    const firstError = keywordErrorRef.current ?? dateErrorRef.current;
+    firstError?.scrollIntoView?.({ block: 'nearest' });
   }, [submitCount]);
 
   return (
     <>
-      <div>
+      <div className={styles.keyword}>
         <label htmlFor={keywordId} className={styles.srOnly}>
           キーワード
         </label>
@@ -96,13 +102,30 @@ export const RecruitmentFilterFields = ({
           size="lg"
           prefix={<MagnifyingGlass size={18} aria-hidden="true" />}
           placeholder="セッション名・募集文・シナリオ名"
-          {...register('q')}
+          aria-invalid={!isNil(keywordError)}
+          aria-describedby={isNil(keywordError) ? undefined : keywordErrorId}
+          {...register('q', {
+            onChange: () => {
+              // エラーは反映しようとしたときに出し、直したらその場で消す
+              if (!isNil(keywordError)) void trigger('q');
+            },
+          })}
           onKeyDown={(event) => {
             if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
             event.preventDefault();
             onKeywordEnter();
           }}
         />
+        {keywordError && (
+          <p
+            ref={keywordErrorRef}
+            id={keywordErrorId}
+            role="alert"
+            className={styles.fieldError}
+          >
+            {keywordError}
+          </p>
+        )}
       </div>
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>状態</legend>
@@ -196,7 +219,7 @@ export const RecruitmentFilterFields = ({
             ref={dateErrorRef}
             id={dateErrorId}
             role="alert"
-            className={styles.dateError}
+            className={styles.fieldError}
           >
             {dateError}
           </p>

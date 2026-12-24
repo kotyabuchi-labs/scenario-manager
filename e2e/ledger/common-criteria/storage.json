@@ -171,22 +171,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "画像保存APIで独立したデータ読み取り結果は返さない。認証照会はauth-distinction/precondition-readで検証する",
-          "reference": "src/app/api/upload/route.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {

@@ -54,7 +54,9 @@ describe('GET /api/feedback/search', () => {
       new NextRequest(`http://localhost/api/feedback/search${query}`),
     );
 
-    expect(rpc).toHaveBeenCalledWith('get_current_user');
+    expect(rpc).toHaveBeenCalledWith('get_current_user', undefined, {
+      get: true,
+    });
     expect(searchFeedbacksMock).toHaveBeenCalledTimes(shouldSearch ? 1 : 0);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({

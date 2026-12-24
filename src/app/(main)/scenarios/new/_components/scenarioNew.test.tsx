@@ -1,0 +1,606 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { isNil } from 'ramda';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { systems, tags } from '../../_components/ScenarioListPanel/fixtures';
+import * as adapter from '../../adapter';
+import ScenarioNewPage from '../page';
+
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { getCurrentUser } from '@/db/currentUser';
+import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
+import { ok, type Result } from '@/types/result';
+
+import type { PropsWithChildren } from 'react';
+import type { UserRow } from '@/db/helpers';
+
+const { push, useAuth, getUser, signInWithOAuth } = vi.hoisted(() => ({
+  push: vi.fn(),
+  useAuth: vi.fn(),
+  getUser: vi.fn(),
+  signInWithOAuth: vi.fn(),
+}));
+vi.mock('../../adapter');
+vi.mock('@/db/currentUser');
+vi.mock('@/context', () => ({ useAuth }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: async () => ({ auth: { getUser } }),
+}));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({ auth: { signInWithOAuth } }),
+}));
+// jsdom は画像を読み込めないので、縮小だけを素通しにする。
+vi.mock('@/lib/image', () => ({ resizeImage: async (file: File) => file }));
+
+// Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
+// 1つの test の中で画面を何度か作り直すものもあるので、余裕を持たせる。
+vi.setConfig({ testTimeout: 60_000 });
+
+const SCENARIO_ID = '01KD0000000000000000000001';
+const PREVIEW_URL = 'blob:http://localhost/cover';
+const IMAGE_REJECTED =
+  'JPEG・PNG・WebP・GIF形式の5MB以下の画像を選んでください';
+
+/** 回数の制限は利用者ごとに数えるので、test ごとに別の利用者にする。 */
+let viewerCount = 0;
+
+const setUp = () => {
+  viewerCount += 1;
+  getUser.mockResolvedValue({ data: { user: { id: 'auth' } }, error: null });
+  vi.mocked(getCurrentUser).mockResolvedValue(
+    ok({ userId: `viewer-${viewerCount}`, role: 'MEMBER' } as UserRow),
+  );
+  useAuth.mockReturnValue({ isAuthenticated: true, isNewUser: false });
+  signInWithOAuth.mockResolvedValue({ data: { url: null }, error: null });
+  vi.mocked(adapter.getAllSystems).mockResolvedValue(ok(systems));
+  vi.mocked(adapter.getAllTags).mockResolvedValue(ok(tags));
+  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
+    ok({ isDuplicate: false }),
+  );
+  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
+    ok({ isDuplicate: false }),
+  );
+  vi.mocked(adapter.createScenario).mockResolvedValue(
+    ok({ scenarioId: SCENARIO_ID }),
+  );
+  // jsdom には無いので足す。
+  URL.createObjectURL = vi.fn(() => PREVIEW_URL);
+  URL.revokeObjectURL = vi.fn();
+  window.sessionStorage.clear();
+};
+const tearDown = () => {
+  vi.resetAllMocks();
+};
+beforeEach(setUp);
+afterEach(tearDown);
+
+const forEachCase = createForEachCase({ setUp, tearDown });
+
+const Providers = ({ children }: PropsWithChildren) => {
+  return (
+    <JotaiProvider>
+      <SystemMessage />
+      <AuthPromptProvider>{children}</AuthPromptProvider>
+    </JotaiProvider>
+  );
+};
+
+const openForm = async () => {
+  render(<Providers>{await ScenarioNewPage()}</Providers>);
+  // 種類の合わないファイルも選べるよう、選ぶ画面の絞り込みを通さない。
+  return userEvent.setup({ applyAccept: false });
+};
+type User = Awaited<ReturnType<typeof openForm>>;
+
+const textbox = (name: string) => screen.getByRole('textbox', { name });
+const system = () => screen.getByRole('combobox', { name: 'ゲームシステム' });
+const handout = () =>
+  screen.getByRole('radiogroup', { name: 'ハンドアウト形式' });
+const number = (name: string) => screen.getByRole('spinbutton', { name });
+const submit = () => screen.getByRole('button', { name: '登録する' });
+const submitStatus = () =>
+  within(screen.getByRole('form', { name: 'シナリオを登録' })).getByRole(
+    'status',
+  );
+const preview = () =>
+  within(screen.getByRole('complementary', { name: '一覧での見え方' }));
+const tocItem = (name: RegExp) =>
+  within(screen.getByRole('navigation', { name: '目次' })).getByRole('link', {
+    name,
+  });
+
+const fillName = (user: User, name = '深海より還る声') =>
+  user.type(textbox('シナリオ名'), name);
+const selectSystem = async (user: User) => {
+  await user.click(system());
+  await user.click(
+    await screen.findByRole('option', { name: 'クトゥルフ神話TRPG' }),
+  );
+};
+const selectHandout = (user: User) =>
+  user.click(within(handout()).getByRole('radio', { name: '秘匿' }));
+const fillRequired = async (user: User) => {
+  await fillName(user);
+  await selectSystem(user);
+  await selectHandout(user);
+};
+
+const PLAY_RANGES = [
+  '最小プレイ人数',
+  '最大プレイ人数',
+  '最小プレイ時間（時間）',
+  '最大プレイ時間（時間）',
+];
+
+const createImage = (type = 'image/png', size = 10) =>
+  new File([new Uint8Array(size)], `cover.${type.split('/')[1]}`, { type });
+const chooseImage = async (user: User, file: File) => {
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+  if (isNil(input)) throw new Error('画像を選ぶ欄がありません');
+  await user.upload(input, file);
+};
+const imagePreview = () =>
+  screen.queryByRole('img', { name: 'サムネイル画像のプレビュー' });
+
+describe('ログインの案内', () => {
+  const openAsGuest = async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    useAuth.mockReturnValue({ isAuthenticated: false, isNewUser: false });
+    return openForm();
+  };
+
+  it(
+    '未ログインでは、フォームの代わりにログインが必要なことを表示する',
+    { meta: { criteria: ['scenarios.new.access.guest-login-required'] } },
+    async () => {
+      const user = await openAsGuest();
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(
+        screen.getByText('シナリオを登録するにはログインが必要です'),
+      ).toBeVisible();
+      expect(screen.queryByRole('textbox')).toBeNull();
+      expect(screen.queryByRole('button', { name: '登録する' })).toBeNull();
+    },
+  );
+
+  it('未ログインの案内からログインすると、戻り先に登録の画面を渡す', async () => {
+    window.history.replaceState(null, '', '/scenarios/new');
+    const user = await openAsGuest();
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Discordで続ける',
+      }),
+    );
+    expect(signInWithOAuth).toHaveBeenCalledTimes(1);
+    expect(window.sessionStorage.getItem(AUTH_RETURN_TO_KEY)).toBe(
+      '/scenarios/new',
+    );
+  });
+});
+
+describe('入力とプレビュー', () => {
+  it(
+    '開いた直後は、選ぶ項目は未選択で、人数と時間は空になっている',
+    { meta: { criteria: ['scenarios.new.form.initial-empty'] } },
+    async () => {
+      await openForm();
+      expect(system()).toHaveTextContent(/^選択してください/);
+      const options = within(handout()).getAllByRole('radio');
+      expect(options).toHaveLength(3);
+      for (const option of options) expect(option).not.toBeChecked();
+      for (const name of PLAY_RANGES) expect(number(name)).toHaveValue('');
+    },
+  );
+
+  it(
+    '必須の3つがそろったときだけ、目次の「基本」を完了にする',
+    { meta: { criteria: ['scenarios.new.form.basic-complete'] } },
+    () =>
+      forEachCase([0, 1, 2], async (last) => {
+        const user = await openForm();
+        const steps = [fillName, selectSystem, selectHandout];
+        for (const [index, step] of steps.entries())
+          if (index !== last) await step(user);
+        expect(tocItem(/基本/)).toHaveAccessibleName('基本必須');
+        await steps[last]?.(user);
+        expect(tocItem(/基本/)).toHaveAccessibleName('完了基本必須');
+      }),
+  );
+
+  it(
+    '概要の欄の下に、入力した文字数と上限を表示する',
+    { meta: { criteria: ['scenarios.new.form.description-counter'] } },
+    async () => {
+      const user = await openForm();
+      const description = textbox('シナリオ概要');
+      expect(screen.getByText('0 / 2000')).toBeVisible();
+      await user.type(description, '港町の事件');
+      expect(screen.getByText('5 / 2000')).toBeVisible();
+      expect(description).toHaveAccessibleDescription('5 / 2000');
+    },
+  );
+
+  it(
+    'タグは押すたびに切り替わり、いくつでも選べる',
+    { meta: { criteria: ['scenarios.new.form.tags-multiple'] } },
+    async () => {
+      const user = await openForm();
+      const group = within(screen.getByRole('group', { name: 'タグ' }));
+      const chips = group.getAllByRole('button');
+      expect(chips).toHaveLength(tags.length);
+      for (const chip of chips) {
+        expect(chip).toHaveAttribute('aria-pressed', 'false');
+        await user.click(chip);
+      }
+      for (const chip of chips)
+        expect(chip).toHaveAttribute('aria-pressed', 'true');
+
+      await user.click(group.getByRole('button', { name: '青春' }));
+      expect(
+        chips
+          .filter((chip) => chip.getAttribute('aria-pressed') === 'false')
+          .map(({ textContent }) => textContent),
+      ).toEqual(['青春']);
+    },
+  );
+
+  it(
+    '人数と時間に範囲の外の値を入れて欄を離れると、近い方の端に直す',
+    { meta: { criteria: ['scenarios.new.form.range-clamp'] } },
+    async () => {
+      const user = await openForm();
+      for (const name of PLAY_RANGES) {
+        const max = name.includes('人数') ? '20' : '48';
+        const above = String(Number(max) + 1);
+        for (const [typed, expected] of [
+          ['0', '1'],
+          [above, max],
+          ['1', '1'],
+          [max, max],
+        ] as const) {
+          await user.clear(number(name));
+          await user.type(number(name), typed);
+          await user.tab();
+          await waitFor(() => expect(number(name)).toHaveValue(expected));
+        }
+      }
+    },
+  );
+
+  it(
+    '表紙の画像を選ぶとプレビューと「外す」を出し、外すと選ぶ前の表示に戻す',
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.form.thumbnail-preview',
+          'scenarios.new.form.thumbnail-remove',
+        ],
+      },
+    },
+    async () => {
+      const user = await openForm();
+      const chooser = () =>
+        screen.queryByRole('button', { name: /画像を選ぶ/ });
+      const remove = () =>
+        screen.queryByRole('button', { name: 'サムネイル画像を外す' });
+      expect(chooser()).toBeVisible();
+      expect(remove()).toBeNull();
+
+      const file = createImage();
+      await chooseImage(user, file);
+      await waitFor(() =>
+        expect(imagePreview()).toHaveAttribute('src', PREVIEW_URL),
+      );
+      expect(URL.createObjectURL).toHaveBeenCalledWith(file);
+      expect(remove()).toHaveTextContent('外す');
+      expect(chooser()).toBeNull();
+
+      await user.click(
+        screen.getByRole('button', { name: 'サムネイル画像を外す' }),
+      );
+      expect(imagePreview()).toBeNull();
+      expect(remove()).toBeNull();
+      expect(chooser()).toBeVisible();
+    },
+  );
+
+  it(
+    '入力を変えるたびに、「一覧での見え方」のカードに反映する',
+    { meta: { criteria: ['scenarios.new.form.list-preview'] } },
+    async () => {
+      const user = await openForm();
+      const title = () => preview().getByRole('heading', { level: 3 });
+      await fillName(user, '深海');
+      expect(title()).toHaveTextContent(/^深海$/);
+      await fillName(user, 'より');
+      expect(title()).toHaveTextContent(/^深海より$/);
+
+      await selectSystem(user);
+      expect(preview().getByText('クトゥルフ神話TRPG')).toBeVisible();
+
+      await user.type(number('最小プレイ人数'), '3');
+      await user.type(number('最大プレイ人数'), '4');
+      expect(preview().getByText(/3[〜~-]4人/)).toBeVisible();
+      await user.type(number('最小プレイ時間（時間）'), '5');
+      await user.type(number('最大プレイ時間（時間）'), '7');
+      expect(preview().getByText(/5[〜~-]7(時間|h)/)).toBeVisible();
+
+      const tag = screen.getByRole('button', { name: '和風' });
+      await user.click(tag);
+      expect(preview().getByText('和風')).toBeVisible();
+      await user.click(tag);
+      expect(preview().queryByText('和風')).toBeNull();
+
+      const image = () =>
+        screen
+          .getByRole('complementary', { name: '一覧での見え方' })
+          .querySelector('img');
+      expect(image()).toBeNull();
+      await chooseImage(user, createImage());
+      await waitFor(() => expect(image()).toHaveAttribute('src', PREVIEW_URL));
+      await user.click(
+        screen.getByRole('button', { name: 'サムネイル画像を外す' }),
+      );
+      expect(image()).toBeNull();
+
+      await user.clear(number('最大プレイ人数'));
+      await user.type(number('最大プレイ人数'), '6');
+      expect(preview().getByText(/3[〜~-]6人/)).toBeVisible();
+    },
+  );
+});
+
+describe('登録', () => {
+  it(
+    '必須の項目を入れて登録すると、登録できたことを伝えて詳細へ移る',
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.submit.success',
+          'scenarios.new.submit.required-only',
+        ],
+      },
+    },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      await user.click(submit());
+      expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+      expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          name: '深海より還る声',
+          scenarioSystemId: 'coc7',
+          handoutType: 'SECRET',
+        }),
+        `viewer-${viewerCount}`,
+      );
+      expect(push).toHaveBeenCalledExactlyOnceWith(`/scenarios/${SCENARIO_ID}`);
+    },
+  );
+
+  it(
+    '応答が返るまでボタンを「登録中...」にして、もう一度送らせない',
+    { meta: { criteria: ['scenarios.new.submit.no-double-submit'] } },
+    async () => {
+      const response = Promise.withResolvers<Result<{ scenarioId: string }>>();
+      vi.mocked(adapter.createScenario).mockReturnValue(response.promise);
+      const user = await openForm();
+      await fillRequired(user);
+      await user.click(submit());
+      const pending = await screen.findByRole('button', {
+        name: /登録中\.\.\./,
+      });
+      expect(pending).toBeDisabled();
+      await user.click(pending);
+      await user.type(textbox('シナリオ名'), '{Enter}');
+      await act(async () => response.resolve(ok({ scenarioId: SCENARIO_ID })));
+      await waitFor(() => expect(push).toHaveBeenCalled());
+      expect(adapter.createScenario).toHaveBeenCalledTimes(1);
+      expect(submit()).toBeEnabled();
+    },
+  );
+});
+
+describe('入力の検証', () => {
+  const REQUIRED = [
+    {
+      fill: fillName,
+      label: 'シナリオ名',
+      field: () => textbox('シナリオ名'),
+      message: 'シナリオ名は必須です',
+    },
+    {
+      fill: selectSystem,
+      label: 'ゲームシステム',
+      field: system,
+      message: 'システムを選択してください',
+    },
+    {
+      fill: selectHandout,
+      label: 'ハンドアウト形式',
+      field: handout,
+      message: 'ハンドアウト形式を選択してください',
+    },
+  ];
+
+  it(
+    '必須の項目が欠けていると、その欄だけに理由を出し、欠けている項目を読み上げる',
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.validation.required',
+          'scenarios.new.a11y.submit-blocked-announced',
+          'scenarios.new.a11y.error-described',
+        ],
+      },
+    },
+    () =>
+      forEachCase([[0], [1], [2], [0, 1, 2]], async (missing) => {
+        const user = await openForm();
+        for (const [index, { fill }] of REQUIRED.entries())
+          if (!missing.includes(index)) await fill(user);
+        // 読み上げられるのは、送信の前からある空のライブ領域に文言が入ったときだけ。
+        const status = submitStatus();
+        expect(status).toBeEmptyDOMElement();
+        await user.click(submit());
+        const labels = REQUIRED.filter((_, index) => missing.includes(index));
+        expect(status).toHaveTextContent(
+          `登録できません。${labels.map(({ label }) => label).join('・')}を入力してください`,
+        );
+        for (const [index, { field, message }] of REQUIRED.entries())
+          if (missing.includes(index)) {
+            expect(await screen.findByText(message)).toBeVisible();
+            expect(field()).toHaveAccessibleDescription(message);
+          } else expect(screen.queryByText(message)).toBeNull();
+        expect(adapter.createScenario).not.toHaveBeenCalled();
+      }),
+  );
+
+  it(
+    '最小が最大より大きいと、欄の下に理由を出して登録しない',
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.validation.min-max-order',
+          'scenarios.new.a11y.error-described',
+        ],
+      },
+    },
+    () =>
+      forEachCase(
+        [
+          {
+            min: '最小プレイ人数',
+            max: '最大プレイ人数',
+            message: '最小プレイ人数は最大プレイ人数以下にしてください',
+          },
+          {
+            min: '最小プレイ時間（時間）',
+            max: '最大プレイ時間（時間）',
+            message: '最小プレイ時間は最大プレイ時間以下にしてください',
+          },
+        ],
+        async ({ min, max, message }) => {
+          const user = await openForm();
+          await fillRequired(user);
+          await user.type(number(min), '5');
+          await user.type(number(max), '4');
+          await user.click(submit());
+          expect(await screen.findByText(message)).toBeVisible();
+          expect(number(min)).toHaveAccessibleDescription(message);
+          expect(adapter.createScenario).not.toHaveBeenCalled();
+        },
+      ),
+  );
+
+  it(
+    '配布URLが URL の形でないと、欄の下に理由を出して登録しない',
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.validation.url-format',
+          'scenarios.new.a11y.error-described',
+        ],
+      },
+    },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      await user.type(textbox('配布URL'), 'booth の 123');
+      await user.click(submit());
+      const message = '配布URLは有効なURL形式で入力してください';
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(textbox('配布URL')).toHaveAccessibleDescription(message);
+      expect(adapter.createScenario).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '対応していない形式や5MBを超える画像は選ばせず、理由を出す',
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.validation.image-type-message',
+          'scenarios.new.validation.image-size-message',
+          'scenarios.new.a11y.error-described',
+        ],
+      },
+    },
+    () =>
+      forEachCase(
+        [
+          { type: 'image/svg+xml', size: 10 },
+          { type: 'application/pdf', size: 10 },
+          { type: 'image/png', size: 5 * 1024 * 1024 + 1 },
+        ],
+        async ({ type, size }) => {
+          const user = await openForm();
+          await chooseImage(user, createImage(type, size));
+          expect(await screen.findByText(IMAGE_REJECTED)).toBeVisible();
+          expect(imagePreview()).toBeNull();
+          expect(
+            screen.getByRole('button', { name: /画像を選ぶ/ }),
+          ).toHaveAccessibleDescription(IMAGE_REJECTED);
+        },
+      ),
+  );
+
+  it('JPEG・PNG・WebP・GIF の5MBちょうどまでの画像は選べる', () =>
+    forEachCase(
+      ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+      async (type) => {
+        const user = await openForm();
+        await chooseImage(user, createImage(type, 5 * 1024 * 1024));
+        await waitFor(() => expect(imagePreview()).toBeVisible());
+        expect(screen.queryByText(IMAGE_REJECTED)).toBeNull();
+      },
+    ));
+});
+
+describe('アクセシビリティ', () => {
+  it(
+    '必須の3つの欄は、必須であることを支援技術に伝える',
+    { meta: { criteria: ['scenarios.new.a11y.required-announced'] } },
+    async () => {
+      await openForm();
+      for (const field of [textbox('シナリオ名'), system(), handout()])
+        expect(field).toBeRequired();
+      for (const field of [textbox('作者名'), textbox('シナリオ概要')])
+        expect(field).not.toBeRequired();
+    },
+  );
+
+  it(
+    'すべての入力欄にアクセシブル名が付いている',
+    { meta: { criteria: ['scenarios.new.a11y.labels'] } },
+    async () => {
+      await openForm();
+      const form = within(screen.getByRole('form', { name: 'シナリオを登録' }));
+      // 種類を問わず、支援技術に出る入力欄をすべて集める。
+      const fields = (
+        [
+          'textbox',
+          'searchbox',
+          'combobox',
+          'radiogroup',
+          'radio',
+          'spinbutton',
+          'checkbox',
+          'switch',
+          'slider',
+        ] as const
+      ).flatMap((role) => form.queryAllByRole(role));
+      expect(fields).toHaveLength(4 + 1 + 1 + 3 + 4);
+      const upload = form.getByRole('button', { name: /画像を選ぶ/ });
+      for (const field of [...fields, upload, ...form.getAllByRole('button')])
+        expect(field).toHaveAccessibleName();
+    },
+  );
+});

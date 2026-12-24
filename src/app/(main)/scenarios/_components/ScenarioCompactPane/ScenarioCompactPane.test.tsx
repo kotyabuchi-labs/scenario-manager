@@ -89,22 +89,33 @@ describe('ScenarioCompactPane', () => {
     expect(screen.getByRole('button', { name: '絞り込み' })).toBeVisible();
   });
 
-  it('システム・名前・補足の3段を表示し、選択状態と検索条件を行リンクに反映する', () => {
-    setup('', 'scenario-twilight');
-    const selected = screen.getByRole('link', {
-      name: /黄昏の街で、きみに問う/,
-    });
-    expect(selected).toHaveAttribute('aria-current', 'page');
-    expect(selected).toHaveTextContent(
-      'クトゥルフ神話TRPG黄昏の街で、きみに問う2〜3人 ・ 1〜2時間',
-    );
-    const other = screen.getByRole('link', { name: /海辺のあいまいな約束/ });
-    expect(other).not.toHaveAttribute('aria-current');
-    expect(other).toHaveAttribute(
-      'href',
-      '/scenarios/scenario-seaside?systems=coc7',
-    );
-  });
+  it(
+    'システム・名前・補足の3段を表示し、選択状態と検索条件を行リンクに反映する',
+    {
+      meta: {
+        criteria: [
+          'scenarios.browse.two-pane.selected-row',
+          'scenarios.browse.a11y.selected-row-current',
+        ],
+      },
+    },
+    () => {
+      setup('', 'scenario-twilight');
+      const selected = screen.getByRole('link', {
+        name: /黄昏の街で、きみに問う/,
+      });
+      expect(selected).toHaveAttribute('aria-current', 'page');
+      expect(selected).toHaveTextContent(
+        'クトゥルフ神話TRPG黄昏の街で、きみに問う2〜3人 ・ 1〜2時間',
+      );
+      const other = screen.getByRole('link', { name: /海辺のあいまいな約束/ });
+      expect(other).not.toHaveAttribute('aria-current');
+      expect(other).toHaveAttribute(
+        'href',
+        '/scenarios/scenario-seaside?systems=coc7',
+      );
+    },
+  );
 
   it('適用中の条件をチップで表示し、外すと確定条件から除く', async () => {
     const { user } = setup('?systems=coc7,emo&minPlayer=2&maxPlayer=4');
@@ -129,27 +140,59 @@ describe('ScenarioCompactPane', () => {
     ).toBeVisible();
   });
 
-  it('チップを外すと、次のチップへフォーカスが移る', async () => {
-    const { user } = setup('?systems=coc7,emo&minPlayer=2&maxPlayer=4');
-    await user.click(
-      screen.getByRole('button', { name: '条件「クトゥルフ神話TRPG」を外す' }),
-    );
-    await waitFor(() =>
-      expect(
+  it(
+    'チップを外すと、次のチップへフォーカスが移る',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.chip-focus-next'] },
+    },
+    async () => {
+      const { user } = setup('?systems=coc7,emo&tags=horror');
+      await user.click(
         screen.getByRole('button', { name: '条件「エモクロアTRPG」を外す' }),
-      ).toHaveFocus(),
-    );
-  });
+      );
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: '条件「ホラー」を外す' }),
+        ).toHaveFocus(),
+      );
+    },
+  );
 
-  it('最後のチップを外すと、絞り込みボタンへフォーカスが移る', async () => {
-    const { user } = setup('?systems=coc7');
-    await user.click(
-      screen.getByRole('button', { name: '条件「クトゥルフ神話TRPG」を外す' }),
-    );
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /^絞り込み/ })).toHaveFocus(),
-    );
-  });
+  it(
+    '並びの最後のチップを外すと、前のチップへフォーカスが移る',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.chip-focus-last'] },
+    },
+    async () => {
+      const { user } = setup('?systems=coc7,emo&tags=horror');
+      await user.click(
+        screen.getByRole('button', { name: '条件「ホラー」を外す' }),
+      );
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: '条件「エモクロアTRPG」を外す' }),
+        ).toHaveFocus(),
+      );
+    },
+  );
+
+  it(
+    'ただ1つ残ったチップを外すと、絞り込みボタンへフォーカスが移る',
+    {
+      meta: { criteria: ['scenarios.browse.a11y.chip-focus-none'] },
+    },
+    async () => {
+      const { user } = setup('?systems=coc7');
+      await user.click(
+        screen.getByRole('button', {
+          name: '条件「クトゥルフ神話TRPG」を外す',
+        }),
+      );
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /^絞り込み/ })).toHaveFocus(),
+      );
+    },
+  );
 
   it('チップを外すと、検索欄も更新後の確定条件へ同期する', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7');
@@ -266,6 +309,32 @@ describe('ScenarioCompactPane', () => {
       }),
     ).not.toBeChecked();
   });
+
+  it(
+    'パネルの外を押しても閉じず、選んだ条件を残す',
+    {
+      meta: { criteria: ['scenarios.browse.two-pane.filter-outside-keeps'] },
+    },
+    async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('button', { name: '絞り込み' }));
+      const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+      const system = within(dialog).getByRole('checkbox', {
+        name: 'クトゥルフ神話TRPG（指定なし）',
+      });
+      await user.click(system);
+      expect(system).toBeChecked();
+
+      // 閉じる処理は押した少しあとに走るので、右の詳細に入力し終えてから確かめる
+      render(<textarea aria-label="右の詳細の入力欄" />);
+      const outside = screen.getByRole('textbox', { name: '右の詳細の入力欄' });
+      await user.type(outside, '参加したいです');
+      expect(outside).toHaveValue('参加したいです');
+
+      expect(dialog).toBeVisible();
+      expect(system).toBeChecked();
+    },
+  );
 
   it('上限を超える条件を適用しても選択を保持してパネルを閉じない', async () => {
     const { user, onUrlUpdate } = setup(

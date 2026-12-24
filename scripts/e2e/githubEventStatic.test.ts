@@ -4,6 +4,7 @@ import { baselineDigest, buildPendingItems, pendingKey } from './baseline';
 import { assertCiStaticReport } from './ciStaticReport';
 import { serializeCommonPending } from './commonCriteria';
 import { readRequirements } from './criteria';
+import { writeCriteriaPending } from './criteriaCoverage';
 import {
   emptyCommonCoverage,
   emptyCommonSources,
@@ -132,10 +133,7 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
     });
     save(state);
     write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([criterion]));
-    write(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [] }),
-    );
+    writeCriteriaPending(root, {});
     state.criteriaState.requirements = readRequirements(root);
     setTargets(
       [{ target, criteria: [{ id: criterion.id, conditions: [] }] }],
@@ -200,13 +198,10 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
     const other = criterionFixture({ id: 'sample.feature.other' });
     save(state);
     write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old, other]));
-    write(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [old.id, other.id] }),
-    );
+    writeCriteriaPending(root, { sample: [old.id, other.id] });
     const base = commit('activeの要件定義書と不足基準');
 
-    const remaining = status === 'legacy' ? [] : [other.id];
+    const remaining = status === 'legacy' ? {} : { sample: [other.id] };
     const requirements =
       status === 'legacy'
         ? '# 旧形式の要件定義書'
@@ -214,10 +209,7 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
             status === 'removed' ? [other] : [{ ...old, status }, other],
           );
     write(REQUIREMENTS_FILE_FIXTURE, requirements);
-    write(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: remaining }),
-    );
+    writeCriteriaPending(root, remaining);
     state.criteriaState.requirements = readRequirements(root);
     const head = commit('要件を下げる');
     const check = () =>
@@ -321,10 +313,7 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
     const old = criterionFixture();
     save(state);
     write(REQUIREMENTS_FILE_FIXTURE, behaviorRequirementsFixture([old]));
-    write(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [old.id] }),
-    );
+    writeCriteriaPending(root, { sample: [old.id] });
     const fork = commitAll('activeの要件定義書');
     write('docs/other.md', 'ほかのPR');
     const queueBase = commitAll('ほかのPRがmainに入る');
@@ -333,10 +322,7 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
       REQUIREMENTS_FILE_FIXTURE,
       behaviorRequirementsFixture([{ ...old, status: 'planned' }]),
     );
-    write(
-      ARTIFACTS.criteriaPending,
-      JSON.stringify({ schemaVersion: 1, ids: [] }),
-    );
+    writeCriteriaPending(root, {});
     state.criteriaState.requirements = readRequirements(root);
     const downgraded = commitAll('要件を下げる');
     return {

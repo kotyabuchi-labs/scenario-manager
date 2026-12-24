@@ -63,7 +63,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 ## 前提条件
 
-- 要件定義書のactive IDを下の各Stepに列挙する。旧 `profile.signup.skip` は retired、好きなシステムは planned のまま。作業中の `criteria-pending.json`、`migrations.json` は計画開始時点の要件変更分を保持する。
+- 要件定義書のactive IDを下の各Stepに列挙する。旧 `profile.signup.skip` は retired、好きなシステムは planned のまま。作業中の `criteria-pending/`、`migrations.json` は計画開始時点の要件変更分を保持する。
 - 台帳・fixtureはBatch 1〜4で準備する。入口の契約・case・bindingは後述の表のStepで作り、現行の関係するcaseを残す。新規UIのStorybook、モック、page objectは対応Stepで作る。
 - 環境は専用ローカルSupabaseとStorybook。新規のサーバー専用Cookie署名鍵をローカル／CIの隔離環境でランタイムに供給し、本番への配備時は安全なsecretとして設定する。キーやJWTをリポジトリ・ログ・証跡に書かない。dev/prodとも鍵が欠けた場合は既存利用者に無根拠な確認を出さず、設定エラーと再試行を扱う。
 - DB変更はマイグレーションファイル・生成型をローカルで検証する。本番では途中に適用せず、全体完成後に適用対象と型差分をユーザー確認し、1回にまとめて適用する。列のGRANTを撤回すると旧アプリのSELECT、旧登録INSERTが失敗するため、旧ビルドが利用される状態を挟まないリリースの手順を最終Batchで確定する（必要なら短いメンテナンス枠。現行のBotのCronは別Issue）。
@@ -757,7 +757,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 - [ ] 完了
 
 - 満たす criteria: なし（整合確認）
-- 対象ファイル: e2e/ledger/criteria-pending.json・inventory.generated.json・surface関連生成物、対象contract/scenario、docs/plans/auth-onboarding-discord-dm.md
+- 対象ファイル: e2e/ledger/criteria-pending/・inventory.generated.json・surface関連生成物、対象contract/scenario、docs/plans/auth-onboarding-discord-dm.md
 - 変更内容: auth active53件、今回対象のprofile/signupとDM・公開・権限・入力・関連users criteriaを台帳と照合。過不足を確認して既存のログイン案内、PC/SP、プロフィール公開、モック、Botの配送を通す。各Storyとモックのスクリーンショットを同一サイズで並べ、差異と採用理由を記録し調整。プロフィールの別機能に既存不足が残る場合はIDと理由を#199に残し、退役に下げない。全体差分の重複を見直し、全体ゲートを通した後に計画の完了処理をする。
 
 ### Step 31-2. 適用・切替の手順
@@ -819,7 +819,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | `src/__tests__/helpers/integrationFixture.ts`・`integrationEvidence.ts`・`integrationRequest.ts` | integrationの専用fixtureと証跡 |
 | `scripts/e2e/environmentCatalogExpected.ts`・`environmentCatalog.test.ts`・`environmentProbe.ts`・`isolatedApp.ts`・`environmentCredentials.ts` | DB catalog・専用Auth identity・環境secret |
 | `scripts/e2e/integrationSchema.ts`・`integrationExpectations.ts`・`integrationExpectations.test.ts`・`evidence/vitest.ts`・`scheduleCheckExpectations.ts`・`scheduleCheckEvidence.ts` と関係テスト・`testClassification.test.ts`・`db-test-files.json` | verified integrationの追加とcaseの照合 |
-| `e2e/ledger/{fixtures,criteria-pending,migrations,impact-rules,execution-groups,inventory.generated,surface-pending}.json`、既存auth/profile等のcontract/scenario | actor・契約・不足・移行記録 |
+| `e2e/ledger/criteria-pending/*.json`・`e2e/ledger/{fixtures,migrations,impact-rules,execution-groups,inventory.generated,surface-pending}.json`、既存auth/profile等のcontract/scenario | actor・契約・不足・移行記録 |
 
 ## 検証方法
 
