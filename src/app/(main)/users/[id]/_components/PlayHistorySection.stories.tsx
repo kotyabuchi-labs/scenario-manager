@@ -32,7 +32,11 @@ export const GM: Story = {
     ).toBeVisible();
   },
 };
+export const Limited: Story = {
+  name: '100件を超える',
+  args: { playHistory: { ...ownUserViewModel.playHistory, isLimited: true } },
+};
 export const Empty: Story = {
   name: '記録なし',
-  args: { playHistory: [] },
+  args: { playHistory: { months: [], isLimited: false } },
 };

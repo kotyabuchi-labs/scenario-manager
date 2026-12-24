@@ -7,10 +7,10 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の213条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の221条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(213);
+    expect(expected).toHaveLength(221);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -194,6 +194,11 @@ describe('integration必要集合', () => {
     'scenario-preference-single',
     'scenario-preference-scenario-deleted',
     'scenario-preference-user-deleted',
+    'user-detail-readable-sessions',
+    'user-detail-history-scope',
+    'user-detail-history-limit',
+    'user-detail-recruitments',
+    'user-detail-reviews',
     'session-list-guest',
     'session-list-scope',
     'session-list-groups',
