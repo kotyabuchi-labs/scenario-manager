@@ -208,15 +208,32 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 - [ ] 完了
 
-- 対象ファイル: `scripts/pre-push-check.mjs`、`scripts/req-viewer/build.ts`、`.github/workflows/`（`claude.yml`・`issue-pipeline.yml`・`issue-pipeline-ci-fix.yml`・`pr-visual-diff.yml`・`duplicates.yml`）
+- 対象ファイル: `scripts/pre-push-check.mjs`、`scripts/req-viewer/`（`build.ts` と、GitHub の参照先の既定が main の `index.html`）、`lefthook.yml`（コメント）、`.github/workflows/`（`claude.yml`・`issue-pipeline.yml`・`issue-pipeline-ci-fix.yml`・`pr-visual-diff.yml`・`duplicates.yml`）
 - 変更内容: `origin/main` と `--base main` を develop に変える。Visual Diff は develop と main の両方の PR で動かす。`release/`・`hotfix/` のブランチと main への push では、台帳の push 前検査を飛ばす
 
 ### Step 4-2. 規約・手引き
 
 - [ ] 完了
 
-- 対象ファイル: `.claude/rules/coding-standards.md`・`tdd-workflow.md`・`plan-mode.md`・`testing-patterns.md`、`.claude/templates/plan-template.md`、`.claude/commands/vibe.md`、`CLAUDE.md`、`docs/testing/e2e-quality.md`・`e2e-ledger-howto.md`・`e2e-surface.md`、`docs/issue-pipeline.md`、`AGENTS.md`（生成）
+- 対象ファイル: `.claude/rules/coding-standards.md`・`tdd-workflow.md`・`plan-mode.md`、`.claude/templates/plan-template.md`、`CLAUDE.md`、`README.md`、`docs/testing/e2e-quality.md`・`e2e-ledger-howto.md`・`e2e-surface.md`、`docs/issue-pipeline.md`、`AGENTS.md`（生成）、進行中の計画のうち `git merge-base origin/main HEAD` を使うもの（`docs/plans/auth-onboarding-discord-dm.md`・`ledger-extractor-inference.md`。残っていれば）
 - 変更内容: 分岐点を `git merge-base origin/develop HEAD` に。マージ・リリース・hotfix の手順を書く。DB の適用は「PR のマージの前」から「リリースのとき」に変える。Issue は develop に入った時点で閉じる（本番に出た時点ではない）と明記する
+
+### Step 4-2b. スキルとコマンド
+
+- [ ] 完了
+
+2026-12-24 に `.skillshare/skills`・`.claude/commands`・`.claude/agents` を「main」「分岐」「ブランチ」「マージ」「リモート」「db push」で洗い出した結果。スキルの本文に `origin/main` や「main に PR」と書いた箇所は無いが、main が本番に直結する前提の手順がある。
+
+| 対象ファイル | いまの前提 | 直し方 |
+|---|---|---|
+| `.claude/commands/vibe.md` | 新しい worktree の既定の分岐元が main（5か所と例） | `git fetch origin develop` のうえで `origin/develop` から切る。hotfix は `origin/main` から切ると書く |
+| `.skillshare/skills/supabase-migrate/SKILL.md` | 作業中のブランチから本番 DB に `db push` する | 本番への適用は `/release` の中で、リリースするコミットの作業ツリーから行うと書く。develop だけにあるマイグレーションを先に適用しないため |
+| `.skillshare/skills/exec-plan/SKILL.md` | 本番 DB への適用は「計画の最後に1回」 | 計画の中では適用せず「リリースのとき」に変える（`plan-mode.md` と同じ） |
+| `.skillshare/skills/build-feature/SKILL.md`・`.claude/commands/fix-bug.md` | 「マージ後に閉じる」 | develop に入ったら閉じる、と行き先を明記する |
+| `.skillshare/skills/pr-writing/SKILL.md`（Codex 用） | PR の base を書いていない | base は develop、hotfix だけ main と書く |
+
+- `review-diff`・`gen-test`・`pr-artifact` などは、取り込み先のブランチを前提にしていないので変えない
+- スキルは正本を直し、`pnpm skills:sync` で `.claude/skills`・`.agents/skills` に配る
 
 ### Step 4-3. 使わなくなったものを消す
 
@@ -227,7 +244,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Review Checkpoint: Batch 4
 
-- [ ] `git grep -n "origin/main"` の残りが、リリース・hotfix と過去の記録だけ
+- [ ] `git grep -nE "origin/main|main (から|に|へ|を|との)|--base main"` の残りが、リリース・hotfix と過去の記録だけ。検索に出ない前提（本番 DB への適用、Issue を閉じる時期）は、上の表で1つずつ確かめる
 - [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・actionlint が通過
 - [ ] `/review-diff` → 指摘修正 → コミット
 
