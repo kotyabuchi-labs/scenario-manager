@@ -146,8 +146,18 @@ export const ownUserViewModel: UserViewModel = {
   isOwnProfile: true,
   memberSince: '2026年3月',
   lastLoginDate: '12月1日',
-  playStats: getPlayStats(playRecords),
-  playHistory: groupPlayRecordsByMonth(playRecords),
+  playStats: getPlayStats(
+    playRecords
+      .filter(({ sessionPhase }) => sessionPhase === 'COMPLETED')
+      .map(({ role, scenario }) => ({
+        role,
+        systemName: scenario?.systemName ?? null,
+      })),
+  ),
+  playHistory: {
+    months: groupPlayRecordsByMonth(playRecords),
+    isLimited: false,
+  },
   hostedRecruitments: [
     createPublicSession({
       gameSessionId: 'recruitment-lighthouse',
@@ -205,7 +215,7 @@ export const emptyUserViewModel: UserViewModel = {
   memberSince: '2026年12月',
   lastLoginDate: null,
   playStats: getPlayStats([]),
-  playHistory: [],
+  playHistory: { months: [], isLimited: false },
   hostedRecruitments: [],
   reviews: [],
   reviewCount: 0,

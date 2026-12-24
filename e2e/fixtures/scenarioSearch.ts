@@ -34,8 +34,13 @@ type RelatedSessionSeed = Pick<
   'session_name'
 > &
   Partial<
-    Pick<Tables['game_sessions']['Insert'], 'visibility' | 'session_phase'>
+    Pick<
+      Tables['game_sessions']['Insert'],
+      'visibility' | 'session_phase' | 'schedule_date' | 'scheduled_at'
+    >
   > & {
+    /** セッションの GM の列。書かなければ参加者の GM を入れ、null なら空のままにする。 */
+    keeper?: UserKind | null;
     /** 参加者の行。GM も書く。 */
     participants: readonly {
       user: UserKind;
@@ -83,7 +88,7 @@ type ScenarioSeed = Partial<
   reviews?: readonly ReviewSeed[];
 };
 
-/** 検索と詳細で使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者・レビュー・動画も所有する。 */
+/** 検索・詳細・利用者のページで使うシナリオを、書いた順に登録された状態で作る。タグ・利用者の設定行・関連セッションと参加者・レビュー・動画も所有する。 */
 export const createScenarioSearchFixture = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
@@ -130,10 +135,14 @@ export const createScenarioSearchFixture = async (
   /** シナリオの関連セッションと、その参加者・動画を作り、セッションの ID を返す。 */
   const createSession = async (
     scenarioId: string,
-    { participants, videos = [], ...session }: RelatedSessionSeed,
+    {
+      participants,
+      keeper = participants.find(({ type }) => type === 'KEEPER')?.user,
+      videos = [],
+      ...session
+    }: RelatedSessionSeed,
   ) => {
     const sessionId = ulid();
-    const keeper = participants.find(({ type }) => type === 'KEEPER');
     await own({ kind: 'game_sessions', id: sessionId, createdBy }, () =>
       admin.from('game_sessions').insert({
         visibility: 'PUBLIC',
@@ -142,9 +151,7 @@ export const createScenarioSearchFixture = async (
         game_session_id: sessionId,
         scenario_id: scenarioId,
         created_by_id: createdBy,
-        keeper_id: isNil(keeper)
-          ? null
-          : actors[keeper.user].identity.appUserId,
+        keeper_id: isNil(keeper) ? null : actors[keeper].identity.appUserId,
         max_participant_count: SESSION_CAPACITY,
         remaining_seat_count: SESSION_CAPACITY,
       }),

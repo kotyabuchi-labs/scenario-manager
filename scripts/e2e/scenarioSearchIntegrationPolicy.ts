@@ -64,6 +64,16 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'scenario-create-duplicate': { 'creator-only': 'creator-only' },
   'scenario-create-direct-write': { outsider: 'outsider' },
   'scenario-create-creator-deleted': { 'creator-only': 'creator-only' },
+  'user-detail-readable-sessions': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'user-detail-history-scope': { anonymous: 'anonymous' },
+  'user-detail-history-limit': { anonymous: 'anonymous' },
+  'user-detail-recruitments': { 'confirmed-player': 'confirmed-player' },
+  'user-detail-reviews': { anonymous: 'anonymous' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

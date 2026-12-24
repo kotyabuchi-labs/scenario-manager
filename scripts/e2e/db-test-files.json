@@ -164,6 +164,10 @@
       "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
     },
     {
+      "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
+      "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
+    },
+    {
       "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
     }
