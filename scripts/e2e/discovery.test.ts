@@ -317,7 +317,7 @@ describe('Playwright実登録の安全な列挙', () => {
       discover({
         root,
         profile: 'fixture',
-        config: resolve('playwright.config.ts'),
+        config: resolve('playwright.legacy-local.config.ts'),
       }),
     ).rejects.toThrow('プロジェクト内');
   });
