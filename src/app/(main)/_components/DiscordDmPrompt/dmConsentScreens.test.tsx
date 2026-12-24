@@ -96,11 +96,11 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     '受け取らなくてもアプリの機能を使えることを表示する',
     { meta: { criteria: ['auth.dm.optional-consent'] } },
     async () => {
-      await forEachScreen((dialog) =>
+      await forEachScreen((dialog) => {
         expect(dialog).toHaveTextContent(
           '受け取らなくても、アプリはすべての機能を使えます。',
-        ),
-      );
+        );
+      });
     },
   );
 
@@ -108,11 +108,11 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     '設定の「通知」であとから変えられることを表示する',
     { meta: { criteria: ['auth.dm.change-later'] } },
     async () => {
-      await forEachScreen((dialog) =>
+      await forEachScreen((dialog) => {
         expect(dialog).toHaveTextContent(
           'あとから設定の「通知」でいつでも切り替えられます。',
-        ),
-      );
+        );
+      });
     },
   );
 
@@ -120,11 +120,11 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     'Discord のプライバシー設定によっては DM が届かないことを表示する',
     { meta: { criteria: ['auth.dm.delivery-caveat'] } },
     async () => {
-      await forEachScreen((dialog) =>
+      await forEachScreen((dialog) => {
         expect(dialog).toHaveTextContent(
           'Discordのプライバシー設定によっては、DMが届かないことがあります。',
-        ),
-      );
+        );
+      });
     },
   );
 

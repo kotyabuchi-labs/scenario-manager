@@ -4,13 +4,17 @@ import { GET } from '../route';
 
 import { Script } from 'node:vm';
 
-const { createClientMock, syncDiscordAvatar, deleteAvatar } = vi.hoisted(
-  () => ({
+const { createClientMock, syncDiscordAvatar, deleteAvatar, setCookie } =
+  vi.hoisted(() => ({
     createClientMock: vi.fn(),
     syncDiscordAvatar: vi.fn(),
     deleteAvatar: vi.fn(),
-  }),
-);
+    setCookie: vi.fn(),
+  }));
+
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ set: setCookie }),
+}));
 
 vi.mock('@/lib/storage/discordAvatar', () => ({
   syncDiscordAvatar,
@@ -243,5 +247,80 @@ describe('ログインのたびのアイコンの写し直し', () => {
     await login();
 
     expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(NEW_IMAGE, USER_ID);
+  });
+});
+
+describe('Discord でログインした目印', () => {
+  const exchangeCodeForSession = vi.fn();
+  const getUser = vi.fn();
+  const maybeSingle = vi.fn();
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    exchangeCodeForSession.mockResolvedValue({ error: null });
+    getUser.mockResolvedValue({
+      data: { user: { id: 'auth-user', user_metadata: {} } },
+    });
+    maybeSingle.mockResolvedValue({
+      data: { user_id: 'user', nickname: 'テスト', image: null },
+    });
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: null });
+    createClientMock.mockResolvedValue({
+      auth: { exchangeCodeForSession, getUser },
+      rpc: () => ({ select: () => ({ maybeSingle }) }),
+    });
+  });
+
+  const callback = (url = 'https://example.test/auth/callback?code=ok') =>
+    GET(new Request(url));
+
+  it('本人の Auth ID を、画面のスクリプトから読めない Cookie に認証と同じ期限で残す', async () => {
+    await callback();
+
+    expect(setCookie).toHaveBeenCalledExactlyOnceWith({
+      name: 'discord-login',
+      value: 'auth-user',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+      maxAge: 400 * 24 * 60 * 60,
+    });
+  });
+
+  it('http の開発環境でも残せるよう、Secure を付けない', async () => {
+    await callback('http://localhost:3000/auth/callback?code=ok');
+
+    expect(setCookie).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ value: 'auth-user', secure: false }),
+    );
+  });
+
+  it('まだ登録していない人にも残す', async () => {
+    maybeSingle.mockResolvedValue({ data: null });
+
+    await callback();
+
+    expect(setCookie).toHaveBeenCalledOnce();
+  });
+
+  it('アイコンの写し直しで例外が出ても、先に残してある', async () => {
+    syncDiscordAvatar.mockRejectedValue(new Error('R2'));
+
+    await callback().catch(() => undefined);
+
+    expect(setCookie).toHaveBeenCalledOnce();
+  });
+
+  it('ログインを取りやめたとき・失敗したとき・本人を確かめられないときは残さない', async () => {
+    await callback('https://example.test/auth/callback?error=access_denied');
+
+    exchangeCodeForSession.mockResolvedValueOnce({ error: { message: 'x' } });
+    await callback();
+
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+    await callback();
+
+    expect(setCookie).not.toHaveBeenCalled();
   });
 });

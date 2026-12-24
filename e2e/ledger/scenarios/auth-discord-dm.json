@@ -376,6 +376,143 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["auth.layout.dm-mobile"]
+      },
+      {
+        "caseId": "dm-prompt-accept",
+        "title": "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "auth.dm.answered-no-prompt",
+          "auth.dm.existing-prompt",
+          "auth.dm.wait-for-login"
+        ]
+      },
+      {
+        "caseId": "dm-prompt-decline",
+        "title": "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "auth.dm.answered-no-prompt",
+          "auth.dm.existing-prompt",
+          "auth.dm.wait-for-login"
+        ]
+      },
+      {
+        "caseId": "dm-prompt-signed-out",
+        "title": "確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx#DiscordDmPrompt",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.existing-viewer-changed"]
       }
     ]
   }

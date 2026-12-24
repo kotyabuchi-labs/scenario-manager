@@ -24,9 +24,9 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 |---|---|---|
 | 認証後の状態 | 共通の本人取得アダプタを用い、未認証・取得中・未登録・登録済み・取得失敗を区別する。登録済み状態には必要最小限の本人データを載せる | 取得失敗を未登録扱いする現在の3箇所（callback・layout・AuthProvider）を解消する |
 | 認証成功の通知 | 現行のPCポップアップ／SP同一タブを維持する。進行中のログインを示すランダムな要求IDをタブ単位で保持し、結果を同じ要求にだけ適用する。開く前のURLを共通の検証で保持し、成功・取消・失敗を明示する | BroadcastChannel は全同一オリジンタブに配送される。無関係なタブの戻り先や認証状況を書き換えないため |
-| 既存利用者のDM確認の起点 | DiscordのOAuth code交換が成功した場合にだけ、本人Auth IDと検証済みJWTの session_id に紐づく署名付きの HttpOnly・SameSite=Lax・Secure（HTTPS）Cookieを発行する。共通レイアウトが現在の認証セッションとの一致とDBの未回答を検証して表示する。Cookieの有効期限はセッションの継続を妨げない範囲とし、回答済み・サインアウト・違うセッションでは無効化する | 既ログイン中の未回答者を公開時に中断せず、再読み込みでも確認を消失させず、SIGNED_IN/TOKEN_REFRESHEDや通常のリダイレクトをOAuth成功扱いしないため。署名検証用のサーバー専用鍵を1つ用意し、Web Cryptoを利用する |
-| 取得失敗時の確認起点 | code交換後に本人行の取得に失敗しても、検証済みセッションに結び付いたOAuth成功の事実だけを記録する。取得の再試行が登録済み・未回答を確認して初めて既存用ダイアログを出す | #218 の再試行を新規ログインのやり直しにせず、誤表示を避ける |
-| 同意の保存 | 新規登録は明示した真偽値と回答日時を含む1行のINSERT。既存用回答は未回答かつ本人を条件に1つのSQL文で更新し、更新なしは取得失敗・未認証・回答済みを分ける。設定画面では回答済みかを問わず本人の設定と回答日時を1文で更新する。すべての保存は表示時の本人Auth ID・セッション識別子をサーバー・RPC双方で現在の検証済みsub/session_idと比較し、不一致では更新せず古い画面を破棄する | 同時回答は先勝ち、設定変更は明示的な別操作。拒否でも回答済みになり、片方の列だけ保存されない |
+| 既存利用者のDM確認の起点 | 実装済み。DiscordのOAuth code交換が成功した場合にだけ、本人のAuth IDを入れた HttpOnly・SameSite=Lax・Secure（HTTPS）のCookie（`src/lib/discordLoginMarker.ts`）を発行し、共通レイアウトが本人との一致とDBの未回答を確かめて表示する。期限は認証Cookieと同じ長さの400日で、ログアウトで消す。回答では消さない（回答済みかはDBが決める）。署名はしない（要件定義書の `auth.decision.dm-login-marker`） | 既ログイン中の未回答者を公開時に中断せず、再読み込みでも確認を消失させず、SIGNED_IN/TOKEN_REFRESHEDや通常のリダイレクトをOAuth成功扱いしないため |
+| 取得失敗時の確認起点 | 目印のCookieは本人行の取得より前に残す（実装済み）ので、取得に失敗しても消えない。失敗の表示と再試行は残っていて、取得の再試行が登録済み・未回答を確認して初めて既存用ダイアログを出す | #218 の再試行を新規ログインのやり直しにせず、誤表示を避ける |
+| 同意の保存 | 新規登録は明示した真偽値と回答日時を含む1行のINSERT。既存用回答は未回答かつ本人を条件に1つのSQL文で更新し、更新なしは取得失敗・未認証・回答済みを分ける。設定画面では回答済みかを問わず本人の設定と回答日時を1文で更新する。既存用回答は、表示時の利用者IDをサーバーでいまの本人と比べ、不一致では更新しない（実装済み。同じ人の別セッションは区別しない）。新規登録と設定画面の保存は、表示時の本人Auth ID・セッション識別子をサーバー・RPC双方で現在の検証済みsub/session_idと比較し、不一致では更新せず古い画面を破棄する | 同時回答は先勝ち、設定変更は明示的な別操作。拒否でも回答済みになり、片方の列だけ保存されない |
 | DBの公開範囲 | `users` の一般ロールの表単位SELECTを外し、公開列だけの列GRANTにする。本人だけが取得する列は対象利用者IDを引数に取らない本人専用RPC、本人与信の判定は既存 `current_app_user_id()` と必要最小限の本人行RPCへ寄せる。公開画面・埋め込みSELECT・型は公開列の明示指定に移行する | 行RLSだけでは公開プロフィールの行に含まれる秘密列を守れない（#193）。既存の公開プロフィールや参加者表示を壊さず、物理テーブルを増やさずに守る |
 | DBの登録・更新権限 | 登録は本人限定の `register_current_user` RPC に一本化し、一般利用者の直接INSERT権限を撤回する。DBの `auth.uid()` に紐づく信頼できる `auth.identities` の Discord identity からDiscord IDを確定し、権限はサーバー既定の MEMBER。クライアントの任意ID/metadataは信用しない。DM更新は初回答専用と設定更新専用のRPCに分け、直接UPDATE列には追加しない | #207 とDMの同時・他人更新への保証。SECURITY DEFINER は schema修飾、固定search_path、必要なEXECUTEだけ公開し、直接JWTで検証する |
 | 入力チェック | 初回とプロフィールのユーザーID・名前・長さスキーマを共通化し、DB CHECKと一意制約で同じ境界を保証する。使用可否は合法値のblur時に問い合わせ、結果は現在の値と照合する | 1箇所では保証しないバグ、blur競合、登録時に他人がIDを取得した場合を避ける。既存データに規則違反がないか検査してから制約を検証する |
@@ -38,10 +38,11 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 ## 先行して実装した範囲
 
-初回ログインの3手順目（DM通知の同意）と、プロフィール設定の「Discord DM通知」スイッチを、2026-12-23 に下の Batch から切り出して先に実装した。各 Batch では、済んだものを作り直さず、残りだけを行う。
+初回ログインの3手順目（DM通知の同意）と、プロフィール設定の「Discord DM通知」スイッチを、2026-12-23 に下の Batch から切り出して先に実装した。続けて、登録済みで未回答の人への確認のダイアログも切り出して実装した。各 Batch では、済んだものを作り直さず、残りだけを行う。
 
 | Batch | 済んだこと | 残り |
 |---|---|---|
+| 4 | 目印のCookieを署名なしで発行・照合する形にしたので、署名鍵の準備は不要になった | なし |
 | 5 | 本人の行を返すRPC `get_current_user` と統合テスト | 取得失敗と未登録を画面で分けること（Batch 11） |
 | 6・7 | 本人IDの解決を `get_current_user` へ移行 | なし |
 | 8 | 公開する列だけの型 `PublicUserRow` と、利用者ページの列の指定 | 利用者ページの criteria の受け入れテスト |
@@ -50,24 +51,28 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | 17 | 保存する画像を、アプリに写した本人のアイコンのパスか未設定だけにする（登録・ログイン時の取り直し） | なし |
 | 18 | 公開しない4列の SELECT の撤回と、取得・絞り込み・埋め込みの拒否の統合テスト。`users.image` の既存の値の整理と CHECK（#193） | リモートの DB への適用。その前に、未設定になる件数と、`user_id` が ULID でない行が無いことを確かめる |
 | 14 | 登録RPC `register_current_user`（Discord ID は `auth.identities` から決める。identity が無い人は従来どおり null で登録する） | 入力CHECK、session_id の照合、統合テスト |
-| 15 | 設定更新RPC `set_current_user_discord_dm` と、保存・未ログイン・本人以外・不正な値・原子性の統合テスト（5件） | 初回答のRPC、session_id の照合、未回答ならオフの CHECK、並行した回答のテスト。`auth.dm.save-accept`・`save-decline`・`atomic-answer` は登録側と既存利用者のダイアログの統合テストがそろってから結ぶ |
+| 15 | 設定更新RPC `set_current_user_discord_dm` と、保存・未ログイン・本人以外・不正な値・原子性の統合テスト（5件）。初回答のRPC `answer_current_user_discord_dm` と、本人以外・別の人への切り替え・並行した回答などの統合テスト | 設定更新での session_id の照合、未回答ならオフの CHECK。`auth.dm.save-accept`・`save-decline`・`atomic-answer` は登録側の統合テストがそろってから結ぶ |
+| 20 | 目印のCookieの発行と、ログアウトでの消去 | ログイン入口・ログイン案内・廃止URLの受け入れテスト |
+| 21・22 | 説明と回答ボタンの共有部品（`blocks/DiscordDmConsent/`）、登録済みの人への確認（`(main)/_components/DiscordDmPrompt/`）、保存・別の人への切り替え・回答済み・失敗の扱いと、その受け入れテスト | なし |
 | 23 | 通知欄の表示と、本人RPCで読んだ設定の受け渡し | 画面の本人・session の受け渡し |
 | 24 | 即保存・保存中・失敗・プロフィールの下書きの保持、再表示後も設定が残ることの isolated テスト | 古い設定画面から別のアカウントで送ったときの拒否と、その統合テスト |
 | 25 | 3手順の進捗・フッター・Story | なし |
 | 26 | 3手順への切替、明示の回答の保存、直接INSERTの権限の撤回、behavior の受け入れテスト | session_id の照合、統合テスト（`auth.signup.atomic-registration`、`profile.access.signup-requires-login`、`profile.access.signup-own-account`、`profile.account.one-per-login`） |
-| 28 | 新規登録側の説明と注意書き | 既存利用者のダイアログとの共通化 |
+| 28 | 登録と確認の両方の説明と注意書き（同じ部品）、フォーカス、スマホの表示の受け入れテスト | `profile.a11y.signup-announced`・`profile.a11y.signup-focus` |
 
 - 統合テストは、未登録の利用者を作れる fixture（Batch 1〜2）ができてから書く。それまでは、専用のローカルDBで登録・拒否・重複・直接INSERTの拒否を手動で確かめた結果だけがある。
 - 注意書きの「設定の「通知」で切り替えられます」は、先行して作ったスイッチと一緒に公開すれば事実と合う。
 - マイグレーションを適用すると、切替前のアプリは利用者の情報を読めず、ログイン中の画面と新規登録が動かなくなる。適用とアプリのデプロイは続けて行う。
+- 登録済みの人への確認のマイグレーション `20261223140000_answer_current_user_discord_dm.sql` は関数を1つ足すだけで、今のアプリに影響しない。main に入ると自動でデプロイされ、関数が無いと回答を保存できず確認を閉じられないので、**PR をマージする前に**本番へ適用する（ユーザーの確認を取る）。
+- `auth.dm.default-off`・`auth.dm.no-implicit-consent` は、登録・確認・設定・Botの連携のどの入口にも当てはまる約束なので、登録側の統合テストがそろってから結ぶ。
 
 ## 前提条件
 
 - 要件定義書のactive IDを下の各Stepに列挙する。旧 `profile.signup.skip` は retired、好きなシステムは planned のまま。作業中の `criteria-pending.json`、`migrations.json` は計画開始時点の要件変更分を保持する。
-- 台帳・fixtureはBatch 1〜4で準備する。入口の契約・case・bindingは後述の表のStepで作り、現行の関係するcaseを残す。新規UIのStorybook、モック、page objectは対応Stepで作る。
-- 環境は専用ローカルSupabaseとStorybook。新規のサーバー専用Cookie署名鍵をローカル／CIの隔離環境でランタイムに供給し、本番への配備時は安全なsecretとして設定する。キーやJWTをリポジトリ・ログ・証跡に書かない。dev/prodとも鍵が欠けた場合は既存利用者に無根拠な確認を出さず、設定エラーと再試行を扱う。
+- 台帳・fixtureはBatch 1〜3で準備する。入口の契約・case・bindingは後述の表のStepで作り、現行の関係するcaseを残す。新規UIのStorybook、モック、page objectは対応Stepで作る。
+- 環境は専用ローカルSupabaseとStorybook。キーやJWTをリポジトリ・ログ・証跡に書かない。
 - DB変更はマイグレーションファイル・生成型をローカルで検証する。本番では途中に適用せず、全体完成後に適用対象と型差分をユーザー確認し、1回にまとめて適用する。列のGRANTを撤回すると旧アプリのSELECT、旧登録INSERTが失敗するため、旧ビルドが利用される状態を挟まないリリースの手順を最終Batchで確定する（必要なら短いメンテナンス枠。現行のBotのCronは別Issue）。
-- ゲートの準備区切りはBatch 1〜4をBatch 4、Batch 5〜7をBatch 7でまとめる（最大4・3 Batch）。criteria Batchは個別ゲート、単独の準備Batchも個別ゲートを実施する。分割数が多く、品質ゲートの全件実行（台帳・fixture変更時）には相応の時間がかかる。各BatchはTDDで1 criteria ずつ進め、Redの根拠、必要層のテスト、台帳との結び付けを残す。
+- ゲートの準備区切りはBatch 1〜3をBatch 3、Batch 5〜7をBatch 7でまとめる（どちらも3 Batch）。criteria Batchは個別ゲート、単独の準備Batchも個別ゲートを実施する。分割数が多く、品質ゲートの全件実行（台帳・fixture変更時）には相応の時間がかかる。各BatchはTDDで1 criteria ずつ進め、Redの根拠、必要層のテスト、台帳との結び付けを残す。
 - 各Batchの見積もりには実装・テスト・モック・カタログ等の明示対象と台帳の変更枠を含む。台帳5枠の通常内訳は contract、scenario、inventory.generated、criteria-pending、surface-pending（該当するものだけ）。pending-baseline/surface-migration/追加テスト等が必要な場合は同枠の未使用分を使い、実装・テスト・意味のある台帳差分を計上し、機械的に生成される全行の大規模な差分は計画の実装行見積もりから区別する。準備と接続を分けた箇所は先行Batchで部品・試験・権限移行の足場を確定し、未接続操作を公開画面へ出さず、criteriaの実ルートでの合格は接続Batchに帰属する。3手順切替は分割しない（台帳7枠を予約）。
 
 ### 台帳の入口・fixture対応表
@@ -76,7 +81,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 | 入口（新設・変更） | 契約・caseを書くStepと観点 |
 |---|---|
-| /auth/callback のGET・OAuth開始・結果・戻り先・ログイン案内 | Batch 19〜20。既存 landing/guest-entry-login-prompts契約、PC/SP成功・取消・失敗、要求ID・戻り先、署名マーカー |
+| /auth/callback のGET・OAuth開始・結果・戻り先・ログイン案内 | Batch 19〜20。既存 landing/guest-entry-login-prompts契約、PC/SP成功・取消・失敗、要求ID・戻り先（目印のCookieの発行は実装済み） |
 | 本人行RPC・登録RPC・初回答RPC・設定更新RPC・公開権限 | Batch 5、14〜18、26。本人成功、未認証・他人拒否、DB原子性・競合・公開列の独立反例 |
 | 本人取得・公開画面のアダプタ | Batch 6〜11、17〜18。各既存contract・caseを保持。公開プロフィール、セッション履歴・集計、参加者、フィードバック、通知、ホーム |
 | SignupModalユーザーID使用可否・フォーム・登録Action | Batch 12〜14、25〜28。合法値のblur、通信失敗・応答競合・重複、三手順の選択と完了・フォーカス |
@@ -84,7 +89,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | /profile表示・Switchと設定Action | Batch 11、23〜24。取得失敗/未登録を同じURLで表示、即保存・再表示、失敗と下書き保持 |
 | Botの送信入口 | Batch 16、29〜30。実DB integrationで本人identity照合・最新同意・本文POST・リクエスト予算。 |
 
-新規 `auth-onboarding` fixture は anonymous、認証だけの未登録（Auth UUIDにアプリ行なし、Discord identityあり）、既存未回答、回答済み（オン・オフ）、別の登録済み利用者を別UUIDで用意する。既存actorのroleを活用し、必要な差分をfixtureの状態で表現する。実際のDB・Server Action・アクセス権の保証はintegration。ログイン成功のOAuth境界はcallbackのunit/routeテストでコード交換の成否と署名マーカーの発行を確かめ、その後のUIは本物の専用DBユーザー・認証Cookie＋専用fixtureで発行した同形式のマーカーを用いるisolatedで確かめる。実Discordを要求するテストは任意の手動検証のみ。
+新規 `auth-onboarding` fixture は anonymous、認証だけの未登録（Auth UUIDにアプリ行なし、Discord identityあり）、既存未回答、回答済み（オン・オフ）、別の登録済み利用者を別UUIDで用意する。既存actorのroleを活用し、必要な差分をfixtureの状態で表現する。実際のDB・Server Action・アクセス権の保証はintegration。ログイン成功のOAuth境界はcallbackのunit/routeテストでコード交換の成否と目印のCookieの発行を確かめ、その後のUIは本物の専用DBユーザー・認証Cookie＋テストが入れる同じ形の目印のCookieを用いるisolatedで確かめる。実Discordを要求するテストは任意の手動検証のみ。
 
 ---
 
@@ -104,7 +109,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 準備の契約・fixture・関係するテストと既存の回帰テストが通る
 - [ ] `pnpm check` 通過
-- [ ] 区切りでまとめる（区切り: Batch 4）。`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・`pnpm e2e:ledger:check --base <Batch 1開始時のHEAD>` 通過
+- [ ] 区切りでまとめる（区切り: Batch 3）。`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・`pnpm e2e:ledger:check --base <Batch 1開始時のHEAD>` 通過
 - [ ] 入口・契約・criteriaに変更があれば `pnpm e2e:ledger:update` を先に実行し、`pnpm e2e:ledger:check --base <計画の分岐点>` 通過。変更対象外の台帳差分は残さない
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -126,7 +131,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 準備の契約・fixture・関係するテストと既存の回帰テストが通る
 - [ ] `pnpm check` 通過
-- [ ] 区切りでまとめる（区切り: Batch 4）。`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・`pnpm e2e:ledger:check --base <Batch 1開始時のHEAD>` 通過
+- [ ] 区切りでまとめる（区切り: Batch 3）。`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・`pnpm e2e:ledger:check --base <Batch 1開始時のHEAD>` 通過
 - [ ] 入口・契約・criteriaに変更があれば `pnpm e2e:ledger:update` を先に実行し、`pnpm e2e:ledger:check --base <計画の分岐点>` 通過。変更対象外の台帳差分は残さない
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
@@ -148,33 +153,15 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 準備の契約・fixture・関係するテストと既存の回帰テストが通る
 - [ ] `pnpm check` 通過
-- [ ] 区切りでまとめる（区切り: Batch 4）。`pnpm typecheck`・`pnpm test:e2e-tools`・関係する単体テスト・`pnpm e2e:ledger:check --base <Batch 1開始時のHEAD>` 通過
+- [ ] `pnpm quality:changed --base <Batch 1開始時のHEAD> --no-shadow` 通過（区切り: Batch 1〜3）
 - [ ] 入口・契約・criteriaに変更があれば `pnpm e2e:ledger:update` を先に実行し、`pnpm e2e:ledger:check --base <計画の分岐点>` 通過。変更対象外の台帳差分は残さない
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
-## Batch 4: OAuth成功マーカーの環境と署名を準備
+## Batch 4: OAuth成功の目印の準備（不要になった）
 
-見積もり 8 + 台帳0〜2＝10 ファイル／実装・受け入れテスト等 280 行（台帳生成物の機械差分を除く）。
-
-### Step 4-1. 実装とfixtureで同じセッション署名を使用
-
-- [ ] 完了
-
-- 満たす criteria: なし（準備）
-- 対象ファイル: src/lib/authOnboardingSession.ts（新規）・__tests__/authOnboardingSession.test.ts（新規）、.env.example、scripts/e2e/isolatedApp.ts・isolatedAppEnvironment.test.ts・environmentCredentials.ts、e2e/fixtures/authState.ts、Cloudflare設定/既存開発者向け環境説明の1ファイル
-- 変更内容: サーバー専用環境変数 DISCORD_DM_PROMPT_SIGNING_KEY（256-bit以上のランダム鍵、base64url）を用いWeb Crypto HMACでsubと検証済みsession_idを署名する。ローカルの.env.local、隔離runのserver/fixtureに同じ一時鍵を注入、CloudflareはWorker secretで同名を設定。NEXT_PUBLIC／クライアントコード・ログ・証跡には渡さない。HttpOnly、SameSite=Lax、Secure（ローカルHTTPのみfalse）、Path=/、ブラウザセッションCookieとし、有効期限は認証セッションの継続と同等に扱い、session_idが変われば無効。アクセストークンの更新では同じsession_idを継続する。署名なし・不正署名・別人/別session・期限切れは不適格。Cookieの発行担当は成功callbackのみ、削除担当はログアウトと成功回答時（既回答はDBが権威）。鍵の欠落でCookieが発行できなければ再読込から新規発行せず、ログインを再試行する明示案内を返す。秘密を実際に持つfixtureの署名ヘルパーはテストrunner内だけで使用し、公開テスト用routeは作らない。
-
-### Review Checkpoint: Batch 4
-
-- [ ] 準備の契約・fixture・関係するテストと既存の回帰テストが通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 1開始時のHEAD> --no-shadow` 通過
-- [ ] 入口・契約・criteriaに変更があれば `pnpm e2e:ledger:update` を先に実行し、`pnpm e2e:ledger:check --base <計画の分岐点>` 通過。変更対象外の台帳差分は残さない
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+目印のCookieに署名しないと決めたので、鍵の準備は行わない（上の「先行して実装した範囲」）。ゲートの区切りは Batch 3 にする。
 
 ## Batch 5: 本人限定の読取RPCと型の準備
 
@@ -404,9 +391,9 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 完了
 
-- 満たす criteria: `auth.dm.save-accept`、`auth.dm.save-decline`、`auth.dm.atomic-answer`、`auth.dm.concurrent-answer`、`auth.access.dm-guest-denied`、`auth.access.dm-own-only`、`auth.dm.default-off`、`auth.dm.no-implicit-consent`
-- 対象ファイル: supabase/migrations/<timestamp>_auth_dm_consent.sql（新規）、src/db/types.ts、scripts/e2e/environmentCatalogExpected.ts・environmentCatalog.test.ts、src/app/(main)/profile/__tests__/discordDm.integration.test.ts（新規）、scripts/e2e/db-test-files.json・integrationExpectations.test.ts・testClassification.test.ts
-- 変更内容: 本人のauth.uidから行を求め、初回答は UPDATE ... WHERE discord_dm_answered_at IS NULL RETURNING ... とする。真偽値nullを拒否、DB時刻で回答日時を設定。更新なしは本人行不存在か回答済みかを確認して区別。設定の切替は明示操作の別RPCとして更新し、更新の失敗は両列を以前のままにする。未回答ならオフのCHECKを追加、既存列のdefaultは維持。直接更新は既存の列grantで拒否できるかJWT実試験、公開からの読み取りはStep 18-1で厳格化する。新規integrationファイルとcaseのverifiedFiles・必要条件数・integration-verifiedの分類件数を追加時点で台帳および両件数テストに反映する。同じ未回答actorの並行処理で成功1件・回答済みエラー1件とDB保存値を検証。 各RPCは候補の本人Auth ID・検証済みsession_idを引数に受け取り、auth.uid()およびauth.jwt()のsession_idと比較して不一致を拒否する。対象行は常にDBが解決する本人だけ。画面の本人識別子なしでは保存を許可しない。
+- 満たす criteria: `auth.dm.save-accept`、`auth.dm.save-decline`、`auth.dm.atomic-answer`、`auth.dm.default-off`、`auth.dm.no-implicit-consent`
+- 対象ファイル: supabase/migrations/<timestamp>_auth_dm_consent.sql（新規）、src/db/types.ts、scripts/e2e/environmentCatalogExpected.ts・environmentCatalog.test.ts、src/app/(main)/profile/__tests__/discordDm.integration.test.ts、scripts/e2e/integrationExpectations.test.ts
+- 変更内容: 初回答のRPCと、本人以外の拒否・並行した回答の統合テストは実装済み。残りは次のとおり。未回答ならオフのCHECKを追加し、既存列のdefaultは維持する。設定更新のRPCは、画面を開いたときの本人Auth ID・検証済みsession_idを引数に受け取り、auth.uid()およびauth.jwt()のsession_idと比べて不一致を拒否する。対象行は常にDBが解決する本人だけ。登録側の統合テストがそろったら、上のcriteriaを結ぶ。
 
 ### Review Checkpoint: Batch 15
 
@@ -516,7 +503,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - 満たす criteria: `auth.login.landing`、`auth.login.landing-signed-in`、`auth.login.header`、`auth.login.header-signed-in`、`auth.login.required-prompt`、`auth.login.prompt-continue`、`auth.login.prompt-dismiss`、`auth.login.home-guest`、`auth.return.removed-routes`
 - 対象ファイル: src/app/_components/landing/LandingPage.tsx（必要な呼び出し元）、src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx、src/components/blocks/GlobalHeader/index.tsx、src/components/blocks/AuthPrompt/AuthPromptProvider.tsx・AuthPromptDialog.tsx、src/app/(auth)/auth/callback/route.ts・logout/actions.ts、既存のauth UI test 1ファイル
-- 変更内容: ログイン開始とホームへの遷移を既存のログイン案内のモックに合わせる。ヘッダーの戻り先を現在ページにする。ランディングのCTA、あとで、Discordで続ける、アバター・メニュー表示、ゲスト /home と廃止 /login・/signup の両認証状態をテスト。既存のログインが必要な各画面の契約を維持する。 成功callbackだけが検証済みsub/session_idに紐づく署名Cookieを発行。code交換成功後の本人行照会に失敗しても成功証跡は保持し、UI表示は再試行で未回答を確認してから。Cookieの作成失敗時にはログイン再試行を案内し、通常の再読込やSIGNED_IN/TOKEN_REFRESHEDで発行しない。ログアウトではマーカーを削除する。
+- 変更内容: ログイン開始とホームへの遷移を既存のログイン案内のモックに合わせる。ヘッダーの戻り先を現在ページにする。ランディングのCTA、あとで、Discordで続ける、アバター・メニュー表示、ゲスト /home と廃止 /login・/signup の両認証状態をテスト。既存のログインが必要な各画面の契約を維持する。 目印のCookieの発行とログアウトでの消去は実装済み。
 
 ### Review Checkpoint: Batch 20
 
@@ -528,49 +515,13 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
-## Batch 21: 共通のDM説明と既存利用者の表示
+## Batch 21: 共通のDM説明と既存利用者の表示（実装済み）
 
-見積もり 8 + 台帳5＝13 ファイル／実装・受け入れテスト等 310 行（台帳生成物の機械差分を除く）。
+`src/components/blocks/DiscordDmConsent/` と `src/app/(main)/_components/DiscordDmPrompt/` に実装した。
 
-### Step 21-1. 既存利用者用表示と説明の共有部品
+## Batch 22: 既存確認の保存とアカウント切替の防御（実装済み）
 
-- [ ] 完了
-
-- 満たす criteria: なし（準備）
-- 対象ファイル: src/components/blocks/DiscordDmConsent/（説明.tsx・styles.ts・stories・index.ts）、src/app/(main)/_components/（既存用確認ダイアログ.tsx・wrapper.tsx）、MainLayoutContent/MainLayoutContent.tsx、既存ダイアログStorybook 1ファイル
-- 変更内容: 共通説明は初回から最終配置の blocks/DiscordDmConsent/ に置く。既存利用者の新規OAuth成功マーカーを検証し、DB未回答と両条件を満たす場合だけ表示。公開前から利用中のセッションには出さない。再読込の継続、回答済みや別セッションでは表示しない。width 600相当のModal、戻る無し、閉じられない状態を実装。両ボタンの実保存は次Batchの同じダイアログのフローで接続し、それまで未完成入口を本番レイアウトに露出させずStory/コンポーネント内で検証する。表示criteriaが実際のレイアウト経路を必要とする分は次Batch末尾まで保留する。
-
-### Review Checkpoint: Batch 21
-
-- [ ] 準備の契約・fixture・関係するテストと既存の回帰テストが通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 21開始時のHEAD> --no-shadow` 通過
-- [ ] 入口・契約・criteriaに変更があれば `pnpm e2e:ledger:update` を先に実行し、`pnpm e2e:ledger:check --base <計画の分岐点>` 通過。変更対象外の台帳差分は残さない
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
-
-## Batch 22: 既存確認の保存とアカウント切替の防御
-
-見積もり 9 + 台帳5＝14 ファイル／実装・受け入れテスト等 380 行（台帳生成物の機械差分を除く）。
-
-### Step 22-1. 本人・セッション一致の保存共通処理
-
-- [ ] 完了
-
-- 満たす criteria: `auth.dm.existing-prompt`、`auth.dm.wait-for-login`、`auth.dm.answered-no-prompt`、`auth.dm.existing-cannot-dismiss`、`auth.dm.existing-close`、`auth.dm.pending`、`auth.dm.existing-save-failure`、`auth.dm.concurrent-answer-error`、`auth.dm.concurrent-answer-dismiss`、`auth.dm.account-isolation`、`auth.a11y.dm-error`
-- 対象ファイル: src/lib/authSessionBinding.ts（新規）、src/app/(main)/_components/（初回答Action・adapter・__mocks__/actions.ts・既存用確認ダイアログ.tsx）、.storybook/preview.ts、src/app/(main)/profile/__tests__/discordDm.integration.test.ts、scripts/e2e/integrationExpectations.test.ts、MainLayoutContent/MainLayoutContent.tsx
-- 変更内容: 画面からの保存に画面取得時の本人Auth IDと検証済みsession_idを添え、サーバーで現在の認証済みID/sessionと照合してからRPCを呼ぶ。RPC自身も相互照合し、現在の本人IDだけを更新する。同じアカウントでも別セッションなら古い画面を破棄する。不一致なら書込みなし、古いフォーム/ダイアログの値を消して現在本人を再取得。共有Cookieの2タブA→Bのログインを試し、AとB双方の値が変わらないことを実DBのintegration caseで証明（satisfies、verifiedFiles、件数照合）。同じ本人・同一sessionの競合は先勝ちで保存済みエラー。一般エラーは再試行。成功は閉じる、済みエラーは表示して閉じられる、送信中は再送なしを確認。成功回答のCookieを消す。
-
-### Review Checkpoint: Batch 22
-
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] `pnpm quality:changed --base <Batch 22開始時のHEAD> --no-shadow` 通過
-- [ ] 入口・契約・criteriaに変更があれば `pnpm e2e:ledger:update` を先に実行し、`pnpm e2e:ledger:check --base <計画の分岐点>` 通過。変更対象外の台帳差分は残さない
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+`src/app/(main)/_components/DiscordDmPrompt/actions.ts` とRPC `answer_current_user_discord_dm` に実装した。設定画面の保存での本人・sessionの照合は Batch 24 で行い、`src/lib/authSessionBinding.ts` もそこで作る。
 
 ## Batch 23: プロフィール通知スイッチの表示
 
@@ -690,9 +641,9 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 完了
 
-- 満たす criteria: `auth.dm.explanation`、`auth.dm.optional-consent`、`auth.dm.change-later`、`auth.dm.delivery-caveat`、`auth.a11y.dm-dialog`、`auth.a11y.dm-focus`、`auth.layout.dm-mobile`、`profile.a11y.signup-announced`、`profile.a11y.signup-focus`
-- 対象ファイル: DiscordDmConsentの説明.tsx・styles.ts・stories、SignupModal.stories.tsx・SignupModal.test.tsx・既存DMダイアログstory/test
-- 変更内容: モックの幅600相当、モバイルviewportで長文をスクロールできフッターに到達できる。Dialogのfocus trap、aria名、初期フォーカス、キーボードの戻る/拒否/同意、登録完了のはじめる、使用可否やスキップの読み上げを検証。共通Modalを他画面でも回帰確認し、axeをStorybook/実画面で実行する。 ZIPの三つのDM説明、注意文、拒否しても利用可、設定で変更、Discordのプライバシー条件を両モーダルで同じ部品のassertionとスクリーンショットで比較する。
+- 満たす criteria: `profile.a11y.signup-announced`、`profile.a11y.signup-focus`
+- 対象ファイル: SignupModal.stories.tsx・SignupModal.test.tsx
+- 変更内容: 説明・注意文・フォーカスの閉じ込め・スマホの表示は、両方のダイアログで実装済み。残りは、登録完了の「はじめる」へのフォーカスと、使用可否やスキップの読み上げの検証。axeをStorybook/実画面で実行する。
 
 ### Review Checkpoint: Batch 28
 
@@ -789,12 +740,8 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | ファイル | 用途 |
 |---|---|
 | `supabase/migrations/<timestamp>_auth_onboarding_discord_dm.sql` ほか必要な順序で分割 | 本人取得・登録・同意RPC、入力制約と権限の変更 |
-| `src/lib/authOnboardingSession.ts`、`src/lib/authSessionBinding.ts` とテスト | OAuth成功Cookieの生成・検証と保存時の本人/session照合 |
-| `src/components/blocks/DiscordDmConsent/` | 共通の説明・操作部品（stylesとStorybookを含む） |
-| `src/app/(main)/_components/` の登録済み用ダイアログ・wrapper、Storybook | 既存利用者の確認・エラー・再試行 |
-| DM確認用のaction/adapterと隣接 `__mocks__/actions.ts` | 初回答のサーバー境界 |
+| `src/lib/authSessionBinding.ts` とテスト | 保存時の本人/session照合 |
 | `src/app/(main)/profile/_components/ProfileNotificationSection.tsx` と stories | 独立したDM受信設定の表示と保存 |
-| `.env.example`・Worker secret・隔離runner環境 | DISCORD_DM_PROMPT_SIGNING_KEYの供給と安全な配布 |
 | `src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts` | 専用DBの同意・identityに基づくDM POSTの検証 |
 | `src/lib/` のプロフィール共通スキーマ | 初回と編集の同一入力規則 |
 | `src/components/blocks/SignupModal/__tests__/registration.integration.test.ts`・`src/app/(main)/profile/__tests__/discordDm.integration.test.ts`・`src/app/(main)/profile/__tests__/updateProfile.integration.test.ts` | 実DB/JWTの原子性・権限・プロフィール更新時のID競合 |

@@ -51,6 +51,11 @@ export const DiscordDmPrompt = ({
   const handleClose = () => {
     setIsClosed(true);
     // 別の画面での回答やログインの変化に、この画面も合わせる。読む前に替わらないよう、閉じてから行う
+    if (failure?.reason === 'viewer-changed') {
+      // 取り直しでは、ヘッダーなどが持つ前の利用者の情報が残るので、ページごと読み直す
+      window.location.reload();
+      return;
+    }
     router.refresh();
   };
 
@@ -113,3 +118,5 @@ export const DiscordDmPrompt = ({
     </Modal>
   );
 };
+
+export type { DiscordDmPromptProps };

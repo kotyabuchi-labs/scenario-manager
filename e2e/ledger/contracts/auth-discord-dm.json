@@ -295,12 +295,15 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "登録済みの利用者への「Discordの通知」の確認を開くと「DiscordのDMで通知を受け取りますか？」にフォーカスが移る。1920pxでTabとShift+Tabをボタンの数の2周分より多く押しても、フォーカスはダイアログの中に留まる。幅360px・高さ560pxでは、お知らせ3種類と注意書きをスクロールで最後まで画面に出せ、横にはみ出さず、「受け取らない」「受け取る」のどちらも押せて、押すと確認が閉じる。",
+        "layers": ["browser", "storybook"],
+        "expectation": "登録済みの利用者への「Discordの通知」の確認を開くと「DiscordのDMで通知を受け取りますか？」にフォーカスが移る。1920pxでTabとShift+Tabをボタンの数の2周分より多く押しても、フォーカスはダイアログの中に留まる。幅360px・高さ560pxでは、お知らせ3種類と注意書きをスクロールで最後まで画面に出せ、横にはみ出さず、「受け取らない」「受け取る」のどちらも押せて、押すと確認が閉じる。 実際の画面では、未回答の登録済みの利用者に、ログインしたまま画面を移っても再読み込みしても出ず、Discordでログインした目印が付くと自動で開いて2つの答えを出す。どちらで答えても閉じ、再ログインしても出ず、答えはプロフィール設定のスイッチに出る。確認を開いたまま別のタブでログアウトして答えると「ログインの状態が変わったため、保存しませんでした」を出し、閉じると、ホームでは未ログインの最初の画面に移り、シナリオ一覧ではヘッダーが未ログインの表示に変わる。",
         "basis": [
+          ".claude/requirements/requirements-auth.md",
           ".storybook/tests/discord-dm-consent.spec.ts",
+          "e2e/isolated/discord-dm-prompt.spec.ts",
           "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.stories.tsx",
           "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx",
+          "src/app/(main)/layout.tsx",
           "src/components/blocks/DiscordDmConsent/DiscordDmAnswerButtons.tsx",
           "src/components/blocks/DiscordDmConsent/DiscordDmExplanation.tsx"
         ],
@@ -318,6 +321,30 @@
             "runtime": "storybook",
             "variant": "mobile",
             "actorBindings": []
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
           }
         ]
       }

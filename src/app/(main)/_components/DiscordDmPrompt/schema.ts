@@ -21,7 +21,7 @@ export const DISCORD_DM_ANSWER_UNCONFIRMED_MESSAGE =
 
 /**
  * 回答を保存できなかった理由。画面の動きが理由ごとに変わる。
- * already-answered と viewer-changed はもう答えられないので閉じられるようにし（閉じたあとに画面を取り直す）、failed は再試行を促す。
+ * already-answered と viewer-changed はもう答えられないので閉じられるようにし（閉じたあとに画面をいまの状態に合わせる）、failed は再試行を促す。
  */
 type DiscordDmAnswerFailureReason =
   keyof typeof DISCORD_DM_ANSWER_FAILURE_MESSAGES;

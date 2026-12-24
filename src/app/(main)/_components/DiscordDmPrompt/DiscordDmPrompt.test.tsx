@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerDiscordDm } from './actions';
 import { DiscordDmPrompt } from './DiscordDmPrompt';
 
+import { waitForDiscordDmQuestionFocus } from '@/__tests__/helpers/discordDmQuestion';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { err, ok } from '@/types/result';
 
@@ -28,14 +29,7 @@ const expectClosed = () => waitFor(() => expect(queryDialog()).toBeNull());
 const setup = async () => {
   const user = userEvent.setup({ pointerEventsCheck: 0 });
   const view = render(<DiscordDmPrompt userId="user-1" needsAnswer />);
-  // 開いた少しあとに質問へフォーカスが移る。その前に操作すると、押したボタンからフォーカスを奪われる
-  await waitFor(() =>
-    expect(
-      screen.getByRole('heading', {
-        name: 'DiscordのDMで通知を受け取りますか？',
-      }),
-    ).toHaveFocus(),
-  );
+  await waitForDiscordDmQuestionFocus();
   return { user, ...view };
 };
 
@@ -65,6 +59,7 @@ describe('DiscordDmPrompt', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -249,13 +244,15 @@ describe('DiscordDmPrompt', () => {
   });
 
   it(
-    'ログインの状態が変わっていたら、保存しなかったことを知らせ、閉じると画面を取り直す',
+    'ログインの状態が変わっていたら、保存しなかったことを知らせ、閉じるとページを読み直す',
     { meta: { criteria: ['auth.dm.existing-viewer-changed'] } },
     async () => {
       // Action の文は全操作で共通で、保存しなかったことが伝わらない
       vi.mocked(answerDiscordDm).mockResolvedValue(
         err({ reason: 'viewer-changed', message: 'ログインが必要です' }),
       );
+      const reload = vi.fn();
+      vi.stubGlobal('location', { reload });
       for (const dismiss of DISMISSALS) {
         const { user, unmount } = await setup();
 
@@ -265,13 +262,13 @@ describe('DiscordDmPrompt', () => {
           'ログインの状態が変わったため、保存しませんでした',
         );
         expect(screen.queryByRole('button', { name: '受け取る' })).toBeNull();
-        // 読む前に画面が替わらないよう、閉じるまでは取り直さない
-        expect(refresh).not.toHaveBeenCalled();
+        // 読む前に画面が替わらないよう、閉じるまでは読み直さない
+        expect(reload).not.toHaveBeenCalled();
 
         await dismiss(user);
         await expectClosed();
-        expect(refresh).toHaveBeenCalledTimes(1);
-        refresh.mockClear();
+        expect(reload).toHaveBeenCalledTimes(1);
+        reload.mockClear();
         unmount();
       }
     },
