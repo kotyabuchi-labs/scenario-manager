@@ -1,0 +1,47 @@
+# main（本番）に出してよい PR かを確かめる
+#
+# テストは流し直さない。同じコミットで通った全件テストと、main とマージした結果の中身を照合する。
+name: Release Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-gate:
+    name: Release gate
+    # develop に切り替えるまでは、ふつうの PR も main に向くので対象にしない
+    if: >-
+      github.event.repository.default_branch == 'develop' ||
+      startsWith(github.head_ref, 'release/') ||
+      startsWith(github.head_ref, 'hotfix/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 今の main とのマージ結果を作るのに、分岐点までの履歴が要る
+          fetch-depth: 0
+      - name: 全件テストの証拠とマージ結果を確かめる
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { checkRelease } = require('./.github/scripts/release/gate.cjs')
+            await checkRelease({ github, context, core, exec })
+      - uses: ./.github/actions/setup
+      - name: 本番用にビルドできるか確かめる
+        run: pnpm build:cloudflare
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_APP_VERSION: ${{ github.event.pull_request.head.sha }}

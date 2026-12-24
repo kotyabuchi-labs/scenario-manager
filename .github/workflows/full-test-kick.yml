@@ -1,0 +1,38 @@
+# develop の全件テストを、変更があるときだけ6時間に1回流す
+#
+# cron は遅れたり抜けたりするので、develop への push のたびと1時間おきに「流す時期か」だけを判定する。
+# 全件そのものは test.yml を workflow_dispatch で起動する。
+name: Full Test Kick
+
+on:
+  push:
+    branches: [develop]
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+
+# 判定が重なって二重に起動しないよう、1つずつ動かす
+concurrency:
+  group: full-test-kick
+  cancel-in-progress: false
+
+jobs:
+  kick:
+    # develop に切り替えるまでは、cron が main で動いても何もしない
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { kick } = require('./.github/scripts/full-test/kick.cjs')
+            await kick({ github, context, core })
