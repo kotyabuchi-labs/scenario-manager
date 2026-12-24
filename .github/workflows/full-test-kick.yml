@@ -20,8 +20,6 @@ concurrency:
 
 jobs:
   kick:
-    # develop に切り替えるまでは、cron が main で動いても何もしない
-    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

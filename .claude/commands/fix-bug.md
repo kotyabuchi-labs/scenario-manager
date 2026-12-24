@@ -275,7 +275,7 @@ z.preprocess で空文字列・null・undefinedを事前にundefinedに変換
 
 #### Step 6.2: Issue の更新（必要に応じて）
 
-バグが GitHub Issue に起票されていた場合は、修正内容と追加したテストを Issue にコメントし、マージ後に閉じる（`gh issue comment` / `gh issue close`）。
+バグが GitHub Issue に起票されていた場合は、修正内容と追加したテストを Issue にコメントし、develop にマージしたあとに閉じる（`gh issue comment` / `gh issue close`）。
 
 
 ---

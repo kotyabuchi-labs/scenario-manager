@@ -65,7 +65,7 @@
 | 本番用にビルドできるか | `pnpm build:cloudflare`（いまはデプロイのときに初めて走る） | 自動 |
 | DB を先に変える必要があるか | main との差分にあるマイグレーションの一覧と、本番に未適用のもの | 人が確認して適用 |
 | 今の本番のコードが、適用後の DB で動くか | 足すだけの変更は先に適用。消す・権限を外す変更は、使わなくなるリリースと消すリリースの2回に分ける。分けられないときはメンテナンス枠を取る | 人 |
-| ほかに手で出すものがあるか | `src/workers/discord-bot/` に差分があれば `pnpm bot:deploy`。環境変数・secrets の追加 | 人 |
+| ほかに手で出すものがあるか | `src/workers/discord-bot/` に差分があれば Deploy Discord Bot を main で手動起動。環境変数・secrets の追加 | 人 |
 | 利用者に何が変わるか | 含まれる PR の一覧と、main と比べた Visual Diff | 人 |
 | 出したあと動いているか | 本番 URL の主な画面が開くこと。書き込みはしない | 自動 |
 | 戻せるか | 戻す先の Worker の版を控える。画面だけなら `wrangler rollback`。DB は戻らないので前に進めて直す | 人 |
@@ -205,25 +205,25 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ## Batch 4: 規約と道具を develop に合わせる（最初に develop に入れる PR）
 
-切り替え前に入れると、古い develop との分岐点で比べてしまうため、切り替えの直後に入れる。
+切り替え前に入れると、古い develop との分岐点で比べてしまうため、切り替えの直後に入れる。すぐ要る Step 4-1〜4-2b と、急がない Step 4-3 の2つの PR に分ける。Step 4-1 では、切り替えまでの間だけの条件（`full-test-kick`・`release-gate` の「既定のブランチが develop のときだけ」）も外す。
 
 ### Step 4-1. 比較元を origin/develop に変える
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/pre-push-check.mjs`、`scripts/req-viewer/`（`build.ts` と、GitHub の参照先の既定が main の `index.html`）、`lefthook.yml`（コメント）、`.github/workflows/`（`claude.yml`・`issue-pipeline.yml`・`issue-pipeline-ci-fix.yml`・`pr-visual-diff.yml`・`duplicates.yml`）
 - 変更内容: `origin/main` と `--base main` を develop に変える。Visual Diff は develop と main の両方の PR で動かす。`release/`・`hotfix/` のブランチと main への push では、台帳の push 前検査を飛ばす
 
 ### Step 4-2. 規約・手引き
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.claude/rules/coding-standards.md`・`tdd-workflow.md`・`plan-mode.md`、`.claude/templates/plan-template.md`、`CLAUDE.md`、`README.md`、`docs/testing/e2e-quality.md`・`e2e-ledger-howto.md`・`e2e-surface.md`、`docs/issue-pipeline.md`、`AGENTS.md`（生成）、進行中の計画のうち `git merge-base origin/main HEAD` を使うもの（`docs/plans/auth-onboarding-discord-dm.md`・`ledger-extractor-inference.md`。残っていれば）
 - 変更内容: 分岐点を `git merge-base origin/develop HEAD` に。マージ・リリース・hotfix の手順を書く。DB の適用は「PR のマージの前」から「リリースのとき」に変える。Issue は develop に入った時点で閉じる（本番に出た時点ではない）と明記する
 
 ### Step 4-2b. スキルとコマンド
 
-- [ ] 完了
+- [x] 完了
 
 2026-12-24 に `.skillshare/skills`・`.claude/commands`・`.claude/agents` を「main」「分岐」「ブランチ」「マージ」「リモート」「db push」で洗い出した結果。スキルの本文に `origin/main` や「main に PR」と書いた箇所は無いが、main が本番に直結する前提の手順がある。
 
@@ -242,7 +242,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 - [ ] 完了
 
-- 対象ファイル: `test.yml` の `reuse` job と main 向けの条件、`scripts/e2e/mergeQueueReuse.ts` とテスト、main のキュー用の全件の分岐、`feat/ui-local-test-prerequisite` の指定
+- 対象ファイル: `test.yml` の `reuse` job と main 向けの条件、`scripts/e2e/mergeQueueReuse.ts` とテスト、main のキュー用の全件の分岐（`docs/testing/e2e-quality.md` の main のキューと `reuse` の説明、`test.yml` のコメントも）、`pull_request` の対象の main（リリースの PR は `Release gate` が確かめ、全件は同じ SHA で流してあるため）、`feat/ui-local-test-prerequisite` の指定
 - `scripts/e2e/githubEvent.ts`・`githubEventSchema.ts`・`migrationBase.ts` などの `push`・`schedule` の分岐と、push 専用の外部承認（`E2E_LEDGER_BOOTSTRAP_APPROVAL` のうち push の分）、`docs/testing/e2e-quality.md` のその説明を消す。全件は `workflow_dispatch` だけになったため
 - PandaCSS の生成物の由来の証明（`scripts/e2e/pandaProvenance.ts` と、選択で使う `UNVERSIONED_RUNTIME_INPUT` の扱い）を消す。いまは証明が成立しておらず、消しても手元の選択は変わらない
 
