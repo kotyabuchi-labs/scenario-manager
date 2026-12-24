@@ -85,6 +85,10 @@
   kind: behavior
   status: active
   statement: プロフィール画像が無い利用者のページを開くと、画像の代わりに表示名の最初の1文字が表示される
+- id: users.profile.avatar-load-error
+  kind: behavior
+  status: active
+  statement: プロフィール画像の読み込みに失敗すると、画像の代わりに表示名の最初の1文字が表示され、代替テキストの「{表示名}のプロフィール画像」は保たれる
 - id: users.profile.stats
   kind: behavior
   status: active
