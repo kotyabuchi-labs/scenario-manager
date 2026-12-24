@@ -326,3 +326,14 @@ const createDbClient = () => {
  * 呼び出すテストで `vi.mock('@/lib/supabase/server', async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer)` とする。
  */
 export const supabaseServer = { createClient: createDbClient, createDbClient };
+
+/** `@/lib/supabase/client` の代わり。ログイン状態は変わらない。 */
+export const supabaseBrowser = {
+  createClient: () => ({
+    auth: {
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: () => undefined } },
+      }),
+    },
+  }),
+};

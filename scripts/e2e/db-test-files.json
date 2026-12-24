@@ -194,6 +194,18 @@
       "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、DM通知の確認への回答Actionの失敗の理由と記録を検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/feedbackList.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、一覧の画面の表示と操作を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/feedbackPost.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、送るダイアログの表示・送信・サーバーでの検証を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、詳細の画面の表示と、投票・コメント・編集・削除・管理者設定の操作を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/rateLimit.test.ts",
       "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、投稿とコメントの回数の上限を、Actionから件数の問い合わせまでつなげて検証する。"
     },
