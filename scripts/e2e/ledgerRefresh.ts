@@ -18,7 +18,7 @@ import {
 } from './criteriaCoverage';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
-import { serializeInventory } from './inventory';
+import { INVENTORY_OUTPUT, serializeInventory } from './inventory';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
 import { buildApprovalRequest } from './ledgerRebaseline';
 import { ARTIFACTS, collectStaticState } from './staticGate';
@@ -201,7 +201,8 @@ export const refreshLedger = async (
   );
   await assertWriterUnchanged(root, revisions, initial);
   // すべての検証が終わってから保存する。これは検査合格やレビュー承認ではない。
-  writeArtifact(root, ARTIFACTS.inventory, serializeInventory(state.inventory));
+  // 目録はコミットしない。入口のIDの確認とビュワーのために手元へ書き出す。
+  writeArtifact(root, INVENTORY_OUTPUT, serializeInventory(state.inventory));
   writeArtifact(
     root,
     ARTIFACTS.legacy,

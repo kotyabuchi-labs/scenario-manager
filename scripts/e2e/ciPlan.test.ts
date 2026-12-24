@@ -87,6 +87,7 @@ const selectionFixture = () => {
     revisions,
     eventPolicy,
     prepared,
+    inventory: inventoryFixture(),
     capture: { snapshot: initial.snapshot },
     graph,
     rules,
@@ -141,6 +142,9 @@ beforeEach(() => {
 describe('CI planner', () => {
   it('NoOp検査の後に固定smokeを含むmanifestを出し、空のlegacy-localを知らせる', async () => {
     const result = await planCiVerification(root, env, signal);
+    expect(vi.mocked(readCiLedgers).mock.calls[0]?.[4].inventory).toBe(
+      setup.selection.inventory,
+    );
     expect(result).toEqual({
       status: 'passed',
       phase: 'plan',

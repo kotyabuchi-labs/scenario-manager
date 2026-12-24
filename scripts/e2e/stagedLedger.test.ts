@@ -246,7 +246,7 @@ describe('ステージ済み台帳の軽量検査', { timeout: 30_000 }, () => {
       `${LEDGER}/pending-baseline.json`,
       `${LEDGER}/criteria-pending/fixture.json`,
       `${LEDGER}/common-criteria-pending.json`,
-      `${LEDGER}/inventory.generated.json`,
+      `${LEDGER}/legacy-tests.generated.json`,
     ];
     for (const path of paths) write(path, '{');
     git(['add', '--', ...paths]);
@@ -254,6 +254,17 @@ describe('ステージ済み台帳の軽量検査', { timeout: 30_000 }, () => {
       status: 'passed',
       fileCount: 6,
       excluded: expect.arrayContaining(['baseline-and-generated']),
+    });
+  });
+
+  it('コミットをやめた目録がステージに戻ると拒否する', () => {
+    const { root, git, write } = createRepository();
+    const path = `${LEDGER}/inventory.generated.json`;
+    write(path, '{}');
+    git(['add', '--', path]);
+    expect(checkStagedLedger(root)).toMatchObject({
+      status: 'failed',
+      failure: 'LEDGER_PATH_UNSUPPORTED',
     });
   });
 

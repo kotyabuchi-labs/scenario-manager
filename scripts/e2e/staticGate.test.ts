@@ -20,7 +20,6 @@ import {
   REQUIREMENTS_FILE_FIXTURE,
 } from './fixtures/criteria';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
-import { serializeInventory } from './inventory';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
@@ -253,7 +252,6 @@ const createFixture = async () => {
   return { root, before, base, state, check };
 };
 const save = (root: string, state: StaticState) => {
-  writeArtifact(root, ARTIFACTS.inventory, serializeInventory(state.inventory));
   writeArtifact(
     root,
     ARTIFACTS.legacy,
@@ -552,7 +550,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(failedReport).not.toHaveProperty('issues');
   });
 
-  it('PR内再baselineと保存inventory更新だけでは新Action不足を通せない', async () => {
+  it('PR内再baselineだけでは新Action不足を通せない', async () => {
     const { root, base, check } = await createFixture();
     await write(
       root,
@@ -560,11 +558,13 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       `'use server'; export async function save() { return true; }`,
     );
     const state = await collectStaticState(root);
-    expect(
-      (await check(state)).issues.some(
-        (issue) => issue.code === 'STALE_ARTIFACT',
-      ),
-    ).toBe(true);
+    // 台帳を更新しなくても、抽出結果から新しい不足を見つける。
+    expect((await check(state)).issues).toContainEqual(
+      expect.objectContaining({
+        code: 'NEW_PENDING_ITEM',
+        subject: expect.stringContaining('save'),
+      }),
+    );
     await expect(refreshLedger(root, 'update')).rejects.toThrow('不足を増やす');
     const diagnostic = {
       category: 'source-diagnostic',
@@ -613,7 +613,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     ).toBe(true);
   });
 
-  it('保存物が古いだけの変更とbase不在を区別して失敗する', async () => {
+  it('行の移動だけなら台帳を更新しなくても通り、base不在は失敗する', async () => {
     const { root, state, check } = await createFixture();
     await write(
       root,
@@ -621,10 +621,25 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       '// 行移動\nexport default function Page() { return null; }',
     );
     const current = await collectStaticState(root);
-    expect((await check(current)).issues.map((issue) => issue.code)).toContain(
-      'STALE_ARTIFACT',
-    );
+    expect(current.inventory).not.toEqual(state.inventory);
+    expect((await check(current)).issues).toEqual([]);
     await expect(check(state, 'f'.repeat(40))).rejects.toThrow();
+  });
+
+  it('旧testの本文だけを変えて目録を更新しなければ陳腐化として失敗する', async () => {
+    const { root, check } = await createFixture();
+    await write(
+      root,
+      'specs/main.spec.ts',
+      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('changed body'); });\ntest('second', () => {});`,
+    );
+    const { issues } = await check(await collectStaticState(root));
+    expect(issues).toContainEqual(
+      expect.objectContaining({
+        code: 'STALE_ARTIFACT',
+        subject: ARTIFACTS.legacy,
+      }),
+    );
   });
 
   it('初回schema未導入でも承認なし・別head・別digestは通さない', async () => {
@@ -784,7 +799,10 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       git(second.root, 'rev-parse', 'HEAD', 'HEAD^').split(/\r?\n/),
     ).toEqual([seed.base, seed.before]);
-    for (const file of Object.values(ARTIFACTS)) {
+    // 目録（ARTIFACTS.inventory）は過去のコミットにだけあり、保存しない。
+    for (const file of Object.values(ARTIFACTS).filter(
+      (path) => path !== ARTIFACTS.inventory,
+    )) {
       expect(await readFile(join(second.root, file))).toEqual(
         await readFile(join(seed.root, file)),
       );
