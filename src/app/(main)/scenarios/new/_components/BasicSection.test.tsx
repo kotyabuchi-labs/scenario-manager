@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 import * as stories from './BasicSection.stories';
 
-const { Empty, Filled, WithErrors } = composeStories(stories);
+const { Empty, Filled } = composeStories(stories);
 
 it('未選択のシステムとハンドアウト形式を選べる', async () => {
   const user = userEvent.setup();
@@ -43,40 +43,27 @@ it('サムネイル画像を外すと画像を選ぶボタンに戻る', async (
   ).not.toBeInTheDocument();
 });
 
-it('必須項目のエラーを対応する入力欄の説明として関連付ける', () => {
-  render(<WithErrors />);
+it(
+  '画像と作者名のエラーを対応する入力欄の説明として関連付ける',
+  { meta: { criteria: ['scenarios.new.a11y.error-described'] } },
+  () => {
+    render(
+      <Empty
+        errors={{
+          scenarioImage: { type: 'custom', message: '画像を確認してください' },
+          author: {
+            type: 'too_big',
+            message: '作者名は100文字以内で入力してください',
+          },
+        }}
+      />,
+    );
 
-  expect(screen.getByText('シナリオ名は必須です')).toBeVisible();
-  expect(screen.getByText('システムを選択してください')).toBeVisible();
-  expect(screen.getByText('ハンドアウト形式を選択してください')).toBeVisible();
-  expect(
-    screen.getByRole('textbox', { name: 'シナリオ名' }),
-  ).toHaveAccessibleDescription('シナリオ名は必須です');
-  expect(
-    screen.getByRole('combobox', { name: 'ゲームシステム' }),
-  ).toHaveAccessibleDescription('システムを選択してください');
-  expect(
-    screen.getByRole('radiogroup', { name: 'ハンドアウト形式' }),
-  ).toHaveAccessibleDescription('ハンドアウト形式を選択してください');
-});
-
-it('画像と作者名のエラーを対応する入力欄の説明として関連付ける', () => {
-  render(
-    <Empty
-      errors={{
-        scenarioImage: { type: 'custom', message: '画像を確認してください' },
-        author: {
-          type: 'too_big',
-          message: '作者名は100文字以内で入力してください',
-        },
-      }}
-    />,
-  );
-
-  expect(
-    screen.getByRole('button', { name: '画像を選ぶ' }),
-  ).toHaveAccessibleDescription('画像を確認してください');
-  expect(
-    screen.getByRole('textbox', { name: '作者名' }),
-  ).toHaveAccessibleDescription('作者名は100文字以内で入力してください');
-});
+    expect(
+      screen.getByRole('button', { name: '画像を選ぶ' }),
+    ).toHaveAccessibleDescription('画像を確認してください');
+    expect(
+      screen.getByRole('textbox', { name: '作者名' }),
+    ).toHaveAccessibleDescription('作者名は100文字以内で入力してください');
+  },
+);

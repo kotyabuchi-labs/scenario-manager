@@ -16,5 +16,6 @@ export default defineConfig({
     // テストワーカーは利用可能な並列度と測定済みの4以下に抑える。
     maxWorkers: Math.min(MAX_TOOL_WORKERS, availableParallelism()),
     passWithNoTests: false,
+    setupFiles: ['./scripts/e2e/vitest.setup.ts'],
   },
 });

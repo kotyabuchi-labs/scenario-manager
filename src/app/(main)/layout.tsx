@@ -5,6 +5,7 @@ import { MainLayoutContent } from './_components/MainLayoutContent/MainLayoutCon
 
 import { logout } from '@/app/(auth)/logout/actions';
 import { AuthProvider } from '@/context';
+import { selectCurrentUser } from '@/db/helpers';
 import { DISCORD_LOGIN_MARKER_NAME } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
@@ -26,8 +27,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   let needsDiscordDmAnswer = false;
 
   if (authUser) {
-    const { data: dbUser, error } = await supabase
-      .rpc('get_current_user')
+    const { data: dbUser, error } = await selectCurrentUser(supabase)
       .select(
         'user_id, discord_account_id, nickname, image, role, discord_dm_answered_at',
       )

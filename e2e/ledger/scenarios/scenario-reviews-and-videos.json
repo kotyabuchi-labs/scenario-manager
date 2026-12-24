@@ -1,0 +1,262 @@
+[
+  {
+    "scenarioId": "scenario-reviews-and-videos",
+    "title": "シナリオのレビューとプレイ動画",
+    "cases": [
+      {
+        "caseId": "scenario-review-read",
+        "title": "レビューは、そのシナリオの分だけが投稿の新しい順に、紐づいたセッションでの役割と並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.sort.default"]
+      },
+      {
+        "caseId": "scenario-review-guest",
+        "title": "未ログインの投稿を拒否し、レビューを保存しない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.access.post-requires-login"]
+      },
+      {
+        "caseId": "scenario-review-others",
+        "title": "ほかの利用者としての投稿と、ほかの利用者のレビューの編集・削除は、DB を直接呼んでもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.review.access.own-post-only",
+          "scenarios.review.access.others-not-editable"
+        ]
+      },
+      {
+        "caseId": "scenario-review-single",
+        "title": "同じ利用者が同じシナリオに持つレビューは、どの経路からも2件目を作れない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.one-per-user"]
+      },
+      {
+        "caseId": "scenario-video-order",
+        "title": "プレイ動画は、そのシナリオの分だけが登録の新しい順に最大20件並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.video.list.order"]
+      },
+      {
+        "caseId": "scenario-video-unique",
+        "title": "同じ URL の動画は、シナリオとセッションが違っても2件目を保存できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.video.unique-url"]
+      },
+      {
+        "caseId": "scenario-video-session-deleted",
+        "title": "セッションを削除すると、そのセッションの動画だけが消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.video.cascade.session-deleted"]
+      },
+      {
+        "caseId": "scenario-review-video-scenario-deleted",
+        "title": "シナリオを削除すると、そのシナリオのレビューと動画だけがすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.review.cascade.scenario-deleted",
+          "scenarios.video.cascade.scenario-deleted"
+        ]
+      }
+    ]
+  }
+]

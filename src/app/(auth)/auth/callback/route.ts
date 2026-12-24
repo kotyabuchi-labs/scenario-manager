@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { isNil } from 'ramda';
 
+import { selectCurrentUser } from '@/db/helpers';
 import { createDiscordLoginMarker } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
@@ -57,8 +58,7 @@ export const GET = async (request: Request) => {
         const cookieStore = await cookies();
         cookieStore.set(createDiscordLoginMarker(authUser.id, request.url));
 
-        const { data: existingUser } = await supabase
-          .rpc('get_current_user')
+        const { data: existingUser } = await selectCurrentUser(supabase)
           .select('user_id, nickname, image')
           .maybeSingle();
 

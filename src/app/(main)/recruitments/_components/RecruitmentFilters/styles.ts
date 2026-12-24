@@ -13,6 +13,12 @@ export const sheetActions = css({
   justifyContent: 'flex-end',
 });
 
+export const keyword = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
 export const fieldset = css({
   display: 'flex',
   flexDirection: 'column',
@@ -83,7 +89,7 @@ export const hint = css({
 
 export const dateHint = cx(hint, css({ px: '1' }));
 
-export const dateError = css({
+export const fieldError = css({
   px: '1',
   color: 'text.error',
   fontSize: 'xs',

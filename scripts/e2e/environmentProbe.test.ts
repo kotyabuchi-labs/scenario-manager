@@ -191,6 +191,53 @@ describe('probeEnvironmentの診断と中断境界', () => {
     expect(release).toHaveBeenCalledTimes(1);
   });
 
+  it('イメージの取得元は、親の環境変数によらずghcr.ioに固定する', async () => {
+    vi.stubEnv('SUPABASE_INTERNAL_IMAGE_REGISTRY', 'public.ecr.aws');
+    try {
+      await probeEnvironment(root);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(startCalls()).toHaveLength(1);
+    expect(startCalls()[0]?.[2].env).toMatchObject({
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: 'ghcr.io',
+    });
+  });
+
+  it.each([
+    { isAborted: false, title: '起動の失敗は原因を分類して記録する' },
+    { isAborted: true, title: '中断で止めた起動は原因を分類しない' },
+  ])('$title', async ({ isAborted }) => {
+    const source = new AbortController();
+    const command = vi.mocked(runLocalCommand).getMockImplementation();
+    if (isNil(command)) throw new Error('コマンドのfixtureがありません。');
+    vi.mocked(runLocalCommand).mockImplementation(
+      async (tool, args, options) => {
+        if (tool !== 'supabase' || args[0] !== 'start')
+          return command(tool, args, options);
+        if (isNil(options.log)) throw new Error('起動ログの指定がありません。');
+        await writeFile(
+          options.log,
+          '\nStarting database...\nsb_secret_fixture\nStopping containers...\nfailed to pull docker image: toomanyrequests: sb_secret_fixture\n',
+        );
+        if (isAborted) source.abort();
+        throw new Error('synthetic start failure');
+      },
+    );
+    const report = await probeEnvironment(root, source.signal);
+    expect(report).toMatchObject({ passed: false, failurePhase: 'start' });
+    if (isAborted) expect(report).not.toHaveProperty('startFailure');
+    else
+      expect(report.startFailure).toMatchObject({
+        step: 'database',
+        reason: 'image-pull',
+        detail: 'rate-limited',
+      });
+    const saved = await readFile(join(workdir, 'replay.json'), 'utf8');
+    expect(JSON.parse(saved)).toEqual(report);
+    expect(saved).not.toContain('sb_secret_fixture');
+  });
+
   it.each([
     'CLEANUP_INCOMPLETE',
     'CLEANUP_UNVERIFIED',

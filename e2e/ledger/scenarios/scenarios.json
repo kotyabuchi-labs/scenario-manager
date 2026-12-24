@@ -252,7 +252,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.filter.narrow-button",
+          "scenarios.browse.filter.narrow-sheet-open",
+          "scenarios.browse.filter.narrow-sheet-close"
+        ]
       }
     ]
   },

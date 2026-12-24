@@ -6,7 +6,7 @@ import { answerDiscordDm } from '../actions';
 import { randomUUID } from 'node:crypto';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
-  createIntegrationAdmin,
+  createIntegrationAdminClient,
   readFixtureUsers,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
@@ -100,7 +100,7 @@ const withoutRegistration = async <T>(
 ) => {
   const { appUserId: userId, authUserId } = fixture.actors[kind].identity;
   const setAuthUser = async (id: string) => {
-    const { error, count } = await createIntegrationAdmin()
+    const { error, count } = await createIntegrationAdminClient()
       .from('users')
       .update({ auth_user_id: id }, { count: 'exact' })
       .eq('user_id', userId);

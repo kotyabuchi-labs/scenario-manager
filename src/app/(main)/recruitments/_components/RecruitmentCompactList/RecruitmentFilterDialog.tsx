@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { equals } from 'ramda';
@@ -22,7 +22,7 @@ type RecruitmentFilterDialogProps = Pick<
   RecruitmentFiltersProps,
   'systems' | 'values'
 > & {
-  totalCount: number;
+  totalCount: number | undefined;
   queryLengthAlert: ReactNode;
   /** 検証に通った下書きを、適用中の条件から変えたときだけ渡す。反映できたら親が閉じる */
   onApply: (next: SearchFormValues) => void;
@@ -65,6 +65,7 @@ export const RecruitmentFilterDialog = ({
     values,
   });
   const {
+    getValues,
     reset,
     trigger,
     watch,
@@ -72,6 +73,11 @@ export const RecruitmentFilterDialog = ({
   } = methods;
   const [resetCount, countReset] = useReducer((count: number) => count + 1, 0);
   const dateError = errors.dateFrom?.message;
+
+  // URL から受け付けられない条件で来たときは、直す欄が分かるように開いた時点で知らせる
+  useEffect(() => {
+    if (!searchFormSchema.safeParse(getValues()).success) void trigger();
+  }, [getValues, trigger]);
 
   const isChanged = (draft: SearchFormValues) =>
     !equals(normalize(draft), normalize(values));
@@ -102,6 +108,7 @@ export const RecruitmentFilterDialog = ({
         <FormProvider {...methods}>
           <RecruitmentFilterFields
             systems={systems}
+            keywordError={errors.q?.message}
             dateError={dateError}
             // defaultValues は適用中の条件に合わせ直した時点で変わる。入力途中の日付の文字を残さない
             datePickerKey={`${JSON.stringify(defaultValues)}:${resetCount}`}

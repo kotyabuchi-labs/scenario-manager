@@ -178,8 +178,6 @@ describe('DesktopHeader', () => {
     it.each([
       '/sessions',
       '/sessions/example',
-      '/scenarios',
-      '/scenarios/example',
       '/recruitments',
       '/recruitments/example',
       '/feedback',
@@ -194,6 +192,26 @@ describe('DesktopHeader', () => {
         screen.queryByRole('button', { name: PRIMARY_ACTION_NAME }),
       ).toBeNull();
     });
+
+    it(
+      'シナリオの一覧と詳細に「シナリオを登録」を出さない',
+      {
+        meta: { criteria: ['scenarios.new.access.guest-entry-hidden-header'] },
+      },
+      () => {
+        for (const pathname of ['/scenarios', '/scenarios/example']) {
+          mockPathname.mockReturnValue(pathname);
+          const { unmount } = renderHeader(
+            <DesktopHeader onLogout={vi.fn()} />,
+          );
+          expect(
+            screen.getByRole('button', { name: 'ログイン' }),
+          ).toBeVisible();
+          expect(screen.queryByText('シナリオを登録')).toBeNull();
+          unmount();
+        }
+      },
+    );
 
     it('ログインボタンを出し、押すとログインを始める', async () => {
       const user = userEvent.setup();

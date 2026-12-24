@@ -9,6 +9,7 @@ import {
 } from '../searchParams';
 
 import { Roles } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { isValidUlid } from '@/lib/validateUlid';
 
 import type { SearchParams } from 'nuqs/server';
@@ -23,8 +24,7 @@ export const getFeedbackDetailViewModel = async (
   const { supabase, user: authUser } = await getFeedbackAuth();
   if (isNil(authUser)) return null;
 
-  const { data: user } = await supabase
-    .rpc('get_current_user')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id, role')
     .maybeSingle();
 

@@ -14,6 +14,10 @@ import {
   notificationCaseDefinition,
   notificationIntegrationBindings,
 } from './notificationIntegrationPolicy';
+import {
+  SCENARIO_SEARCH_CASES,
+  scenarioSearchBindings,
+} from './scenarioSearchIntegrationPolicy';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -40,7 +44,26 @@ const integrationFixtureOf = (caseId: string) => {
   if (Object.hasOwn(APPLICATION_VARIANT_ACTORS, caseId))
     return 'session-application';
   if (!isNil(notificationCaseDefinition(caseId))) return 'notification';
+  if (Object.hasOwn(SCENARIO_SEARCH_CASES, caseId)) return 'scenario-search';
   return 'schedule';
+};
+
+/** case ごとの表が決める、variant の役割と actor の組を返す。日程の case は表を持たない。 */
+const policyBindings = (
+  fixture: Exclude<ReturnType<typeof integrationFixtureOf>, 'schedule'>,
+  claim: { caseId: string; variant: string },
+) => {
+  switch (fixture) {
+    case 'session-application': {
+      // 申請の表は操作する actor を1人だけ持つ。通知の表は役割の組も持てる
+      const actor = applicationIntegrationActor(claim);
+      return isNil(actor) ? undefined : [{ role: 'operator', actor }];
+    }
+    case 'notification':
+      return notificationIntegrationBindings(claim);
+    case 'scenario-search':
+      return scenarioSearchBindings(claim);
+  }
 };
 
 /** 他runnerの不足を混ぜず、integrationの契約・case・例外を同じ条件で切り出す。 */
@@ -105,8 +128,6 @@ export const createIntegrationExpectations = (
   for (const item of scoped.scenarios.flatMap(({ cases }) => cases)) {
     if (item.status !== 'implemented') continue;
     const fixture = integrationFixtureOf(item.caseId);
-    const isApplication = fixture === 'session-application';
-    const isNotification = fixture === 'notification';
     if (item.fixture !== fixture)
       throw new Error('integrationのcaseとfixtureが一致しません。');
     for (const execution of item.executions) {
@@ -117,21 +138,17 @@ export const createIntegrationExpectations = (
         !execution.actorBindings.some(({ role }) => role === 'operator')
       )
         throw new Error('integrationの実行条件が不正です。');
-      if (isApplication || isNotification) {
-        const claim = { caseId: item.caseId, variant: execution.variant };
-        // 申請の表は操作する actor を1人だけ持つ。通知の表は役割の組も持てる
-        const applicationActor = isApplication
-          ? applicationIntegrationActor(claim)
-          : undefined;
-        const bindings = isApplication
-          ? applicationActor && [{ role: 'operator', actor: applicationActor }]
-          : notificationIntegrationBindings(claim);
+      if (fixture !== 'schedule') {
+        const bindings = policyBindings(fixture, {
+          caseId: item.caseId,
+          variant: execution.variant,
+        });
         if (
           isNil(bindings) ||
           !isDeepStrictEqual(execution.actorBindings, bindings)
         )
           throw new Error(
-            '申請・通知のintegrationのvariantと実行主体が一致しません。',
+            '申請・通知・シナリオ検索のintegrationのvariantと実行主体が一致しません。',
           );
       }
       for (const binding of item.testBindings) {
@@ -214,6 +231,12 @@ export const createIntegrationExpectations = (
       Object.entries(NOTIFICATION_CASES).map(([caseId, { operators }]) => [
         caseId,
         Object.keys(operators),
+      ]),
+    ),
+    ...Object.fromEntries(
+      Object.entries(SCENARIO_SEARCH_CASES).map(([caseId, variants]) => [
+        caseId,
+        Object.keys(variants),
       ]),
     ),
   };

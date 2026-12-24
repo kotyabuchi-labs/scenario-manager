@@ -3,20 +3,18 @@
 # （test:integration:local・test:e2e:legacy:local・quality:changed の専用 Supabase 段）を
 # 回せるように準備する。PC では使わない。
 #
-# クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さないため、
-# Google の Docker Hub ミラー（mirror.gcr.io）から取り、Supabase CLI が既定で探す
-# public.ecr.aws/supabase/<名前> の名前を付け直す。CLI は手元にあるイメージを pull しない。
+# クラウドで取れると確かめてある Google の Docker Hub ミラー（mirror.gcr.io）から取り、
+# 専用 Supabase の起動で CLI が探す名前（<取得元>/supabase/<名前>）を付け直す。
+# CLI は手元にあるイメージを pull しない。
 set -euo pipefail
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 BIN_DIR="${HOME}/.local/bin"
 
-# CLI の版はゲートが固定している値（environmentSchema.ts）を正とする。
-CLI_VERSION="$(grep -oP "cliVersion: z\.literal\('\K[0-9.]+" "${ROOT}/scripts/e2e/environmentSchema.ts")"
-
-# 専用 Supabase が起動する5つのサービス（ほかは environmentProbe.ts で除外している）。
-# 値は CLI の Dockerfile の段の名前（FROM ... AS <名前>）。
-NEEDED_STAGES='^(pg|kong|postgrest|gotrue|storage)$'
+# shellcheck source=scripts/lib/supabase-images.sh
+source "${ROOT}/scripts/lib/supabase-images.sh"
+CLI_VERSION="$(supabase_cli_version "${ROOT}")"
+IMAGE_REGISTRY="$(supabase_image_registry "${ROOT}")"
 
 start_dockerd() {
   if docker info >/dev/null 2>&1; then
@@ -48,13 +46,9 @@ install_cli() {
 }
 
 pull_images() {
-  local dockerfile
-  dockerfile="$(curl -fsSL "https://raw.githubusercontent.com/supabase/cli/v${CLI_VERSION}/pkg/config/templates/Dockerfile")"
-  # 例: "FROM supabase/postgres:17.6.1.075 AS pg" → image と段の名前
-  awk '$1 == "FROM" && $3 == "AS" { print $2, $4 }' <<<"${dockerfile}" |
-    while read -r image stage; do
-      [[ "${stage}" =~ ${NEEDED_STAGES} ]] || continue
-      local target="public.ecr.aws/supabase/${image##*/}"
+  list_supabase_images "${ROOT}" |
+    while read -r image; do
+      local target="${IMAGE_REGISTRY}/supabase/${image##*/}"
       if docker image inspect "${target}" >/dev/null 2>&1; then
         echo "取得済み: ${target}"
         continue

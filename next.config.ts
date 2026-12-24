@@ -1,6 +1,11 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { isNil } from 'ramda';
 
+import {
+  getScenarioImageBaseUrl,
+  SCENARIO_IMAGE_PREFIX,
+} from './src/lib/storage/scenarioImages';
+
 import type { NextConfig } from 'next';
 
 const isolatedBuildId = process.env.SCENARIO_E2E_BUILD_ID;
@@ -61,6 +66,7 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/vi/**',
       },
+      new URL(`${getScenarioImageBaseUrl()}/${SCENARIO_IMAGE_PREFIX}**`),
     ],
   },
 };

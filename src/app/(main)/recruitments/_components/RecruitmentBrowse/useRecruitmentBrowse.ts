@@ -6,6 +6,7 @@ import { useQueryStates } from 'nuqs';
 import {
   buildApiQueryString,
   publicListQueryOptions,
+  SessionListRequestError,
 } from '../../../sessions/listQueries';
 import {
   publicSearchParamsParsers,
@@ -53,6 +54,7 @@ export const useRecruitmentBrowse = (
     isFetching,
     isFetchingNextPage,
     isError,
+    error,
     hasNextPage,
     fetchNextPage,
     refetch,
@@ -60,11 +62,15 @@ export const useRecruitmentBrowse = (
     ...publicListQueryOptions(viewerId ?? null, query, fetcher),
     enabled: isListVisible,
   });
+  // 同じ条件で取り直しても必ず断られるので、障害とは分けて条件の見直しを案内する
+  const isInvalidSearch =
+    error instanceof SessionListRequestError && error.status === 400;
   const sessions = useMemo(
     () => data?.pages.flatMap((page) => page.sessions) ?? [],
     [data],
   );
-  const totalCount = data?.pages.at(-1)?.totalCount ?? 0;
+  // 取得できていない間は undefined にし、該当なしの 0 件と区別する
+  const totalCount = data?.pages.at(-1)?.totalCount;
   const retry = () => void refetch({ cancelRefetch: false });
   const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
@@ -124,7 +130,8 @@ export const useRecruitmentBrowse = (
     isFetching,
     isLoading: isFetching || (isPending && isListVisible),
     isFetchingNextPage,
-    isError,
+    isError: isError && !isInvalidSearch,
+    isInvalidSearch,
     hasNextPage,
     retry,
     loadMore,

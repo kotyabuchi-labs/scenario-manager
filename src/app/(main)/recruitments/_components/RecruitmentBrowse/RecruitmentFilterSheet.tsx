@@ -9,7 +9,7 @@ import type { RecruitmentFiltersProps } from '../RecruitmentFilters';
 
 type RecruitmentFilterSheetProps = Omit<RecruitmentFiltersProps, 'variant'> & {
   activeFilterCount: number;
-  totalCount: number;
+  totalCount: number | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   queryLengthAlert: ReactNode;

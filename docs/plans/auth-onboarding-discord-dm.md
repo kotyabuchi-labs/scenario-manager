@@ -63,12 +63,12 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 - 統合テストは、未登録の利用者を作れる fixture（Batch 1〜2）ができてから書く。それまでは、専用のローカルDBで登録・拒否・重複・直接INSERTの拒否を手動で確かめた結果だけがある。
 - 注意書きの「設定の「通知」で切り替えられます」は、先行して作ったスイッチと一緒に公開すれば事実と合う。
 - マイグレーションを適用すると、切替前のアプリは利用者の情報を読めず、ログイン中の画面と新規登録が動かなくなる。適用とアプリのデプロイは続けて行う。
-- 登録済みの人への確認のマイグレーション `20261223140000_answer_current_user_discord_dm.sql` は関数を1つ足すだけで、今のアプリに影響しない。main に入ると自動でデプロイされ、関数が無いと回答を保存できず確認を閉じられないので、**PR をマージする前に**本番へ適用する（ユーザーの確認を取る）。
+- 登録済みの人への確認のマイグレーション `20261224100000_answer_current_user_discord_dm.sql` は関数を1つ足すだけで、今のアプリに影響しない。main に入ると自動でデプロイされ、関数が無いと回答を保存できず確認を閉じられないので、**PR をマージする前に**本番へ適用する（ユーザーの確認を取る）。
 - `auth.dm.default-off`・`auth.dm.no-implicit-consent` は、登録・確認・設定・Botの連携のどの入口にも当てはまる約束なので、登録側の統合テストがそろってから結ぶ。
 
 ## 前提条件
 
-- 要件定義書のactive IDを下の各Stepに列挙する。旧 `profile.signup.skip` は retired、好きなシステムは planned のまま。作業中の `criteria-pending.json`、`migrations.json` は計画開始時点の要件変更分を保持する。
+- 要件定義書のactive IDを下の各Stepに列挙する。旧 `profile.signup.skip` は retired、好きなシステムは planned のまま。作業中の `criteria-pending/`、`migrations.json` は計画開始時点の要件変更分を保持する。
 - 台帳・fixtureはBatch 1〜3で準備する。入口の契約・case・bindingは後述の表のStepで作り、現行の関係するcaseを残す。新規UIのStorybook、モック、page objectは対応Stepで作る。
 - 環境は専用ローカルSupabaseとStorybook。キーやJWTをリポジトリ・ログ・証跡に書かない。
 - DB変更はマイグレーションファイル・生成型をローカルで検証する。本番では途中に適用せず、全体完成後に適用対象と型差分をユーザー確認し、1回にまとめて適用する。列のGRANTを撤回すると旧アプリのSELECT、旧登録INSERTが失敗するため、旧ビルドが利用される状態を挟まないリリースの手順を最終Batchで確定する（必要なら短いメンテナンス枠。現行のBotのCronは別Issue）。
@@ -708,7 +708,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 - [ ] 完了
 
 - 満たす criteria: なし（整合確認）
-- 対象ファイル: e2e/ledger/criteria-pending.json・inventory.generated.json・surface関連生成物、対象contract/scenario、docs/plans/auth-onboarding-discord-dm.md
+- 対象ファイル: e2e/ledger/criteria-pending/・inventory.generated.json・surface関連生成物、対象contract/scenario、docs/plans/auth-onboarding-discord-dm.md
 - 変更内容: auth active53件、今回対象のprofile/signupとDM・公開・権限・入力・関連users criteriaを台帳と照合。過不足を確認して既存のログイン案内、PC/SP、プロフィール公開、モック、Botの配送を通す。各Storyとモックのスクリーンショットを同一サイズで並べ、差異と採用理由を記録し調整。プロフィールの別機能に既存不足が残る場合はIDと理由を#199に残し、退役に下げない。全体差分の重複を見直し、全体ゲートを通した後に計画の完了処理をする。
 
 ### Step 31-2. 適用・切替の手順
@@ -766,7 +766,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | `src/__tests__/helpers/integrationFixture.ts`・`integrationEvidence.ts`・`integrationRequest.ts` | integrationの専用fixtureと証跡 |
 | `scripts/e2e/environmentCatalogExpected.ts`・`environmentCatalog.test.ts`・`environmentProbe.ts`・`isolatedApp.ts`・`environmentCredentials.ts` | DB catalog・専用Auth identity・環境secret |
 | `scripts/e2e/integrationSchema.ts`・`integrationExpectations.ts`・`integrationExpectations.test.ts`・`evidence/vitest.ts`・`scheduleCheckExpectations.ts`・`scheduleCheckEvidence.ts` と関係テスト・`testClassification.test.ts`・`db-test-files.json` | verified integrationの追加とcaseの照合 |
-| `e2e/ledger/{fixtures,criteria-pending,migrations,impact-rules,execution-groups,inventory.generated,surface-pending}.json`、既存auth/profile等のcontract/scenario | actor・契約・不足・移行記録 |
+| `e2e/ledger/criteria-pending/*.json`・`e2e/ledger/{fixtures,migrations,impact-rules,execution-groups,inventory.generated,surface-pending}.json`、既存auth/profile等のcontract/scenario | actor・契約・不足・移行記録 |
 
 ## 検証方法
 

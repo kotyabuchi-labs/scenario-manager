@@ -9,6 +9,7 @@ import { isNil } from 'ramda';
 import { SessionLoadMore } from '../../../sessions/_components/SessionLoadMore/SessionLoadMore';
 import { buildSessionListHref } from '../../../sessions/routeState';
 import { getRecruitmentFilterChips } from '../RecruitmentFilters/activeFilters';
+import { INVALID_SEARCH_MESSAGE } from '../RecruitmentFilters/schema';
 import { RecruitmentListSkeleton } from '../RecruitmentListSkeleton';
 import { formatFilterSummary } from './filterSummary';
 import { RecruitmentCompactRow } from './RecruitmentCompactRow';
@@ -38,7 +39,8 @@ type RecruitmentCompactListProps = {
   listQuery: string;
   filters: Pick<RecruitmentFiltersProps, 'systems' | 'values' | 'onChange'>;
   publicSort: PublicSortOption;
-  totalCount: number;
+  /** まだ取得できていないときは undefined */
+  totalCount: number | undefined;
   queryLengthAlert?: ReactNode;
   /** 絞り込みを閉じたときに呼ぶ（適用しなかった条件のエラーを消す） */
   onFilterClose?: () => void;
@@ -46,6 +48,8 @@ type RecruitmentCompactListProps = {
   isInitialLoading?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
+  /** 検索条件が受け付けられなかったか。取り直しても直らないので再試行は出さない */
+  isInvalidSearch?: boolean;
   onLoadMore?: () => void;
   onRetry?: () => void;
 };
@@ -63,6 +67,7 @@ export const RecruitmentCompactList = ({
   isInitialLoading = false,
   hasMore = false,
   isLoadingMore = false,
+  isInvalidSearch = false,
   onLoadMore,
   onRetry,
 }: RecruitmentCompactListProps) => {
@@ -92,10 +97,6 @@ export const RecruitmentCompactList = ({
       open={isFilterOpen}
       onOpenChange={({ open }) => handleFilterOpenChange(open)}
       modal={false}
-      // 非モーダルでは既定で false になる
-      closeOnInteractOutside
-      // 外側を押したときだけ閉じ、Tab で外へ出たときは下書きを残す
-      onFocusOutside={(event) => event.preventDefault()}
       finalFocusEl={() => filterTriggerRef.current}
     >
       <BrowsePanel
@@ -118,10 +119,12 @@ export const RecruitmentCompactList = ({
                 </Link>
               }
               titleAddon={
-                <Badge size="sm" variant="muted">
-                  {totalCount}
-                  <span className={styles.srOnly}>件</span>
-                </Badge>
+                isNil(totalCount) ? null : (
+                  <Badge size="sm" variant="muted">
+                    {totalCount}
+                    <span className={styles.srOnly}>件</span>
+                  </Badge>
+                )
               }
               actions={
                 <FilterDialogTrigger
@@ -186,7 +189,12 @@ export const RecruitmentCompactList = ({
             </Button>
           </div>
         ) : null}
-        {!isLoading && !onRetry && sessions.length === 0 ? (
+        {isInvalidSearch ? (
+          <p role="alert" className={styles.compactList_notice}>
+            {INVALID_SEARCH_MESSAGE}
+          </p>
+        ) : null}
+        {!isLoading && !onRetry && !isInvalidSearch && sessions.length === 0 ? (
           <p className={styles.compactList_notice}>
             条件に合う募集はありません
           </p>
