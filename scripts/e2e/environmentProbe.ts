@@ -18,6 +18,7 @@ import { prepareEnvironmentInputs } from './environmentInputs';
 import { acquireEnvironmentLock } from './environmentLock';
 import { createEnvironmentPlan } from './environmentOwnership';
 import { environmentLeaseSchema } from './environmentSchema';
+import { readStartFailure } from './environmentStartFailure';
 import {
   delay,
   ensureGateQueue,
@@ -37,8 +38,11 @@ import type {
   EnvironmentManifest,
   EnvironmentRunPhase,
 } from './environmentSchema';
+import type { StartFailure } from './environmentStartFailure';
 
 const PORTS = ISOLATED_SUPABASE_PORTS;
+// CLIの既定のpublic.ecr.awsは、CIの共用IPで匿名取得の上限に当たる。公式が同じイメージを配るghcr.ioを使う。
+const IMAGE_REGISTRY = 'ghcr.io';
 const EXCLUDED_SERVICES = [
   'realtime',
   'imgproxy',
@@ -362,6 +366,7 @@ const probeWithSignal = async (
       status: 'verified' | 'mismatch' | 'not-reached';
     } = { check: null, status: 'not-reached' };
     let failurePhase: EnvironmentRunPhase | undefined;
+    let startFailure: StartFailure | undefined;
     isLifecycleOwner = true;
     const result = await runEnvironment(manifest, {
       docker: createDockerDriver((args) => run('docker', args)),
@@ -394,16 +399,23 @@ const probeWithSignal = async (
         )
           throw new Error('起動前にconfigが変更されました。');
         signal.throwIfAborted();
-        await runLocalCommand(
-          'supabase',
-          ['start', '--workdir', workdir, '--exclude', EXCLUDED_SERVICES],
-          {
-            cwd: workdir,
-            env,
-            signal,
-            log: join(workdir, 'start.private.log'),
-          },
-        );
+        const log = join(workdir, 'start.private.log');
+        try {
+          await runLocalCommand(
+            'supabase',
+            ['start', '--workdir', workdir, '--exclude', EXCLUDED_SERVICES],
+            {
+              cwd: workdir,
+              env: { ...env, SUPABASE_INTERNAL_IMAGE_REGISTRY: IMAGE_REGISTRY },
+              signal,
+              log,
+            },
+          );
+        } catch (error) {
+          // 中断で止めたCLIの出力からは、起動の失敗の原因を読み取らない。
+          if (!signal.aborted) startFailure = await readStartFailure(log);
+          throw error;
+        }
         // startがseedまで完了した事実を、後続検査やcleanupの成否から分離する。
         hasReplayedMigrations = true;
       },
@@ -493,6 +505,7 @@ const probeWithSignal = async (
         result.passed && (catalogState.check?.schemaParityPassed ?? false),
       cleanup: result.manifest.cleanup,
       ...(isNil(failurePhase) ? {} : { failurePhase }),
+      ...(isNil(startFailure) ? {} : { startFailure }),
     };
     writeArtifact(
       worktreeRoot,

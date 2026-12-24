@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -13,6 +13,14 @@ const openStory = async (page: Page, id: string) => {
 
 const desktop = { width: 1920, height: 1080 };
 const mobile = { width: 390, height: 844 };
+
+const userSections = ['主催中の募集', '遊んだセッション', '書いたレビュー'];
+
+const boxOf = async (target: Locator) => {
+  const box = await target.boundingBox();
+  if (box === null) throw new Error('要素が表示されていません');
+  return box;
+};
 
 // スマホでは詳細の目次を「目次」ボタンのダイアログで開く。
 for (const target of [
@@ -131,6 +139,78 @@ test(
     });
     await expect(link).toHaveCount(1);
     await expect(link).toHaveAttribute('href', '/profile');
+  },
+);
+
+test(
+  'PC のユーザー詳細はプロフィールを左、節を右に並べ、節の右に目次を出す',
+  {
+    tag: [
+      '@case:storybook-user-detail-layout-desktop',
+      '@variant:layout-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(desktop);
+    await openStory(page, 'pages-users-詳細--own-profile');
+    const profile = await boxOf(page.getByRole('region', { name: 'しおり' }));
+    const toc = await boxOf(page.getByRole('navigation', { name: '目次' }));
+    for (const name of userSections) {
+      const section = await boxOf(
+        page.getByRole('region', { name, exact: true }),
+      );
+      expect(section.x).toBeGreaterThanOrEqual(profile.x + profile.width);
+      expect(toc.x).toBeGreaterThanOrEqual(section.x + section.width);
+    }
+    await expect(
+      page.getByRole('button', { name: '目次', exact: true }),
+    ).toBeHidden();
+    await expect(
+      page.getByRole('link', { name: 'プロフィールを編集' }),
+    ).toBeVisible();
+  },
+);
+
+test(
+  'スマホのユーザー詳細はプロフィールのあとに節を1列で並べ、目次を下から開く',
+  {
+    tag: [
+      '@case:storybook-user-detail-layout-mobile',
+      '@variant:layout-390',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await openStory(page, 'pages-users-詳細--own-profile-mobile');
+    let above = await boxOf(page.getByRole('region', { name: 'しおり' }));
+    for (const name of userSections) {
+      const section = await boxOf(
+        page.getByRole('region', { name, exact: true }),
+      );
+      expect(section.y).toBeGreaterThanOrEqual(above.y + above.height);
+      // 横に並んでいれば、左右の範囲が重ならない
+      expect(section.x).toBeLessThan(above.x + above.width);
+      expect(above.x).toBeLessThan(section.x + section.width);
+      above = section;
+    }
+    // 右の目次は出さず、ボタンで開く
+    await expect(page.getByRole('navigation', { name: '目次' })).toBeHidden();
+    await page
+      .getByRole('button', { name: '目次', exact: true })
+      .filter({ visible: true })
+      .click();
+    const toc = page.getByRole('dialog', { name: '目次' });
+    await expect(toc.getByRole('link')).toHaveText(userSections);
+    // 開くときの動きが終わると、画面の下端に付く
+    await expect
+      .poll(async () => {
+        const { y, height } = await boxOf(toc);
+        return Math.round(y + height);
+      })
+      .toBe(mobile.height);
+    expect((await boxOf(toc)).y).toBeGreaterThan(0);
   },
 );
 

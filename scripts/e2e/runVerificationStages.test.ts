@@ -5,6 +5,7 @@ import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { runLocalCommand } from './environmentCommands';
 import { acquireEnvironmentLock } from './environmentLock';
 import { captureInputs } from './fingerprint';
+import { rateLimitedStartFailure } from './fixtures/environmentStartFailure';
 import { appFixture } from './fixtures/isolatedApp';
 import { verificationFixture } from './fixtures/verification';
 import { runVerificationStages } from './runVerificationStages';
@@ -310,6 +311,59 @@ describe('verification stage失敗の保持', () => {
       [],
       expect.objectContaining({ verification: expect.any(Function) }),
     );
+  });
+
+  it.each([
+    'integration',
+    'isolated',
+    'app-chromium',
+  ] as const)('%sの環境が起動に失敗したら、段階と原因を実行の記録に残す', async (stageId) => {
+    const fixture = setup();
+    const environment = {
+      ...fixture.environment,
+      failurePhase: 'start',
+      startFailure: rateLimitedStartFailure,
+    };
+    const failed = { ...fixture.result(), status: 'failed', environment };
+    if (stageId === 'integration') mocks.integration.mockResolvedValue(failed);
+    else if (stageId === 'isolated') mocks.isolated.mockResolvedValue(failed);
+    else
+      mocks.legacy.mockResolvedValue({
+        status: 'failed',
+        projects: [
+          {
+            ...fixture.legacyResult('chromium'),
+            status: 'failed',
+            environment,
+            results: null,
+          },
+        ],
+        results: null,
+      });
+    const { runs } = await runVerificationStages(fixture.input);
+    expect(runs.find((run) => run.stageId === stageId)).toMatchObject({
+      status: 'failed',
+      environmentFailure: { phase: 'start', start: rateLimitedStartFailure },
+    });
+    for (const run of runs)
+      if (run.stageId !== stageId)
+        expect(run).not.toHaveProperty('environmentFailure');
+  });
+
+  it('起動の途中で中断した環境は、起動の失敗として記録しない', async () => {
+    const fixture = setup();
+    mocks.integration.mockImplementation(async () => {
+      fixture.controller.abort();
+      return {
+        ...fixture.result(),
+        status: 'failed',
+        environment: { ...fixture.environment, failurePhase: 'start' },
+      };
+    });
+    const { runs } = await runVerificationStages(fixture.input);
+    const run = runs.find(({ stageId }) => stageId === 'integration');
+    expect(run?.status).toBe('failed');
+    expect(run).not.toHaveProperty('environmentFailure');
   });
 
   it.each([

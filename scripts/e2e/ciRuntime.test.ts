@@ -16,6 +16,7 @@ import {
   ciRuntimeFixture,
   ciRuntimeSkippedLegacyFixture,
 } from './fixtures/ciRuntime';
+import { rateLimitedStartFailure } from './fixtures/environmentStartFailure';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { readArtifact } from './ledgerArtifacts';
@@ -306,6 +307,37 @@ describe('CI worker', () => {
         phase: 'receipt',
         verificationId: run.verificationId,
         cleanup: 'unknown',
+      }),
+    );
+    expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
+  });
+
+  it('環境の起動に失敗したstageと原因を公開診断へ渡す', async () => {
+    const { receipt } = setup.fixture.shards['legacy-mobile'].verification;
+    const run = structuredClone(receipt);
+    const failed = run.execution?.runs[0];
+    if (!failed) throw new Error('実行fixtureがありません。');
+    const environmentFailure = {
+      phase: 'start' as const,
+      start: rateLimitedStartFailure,
+    };
+    run.status = 'failed';
+    failed.status = 'failed';
+    failed.environmentFailure = environmentFailure;
+    vi.mocked(runVerification).mockResolvedValueOnce(run);
+    vi.mocked(loadVerificationArtifacts).mockImplementationOnce(() => {
+      throw new Error('独立IDのreceiptが失敗しました');
+    });
+    const onProgress = vi.fn();
+    await expect(
+      runCiShard(root, env, 'legacy-mobile', signal, onProgress),
+    ).rejects.toThrow('receipt');
+    expect(onProgress).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        phase: 'receipt',
+        environmentFailures: [
+          { stageId: failed.stageId, ...environmentFailure },
+        ],
       }),
     );
     expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
