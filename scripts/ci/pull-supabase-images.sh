@@ -3,19 +3,21 @@
 #
 # supabase start に任せると、レジストリの混雑で取得に失敗したときに、理由が残らないまま
 # job が落ちる。ここで取得先を替えながら取り直し、失敗の理由もログに出す。
-# CLI は既定の名前（public.ecr.aws/supabase/<名前>）のイメージが手元にあれば pull しない。
+# CLI は、起動で指定した取得元の名前（<取得元>/supabase/<名前>）のイメージが手元にあれば pull しない。
 set -euo pipefail
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 # shellcheck source=scripts/lib/supabase-images.sh
 source "${ROOT}/scripts/lib/supabase-images.sh"
 
-REGISTRIES=(public.ecr.aws/supabase ghcr.io/supabase)
+IMAGE_REGISTRY="$(supabase_image_registry "${ROOT}")"
+# public.ecr.aws は CI の共用 IP で匿名取得の上限に当たりやすいので、控えに回す。
+REGISTRIES=("${IMAGE_REGISTRY}/supabase" public.ecr.aws/supabase)
 MAX_ROUNDS=4
 PULL_TIMEOUT=180
 
 pull_image() {
-  local name="$1" target="public.ecr.aws/supabase/$1" round registry
+  local name="$1" target="${IMAGE_REGISTRY}/supabase/$1" round registry
   for ((round = 1; round <= MAX_ROUNDS; round++)); do
     for registry in "${REGISTRIES[@]}"; do
       if timeout "${PULL_TIMEOUT}" docker pull -q "${registry}/${name}"; then

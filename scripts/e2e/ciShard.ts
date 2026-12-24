@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { createCiCheckError } from './ciCheckFailure';
 import {
   assertCiUnchanged,
@@ -119,6 +121,10 @@ export const runCiShard = async (
           ),
         }
       : {}),
+    environmentFailures: (run.execution?.runs ?? []).flatMap(
+      ({ stageId, environmentFailure }) =>
+        isNil(environmentFailure) ? [] : [{ stageId, ...environmentFailure }],
+    ),
     // 未起動stageやテスト失敗も後始末の照合条件を満たさないため、回収漏れと断定しない。
     cleanup:
       run.execution &&

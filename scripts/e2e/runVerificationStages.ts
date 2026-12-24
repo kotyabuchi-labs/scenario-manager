@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { toPublicEnvironmentFailure } from './environmentStartFailure';
 import { planGateRun, reportGateStage, reportGateStep } from './gateQueue';
 import { readArtifact } from './ledgerArtifacts';
 import { runIntegrationEnvironment } from './runIntegrationCheck';
@@ -25,6 +26,7 @@ import type {
   VitestRunnerSelection,
 } from './runnerSelection';
 import type { VerificationStageHooks } from './verificationContext';
+import type { VerificationReceipt } from './verificationReceiptSchema';
 import type {
   VerificationContext,
   VerificationStageResult,
@@ -113,7 +115,22 @@ export const runVerificationStages = async (input: {
       };
     },
   );
-  const runs: { stageId: string; runId: string | null; status: string }[] = [];
+  const runs: NonNullable<VerificationReceipt['execution']>['runs'] = [];
+  /** 環境が起動しなかった段は、テストの失敗と区別できるよう原因を添えて記録する。 */
+  const record = (
+    run: (typeof runs)[number],
+    environment: Parameters<typeof toPublicEnvironmentFailure>[0],
+  ) => {
+    // 中断で止めた環境は起動の失敗に数えない。原因を分類できていれば、中断より前の失敗。
+    const environmentFailure =
+      dockerSignal.aborted && isNil(environment?.startFailure)
+        ? undefined
+        : toPublicEnvironmentFailure(environment);
+    runs.push({
+      ...run,
+      ...(isNil(environmentFailure) ? {} : { environmentFailure }),
+    });
+  };
   const stageFor = (id: string) => {
     const stage = stages.find(({ context }) => context.stageId === id);
     if (isNil(stage)) throw new Error('予定したstageがありません。');
@@ -225,11 +242,14 @@ export const runVerificationStages = async (input: {
         integration.cleanup = integrationResult.environment?.cleanup ?? null;
         if (!isNil(integrationResult.evidence))
           integration.evidence.result = integrationResult.evidence;
-        runs.push({
-          stageId: 'integration',
-          runId: integrationResult.runId,
-          status: integrationResult.status,
-        });
+        record(
+          {
+            stageId: 'integration',
+            runId: integrationResult.runId,
+            status: integrationResult.status,
+          },
+          integrationResult.environment,
+        );
         finish('integration', integrationResult.status);
         if (integrationResult.status !== 'passed') {
           integration.processCleanup.errorCount++;
@@ -264,11 +284,14 @@ export const runVerificationStages = async (input: {
         isolated.cleanup = isolatedResult.environment?.cleanup ?? null;
         if (!isNil(isolatedResult.evidence))
           isolated.evidence.result = isolatedResult.evidence;
-        runs.push({
-          stageId: 'isolated',
-          runId: isolatedResult.runId,
-          status: isolatedResult.status,
-        });
+        record(
+          {
+            stageId: 'isolated',
+            runId: isolatedResult.runId,
+            status: isolatedResult.status,
+          },
+          isolatedResult.environment,
+        );
         finish('isolated', isolatedResult.status);
         openStorybook();
         if (isolatedResult.status !== 'passed') {
@@ -321,11 +344,14 @@ export const runVerificationStages = async (input: {
             resultsChecked: hasCompleteLegacyResult,
           };
           if (project.status !== 'passed') stage.processCleanup.errorCount++;
-          runs.push({
-            stageId: stage.context.stageId,
-            runId: project.runId ?? null,
-            status: project.status,
-          });
+          record(
+            {
+              stageId: stage.context.stageId,
+              runId: project.runId ?? null,
+              status: project.status,
+            },
+            project.environment,
+          );
           return stage;
         });
         finish('app', hasCompleteLegacyResult ? 'passed' : 'failed');

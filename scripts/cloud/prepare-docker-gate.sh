@@ -3,9 +3,9 @@
 # （test:integration:local・test:e2e:legacy:local・quality:changed の専用 Supabase 段）を
 # 回せるように準備する。PC では使わない。
 #
-# クラウドのプロキシは public.ecr.aws のイメージ本体（CloudFront 配信）を通さないため、
-# Google の Docker Hub ミラー（mirror.gcr.io）から取り、Supabase CLI が既定で探す
-# public.ecr.aws/supabase/<名前> の名前を付け直す。CLI は手元にあるイメージを pull しない。
+# クラウドで取れると確かめてある Google の Docker Hub ミラー（mirror.gcr.io）から取り、
+# 専用 Supabase の起動で CLI が探す名前（<取得元>/supabase/<名前>）を付け直す。
+# CLI は手元にあるイメージを pull しない。
 set -euo pipefail
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -14,6 +14,7 @@ BIN_DIR="${HOME}/.local/bin"
 # shellcheck source=scripts/lib/supabase-images.sh
 source "${ROOT}/scripts/lib/supabase-images.sh"
 CLI_VERSION="$(supabase_cli_version "${ROOT}")"
+IMAGE_REGISTRY="$(supabase_image_registry "${ROOT}")"
 
 start_dockerd() {
   if docker info >/dev/null 2>&1; then
@@ -47,7 +48,7 @@ install_cli() {
 pull_images() {
   list_supabase_images "${ROOT}" |
     while read -r image; do
-      local target="public.ecr.aws/supabase/${image##*/}"
+      local target="${IMAGE_REGISTRY}/supabase/${image##*/}"
       if docker image inspect "${target}" >/dev/null 2>&1; then
         echo "取得済み: ${target}"
         continue
