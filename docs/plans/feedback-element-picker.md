@@ -427,7 +427,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 10-1. 選ばれた要素
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.admin.shown`、`feedback.element.access.detail-hidden`
 - 対象ファイル: `[id]/_components/FeedbackElementInfo.tsx` と Story（新規）、`e2e/fixtures/{feedbackElement,actors,test}.ts`、`e2e/ledger/fixtures.json`、`e2e/isolated/feedback-element.spec.ts`（新規）、`e2e/pages/feedback-detail-page.ts`
@@ -435,7 +435,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 10-2. 画像とコピー
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `feedback.element.admin.image`、`feedback.element.admin.image-missing`、`feedback.element.admin.snapshot-notice`、`feedback.element.admin.copy-selector`
 - 対象ファイル: `FeedbackElementInfo.tsx`、テスト、`.storybook/tests/feedback-element-admin.spec.ts`（新規）
@@ -449,7 +449,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 11-1. ビルドの環境変数
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（`feedback.rule.app-version-of-sender` を本番で成り立たせる）
 - 対象ファイル: `.github/workflows/deploy-cloudflare.yml`
@@ -457,7 +457,7 @@ R2 を伴うもの: `next start` に R2 は無い。統合テストで、実際�
 
 ### Step 11-2. 文書
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.claude/rules/tdd-workflow.md`（「統合テストの fixture は日程と参加申請しか無い」が古い）、`docs/testing/e2e-fixtures.md`
 - 変更内容: fixture の説明を今の状態に合わせ、偽の R2 の使い方を足す

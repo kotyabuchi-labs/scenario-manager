@@ -20,6 +20,15 @@ workerは秘密設定と最新manifest/ownerを再照合し、running状態・lo
 
 RPCが作ったtime blockは所有session内で収集し、同じcaseの関連userを確認してjournalへ保存する。親削除前にはincoming FKの参照が残っていないことも確認し、未知participant等をCASCADEやSET NULLで巻き込まない。削除済みIDの再出現は残留として報告する。削除失敗・所有不一致・観測/保存失敗はincompleteとし、親への削除を止める。
 
+## 統合テストのR2
+
+R2に画像を置く・読む・消す処理の統合テストは、`src/__tests__/helpers/integrationBucket.ts`のメモリー上のバケットを使う。差し替えは`vitest.integration.verified.setup.ts`が共通で行い（bindingは`FEEDBACK_SCREENSHOTS`）、テストの側では何もしなくてよい。保存先より上の処理（`src/lib/storage`）とDBは実物を通す。
+
+- `storedObjects()`で、残っている画像のキー・中身・形式を確かめる。送ったバイト列と一致するかもここで見る。
+- `failNextBucketOperation('delete')`で、次の操作を1回だけ失敗させる。第2引数の回数だけ成功させてから失敗させることもできる。
+- 中身と失敗の予約は、同じsetupがテストごとに消す。
+- isolatedの環境にはR2が無い。`feedback-element`のfixtureは、画像があることをDBに記録するだけで、画像の実体は置かない。画像の表示はStorybook、認可とバイト列の一致は統合テストで確かめる。
+
 ## 本番buildの分離
 
 新経路は固定app port **23100**。初期候補57300から43100へ変更した後、Linuxの既定動的範囲も避けるため23100へ移した。定義は `e2e/isolatedRuntime.ts`、詳細は [ポート方針](./isolated-runtime-ports.md) を参照。既存プロセスを停止せず、実行ごとに空きportを自動選択する方式でもない。
