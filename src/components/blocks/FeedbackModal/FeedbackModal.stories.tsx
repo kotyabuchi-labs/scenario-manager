@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 
+import { SamplePage } from './__mocks__/SamplePage';
 import {
   checkRateLimitAction,
   createFeedbackAction,
@@ -231,6 +232,34 @@ export const Interactive: Story = {
         />
       </>
     );
+  },
+};
+
+export const PickElement: Story = {
+  name: '画面の要素を選ぶ',
+  // ダイアログを隠す間に、親へ閉じる通知が届いても選び続けられるかを見るため、開閉を持たせる
+  render: (args) => {
+    const [open, setOpen] = useState(true);
+
+    return (
+      <>
+        <SamplePage />
+        <Button onClick={() => setOpen(true)}>送るダイアログを開く</Button>
+        <FeedbackModal
+          {...args}
+          open={open}
+          onOpenChange={({ open: nextOpen }) => setOpen(nextOpen)}
+        />
+      </>
+    );
+  },
+};
+
+export const PickElementMobile: Story = {
+  ...PickElement,
+  name: '画面の要素を選ぶ（スマホ）',
+  globals: {
+    viewport: { value: 'smartphone390', isRotated: false },
   },
 };
 

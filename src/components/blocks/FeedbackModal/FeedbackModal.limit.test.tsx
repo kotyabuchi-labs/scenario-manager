@@ -28,7 +28,7 @@ const postElsewhere = (title: string) => {
   formData.set('category', FeedbackCategories.BUG.value);
   formData.set('title', title);
   formData.set('description', '本文');
-  return createFeedbackAction(formData);
+  return createFeedbackAction(formData, null);
 };
 
 const openDialog = async () => {
