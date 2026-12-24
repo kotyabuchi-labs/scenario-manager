@@ -1,11 +1,9 @@
 [
   "notifications.a11y.no-link-row",
-  "notifications.create.application-received-keeper",
   "notifications.create.bulk-rejected",
   "notifications.create.keeper-replaced",
   "notifications.create.no-notice-on-scenario-cleared",
   "notifications.create.no-voter-notice",
-  "notifications.create.participant-withdrawn-keeper",
   "notifications.create.scenario-decided",
   "notifications.display.bulk-rejected",
   "notifications.display.keeper-replaced",

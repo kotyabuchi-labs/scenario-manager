@@ -85,6 +85,27 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // 作成者がプレイヤーになり、キーパーと承認済み参加者の2人を GM として招待する。
+  'session-create-invited-keeper': {
+    operators: { 'invited-keepers': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 作成者でない GM が辞退する。GM の枠で申請中の人の行は fixture が作る。
+  'session-keeper-withdrawal': {
+    operators: { 'keeper-vacates': 'keeper-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
   // 申請者が申請し、作成者に参加申請が届いた通知ができる。申請者の参加の行は Action が作る。
   'notifications-create-application-received': {
     operators: {

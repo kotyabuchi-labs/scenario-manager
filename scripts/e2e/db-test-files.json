@@ -159,6 +159,10 @@
       "reason": "所有fixtureと実利用者JWTで、セッション作成RPCの本人拘束、匿名拒否と失敗時の全rollbackを検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/__tests__/keeperWithdrawal.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、作成者でない GM の辞退が、セッションの GM を空にして主催者の権限を外し、作成者が GM の枠の申請を承認できる状態に戻すことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/__tests__/participationNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加の出来事のActionが作る通知の種類・受け手・操作した人を、各利用者の通知を読み直して検証する。"
     },

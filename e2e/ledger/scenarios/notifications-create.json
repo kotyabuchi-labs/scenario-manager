@@ -56,7 +56,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.application-received"]
+        "satisfies": [
+          "notifications.create.application-received",
+          "notifications.create.application-received-keeper"
+        ]
       },
       {
         "caseId": "notifications-create-application-approved",
@@ -194,7 +197,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "notifications.create.no-self-notice",
-          "notifications.create.participant-withdrawn"
+          "notifications.create.participant-withdrawn",
+          "notifications.create.participant-withdrawn-keeper"
         ]
       },
       {

@@ -35,8 +35,13 @@ const feedbackSchema = z.strictObject({
 });
 const optionsSchema = z.strictObject({
   // 'reserve-for-rpc' は create_session_transaction で作るcase用で、行を作らずIDだけを持つ。
+  // 'reserve-for-rpc-with-keeper' は、承認済み参加者に加えてキーパーも招待するcase用。
   session: z
-    .union([z.literal('reserve-for-rpc'), sessionSchema])
+    .union([
+      z.literal('reserve-for-rpc'),
+      z.literal('reserve-for-rpc-with-keeper'),
+      sessionSchema,
+    ])
     .default(() => sessionSchema.parse({})),
   feedback: z.union([z.literal(false), feedbackSchema]).default(false),
 });
@@ -228,20 +233,19 @@ const reserveSessionForRpc = async (
   admin: Admin,
   journal: FixtureJournal,
   ids: Ids,
+  invited: readonly ('confirmed-player' | 'keeper-only')[],
 ): Promise<SessionFixture> => {
   const sessionId = ulid();
+  const participantIds = ['creator-only' as const, ...invited].map(
+    (kind) => ids[kind],
+  );
   const resources: FixtureResource[] = [
     { kind: 'game_sessions', id: sessionId, createdBy: ids['creator-only'] },
-    {
-      kind: 'session_participants',
+    ...participantIds.map((userId) => ({
+      kind: 'session_participants' as const,
       sessionId,
-      userId: ids['creator-only'],
-    },
-    {
-      kind: 'session_participants',
-      sessionId,
-      userId: ids['confirmed-player'],
-    },
+      userId,
+    })),
   ];
   for (const resource of resources) await journal.reserve(resource);
   return {
@@ -268,8 +272,7 @@ const reserveSessionForRpc = async (
           { game_session_id: sessionId, created_by_id: ids['creator-only'] },
         ]) ||
         !isNil(participants.error) ||
-        !userIds.has(ids['creator-only']) ||
-        !userIds.has(ids['confirmed-player'])
+        !participantIds.every((userId) => userIds.has(userId))
       )
         throw new Error('通知fixtureでRPCが作った行を確かめられません。');
       for (const resource of resources) await journal.record(resource);
@@ -377,8 +380,16 @@ export const createNotificationFixture = async (
     },
   );
   const session =
-    options.session === 'reserve-for-rpc'
-      ? await reserveSessionForRpc(admin, journal, ids)
+    options.session === 'reserve-for-rpc' ||
+    options.session === 'reserve-for-rpc-with-keeper'
+      ? await reserveSessionForRpc(
+          admin,
+          journal,
+          ids,
+          options.session === 'reserve-for-rpc'
+            ? ['confirmed-player']
+            : ['confirmed-player', 'keeper-only'],
+        )
       : await createSession(admin, journal, ids, options.session);
   const feedback =
     options.feedback === false
