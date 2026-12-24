@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exampleFeedback, feedbackViewerId } from '../__mocks__/feedbackMocks';
 import { createCommentAction } from '../actions';
 
-import { seedFeedbackDb, supabaseServer } from '@/__tests__/helpers/feedbackDb';
+import {
+  isCountRequest,
+  seedFeedbackDb,
+  supabaseServer,
+} from '@/__tests__/helpers/feedbackDb';
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
 import { FeedbackCategories } from '@/db/enum';
 import { err } from '@/types/result';
@@ -157,7 +161,7 @@ describe('投稿とコメントの回数の制限', () => {
       ];
       for (const fail of failures) {
         seed({
-          respond: ({ method }) => (method === 'HEAD' ? fail() : undefined),
+          respond: (request) => (isCountRequest(request) ? fail() : undefined),
         });
 
         expect(await post('数えられない投稿')).toEqual(

@@ -159,7 +159,8 @@ export const getScenarioCategoryCounts = async (
     const supabase = await createDbClient();
     const { count: allCount, error: allError } = await supabase
       .from('scenarios')
-      .select('*', { count: 'exact', head: true });
+      .select('*', { count: 'exact' })
+      .limit(0);
 
     if (allError) {
       return err(new Error(allError.message));
@@ -173,12 +174,14 @@ export const getScenarioCategoryCounts = async (
     const [favoriteResult, playedResult] = await Promise.all([
       supabase
         .from('user_scenario_preferences')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact' })
+        .limit(0)
         .eq(PREFERENCE_COLUMNS.userId, userId)
         .eq(PREFERENCE_COLUMNS.isLike, true),
       supabase
         .from('user_scenario_preferences')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact' })
+        .limit(0)
         .eq(PREFERENCE_COLUMNS.userId, userId)
         .eq(PREFERENCE_COLUMNS.isPlayed, true),
     ]);
