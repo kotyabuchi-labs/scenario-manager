@@ -100,7 +100,7 @@ export const getUserPlayRecords = async (
           game_session_id, session_name, session_phase, keeper_id, schedule_date, scheduled_at,
           scenario:scenarios(scenario_id, name, system:scenario_systems(name)),
           participants:session_participants(user_id, participant_type, user:users(nickname, image)),
-          profile_participant:session_participants(),
+          profile_participant:session_participants(user_id),
           schedule_blocks:game_schedule_time_blocks(start_at, end_at)
         `)
         .eq('profile_participant.user_id', userId)

@@ -10,11 +10,10 @@ const baseParticipant: ParticipantWithUser = {
   userId: '01HUSER0000000000000000001',
   participantType: 'PLAYER',
   participantStatus: 'CONFIRMED',
-  applicationMessage: null,
   appliedAt: '2026-02-01T10:00:00Z',
   approvedAt: '2026-02-01T10:00:00Z',
   characterSheetUrl: null,
-  withdrawalReason: null,
+  hasCharacterSheet: false,
   createdAt: '2026-02-01T10:00:00Z',
   updatedAt: '2026-02-01T10:00:00Z',
   user: {
@@ -113,6 +112,7 @@ export const CreatorAsPlayerWithSubmittedCS: Story = {
     participant: createParticipant({
       participantType: 'PLAYER',
       characterSheetUrl: 'https://example.com/cs/1',
+      hasCharacterSheet: true,
       userId: '01HPLAYER00000000000000001',
       user: {
         userId: '01HPLAYER00000000000000001',
@@ -131,6 +131,7 @@ export const CreatorAsPlayerWithoutCS: Story = {
     participant: createParticipant({
       participantType: 'PLAYER',
       characterSheetUrl: null,
+      hasCharacterSheet: false,
       userId: '01HPLAYER00000000000000002',
       user: {
         userId: '01HPLAYER00000000000000002',
@@ -147,6 +148,7 @@ export const PlayerSubmittedCS: Story = {
     participant: createParticipant({
       participantType: 'PLAYER',
       characterSheetUrl: 'https://example.com/cs/2',
+      hasCharacterSheet: true,
       userId: '01HPLAYER00000000000000003',
       user: {
         userId: '01HPLAYER00000000000000003',
@@ -164,6 +166,7 @@ export const PlayerMissingCS: Story = {
     participant: createParticipant({
       participantType: 'PLAYER',
       characterSheetUrl: null,
+      hasCharacterSheet: false,
       userId: '01HPLAYER00000000000000004',
       user: {
         userId: '01HPLAYER00000000000000004',
@@ -180,6 +183,7 @@ export const Spectator: Story = {
     participant: createParticipant({
       participantType: 'SPECTATOR',
       characterSheetUrl: null,
+      hasCharacterSheet: false,
       userId: '01HSPECTATOR0000000000001',
       user: {
         userId: '01HSPECTATOR0000000000001',

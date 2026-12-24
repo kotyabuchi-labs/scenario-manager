@@ -49,11 +49,7 @@ export type ApplyToSessionInput = {
  */
 export type ParticipantResult = Pick<
   SessionParticipantRow,
-  | 'sessionId'
-  | 'userId'
-  | 'participantType'
-  | 'participantStatus'
-  | 'applicationMessage'
+  'sessionId' | 'userId' | 'participantType' | 'participantStatus'
 >;
 
 /**
@@ -150,7 +146,6 @@ export const applyToSession = async (
           userId,
           participantType: input.participantType,
           participantStatus: ParticipantStatuses.PENDING.value,
-          applicationMessage: input.applicationMessage ?? null,
         });
       }
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_APPLIED));
@@ -178,7 +173,6 @@ export const applyToSession = async (
       userId: userId,
       participantType: input.participantType,
       participantStatus: ParticipantStatuses.PENDING.value,
-      applicationMessage: input.applicationMessage ?? null,
     });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -231,7 +225,7 @@ export const approveApplication = async (
     // 参加申請の存在確認
     const { data: participant } = await supabase
       .from('session_participants')
-      .select('participant_type, participant_status, application_message')
+      .select('participant_type, participant_status')
       .eq('session_id', sessionId)
       .eq('user_id', applicantUserId)
       .maybeSingle();
@@ -297,7 +291,6 @@ export const approveApplication = async (
       userId: applicantUserId,
       participantType: participant.participant_type,
       participantStatus: ParticipantStatuses.CONFIRMED.value,
-      applicationMessage: participant.application_message,
     });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

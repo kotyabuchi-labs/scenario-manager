@@ -166,7 +166,7 @@ export const getScenarioSessions = async (
         participants:session_participants(
           participant_type, participant_status, user:users(user_id, nickname, image)
         ),
-        viewer:session_participants()
+        viewer:session_participants(user_id)
       `)
       .eq('scenario_id', scenarioId)
       .neq('session_phase', 'CANCELLED');
@@ -174,7 +174,7 @@ export const getScenarioSessions = async (
     if (isNil(viewerUserId)) {
       query.eq('visibility', 'PUBLIC');
     } else {
-      // viewer は公開判定のためだけの埋め込み（列は取らない）。閲覧者本人の、参加をやめていない
+      // viewer は公開判定のためだけの埋め込み。閲覧者本人の、参加をやめていない
       // 参加者行だけに絞り、「PUBLIC か、viewer が空でない（GM・参加者である）」セッションを残す。
       // 表示用の参加者（participants）は全員分のまま。
       query
@@ -193,7 +193,8 @@ export const getScenarioSessions = async (
     const sessions: SessionWithKeeper[] = (data ?? []).map((session) => {
       const { participants, max_participant_count: maxCount } = session;
       const keeper = participants.find(
-        (participant) => participant.participant_type === 'KEEPER',
+        ({ participant_type, participant_status }) =>
+          participant_type === 'KEEPER' && participant_status === 'CONFIRMED',
       )?.user;
 
       return {

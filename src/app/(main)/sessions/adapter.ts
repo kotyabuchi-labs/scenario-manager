@@ -92,7 +92,7 @@ export const searchPublicSessions = async (
           system:scenario_systems!inner(name, color)
         ),
         keyword_scenario:scenarios(),
-        keeper_participant:session_participants()
+        keeper_participant:session_participants(user_id)
       ` as const,
         { count: 'exact' },
       )

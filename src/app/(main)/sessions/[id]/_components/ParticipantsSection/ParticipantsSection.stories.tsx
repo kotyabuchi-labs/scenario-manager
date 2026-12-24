@@ -130,6 +130,7 @@ export const AllSheetsRegistered: Story = {
         ? {
             ...participant,
             characterSheetUrl: 'https://example.com/sheet',
+            hasCharacterSheet: true,
           }
         : participant,
     ),

@@ -59,32 +59,6 @@ export type CreateSessionResult = {
 };
 
 /**
- * セッション詳細の型（参加者・シナリオ情報含む）
- */
-export type SessionWithRelations = {
-  gameSessionId: string;
-  sessionName: string;
-  sessionDescription: string;
-  sessionPhase: string;
-  scenarioId: string | null;
-  scheduledAt: string | null;
-  recruitedPlayerCount: number | null;
-  tools: string | null;
-  isBeginnerFriendly: boolean;
-  visibility: string;
-  scenario: {
-    scenarioId: string;
-    scenarioName: string;
-  } | null;
-  participants: Array<{
-    userId: string;
-    participantType: string;
-    participantStatus: string;
-    applicationMessage: string | null;
-  }>;
-};
-
-/**
  * エラーメッセージ定数
  */
 const ERROR_MESSAGES = {
@@ -202,75 +176,5 @@ export const createSession = async (
     return err(
       e instanceof Error ? e : new Error(ERROR_MESSAGES.CREATE_FAILED),
     );
-  }
-};
-
-/**
- * セッションをIDで取得する
- */
-export const getSessionById = async (
-  sessionId: string,
-): Promise<Result<SessionWithRelations | null>> => {
-  try {
-    const supabase = await createDbClient();
-
-    const { data: session, error } = await supabase
-      .from('game_sessions')
-      .select(`
-        *,
-        scenario:scenarios(scenario_id, name),
-        participants:session_participants(
-          user_id,
-          participant_type,
-          participant_status,
-          application_message
-        )
-      `)
-      .eq('game_session_id', sessionId)
-      .maybeSingle();
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    if (isNil(session)) {
-      return ok(null);
-    }
-
-    const s = camelCaseKeys(session as Record<string, unknown>) as Record<
-      string,
-      unknown
-    >;
-
-    return ok({
-      gameSessionId: s.gameSessionId as string,
-      sessionName: s.sessionName as string,
-      sessionDescription: s.sessionDescription as string,
-      sessionPhase: s.sessionPhase as string,
-      scenarioId: s.scenarioId as string | null,
-      scheduledAt: s.scheduledAt as string | null,
-      recruitedPlayerCount: s.recruitedPlayerCount as number | null,
-      tools: s.tools as string | null,
-      isBeginnerFriendly: s.isBeginnerFriendly as boolean,
-      visibility: s.visibility as string,
-      scenario: s.scenario
-        ? {
-            scenarioId: (s.scenario as Record<string, unknown>)
-              .scenarioId as string,
-            scenarioName: (s.scenario as Record<string, unknown>)
-              .name as string,
-          }
-        : null,
-      participants: (s.participants as Array<Record<string, unknown>>).map(
-        (p) => ({
-          userId: p.userId as string,
-          participantType: p.participantType as string,
-          participantStatus: p.participantStatus as string,
-          applicationMessage: p.applicationMessage as string | null,
-        }),
-      ),
-    });
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };

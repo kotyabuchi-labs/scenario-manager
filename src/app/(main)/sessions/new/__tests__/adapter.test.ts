@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase/server', async () => {
   };
 });
 
-import { createSession, getSessionById } from '../adapter';
+import { createSession } from '../adapter';
 
 import {
   cleanupScenarios,
@@ -331,122 +331,13 @@ describe('Session Management Adapter', () => {
       if (result.success) {
         createdSessionIds.push(result.data.gameSessionId);
         // セッションの参加者を取得して確認
-        const session = await getSessionById(result.data.gameSessionId);
-        if (session.success && session.data) {
-          const creatorParticipant = session.data.participants.find(
-            (p) => p.userId === testUserId && p.participantType === 'KEEPER',
-          );
-          expect(creatorParticipant).toBeDefined();
-        }
-      }
-    });
-  });
-
-  describeIfServiceRole('getSessionById', () => {
-    // T-GS-001: 存在するセッションIDでセッションを取得できる
-    itIfServiceRole(
-      '存在するセッションIDでセッションを取得できる',
-      async () => {
-        // まずセッションを作成
-        const input: CreateSessionInput = {
-          invitedMembers: [],
-          sessionName: '取得テスト用セッション',
-          sessionDescription: 'テスト',
-          scheduleCandidates: [],
-          isBeginnerFriendly: false,
-          visibility: 'PUBLIC',
-          scheduleType: 'later',
-          creatorParticipantType: 'KEEPER',
-        };
-        const createResult = await createSession(input, testUserId);
-        expect(createResult.success).toBe(true);
-        if (!createResult.success) return;
-
-        createdSessionIds.push(createResult.data.gameSessionId);
-        const sessionId = createResult.data.gameSessionId;
-        const result = await getSessionById(sessionId);
-
-        expect(result.success).toBe(true);
-        if (result.success && result.data) {
-          expect(result.data.gameSessionId).toBe(sessionId);
-          expect(result.data).toHaveProperty('sessionName');
-          expect(result.data).toHaveProperty('sessionDescription');
-          expect(result.data).toHaveProperty('sessionPhase');
-          expect(result.data).toHaveProperty('participants');
-        }
-      },
-    );
-
-    // T-GS-002: 存在しないセッションIDでnullを返す
-    itIfServiceRole('存在しないセッションIDでnullを返す', async () => {
-      const nonExistentSessionId = '01NONEXISTENT00000000000';
-
-      const result = await getSessionById(nonExistentSessionId);
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data).toBeNull();
-      }
-    });
-
-    // T-GS-003: セッションにシナリオ情報が含まれる
-    itIfServiceRole('セッションにシナリオ情報が含まれる', async () => {
-      // シナリオ付きでセッションを作成
-      const input: CreateSessionInput = {
-        invitedMembers: [],
-        sessionName: 'シナリオ付きセッション',
-        sessionDescription: 'テスト',
-        scenarioId,
-        scheduleCandidates: [],
-        isBeginnerFriendly: false,
-        visibility: 'PUBLIC',
-        scheduleType: 'later',
-        creatorParticipantType: 'KEEPER',
-      };
-      const createResult = await createSession(input, testUserId);
-      if (!createResult.success) return;
-
-      createdSessionIds.push(createResult.data.gameSessionId);
-      const result = await getSessionById(createResult.data.gameSessionId);
-
-      expect(result.success).toBe(true);
-      if (result.success && result.data) {
-        expect(result.data).toHaveProperty('scenario');
-        if (result.data.scenario) {
-          expect(result.data.scenario).toHaveProperty('scenarioId');
-          expect(result.data.scenario).toHaveProperty('scenarioName');
-        }
-      }
-    });
-
-    // T-GS-004: セッションに参加者情報が含まれる
-    itIfServiceRole('セッションに参加者情報が含まれる', async () => {
-      // セッションを作成（KEEPERが自動追加される）
-      const input: CreateSessionInput = {
-        invitedMembers: [],
-        sessionName: '参加者情報テスト',
-        sessionDescription: 'テスト',
-        scheduleCandidates: [],
-        isBeginnerFriendly: false,
-        visibility: 'PUBLIC',
-        scheduleType: 'later',
-        creatorParticipantType: 'KEEPER',
-      };
-      const createResult = await createSession(input, testUserId);
-      if (!createResult.success) return;
-
-      createdSessionIds.push(createResult.data.gameSessionId);
-      const result = await getSessionById(createResult.data.gameSessionId);
-
-      expect(result.success).toBe(true);
-      if (result.success && result.data) {
-        expect(Array.isArray(result.data.participants)).toBe(true);
-        if (result.data.participants.length > 0) {
-          const participant = result.data.participants[0];
-          expect(participant).toHaveProperty('userId');
-          expect(participant).toHaveProperty('participantType');
-          expect(participant).toHaveProperty('participantStatus');
-        }
+        const { data: creatorParticipant } = await getTestClient()
+          .from('session_participants')
+          .select('participant_type')
+          .eq('session_id', result.data.gameSessionId)
+          .eq('user_id', testUserId)
+          .single();
+        expect(creatorParticipant?.participant_type).toBe('KEEPER');
       }
     });
   });

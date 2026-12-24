@@ -162,6 +162,13 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-close-keeps-pending': { 'creator-only': 'creator-only' },
   'session-withdraw-phase': { 'confirmed-player': 'confirmed-player' },
   'session-approve-role-changed': { 'creator-only': 'creator-only' },
+  'session-private-fields': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
   'session-keeper-approval': { 'creator-only': 'creator-only' },
   'session-keeper-replaced': {
     'creator-only': 'creator-only',

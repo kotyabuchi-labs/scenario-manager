@@ -75,7 +75,7 @@ describe.sequential('参加の申請・辞退の規則', () => {
             .delete()
             .eq('session_id', sessionId)
             .eq('user_id', actors['keeper-only'].identity.appUserId)
-            .select();
+            .select('user_id');
           expect(cancelled).toMatchObject({ error: null, data: [] });
           expect(await read()).toEqual(initial);
 
@@ -87,7 +87,7 @@ describe.sequential('参加の申請・辞退の規則', () => {
             })
             .eq('session_id', sessionId)
             .eq('user_id', actors['confirmed-player'].identity.appUserId)
-            .select();
+            .select('user_id');
           expect(withdrawn).toMatchObject({ error: null, data: [] });
           expect(await read()).toEqual(initial);
 
