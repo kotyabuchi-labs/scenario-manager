@@ -1,0 +1,201 @@
+[
+  {
+    "scenarioId": "session-access",
+    "title": "セッションの閲覧の範囲",
+    "cases": [
+      {
+        "caseId": "session-access-read",
+        "title": "全体公開は誰でも、フォロワーのみは作成者・GM・辞退していない参加者だけが読める",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.access.public-anyone",
+          "sessions.access.followers-only-anon-denied",
+          "sessions.access.followers-only-members",
+          "sessions.access.followers-only-others-denied",
+          "sessions.access.followers-only-withdrawn-denied"
+        ]
+      },
+      {
+        "caseId": "session-access-not-found",
+        "title": "関係者でない人がフォロワーのみの詳細を開くと、存在しない ID と同じ「見つからない」になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "page:src/app/(main)/recruitments/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.access.followers-only-not-found"]
+      },
+      {
+        "caseId": "session-access-search",
+        "title": "公開の検索には、関係者にも全体公開のセッションだけが出る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/search/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.access.search-public-only"]
+      }
+    ]
+  }
+]
