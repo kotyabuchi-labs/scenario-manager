@@ -1181,6 +1181,42 @@
       "legacy": []
     },
     {
+      "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
+      "policy": [
+        {
+          "deltaId": "10e3ba5ea637fab3182ede5e3cee15ea327f1defd86e8848108529f5f1cf0ee1",
+          "reason": "コメントの契約に、投稿のコメント数がコメントの件数と同じになることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-comment.json"
+        },
+        {
+          "deltaId": "4ddee7ce3c2607bcb3ff360f11204db7116fc231a141eee63a29ba2118ff4d35",
+          "reason": "投稿の契約に、運営だけが使う項目が空のまま保存されることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "4e4ea7e31b2ec775706f2bcee1b83f2b2cb7327b3a568f2c4c64636309725307",
+          "reason": "状態の変更の契約に、状態が変わるたびに履歴が1件残ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-status.json"
+        },
+        {
+          "deltaId": "70d44e1a6a778f532126981e3ed23b7b762e3731cacd995d2548298660aff721",
+          "reason": "投稿の契約に、種類・題名・詳細の正しくない投稿を理由別に拒否することの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "a51f0623e9e8977eecc7e0d6d6349a94e8d0d4b82ad942a030f7f7f185a2281f",
+          "reason": "投稿の削除の契約に、票・コメント・状態の履歴も消えることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
+        },
+        {
+          "deltaId": "a8cb09d8a28bfc7d88933dea28e8a40d41be3c09a16b18f68d6883cda2b789ed",
+          "reason": "投稿の削除の権限の契約に、DB を直接呼んだときの拒否の期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
       "policy": [
         {

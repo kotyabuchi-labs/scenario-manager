@@ -102,7 +102,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["feedback.access.delete-author-only"]
       },
       {
         "caseId": "feedback-delete-invalid",
@@ -133,6 +134,40 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "feedback-delete-children",
+        "title": "投稿を消すと、票・コメント・状態の履歴もすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "delete-with-children",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.rule.cascade-on-delete",
+          "feedback.vote.cascade.feedback-deleted"
+        ]
       },
       {
         "caseId": "feedback-delete-images",

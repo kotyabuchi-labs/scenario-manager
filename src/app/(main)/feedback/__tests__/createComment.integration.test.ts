@@ -1,11 +1,19 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { describe, expect, test, vi } from 'vitest';
 
 import { createCommentAction } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
-import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import {
+  feedbackIdOf,
+  readFeedbackRows,
+} from '@/__tests__/helpers/integrationFeedback';
+import {
+  createIntegrationAdminClient,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
@@ -15,22 +23,12 @@ const FEEDBACK = { feedback: { status: 'NEW' } } as const;
 const CONTENT = 'あ'.repeat(1000);
 
 /** 投稿者のJWTで、投稿とそのコメントを読む。 */
-const snapshot = async ({
-  actors,
-  feedback,
-}: NotificationIntegrationFixture) => {
-  if (isNil(feedback)) throw new Error('fixtureのフィードバックがありません');
-  const { client } = actors['creator-only'];
+const snapshot = async (fixture: NotificationIntegrationFixture) => {
+  const feedbackId = feedbackIdOf(fixture);
+  const { client } = fixture.actors['creator-only'];
   const [row, comments] = await Promise.all([
-    client
-      .from('feedbacks')
-      .select('*')
-      .eq('feedback_id', feedback.feedbackId)
-      .single(),
-    client
-      .from('feedback_comments')
-      .select('*')
-      .eq('feedback_id', feedback.feedbackId),
+    client.from('feedbacks').select('*').eq('feedback_id', feedbackId).single(),
+    client.from('feedback_comments').select('*').eq('feedback_id', feedbackId),
   ]);
   if (
     !isNil(row.error) ||
@@ -40,11 +38,6 @@ const snapshot = async ({
   )
     throw new Error('利用者JWTによるフィードバックの観測に失敗しました');
   return { feedback: row.data, comments: comments.data };
-};
-
-const feedbackIdOf = ({ feedback }: NotificationIntegrationFixture) => {
-  if (isNil(feedback)) throw new Error('fixtureのフィードバックがありません');
-  return feedback.feedbackId;
 };
 
 const created = [
@@ -190,6 +183,124 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
             expect(await snapshot(fixture)).toEqual(initial);
             expect(revalidatePath).not.toHaveBeenCalled();
             completeIntegrationCheck(evidence, TARGET, 'validation');
+          },
+          FEEDBACK,
+        );
+      },
+    );
+  }
+
+  test(
+    'コメントが増えても減っても、投稿のコメント数はコメントの件数と同じになる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-comment-count',
+          variant: 'count',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'outsider' }],
+        async (fixture, evidence) => {
+          const feedbackId = feedbackIdOf(fixture);
+          const readCounts = async () => {
+            const { feedbacks, comments } = await readFeedbackRows(feedbackId);
+            return {
+              count: feedbacks[0]?.comment_count,
+              rows: comments.length,
+            };
+          };
+          expect(await readCounts()).toEqual({ count: 0, rows: 0 });
+
+          for (const [index, actor] of (
+            ['outsider', 'moderator', 'outsider'] as const
+          ).entries()) {
+            const result = await withIntegrationRequest(
+              fixture.actors[actor],
+              fixture.journal.ownerTag,
+              () => createCommentAction(feedbackId, `${index + 1}件目`),
+            );
+            expect(result.success).toBe(true);
+            expect(await readCounts()).toEqual({
+              count: index + 1,
+              rows: index + 1,
+            });
+          }
+
+          // 利用者はコメントを消せないので、管理用の接続で1件ずつ消す
+          const { comments } = await readFeedbackRows(feedbackId);
+          for (const [index, { comment_id: commentId }] of comments.entries()) {
+            const { error } = await createIntegrationAdminClient()
+              .from('feedback_comments')
+              .delete()
+              .eq('comment_id', commentId);
+            expect(error).toBeNull();
+            const rest = comments.length - index - 1;
+            expect(await readCounts()).toEqual({ count: rest, rows: rest });
+          }
+
+          // 件数が実際より少なく記録されていても、コメントを消して0未満にならない
+          const last = await withIntegrationRequest(
+            fixture.actors.outsider,
+            fixture.journal.ownerTag,
+            () => createCommentAction(feedbackId, '最後の1件'),
+          );
+          expect(last.success).toBe(true);
+          const admin = createIntegrationAdminClient();
+          const lowered = await admin
+            .from('feedbacks')
+            .update({ comment_count: 0 })
+            .eq('feedback_id', feedbackId);
+          expect(lowered.error).toBeNull();
+          const removed = await admin
+            .from('feedback_comments')
+            .delete()
+            .eq('feedback_id', feedbackId);
+          expect(removed.error).toBeNull();
+          expect(await readCounts()).toEqual({ count: 0, rows: 0 });
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+        FEEDBACK,
+      );
+    },
+  );
+
+  for (const variant of ['creator-only', 'outsider'] as const) {
+    test(
+      `${variant}は、DB を直接呼んでも運営のコメントを作れない`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'feedback-comment-official-deny',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withNotificationIntegrationFixture(
+          context,
+          [{ role: 'operator', actor: variant }],
+          async (fixture, evidence) => {
+            const feedbackId = feedbackIdOf(fixture);
+            const before = await readFeedbackRows(feedbackId);
+            const { client, identity } = fixture.actors[variant];
+
+            const { error } = await client.from('feedback_comments').insert({
+              comment_id: ulid(),
+              feedback_id: feedbackId,
+              user_id: identity.appUserId,
+              content: '運営からのお知らせです',
+              is_official: true,
+            });
+
+            expect(error?.code).toBe('42501');
+            expect(await readFeedbackRows(feedbackId)).toEqual(before);
+            completeIntegrationCheck(evidence, TARGET, 'rls');
           },
           FEEDBACK,
         );

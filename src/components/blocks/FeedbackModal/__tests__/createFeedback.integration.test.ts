@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { createFeedbackAction } from '../actions';
@@ -15,7 +16,10 @@ import {
   storedObjects,
 } from '@/__tests__/helpers/integrationBucket';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
-import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import {
+  createIntegrationAdminClient,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
@@ -82,6 +86,17 @@ const savedPost = async ({ actors }: NotificationIntegrationFixture) => {
   const [post] = posts;
   if (isNil(post)) throw new Error('投稿が保存されていません');
   return post;
+};
+
+/** ほかの利用者の投稿が増えていないことまで見るため、RLS を通さずに全件を読む。 */
+const readAllPostIds = async () => {
+  const { data, error } = await createIntegrationAdminClient()
+    .from('feedbacks')
+    .select('feedback_id')
+    .order('feedback_id');
+  if (!isNil(error) || isNil(data))
+    throw new Error('投稿の行を読み取れませんでした');
+  return data;
 };
 
 /** 続けて別の値を送れるよう、保存された投稿を本人のJWTで消す。 */
@@ -418,6 +433,135 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           });
           await expectNothingSaved(fixture);
           completeIntegrationCheck(evidence, TARGET, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    '送った投稿は、新規の状態で、運営だけが使う項目が空のまま保存される',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-create-defaults',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        OPERATOR,
+        async (fixture, evidence) => {
+          // 画面に無い項目を足して送っても、値は使われない
+          expect(
+            await send(
+              fixture,
+              formDataOf({
+                status: 'DONE',
+                priority: 'HIGH',
+                admin_note: '自分で書いたメモ',
+                merged_into_id: ulid(),
+              }),
+            ),
+          ).toMatchObject({ success: true });
+          expect(await savedPost(fixture)).toMatchObject({
+            user_id: fixture.actors['creator-only'].identity.appUserId,
+            status: 'NEW',
+            priority: null,
+            admin_note: null,
+            merged_into_id: null,
+            resolved_at: null,
+            vote_count: 0,
+            comment_count: 0,
+          });
+          completeIntegrationCheck(evidence, TARGET, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '種類・題名・詳細の正しくない投稿を理由別に拒否し、投稿を作らない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-create-invalid',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        OPERATOR,
+        async (fixture, evidence) => {
+          for (const [fields, message] of [
+            [{ category: 'UNKNOWN' }, 'カテゴリを選択してください'],
+            [{ title: '' }, 'タイトルを入力してください'],
+            [
+              { title: 'あ'.repeat(101) },
+              'タイトルは100文字以内で入力してください',
+            ],
+            [{ description: '' }, '詳細を入力してください'],
+            [
+              { description: 'あ'.repeat(2001) },
+              '詳細は2000文字以内で入力してください',
+            ],
+          ] as const) {
+            expect(await send(fixture, formDataOf(fields))).toEqual({
+              success: false,
+              error: { message },
+            });
+            await expectNothingSaved(fixture);
+          }
+          completeIntegrationCheck(evidence, TARGET, 'validation');
+        },
+      );
+    },
+  );
+
+  test(
+    'DB を直接呼んでも、ほかの利用者の投稿や、運営だけが使う項目の入った投稿は作れない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-create-direct',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        OPERATOR,
+        async ({ actors }, evidence) => {
+          const { client, identity } = actors['creator-only'];
+          const before = await readAllPostIds();
+
+          for (const change of [
+            { user_id: actors.outsider.identity.appUserId },
+            { status: 'DONE' },
+            { priority: 'HIGH' },
+            { admin_note: '自分で書いたメモ' },
+            { merged_into_id: ulid() },
+          ] as const) {
+            const { error } = await client.from('feedbacks').insert({
+              feedback_id: ulid(),
+              user_id: identity.appUserId,
+              category: 'FEATURE',
+              title: '検索の条件を保存したい',
+              description: 'よく使う条件を、次に開いたときも使いたいです。',
+              ...change,
+            });
+            expect(error?.code, Object.keys(change)[0]).toBe('42501');
+          }
+
+          expect(await readAllPostIds()).toEqual(before);
+          completeIntegrationCheck(evidence, TARGET, 'rls');
         },
       );
     },

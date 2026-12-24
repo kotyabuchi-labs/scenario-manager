@@ -6,10 +6,11 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "投稿者が要素・要素の画像・スクリーンショットを付けて送ると、投稿者の投稿1件、運営だけが読める要素の行、バケットの画像2枚が、送った値のまま保存され、一覧の再検証を求める。1枚目の画像の保存・2枚目の画像の保存・DBへの保存のどの段で失敗しても、投稿も画像も残らない。サーバーの版が変わったあとに送っても、送る人の画面に埋め込まれていたコミットIDが保存される。バケットはメモリー上の代わりを使う。",
+        "expectation": "投稿者が要素・要素の画像・スクリーンショットを付けて送ると、投稿者の投稿1件、運営だけが読める要素の行、バケットの画像2枚が、送った値のまま保存され、一覧の再検証を求める。1枚目の画像の保存・2枚目の画像の保存・DBへの保存のどの段で失敗しても、投稿も画像も残らない。サーバーの版が変わったあとに送っても、送る人の画面に埋め込まれていたコミットIDが保存される。バケットはメモリー上の代わりを使う。状態・優先度・運営メモ・統合先を足して送っても使わず、状態が新規、優先度・運営メモ・統合先が空のまま保存する。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
-          "src/components/blocks/FeedbackModal/actions.ts"
+          "src/components/blocks/FeedbackModal/actions.ts",
+          ".claude/requirements/requirements-feedback.md"
         ],
         "executions": [
           {
@@ -64,10 +65,36 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "要素の文言81文字・セレクタ1001文字・GIF・形式を偽った画像・500KBを1バイト超える画像は、投稿ごと受け付けない。文言80文字（絵文字）・セレクタ1000文字・PNG、JPEG、WebPのちょうど500KBは保存する。40桁の16進数でないコミットIDは、投稿を拒まずに無いものとして保存する。",
+        "expectation": "要素の文言81文字・セレクタ1001文字・GIF・形式を偽った画像・500KBを1バイト超える画像は、投稿ごと受け付けない。文言80文字（絵文字）・セレクタ1000文字・PNG、JPEG、WebPのちょうど500KBは保存する。40桁の16進数でないコミットIDは、投稿を拒まずに無いものとして保存する。知らない種類、空の題名、101文字の題名、空の詳細、2001文字の詳細は、理由別に拒否して何も保存しない。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
-          "src/components/blocks/FeedbackModal/schema.ts"
+          "src/components/blocks/FeedbackModal/schema.ts",
+          ".claude/requirements/requirements-feedback.md"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Action が書く feedbacks は、利用者JWTで表を直接呼んでも、ほかの利用者の投稿や、状態・優先度・運営メモ・統合先を指定した投稿を作ると 42501 で拒否され、投稿は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
+          "src/components/blocks/FeedbackModal/actions.ts",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql"
         ],
         "executions": [
           {

@@ -296,6 +296,21 @@ export const NOTIFICATION_CASES: Readonly<
     ...FEEDBACK_SESSION,
     feedback: { vote: false, officialComment: false },
   },
+  'feedback-create-defaults': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-direct': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
   'feedback-create-deny': {
     operators: { anonymous: 'anonymous' },
     ...FEEDBACK_SESSION,
@@ -370,6 +385,87 @@ export const NOTIFICATION_CASES: Readonly<
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  // 状態の履歴の件数と、運営以外が表を直接書き換えたときの拒否。
+  'feedback-status-history': {
+    operators: { history: 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'feedback-status-direct-deny': {
+    operators: { 'creator-only': 'creator-only', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  // コメント数と、運営以外が運営のコメントを直接作ったときの拒否。
+  'feedback-comment-count': {
+    operators: { count: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-comment-official-deny': {
+    operators: { 'creator-only': 'creator-only', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  // 票・公式のコメント・履歴のある投稿の削除。履歴は、準備で運営が状態を変えて戻したときにできる。
+  'feedback-delete-children': {
+    operators: { 'delete-with-children': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: true },
+    statusHistory: true,
+  },
+  // 投票。fixture は outsider の票を作る。ほかの利用者の票は、終わるまでに消える。
+  'feedback-vote-toggle': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-deny': {
+    operators: { anonymous: 'anonymous' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-invalid': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-others': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-single': {
+    operators: { outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-user-deleted': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
     statusHistory: false,
   },
   // 画像と要素の付いた投稿の削除と、要素の画像の取得。投稿は Action が作る。
