@@ -312,6 +312,7 @@ export const emptyStateIcon = css({
 
 export const emptyStateText = css({
   fontSize: 'md',
+  color: 'text.secondary',
   textAlign: 'center',
 });
 

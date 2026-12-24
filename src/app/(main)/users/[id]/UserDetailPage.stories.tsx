@@ -97,7 +97,7 @@ const loadError = new Error('公開プロフィールの取得に失敗しまし
 const reset = fn();
 export const LoadError: Story = {
   name: 'エラー',
-  render: () => <UserDetailError error={loadError} reset={reset} />,
+  render: () => <UserDetailError error={loadError} retry={reset} />,
 };
 export const LoadErrorMobile: Story = {
   ...LoadError,

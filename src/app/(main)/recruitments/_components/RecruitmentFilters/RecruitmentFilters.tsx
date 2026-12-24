@@ -238,14 +238,6 @@ export const RecruitmentFilters = ({
           const labelId = `${inputId}-label`;
           return (
             <div key={name} className={styles.dateRow}>
-              <label
-                id={labelId}
-                htmlFor={inputId}
-                className={styles.dateLabel}
-              >
-                <span className={styles.srOnly}>{accessibleLabel} </span>
-                {label}
-              </label>
               <DatePicker
                 key={datePickerKey}
                 ids={{ input: () => inputId, label: () => labelId }}
@@ -259,6 +251,14 @@ export const RecruitmentFilters = ({
                   void handleApply();
                 }}
               />
+              <label
+                id={labelId}
+                htmlFor={inputId}
+                className={styles.dateLabel}
+              >
+                <span className={styles.srOnly}>{accessibleLabel} </span>
+                {label}
+              </label>
             </div>
           );
         })}

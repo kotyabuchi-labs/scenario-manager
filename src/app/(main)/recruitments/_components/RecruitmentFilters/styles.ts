@@ -52,13 +52,13 @@ export const systems = css({
 
 export const dateRow = css({
   display: 'grid',
-  gridTemplateColumns: '[auto minmax(0, 1fr)]',
+  gridTemplateColumns: '[minmax(0, 1fr) auto]',
   alignItems: 'center',
   gap: '2',
 });
 
 export const dateLabel = css({
-  pl: '1',
+  pr: '1',
   color: 'text.secondary',
   fontSize: 'sm',
 });

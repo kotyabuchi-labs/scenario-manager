@@ -4,6 +4,8 @@ import { Tabs as ArkTabs } from '@ark-ui/react/tabs';
 
 import * as styles from './styles';
 
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
+import { host } from '@/components/elements/selection-indicator/styles';
 import { tabs } from '@/styled-system/recipes';
 
 import type { ControlSize } from '@/styles/recipes/input';
@@ -110,7 +112,21 @@ export const Tabs = ({
       className={`${styles.tabsRoot} ${className ?? ''}`}
       data-variant={variant}
     >
-      <ArkTabs.List className={classes.list} aria-label={listLabel}>
+      <ArkTabs.List
+        className={`${classes.list} ${variant === 'underline' ? '' : host}`}
+        aria-label={listLabel}
+      >
+        {variant !== 'underline' && (
+          <SelectionIndicator
+            tone={
+              !isSegmented
+                ? 'white'
+                : selectionShadow === 'raised'
+                  ? 'raised'
+                  : 'card'
+            }
+          />
+        )}
         {items.map((item) => (
           <ArkTabs.Trigger
             key={item.value}

@@ -1,5 +1,7 @@
 import { NOTIFICATION_VIEWS } from '../../searchParams';
 
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
+import { host } from '@/components/elements/selection-indicator/styles';
 import { toggleGroup } from '@/styled-system/recipes';
 
 import type { NotificationViewMode } from '../../searchParams';
@@ -28,7 +30,8 @@ export const NotificationViewFilter = ({
     itemWidth: 'hug',
   });
   return (
-    <fieldset aria-label="表示する通知" className={classes.root}>
+    <fieldset aria-label="表示する通知" className={`${classes.root} ${host}`}>
+      <SelectionIndicator tone="white" />
       {NOTIFICATION_VIEWS.map((view) => (
         <button
           key={view}

@@ -20,7 +20,7 @@ import {
   browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
 import { Badge } from '@/components/elements/badge';
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ReactNode } from 'react';
@@ -44,6 +44,7 @@ type RecruitmentCompactListProps = {
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   onRetry?: () => void;
+  isRetrying?: boolean;
 };
 
 export const RecruitmentCompactList = ({
@@ -60,6 +61,7 @@ export const RecruitmentCompactList = ({
   isLoadingMore = false,
   onLoadMore,
   onRetry,
+  isRetrying = false,
 }: RecruitmentCompactListProps) => {
   const titleId = useId();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -149,10 +151,8 @@ export const RecruitmentCompactList = ({
       ) : null}
       {onRetry ? (
         <div role="alert" className={styles.compactList_notice}>
-          <p>一覧を取得できませんでした。もう一度お試しください。</p>
-          <Button type="button" size="sm" onClick={onRetry}>
-            再試行
-          </Button>
+          <p>募集の一覧を取得できませんでした。もう一度お試しください。</p>
+          <RetryButton onClick={onRetry} loading={isRetrying} />
         </div>
       ) : null}
       {!isLoading && !onRetry && sessions.length === 0 ? (

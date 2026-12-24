@@ -100,7 +100,10 @@ export const ScenarioForm = ({
       });
 
       if (!result.success) {
-        addMessage('danger', result.error?.message ?? '登録に失敗しました');
+        addMessage(
+          'danger',
+          result.error?.message ?? 'シナリオを登録できませんでした',
+        );
       } else {
         cleanupPreview();
         addMessage('success', 'シナリオを登録しました');

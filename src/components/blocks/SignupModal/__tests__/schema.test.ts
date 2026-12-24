@@ -27,58 +27,58 @@ describe('signupFormSchema（Step1 バリデーション）', () => {
     });
 
     // SCH1-03: ユーザーIDが2文字でエラー（境界値）
-    it('2文字の場合エラー「ユーザーIDは3文字以上で入力してください」', () => {
-      const data = { userName: 'ab', nickname: '太郎' };
+    it('1文字の場合エラー「ユーザーIDは2文字以上で入力してください」', () => {
+      const data = { userName: 'a', nickname: '太郎' };
       const result = signupFormSchema.safeParse(data);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは3文字以上で入力してください',
+          'ユーザーIDは2文字以上で入力してください',
         );
       }
     });
 
-    // SCH1-04: ユーザーIDが3文字で成功（境界値）
-    it('3文字の場合成功', () => {
-      const data = { userName: 'abc', nickname: '太郎' };
+    // SCH1-04: ユーザーIDが2文字で成功（境界値）
+    it('2文字の場合成功', () => {
+      const data = { userName: 'ab', nickname: '太郎' };
       const result = signupFormSchema.safeParse(data);
       expect(result.success).toBe(true);
     });
 
-    // SCH1-05: ユーザーIDが20文字で成功（境界値）
-    it('20文字の場合成功', () => {
-      const data = { userName: 'a'.repeat(20), nickname: '太郎' };
+    // SCH1-05: ユーザーIDが32文字で成功（境界値）
+    it('32文字の場合成功', () => {
+      const data = { userName: 'a'.repeat(32), nickname: '太郎' };
       const result = signupFormSchema.safeParse(data);
       expect(result.success).toBe(true);
     });
 
     // SCH1-06: ユーザーIDが21文字でエラー（境界値）
-    it('21文字の場合エラー「ユーザーIDは20文字以内で入力してください」', () => {
-      const data = { userName: 'a'.repeat(21), nickname: '太郎' };
+    it('33文字の場合エラー「ユーザーIDは32文字以内で入力してください」', () => {
+      const data = { userName: 'a'.repeat(33), nickname: '太郎' };
       const result = signupFormSchema.safeParse(data);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは20文字以内で入力してください',
+          'ユーザーIDは32文字以内で入力してください',
         );
       }
     });
 
     // SCH1-07: ユーザーIDに特殊文字でエラー
-    it('特殊文字を含む場合エラー「ユーザーIDは英数字とアンダースコアのみ使用できます」', () => {
+    it('特殊文字を含む場合エラー「ユーザーIDは英数字・アンダースコア・ドットのみ使用できます」', () => {
       const data = { userName: 'taro@#$', nickname: '太郎' };
       const result = signupFormSchema.safeParse(data);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは英数字とアンダースコアのみ使用できます',
+          'ユーザーIDは英数字・アンダースコア・ドットのみ使用できます',
         );
       }
     });
 
     // SCH1-08: 英数字＋アンダースコアで成功
     it('英数字とアンダースコアのみで成功', () => {
-      const data = { userName: 'Taro_123', nickname: '太郎' };
+      const data = { userName: 'Taro.san_123', nickname: '太郎' };
       const result = signupFormSchema.safeParse(data);
       expect(result.success).toBe(true);
     });

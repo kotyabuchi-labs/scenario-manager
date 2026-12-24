@@ -1,27 +1,33 @@
+'use client';
+
+import { useTransition } from 'react';
+
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 
 type RouteErrorProps = {
   message: string;
+  /** Next の error.tsx が受け取る retry（サーバーから取り直して描き直す） */
   onRetry: () => void;
 };
 
 /** ルートの error.tsx で、取得に失敗したことと再試行のボタンを面の中に出す。 */
-export const RouteError = ({ message, onRetry }: RouteErrorProps) => (
-  <BrowsePanel layout="detail">
-    <div role="alert" className={styles.routeError_notice}>
-      <p>{message}</p>
-      <Button
-        type="button"
-        variant="outline"
-        status="secondary"
-        size="sm"
-        onClick={onRetry}
-      >
-        再試行
-      </Button>
-    </div>
-  </BrowsePanel>
-);
+export const RouteError = ({ message, onRetry }: RouteErrorProps) => {
+  const [isRetrying, startTransition] = useTransition();
+
+  return (
+    <BrowsePanel layout="detail">
+      <div role="alert" className={styles.routeError_notice}>
+        <p>{message}</p>
+        <RetryButton
+          variant="outline"
+          status="secondary"
+          onClick={() => startTransition(onRetry)}
+          loading={isRetrying}
+        />
+      </div>
+    </BrowsePanel>
+  );
+};

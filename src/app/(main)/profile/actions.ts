@@ -6,19 +6,25 @@ import { isNil } from 'ramda';
 import {
   type ProfileFormValues,
   profileFormSchema,
+  USER_NAME_TAKEN_MESSAGE,
 } from './_components/schema';
 import { getUserByAuthUserId, updateUserProfile } from './adapter';
 
+import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
+
+const logger = getAppLogger(['app', 'profile']);
+const UPDATE_FAILED_MESSAGE = 'プロフィールの更新に失敗しました';
 
 /**
  * ユーザープロフィールを更新する。
  * アクションの失敗はメッセージを持つオブジェクトでクライアントに返す。
+ * 原因の入力欄が分かる失敗は field も返し、画面はその欄の下にエラーを出す。
  */
 export const updateProfile = async (
   input: ProfileFormValues,
-): Promise<Result<void, { message: string }>> => {
+): Promise<Result<void, { message: string; field?: 'userName' }>> => {
   const supabase = await createClient();
   const {
     data: { user: authUser },
@@ -30,7 +36,8 @@ export const updateProfile = async (
 
   const userResult = await getUserByAuthUserId(authUser.id);
   if (!userResult.success) {
-    return err({ message: userResult.error.message });
+    logger.error`利用者の取得に失敗しました: ${userResult.error}`;
+    return err({ message: UPDATE_FAILED_MESSAGE });
   }
   if (isNil(userResult.data)) {
     return err({ message: 'ユーザーが見つかりません' });
@@ -53,7 +60,13 @@ export const updateProfile = async (
     bio: parsed.data.bio || undefined,
   });
   if (!updateResult.success) {
-    return err({ message: updateResult.error.message });
+    const { message } = updateResult.error;
+    if (message === USER_NAME_TAKEN_MESSAGE) {
+      return err({ message, field: 'userName' });
+    }
+    // DB のエラー文は利用者に出さず、ログにだけ残す
+    logger.error`プロフィールの更新に失敗しました: ${updateResult.error}`;
+    return err({ message: UPDATE_FAILED_MESSAGE });
   }
 
   revalidatePath('/profile');

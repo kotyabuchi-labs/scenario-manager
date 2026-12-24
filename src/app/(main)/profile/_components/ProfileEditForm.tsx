@@ -48,13 +48,14 @@ const getStatus = (
   return { tone: 'neutral', message: '変更はありません' };
 };
 
-/** 編集フォームの送信・取り消しを扱い、結果を下部に表示する。 */
+/** 編集フォームの送信・取り消しを扱う。結果は下部に、欄が原因の失敗はその欄の下に表示する。 */
 export const ProfileEditForm = ({ form, account }: ProfileEditFormProps) => {
   const {
     control,
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isDirty, isSubmitting },
   } = form;
   const [isPending, startTransition] = useTransition();
@@ -80,8 +81,14 @@ export const ProfileEditForm = ({ form, account }: ProfileEditFormProps) => {
           if (result.success) {
             reset(values);
             setFeedback({ success: true });
-          } else {
+          } else if (isNil(result.error.field)) {
             setFeedback({ success: false, message: result.error.message });
+          } else {
+            setError(
+              result.error.field,
+              { message: result.error.message },
+              { shouldFocus: true },
+            );
           }
         } catch {
           setFeedback({

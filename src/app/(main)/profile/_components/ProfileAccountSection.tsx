@@ -1,13 +1,14 @@
 'use client';
 
 import { useTransition } from 'react';
-import { DiscordLogo, SignOut } from '@phosphor-icons/react/ssr';
+import { SignOut } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
 import { logout } from '@/app/(auth)/logout/actions';
 import { Button } from '@/components/elements/button/button';
+import { DiscordIcon } from '@/components/elements/DiscordIcon';
 
 import type { ProfileAccount } from '../viewModel';
 
@@ -37,7 +38,7 @@ export const ProfileAccountSection = ({
           <dt>ログイン方法</dt>
           <dd className={styles.account_login}>
             <span className={styles.account_icon}>
-              <DiscordLogo aria-hidden="true" />
+              <DiscordIcon size={22} aria-hidden />
             </span>
             <span>
               {isNil(discordName) ? 'Discord' : `Discord（${discordName}）`}

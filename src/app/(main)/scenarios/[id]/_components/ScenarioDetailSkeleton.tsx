@@ -40,8 +40,13 @@ export const ScenarioDetailSkeleton = () => (
               height="100%"
               withA11y={false}
             />
-            <div className={panelStyles.hero_system}>
-              <Skeleton width={96} height={16} withA11y={false} />
+            <div className={panelStyles.hero_loadingSystem}>
+              <Skeleton
+                variant="rectangle"
+                width={128}
+                height="var(--sizes-6)"
+                withA11y={false}
+              />
             </div>
           </div>
           <div className={panelStyles.hero_heading}>

@@ -185,9 +185,6 @@ export const SessionDetailSkeleton = () => (
                 withA11y={false}
               />
             </div>
-            <div className={styles.detailScenario}>
-              <Skeleton width={148} height={18} withA11y={false} />
-            </div>
           </header>
 
           <div className={styles.phaseOverview}>

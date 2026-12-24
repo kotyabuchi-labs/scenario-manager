@@ -65,6 +65,21 @@ export const reviewCard_commentText = css({
   overflowWrap: 'anywhere',
 });
 
+export const reviewCard_revealed = css({
+  display: 'grid',
+  gap: '1.5',
+});
+
+export const reviewCard_spoilerLabel = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  m: '0',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+});
+
 export const reviewCard_spoiler = css({
   display: 'flex',
   alignItems: 'center',

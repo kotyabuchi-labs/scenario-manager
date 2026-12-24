@@ -67,6 +67,34 @@ describe('詳細の公開範囲', () => {
     expect(view.createdAt).toBe(mockSession.createdAt);
   });
 
+  it(
+    'リンクは主催者と参加が確定した人にだけ渡す',
+    { meta: { criteria: ['sessions.detail.links.non-member-hidden'] } },
+    () => {
+      const withLink = {
+        ...session,
+        links: [{ linkId: 'link', url: 'https://discord.gg/private' }],
+        participants: [
+          ...session.participants,
+          {
+            ...session.participants[0],
+            userId: 'applicant',
+            participantStatus: 'PENDING',
+          },
+        ],
+      } as unknown as SessionDetail;
+      const count = (
+        role: Parameters<typeof toSessionDetailView>[1],
+        userId: string | null,
+      ) => toSessionDetailView(withLink, role, userId).links.length;
+
+      expect(count('manager', 'owner')).toBe(1);
+      expect(count('participant', 'player')).toBe(1);
+      expect(count('participant', 'applicant')).toBe(0);
+      expect(count('guest', null)).toBe(0);
+    },
+  );
+
   it('ゲスト向け詳細に残り席数とツール名を保持する', () => {
     const view = toSessionDetailView(
       { ...mockSession, remainingSeatCount: 0, tools: 'ココフォリア' },

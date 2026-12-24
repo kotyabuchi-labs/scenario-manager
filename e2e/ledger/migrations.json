@@ -769,6 +769,17 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "c41214512fa0fd12c32210d11a8ded4ac5dcc9c1",
+      "policy": [
+        {
+          "deltaId": "ce68b0c5418fee23fd9fbd1146d53b77f08ab3688af13cf199c125f90176adef",
+          "reason": "プロフィール画像の案内の文言を短くしたため、旧 criteria を retired にして profile.view.avatar-discord-icon に置き換えた。新しい criteria はコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.avatar-note-short"
+        }
+      ],
+      "legacy": []
     }
   ]
 }

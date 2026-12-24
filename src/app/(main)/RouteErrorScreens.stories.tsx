@@ -18,19 +18,19 @@ const RouteErrorScreens = () => {
       <section aria-label="募集" data-reset-count={recruitmentResets}>
         <RecruitmentError
           error={routeError}
-          reset={() => setRecruitmentResets((count) => count + 1)}
+          retry={() => setRecruitmentResets((count) => count + 1)}
         />
       </section>
       <section aria-label="セッション" data-reset-count={sessionResets}>
         <SessionError
           error={routeError}
-          reset={() => setSessionResets((count) => count + 1)}
+          retry={() => setSessionResets((count) => count + 1)}
         />
       </section>
       <section aria-label="公開プロフィール" data-reset-count={userResets}>
         <UserError
           error={routeError}
-          reset={() => setUserResets((count) => count + 1)}
+          retry={() => setUserResets((count) => count + 1)}
         />
       </section>
     </main>

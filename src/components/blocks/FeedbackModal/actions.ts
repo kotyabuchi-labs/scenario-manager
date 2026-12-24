@@ -112,12 +112,20 @@ export const createFeedbackAction = async (
     });
 
     if (!isNil(error)) {
-      return err(new Error('フィードバックの作成に失敗しました'));
+      return err(
+        new Error(
+          'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+        ),
+      );
     }
     insertSucceeded = true;
   } catch (error) {
     logger.error`Failed to create feedback: ${error}`;
-    return err(new Error('フィードバックの送信に失敗しました'));
+    return err(
+      new Error(
+        'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+      ),
+    );
   } finally {
     if (!insertSucceeded) {
       for (const key of uploadedKeys) {

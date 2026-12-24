@@ -45,6 +45,12 @@ export const tabs = defineSlotRecipe({
             color: 'text.body',
             bg: 'white',
             boxShadow: 'sm',
+            // 滑る面（SelectionIndicator）があるときは、項目側の面を出さない
+            '[data-indicator=ready] &': {
+              bg: 'transparent',
+              // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
+              boxShadow: '[none]',
+            },
           },
         },
       },
@@ -57,7 +63,16 @@ export const tabs = defineSlotRecipe({
           fontSize: 'xs',
           fontWeight: 'semibold',
           color: 'text.body',
-          _selected: { bg: 'bg.card', color: 'text.title' },
+          _selected: {
+            bg: 'bg.card',
+            color: 'text.title',
+            // 滑る面（SelectionIndicator）があるときは、項目側の面を出さない
+            '[data-indicator=ready] &': {
+              bg: 'transparent',
+              // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
+              boxShadow: '[none]',
+            },
+          },
           _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
         },
         content: { p: '0', mt: '2' },

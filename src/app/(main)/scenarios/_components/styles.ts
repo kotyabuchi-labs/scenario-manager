@@ -57,7 +57,7 @@ export const scenarioCardLink = css({
   _focusVisible: { outline: 'none' },
 });
 
-export const cardThumbnail = css({
+const cardThumbnailStyle = css.raw({
   position: 'relative',
   height: '40',
   bg: 'bg.subtle',
@@ -66,6 +66,13 @@ export const cardThumbnail = css({
   borderTopRightRadius: '2xl-plus',
   borderBottomLeftRadius: '2xl-plus',
   borderBottomRightRadius: '2xl-plus',
+});
+
+export const cardThumbnail = css(cardThumbnailStyle);
+
+// 左上はシステム名ラベルの分だけ角を立てている。ラベルの無いスケルトンは、ほかの3すみと同じ角丸にする
+export const cardThumbnailSkeleton = css(cardThumbnailStyle, {
+  borderTopLeftRadius: '2xl-plus',
 });
 
 export const cardThumbnailImage = css({

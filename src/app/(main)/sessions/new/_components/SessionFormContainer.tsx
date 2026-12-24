@@ -32,7 +32,10 @@ export const SessionFormContainer = (props: SessionFormContainerProps) => {
 
       if (result.success) markSessionListsDirty();
       if (!result.success) {
-        addMessage('danger', result.error?.message ?? '作成に失敗しました');
+        addMessage(
+          'danger',
+          result.error?.message ?? 'セッションを作成できませんでした',
+        );
       } else {
         addMessage('success', 'セッションを作成しました');
         router.push(`/sessions/${result.data.gameSessionId}`);

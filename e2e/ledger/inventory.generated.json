@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "a4b91440e3b2d5feea7199dfb6fefd1dc748af43ef9fdd81c93cf94d78f1ad91",
+    "fingerprint": "671f8dcc81478b52b65dd5b02dc9eff3ab881fa5e52a7a8283c052fb00ff9763",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -232,10 +232,10 @@
       {"path": "src/app/(main)/profile/_components/ProfileBasicSection.tsx", "hash": "9915e9b42e8d4a75554a506cbd1448ea7e24457e9d57ab394be1c73e1a79e8a9"},
       {"path": "src/app/(main)/profile/_components/ProfileEditForm.tsx", "hash": "63215f2efddcfae0cef9ee0b974466526a7c3e53a02b4e34919615d092de888d"},
       {"path": "src/app/(main)/profile/_components/ProfileFormFooter.tsx", "hash": "4eba363742ede1440828dbc0f328e197318f84f7a765106db6224d57fee4c4da"},
-      {"path": "src/app/(main)/profile/_components/ProfilePreview.tsx", "hash": "3069a5f4c725b5c00ddc1ebdb9aa48b6ca72da804de9be8aa9a8b87a83ba7245"},
+      {"path": "src/app/(main)/profile/_components/ProfilePreview.tsx", "hash": "190d1116bed9cd39f88f050d38fc3e1ece160f06f456398a17f00a79a39e7979"},
       {"path": "src/app/(main)/profile/_components/ProfileSettings.tsx", "hash": "beca79e815c12560703858c9b92f072891f5358be88ef2b9e9a9a987e00189cb"},
       {"path": "src/app/(main)/profile/_components/schema.ts", "hash": "065819ae1e88811a1a80f9d36938ee37c1604a94d810ac30214591012e7f19c3"},
-      {"path": "src/app/(main)/profile/_components/styles.ts", "hash": "c809b093692fb77d02b1b6b6c90e25240d56a0a631c701fe1615dbf7025cf87e"},
+      {"path": "src/app/(main)/profile/_components/styles.ts", "hash": "3a02c45ea34f8954f7e86e350d03b3395e0b96a4d2a4b60394ce9a5451974177"},
       {"path": "src/app/(main)/profile/actions.ts", "hash": "f8f0a0c804a560dd9d0f0064e35443d3c573356963cb64dbeb1eddbe26cf9c27"},
       {"path": "src/app/(main)/profile/adapter.ts", "hash": "35b63f31b2b702c0b10a5c7fa3dbf57f033f3494b062847024a06b2528f41ceb"},
       {"path": "src/app/(main)/profile/loading.tsx", "hash": "b6bbf5c71eb2bf768ff6ca580b8b9006b329f146ae114e08d555195d4cb9f803"},
@@ -45915,7 +45915,7 @@
       "from": "module:src/app/(main)/profile/_components/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 234, "column": 31}
+      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 236, "column": 31}
     },
     {
       "from": "module:src/app/(main)/profile/_components/styles.ts",
@@ -45927,7 +45927,7 @@
       "from": "module:src/app/(main)/profile/_components/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 242, "column": 30}
+      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 244, "column": 30}
     },
     {
       "from": "module:src/app/(main)/profile/_components/styles.ts",
@@ -45957,13 +45957,13 @@
       "from": "module:src/app/(main)/profile/_components/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 61, "column": 21}
+      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 62, "column": 21}
     },
     {
       "from": "module:src/app/(main)/profile/_components/styles.ts",
       "to": "module:styled-system/css/css.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 68, "column": 30}
+      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 69, "column": 30}
     },
     {
       "from": "module:src/app/(main)/profile/_components/styles.ts",
@@ -45993,7 +45993,7 @@
       "from": "module:src/app/(main)/profile/_components/styles.ts",
       "to": "module:styled-system/css/cva.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 208, "column": 30}
+      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 210, "column": 30}
     },
     {
       "from": "module:src/app/(main)/profile/_components/styles.ts",
@@ -46005,7 +46005,7 @@
       "from": "module:src/app/(main)/profile/_components/styles.ts",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
-      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 208, "column": 30}
+      "source": {"file": "src/app/(main)/profile/_components/styles.ts", "line": 210, "column": 30}
     },
     {
       "from": "module:src/app/(main)/profile/actions.ts",
@@ -96373,7 +96373,7 @@
         "id": "surface-site:75665a62054c8372d2bc617c485257342609929c96278a436bfc7e74b68feb9d",
         "ownerId": "function:src/app/(main)/profile/_components/ProfilePreview.tsx#ProfilePreview",
         "tag": "function:src/components/elements/avatar/avatar.tsx#Avatar",
-        "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 43, "column": 11, "startLine": 43, "endLine": 48},
+        "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 44, "column": 11, "startLine": 44, "endLine": 49},
         "locator": ["render", "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel", "intrinsic:div", "intrinsic:div"],
         "kind": "mount"
       },
@@ -102398,7 +102398,7 @@
         "id": "surface-site:acb3a1377e9dea9c81a14066d4c3a4899b4181bce1ae1247b42e48f2a326ad11",
         "ownerId": "function:src/app/(main)/profile/_components/ProfilePreview.tsx#ProfilePreview",
         "tag": "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel",
-        "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 36, "column": 5, "startLine": 36, "endLine": 67},
+        "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 37, "column": 5, "startLine": 37, "endLine": 69},
         "locator": ["render"],
         "kind": "mount"
       },
@@ -102634,7 +102634,7 @@
         "id": "surface-site:af583756263e67431ecbecc1291bc43da92de18fe66ed4459e7563d246676777",
         "ownerId": "function:src/app/(main)/profile/_components/ProfilePreview.tsx#ProfilePreview",
         "tag": "export:src/components/elements/link-button/LinkButton.tsx#LinkButton",
-        "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 54, "column": 11, "startLine": 53, "endLine": 61},
+        "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 57, "column": 11, "startLine": 56, "endLine": 64},
         "locator": ["render", "function:src/components/blocks/BrowsePanel/BrowsePanel.tsx#BrowsePanel", "intrinsic:div"],
         "kind": "interaction",
         "event": "navigate"
@@ -223337,7 +223337,7 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 36, "column": 5, "startLine": 36, "endLine": 67},
+                "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 37, "column": 5, "startLine": 37, "endLine": 69},
                 "from": {"kind": "site", "siteId": "surface-site:082c0ab534e7fd8669bf258eca2a730d352c9ba3a393778bbf1099b5467a536f"},
                 "to": {"kind": "site", "siteId": "surface-site:acb3a1377e9dea9c81a14066d4c3a4899b4181bce1ae1247b42e48f2a326ad11"}
               },
@@ -223361,13 +223361,13 @@
               },
               {
                 "kind": "render",
-                "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 54, "column": 11, "startLine": 53, "endLine": 61},
+                "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 57, "column": 11, "startLine": 56, "endLine": 64},
                 "from": {"kind": "site", "siteId": "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a"},
                 "to": {"kind": "site", "siteId": "surface-site:af583756263e67431ecbecc1291bc43da92de18fe66ed4459e7563d246676777"}
               },
               {
                 "kind": "navigate-to",
-                "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 54, "column": 17},
+                "source": {"file": "src/app/(main)/profile/_components/ProfilePreview.tsx", "line": 57, "column": 17},
                 "from": {"kind": "site", "siteId": "surface-site:af583756263e67431ecbecc1291bc43da92de18fe66ed4459e7563d246676777"},
                 "to": {"kind": "node", "nodeId": "page:src/app/(main)/users/[id]/page.tsx"}
               }

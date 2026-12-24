@@ -91,6 +91,11 @@ export const colorValues = {
     85: { value: 'oklch(1 0 0 / 0.85)' },
   },
 
+  // 外部サービスの公式の色。配色を切り替えても変えない
+  discord: {
+    500: { value: 'oklch(0.5742 0.2182 273.74)' },
+  },
+
   // Shadow（影の色。accent25/30 は主ボタンの影、surface12/18 はカード・パネルの影）
   // 値は `./tone.ts` のトーンから生成し、配色を切り替えると一緒に変わる
   shadow: shadowColorValues,

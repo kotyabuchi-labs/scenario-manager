@@ -96,6 +96,14 @@ export const hero_system = css({
   overflowWrap: 'anywhere',
 });
 
+// 画像のスケルトンと同じ色だと重なって見えないため、バッジ側を少し濃くする
+export const hero_loadingSystem = css({
+  position: 'relative',
+  overflow: 'hidden',
+  borderRadius: 'lg-plus',
+  filter: '[brightness(0.93)]',
+});
+
 export const hero_heading = css({
   display: 'flex',
   flexDirection: 'column',

@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/elements/skeleton';
 export const ScenarioCardSkeleton = () => (
   <div className={styles.scenarioCard()} aria-hidden="true">
     {/* サムネイル */}
-    <div className={styles.cardThumbnail}>
+    <div className={styles.cardThumbnailSkeleton}>
       <Skeleton variant="rectangle" height="100%" withA11y={false} />
     </div>
 

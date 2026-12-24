@@ -34,7 +34,7 @@ export default async function ScenarioNewPage() {
   ]);
 
   if (!systemsResult.success || !tagsResult.success) {
-    throw new Error('データの取得に失敗しました');
+    throw new Error('システムとタグの一覧を取得できませんでした');
   }
 
   const systems = systemsResult.data;

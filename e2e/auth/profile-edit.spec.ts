@@ -89,7 +89,7 @@ test.describe('プロフィール編集', () => {
       );
 
       await expect(
-        page.getByText('ユーザーIDは3文字以上で入力してください'),
+        page.getByText('ユーザーIDは2文字以上で入力してください'),
       ).toBeVisible();
     },
   );

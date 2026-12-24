@@ -183,7 +183,12 @@ export const SessionActions = ({
 
   const renderActionButton = (action: SessionActionDescriptor) => {
     const isPhasePlacement = placement === 'phase';
-    const size = isPhasePlacement || action.variant === 'primary' ? 'md' : 'sm';
+    // 段階の欄の操作は、隣の「セッションの操作」ボタンと高さをそろえる
+    const size = isPhasePlacement
+      ? 'xs'
+      : action.variant === 'primary'
+        ? 'md'
+        : 'sm';
     const variant =
       !isPhasePlacement && action.variant === 'primary' ? 'solid' : 'subtle';
     const status = isPhasePlacement ? 'secondary' : action.variant;

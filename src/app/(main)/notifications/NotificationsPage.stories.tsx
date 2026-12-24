@@ -93,14 +93,14 @@ export const LoadingMobile: Story = {
   globals: mobile,
 };
 
-/** 再試行を押した回数を data-reset-count に出し、reset が呼ばれたことを確かめられるようにする。 */
+/** 再試行を押した回数を data-reset-count に出し、retry が呼ばれたことを確かめられるようにする。 */
 const ErrorWithResetCount = () => {
   const [resets, setResets] = useState(0);
   return (
     <div data-reset-count={resets}>
       <NotificationsError
         error={new Error('Storybookでエラー画面を表示するためのデータ')}
-        reset={() => setResets((count) => count + 1)}
+        retry={() => setResets((count) => count + 1)}
       />
     </div>
   );

@@ -81,7 +81,7 @@ export const SignupBasicForm = ({
           {...register('userName')}
         />
         <span id={userNameHintId} className={styles.fieldHint}>
-          英数字とアンダースコア（3〜20文字）
+          英数字・アンダースコア・ドット（2〜32文字）
         </span>
         {isCheckingUserName && (
           <output className={styles.fieldHint}>確認中...</output>

@@ -2,6 +2,7 @@
 
 import { useId, useOptimistic, useState } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
 
 import { updateBasicInfoAction } from '../../actions';
 import * as styles from '../../styles';
@@ -14,6 +15,7 @@ import { formatDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
+import type { ReactNode } from 'react';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 import type { SessionBasicInfoValues } from '../../schema';
 
@@ -54,8 +56,21 @@ export const BasicInfoSection = ({
   const keeperParticipant = session.participants.find(
     ({ userId }) => userId === keeper?.userId,
   );
-  const items = [
-    ['シナリオ', session.scenario?.name ?? '未設定'],
+  const items: [string, ReactNode][] = [
+    [
+      'シナリオ',
+      session.scenario ? (
+        <Link
+          key="scenario"
+          href={`/scenarios/${session.scenario.scenarioId}`}
+          className={styles.detailScenarioLink}
+        >
+          {session.scenario.name}
+        </Link>
+      ) : (
+        '未設定'
+      ),
+    ],
     ['システム', session.scenario?.system?.name ?? '未設定'],
     [
       '最大人数',

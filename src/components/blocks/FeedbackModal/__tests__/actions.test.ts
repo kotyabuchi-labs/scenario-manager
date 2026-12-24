@@ -324,7 +324,13 @@ describe('createFeedbackAction', () => {
 
     await expect(
       createFeedbackAction(createFormData(screenshot)),
-    ).resolves.toEqual(err(new Error('フィードバックの作成に失敗しました')));
+    ).resolves.toEqual(
+      err(
+        new Error(
+          'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+        ),
+      ),
+    );
     expect(deleteScreenshot).toHaveBeenCalledWith(screenshotKey);
     expect(insert).toHaveBeenCalledBefore(vi.mocked(deleteScreenshot));
   });
@@ -334,7 +340,13 @@ describe('createFeedbackAction', () => {
 
     await expect(
       createFeedbackAction(createFormData(screenshot)),
-    ).resolves.toEqual(err(new Error('フィードバックの送信に失敗しました')));
+    ).resolves.toEqual(
+      err(
+        new Error(
+          'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+        ),
+      ),
+    );
     expect(deleteScreenshot).toHaveBeenCalledWith(screenshotKey);
     expect(insert).toHaveBeenCalledBefore(vi.mocked(deleteScreenshot));
   });

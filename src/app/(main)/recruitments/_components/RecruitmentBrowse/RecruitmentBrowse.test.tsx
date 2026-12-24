@@ -538,6 +538,29 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it('再試行の取得中は、ボタンを「再取得中...」にして案内を出したままにする', async () => {
+    const user = userEvent.setup();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockReturnValueOnce(new Promise<Response>(() => {}));
+
+    const { container } = render(
+      <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
+      {
+        wrapper: createQueryTestWrapper({
+          queryClient: createTestQueryClient(),
+        }),
+      },
+    );
+    const alert = await within(container).findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: '再試行' }));
+
+    expect(
+      await within(container).findByRole('button', { name: /再取得中/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('絞り込みボタンからシートを開き、件数ボタンで一覧に戻る', async () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: '絞り込み' }));

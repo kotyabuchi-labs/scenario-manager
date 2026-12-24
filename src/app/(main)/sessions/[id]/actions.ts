@@ -225,7 +225,7 @@ export const upsertLinkAction = async (
     const result = await upsertSessionLink(sessionId, parsed.data);
     if (!result.success) {
       logger.error`セッションリンクupsertエラー: ${result.error}`;
-      return err(result.error);
+      return err(new Error('リンクを保存できませんでした'));
     }
 
     revalidateSession(sessionId);
@@ -258,7 +258,7 @@ export const deleteLinkAction = async (
     const result = await deleteSessionLink(sessionId, linkId);
     if (!result.success) {
       logger.error`セッションリンク削除エラー: ${result.error}`;
-      return err(result.error);
+      return err(new Error('リンクを削除できませんでした'));
     }
 
     revalidateSession(sessionId);
@@ -312,7 +312,7 @@ export const updateCharacterSheetAction = async (
     );
     if (!result.success) {
       logger.error`キャラクターシートURL更新エラー: ${result.error}`;
-      return err(result.error);
+      return err(new Error('キャラシの URL を保存できませんでした'));
     }
 
     revalidateSession(sessionId);

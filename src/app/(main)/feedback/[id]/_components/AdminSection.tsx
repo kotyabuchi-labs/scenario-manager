@@ -184,7 +184,9 @@ export const AdminSection = ({
                 role="alert"
                 className={styles.adminSection_result({ isError: true })}
               >
-                {saveResult === 'error' ? '保存に失敗しました' : null}
+                {saveResult === 'error'
+                  ? '管理者設定を保存できませんでした'
+                  : null}
               </div>
             </div>
             <Button

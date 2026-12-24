@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { PageStoryFrame } from '../../../../.storybook/components/PageStoryFrame';
+import { waitForMockRetry } from '../../../../.storybook/mocks/actionDelay';
 import { ScenarioListPanel } from './_components/ScenarioListPanel';
 import {
   guestCategoryCounts,
@@ -29,6 +30,12 @@ const ScenariosPagePreview = ({
   // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる
   const listProps = useScenarioListFixture(items, true);
   const [isFailed, setIsFailed] = useState(hasFetchError);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    await waitForMockRetry();
+    setIsFailed(false);
+  };
   return (
     <ScenarioShell
       list={
@@ -43,7 +50,8 @@ const ScenariosPagePreview = ({
                 scenarios: [],
                 totalCount: 0,
                 hasMore: false,
-                onRetry: () => setIsFailed(false),
+                onRetry: handleRetry,
+                isRetrying,
               }
             : {})}
           isLoading={isLoading}

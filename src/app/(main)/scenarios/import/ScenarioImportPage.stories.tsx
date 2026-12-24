@@ -218,7 +218,7 @@ export const SubmitFailed: Story = {
   beforeEach: () => {
     mockBoothParse();
     mocked(createImportedScenarioAction).mockResolvedValue(
-      err(new Error('登録に失敗しました')),
+      err(new Error('シナリオを登録できませんでした')),
     );
   },
   play: async (context) => {
@@ -233,7 +233,7 @@ export const SubmitFailed: Story = {
     await userEvent.click(form.getByRole('radio', { name: '秘匿' }));
     await userEvent.click(form.getByRole('button', { name: 'この内容で登録' }));
 
-    const message = await canvas.findByText('登録に失敗しました');
+    const message = await canvas.findByText('シナリオを登録できませんでした');
     await waitFor(() => expect(message).toBeVisible());
   },
 };

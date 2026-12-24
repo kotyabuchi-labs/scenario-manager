@@ -104,7 +104,7 @@ describe('SessionDetailContent', () => {
     expect(rows.at(-1)).toHaveTextContent('セッションを作成');
   });
 
-  it('主催者の見出しに「あなたが主催」とシナリオのリンクを表示する', () => {
+  it('主催者の見出しに「あなたが主催」、基本情報にシナリオのリンクを表示する', () => {
     render(
       <SessionDetailContent
         {...props}
@@ -123,9 +123,12 @@ describe('SessionDetailContent', () => {
     expect(within(header).getByText('あなたが主催')).toBeVisible();
     expect(within(header).getByText('初心者歓迎')).toBeInTheDocument();
     expect(
-      within(header).getByRole('link', {
-        name: completedSession.scenario.name,
-      }),
+      within(screen.getByRole('region', { name: '基本情報' })).getByRole(
+        'link',
+        {
+          name: completedSession.scenario.name,
+        },
+      ),
     ).toHaveAttribute(
       'href',
       `/scenarios/${completedSession.scenario.scenarioId}`,

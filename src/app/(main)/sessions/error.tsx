@@ -3,12 +3,12 @@
 import { RouteError } from '@/components/blocks/RouteError';
 
 export default function ErrorPage({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
-    <RouteError message="セッションの取得に失敗しました" onRetry={reset} />
+    <RouteError message="セッションの取得に失敗しました" onRetry={retry} />
   );
 }

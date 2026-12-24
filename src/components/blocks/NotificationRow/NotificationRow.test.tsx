@@ -66,7 +66,7 @@ describe('通知の行の文言', () => {
   );
 
   it(
-    '日程の調整中に承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュールを出してください」を出す',
+    '日程の調整中に承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュール調整に参加してください」を出す',
     {
       meta: {
         criteria: ['notifications.display.schedule-requested-on-approval'],
@@ -75,7 +75,7 @@ describe('通知の行の文言', () => {
     () => {
       render(<ScheduleRequestedOnApproval />);
       expect(readLines().title).toBe(
-        '「深海卓」への参加が承認されました。スケジュールを出してください',
+        '「深海卓」への参加が承認されました。スケジュール調整に参加してください',
       );
     },
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { EyeSlash } from '@phosphor-icons/react/ssr';
+import { CaretDown, EyeSlash } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -147,13 +147,19 @@ export const ReviewCard = ({
               <p className={styles.reviewCard_commentText}>{openComment}</p>
             ) : null}
             {isNil(spoilerComment) ? null : isRevealed ? (
-              <p
-                ref={spoilerRef}
-                className={styles.reviewCard_commentText}
-                tabIndex={-1}
-              >
-                {spoilerComment}
-              </p>
+              <div className={styles.reviewCard_revealed}>
+                <p className={styles.reviewCard_spoilerLabel}>
+                  <CaretDown size={12} weight="fill" aria-hidden="true" />
+                  以下ネタバレ含む
+                </p>
+                <p
+                  ref={spoilerRef}
+                  className={styles.reviewCard_commentText}
+                  tabIndex={-1}
+                >
+                  {spoilerComment}
+                </p>
+              </div>
             ) : (
               <div className={styles.reviewCard_spoiler}>
                 <span className={styles.reviewCard_spoilerMessage}>

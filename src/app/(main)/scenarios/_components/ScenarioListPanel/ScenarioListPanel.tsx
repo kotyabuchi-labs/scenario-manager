@@ -19,6 +19,7 @@ import {
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import {
   Select,
   type SelectItem,
@@ -64,6 +65,7 @@ export type ScenarioListPanelProps = {
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   onRetry?: () => void;
+  isRetrying?: boolean;
   /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
   /** 検索条件を含む現在の一覧URL */
@@ -104,6 +106,7 @@ export const ScenarioListPanel = ({
   isLoadingMore = false,
   onLoadMore,
   onRetry,
+  isRetrying = false,
   onResetFilters,
   listHref,
   variant = 'grid',
@@ -139,17 +142,12 @@ export const ScenarioListPanel = ({
   const errorNotice = onRetry ? (
     <div role="alert" className={styles.errorNotice}>
       <span>シナリオの取得に失敗しました</span>
-      <Button
-        type="button"
+      <RetryButton
         variant="outline"
         status="secondary"
-        size="sm"
         onClick={onRetry}
-        loading={isFetching}
-        loadingText="読み込み中..."
-      >
-        再試行
-      </Button>
+        loading={isRetrying}
+      />
     </div>
   ) : null;
 

@@ -34,7 +34,7 @@ export default async function ScenarioBrowseLayout({
           ) : (
             <div className={styles.scenarioListEmpty}>
               <span className={styles.scenarioListEmptyText}>
-                データの取得に失敗しました
+                システムとタグの一覧を取得できませんでした
               </span>
             </div>
           )}

@@ -1,3 +1,5 @@
+import { USER_NAME_TAKEN_MESSAGE } from './_components/schema';
+
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -49,7 +51,7 @@ export const updateUserProfile = async (
       .maybeSingle();
 
     if (existingUser) {
-      return err(new Error('このユーザーIDは既に使用されています'));
+      return err(new Error(USER_NAME_TAKEN_MESSAGE));
     }
 
     const { data: updated, error } = await supabase

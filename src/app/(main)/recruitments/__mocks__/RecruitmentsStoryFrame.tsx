@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { waitForMockRetry } from '../../../../../.storybook/mocks/actionDelay';
 import { SessionBrowseStoryFrame } from '../../sessions/__mocks__/SessionBrowseStoryFrame';
 import {
   createPublicSession,
@@ -150,18 +151,23 @@ export const pagedRecruitmentFetcher = async (input: FetchInput) => {
   });
 };
 
-const recoveringFetch = { hasFailed: false };
+const recoveringFetch = { hasFailed: false, hasRecovered: false };
 
 /** 再試行の Story を開くたびに、最初の取得を失敗させ直す。 */
 export const resetRecoveringRecruitmentFetcher = () => {
   recoveringFetch.hasFailed = false;
+  recoveringFetch.hasRecovered = false;
 };
 
-/** 最初の取得だけ失敗し、再試行すると成功する。 */
+/** 最初の取得だけ失敗し、再試行すると少し待ってから成功する。 */
 export const recoveringRecruitmentFetcher = async (input: FetchInput) => {
   if (!recoveringFetch.hasFailed) {
     recoveringFetch.hasFailed = true;
     return new Response(null, { status: 500 });
+  }
+  if (!recoveringFetch.hasRecovered) {
+    await waitForMockRetry();
+    recoveringFetch.hasRecovered = true;
   }
   return recruitmentListArgs.fetcher(input);
 };

@@ -75,23 +75,44 @@ describe('profileFormSchema', () => {
       expect(result.success).toBe(true);
     });
 
-    it('userNameが3文字でバリデーション成功', () => {
-      const result = profileFormSchema.safeParse({
-        ...validInput,
-        userName: 'abc',
-      });
+    it(
+      'userNameが2文字でバリデーション成功',
+      { meta: { criteria: ['profile.input.user-name-length'] } },
+      () => {
+        const result = profileFormSchema.safeParse({
+          ...validInput,
+          userName: 'ab',
+        });
 
-      expect(result.success).toBe(true);
-    });
+        expect(result.success).toBe(true);
+      },
+    );
 
-    it('userNameが30文字でバリデーション成功', () => {
-      const result = profileFormSchema.safeParse({
-        ...validInput,
-        userName: 'a'.repeat(30),
-      });
+    it(
+      'userNameが32文字でバリデーション成功',
+      { meta: { criteria: ['profile.input.user-name-length'] } },
+      () => {
+        const result = profileFormSchema.safeParse({
+          ...validInput,
+          userName: 'a'.repeat(32),
+        });
 
-      expect(result.success).toBe(true);
-    });
+        expect(result.success).toBe(true);
+      },
+    );
+
+    it(
+      'userNameにドットが含まれてもバリデーション成功',
+      { meta: { criteria: ['profile.input.user-name-chars'] } },
+      () => {
+        const result = profileFormSchema.safeParse({
+          ...validInput,
+          userName: 'test.user',
+        });
+
+        expect(result.success).toBe(true);
+      },
+    );
   });
 
   describe('異常系 - userName', () => {
@@ -105,40 +126,48 @@ describe('profileFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは3文字以上で入力してください',
+          'ユーザーIDは2文字以上で入力してください',
         );
       }
     });
 
-    // T-PF-102: userNameが2文字でエラー（最小3文字）
-    it('userNameが2文字でエラー（最小3文字）', () => {
-      const result = profileFormSchema.safeParse({
-        ...validInput,
-        userName: 'ab',
-      });
+    // T-PF-102: userNameが1文字でエラー（最小2文字）
+    it(
+      'userNameが1文字でエラー（最小2文字）',
+      { meta: { criteria: ['profile.input.user-name-error-messages'] } },
+      () => {
+        const result = profileFormSchema.safeParse({
+          ...validInput,
+          userName: 'a',
+        });
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは3文字以上で入力してください',
-        );
-      }
-    });
+        expect(result.success).toBe(false);
+        if (!result.success) {
+          expect(result.error.issues[0]?.message).toBe(
+            'ユーザーIDは2文字以上で入力してください',
+          );
+        }
+      },
+    );
 
-    // T-PF-103: userNameが31文字でエラー（最大30文字）
-    it('userNameが31文字でエラー（最大30文字）', () => {
-      const result = profileFormSchema.safeParse({
-        ...validInput,
-        userName: 'a'.repeat(31),
-      });
+    // T-PF-103: userNameが33文字でエラー（最大32文字）
+    it(
+      'userNameが33文字でエラー（最大32文字）',
+      { meta: { criteria: ['profile.input.user-name-error-messages'] } },
+      () => {
+        const result = profileFormSchema.safeParse({
+          ...validInput,
+          userName: 'a'.repeat(33),
+        });
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは30文字以内で入力してください',
-        );
-      }
-    });
+        expect(result.success).toBe(false);
+        if (!result.success) {
+          expect(result.error.issues[0]?.message).toBe(
+            'ユーザーIDは32文字以内で入力してください',
+          );
+        }
+      },
+    );
 
     // T-PF-104: userNameに日本語が含まれるとエラー
     it('userNameに日本語が含まれるとエラー', () => {
@@ -150,7 +179,7 @@ describe('profileFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは英数字とアンダースコアのみ使用できます',
+          'ユーザーIDは英数字・アンダースコア・ドットのみ使用できます',
         );
       }
     });
@@ -165,7 +194,7 @@ describe('profileFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは英数字とアンダースコアのみ使用できます',
+          'ユーザーIDは英数字・アンダースコア・ドットのみ使用できます',
         );
       }
     });
@@ -180,21 +209,7 @@ describe('profileFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは英数字とアンダースコアのみ使用できます',
-        );
-      }
-    });
-
-    it('userNameにドットが含まれるとエラー', () => {
-      const result = profileFormSchema.safeParse({
-        ...validInput,
-        userName: 'test.user',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは英数字とアンダースコアのみ使用できます',
+          'ユーザーIDは英数字・アンダースコア・ドットのみ使用できます',
         );
       }
     });
@@ -208,7 +223,7 @@ describe('profileFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          'ユーザーIDは英数字とアンダースコアのみ使用できます',
+          'ユーザーIDは英数字・アンダースコア・ドットのみ使用できます',
         );
       }
     });

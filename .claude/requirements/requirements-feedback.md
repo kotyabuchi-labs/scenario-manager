@@ -506,8 +506,12 @@
   statement: 運営メモは2000文字まで。2001文字の運営メモを保存する操作を実行すると、サーバーは受け付けず、運営メモは変わらない
 - id: feedback.error.post-failed
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「送信に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
+- id: feedback.error.post-failed-named
+  kind: behavior
+  status: active
+  statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「フィードバックを送信できませんでした。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
 - id: feedback.error.post-limit-on-open
   kind: behavior
   status: active
@@ -518,16 +522,24 @@
   statement: ダイアログを開いたあとに上限に達し、送るボタンを押して受け付けられなかったとき、入力を保ったまま「1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。」と表示される
 - id: feedback.error.edit-failed
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「更新に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
+- id: feedback.error.edit-failed-named
+  kind: behavior
+  status: active
+  statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「フィードバックを更新できませんでした。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
 - id: feedback.error.edit-status-changed
   kind: behavior
   status: active
   statement: 編集のダイアログを開いている間に投稿の状態が新規・検討中以外に変わり、保存できなかったとき、入力を保ったまま「受付中または検討中のフィードバックのみ編集できます」と表示される
 - id: feedback.error.delete-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 削除に失敗したとき、確認のダイアログに「削除に失敗しました。時間をおいて再度お試しください」と表示され、投稿は残る
+- id: feedback.error.delete-failed-named
+  kind: behavior
+  status: active
+  statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿は残る
 - id: feedback.error.comment-failed
   kind: behavior
   status: active
@@ -538,12 +550,20 @@
   statement: コメントの上限に達して受け付けられなかったとき、入力欄に書いた内容を保ったまま「コメントの投稿上限に達しました。しばらくお待ちください。」と表示される
 - id: feedback.error.admin-save-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 運営の「管理者設定」の保存に失敗すると「保存に失敗しました」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
-- id: feedback.error.list-fetch-failed
+- id: feedback.error.admin-save-failed-named
   kind: behavior
   status: active
+  statement: 運営の「管理者設定」の保存に失敗すると「管理者設定を保存できませんでした」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
+- id: feedback.error.list-fetch-failed
+  kind: behavior
+  status: retired
   statement: 一覧の取得に失敗すると「一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
+- id: feedback.error.list-fetch-failed-named
+  kind: behavior
+  status: active
+  statement: 一覧の取得に失敗すると「フィードバックの一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
 - id: feedback.error.duplicate-post
   kind: behavior
   status: planned
@@ -579,8 +599,12 @@
   statement: 一覧の件数「N件」が変わると、スクリーンリーダーに新しい件数が読み上げられる（aria-live="polite"）
 - id: feedback.a11y.admin-result-announced
   kind: constraint
-  status: active
+  status: retired
   statement: 運営の「管理者設定」の保存の結果（「保存しました」「保存に失敗しました」）は、スクリーンリーダーに読み上げられる（aria-live="polite"）
+- id: feedback.a11y.admin-result-announced-named
+  kind: constraint
+  status: active
+  statement: 運営の「管理者設定」の保存の結果（「保存しました」「管理者設定を保存できませんでした」）は、スクリーンリーダーに読み上げられる（aria-live="polite"）
 - id: feedback.a11y.admin-pending-keeps-focus
   kind: constraint
   status: active

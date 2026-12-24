@@ -79,7 +79,7 @@ const sessionLines = (
       };
     case 'SCHEDULE_REQUESTED_ON_APPROVAL':
       return {
-        title: `${name}への参加が承認されました。スケジュールを出してください`,
+        title: `${name}への参加が承認されました。スケジュール調整に参加してください`,
         detail: null,
       };
     case 'DATE_CONFIRMED':

@@ -55,13 +55,15 @@ export const CharacterSheetEdit = ({
         const result = await updateCharacterSheetAction(sessionId, data.url);
         if (result.success) markSessionListsDirty();
         if (!result.success) {
-          setServerError(result.error?.message ?? '更新に失敗しました');
+          setServerError(
+            result.error?.message ?? 'キャラシの URL を保存できませんでした',
+          );
         } else {
           setIsEditing(false);
           reset({ url: normalizedUrl ?? '' });
         }
       } catch {
-        setServerError('更新に失敗しました');
+        setServerError('キャラシの URL を保存できませんでした');
       }
     });
   };
@@ -145,6 +147,7 @@ export const CharacterSheetEdit = ({
           status="secondary"
           size="xs"
           aria-label="キャラクターシートURLを編集"
+          className={styles.participants_csEditButton}
           onClick={() => setIsEditing(true)}
         >
           <PencilSimple size={14} />
@@ -155,6 +158,7 @@ export const CharacterSheetEdit = ({
           size="xs"
           variant="subtle"
           status="secondary"
+          className={styles.participants_csEditButton}
           onClick={() => setIsEditing(true)}
         >
           登録

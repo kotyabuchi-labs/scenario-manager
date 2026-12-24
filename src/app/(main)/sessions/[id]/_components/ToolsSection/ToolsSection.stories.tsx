@@ -24,13 +24,17 @@ const meta = {
   args: {
     links: [],
     userRole: 'manager',
+    canViewLinks: true,
     sessionId: link.sessionId,
   },
 } satisfies Meta<typeof ToolsSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Empty: Story = { name: '空' };
-export const Guest: Story = { name: '未参加', args: { userRole: 'guest' } };
+export const Guest: Story = {
+  name: '未参加',
+  args: { userRole: 'guest', canViewLinks: false },
+};
 export const LongLink: Story = {
   name: '長いリンク',
   args: { links: [link] },

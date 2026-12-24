@@ -45,6 +45,12 @@ const SORT_OPTIONS = (
   ] satisfies { value: ApplicationSearchParams['sort']; label: string }[]
 ).map((option) => ({ ...option, item: option.label }));
 
+const EMPTY_TITLES = {
+  all: '申請はありません',
+  pending: '承認待ちの申請はありません',
+  confirmed: '承認済みの申請はありません',
+} satisfies Record<ApplicationSearchParams['status'], string>;
+
 const EMPTY_OPTIMISTIC_STATUSES = new Map<string, OptimisticStatus>();
 
 /** 参加申請の一覧とセッション要約を、URL と楽観的更新に同期して表示する。 */
@@ -133,13 +139,13 @@ export const ApplicationApprovalContent = ({
                 <strong className={styles.approval_emptyTitle}>
                   {q.trim()
                     ? '検索条件に一致する申請はありません'
-                    : 'この状態の申請はありません'}
+                    : EMPTY_TITLES[status]}
                 </strong>
-                <p>
-                  {q.trim()
-                    ? '名前の一部で検索できます'
-                    : '新しい申請が届くと、ここに出ます'}
-                </p>
+                {q.trim() ? (
+                  <p>名前の一部で検索できます</p>
+                ) : status !== 'confirmed' ? (
+                  <p>新しい申請が届くとここに表示されます</p>
+                ) : null}
               </Card>
             ) : null}
 

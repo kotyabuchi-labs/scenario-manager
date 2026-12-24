@@ -53,6 +53,12 @@ export const toggleGroup = defineSlotRecipe({
             bg: 'white',
             boxShadow: 'sm',
             color: 'text.body',
+            // 滑る面（SelectionIndicator）があるときは、項目側の面を出さない
+            '[data-indicator=ready] &': {
+              bg: 'transparent',
+              // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
+              boxShadow: '[none]',
+            },
           },
           '&:hover&:not([data-state=on])': {
             color: 'text.body',
@@ -75,6 +81,12 @@ export const toggleGroup = defineSlotRecipe({
             bg: 'bg.card',
             boxShadow: 'sm',
             color: 'text.title',
+            // 滑る面（SelectionIndicator）があるときは、項目側の面を出さない
+            '[data-indicator=ready] &': {
+              bg: 'transparent',
+              // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
+              boxShadow: '[none]',
+            },
           },
           '&:hover:not([data-state=on]):not(:disabled)': {
             bg: 'bg.sunken',

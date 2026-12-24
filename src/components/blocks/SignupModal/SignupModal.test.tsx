@@ -48,7 +48,7 @@ describe('SignupModal', () => {
     expect(screen.getByLabelText(/表示名/)).toHaveValue('太郎');
     expect(screen.getByRole('img', { name: 'アバター' })).toBeVisible();
     expect(
-      screen.getByText('英数字とアンダースコア（3〜20文字）'),
+      screen.getByText('英数字・アンダースコア・ドット（2〜32文字）'),
     ).toBeVisible();
   });
 
@@ -118,7 +118,7 @@ describe('SignupModal', () => {
     expect(status.id).not.toBe('');
     expect(userName).toHaveAttribute('aria-invalid', 'true');
     expect(userName).toHaveAccessibleDescription(
-      '英数字とアンダースコア（3〜20文字） このユーザーIDは既に使用されています',
+      '英数字・アンダースコア・ドット（2〜32文字） このユーザーIDは既に使用されています',
     );
   });
 

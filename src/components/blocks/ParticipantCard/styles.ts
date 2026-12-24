@@ -9,6 +9,8 @@ const dashedBorder = {
 const surface = {
   bg: 'bg.card',
   flexDirection: 'column',
+  // 一覧の同じ行に高いカードがあると引き伸ばされるので、中身は上下中央に置く
+  justifyContent: 'center',
   py: '3.5',
   px: '4',
 } as const;

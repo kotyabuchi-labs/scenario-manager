@@ -15,6 +15,7 @@ import {
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
+import { getRetryState } from '@/lib/queryRetry';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { PublicSortOption } from '../../../sessions/interface';
@@ -56,6 +57,8 @@ export const useRecruitmentBrowse = (
     hasNextPage,
     fetchNextPage,
     refetch,
+    isPlaceholderData,
+    errorUpdateCount,
   } = useInfiniteQuery({
     ...publicListQueryOptions(viewerId ?? null, query, fetcher),
     enabled: isListVisible,
@@ -129,7 +132,13 @@ export const useRecruitmentBrowse = (
     isFetching,
     isLoading: isFetching || (isPending && isListVisible),
     isFetchingNextPage,
-    isError,
+    ...getRetryState({
+      data,
+      isError,
+      isFetching,
+      isPlaceholderData,
+      errorUpdateCount,
+    }),
     hasNextPage,
     retry,
     loadMore,

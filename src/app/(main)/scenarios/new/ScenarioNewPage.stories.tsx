@@ -120,12 +120,12 @@ export const Failed: Story = {
   name: '登録失敗',
   beforeEach: () => {
     mocked(createScenarioAction).mockResolvedValueOnce(
-      err(new Error('登録に失敗しました')),
+      err(new Error('シナリオを登録できませんでした')),
     );
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
-    const message = await canvas.findByText('登録に失敗しました');
+    const message = await canvas.findByText('シナリオを登録できませんでした');
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
   },

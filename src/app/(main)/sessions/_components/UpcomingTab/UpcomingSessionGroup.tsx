@@ -14,7 +14,8 @@ import * as styles from './styles';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Badge } from '@/components/elements/badge';
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
+import { getRetryState } from '@/lib/queryRetry';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
@@ -59,6 +60,7 @@ export const UpcomingSessionGroup = ({
   });
   const sessions = query.data?.pages.flatMap((page) => page.sessions) ?? [];
   const totalCount = query.data?.pages.at(-1)?.totalCount;
+  const { hasError, isRetrying } = getRetryState(query);
   const isScheduled = group === 'scheduled';
   const title = getUpcomingSectionTitle(group);
   const titleId = isScheduled ? 'scheduled-title' : 'unscheduled-title';
@@ -100,21 +102,20 @@ export const UpcomingSessionGroup = ({
           query.isFetching && !query.isPending && !query.isFetchingNextPage
         }
       >
-        {query.isError && !query.isFetching ? (
+        {hasError ? (
           <div role="alert" className={styles.sectionNotice}>
-            <span>一覧を取得できませんでした。もう一度お試しください。</span>
-            <Button
-              type="button"
+            <span>
+              セッションの一覧を取得できませんでした。もう一度お試しください。
+            </span>
+            <RetryButton
               variant="outline"
               status="secondary"
-              size="sm"
               onClick={() => void query.refetch({ cancelRefetch: false })}
-            >
-              再試行
-            </Button>
+              loading={isRetrying}
+            />
           </div>
         ) : null}
-        {query.isPending && isListVisible ? (
+        {query.isPending && isListVisible && !isRetrying ? (
           <SessionListSkeleton label={`${title}を読み込み中`} />
         ) : !isNil(query.data) &&
           !query.isFetching &&

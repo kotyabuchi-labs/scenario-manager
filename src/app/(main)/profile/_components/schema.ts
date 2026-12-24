@@ -1,18 +1,8 @@
 import { z } from 'zod';
 
-/**
- * ユーザーID（userName）のバリデーション
- * - 3〜30文字
- * - 英数字とアンダースコアのみ
- */
-const userNameSchema = z
-  .string()
-  .min(3, 'ユーザーIDは3文字以上で入力してください')
-  .max(30, 'ユーザーIDは30文字以内で入力してください')
-  .regex(
-    /^[a-zA-Z0-9_]+$/,
-    'ユーザーIDは英数字とアンダースコアのみ使用できます',
-  );
+import { userNameSchema } from '@/lib/userName';
+
+export const USER_NAME_TAKEN_MESSAGE = 'このユーザーIDは既に使用されています';
 
 /**
  * プロフィール編集フォームのバリデーションスキーマ

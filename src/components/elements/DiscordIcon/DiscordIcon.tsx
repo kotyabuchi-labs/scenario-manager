@@ -1,7 +1,18 @@
-export const DiscordIcon = () => (
+type DiscordIconProps = {
+  size?: number;
+  /** 横に「Discord」と書いてあるなど、飾りとして置くときに指定する */
+  'aria-hidden'?: boolean;
+};
+
+/** Discord の公式ロゴ（Clyde） */
+export const DiscordIcon = ({
+  size = 24,
+  'aria-hidden': ariaHidden,
+}: DiscordIconProps) => (
   <svg
-    width="24"
-    height="24"
+    width={size}
+    height={size}
+    aria-hidden={ariaHidden}
     viewBox="0 0 24 24"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"

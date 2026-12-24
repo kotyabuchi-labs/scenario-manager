@@ -93,7 +93,7 @@ export const DeleteError: Story = {
     await context.userEvent.click(confirm);
 
     await expect(await content.findByRole('alert')).toHaveTextContent(
-      '削除に失敗しました。時間をおいて再度お試しください',
+      '投稿を削除できませんでした。時間をおいて再度お試しください',
     );
     await expect(input).toHaveValue('削除する');
   },

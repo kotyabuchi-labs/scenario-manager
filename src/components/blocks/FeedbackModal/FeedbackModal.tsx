@@ -211,8 +211,8 @@ export const FeedbackModal = ({
     if (isPending || isPreparingScreenshot) return;
     setServerError(null);
     const failureMessage = isEditMode
-      ? '更新に失敗しました'
-      : '送信に失敗しました';
+      ? 'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。'
+      : 'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。';
 
     startTransition(async () => {
       try {

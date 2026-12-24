@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, useOptimistic, useRef } from 'react';
-import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { countConfirmedParticipants } from '../../participantCount';
@@ -24,6 +23,7 @@ import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Badge } from '@/components/elements/badge';
+import { canViewSessionLinks } from '@/lib/sessionLinks';
 import {
   compareSessionSchedules,
   toSessionSchedule,
@@ -142,17 +142,6 @@ export const SessionDetailContent = ({
                 <Badge className={styles.detailChip}>あなたが主催</Badge>
               )}
             </div>
-            {session.scenario ? (
-              <p className={styles.detailScenario}>
-                {'シナリオ: '}
-                <Link
-                  href={`/scenarios/${session.scenario.scenarioId}`}
-                  className={styles.detailScenarioLink}
-                >
-                  {session.scenario.name}
-                </Link>
-              </p>
-            ) : null}
           </header>
           {isManager ? (
             <SessionPhaseStepper
@@ -191,6 +180,11 @@ export const SessionDetailContent = ({
       <div id={`${prefix}-tools`}>
         <ToolsSection
           links={session.links}
+          canViewLinks={canViewSessionLinks(
+            userRole,
+            session.participants,
+            currentUserId,
+          )}
           userRole={userRole}
           sessionId={session.gameSessionId}
         />

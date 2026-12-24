@@ -88,14 +88,14 @@ export const Failed: Story = {
   name: '送信エラー',
   beforeEach: () => {
     mocked(createSessionAction).mockResolvedValueOnce(
-      err(new Error('作成に失敗しました')),
+      err(new Error('セッションを作成できませんでした')),
     );
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole('button', { name: 'セッションを作成' }),
     );
-    const message = await canvas.findByText('作成に失敗しました');
+    const message = await canvas.findByText('セッションを作成できませんでした');
     // メッセージは滑り込んで表示されるので、見えるまで待つ
     await waitFor(() => expect(message).toBeVisible());
     await expect(

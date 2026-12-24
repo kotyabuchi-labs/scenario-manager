@@ -1,17 +1,14 @@
 import { z } from 'zod';
 
+import { userNameSchema } from '@/lib/userName';
+
 export const SIGNUP_DETAILS_MAX_LENGTH = 500;
 
 export const signupFormSchema = z.object({
   userName: z
     .string()
     .min(1, 'ユーザーIDを入力してください')
-    .min(3, 'ユーザーIDは3文字以上で入力してください')
-    .max(20, 'ユーザーIDは20文字以内で入力してください')
-    .regex(
-      /^[a-zA-Z0-9_]+$/,
-      'ユーザーIDは英数字とアンダースコアのみ使用できます',
-    ),
+    .pipe(userNameSchema),
   nickname: z
     .string()
     .min(1, '表示名を入力してください')

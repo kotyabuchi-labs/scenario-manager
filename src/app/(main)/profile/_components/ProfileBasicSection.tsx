@@ -78,7 +78,7 @@ export const ProfileBasicSection = ({
           />
           <div id="userName-hint" className={styles.field_hint}>
             {isNil(errors.userName) ? (
-              '英数字とアンダースコア、3〜30文字。プロフィールのURLになります'
+              '英数字・アンダースコア・ドット、2〜32文字。プロフィールのURLになります'
             ) : (
               <FieldError error={errors.userName} />
             )}
@@ -92,7 +92,8 @@ export const ProfileBasicSection = ({
         </label>
         <Textarea
           id="bio"
-          rows={6}
+          rows={4}
+          autoGrow
           readOnly={isPending}
           aria-invalid={bioHasError}
           hasError={bioHasError}

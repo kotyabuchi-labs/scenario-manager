@@ -187,7 +187,7 @@ describe('ApplicationApprovalContent', () => {
 
     expect(getSeatMeter()).toHaveAttribute('aria-valuenow', '2');
     expect(getSeatMeter()).toHaveAttribute('aria-valuemax', '4');
-    expect(screen.getByText('観戦者 1人（席は使いません）')).toBeVisible();
+    expect(screen.getByText('観戦者 1人')).toBeVisible();
     expect(screen.getByText('12月13日（日）14:00〜18:00')).toBeVisible();
   });
 
@@ -243,11 +243,26 @@ describe('ApplicationApprovalContent', () => {
     ).toBeEnabled();
   });
 
-  it('選択中の状態に申請がない場合は空状態を表示する', () => {
+  it(
+    '選んだ状態に申請がない場合は、その状態の空状態を表示する',
+    { meta: { criteria: ['sessions.participation.review.empty-by-status'] } },
+    () => {
+      setup('?status=pending', []);
+
+      expect(screen.getByText('承認待ちの申請はありません')).toBeVisible();
+      expect(
+        screen.getByText('新しい申請が届くとここに表示されます'),
+      ).toBeVisible();
+    },
+  );
+
+  it('承認済みの申請がない場合は、新着の案内を出さない', () => {
     setup('?status=confirmed', [pendingAlice]);
 
-    expect(screen.getByText('この状態の申請はありません')).toBeVisible();
-    expect(screen.getByText('新しい申請が届くと、ここに出ます')).toBeVisible();
+    expect(screen.getByText('承認済みの申請はありません')).toBeVisible();
+    expect(
+      screen.queryByText('新しい申請が届くとここに表示されます'),
+    ).not.toBeInTheDocument();
   });
 
   it('検索に一致する申請がない場合は検索用の空状態を表示する', () => {

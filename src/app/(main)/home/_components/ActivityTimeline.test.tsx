@@ -16,7 +16,7 @@ describe('ActivityTimeline', () => {
       screen.getByText('読み込めませんでした。時間をおいて再度お試しください'),
     ).toBeVisible();
     expect(screen.queryByRole('tablist')).toBeNull();
-    expect(screen.queryByText('最近のアクティビティはありません')).toBeNull();
+    expect(screen.queryByText('最近の動きはありません')).toBeNull();
   });
 
   it('見出しと、4種類のアクティビティのラベルを表示する', () => {
@@ -92,10 +92,8 @@ describe('ActivityTimeline', () => {
 
     render(<Empty />);
 
-    expect(screen.getByText('最近のアクティビティはありません')).toBeVisible();
+    expect(screen.getByText('最近の動きはありません')).toBeVisible();
     await user.click(screen.getByRole('tab', { name: 'シナリオ' }));
-    expect(
-      screen.getByText('シナリオのアクティビティはありません'),
-    ).toBeVisible();
+    expect(screen.getByText('シナリオの動きはありません')).toBeVisible();
   });
 });

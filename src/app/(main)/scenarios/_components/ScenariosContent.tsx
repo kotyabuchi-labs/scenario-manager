@@ -25,6 +25,7 @@ import {
 } from '@/components/blocks/FilterPanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useAuth } from '@/context';
+import { getRetryState } from '@/lib/queryRetry';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { ScenarioSystem, SortOption, Tag } from '../interface';
@@ -104,6 +105,7 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
     hasNextPage,
     fetchNextPage,
     refetch,
+    errorUpdateCount,
   } = useInfiniteQuery({
     ...scenarioListQueryOptions(viewerId, committed, sort),
     enabled: isListVisible,
@@ -166,6 +168,13 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       void refetch({ cancelRefetch: false });
     }
   };
+  const { hasError, isRetrying } = getRetryState({
+    data,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    errorUpdateCount,
+  });
   const listHref = serializeSearchParams(SCENARIO_LIST_PATH, {
     ...committed,
     sort,
@@ -181,13 +190,14 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       categoryCounts={latestPage?.categoryCounts}
       sort={sort}
       onSortChange={handleSortChange}
-      isLoading={isPending}
+      isLoading={isPending && !isRetrying}
       isFetching={isFetching}
       isShowingPreviousData={isPlaceholderData}
-      hasMore={hasNextPage && !isPlaceholderData && !isError}
+      hasMore={hasNextPage && !isPlaceholderData && !hasError}
       isLoadingMore={isFetchingNextPage}
       onLoadMore={loadNextPage}
-      {...(isError ? { onRetry: retry } : {})}
+      {...(hasError ? { onRetry: retry } : {})}
+      isRetrying={isRetrying}
       onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
       listHref={listHref}
       variant={isDetailOpen ? 'compact' : 'grid'}

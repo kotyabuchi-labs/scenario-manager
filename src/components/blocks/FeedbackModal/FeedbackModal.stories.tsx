@@ -163,14 +163,18 @@ export const SubmitError: Story = {
   name: '送信失敗',
   beforeEach: () => {
     mocked(createFeedbackAction).mockResolvedValueOnce(
-      err(new Error('送信に失敗しました。もう一度お試しください。')),
+      err(
+        new Error(
+          'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+        ),
+      ),
     );
   },
   play: async (context) => {
     await submitFeedback(context);
     const dialog = within(await getDialog(context.canvasElement));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
-      '送信に失敗しました。もう一度お試しください。',
+      'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
     );
   },
 };

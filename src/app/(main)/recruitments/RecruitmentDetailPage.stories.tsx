@@ -103,7 +103,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      reset={fn()}
+      retry={fn()}
     />
   ),
 };
