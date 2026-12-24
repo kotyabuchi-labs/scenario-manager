@@ -1,8 +1,7 @@
-import { preload } from 'react-dom';
-
 import { buildUpcomingListUrl } from '../listQueries';
 import { searchParamsCache } from '../searchParams';
 
+import { InitialFetchPreload } from '@/components/elements/InitialFetchPreload';
 import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { SearchParams } from 'nuqs/server';
@@ -22,11 +21,11 @@ export default async function SessionsPage({
   const { upcomingSort, group } = await searchParamsCache.parse(searchParams);
   const groups: UpcomingListGroup[] = ['scheduled', 'unscheduled'];
   if (group === 'adjusting' || group === 'recruiting') groups.push(group);
-  for (const listGroup of groups) {
-    preload(buildUpcomingListUrl(upcomingSort, listGroup, 0), {
-      as: 'fetch',
-      crossOrigin: 'anonymous',
-    });
-  }
-  return null;
+  return (
+    <InitialFetchPreload
+      urls={groups.map((listGroup) =>
+        buildUpcomingListUrl(upcomingSort, listGroup, 0),
+      )}
+    />
+  );
 }
