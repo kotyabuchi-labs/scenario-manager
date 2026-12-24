@@ -15,6 +15,7 @@ import type { Preview } from '@storybook/react';
 // import() の評価を避け、各テストの vi.mock に差し替えを任せる。
 if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(auth)/logout/actions.ts'));
+  sb.mock(import('../src/app/(main)/_components/DiscordDmPrompt/actions.ts'));
   sb.mock(import('../src/app/(main)/feedback/actions.ts'));
   sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
