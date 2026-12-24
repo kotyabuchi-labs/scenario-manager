@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -348,7 +348,11 @@ describe('プロフィールの面', () => {
 
   it(
     '自己紹介が空か空白だけなら、まだ無いことを表示する',
-    { meta: { criteria: ['users.profile.bio-empty'] } },
+    {
+      meta: {
+        criteria: ['users.profile.bio-empty', 'profile.update.bio-cleared'],
+      },
+    },
     () =>
       forEachCase([null, '', ' \n　'], async (bio) => {
         await openPage({ user: { bio } });
@@ -374,6 +378,23 @@ describe('プロフィールの面', () => {
           expect(avatar.querySelector('img')).toBeNull();
         },
       ),
+  );
+
+  it(
+    'プロフィール画像の読み込みに失敗すると、代替テキストを保ったまま表示名の最初の1文字を表示する',
+    { meta: { criteria: ['users.profile.avatar-load-error'] } },
+    async () => {
+      await openPage({ user: { image: AVATAR } });
+
+      fireEvent.error(profile().getByAltText('しおりのプロフィール画像'));
+
+      const avatar = profile().getByRole('img', {
+        name: 'しおりのプロフィール画像',
+      });
+      expect(avatar).toHaveTextContent(/^し$/u);
+      expect(avatar.querySelector('img')).toBeNull();
+      expect(profile().queryByAltText('しおりのプロフィール画像')).toBeNull();
+    },
   );
 
   it(

@@ -13,9 +13,10 @@ import { isNil } from 'ramda';
 import { selectCurrentUser } from '@/db/helpers';
 import { isAuthUnavailable } from '@/lib/authError';
 import { createClient } from '@/lib/supabase/client';
-import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
+import { getDiscordMeta } from '@/lib/supabase/discordAuth';
 
 import type { Database } from '@/db/types';
+import type { DiscordMeta } from '@/lib/supabase/discordAuth';
 
 type UserRole = Database['public']['Enums']['role'];
 
@@ -25,13 +26,6 @@ interface AuthUser {
   nickname: string;
   avatar: string | null;
   role: UserRole;
-}
-
-interface DiscordMeta {
-  discordId: string;
-  avatarUrl: string | null;
-  userName: string | null;
-  displayName: string | null;
 }
 
 type AuthContextType = {
@@ -126,12 +120,7 @@ export const AuthProvider = ({
     } else {
       // 新規ユーザー（Discord認証済みだがusersテーブルに未登録）
       setUserState(null);
-      setDiscordMeta({
-        discordId: getDiscordAccountIdFromAuthUser(authUser) ?? authUser.id,
-        avatarUrl: authUser.user_metadata?.avatar_url ?? null,
-        userName: authUser.user_metadata?.custom_claims?.global_name ?? null,
-        displayName: authUser.user_metadata?.full_name ?? null,
-      });
+      setDiscordMeta(getDiscordMeta(authUser));
     }
     setIsLookupFailed(false);
     setIsLoading(false);

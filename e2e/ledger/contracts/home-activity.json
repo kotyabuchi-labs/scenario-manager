@@ -1,0 +1,35 @@
+[
+  {
+    "target": "surface:cdaac0decca555d22c11d5367972fe834420dd452e162f90e77c3b777a87a732",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookのホームで、「最近のアクティビティ」の「シナリオ」のタブを押すと、パネルが「すべて」から「シナリオ」に替わり、シナリオ更新とレビューの行だけが残り、参加とセッション完了の行が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/ActivityTimeline.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-activity.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

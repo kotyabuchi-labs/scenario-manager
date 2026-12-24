@@ -658,7 +658,7 @@
     ]
   },
   {
-    "target": "surface:d740b0ebb654f1a13e9db73364196b7b6c40a005c7210caa820d39e140176a63",
+    "target": "surface:b3e508a93f088d18d25a633e2d7548b76c6b9d62f22e9069cc9aff7d54a798ab",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"

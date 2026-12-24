@@ -1,7 +1,7 @@
 import { composeStories } from '@storybook/react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import * as stories from './ActivityTimeline.stories';
 
@@ -9,15 +9,29 @@ import type { ActivityItem } from '../interface';
 
 const { Default, Empty, LoadError } = composeStories(stories);
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
 describe('ActivityTimeline', () => {
-  it('取得失敗時はタブと空表示を出さず、再試行を案内する', () => {
-    render(<LoadError />);
-    expect(
-      screen.getByText('読み込めませんでした。時間をおいて再度お試しください'),
-    ).toBeVisible();
-    expect(screen.queryByRole('tablist')).toBeNull();
-    expect(screen.queryByText('最近のアクティビティはありません')).toBeNull();
-  });
+  it(
+    '取得失敗時はタブと空表示を出さず、再試行を案内する',
+    {
+      meta: {
+        criteria: ['home.error.activity-load'],
+        commonEvidence: ['home-activity-failure'],
+      },
+    },
+    () => {
+      render(<LoadError />);
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'アクティビティを取得できませんでした',
+      );
+      expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
+      expect(screen.queryByRole('tablist')).toBeNull();
+      expect(screen.queryByText('最近のアクティビティはありません')).toBeNull();
+    },
+  );
 
   it('見出しと、4種類のアクティビティのラベルを表示する', () => {
     render(<Default />);

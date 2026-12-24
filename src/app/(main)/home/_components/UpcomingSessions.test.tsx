@@ -1,8 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mockUpcomingSessions } from './_mocks';
 import { UpcomingSessions } from './UpcomingSessions';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 
 describe('UpcomingSessions', () => {
   it('見出しに総数と操作リンクを表示し、4件の日程・役割・状態を表示する', () => {
@@ -101,9 +105,10 @@ describe('UpcomingSessions', () => {
 
   it('取得失敗時は件数バッジと空表示を出さず、再試行を案内する', () => {
     render(<UpcomingSessions upcoming={null} />);
-    expect(
-      screen.getByText('読み込めませんでした。時間をおいて再度お試しください'),
-    ).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '日程を取得できませんでした',
+    );
+    expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
     expect(screen.queryByText('0件')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '公開卓を探す' })).toBeNull();
   });

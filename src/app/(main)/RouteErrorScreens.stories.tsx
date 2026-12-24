@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
-import HomeError from './home/error';
+import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
@@ -17,7 +17,7 @@ const noop = () => {};
 
 const RouteErrorScreens = () => {
   const [createPageRetries, setCreatePageRetries] = useState(0);
-  const [homeRetries, setHomeRetries] = useState(0);
+  const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
@@ -35,12 +35,6 @@ const RouteErrorScreens = () => {
 
   return (
     <main>
-      <section aria-label="ホーム" data-retry-count={homeRetries}>
-        <HomeError
-          error={routeError}
-          retry={() => setHomeRetries((count) => count + 1)}
-        />
-      </section>
       <section aria-label="募集" data-retry-count={recruitmentRetries}>
         <RecruitmentError
           error={routeError}
@@ -57,6 +51,12 @@ const RouteErrorScreens = () => {
         <UserError
           error={routeError}
           retry={() => setUserRetries((count) => count + 1)}
+        />
+      </section>
+      <section aria-label="プロフィール設定" data-retry-count={profileRetries}>
+        <ProfileError
+          error={routeError}
+          retry={() => setProfileRetries((count) => count + 1)}
         />
       </section>
       <section aria-label="作成ページ" data-retry-count={createPageRetries}>

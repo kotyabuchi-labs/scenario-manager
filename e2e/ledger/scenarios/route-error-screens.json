@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "storybook-route-error-retry",
-        "title": "ホーム、募集、セッション、公開プロフィール、作成ページのエラーを表示し、各再試行から取り直しを呼ぶ",
+        "title": "募集、セッション、公開プロフィール、プロフィール設定、作成ページのエラーを表示し、各再試行から取り直しを呼ぶ",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-shell-stories",
@@ -42,12 +42,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:2997ae977e70997efc7c67b137470bdec16c114e31ce82aee19e0143b93c43fd",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "error:src/app/(main)/home/error.tsx",
+            "target": "error:src/app/(main)/profile/error.tsx",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -78,7 +73,9 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": [
+          "main"
+        ]
       }
     ]
   }

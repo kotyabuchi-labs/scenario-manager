@@ -238,6 +238,28 @@ export const deleteSessionChannels = async (
   return 'failed';
 };
 
+/** 作成の記録から、カテゴリが作られるまでにかかりうる時間 */
+const CATEGORY_CREATION_WINDOW_MS = 2 * 60 * 1000;
+
+/**
+ * 作れたか分からないまま名前だけを記録したカテゴリを探す。
+ * 名前が同じでも、中身のあるものと、作成の記録と時刻が離れたものは、別のカテゴリとして扱う
+ */
+const findUnconfirmedCategory = (
+  record: ChannelRecordRow,
+  guildChannels: { id: string; name: string; parentId: string | null }[],
+): string | null => {
+  const startedAt = Date.parse(record.created_at);
+  const found = guildChannels.find(
+    ({ id, name }) =>
+      name === record.category_name &&
+      Math.abs(snowflakeToDate(id).getTime() - startedAt) <=
+        CATEGORY_CREATION_WINDOW_MS &&
+      !guildChannels.some(({ parentId }) => parentId === id),
+  );
+  return found?.id ?? null;
+};
+
 /**
  * 作成処理が途中で打ち切られて残ったカテゴリと子チャンネルを片付け、記録を消す。
  * 片付けられたら true
@@ -248,10 +270,9 @@ export const cleanStaleCreation = async (
   staleBefore: Date,
   budget: Budget,
 ): Promise<boolean> => {
-  if (isNil(record.category_id)) {
+  if (isNil(record.category_id) && isNil(record.category_name)) {
     if (!spend(budget, 1)) return false;
   } else {
-    const categoryId = record.category_id;
     if (!spend(budget, 1)) return false;
     const listed = await listGuildChannels(env, record.guild_id);
     if (!listed.success) {
@@ -259,14 +280,18 @@ export const cleanStaleCreation = async (
       // Bot がサーバーから外されている場合は片付けようがないので記録だけ消す
       if (!isNotFound(listed.error)) return false;
     }
-    const targets = listed.success
-      ? [
-          ...listed.data
-            .filter((c) => c.parentId === categoryId)
-            .map((c) => c.id),
-          categoryId,
-        ]
-      : [];
+    const guildChannels = listed.success ? listed.data : [];
+    const categoryId =
+      record.category_id ?? findUnconfirmedCategory(record, guildChannels);
+    const targets =
+      listed.success && !isNil(categoryId)
+        ? [
+            ...guildChannels
+              .filter((c) => c.parentId === categoryId)
+              .map((c) => c.id),
+            categoryId,
+          ]
+        : [];
     if (!spend(budget, targets.length + 1)) return false;
     for (const channelId of targets) {
       const deleted = await deleteChannel(env, channelId);

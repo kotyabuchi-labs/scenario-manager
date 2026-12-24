@@ -77,6 +77,43 @@ export const setSessionNotificationsCreatedAt = async (
     throw new Error('作成日時を書き換える通知がありません');
 };
 
+/** 操作の間に同じログインで作られた行を消し、fixture が作った行に戻す。 */
+const restoreUserRow = async (
+  row: Database['public']['Tables']['users']['Row'],
+) => {
+  const admin = createIntegrationAdminClient();
+  const cleared = await admin
+    .from('users')
+    .delete()
+    .eq('auth_user_id', row.auth_user_id);
+  if (!isNil(cleared.error)) throw cleared.error;
+  const { error } = await admin.from('users').insert(row);
+  if (!isNil(error)) throw error;
+};
+
+/**
+ * 利用者の行だけを消した状態で操作し、終わったら fixture が作った行に戻す。
+ */
+export const withUserRowRemoved = async (
+  userId: string,
+  operation: () => Promise<void>,
+) => {
+  const admin = createIntegrationAdminClient();
+  const removed = await admin
+    .from('users')
+    .delete()
+    .eq('user_id', userId)
+    .select('*')
+    .single();
+  const row = removed.data;
+  if (isNil(row)) throw removed.error;
+  try {
+    await operation();
+  } finally {
+    await restoreUserRow(row);
+  }
+};
+
 /** 利用者JWTで親・子の全保存値を読み、拒否前後の正確な同値を確認できるようにする。 */
 export const readIntegrationSchedule = async (
   client: CaseActors['creator-only']['client'],
@@ -359,11 +396,11 @@ export const sessionNotice = (
 /** 受け手のほかの利用者に見える通知を、利用者ごとのJWTで読んで1つの配列にまとめる。 */
 export const readOtherUsersNotifications = async (
   actors: NotificationActors,
-  recipient: NotificationUser,
+  ...recipients: NotificationUser[]
 ) => {
   const users = (Object.keys(actors) as (keyof NotificationActors)[]).filter(
     (kind): kind is NotificationUser =>
-      kind !== 'anonymous' && kind !== recipient,
+      kind !== 'anonymous' && !recipients.some((user) => user === kind),
   );
   const notifications = await Promise.all(
     users.map((kind) => readNotifications(actors[kind])),

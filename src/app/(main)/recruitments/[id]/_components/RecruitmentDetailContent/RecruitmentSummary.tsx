@@ -1,9 +1,11 @@
-import { isNil } from 'ramda';
-
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
-import { SessionLinkTypes } from '@/db/enum';
+import {
+  ParticipantStatuses,
+  ParticipantTypes,
+  SessionLinkTypes,
+} from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 import {
   formatSessionDateLong,
@@ -24,9 +26,14 @@ export const RecruitmentSummary = ({
     session.scheduleDate,
   );
   const hasCapacity = session.maxParticipantCount > 0;
-  // 定員には確定した GM の分も含まれる。
+  // 定員には GM の席も含まれ、GM が辞退しても減らないので、PL の席だけを数える。
   const playerCapacity =
-    session.maxParticipantCount - Number(!isNil(session.keeper));
+    session.remainingSeatCount +
+    session.participants.filter(
+      ({ participantStatus, participantType }) =>
+        participantStatus === ParticipantStatuses.CONFIRMED.value &&
+        participantType === ParticipantTypes.PLAYER.value,
+    ).length;
   const playtime = formatPlaytime(
     session.scenario?.minPlaytime,
     session.scenario?.maxPlaytime,

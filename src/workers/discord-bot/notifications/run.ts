@@ -1,4 +1,4 @@
-import { isEmpty, isNil, splitEvery, uniq } from 'ramda';
+import { isEmpty, isNil, splitEvery, takeWhile, uniq } from 'ramda';
 
 import {
   CHANNEL_MESSAGE_REQUEST_COST,
@@ -15,6 +15,7 @@ import {
   planUpcomingSessionNotifications,
 } from './plan';
 import {
+  claimNotifications,
   fetchAdjustingSessions,
   fetchAvailabilities,
   fetchConfirmedParticipants,
@@ -24,7 +25,8 @@ import {
   fetchSessionsByIds,
   fetchUpcomingScheduleBlocks,
   fetchUsersByIds,
-  recordNotifications,
+  recordDelivered,
+  releaseNotifications,
 } from './repository';
 
 import { getAppLogger } from '@/lib/logger';
@@ -34,7 +36,6 @@ import type { DiscordBotEnv } from '../env';
 import type {
   AvailabilityRow,
   NotificationJob,
-  NotificationLogEntry,
   ParticipantRow,
   SessionRow,
   UserRow,
@@ -44,7 +45,7 @@ const logger = getAppLogger(['app', 'discord-bot']);
 
 /**
  * 1回の Cron で使う Discord API 呼び出しの上限。
- * Workers 無料プランのサブリクエスト上限（50/回）から DB 呼び出し（最大12回）と余裕を引いた値。
+ * Workers 無料プランのサブリクエスト上限（50/回）から DB 呼び出し（最大14回）と余裕を引いた値。
  * 送りきれなかった通知は次回の Cron で送る。
  */
 export const MAX_DISCORD_REQUESTS = 34;
@@ -124,8 +125,8 @@ const collectJobs = async (
           appBaseUrl: env.APP_BASE_URL,
         })
       : [];
-  if (!participants.success || !availabilities.success || !users.success) {
-    // 参加者や提出状況が欠けると誤ったリマインドを送るため、個人宛ては今回送らない
+  if (!participants.success || !users.success) {
+    // 宛先と参加状況を確認できないため、個人宛ては今回送らない
     logger.error`参加者情報の取得に失敗したため個人宛て通知を見送ります`;
     return scenarioJobs;
   }
@@ -138,14 +139,19 @@ const collectJobs = async (
     users: users.data,
     appBaseUrl: env.APP_BASE_URL,
   });
-  const reminders = planScheduleReminders({
-    now,
-    sessions: adjustingRows,
-    participants: participantRows,
-    availabilities: availabilities.data,
-    users: users.data,
-    appBaseUrl: env.APP_BASE_URL,
-  });
+  if (!availabilities.success) {
+    logger.error`提出状況の取得に失敗したためリマインドを見送ります: ${availabilities.error}`;
+  }
+  const reminders = availabilities.success
+    ? planScheduleReminders({
+        now,
+        sessions: adjustingRows,
+        participants: participantRows,
+        availabilities: availabilities.data,
+        users: users.data,
+        appBaseUrl: env.APP_BASE_URL,
+      })
+    : [];
   const isHourJob = (job: NotificationJob) => job.key.includes(':hour:');
   return [
     ...upcoming.filter(isHourJob),
@@ -188,44 +194,74 @@ const filterUnsent = async (
 const costOf = (job: NotificationJob) =>
   job.target.kind === 'dm' ? DM_REQUEST_COST : CHANNEL_MESSAGE_REQUEST_COST;
 
+/** Discord API の呼び出し上限に収まる分だけを、先頭から取り出す */
+const takeWithinBudget = (jobs: NotificationJob[]): NotificationJob[] => {
+  let used = 0;
+  return takeWhile((job) => {
+    used += costOf(job);
+    return used <= MAX_DISCORD_REQUESTS;
+  }, jobs);
+};
+
+/** 送信の結果ごとの件数 */
+type DeliveryCounts = Pick<NotificationRunSummary, 'delivered' | 'failed'>;
+
 /**
- * 上限まで送信し、結果を記録する。
- * 一時的な失敗は記録せず次回に再送し、DM 拒否などの恒久的な失敗は記録して再送しない。
+ * 上限まで送信し、結果を記録する。二重に送らないよう、送る前に記録してから送る。
+ * 一時的な失敗は記録を消して次回に再送し、DM 拒否などの恒久的な失敗は記録を残して再送しない。
  */
 const deliverJobs = async (
   env: DiscordBotEnv,
   jobs: NotificationJob[],
-): Promise<NotificationLogEntry[]> => {
-  const entries: NotificationLogEntry[] = [];
-  let used = 0;
+): Promise<DeliveryCounts> => {
+  const batch = takeWithinBudget(jobs);
+  if (isEmpty(batch)) return { delivered: 0, failed: 0 };
+  const claimed = await claimNotifications(
+    env,
+    batch.map((job) => job.key),
+  );
+  if (!claimed.success) {
+    logger.error`送る通知の記録に失敗したため送信を見送ります: ${claimed.error}`;
+    return { delivered: 0, failed: 0 };
+  }
+
+  const unsent = new Set(claimed.data);
+  const delivered: string[] = [];
+  let failed = 0;
   try {
-    for (const job of jobs) {
-      const cost = costOf(job);
-      if (used + cost > MAX_DISCORD_REQUESTS) break;
-      used += cost;
+    for (const job of batch) {
+      if (!claimed.data.has(job.key)) continue;
+      // 送信を始めたら、届いていないと確認できるまで記録を残す
+      unsent.delete(job.key);
       const result = await (job.target.kind === 'dm'
         ? sendDirectMessage(env, job.target.discordUserId, job.message)
         : sendChannelMessage(env, job.target.channelId, job.message));
       if (result.success) {
-        entries.push({ notification_key: job.key, is_delivered: true });
+        delivered.push(job.key);
         continue;
       }
       if (isRetryableError(result.error)) {
         logger.warn`通知の送信に一時失敗（次回再送）: ${job.key} ${result.error}`;
+        unsent.add(job.key);
         if (isRateLimited(result.error)) break;
         continue;
       }
       logger.warn`通知の送信に失敗（再送しない）: ${job.key} ${result.error}`;
-      entries.push({ notification_key: job.key, is_delivered: false });
+      failed += 1;
     }
   } finally {
-    // 途中で例外が起きても、送った分は記録して二重送信を防ぐ
-    if (!isEmpty(entries)) {
-      const saved = await recordNotifications(env, entries);
+    if (!isEmpty(delivered)) {
+      const saved = await recordDelivered(env, delivered);
       if (!saved.success) logger.error`通知記録の保存に失敗: ${saved.error}`;
     }
+    if (unsent.size > 0) {
+      const released = await releaseNotifications(env, [...unsent]);
+      if (!released.success) {
+        logger.error`送らなかった通知の記録の消去に失敗: ${released.error}`;
+      }
+    }
   }
-  return entries;
+  return { delivered: delivered.length, failed };
 };
 
 /**
@@ -238,9 +274,7 @@ export const runNotifications = async (
   const jobs = await collectJobs(env, now);
   if (isEmpty(jobs)) return EMPTY_SUMMARY;
   const { pending, alreadySent } = await filterUnsent(env, jobs);
-  const entries = await deliverJobs(env, pending);
-  const delivered = entries.filter((entry) => entry.is_delivered).length;
-  const failed = entries.length - delivered;
+  const { delivered, failed } = await deliverJobs(env, pending);
   return {
     planned: jobs.length - alreadySent,
     delivered,

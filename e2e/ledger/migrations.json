@@ -1154,12 +1154,84 @@
       "legacy": []
     },
     {
+      "base": "92f666483eb529ef1ef91c2790c82c9955df3f76",
+      "policy": [
+        {
+          "deltaId": "61c999609e204ee13da91c40b006b7df7163eeab2326dbe8f0eee319801be212",
+          "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
+          "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        },
+        {
+          "deltaId": "80341e5e1934aa761095dfe474ec0656e50da9c5ff71141d6ecc5e0106747611",
+          "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
+          "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
       "policy": [
         {
           "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",
           "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
           "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
+      "policy": [
+        {
+          "deltaId": "3e15e1df5d35d6ae30cbc95135d19cab96c21143307f23fcb1b129f735a97385",
+          "reason": "参加申請の通知を GM にも作るようにしたので、GM の分を期待に足した。作成者への通知などの期待は残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224120000_notify_session_keeper.sql"
+        },
+        {
+          "deltaId": "6667d32def80b5e548c93ff72dd908d5966d8eef5a32ba52291ccaf7d1e5ab9c",
+          "reason": "自己紹介の上限を超えたときの表示の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".storybook/tests/profile-settings.spec.ts"
+        },
+        {
+          "deltaId": "71807c3602ae466542686b98dd68c3643f22af88b6262847062001da223e8018",
+          "reason": "対象が削除されたあとと、保存の期間を過ぎたあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "73f4fa0585ecaed18aab5319a042978fdf12299704a7758ca5c18bdbb338e448",
+          "reason": "新しい契約で、authorization を適用外とした。呼んだ人自身のログインを消すだけで、ほかの利用者を指す引数を受け取らない。今ある契約は減らしていない。",
+          "reference": "src/app/(auth)/logout/actions.ts"
+        },
+        {
+          "deltaId": "845b228c4af7a9120e285b7c53a5d9be356f8349e9a0e866408b12dc3920d404",
+          "reason": "新しい契約で、validation を適用外とした。引数を受け取らないので、規則に合わない入力が無い。今ある契約は減らしていない。",
+          "reference": "src/app/(auth)/logout/actions.ts"
+        },
+        {
+          "deltaId": "b45bfb580a38c5d845cc4570bdf40b00ee32ab848b6f6dd81c4405e37aba393f",
+          "reason": "GM として招待した人を主催者にするようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
+        },
+        {
+          "deltaId": "b71f462e2b0cbe0262c92c7d8d21fd09ae25b829e3961eb008c59c7b382bf610",
+          "reason": "新しい契約で、validation を適用外とした。何も保存しない確認で、規則に合わない値は問い合わせずに失敗にする。登録のときの規則は registerUser が確かめる。今ある契約は減らしていない。",
+          "reference": "src/components/blocks/SignupModal/actions.ts"
+        },
+        {
+          "deltaId": "d7650b9317357cf3dea21045ed70ca134764c96875425088e4722353a02c28ab",
+          "reason": "PC とスマホの並びの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".storybook/tests/profile-settings.spec.ts"
+        },
+        {
+          "deltaId": "ea67949553428aa9b75adf6bc10ab971e3dece2ef687e500abeba32694fa9144",
+          "reason": "新しい契約で、authorization を適用外とした。使われているユーザーIDは利用者のページで誰でも見られる情報で、見る人による違いが無い。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261223120000_restrict_users_private_columns.sql"
+        },
+        {
+          "deltaId": "ef9c9eae802fadc645bc33749a5f4f30ab993dab640554d032f17c7ddd7642fd",
+          "reason": "辞退の通知を GM にも作り、GM の辞退で主催者を空にするようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
         }
       ],
       "legacy": []

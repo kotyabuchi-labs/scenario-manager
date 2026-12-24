@@ -1,9 +1,6 @@
 'use client';
 
-import * as styles from './styles';
-
 import { RouteError } from '@/components/blocks/RouteError';
-import { VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
 
 export default function ErrorPage({
   retry,
@@ -13,9 +10,6 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   return (
-    <>
-      <h1 className={styles.srOnly}>ホーム</h1>
-      <RouteError message={VIEWER_UNAVAILABLE_MESSAGE} onRetry={retry} />
-    </>
+    <RouteError message="プロフィールの取得に失敗しました" onRetry={retry} />
   );
 }

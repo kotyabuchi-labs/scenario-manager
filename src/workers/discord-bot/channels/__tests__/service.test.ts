@@ -4,6 +4,7 @@ import {
   createGuildChannel,
   DiscordApiError,
   deleteChannel,
+  listGuildChannels,
 } from '../../discordApi';
 import { fetchGuildAccess, fetchGuildMemberIds } from '../guildAccess';
 import {
@@ -16,6 +17,7 @@ import {
   fetchSetupGuildIds,
   fetchUserDiscordId,
   recordCategory,
+  recordCategoryName,
   releaseCreationLock,
 } from '../repository';
 import { createSessionChannels, listManageableGuilds } from '../service';
@@ -35,6 +37,7 @@ vi.mock('../repository', () => ({
   fetchSetupGuildIds: vi.fn(),
   fetchUserDiscordId: vi.fn(),
   recordCategory: vi.fn(),
+  recordCategoryName: vi.fn(),
   releaseCreationLock: vi.fn(),
 }));
 vi.mock('../guildAccess', () => ({
@@ -45,6 +48,7 @@ vi.mock('../../discordApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../discordApi')>()),
   createGuildChannel: vi.fn(),
   deleteChannel: vi.fn(),
+  listGuildChannels: vi.fn(),
 }));
 
 const env = { DISCORD_APPLICATION_ID: '200000000000000001' } as DiscordBotEnv;
@@ -66,10 +70,19 @@ const request = (
 });
 
 let channelSeq = 0;
+/** Discord に残っているチャンネル（ID → 親カテゴリの ID） */
+let guildChannels: Map<string, string | null>;
+/** DB にある作成の記録。無ければ null */
+let creationRecord: {
+  isReady: boolean;
+  categoryId: string | null;
+  categoryName: string | null;
+} | null;
 
-beforeEach(() => {
+const resetMocks = () => {
   vi.resetAllMocks();
   channelSeq = 0;
+  guildChannels = new Map([['someone-elses-channel', null]]);
   vi.mocked(fetchChannelSession).mockResolvedValue(
     ok({
       game_session_id: SESSION,
@@ -106,16 +119,58 @@ beforeEach(() => {
   vi.mocked(fetchGuildMemberIds).mockResolvedValue(
     ok(new Set(['300000000000000003'])),
   );
-  vi.mocked(acquireCreationLock).mockResolvedValue(ok('ACQUIRED'));
-  vi.mocked(recordCategory).mockResolvedValue(ok(undefined));
-  vi.mocked(completeCreation).mockResolvedValue(ok(undefined));
-  vi.mocked(releaseCreationLock).mockResolvedValue(ok(undefined));
-  vi.mocked(deleteChannel).mockResolvedValue(ok(undefined));
-  vi.mocked(createGuildChannel).mockImplementation(async () => {
-    channelSeq += 1;
-    return ok(`50000000000000000${channelSeq}`);
+  creationRecord = null;
+  vi.mocked(acquireCreationLock).mockImplementation(async () => {
+    creationRecord = { isReady: false, categoryId: null, categoryName: null };
+    return ok('ACQUIRED');
   });
-});
+  vi.mocked(recordCategory).mockImplementation(async (_env, _id, id) => {
+    if (creationRecord) {
+      creationRecord = { ...creationRecord, isReady: false, categoryId: id };
+    }
+    return ok(undefined);
+  });
+  vi.mocked(recordCategoryName).mockImplementation(
+    async (_env, _id, categoryName) => {
+      if (creationRecord) creationRecord = { ...creationRecord, categoryName };
+      return ok(undefined);
+    },
+  );
+  vi.mocked(completeCreation).mockImplementation(async (_env, _id, created) => {
+    creationRecord = {
+      isReady: true,
+      categoryId: created.categoryId,
+      categoryName: created.categoryName,
+    };
+    return ok(undefined);
+  });
+  vi.mocked(releaseCreationLock).mockImplementation(async () => {
+    if (creationRecord?.isReady === false) creationRecord = null;
+    return ok(undefined);
+  });
+  vi.mocked(createGuildChannel).mockImplementation(async (_env, _id, body) => {
+    channelSeq += 1;
+    const id = `50000000000000000${channelSeq}`;
+    guildChannels.set(id, body.parent_id?.toString() ?? null);
+    return ok(id);
+  });
+  vi.mocked(deleteChannel).mockImplementation(async (_env, id) => {
+    guildChannels.delete(id);
+    return ok(undefined);
+  });
+  vi.mocked(listGuildChannels).mockImplementation(async () =>
+    ok(
+      [...guildChannels].map(([id, parentId]) => ({
+        id,
+        name: '',
+        parentId,
+        lastMessageId: null,
+      })),
+    ),
+  );
+};
+
+beforeEach(resetMocks);
 
 describe('createSessionChannels', () => {
   it('カテゴリとテンプレートのチャンネルを作り、記録して最初のテキストチャンネルを返す', async () => {
@@ -235,13 +290,18 @@ describe('createSessionChannels', () => {
     expect(fetchChannelSession).not.toHaveBeenCalled();
   });
 
+  /** 3つ目のチャンネルの作成だけ失敗させる */
+  const failThirdCreation = (error: Error, isCreated = false) => {
+    const create = vi.mocked(createGuildChannel).getMockImplementation();
+    vi.mocked(createGuildChannel).mockImplementation(async (...args) => {
+      if (channelSeq !== 2) return create?.(...args) ?? err(error);
+      if (isCreated) await create?.(...args);
+      return err(error);
+    });
+  };
+
   it('途中で失敗したら作ったチャンネルを消し、再試行できるようにする', async () => {
-    vi.mocked(createGuildChannel)
-      .mockResolvedValueOnce(ok('500000000000000001'))
-      .mockResolvedValueOnce(ok('500000000000000002'))
-      .mockResolvedValueOnce(
-        err(new DiscordApiError(403, 'Missing Permissions')),
-      );
+    failThirdCreation(new DiscordApiError(403, 'Missing Permissions'));
     const result = await createSessionChannels(env, request(), now);
     expect(vi.mocked(deleteChannel).mock.calls.map((call) => call[1])).toEqual([
       '500000000000000002',
@@ -262,6 +322,147 @@ describe('createSessionChannels', () => {
     expect(result).toEqual(
       err(expect.objectContaining({ code: 'UNAVAILABLE' })),
     );
+  });
+
+  it(
+    '途中で失敗したら、作ったチャンネルをすべて消すか、片付けを再開できる記録を残す',
+    { meta: { criteria: ['discord.error.channel-recovery'] } },
+    async () => {
+      const failures: Record<string, () => void> = {
+        作成を断られた: () =>
+          failThirdCreation(new DiscordApiError(500, 'error')),
+        作成の応答だけが届かなかった: () =>
+          failThirdCreation(new Error('timeout'), true),
+        作成の途中で例外が起きた: () => {
+          const create = vi.mocked(createGuildChannel).getMockImplementation();
+          vi.mocked(createGuildChannel).mockImplementation(async (...args) => {
+            if (channelSeq === 2) throw new Error('boom');
+            return create?.(...args) ?? err(new Error('boom'));
+          });
+        },
+        カテゴリを記録できなかった: () => {
+          vi.mocked(recordCategory).mockResolvedValueOnce(
+            err(new Error('db down')),
+          );
+        },
+        作成の結果を記録できなかった: () => {
+          vi.mocked(completeCreation).mockResolvedValue(
+            err(new Error('db down')),
+          );
+        },
+        作成の結果を記録した応答だけが届かなかった: () => {
+          const complete = vi.mocked(completeCreation).getMockImplementation();
+          vi.mocked(completeCreation).mockImplementation(async (...args) => {
+            await complete?.(...args);
+            return err(new Error('timeout'));
+          });
+        },
+      };
+      const cleanups: Record<string, () => void> = {
+        片付けられる: () => {},
+        消せないチャンネルがある: () => {
+          vi.mocked(deleteChannel).mockResolvedValue(
+            err(new DiscordApiError(500, 'error')),
+          );
+        },
+        残りを確かめられない: () => {
+          vi.mocked(listGuildChannels).mockResolvedValue(
+            err(new DiscordApiError(500, 'error')),
+          );
+        },
+      };
+
+      for (const [failure, fail] of Object.entries(failures)) {
+        for (const [cleanup, setCleanup] of Object.entries(cleanups)) {
+          resetMocks();
+          fail();
+          setCleanup();
+          const result = await createSessionChannels(env, request(), now);
+
+          const label = `${failure}・${cleanup}`;
+          expect(result.success, label).toBe(false);
+          if (cleanup === '片付けられる') {
+            expect([...guildChannels.keys()], label).toEqual([
+              'someone-elses-channel',
+            ]);
+            expect(creationRecord, label).toBeNull();
+          } else {
+            // カテゴリは消さず、定期処理が続きを片付けるための記録も残す
+            expect(guildChannels.has('500000000000000001'), label).toBe(true);
+            expect(creationRecord, label).toMatchObject({
+              isReady: false,
+              categoryId: '500000000000000001',
+            });
+          }
+        }
+      }
+
+      // カテゴリを作れたか分からないときは、定期処理が探せるように名前を残す
+      resetMocks();
+      vi.mocked(createGuildChannel).mockResolvedValue(
+        err(new Error('timeout')),
+      );
+      await createSessionChannels(env, request(), now);
+      expect(creationRecord).toEqual({
+        isReady: false,
+        categoryId: null,
+        categoryName: '[日程調整中]卓A',
+      });
+    },
+  );
+
+  it('カテゴリを含めて8件まではその場で消し、9件からは記録を残して定期処理に任せる', async () => {
+    // カテゴリ・一般・全体会議の3件に、PC 別のチャンネルが加わる
+    for (const [playerCount, isDeleted] of [
+      [5, true],
+      [6, false],
+    ] as const) {
+      resetMocks();
+      vi.mocked(fetchChannelSession).mockResolvedValue(
+        ok({
+          game_session_id: SESSION,
+          session_name: '卓A',
+          session_phase: 'RECRUITING',
+          schedule_phase: 'ADJUSTING',
+          keeper_id: GM,
+          created_by_id: GM,
+          recruited_player_count: playerCount,
+          max_participant_count: 9,
+        }),
+      );
+      vi.mocked(completeCreation).mockResolvedValue(err(new Error('db down')));
+      await createSessionChannels(env, request(), now);
+      expect(deleteChannel).toHaveBeenCalledTimes(isDeleted ? 8 : 0);
+      if (isDeleted) {
+        expect(creationRecord).toBeNull();
+      } else {
+        expect(creationRecord).toMatchObject({
+          isReady: false,
+          categoryId: '500000000000000001',
+        });
+      }
+    }
+  });
+
+  it('片付けの記録もできなければ、作成済みかもしれないチャンネルを消さない', async () => {
+    vi.mocked(recordCategory)
+      .mockResolvedValueOnce(ok(undefined))
+      .mockResolvedValueOnce(err(new Error('db down')));
+    vi.mocked(completeCreation).mockResolvedValue(err(new Error('timeout')));
+    await createSessionChannels(env, request(), now);
+    expect(deleteChannel).not.toHaveBeenCalled();
+    expect(releaseCreationLock).not.toHaveBeenCalled();
+  });
+
+  it('カテゴリの名前を記録できなければ、カテゴリを作らずに失敗にする', async () => {
+    vi.mocked(recordCategoryName).mockResolvedValue(err(new Error('timeout')));
+    const result = await createSessionChannels(env, request(), now);
+    expect(result).toMatchObject({
+      success: false,
+      error: { code: 'UNAVAILABLE' },
+    });
+    expect(createGuildChannel).not.toHaveBeenCalled();
+    expect(creationRecord).toBeNull();
   });
 });
 

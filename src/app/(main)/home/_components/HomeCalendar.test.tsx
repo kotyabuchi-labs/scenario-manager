@@ -1,21 +1,36 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { HomeCalendar } from './HomeCalendar';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
 describe('HomeCalendar', () => {
-  it('読み込み失敗時は予定のない暦と区別して再試行を案内する', () => {
-    render(<HomeCalendar today="2027-01-31" markedDates={null} />);
-    const calendar = within(
-      screen.getByRole('region', { name: 'セッションカレンダー' }),
-    );
-    expect(calendar.getByRole('status')).toHaveTextContent(
-      '読み込めませんでした。時間をおいて再度お試しください',
-    );
-    expect(calendar.queryByRole('table')).toBeNull();
-    expect(calendar.queryByRole('button')).toBeNull();
-  });
+  it(
+    '読み込み失敗時は予定のない暦と区別して再試行を案内する',
+    {
+      meta: {
+        criteria: ['home.error.calendar-load'],
+        commonEvidence: ['home-calendar-failure'],
+      },
+    },
+    () => {
+      render(<HomeCalendar today="2027-01-31" markedDates={null} />);
+      const calendar = within(
+        screen.getByRole('region', { name: 'セッションカレンダー' }),
+      );
+      expect(calendar.getByRole('status')).toHaveTextContent(
+        '開催日程を取得できませんでした',
+      );
+      expect(calendar.queryByRole('table')).toBeNull();
+      expect(calendar.getAllByRole('button')).toEqual([
+        calendar.getByRole('button', { name: '再試行' }),
+      ]);
+    },
+  );
 
   it('年境界をまたいでも前月と翌月で月送りを止め、フォーカスを保持する', async () => {
     const user = userEvent.setup();

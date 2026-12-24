@@ -80,3 +80,43 @@ test(
     });
   },
 );
+
+test(
+  '通知が6件以上あると、パネルには新しい順に5件だけが並ぶ',
+  {
+    tag: [
+      '@case:notification-bell-panel-latest-five',
+      '@variant:recipient',
+      '@binding:main',
+      DESKTOP_ONLY_TAG,
+    ],
+  },
+  async ({ seedNotificationInbox, asActor }) => {
+    // 作った順のままでは新しい順にならないように並べる
+    await seedNotificationInbox({
+      notifications: [
+        { type: 'SESSION_CANCELLED', isRead: false, minutesAgo: 60 },
+        { type: 'DATE_CONFIRMED', isRead: false, minutesAgo: 10 },
+        { type: 'PARTICIPANT_ADDED', isRead: true, minutesAgo: 40 },
+        { type: 'APPLICATION_RECEIVED', isRead: false, minutesAgo: 20 },
+        { type: 'CHARACTER_SHEET_REQUESTED', isRead: true, minutesAgo: 30 },
+        { type: 'PARTICIPANT_WITHDRAWN', isRead: false, minutesAgo: 50 },
+      ],
+    });
+    const page = await (await asActor('applicant')).newPage();
+    const header = new NotificationBell(page);
+
+    await header.loadSummary(() => page.goto('/scenarios'));
+    await header.bell(4).click();
+
+    const rows = header.panel.getByRole('listitem');
+    await expect(rows).toHaveCount(5);
+    await expect(rows).toContainText([
+      '日程が決まりました',
+      '参加を申請しました',
+      'キャラシを登録してください',
+      '参加者に追加されました',
+      '辞退しました',
+    ]);
+  },
+);

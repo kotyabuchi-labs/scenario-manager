@@ -10,6 +10,7 @@ import {
   monthTable,
   sessionId,
   setupSessionsBrowse,
+  sidePanel,
 } from '@/__tests__/helpers/sessionsBrowse';
 
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -182,6 +183,31 @@ describe('カレンダー表示への切り替えと表示月', () => {
         expect(entries('2026年11月', '2026-11-14')).toEqual(['10:00 先月の卓']),
       );
       expect(heading).toHaveTextContent('2026年11月');
+    },
+  );
+
+  it(
+    '本体と左の列のどちらで月を移しても、ブラウザの履歴を増やさない',
+    { meta: { criteria: ['sessions.list.calendar.month-nav-history'] } },
+    async () => {
+      const { user, onUrlUpdate } = setupSessionsBrowse({
+        url: CALENDAR,
+        sessions,
+      });
+      await waitForEntries();
+      await user.click(body().getByRole('button', { name: '次の月' }));
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+      expect(onUrlUpdate.mock.lastCall?.[0]).toMatchObject({
+        queryString: '?view=calendar&month=2027-01',
+        options: { history: 'replace' },
+      });
+
+      await user.click(sidePanel().getByRole('button', { name: '次の月' }));
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(2));
+      expect(onUrlUpdate.mock.lastCall?.[0]).toMatchObject({
+        queryString: '?view=calendar&month=2027-02',
+        options: { history: 'replace' },
+      });
     },
   );
 
@@ -605,6 +631,7 @@ describe('カレンダーの取得の途中と失敗', () => {
         criteria: [
           'sessions.list.error.calendar',
           'sessions.list.error.month-sessions',
+          'sessions.list.a11y.errors-announced',
         ],
       },
     },
@@ -628,6 +655,8 @@ describe('カレンダーの取得の途中と失敗', () => {
         expect(
           scheduled.getByText('この月のセッションを取得できませんでした。'),
         ).toBeVisible();
+        // 同じ取得の失敗なので、読み上げるのはカレンダーの1か所だけ
+        expect(body().getAllByRole('alert')).toEqual([alert]);
         const retries = {
           calendar: within(alert).getByRole('button', { name: '再試行' }),
           monthSessions: scheduled.getByRole('button', { name: '再試行' }),
@@ -644,12 +673,32 @@ describe('カレンダーの取得の途中と失敗', () => {
   );
 
   it(
+    '日程未定の組の取得に失敗すると、この月のセッションで知らせる',
+    { meta: { criteria: ['sessions.list.a11y.errors-announced'] } },
+    async () => {
+      setupSessionsBrowse({
+        url: CALENDAR,
+        sessions,
+        respond: ({ pathname, searchParams }) =>
+          pathname === '/api/sessions/upcoming' &&
+          searchParams.get('group') === 'unscheduled'
+            ? failedResponse()
+            : undefined,
+      });
+      expect(await monthSessions().findByRole('alert')).toHaveTextContent(
+        '取得できませんでした',
+      );
+    },
+  );
+
+  it(
     '重ねるスケジュールの取得に失敗しても、スイッチと確定した日程を残して知らせる',
     {
       meta: {
         criteria: [
           'sessions.list.error.availability',
           'sessions.list.error.availability-keeps',
+          'sessions.list.a11y.errors-announced',
         ],
       },
     },

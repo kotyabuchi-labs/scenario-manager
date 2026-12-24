@@ -1261,6 +1261,9 @@ export const createTrustedCalls = (
   const isPureCall = (call: ts.CallExpression, value: ts.Expression) => {
     if (RAMDA_PREDICATES.some((name) => isPackageExport(value, 'ramda', name)))
       return true;
+    // Next の合図（redirect など）を投げ直すだけで、受け取った値から先へは進まない。
+    if (isPackageExport(value, 'next/navigation', 'unstable_rethrow'))
+      return true;
     if (isRhfStateMethod(value)) return true;
     if (surface && isPackageExport(value, 'ulid', 'ulid'))
       return call.arguments.every(isPlainArgument);

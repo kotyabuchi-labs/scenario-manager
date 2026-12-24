@@ -5,7 +5,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookで募集の実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/recruitments/error.tsx",
@@ -38,7 +40,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookでセッションの実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/sessions/error.tsx",
@@ -71,7 +75,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookで公開プロフィールの実エラー画面を表示すると、アラートに「公開プロフィールの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/users/[id]/error.tsx",
@@ -104,7 +110,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookで募集のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/recruitments/error.tsx",
@@ -138,7 +146,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookでセッションのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/sessions/error.tsx",
@@ -172,7 +182,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookで公開プロフィールのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/users/[id]/error.tsx",
@@ -201,49 +213,17 @@
     "notApplicable": []
   },
   {
-    "target": "error:src/app/(main)/home/error.tsx",
+    "target": "error:src/app/(main)/profile/error.tsx",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでホームの実エラー画面を表示すると、アラートに「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
-        "basis": [
-          "src/app/(main)/home/error.tsx",
-          "src/app/(main)/RouteErrorScreens.stories.tsx",
-          ".storybook/tests/route-error-screens.spec.ts"
+        "layers": [
+          "storybook"
         ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
-    "target": "surface:2997ae977e70997efc7c67b137470bdec16c114e31ce82aee19e0143b93c43fd",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでホームのエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでプロフィール設定の実エラー画面を表示すると、アラートに「プロフィールの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
-          "src/app/(main)/home/error.tsx",
-          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/profile/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
           ".storybook/tests/route-error-screens.spec.ts"
         ],
@@ -273,7 +253,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookで、利用者を確認できないときに作成ページの中身の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
         "basis": [
           "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx",
@@ -307,7 +289,9 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
+        "layers": [
+          "storybook"
+        ],
         "expectation": "1920pxと390pxのStorybookで、利用者を確認できないときに作成ページの中身の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
         "basis": [
           "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx",

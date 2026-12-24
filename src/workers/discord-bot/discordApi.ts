@@ -93,14 +93,29 @@ const channelIdOf = (data: unknown): string | null =>
     ? data.id
     : null;
 
+/** メッセージの投稿に進む前に失敗した（届いていないと確認できる）エラー */
+export class MessageNotSentError extends Error {
+  constructor(cause: Error) {
+    super(cause.message, { cause });
+    this.name = 'MessageNotSentError';
+  }
+}
+
 /**
- * 一時的な失敗（レート制限・Discord 側の障害・タイムアウト・通信断）か。
- * 一時的な失敗は記録せず次回の Cron で再送する。DM 拒否などは再送しない。
+ * Discord の応答を受け取れず（タイムアウト・通信断・想定外の応答）、
+ * 操作が済んだか分からないか
+ */
+export const isOutcomeUnknown = (error: Error): boolean =>
+  !(error instanceof DiscordApiError || error instanceof MessageNotSentError);
+
+/**
+ * 一時的な失敗と確認できたか（レート制限・Discord 側の障害・投稿に進む前の通信断）。
+ * DM 拒否などの恒久的な失敗と、届いたか分からない失敗は、再送しない。
  */
 export const isRetryableError = (error: Error): boolean =>
   error instanceof DiscordApiError
     ? error.status === RATE_LIMITED_STATUS || error.status >= 500
-    : true;
+    : error instanceof MessageNotSentError;
 
 /** レート制限に当たったか（残りの送信を打ち切る判断に使う） */
 export const isRateLimited = (error: Error): boolean =>
@@ -134,9 +149,17 @@ export const sendDirectMessage = async (
   const channel = await postJson(env, '/users/@me/channels', {
     recipient_id: discordUserId,
   });
-  if (!channel.success) return channel;
+  if (!channel.success) {
+    return isOutcomeUnknown(channel.error)
+      ? err(new MessageNotSentError(channel.error))
+      : channel;
+  }
   const id = channelIdOf(channel.data);
-  if (isNil(id)) return err(new Error('DM チャンネルの ID を取得できません'));
+  if (isNil(id)) {
+    return err(
+      new MessageNotSentError(new Error('DM チャンネルの ID を取得できません')),
+    );
+  }
   return sendChannelMessage(env, id, message);
 };
 
@@ -226,13 +249,18 @@ export const renameChannel = async (
   return result.success ? ok(undefined) : result;
 };
 
-/** サーバーのチャンネル一覧（ID と親カテゴリだけを使う） */
+/** サーバーのチャンネル一覧（使う項目だけ） */
 export const listGuildChannels = async (
   env: DiscordBotEnv,
   guildId: string,
 ): Promise<
   Result<
-    { id: string; parentId: string | null; lastMessageId: string | null }[]
+    {
+      id: string;
+      name: string;
+      parentId: string | null;
+      lastMessageId: string | null;
+    }[]
   >
 > => {
   const result = await getJson(env, `/guilds/${guildId}/channels`);
@@ -244,6 +272,8 @@ export const listGuildChannels = async (
     result.data.flatMap((item: unknown) => {
       const id = channelIdOf(item);
       if (isNil(id) || typeof item !== 'object' || isNil(item)) return [];
+      const name =
+        'name' in item && typeof item.name === 'string' ? item.name : '';
       const parentId =
         'parent_id' in item && typeof item.parent_id === 'string'
           ? item.parent_id
@@ -254,7 +284,7 @@ export const listGuildChannels = async (
         SNOWFLAKE_PATTERN.test(item.last_message_id)
           ? item.last_message_id
           : null;
-      return [{ id, parentId, lastMessageId }];
+      return [{ id, name, parentId, lastMessageId }];
     }),
   );
 };

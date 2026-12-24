@@ -1,10 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import HomeError from './error';
 import HomePage from './page';
-
-import { renderRoute } from '@/__tests__/helpers/renderRoute';
 
 const { getUser, maybeSingle } = vi.hoisted(() => ({
   getUser: vi.fn(),
@@ -18,18 +15,22 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => buildClient(),
   createDbClient: async () => buildClient(),
 }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/lib/logger', () => ({ getAppLogger: () => ({ error: vi.fn() }) }));
 
-const FAILURE = '利用者を確認できませんでした。時間をおいて再度お試しください';
+const FAILURE =
+  '利用者情報を取得できませんでした。時間をおいて再度お試しください';
 
-const openHome = () => renderRoute(HomePage, HomeError);
+const openHome = async () => render(await HomePage());
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
 it(
-  'ログイン状態を確認できないとき、ホームに確認できなかったことと再試行を出す',
+  'ログイン状態を確認できないとき、ホームに取得できなかったことと再試行を出す',
   { meta: { criteria: ['auth.error.session-check-failed'] } },
   async () => {
     getUser.mockResolvedValue({
@@ -45,35 +46,7 @@ it(
   },
 );
 
-it(
-  'ログインしていても利用者情報を取得できなければ、同じ案内と再試行だけを出す',
-  {
-    meta: {
-      criteria: ['home.error.profile-load'],
-      commonEvidence: ['home-viewer-unavailable'],
-    },
-  },
-  async () => {
-    getUser.mockResolvedValue({
-      data: { user: { id: 'auth-1' } },
-      error: null,
-    });
-    maybeSingle.mockResolvedValue({
-      data: null,
-      error: { message: 'relation "users" is locked' },
-    });
-
-    await openHome();
-
-    const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent(FAILURE);
-    expect(within(alert).getByRole('button', { name: '再試行' })).toBeVisible();
-    // 生のエラー文も、予定が無いとき・未ログインのときの表示も出ない
-    expect(document.body.textContent).toBe(`ホーム${FAILURE}再試行`);
-  },
-);
-
-it('初回の登録を終えていない人には、確認できなかったとは出さない', async () => {
+it('初回の登録を終えていない人には、取得できなかったとは出さない', async () => {
   getUser.mockResolvedValue({ data: { user: { id: 'auth-1' } }, error: null });
   maybeSingle.mockResolvedValue({ data: null, error: null });
 

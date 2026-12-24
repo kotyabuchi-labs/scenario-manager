@@ -1,6 +1,6 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Avatar } from './avatar';
 import * as stories from './avatar.stories';
@@ -85,6 +85,101 @@ describe('Avatar', () => {
       render(<WithImage initial="山" />);
 
       expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.queryByText('山')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('画像の読み込みの失敗', () => {
+    const src = '/storybook/avatar-haruka.jpg';
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('画像の代わりにイニシャルを表示し、alt の名前を保つ', () => {
+      render(
+        <Avatar src={src} alt="山田" initial="山" fallback={<span>AB</span>} />,
+      );
+
+      fireEvent.error(screen.getByAltText('山田'));
+
+      expect(screen.getByText('山')).toBeInTheDocument();
+      expect(screen.queryByText('AB')).not.toBeInTheDocument();
+      expect(screen.queryByAltText('山田')).not.toBeInTheDocument();
+      expect(screen.getByRole('img', { name: '山田' })).toBeInTheDocument();
+    });
+
+    it('イニシャルが無ければ、渡された代わりの要素を表示する', () => {
+      render(<Avatar src={src} alt="山田" fallback={<span>AB</span>} />);
+
+      fireEvent.error(screen.getByAltText('山田'));
+
+      expect(screen.getByText('AB')).toBeInTheDocument();
+    });
+
+    it('イニシャルも代わりの要素も無ければ、人型のアイコンを表示する', () => {
+      render(<Avatar src={src} alt="山田" />);
+
+      fireEvent.error(screen.getByAltText('山田'));
+
+      expect(
+        screen.getByTestId('avatar-fallback').querySelector('svg'),
+      ).toBeInTheDocument();
+    });
+
+    it('aria-hidden のときは、代わりの表示にも名前を付けない', () => {
+      render(<Avatar src={src} alt="山田" initial="山" aria-hidden />);
+
+      fireEvent.error(screen.getByAltText('山田'));
+
+      expect(screen.getByText('山')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('img', { hidden: true }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('ハイドレーションより前に失敗していた画像も、代わりの表示にする', () => {
+      // 読み込みを終えたのに幅が 0 = 壊れた画像（error イベントは既に過ぎている）
+      vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+        true,
+      );
+      vi.spyOn(
+        HTMLImageElement.prototype,
+        'naturalWidth',
+        'get',
+      ).mockReturnValue(0);
+
+      render(<Avatar src={src} alt="山田" initial="山" />);
+
+      expect(screen.getByText('山')).toBeInTheDocument();
+    });
+
+    it('読み込み済みで幅のある画像は、そのまま表示する', () => {
+      vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(
+        true,
+      );
+      vi.spyOn(
+        HTMLImageElement.prototype,
+        'naturalWidth',
+        'get',
+      ).mockReturnValue(64);
+
+      render(<Avatar src={src} alt="山田" initial="山" />);
+
+      expect(screen.getByAltText('山田')).toBeInTheDocument();
+      expect(screen.queryByText('山')).not.toBeInTheDocument();
+    });
+
+    it('src が変わったら、新しい画像を表示する', () => {
+      const { rerender } = render(<Avatar src={src} alt="山田" initial="山" />);
+      fireEvent.error(screen.getByAltText('山田'));
+      expect(screen.getByText('山')).toBeInTheDocument();
+
+      rerender(
+        <Avatar src="/storybook/scenario-umibe.jpg" alt="山田" initial="山" />,
+      );
+
+      expect(screen.getByAltText('山田')).toBeInTheDocument();
       expect(screen.queryByText('山')).not.toBeInTheDocument();
     });
   });

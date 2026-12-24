@@ -1,34 +1,22 @@
 import { isNil } from 'ramda';
 
+import { isUserNameTakenError } from '@/db/helpers';
+import { userFacingError } from '@/lib/actionFailure';
+import { getAppLogger } from '@/lib/logger';
+import { USER_NAME_TAKEN_MESSAGE } from '@/lib/profileFields';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
-import type { UserRow } from '@/db/helpers';
+const logger = getAppLogger(['app', 'profile']);
 
-/**
- * ユーザープロフィールを更新する
- */
+/** プロフィールを保存する。使われているユーザーIDのときだけ、利用者に見せる文言の失敗を返す。 */
 export const updateUserProfile = async (
   userId: string,
   input: { userName: string; nickname: string; bio: string | undefined },
-): Promise<Result<Pick<UserRow, 'userName' | 'nickname' | 'bio'>>> => {
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
-
-    // userNameの重複チェック（自分以外で同じuserNameがないか）
-    const { data: existingUser } = await supabase
-      .from('users')
-      .select('user_id')
-      .eq('user_name', input.userName)
-      .neq('user_id', userId)
-      .maybeSingle();
-
-    if (existingUser) {
-      return err(new Error('このユーザーIDは既に使用されています'));
-    }
-
-    const { data: updated, error } = await supabase
+    const { error } = await supabase
       .from('users')
       .update({
         user_name: input.userName,
@@ -37,22 +25,18 @@ export const updateUserProfile = async (
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', userId)
-      .select('user_name, nickname, bio')
+      // 1行も更新できなかったことを失敗にするため、更新した行を受け取る
+      .select('user_id')
       .single();
 
-    if (error) {
-      return err(new Error(error.message));
+    if (isNil(error)) return ok(undefined);
+    if (isUserNameTakenError(error)) {
+      return err(userFacingError(USER_NAME_TAKEN_MESSAGE));
     }
-
-    if (!updated) {
-      return err(new Error('ユーザーが見つかりません'));
-    }
-
-    return ok(camelCaseKeys(updated));
-  } catch (e) {
-    return err(
-      e instanceof Error ? e : new Error('プロフィールの更新に失敗しました'),
-    );
+    throw error;
+  } catch (error) {
+    logger.error`プロフィールの更新に失敗しました（userId: ${userId}）: ${error}`;
+    return err(new Error('プロフィールの更新に失敗しました'));
   }
 };
 
