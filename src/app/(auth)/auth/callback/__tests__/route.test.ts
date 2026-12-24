@@ -82,12 +82,10 @@ describe('認証コールバックHTML', () => {
           data: { user: { id: 'auth-user', user_metadata: {} } },
         }),
       },
-      from: vi.fn().mockReturnValue({
+      rpc: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            maybeSingle: vi.fn().mockResolvedValue({
-              data: { nickname: 'テスト"</script>\\ユーザー' },
-            }),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { nickname: 'テスト"</script>\\ユーザー' },
           }),
         }),
       }),
@@ -175,16 +173,14 @@ describe('ログインのたびのアイコンの写し直し', () => {
           },
         }),
       },
-      from: vi.fn().mockReturnValue({
+      rpc: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            maybeSingle: vi.fn().mockResolvedValue({
-              data: { user_id: USER_ID, nickname: 'テスト', image: OLD_IMAGE },
-            }),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { user_id: USER_ID, nickname: 'テスト', image: OLD_IMAGE },
           }),
         }),
-        update,
       }),
+      from: vi.fn().mockReturnValue({ update }),
     });
   });
 
@@ -205,6 +201,17 @@ describe('ログインのたびのアイコンの写し直し', () => {
       expect.objectContaining({ image: NEW_IMAGE }),
     );
     expect(updateEq).toHaveBeenCalledWith('user_id', USER_ID);
+    expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(OLD_IMAGE, USER_ID);
+  });
+
+  it('Discord のアイコンが無くなっていれば画像なしにし、前の画像を消す', async () => {
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: null });
+
+    await login();
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ image: null }),
+    );
     expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(OLD_IMAGE, USER_ID);
   });
 

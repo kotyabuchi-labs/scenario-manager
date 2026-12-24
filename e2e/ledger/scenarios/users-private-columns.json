@@ -1,0 +1,99 @@
+[
+  {
+    "scenarioId": "users-private-columns",
+    "title": "利用者の公開しない列",
+    "cases": [
+      {
+        "caseId": "users-private-guest-deny",
+        "title": "ログインしていない人は、利用者の公開しない列を読めない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_current_user",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "users-private-own-only",
+        "title": "ログイン中の利用者が読める公開しない列は、本人の行のものだけ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_current_user",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "users-private-others-deny",
+        "title": "本人以外は、公開しない列も、画像の値に入る Discord のアカウント ID も読めない",
+        "status": "implemented",
+        "satisfies": ["users.access.private-account-fields"],
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_current_user",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

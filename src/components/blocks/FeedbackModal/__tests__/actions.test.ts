@@ -32,7 +32,11 @@ vi.mock('@/lib/storage/feedbackScreenshots', () => ({
   putScreenshot: vi.fn(),
 }));
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser }, from }),
+  createClient: async () => ({
+    auth: { getUser },
+    from,
+    rpc: () => ({ select: () => ({ maybeSingle }) }),
+  }),
 }));
 describe('feedbackFormSchema', () => {
   describe('有効な入力', () => {
@@ -233,9 +237,6 @@ describe('createFeedbackAction', () => {
       data: { user_id: 'feedback-user', role: Roles.MEMBER.value },
     });
     from.mockImplementation((table: string) => {
-      if (table === 'users') {
-        return { select: () => ({ eq: () => ({ maybeSingle }) }) };
-      }
       if (table === 'feedbacks') return { insert };
       throw new Error(`想定外のテーブル: ${table}`);
     });
@@ -391,7 +392,6 @@ describe('updateFeedbackAction（統合テスト）', () => {
     vi.resetAllMocks();
     getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
     maybeSingle.mockResolvedValue({ data: { user_id: 'feedback-user' } });
-    from.mockReturnValue({ select: () => ({ eq: () => ({ maybeSingle }) }) });
     vi.mocked(updateFeedback).mockResolvedValue(ok(undefined));
     const feedbackId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
     const input = {

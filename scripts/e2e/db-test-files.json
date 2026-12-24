@@ -68,68 +68,76 @@
   ],
   "verifiedFiles": [
     {
-      "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、参加申請Actionの本人拘束、入力拒否と保存状態の再取得を検証する。"
-    },
-    {
-      "path": "src/app/(main)/sessions/[id]/applications/__tests__/approveApplication.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
-    },
-    {
-      "path": "src/app/(main)/notifications/__tests__/notificationAccess.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
-    },
-    {
-      "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
+      "path": "src/app/(main)/feedback/__tests__/createComment.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、コメントの作成Actionの保存と公式かどうかの判定、未ログインと不正な本文の拒否を検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/deleteFeedback.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの削除Actionの削除、本人以外と受付中でない投稿と不正なIDの拒否を検証する。"
     },
     {
-      "path": "src/app/(main)/feedback/__tests__/createComment.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、コメントの作成Actionの保存と公式かどうかの判定、未ログインと不正な本文の拒否を検証する。"
+      "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/updateStatus.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更Actionの保存と状態の履歴、運営以外と知らない状態の拒否を検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/__tests__/sessionStateNotifications.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
+      "path": "src/app/(main)/notifications/__tests__/notificationAccess.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、状態の変更Actionの保存・権限・許されない遷移と楽観的ロックの拒否を検証する。"
+      "path": "src/app/(main)/profile/__tests__/discordDm.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、Discord DM通知の設定のActionとRPCが本人の受信設定と回答日時だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/[id]/__tests__/requestCharacterSheets.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、キャラシの登録を促すActionとRPCが未登録の確定したプレイヤーにだけ依頼の通知を作り、GM・作成者以外と不正なIDを拒否し、同じ日の2回目と同時の呼び出しと促す相手のいない呼び出しで通知を増やさないことを検証する。"
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。検索用fixtureで、ほかの利用者の行への直接の書き込みの拒否・重複の拒否・削除の連鎖も検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオ詳細の関連セッションの範囲とプレイ済みの人数、未ログインで記録を読めないことを検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
+      "reason": "検索用fixtureと利用者JWT・匿名で、シナリオ詳細のレビューと動画の並び順・役割・上限、ほかの利用者のレビューの書き込みの拒否、重複の拒否、削除の連鎖を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオ検索のRoute HandlerとRPCの絞り込み・並び順・分類の件数と、ほかの利用者の記録が混ざらないことを検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録Actionの保存と重複の拒否、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/[id]/__tests__/withdrawFromSession.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、辞退Actionの本人拘束、辞退理由の検証と辞退後の再取得を検証する。"
+      "path": "src/app/(main)/sessions/[id]/__tests__/requestCharacterSheets.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、キャラシの登録を促すActionとRPCが未登録の確定したプレイヤーにだけ依頼の通知を作り、GM・作成者以外と不正なIDを拒否し、同じ日の2回目と同時の呼び出しと促す相手のいない呼び出しで通知を増やさないことを検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/__tests__/participationNotifications.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、参加の出来事のActionが作る通知の種類・受け手・操作した人を、各利用者の通知を読み直して検証する。"
-    },
-    {
-      "path": "src/app/(main)/sessions/__tests__/createSessionTransaction.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、セッション作成RPCの本人拘束、匿名拒否と失敗時の全rollbackを検証する。"
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、参加申請Actionの本人拘束、入力拒否と保存状態の再取得を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationCancel.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請取消Actionの本人行削除、拒否と他人行の保持を検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/__tests__/calendar.integration.test.ts",
-      "reason": "既存カレンダー4条件を独立fixtureと利用者JWTで検証し、空結果による偽成功を防ぐ。"
+      "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、状態の変更Actionの保存・権限・許されない遷移と楽観的ロックの拒否を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/withdrawFromSession.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、辞退Actionの本人拘束、辞退理由の検証と辞退後の再取得を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/applications/__tests__/approveApplication.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/actions.integration.test.ts",
@@ -140,8 +148,24 @@
       "reason": "所有fixtureと実利用者JWTで日程確定RPCの認可と原子性を検証する。"
     },
     {
-      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
-      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。"
+      "path": "src/app/(main)/sessions/__tests__/calendar.integration.test.ts",
+      "reason": "既存カレンダー4条件を独立fixtureと利用者JWTで検証し、空結果による偽成功を防ぐ。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/createSessionTransaction.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、セッション作成RPCの本人拘束、匿名拒否と失敗時の全rollbackを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/participationNotifications.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、参加の出来事のActionが作る通知の種類・受け手・操作した人を、各利用者の通知を読み直して検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/sessionStateNotifications.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、日程の確定・組み直しと中止のActionが、受け手それぞれに通知を1件ずつ作り、本人とほかの利用者には作らないことを検証する。"
+    },
+    {
+      "path": "src/db/__tests__/usersPrivateColumns.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
     }
   ],
   "mockedFiles": [
@@ -164,6 +188,18 @@
     {
       "path": "src/app/(main)/users/[id]/__tests__/adapter.test.ts",
       "reason": "Supabase SDKのfetchをスタブに固定し、利用者詳細と関連一覧の読み取り条件を検証する。"
+    },
+    {
+      "path": "src/lib/__tests__/currentUser.test.ts",
+      "reason": "Supabaseクライアントをモックし、SDKのエラークラスだけを使って、利用者を確認できない理由の分類を検証する。"
+    },
+    {
+      "path": "src/app/api/sessions/__tests__/failures.test.ts",
+      "reason": "Supabaseクライアントとセッションのadapterをモックし、SDKのエラークラスだけを使って、取得の失敗に応じたHTTPの応答を検証する。"
+    },
+    {
+      "path": "src/db/__tests__/selectCurrentUser.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、本人の行の問い合わせがGETで送られることを検証する。"
     }
   ]
 }

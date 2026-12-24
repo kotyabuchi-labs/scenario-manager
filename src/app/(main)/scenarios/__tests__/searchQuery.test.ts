@@ -13,6 +13,7 @@ const systems: SystemItem[] = [
   { systemId: 'coc7', name: 'ＣｏＣ７' },
   { systemId: 'sw25', name: 'ソード・ワールド2.5' },
   { systemId: 'space-system', name: 'Space System' },
+  { systemId: 'comma-system', name: 'C,D' },
 ];
 
 const tags: TagItem[] = [
@@ -171,20 +172,29 @@ describe('検索構文を条件へ変換する', () => {
       );
     });
 
-    it('引用符内の空白・カンマ・エスケープした引用符を名前に含める', () => {
-      const result = parseSearchQuery(
-        'author:"山田 太郎" system:"Space System" tags:"都市 伝説","A,B","Quote \\"Tag\\""',
-        options,
-      );
+    it(
+      '引用符内の空白・カンマ・エスケープした引用符を名前に含める',
+      {
+        meta: { criteria: ['scenarios.browse.keyword.quoted-value'] },
+      },
+      () => {
+        const result = parseSearchQuery(
+          'author:"山田 太郎" system:"Space System","C,D" tags:"都市 伝説","A,B","Quote \\"Tag\\""',
+          options,
+        );
 
-      expect(result).toEqual(
-        createParams({
-          author: '山田 太郎',
-          systems: ['space-system'],
-          tags: ['urban-legend', 'comma', 'quote'],
-        }),
-      );
-    });
+        expect(result).toEqual(
+          createParams({
+            author: '山田 太郎',
+            systems: ['space-system', 'comma-system'],
+            tags: ['urban-legend', 'comma', 'quote'],
+          }),
+        );
+        expect(parseSearchQuery('author:"山田,太郎"', options)).toEqual(
+          createParams({ author: '山田,太郎' }),
+        );
+      },
+    );
 
     it('カンマ区切りのタグとシステムを複数解釈できる', () => {
       const result = parseSearchQuery(
@@ -256,6 +266,21 @@ describe('検索構文を条件へ変換する', () => {
   });
 
   describe('解釈できない指定', () => {
+    it(
+      '知らないキー・読めない範囲・無効な is の値は、書いたままシナリオ名の語にする',
+      {
+        meta: { criteria: ['scenarios.browse.keyword.invalid-as-word'] },
+      },
+      () => {
+        const text =
+          '深い foo:bar players:abc players:5-2 time:1.5 time:9-3 is:archived 霧';
+
+        expect(parseSearchQuery(text, options)).toEqual(
+          createParams({ q: text }),
+        );
+      },
+    );
+
     it('数値でない範囲と下限が上限より大きい範囲はシナリオ名の語にする', () => {
       const result = parseSearchQuery(
         'players:abc players:5-2 time:1.5 time:9-3',
@@ -305,6 +330,55 @@ describe('検索構文を条件へ変換する', () => {
   });
 
   describe('重複するキー', () => {
+    it(
+      'タグとシステムを2回以上書くと、カンマで並べたときと同じ条件になる',
+      {
+        meta: { criteria: ['scenarios.browse.keyword.list-accumulates'] },
+      },
+      () => {
+        const result = parseSearchQuery(
+          'tags:ホラー tags:ミステリー system:CoC7 system:ソード・ワールド2.5',
+          options,
+        );
+
+        expect(result).toEqual(
+          createParams({
+            tags: ['horror', 'mystery'],
+            systems: ['coc7', 'sw25'],
+          }),
+        );
+        expect(result).toEqual(
+          parseSearchQuery(
+            'tags:ホラー,ミステリー system:CoC7,ソード・ワールド2.5',
+            options,
+          ),
+        );
+      },
+    );
+
+    it(
+      '同じタグ・システムの含める指定と除く指定は、後に書いた方を使う',
+      {
+        meta: {
+          criteria: ['scenarios.browse.keyword.include-exclude-later-wins'],
+        },
+      },
+      () => {
+        expect(
+          parseSearchQuery(
+            'tags:ホラー -tags:ホラー system:CoC7 -system:CoC7',
+            options,
+          ),
+        ).toEqual(createParams({ notTags: ['horror'], notSystems: ['coc7'] }));
+        expect(
+          parseSearchQuery(
+            '-tags:ホラー tags:ホラー -system:CoC7 system:CoC7',
+            options,
+          ),
+        ).toEqual(createParams({ tags: ['horror'], systems: ['coc7'] }));
+      },
+    );
+
     it('タグとシステムは重複を除いた和集合にする', () => {
       const result = parseSearchQuery(
         'tag:ホラー tags:ミステリー,ホラー system:CoC7 systems:ソード・ワールド2.5,CoC7',
@@ -319,23 +393,29 @@ describe('検索構文を条件へ変換する', () => {
       );
     });
 
-    it('author・players・time・isは後の指定を優先する', () => {
-      const result = parseSearchQuery(
-        'author:山田 author:佐藤 players:2-4 players:5 time:1-2 time:-6 is:fav is:unplayed',
-        options,
-      );
+    it(
+      'author・players・time・isは後の指定を優先する',
+      {
+        meta: { criteria: ['scenarios.browse.keyword.later-wins'] },
+      },
+      () => {
+        const result = parseSearchQuery(
+          'author:山田 author:佐藤 players:2-4 players:5 time:1-2 time:-6 is:fav is:unplayed',
+          options,
+        );
 
-      expect(result).toEqual(
-        createParams({
-          author: '佐藤',
-          minPlayer: 5,
-          maxPlayer: 5,
-          minPlaytime: null,
-          maxPlaytime: 6,
-          is: 'unplayed',
-        }),
-      );
-    });
+        expect(result).toEqual(
+          createParams({
+            author: '佐藤',
+            minPlayer: 5,
+            maxPlayer: 5,
+            minPlaytime: null,
+            maxPlaytime: 6,
+            is: 'unplayed',
+          }),
+        );
+      },
+    );
   });
 
   describe('空文字', () => {

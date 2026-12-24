@@ -24,7 +24,7 @@ Before reviewing, read and apply rules from:
 - `.claude/rules/error-handling.md` — Result type pattern, isNil usage
 - `.claude/rules/typescript-rules.md` — Type safety, no `any`, no `!`
 - `.claude/rules/coding-standards.md` — General standards for context
-- `.claude/rules/testing-patterns.md` — 共有クラウドSupabaseに対するE2Eの競合/フレーク（グローバル集計の厳密比較・状態変異のクリーンアップ漏れ）。テスト変更のロジック健全性に関わる
+- `.claude/rules/testing-patterns.md` — 専用ローカルSupabaseとfixtureの扱い（所有していない行への依存・状態変異のクリーンアップ漏れ）。テスト変更のロジック健全性に関わる
 
 ## Review Process
 

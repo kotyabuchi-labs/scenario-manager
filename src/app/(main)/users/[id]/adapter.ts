@@ -45,12 +45,17 @@ const getSessionStart = ({ schedule_date, scheduled_at }: SessionDate) => {
  */
 export const getUserById = async (
   userId: string,
-): Promise<Result<User | null>> => {
+): Promise<
+  Result<Pick<
+    User,
+    'userName' | 'nickname' | 'bio' | 'image' | 'createdAt' | 'lastloginAt'
+  > | null>
+> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
       .from('users')
-      .select('*')
+      .select('user_name, nickname, bio, image, created_at, lastlogin_at')
       .eq('user_id', userId)
       .maybeSingle();
 

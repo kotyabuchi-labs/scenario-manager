@@ -34,6 +34,14 @@ export const signupStep2Schema = z.object({
     .default(''),
 });
 
+/** 登録の最終手順で送る値。DM 通知の回答は既定値で補わず、本人の選択を必ず受け取る。 */
+export const registerUserSchema = signupFormSchema
+  .extend(signupStep2Schema.shape)
+  .extend({
+    discordDmEnabled: z.boolean('DM通知を受け取るかどうかを選んでください'),
+  });
+
 export type SignupFormValues = z.infer<typeof signupFormSchema>;
 export type SignupStep2Input = z.input<typeof signupStep2Schema>;
 export type SignupStep2Values = z.infer<typeof signupStep2Schema>;
+export type RegisterUserInput = z.input<typeof registerUserSchema>;

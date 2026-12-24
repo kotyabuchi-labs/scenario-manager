@@ -1,0 +1,2556 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "action:src/app/(auth)/logout/actions.ts#logout": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/feedback/actions.ts#checkRateLimitAction": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "action:src/app/(main)/feedback/actions.ts#createCommentAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/feedback/actions.ts#toggleVoteAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/feedback/actions.ts#updateStatusAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/notifications/actions.ts#markAllNotificationsReadAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/notifications/actions.ts#markNotificationReadAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/profile/actions.ts#updateDiscordDmPreference": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/profile/actions.ts#updateProfile": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#cancelSessionAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#deleteLinkAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#updateBasicInfoAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#updateCharacterSheetAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#updateMemoAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#upsertLinkAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/schedule/availability/page.tsx#AvailabilityPage/saveTimeBlocksServerAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/[id]/schedule/confirm/page.tsx#ScheduleConfirmPage/confirmTimeBlocksServerAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/app/(main)/sessions/new/actions.ts#createSessionAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/sessions/new/actions.ts#createSessionAndRedirect": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "action:src/components/blocks/FeedbackModal/actions.ts#updateFeedbackAction": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "action:src/components/blocks/SignupModal/actions.ts#registerUser": [
+      "common.error.action-reason",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "api:src/app/(auth)/auth/callback/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.api-unavailable",
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.read-result",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "api:src/app/api/avatars/[...key]/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-not-found",
+      "common.error.api-rate-limit",
+      "common.error.api-unavailable",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response"
+    ],
+    "api:src/app/api/feedback/screenshots/[...key]/route.ts#GET": [
+      "common.error.api-forbidden",
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-not-found",
+      "common.error.api-rate-limit",
+      "common.error.api-unauthenticated#expired-session",
+      "common.error.api-unavailable",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/feedback/search/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.api-unauthenticated",
+      "common.error.api-unavailable",
+      "common.error.api-unregistered",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/notifications/summary/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-rate-limit",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/scenarios/search/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.api-unavailable",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/sessions/calendar/availability/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/sessions/calendar/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/sessions/history/overview/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-rate-limit",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/sessions/history/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/sessions/search/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.api-unavailable",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response"
+    ],
+    "api:src/app/api/sessions/upcoming/route.ts#GET": [
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "api:src/app/api/upload/route.ts#POST": [
+      "common.error.action-reason",
+      "common.error.api-internal",
+      "common.error.api-invalid-input",
+      "common.error.api-rate-limit",
+      "common.error.api-unauthenticated",
+      "common.error.api-unavailable",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions": [
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels": [
+      "common.error.atomic-operation",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "function:src/workers/discord-bot/index.ts#SessionChannelsService/listManageableGuilds": [
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "function:src/workers/discord-bot/index.ts#default/fetch": [
+      "common.error.atomic-operation",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "function:src/workers/discord-bot/index.ts#default/scheduled": [
+      "common.error.atomic-operation",
+      "common.error.authorization-unknown",
+      "common.error.destructive-compensation",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.visibility-unknown",
+      "common.error.write-result"
+    ],
+    "layout:src/app/(main)/feedback/layout.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "layout:src/app/(main)/layout.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "layout:src/app/(main)/recruitments/layout.tsx": [
+      "common.error.announce",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "layout:src/app/(main)/scenarios/(browse)/layout.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "layout:src/app/(main)/sessions/(browse)/layout.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "layout:src/app/(main)/sessions/history/layout.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(auth)/logout/page.tsx": [
+      "common.error.announce",
+      "common.error.read-retry",
+      "common.error.safe-message"
+    ],
+    "page:src/app/(main)/feedback/[id]/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/feedback/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/home/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/notifications/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/profile/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/recruitments/[id]/page.tsx": [
+      "common.error.announce",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message"
+    ],
+    "page:src/app/(main)/recruitments/page.tsx": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/scenarios/(browse)/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/scenarios/import/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/scenarios/new/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/(browse)/[id]/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/(browse)/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/[id]/applications/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/[id]/schedule/availability/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/[id]/schedule/confirm/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/history/[id]/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/history/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/sessions/new/page.tsx": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "page:src/app/(main)/users/[id]/page.tsx": [
+      "common.error.announce",
+      "common.error.partial-read",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.safe-message"
+    ],
+    "page:src/app/page.tsx": [
+      "common.error.announce",
+      "common.error.read-retry",
+      "common.error.safe-message"
+    ],
+    "rpc:count_feedbacks_by_category_and_status": [
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "rpc:count_scenario_players": [
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response"
+    ],
+    "rpc:create_session_transaction": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "rpc:get_current_user": [
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "rpc:register_current_user": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "rpc:replace_availability_time_blocks": [
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.visibility-unknown",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "rpc:replace_confirmed_schedule_time_blocks": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "rpc:request_character_sheets": [
+      "common.error.atomic-operation",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result"
+    ],
+    "rpc:search_scenarios": [
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.read-result",
+      "common.error.safe-response",
+      "common.error.visibility-unknown"
+    ],
+    "rpc:set_current_user_discord_dm": [
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
+    ],
+    "surface:0418dc06bd61951fca3ca694ec97bb28908d5160d8f15119a3dba2f13d064d94": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:0c305a1e83c387f58fd001cc4b07a62fcaf5404a72636519701867d838d585a1": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:0cfaaac5fbbbf9e6029e18795aa57ca4463773d757b6ada21f83b2dc6fccb0a4": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:0d01949d4f8f1db8cef610ae7a46e4dffea01ab1a918c50a29a42f9f360a6ac6": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:0ebea712000fcea391b47605b72548c28aec0ea1ef54dd331bcca841a9288371": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:0f0dcb2a2e3de7f007e4d9514c2c2f08a85d50cfa6fca3f96c8ffc5a14b73eac": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:0f4da89ba069916980a242bd94b5f35240a65c319bed785e9e98ba89cf9ddc99": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:103f2853f2883702a3216b5cdb0cd649363a0ffc9b3c3e731c272ecb84d230e1": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:1311c91190ac6e7a8a0de79c15ba0358202a179f787b84f221419596e6baffbc": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:15ef9679f3f38e931f05a6ce4d8d0f8167d07500e9690c18cb535cc4b15a33b5": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:1756fc5a64b4027e31b58c69f7edf245a57cf3c96637d732da218f84d0247301": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:1d270e9c813a5c0273d6d5f1d97a888b76cf60939fc78abbc68ba8309de04ff8": [
+      "common.error.announce",
+      "common.error.input-preserve"
+    ],
+    "surface:1df2bb44f57c678ca6e43f8a2d9c9fe67e50313034cd304cc238dcf9a243d336": [
+      "common.error.announce",
+      "common.error.input-preserve"
+    ],
+    "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:1fe8f18e7d96e4f1ff7b1d8ca51158569906bd65992edd8ebe4135bd78efbfb2": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:22174831df726699db5fa5e775f40870a79db94522c9d43974d2ff354da9ef61": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:230c2f367a30596a53ccea4a9700005fa1c58e565376305c0c0f3003d1a8c4a0": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:23956b8417a52863f876d4771b866be46b737b914679505d86779590ed32ac81": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:25c2c067084b8bd1c74f5366bc67bb2ce22a8f5eb93171060aa623d4be3dc42a": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:2db9f45f089c8d018746402d3568aaf2f3eeb972e1d63796f1f9f0f1e8b4c712": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:2e6f2d9a1c96d7a2640b67e2952363cc677481fab3f8c19363b3ad5a63629175": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:31f108912bd51b7a54195c21e38f0c4cb89a207a0a892362fbaa0b7e31167ba0": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:32c766855cd5169d0ad1ea2abba3404432225e31312ed3b16e47a028abbdc505": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:339bb505bdef52989156ad5f2257d3b852ffbc1babbc04240c77470e08a07d9a": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:344248c2aa2ed985cc4d0ddd0e489d21408b79cbd8ca387ce82c55a05a417e18": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:39353aec2357b2efcb343fb70247e3eb50899a5f0c63c3e99f65daceb3c77557": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:3ca4ef9db1dfd616db28459ffd835a53be23833c21f246c2fda92931776ae7b2": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:406f407cfb37a4a101371be8b9ab5274ad307d868a3923f6158d9fe6f0d0a44a": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:41596e256d58ffe9c916e083645b1e2e18d016c05f11ff820b76660a02936354": [
+      "common.error.announce",
+      "common.error.optimistic-rollback",
+      "common.error.safe-message"
+    ],
+    "surface:4171cbc2908643b4313b8599ba8095f85d5bb80eb97184fdf13003e5b6370f19": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:440341fd6278c2fbad6bbcadea2c3645745cc4950e3cf0351601cdaf05798729": [
+      "common.error.announce",
+      "common.error.input-preserve"
+    ],
+    "surface:44cea7be85a021d02e7018642f6c66f4288ce100e3383b837f2563907e5bf731": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:45a9261d977a9e2772c7c544974c47b71ce306c4c48ad373c8c73a5fe9d4aae2": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:4ac814d039dfdc600d0c412c32169d8581f98fe68d91d91d8d00f2cd69601a04": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:4acfb4f8968ce31e56accbede8f9385e11ae037905dc04d31ea251717413716c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:4c91953bda095f0ea636c79b6d84b3354450a2e9eae42dd463348e75eb64304a": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:4d445461df9d965ca1b26442c8c6cfdde3319a25f2be81a4e8ac63d12b411831": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:4d9fc281514b325628f22a2abdc3021afbbbd0f515508751b800f4a82f0c5cd2": [
+      "common.error.login-prompt",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:4e72834115f88b37f7c010afff683ea54d7729ae88a1cfbcd3d107507315bd89": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:51cc85d05dd094b52119a19a8c052ecf9d1793c422daaf289b57f11e0bf16658": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:53743d2ae58e04069d610c7848f1c76999f3dd98a71a2c38eceebd38f6446fe6": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:54849ef35ac2a57e8d3c250bf95ba14015bb4a2a0f416367a06217808368c3c0": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:549cc58eb56a56041b140c0067de00227c987cc210d880b5c42b305d709c0b41": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:56c05566c3541b12125f2c87bb2df09de5fdaa82e4037b56393abbae44dc682d": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:59e6b4783cd6228823b06d33aefb0d66c79a945000f1d2d464819eef4c1417da": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:5b4876e189e5527028cc170b7d4f5fcc50d3572d4377a9aca5c596b42e3f23cf": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:5ba28c654c9ded5b65f7057cb7e71afa1833ac277937da0b21b1ee73059e407d": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:5e9a09287648ec72a345722f1e234390c5af840f65384ca772e7e04d607f8560": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:61832b32aab1d4f3602dcce9a7847749f9f3492c2263a813100c152670f72821": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:621e9893fc0153b9400b439fec20ecae5c183165d4b3d0b7de3ef15185cf15f8": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:62fa1deb416d2ae56993ac62b038fdb1a73d69b584b28ac4444aa809e54f5f84": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:63764fa7e613de25c0edaa8f22edef035d224d2906debb086ef4e606617ce6f5": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:690d104b4c59267ecb5e7ea073380de764905b8a5896b68c510992b4629f67be": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:694b3fe819c4c767db9eb7b4a98e22dd565478bfeb2031d37f54d45f83cb8834": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:69d7a09e643292b6895465d3318a92b5955c538e898be04b470f15908f81ccfa": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:69f06e6d07f17b7d52f6263066ecea84c007ef0a0baae84df35c6e98ba5fb665": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:70678b224862e38163176b94a46ca9d24f9874119f34f4ca6ad21eb603457f18": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:708b9575fe0588cabab0d81a4523c4993bc7b9d100d0d3a96aeae8628966ed86": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:718da27779d254128601559a602433c5f025a96d6c08e1bed1145ebfdf25b45d": [
+      "common.error.announce",
+      "common.error.read-retry",
+      "common.error.safe-message"
+    ],
+    "surface:720868b3090b13de4f59a2fbeecd75b2239608f3189de4b4d9961b50499bfbe8": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:72d544aca8dde822f8fdf13f748c6d22aaa465682fb3a7859646206a3f3b0490": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:7454fd159cecd1b269b10f8bbcebbc57db858825a6ce3d7650e7e129a081713e": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:751fd4bb3919c2abf286207c345ab19b01d410a658dd492fa435d0c4243eaaf4": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:77b7f1b3751cbbf5a8d3fb23a74c77d140f3e2692481a164ab3622f6630ff9bb": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:77ba0b47a648c7eb199a97011b67a8677069ea6531f7d9e6ed2d4814bb4ec490": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:782c25f8db091fee367b4678285bfbb9535433fce8d7efdb443099d1f5c2792a": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:7947da2ac2c2726b8c22a19a0ae455017ebd7adc6d4f6d2e94213afa11131b98": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:8064a6728128e5713e02307f915d9a920f4352e9f1f704775673575790d81c9a": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:828cdb8614837a66984541a03c3df5976c095252367e70d17680821b001b974d": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:844ef5301f49b82eff7c6385c44aa6c0e863cdb2e18b03cc6a0d06c145d8e9ab": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:8590e7c01f6298ed4d54af43cf51a8f612df5ea68a43f4ef5ea18c4fe4e63f2c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:85f2677c6cc2af466acf574af6f11dc583db4842591e92586fd22ba74df058af": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:881450b2dfec668abcfa341913af30f15ea9768342e55f72b03fca6b1fd7204a": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:8ee0b47cb2b6fa6982123b97c9e4bce842d38804b62331aca84fa26c6373183b": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:91a98ee51df3f574d2769056fdb28ffa736ec80ce26ce8ed3f72f3809c1fd85c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:92a20e1730bc9a3bc40267bb4ffe9d875a990cfad372a9dbfb78e4688b13c4aa": [
+      "common.error.announce",
+      "common.error.input-preserve"
+    ],
+    "surface:92d44e64f4fc9f3bae9118d8d4ba3f6f8761b35d42564e3864059019458613b9": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:92fb79c1426ebfaea86b705f26c77f3c5d4c06c98279aacd38ef19f1899b4028": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9337bb083f976181109375d1e84c6f160b293266ffa26fa11711cdf4a23aa2b1": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:94892ae4f2c3e487b943af53067667a622d2c57d57964d92da85f667ba2d30bc": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:96978c23fb45858873a54b990aef41273d0c97be5d783c5e37a89543849a6c61": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:975e79d2416c32c1bdb759bdbbc8c2f87af4ec376b3632050abb6bb6fe9d2833": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:97c25e519bb65cede89b1166fef7748ba17f160770e9df0aaf59a3e3494e9847": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:99d82b43de9389a853955836cb59aca363b49a82abc276fd9d9f0cd5de74830b": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9ab81bc772571795f32b211848353613c84d4227528d6e76fdc30d99631cf254": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9b76efecd6b67fc1ae7d34e9db50be7fb9e4173429cd39003e9c35cf351f6d9c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9bab13b2356986b8935cfa25be9e5c43d7f6071d64177bb255a5ecc5e9a8ea5d": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9bd512be86d25b15850643a67249024837ffa0394f83057ffd5a0b83ea8dc6a5": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9ce7d578c7565e6d7b720cdc0f75e04509dc5362bf81526c683af5feaa5564bf": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:9e7139eac7cb3bccd84588494e82b04cf1666bd2f7dfa450fa06a4105829d62d": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:9ed65e03588d62853c4fdf8b6cdce90b7f5634b54c5a73c1c9a5e74fa2e7e5ec": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:a28c62fd6fbdf4a3fcd365244d8146a7a4ccacc8f17e1df542a458558c0d5db6": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:a362740276f290578fe586c2a518b00d68d6e14cdf3e3b167098f315d93fafc2": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:a3c703a7436d7be1772274d645881ea0de3a0aca12ebeb5ae1ba2f3bf88fbc62": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:a46110513e03bfe95824e323dd2d9d82700d4d2767d0d5f2aae0e3c22bb3d16d": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:ab5c68984c3cc5412e2261f800b574fc14cb99514d2c7da2c659aa408f740a4b": [
+      "common.error.announce",
+      "common.error.input-preserve"
+    ],
+    "surface:abbb7b6816a960d0dd02ea0a1452aec1a8106532895f37b27926bd58691e4084": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:ad567e326d049870e761a14d221d22c1d987deef2aacbf2d6280c89e54fe7f7a": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:adb754bc8bef50a1022517b20ba0a3282bf9b2c5eb0d3ade13d916068ee589a6": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:af3b62689abd1a5b783fa945dc95d5b267256ddf4d59876c4de47313789386a9": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b090b9d640a0488b26ace0d48660b0dc28d6563ea486e1658f75f79886a335f3": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b0a27df3be9d8ec23ff32fe269d20232361bfb6bab16285ba01a38e411eb05c8": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b163558715b9541cfa3bfcab6123a03e0cd54037950902ae9e3fcba2a5915f5e": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b2d0a7df0fdb5dbb0f5c42e843c77b11a03bf4d551de72e87d73ad404fa824af": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b531282505903bf276c2e4b8a61c9d46bec52001fb54830379984787315209fd": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:b5c6f53837e3dcb89e27f14af5b1ca0d5caee88cf6d66edbb2d93a782cd89a26": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b9db796cd415f9ee2ada2cdad04ee45a66ec313c212b852efd61d2018319fe1e": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:bce94d65f70f618551cd8dcac4a731b0e156c4eed6bf4f3addf71555f5c3cb2c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:bf76f7d1199c4581fd8d177c6a61edf4c644ea3c6c6d1be719ed22b6f0661547": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:bf9cf677fd9baf28f343a89c7a27dc6c60424fe11f58a5b1365341d84680436b": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c0a353487081703620fd390236a763ca5ce7436226abdacaee55314d199292e8": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c3f342738a8042b8045e10bdb9b202b2a65080c8fec6642019c327346dbc2238": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c47bc7646ead6d827e83cb85791881af6bcdd1792df00688b8871896545c0d22": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c512bf3e8c706ca8db3018d3bf8cf9d03c3cf23c57ff1ac7af07660f3f7aea1e": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:c51d430b93bec51432d4d6a6274b57be9096c1c43cdda262b8c2e8c53592cff9": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:c90a9558d6cb1e772a46ebc151fbc3d1d9c1f62e8800823fb96833a9fce97c11": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:ca125756d16a19f56a7516b39d1792d2c320a94045dd860612aeb696d165d65b": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:ccaa10169e1aa889836a6e522d6451e576a8a04cc5a1370cf860aee5366b4cbe": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:cd439d2a6a08b65bbc39d32202e16ebfb3c6336a706abb4144ab83f8399569e4": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:cd5e2192d420de239736f0cc7740758a7f61246302a70cf8920a446ebf5009b2": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:cdec48acc3f04ae7b653f9576500598a2e71484772a570bf2a971a201c831804": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:ce83f43fa2d2b8e63222f4cb67f41acfaf4b77d41e4ad2dc209718b55d5bc330": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:cf8b4d2c079d8c9e2fd34cb299aac32a7b51f492f3f7300de319084405a26620": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:cfa6d9fe0a74e178756cd7ffb7534f54a5eb06d0d0ed457decfe37c1b36aa311": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d18cf56caa393ee45048cbc4ebbcfe0b9c4ebef226fc8eb9830221ec94235ed1": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d2f8c45d9cfc33758dc6b3dc789b6f56dbbc16b2bf994b60db7b25f12b2f10ed": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d43139f12fd134e332a26fae6a48596229c6f0c1861bc2c78a7080e448fc6698": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d70af13230a3b09a80bb8476c4be5b3eb8f1bfa68f894968677a62ecdc73d106": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d7307e709f7921b0c5edf2e89521a6c1c268cb794581c664ed9f795aa6206485": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d7420c127bc4be9df6dabc2130baf964a376d81f79cb6fd357207728e3ed8e93": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d77a8f71d6ebbc67c8ab0c1eb3c31230b0414e65f20d31c361837072bae3bf0a": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d9e92955349024f728800f51e733f6654c9cd588a3dce4842548875c3cf5cc86": [
+      "common.error.login-prompt",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:d9effdec4eab5226dade6fa8d3aaf68c94318a14f6c5b32ed8e851cdf83c012e": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:dab451a0ac7bbd2e3c62a4e232820d868879019c9a960c160839e9e73d67fd77": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:db5146a2994732901012ecb8c7dc396d32cfd4c3c574187996a82760f501398a": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:db8d220afbcf19b2bca7368eb1936e916a02b54f0edf5cf519890c4418b6a76b": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:dbf2fdf968dae8f294fa5086b14ffd36930f7093f7cda6dabfd63d69e9730677": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:de2e9e4b81490a044c92c08cf44143f19e5b2878664bc8abee8280b26a4be1cc": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:de7c4c73faf85a0ed52409a89a5fa63e0edb4327588f5826cbe431ffb9c4fa5c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e01374b07a2e4a09d32e78e29c1e3428f823e7d017b5ed5a755696893ab659cd": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e05ca11055b06e128b1511e97c6d79b39669361aa5d6b79e3e422cdd798da73d": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e4220500f523c61b9a333f5f39971a22eb147fc4ed7bc927a6ad12e82e83eba5": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e5b24fb9b8f4aebab62e84d24ce4430351c834ca9f0a67ad26494561f838bfe2": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:e5d5993a1e37ace7a2a3c72fd56ad165453f616417aed849921385f222dd127e": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e6f5c58cb55b929a330a661382edff84c5be1b63cb2d9f2292fca47c59a6539c": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e7bea03900b934e4ade200d5ac3fc446054ba6906737b7e0b2fa692135df6c91": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:e9b551bc4f685971d66b8f0be8bf6bc90c27b01ef970b3c7ac7cb564e6c37e80": [
+      "common.error.announce",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:e9eebffe02865717aa34df1a726ca5878909782a2fc1345c40ac212d6af2a936": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:edbf002c8e18b7d37df2ab9764523ad9898de7ec3600f3688a50c66372ca1eb9": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:eee6f908db9f4f9e25c512102676c88dc651c2e330295177052feada065b938c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f0cf2e75cf9bb2e63df407b5250d895b1ec06cb29a6d39fbce7ff667e46305d3": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f0fbac301afb4df35c2e229eef6573e2bfa77993a2262a1518081312acfba6f1": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f367844003ed179a54951ebec1c0311bf73215f4156950ade59cb361b48877b1": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f6b7b5d8486805c939b42908ea99028f454435d318307e8d1c70dd41fa8375f8": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f84159c8e8fff14bbe9e53454564c2c28d164991440ebd665205488126d7d316": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:f91c1b03ffea9535dcde9c05a8412bd2c5d5d3940859b526e2e884bf3024efd1": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:fa1f55e8f1931edb473cc4f376e5bc709e79f0d2b1b4b837f743bbc89d53e35b": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:fc515072af114315de44d3b272a6304ef25c4948063d57209497e6f30ba653af": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:fc823706ff7c80654ecfd33816fa5245cb55914e7cdc20dc4dce96b6e481451c": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:fd71b1d9eb1c03510808d4ad9dbf363d9879bdb722a5e060b7cedaaadf072275": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:fdada68376fdc2cc2385d16eaad4a8e981edac2b995a0774ad0b7d95a35fd70b": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:febefcfd443e5f743a4c84d70ddf7828905e0458ac9d5a5983d5698b72cd3752": [
+      "common.error.announce",
+      "common.error.input-preserve"
+    ],
+    "surface:ff2a775d289869f582be86eacd541c2a92884eddded1236a1845c04a34cfed47": [
+      "common.error.announce",
+      "common.error.input-preserve",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message"
+    ],
+    "surface:ff83d5e7631855ae7b9ce906c0169d721953fe49751a423c545d296d53be613c": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.read-empty-distinction",
+      "common.error.read-retry",
+      "common.error.refresh-preserve",
+      "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ]
+  }
+}

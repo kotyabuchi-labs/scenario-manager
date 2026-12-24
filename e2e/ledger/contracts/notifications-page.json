@@ -171,7 +171,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで通知のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したresetが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで通知のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",

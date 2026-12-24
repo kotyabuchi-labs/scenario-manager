@@ -3,6 +3,8 @@ import * as styles from './styles';
 import { Button } from '@/components/elements/button/button';
 
 type ProfileFormFooterProps = {
+  /** 「更新する」で送信するフォームの id。フッターはフォームの外に置かれる。 */
+  formId: string;
   status: {
     tone: 'neutral' | 'error' | 'dirty' | 'success';
     message: string;
@@ -14,6 +16,7 @@ type ProfileFormFooterProps = {
 
 /** 更新の状態を通知し、更新と変更の取り消しを行う。 */
 export const ProfileFormFooter = ({
+  formId,
   status,
   isSaveBlocked,
   isResetBlocked,
@@ -39,6 +42,7 @@ export const ProfileFormFooter = ({
       </Button>
       <Button
         type="submit"
+        form={formId}
         size="md"
         className={styles.footer_button}
         aria-disabled={isSaveBlocked}

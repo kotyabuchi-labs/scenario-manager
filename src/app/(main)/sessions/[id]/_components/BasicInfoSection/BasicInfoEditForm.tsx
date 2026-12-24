@@ -106,7 +106,7 @@ export const BasicInfoEditForm = ({
           onSaved();
           return;
         }
-        setServerError(result.error?.message ?? '基本情報の更新に失敗しました');
+        setServerError(result.error.message);
       } catch {
         setServerError('基本情報の更新に失敗しました');
       }

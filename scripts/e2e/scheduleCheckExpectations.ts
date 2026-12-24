@@ -7,6 +7,12 @@ import {
   NOTIFICATION_INBOX_FIXTURE,
   notificationInboxCase,
 } from './notificationIsolatedPolicy';
+import {
+  SCENARIO_CREATE_CASES,
+  SCENARIO_CREATE_FIXTURE,
+  SCENARIO_CREATE_VARIANT,
+  scenarioCreateCase,
+} from './scenarioCreateIsolatedPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -15,6 +21,9 @@ import type { DiscoveredTest } from './discoverySchema';
 
 const PROJECTS = ['chromium', 'mobile-chrome'];
 const APPLICATION_CASE = 'session-application-round-trip';
+/** ログインが切れてから申請を送る case。申請は作られず、見ている側の利用者も使わない。PC だけで流す。 */
+export const APPLICATION_SIGNED_OUT_CASE = 'session-application-signed-out';
+const APPLICATION_SIGNED_OUT_PROJECT = 'chromium';
 const APPLICATION_FIXTURE = 'session-application';
 const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';
 const FEEDBACK_VOTE_FIXTURE = 'feedback-vote';
@@ -31,6 +40,14 @@ const APPLICATION_RENDER_SURFACES = new Set([
   'surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd',
   'surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd',
 ]);
+const APPLICATION_SIGNED_OUT_CHECKS = [
+  {
+    target:
+      'action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction',
+    aspect: 'authorization',
+    layer: 'browser',
+  },
+];
 /** 日程の fixture で、表示だけを確かめる case の操作に使える立場。 */
 const READ_ONLY_OPERATORS = ['creator-only', 'keeper-only', 'confirmed-player'];
 const control = (values: { type: string }[]) =>
@@ -44,7 +61,8 @@ type ScheduleExpectation = {
     | 'schedule'
     | typeof APPLICATION_FIXTURE
     | typeof FEEDBACK_VOTE_FIXTURE
-    | typeof NOTIFICATION_INBOX_FIXTURE;
+    | typeof NOTIFICATION_INBOX_FIXTURE
+    | typeof SCENARIO_CREATE_FIXTURE;
   operator: string;
   observer: string | undefined;
 };
@@ -70,6 +88,16 @@ const hasExpectedIsolatedActors = ({
       isNil(observer) &&
       variant === notificationInboxCase(caseId)?.variant
     );
+  if (fixture === SCENARIO_CREATE_FIXTURE)
+    return (
+      operator === 'creator-only' &&
+      isNil(observer) &&
+      variant === SCENARIO_CREATE_VARIANT
+    );
+  if (caseId === APPLICATION_SIGNED_OUT_CASE)
+    return (
+      operator === 'applicant' && isNil(observer) && variant === 'signed-out'
+    );
   if (fixture === APPLICATION_FIXTURE)
     return (
       operator === 'applicant' &&
@@ -90,9 +118,11 @@ const hasExpectedIsolatedActors = ({
 
 /** case の ID から、使うべき fixture の種類を決める。 */
 const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
-  if (caseId === APPLICATION_CASE) return APPLICATION_FIXTURE;
+  if ([APPLICATION_CASE, APPLICATION_SIGNED_OUT_CASE].includes(caseId))
+    return APPLICATION_FIXTURE;
   if (caseId === FEEDBACK_VOTE_CASE) return FEEDBACK_VOTE_FIXTURE;
   if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
+  if (!isNil(scenarioCreateCase(caseId))) return SCENARIO_CREATE_FIXTURE;
   return 'schedule';
 };
 
@@ -132,7 +162,14 @@ export const createScheduleExpectations = (
     if (item.fixture !== fixture)
       throw new Error('isolated caseのfixtureが一致しません。');
     if (
-      fixture === APPLICATION_FIXTURE &&
+      item.caseId === APPLICATION_SIGNED_OUT_CASE &&
+      (!isDeepStrictEqual(item.testBindings, ['main']) ||
+        !isDeepStrictEqual(item.roles, ['operator']) ||
+        !isDeepStrictEqual(item.checks, APPLICATION_SIGNED_OUT_CHECKS))
+    )
+      throw new Error('ログインが切れた参加申請の検証が不足しています。');
+    if (
+      item.caseId === APPLICATION_CASE &&
       (!isDeepStrictEqual(item.testBindings, ['main']) ||
         !isDeepStrictEqual([...item.roles].sort(), ['observer', 'operator']) ||
         item.executions.length !== PROJECTS.length ||
@@ -268,11 +305,18 @@ export const createScheduleExpectations = (
     if (
       expected.filter(
         (entry) =>
-          entry.fixture === APPLICATION_FIXTURE &&
-          entry.test.project === project,
+          entry.caseId === APPLICATION_CASE && entry.test.project === project,
       ).length !== 1
     )
       throw new Error('参加申請の必要2条件が不足しています。');
+    if (
+      expected.filter(
+        (entry) =>
+          entry.caseId === APPLICATION_SIGNED_OUT_CASE &&
+          entry.test.project === project,
+      ).length !== (project === APPLICATION_SIGNED_OUT_PROJECT ? 1 : 0)
+    )
+      throw new Error('ログインが切れた参加申請の必要条件が一致しません。');
     if (
       expected.filter(
         (entry) =>
@@ -304,6 +348,17 @@ export const createScheduleExpectations = (
       )
         throw new Error('通知の受け手のcaseの必要条件が不足しています。');
     }
+    for (const caseId of Object.keys(SCENARIO_CREATE_CASES))
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.fixture === SCENARIO_CREATE_FIXTURE &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error('シナリオの登録のcaseの必要条件が不足しています。');
   }
   return expected;
 };

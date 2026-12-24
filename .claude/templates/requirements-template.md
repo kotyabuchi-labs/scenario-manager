@@ -47,6 +47,10 @@ criteria の項目
   - active: 今満たすべき約束。満たしていなければ Issue に起票する。
   - planned: 決まっているが、今は満たすことを求めない約束（後回し）。
   - retired: やめた約束。やめた理由は、置き換えた decisions に書く。
+- scope（省略可。多くの入口に当てはまる共通要件にだけ書く）: 当てはまる入口の種類の配列。
+  screen（ページ・レイアウト）、screen-operation（画面の操作）、server-read / server-write（読み取り・更新のサーバー処理）、
+  http-api（HTTP API）、background（Worker の処理）。書くと、入口ごとの判定と証拠が
+  [e2e/ledger/common-criteria/](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria) に要る。
 - statement: 観測できる結果で、誰が・どんな状態で・何をすると・何がどうなるかを書く。
   - 1つの statement は、1つの層で1回の観測で確かめられる結果にする。次の結果は別の項目に分ける:
     操作の直後の表示 / 再読み込み後の永続化 / サーバー・DB での拒否 / 別の画面への反映。

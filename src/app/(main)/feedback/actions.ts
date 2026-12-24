@@ -14,6 +14,7 @@ import {
 } from './adapter';
 
 import { Roles } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
@@ -30,10 +31,8 @@ const getAuthUser = async () => {
 
   if (!authUser) return null;
 
-  const { data: user } = await supabase
-    .from('users')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id, role')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
   return user;

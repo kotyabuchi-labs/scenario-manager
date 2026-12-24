@@ -11,6 +11,9 @@
 - 詳細: [requirements-sessions-detail.md](requirements-sessions-detail.md)
 - 参加申請・承認・辞退: [requirements-sessions-participation.md](requirements-sessions-participation.md)
 - 一覧: [requirements-sessions-list.md](requirements-sessions-list.md)
+- 作成時の失敗: [requirements-sessions-new.md](requirements-sessions-new.md)
+- 履歴の取得失敗: [requirements-sessions-history.md](requirements-sessions-history.md)
+- 募集の取得失敗: [requirements-recruitments.md](requirements-recruitments.md)
 
 ## 2. 利用者と権限
 
@@ -91,7 +94,22 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
+限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
+
 入力は無い。見られないセッションの表示は `sessions.access.followers-only-not-found`。
+
+```criteria
+- id: sessions.access.viewer-check-error
+  kind: behavior
+  status: active
+  statement: 存在するセッションの詳細・募集の詳細・履歴の詳細の URL を開いたとき、見ている人の認証または利用者情報の取得に失敗すると、見つからない画面や未ログインの人向けの表示の代わりに、「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.access.history-viewer-check-error
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+```
 
 ## 8. 非機能要件
 

@@ -2,7 +2,6 @@
 
 import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../adapter';
 import {
   applyToSession,
   cancelApplication,
@@ -35,6 +34,8 @@ import {
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
@@ -54,6 +55,8 @@ import type {
 } from './schema';
 
 const logger = getAppLogger(['app', 'sessions']);
+
+const TRANSITION_DENIED_MESSAGE = '今の状態ではこの操作はできません';
 
 type SessionPhaseValue = Database['public']['Enums']['session_phase'];
 
@@ -86,23 +89,23 @@ export const updateBasicInfoAction = async (
   sessionId: string,
   expectedUpdatedAt: string,
   data: SessionBasicInfoValues,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = '基本情報の更新に失敗しました';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     const parsed = sessionBasicInfoSchema.safeParse(data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     // scenarioId が変更された場合のみフェーズガードを実行
@@ -115,11 +118,11 @@ export const updateBasicInfoAction = async (
 
     if (fetchError) {
       logger.error`セッション取得エラー: ${fetchError.message}`;
-      return err(new Error(fetchError.message));
+      return err({ message: failureMessage });
     }
 
     if (isNil(currentSession)) {
-      return err(new Error('セッションが見つかりません'));
+      return err({ message: 'セッションが見つかりません' });
     }
 
     const scenarioChanged =
@@ -127,12 +130,12 @@ export const updateBasicInfoAction = async (
     if (scenarioChanged) {
       const phaseResult = await getSessionPhase(sessionId);
       if (!phaseResult.success) {
-        return err(new Error('セッションが見つかりません'));
+        return err(toActionFailure(phaseResult.error, failureMessage));
       }
 
       const allowedPhases: readonly string[] = ['RECRUITING', 'PREPARATION'];
       if (!allowedPhases.includes(phaseResult.data)) {
-        return err(new Error('このフェーズではシナリオを変更できません'));
+        return err({ message: 'このフェーズではシナリオを変更できません' });
       }
     }
 
@@ -143,13 +146,14 @@ export const updateBasicInfoAction = async (
     );
     if (!result.success) {
       logger.error`基本情報更新エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -159,38 +163,39 @@ export const updateBasicInfoAction = async (
 export const updateMemoAction = async (
   sessionId: string,
   memo: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = 'メモの更新に失敗しました';
   try {
     // 認可チェック
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     // Zodバリデーション
     const parsed = sessionMemoSchema.safeParse({ memo });
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     // メモ更新
     const result = await updateSessionMemo(sessionId, parsed.data.memo);
     if (!result.success) {
       logger.error`セッションメモ更新エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -200,38 +205,39 @@ export const updateMemoAction = async (
 export const upsertLinkAction = async (
   sessionId: string,
   formData: SessionLinkValues,
-): Promise<Result<SessionLink>> => {
+): Promise<Result<SessionLink, ActionFailure>> => {
+  const failureMessage = 'リンクを保存できませんでした';
   try {
     // 認可チェック
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     // Zodバリデーション
     const parsed = sessionLinkSchema.safeParse(formData);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     // リンクupsert
     const result = await upsertSessionLink(sessionId, parsed.data);
     if (!result.success) {
       logger.error`セッションリンクupsertエラー: ${result.error}`;
-      return err(new Error('リンクを保存できませんでした'));
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(result.data);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -241,30 +247,31 @@ export const upsertLinkAction = async (
 export const deleteLinkAction = async (
   linkId: string,
   sessionId: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = 'リンクを削除できませんでした';
   try {
     // 認可チェック（sessionIdで検証）
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     // リンク削除
     const result = await deleteSessionLink(sessionId, linkId);
     if (!result.success) {
       logger.error`セッションリンク削除エラー: ${result.error}`;
-      return err(new Error('リンクを削除できませんでした'));
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -274,13 +281,13 @@ export const deleteLinkAction = async (
 export const updateCharacterSheetAction = async (
   sessionId: string,
   url: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = 'キャラシの URL を保存できませんでした';
   try {
     // 認可チェック（セッション参加者本人のみ）
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     // セッション参加者かどうか確認（辞退済みを除外）
     const dbClient = await createDbClient();
@@ -293,15 +300,15 @@ export const updateCharacterSheetAction = async (
       .maybeSingle();
 
     if (isNil(participant)) {
-      return err(new Error('このセッションに参加していません'));
+      return err({ message: 'このセッションに参加していません' });
     }
 
     // Zodバリデーション
     const parsed = characterSheetSchema.safeParse({ url });
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     // キャラクターシートURL更新
@@ -312,13 +319,14 @@ export const updateCharacterSheetAction = async (
     );
     if (!result.success) {
       logger.error`キャラクターシートURL更新エラー: ${result.error}`;
-      return err(new Error('キャラシの URL を保存できませんでした'));
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -328,30 +336,31 @@ export const updateCharacterSheetAction = async (
  */
 export const requestCharacterSheetsAction = async (
   sessionId: string,
-): Promise<Result<{ status: CharacterSheetRequestStatus }>> => {
+): Promise<Result<{ status: CharacterSheetRequestStatus }, ActionFailure>> => {
+  const failureMessage = 'キャラシの登録を促せませんでした';
   if (!isValidUlid(sessionId)) {
-    return err(new Error('無効なセッションIDです'));
+    return err({ message: '無効なセッションIDです' });
   }
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     // 権限は RPC も確かめる。ここでも確かめるのは、拒否を画面に出す日本語の文言で返すため
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     const result = await requestCharacterSheets(sessionId);
     if (!result.success) {
       logger.error`キャラシの依頼エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
     return ok({ status: result.data });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -361,20 +370,20 @@ export const requestCharacterSheetsAction = async (
 export const applyToSessionAction = async (
   sessionId: string,
   data: ParticipationRequestValues,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = '参加申請に失敗しました';
   try {
     // 認証チェック
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     // Zodバリデーション
     const parsed = participationRequestSchema.safeParse(data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     // 参加申請
@@ -384,13 +393,14 @@ export const applyToSessionAction = async (
     });
     if (!result.success) {
       logger.error`参加申請エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -400,18 +410,18 @@ export const applyToSessionAction = async (
 export const withdrawFromSessionAction = async (
   sessionId: string,
   data: WithdrawValues,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = '辞退処理に失敗しました';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const parsed = withdrawSchema.safeParse(data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     const result = await withdrawFromSession(
@@ -421,13 +431,14 @@ export const withdrawFromSessionAction = async (
     );
     if (!result.success) {
       logger.error`辞退処理エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -437,30 +448,31 @@ export const withdrawFromSessionAction = async (
 export const cancelApplicationAction = async (
   sessionId: string,
   _data: CancelApplicationValues,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = '申請の取り消しに失敗しました';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const parsed = cancelApplicationSchema.safeParse(_data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     const result = await cancelApplication(sessionId, userId);
     if (!result.success) {
       logger.error`申請取り消しエラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -470,35 +482,36 @@ export const cancelApplicationAction = async (
 export const cancelSessionAction = async (
   sessionId: string,
   data: CancelSessionValues,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = 'セッションの取り消しに失敗しました';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     const parsed = cancelSessionSchema.safeParse(data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     const result = await cancelSession(sessionId, userId, parsed.data.reason);
     if (!result.success) {
       logger.error`セッションキャンセルエラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -509,37 +522,33 @@ export const completeSessionAction = async (
   sessionId: string,
   expectedUpdatedAt: string,
   data: CompleteSessionValues,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = 'セッションの完了処理に失敗しました';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     const parsed = completeSessionSchema.safeParse(data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     // 現在のフェーズを取得して遷移チェック
     const phaseResult = await getSessionPhase(sessionId);
     if (!phaseResult.success) {
-      return err(phaseResult.error);
+      return err(toActionFailure(phaseResult.error, failureMessage));
     }
 
     if (!validatePhaseTransition(phaseResult.data, 'COMPLETED')) {
-      return err(
-        new Error(
-          `${phaseResult.data} から COMPLETED へのフェーズ遷移は許可されていません`,
-        ),
-      );
+      return err({ message: TRANSITION_DENIED_MESSAGE });
     }
 
     // セッション完了（adapter経由）
@@ -550,13 +559,14 @@ export const completeSessionAction = async (
     );
     if (!result.success) {
       logger.error`セッション完了処理エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };
 
@@ -567,18 +577,18 @@ export const updateSessionPhaseAction = async (
   sessionId: string,
   phase: Database['public']['Enums']['session_phase'],
   expectedUpdatedAt: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, ActionFailure>> => {
+  const failureMessage = 'フェーズの変更に失敗しました';
   try {
     // 認証チェック
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     // 認可チェック
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('この操作を行う権限がありません'));
+      return err({ message: 'この操作を行う権限がありません' });
     }
 
     // フェーズ値のバリデーション
@@ -590,21 +600,17 @@ export const updateSessionPhaseAction = async (
       'CANCELLED',
     ] as const;
     if (!validPhases.includes(phase as (typeof validPhases)[number])) {
-      return err(new Error('無効なフェーズ値です'));
+      return err({ message: '無効なフェーズ値です' });
     }
 
     // 現在のフェーズを取得して遷移チェック
     const phaseResult = await getSessionPhase(sessionId);
     if (!phaseResult.success) {
-      return err(phaseResult.error);
+      return err(toActionFailure(phaseResult.error, failureMessage));
     }
 
     if (!validatePhaseTransition(phaseResult.data, phase)) {
-      return err(
-        new Error(
-          `${phaseResult.data} から ${phase} へのフェーズ遷移は許可されていません`,
-        ),
-      );
+      return err({ message: TRANSITION_DENIED_MESSAGE });
     }
 
     // 楽観的ロックによるフェーズ更新（adapter経由）
@@ -615,12 +621,13 @@ export const updateSessionPhaseAction = async (
     );
     if (!result.success) {
       logger.error`セッションフェーズ更新エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
   }
 };

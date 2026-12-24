@@ -37,6 +37,20 @@ const pressRadio = (radio: Locator) =>
 const authPrompt = (page: Page) =>
   page.getByRole('dialog', { name: 'ログイン / 新規登録' });
 
+/** 画面の下に留まる知らせに、対象が重なっていない（スクロールが落ち着くまで待つ） */
+const expectNotBehind = async (target: Locator, notice: Locator) => {
+  await expect
+    .poll(async () => {
+      const [targetBox, noticeBox] = await Promise.all([
+        target.boundingBox(),
+        notice.boundingBox(),
+      ]);
+      if (!targetBox || !noticeBox) return null;
+      return targetBox.y + targetBox.height <= noticeBox.y;
+    })
+    .toBe(true);
+};
+
 /** 検索欄の補完の候補を開き、候補の一覧を返す */
 const openCompletion = async (page: Page, input: Locator) => {
   await input.fill('');
@@ -76,6 +90,24 @@ const exerciseSearch = async (page: Page, scope: Locator) => {
     await expect(listbox).toBeHidden();
     await input.click();
     await expect(listbox).toBeVisible();
+  });
+
+  await test.step('枠に収まらない検索語を横に送ると、色を付けて重ねた文字も同じだけ動く', async () => {
+    await input.fill('霧の港町と灯台守の物語'.repeat(12));
+    // 見える文字は、読み上げの対象から外した兄弟の要素に描いている
+    const mirror = input.locator('xpath=preceding-sibling::div[1]');
+    for (const left of [120, 0]) {
+      // キーでの移動は描き直しも起こすので、スクロールだけを起こす
+      await input.evaluate((element, value) => {
+        element.scrollLeft = value;
+      }, left);
+      await expect
+        .poll(() => input.evaluate((element) => element.scrollLeft))
+        .toBe(left);
+      await expect
+        .poll(() => mirror.evaluate((element) => element.scrollLeft))
+        .toBe(left);
+    }
   });
 
   await test.step('候補を押すと、検索欄の語が候補で補われ、続けて書けるよう空白が付く', async () => {
@@ -284,6 +316,37 @@ test(
       await alert.getByRole('button', { name: '再試行' }).click();
       await expect(alert).toHaveCount(0);
       await expect(page.locator('a[data-scenario-id]')).toHaveCount(3);
+    });
+
+    await test.step('条件を変えた取得に失敗すると、残したカードを下まで送らなくても失敗の知らせが見え、Tabで移った先がその裏に隠れない', async () => {
+      const alert = page.getByRole('alert').filter({
+        hasText: 'シナリオの取得に失敗しました',
+      });
+      for (const [story, viewport] of [
+        ['refetch-failed', { width: 1360, height: 480 }],
+        ['mobile-refetch-failed', mobile],
+      ] as const) {
+        await openStory(page, `pages-scenarios-一覧--${story}`, viewport);
+        const cards = page.locator('a[data-scenario-id]');
+        await expect(cards).toHaveCount(3);
+        await expect(cards.last()).not.toBeInViewport({ ratio: 1 });
+        await expect(alert).toBeInViewport({ ratio: 1 });
+        // カードの中のボタンも通りながら、最後のカードまで進む
+        await cards.first().focus();
+        const lastCardId = await cards.last().getAttribute('data-scenario-id');
+        const focused = page.locator('*:focus');
+        let focusedCardId: string | null = null;
+        for (
+          let count = 0;
+          count < 20 && focusedCardId !== lastCardId;
+          count += 1
+        ) {
+          await page.keyboard.press('Tab');
+          await expectNotBehind(focused, alert);
+          focusedCardId = await focused.getAttribute('data-scenario-id');
+        }
+        expect(focusedCardId).toBe(lastCardId);
+      }
     });
 
     await test.step('未ログインで個人の分類を選ぶと、選ばれずにログインを案内する', async () => {
@@ -514,6 +577,25 @@ test(
       await alert.getByRole('button', { name: '再試行' }).click();
       await expect(alert).toHaveCount(0);
       await expect(rows).toHaveCount(6);
+    });
+
+    await test.step('条件を変えた取得に失敗した縮めた一覧は、行を残し、Tabで移った行が失敗の知らせの裏に隠れない', async () => {
+      await openStory(
+        page,
+        'pages-scenarios-詳細--compact-list-refetch-failed',
+        { width: 1360, height: 720 },
+      );
+      const alert = list.getByRole('alert').filter({
+        hasText: 'シナリオの取得に失敗しました',
+      });
+      await expect(rows).toHaveCount(6);
+      await expect(alert).toBeInViewport({ ratio: 1 });
+      await rows.first().focus();
+      for (let index = 1; index < 6; index += 1) {
+        await page.keyboard.press('Tab');
+        await expect(rows.nth(index)).toBeFocused();
+        await expectNotBehind(rows.nth(index), alert);
+      }
     });
 
     await test.step('未ログインで個人の分類を指定した空の縮めた一覧の「ログイン」で、ログインを案内する', async () => {

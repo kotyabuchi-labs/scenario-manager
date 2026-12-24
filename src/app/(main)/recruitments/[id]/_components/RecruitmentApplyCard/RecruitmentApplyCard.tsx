@@ -29,6 +29,7 @@ import {
 import type { ReactNode } from 'react';
 import type { CancelApplicationDialogProps } from '@/app/(main)/sessions/[id]/_components/CancelApplicationDialog';
 import type { Enums } from '@/db/types';
+import type { ActionFailure } from '@/lib/actionFailure';
 import type { Result } from '@/types/result';
 
 export type RecruitmentApplyCardProps = {
@@ -37,7 +38,9 @@ export type RecruitmentApplyCardProps = {
   hasKeeper: boolean;
   isLoggedIn: boolean;
   participantStatus: Enums<'participant_status'> | null | undefined;
-  onApply: (values: ParticipationRequestValues) => Promise<Result<void>>;
+  onApply: (
+    values: ParticipationRequestValues,
+  ) => Promise<Result<void, ActionFailure>>;
   onCancel: CancelApplicationDialogProps['onCancel'];
   /** カードと同じ承認待ちの状態を使って、周囲の本文も描画する。 */
   renderLayout?: (card: ReactNode, isPending: boolean) => ReactNode;
@@ -144,7 +147,7 @@ export const RecruitmentApplyCard = ({
         });
 
         if (!result.success) {
-          handleApplyError(result.error.message || APPLY_ERROR);
+          handleApplyError(result.error.message);
           return;
         }
 

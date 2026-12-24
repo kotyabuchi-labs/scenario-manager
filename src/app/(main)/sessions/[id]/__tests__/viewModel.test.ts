@@ -1,19 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getAllSystems, getCurrentUserId } from '../../adapter';
+import { getAllSystems } from '../../adapter';
 import { mockSession } from '../__mocks__/detailMocks';
 import { getSessionDetail, SessionNotFoundError } from '../adapter';
 import { hasUserAvailabilitySubmission } from '../schedule/availability/adapter';
 import { loadSessionDetailView, toSessionDetailView } from '../viewModel';
 
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { ok } from '@/types/result';
 
 import type { SessionDetail } from '../../interface';
 
 vi.mock('../../adapter', () => ({
   getAllSystems: vi.fn(),
-  getCurrentUserId: vi.fn(),
 }));
+vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
   getSessionDetail: vi.fn(),
@@ -170,7 +171,7 @@ describe('フォロワー限定セッションの詳細', () => {
     ['未ログイン', null],
     ['GMでも参加者でもない人', 'stranger'],
   ])('%sには見つからないとして返す', async (_, viewerId) => {
-    vi.mocked(getCurrentUserId).mockResolvedValue(viewerId);
+    vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
 
     const result = await loadSessionDetailView('session');
 
@@ -183,7 +184,7 @@ describe('フォロワー限定セッションの詳細', () => {
     ['作成者', 'owner', 'manager'],
     ['参加者', 'player', 'participant'],
   ])('%sには詳細を返す', async (_, viewerId, userRole) => {
-    vi.mocked(getCurrentUserId).mockResolvedValue(viewerId);
+    vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
 
     const result = await loadSessionDetailView('session');
 
@@ -194,7 +195,7 @@ describe('フォロワー限定セッションの詳細', () => {
     vi.mocked(getSessionDetail).mockResolvedValue(
       ok({ ...session, visibility: 'PUBLIC' } as SessionDetail),
     );
-    vi.mocked(getCurrentUserId).mockResolvedValue(null);
+    vi.mocked(getPageViewerId).mockResolvedValue(null);
 
     const result = await loadSessionDetailView('session');
 

@@ -4,7 +4,7 @@ import { err, ok } from '@/types/result';
 
 const dependencies = vi.hoisted(() => ({
   getUser: vi.fn(),
-  getUserByAuthUserId: vi.fn(),
+  getCurrentUser: vi.fn(),
   checkScenarioNameDuplicate: vi.fn(),
   checkRateLimit: vi.fn(),
 }));
@@ -12,8 +12,10 @@ const dependencies = vi.hoisted(() => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: dependencies.getUser } }),
 }));
+vi.mock('@/db/currentUser', () => ({
+  getCurrentUser: dependencies.getCurrentUser,
+}));
 vi.mock('../adapter', () => ({
-  getUserByAuthUserId: dependencies.getUserByAuthUserId,
   checkScenarioNameDuplicate: dependencies.checkScenarioNameDuplicate,
 }));
 vi.mock('@/lib/rateLimit', () => ({
@@ -49,7 +51,7 @@ describe('checkScenarioCreation', () => {
     dependencies.getUser.mockResolvedValue({
       data: { user: { id: 'auth-1' } },
     });
-    dependencies.getUserByAuthUserId.mockResolvedValue(
+    dependencies.getCurrentUser.mockResolvedValue(
       ok({ userId: 'user-1', role: 'USER' }),
     );
     dependencies.checkRateLimit.mockResolvedValue(ok({ allowed: true }));
@@ -81,7 +83,7 @@ describe('checkScenarioCreation', () => {
     expect(result.success).toBe(false);
     if (!result.success)
       expect(result.error.message).toBe('ログインが必要です');
-    expect(dependencies.getUserByAuthUserId).not.toHaveBeenCalled();
+    expect(dependencies.getCurrentUser).not.toHaveBeenCalled();
   });
 
   it('入力が正しくなければ、最初の検証エラーの文言で失敗する', async () => {
@@ -93,7 +95,7 @@ describe('checkScenarioCreation', () => {
     expect(result.success).toBe(false);
     if (!result.success)
       expect(result.error.message).toBe('手入力: シナリオ名を入力してください');
-    expect(dependencies.getUserByAuthUserId).not.toHaveBeenCalled();
+    expect(dependencies.getCurrentUser).not.toHaveBeenCalled();
   });
 
   it('取り込みのときは取り込みのスキーマで確かめる', async () => {
@@ -110,7 +112,7 @@ describe('checkScenarioCreation', () => {
   });
 
   it('利用者が見つからなければ「ユーザーが見つかりません」で失敗する', async () => {
-    dependencies.getUserByAuthUserId.mockResolvedValue(ok(null));
+    dependencies.getCurrentUser.mockResolvedValue(ok(null));
 
     const result = await checkScenarioCreation(input, 'manual');
 
@@ -120,9 +122,7 @@ describe('checkScenarioCreation', () => {
   });
 
   it('利用者を引く処理が失敗したら、そのエラーで失敗する', async () => {
-    dependencies.getUserByAuthUserId.mockResolvedValue(
-      err(new Error('db down')),
-    );
+    dependencies.getCurrentUser.mockResolvedValue(err(new Error('db down')));
 
     const result = await checkScenarioCreation(input, 'manual');
 

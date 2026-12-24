@@ -3,6 +3,7 @@ import { isNil } from 'ramda';
 
 import { searchFeedbacks } from '@/app/(main)/feedback/adapter';
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { createClient } from '@/lib/supabase/server';
 
 import type {
@@ -78,10 +79,8 @@ export async function GET(request: NextRequest) {
   const offset = Math.max(Number.isNaN(rawOffset) ? 0 : rawOffset, 0);
 
   // ログイン中のユーザーIDを取得（投票済みフラグ・自分の投稿フィルタ用）
-  const { data: user } = await supabase
-    .from('users')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
   const userId = user?.user_id;
 

@@ -1,0 +1,213 @@
+[
+  {
+    "target": "page:src/app/(main)/users/[id]/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+          "reference": "src/app/(main)/users/[id]/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/users/[id]/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+          "reference": "src/app/(main)/users/[id]/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:0978c02476a75bb884291fe072d715ed111d3675beaa3e1cff3e68ad08769332",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/rating/rating.tsx"
+    }
+  },
+  {
+    "target": "surface:254114cd37af789e69e4f80e4e1697545fb9958e64d9477d9ea666fe303fdc54",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:266d06ec3c2f5b8e654357f2fc208577fd34ae65c74b751343f42a516a3e020e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SessionCard/SessionCard.tsx"
+    }
+  },
+  {
+    "target": "surface:3e10c65679c0441b5ae82845f8e4b0ebf7be3588f25e2b72b3cdfb41be59b538",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx"
+    }
+  },
+  {
+    "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:4e72834115f88b37f7c010afff683ea54d7729ae88a1cfbcd3d107507315bd89",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "この操作はRouteErrorのreset呼び出し。認証/登録情報の条件判定と案内は再試行先のpage/layoutが担当する",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:79dbd7972c2bf494eb01eb8bc38401d00765773166232e83703077612d7bf596",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:800c5617eeb51a80de738abe467209feaa9d998f00197f36e9f5f98e5756083b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx"
+    }
+  },
+  {
+    "target": "surface:b8efdf908e3d131593efdeea1713acf551659f3231f8cd4258a05b11d3aba890",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PlayHistoryRow/PlayHistoryRow.tsx"
+    }
+  },
+  {
+    "target": "surface:bb18801e91545f83fb302939e33b9e5d52fef667c6c89bfa38c3e429ba436514",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:bbc76b7b77735ac571fb59a24fa63df2da8e40ad8e8fa061f42551901570bf32",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:e8f481ada66899c8825bfc268e358d2fb829cf2ca85ef98a5157fd2331fdf2fa",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:f9c144ac572f95e2cd7fba8aa388aa6077db91030c1f81a567eeb2491b9a61f7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:fa7980fc04b98c9022f87a4ec65256d95af263206e93987041e059c6c7d3981b",
+    "exempt": {
+      "reason": "UserReviewsSectionはkind: scenarioを指定するため、この利用者レビュー非表示ボタンは描画されない",
+      "reference": "src/app/(main)/users/[id]/_components/UserReviewsSection.tsx"
+    }
+  }
+]

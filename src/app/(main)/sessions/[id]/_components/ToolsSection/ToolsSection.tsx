@@ -122,7 +122,7 @@ export const ToolsSection = ({
 
       if (result.success) markSessionListsDirty();
       if (!result.success) {
-        setServerError(result.error?.message ?? 'リンクを保存できませんでした');
+        setServerError(result.error.message);
       } else {
         setDialogOpen(false);
       }
@@ -154,7 +154,7 @@ export const ToolsSection = ({
       const result = await deleteLinkAction(linkId, sessionId);
 
       if (!result.success) {
-        setDeleteError(result.error?.message ?? 'リンクを削除できませんでした');
+        setDeleteError(result.error.message);
         return;
       }
 

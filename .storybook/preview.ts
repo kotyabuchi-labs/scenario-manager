@@ -7,6 +7,7 @@ import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 import { InteractionModalityTracker } from '../src/app/_components/InteractionModalityTracker';
 import { AgentationCanvas } from './AgentationCanvas';
 import { StoryQueryProvider } from './components/StoryQueryProvider';
+import { holdNotificationSummary } from './mocks/notificationSummary';
 
 import type { Preview } from '@storybook/react';
 
@@ -37,6 +38,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
 
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
+  beforeEach: holdNotificationSummary,
   decorators: [
     (Story, context) =>
       createElement(

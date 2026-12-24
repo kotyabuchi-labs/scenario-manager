@@ -70,7 +70,7 @@ export const DeleteFailed: Story = {
   args: { links: [link] },
   beforeEach: () => {
     mocked(deleteLinkAction).mockResolvedValueOnce(
-      err(new Error(deleteErrorMessage)),
+      err({ message: deleteErrorMessage }),
     );
   },
   play: async (context) => {

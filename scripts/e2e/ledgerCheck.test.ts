@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
+import {
+  emptyCommonCoverage,
+  emptyCommonSources,
+} from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage, emptyCriteriaState } from './fixtures/criteria';
 import { impactFixture } from './fixtures/selection';
 import {
@@ -66,12 +70,14 @@ beforeEach(() => {
     registrations: 1,
     surfacePending: surface.pending,
     criteriaState: emptyCriteriaState(),
+    commonState: emptyCommonSources(),
   });
   vi.mocked(checkStaticState).mockResolvedValue({
     ...surface.receipt,
     issues: [],
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
+    commonCoverage: emptyCommonCoverage(),
     isBootstrap: false,
   });
 });
@@ -95,6 +101,7 @@ describe('単独の静的台帳CLI', () => {
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
       isBootstrap: false,
     };
 

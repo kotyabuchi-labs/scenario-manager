@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useQueryState } from 'nuqs';
+import { isNil } from 'ramda';
 
 import { scenarioListQueryOptions } from '../listQuery';
 import { SCENARIO_DETAIL_PATH, SCENARIO_LIST_PATH } from '../routePaths';
@@ -18,6 +19,7 @@ import {
   serializeSearchParams,
 } from '../searchParams';
 import { ScenarioListPanel } from './ScenarioListPanel';
+import { useRetainedScenarioList } from './useRetainedScenarioList';
 
 import {
   useFilterDraft,
@@ -95,17 +97,17 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
     onClear: handleClearFilters,
   });
   const {
-    data,
+    data: currentData,
     isPending,
     isFetching,
     isPlaceholderData,
-    isError,
+    isError: isFetchError,
+    errorUpdateCount,
     isFetchNextPageError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
     refetch,
-    errorUpdateCount,
   } = useInfiniteQuery({
     ...scenarioListQueryOptions(viewerId, committed, sort),
     enabled: isListVisible,
@@ -115,6 +117,16 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
         ? keepPreviousData(previous)
         : undefined,
   });
+  const retainedData = useRetainedScenarioList({
+    viewerId,
+    filter: committed,
+    sort,
+    isLoaded: !isNil(currentData) && !isPlaceholderData,
+  });
+  const data = currentData ?? (isFetchError ? retainedData : undefined);
+  // 失敗した条件を取得し直している間は isFetchError が外れる。押した「再試行」が消えて
+  // フォーカスを失わないよう、結果が出るまで失敗の知らせを残す。
+  const isError = isFetchError || (isPlaceholderData && errorUpdateCount > 0);
   const scenarios = useMemo(
     () => data?.pages.flatMap((page) => page.scenarios) ?? [],
     [data],

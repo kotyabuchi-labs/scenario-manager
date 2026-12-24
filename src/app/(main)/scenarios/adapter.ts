@@ -334,32 +334,6 @@ export const getAllTags = async (): Promise<Result<Tag[]>> => {
 };
 
 /**
- * Supabase Auth UIDでユーザーを取得する
- */
-export const getUserByAuthUserId = async (
-  authUserId: string,
-): Promise<Result<{ userId: string; role: string } | null>> => {
-  try {
-    const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .from('users')
-      .select('user_id, role')
-      .eq('auth_user_id', authUserId)
-      .maybeSingle();
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    return ok(data ? { userId: data.user_id, role: data.role } : null);
-  } catch (e) {
-    return err(
-      e instanceof Error ? e : new Error('ユーザーの取得に失敗しました'),
-    );
-  }
-};
-
-/**
  * 同一システム内でシナリオ名が重複しているかチェック
  */
 export const checkScenarioNameDuplicate = async (params: {

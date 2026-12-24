@@ -126,7 +126,7 @@ describe('ToolsSection', () => {
     expect(linkElement).not.toBeInTheDocument();
 
     const message = 'リンクを削除できませんでした。';
-    await act(async () => request.resolve(err(new Error(message))));
+    await act(async () => request.resolve(err({ message: message })));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
     expect(dialog).toBeVisible();
@@ -152,7 +152,9 @@ describe('ToolsSection', () => {
     const user = userEvent.setup();
     const url = 'https://discord.gg/example';
     const message = 'リンクを保存できませんでした。';
-    vi.mocked(upsertLinkAction).mockResolvedValueOnce(err(new Error(message)));
+    vi.mocked(upsertLinkAction).mockResolvedValueOnce(
+      err({ message: message }),
+    );
     render(<ToolsSection {...managerProps} links={[]} />);
 
     const dialog = within(await openAddDialog(user));

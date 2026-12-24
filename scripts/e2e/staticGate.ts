@@ -7,9 +7,14 @@ import {
   checkBaseline,
   isNewSourceDiagnostic,
 } from './baseline';
+import {
+  COMMON_PENDING_PATH,
+  checkCommonPending,
+  compareCommonCriteria,
+  readCommonTargets,
+} from './commonCriteria';
 import { readRequirements } from './criteria';
 import {
-  CRITERIA_PENDING_PATH,
   checkCriteriaPending,
   evaluateCriteriaCoverage,
   readCriteriaComparison,
@@ -58,6 +63,7 @@ import {
 } from './trustedRevision';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
+import type { CommonSources } from './commonCriteria';
 import type { StaticCollection } from './prepareVerification';
 
 export const ARTIFACTS = {
@@ -65,7 +71,7 @@ export const ARTIFACTS = {
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
   migrations: 'e2e/ledger/migrations.json',
-  criteriaPending: CRITERIA_PENDING_PATH,
+  commonPending: COMMON_PENDING_PATH,
 } as const;
 export { migrationsSchema };
 const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
@@ -81,7 +87,7 @@ export const collectStaticState = async (
     ? undefined
     : createFixedSurfaceLineChanges(root, revisions);
   const requirements = readRequirements(root);
-  const testLinks = readCriteriaLinks(root);
+  const { evidence: units, ...testLinks } = readCriteriaLinks(root);
   const inventory = buildInventory(...loadProductAndStorySources(root));
   const [
     ledgerResult,
@@ -147,6 +153,11 @@ export const collectStaticState = async (
     ),
   });
   const legacy = await buildLegacy(root, reports);
+  const commonState: CommonSources = {
+    registrations: bindings.registrations,
+    targets: readCommonTargets(root),
+    units,
+  };
   surfaceChanges?.assertUnchanged();
   onCollected?.({
     inventory,
@@ -159,6 +170,7 @@ export const collectStaticState = async (
     inventory,
     ledger,
     criteriaState: { requirements, testLinks, caseLinks },
+    commonState,
     baseline,
     legacy,
     registrations: bindings.registrations.length,
@@ -242,10 +254,19 @@ export const checkStaticState = async ({
     evaluateCriteriaCoverage(state.criteriaState, criteriaBase);
   issues.push(
     ...criteriaIssues,
-    ...checkCriteriaPending(
-      criteriaCoverage,
-      criteriaBase.pending,
-      readArtifact(root, ARTIFACTS.criteriaPending),
+    ...checkCriteriaPending(root, criteriaCoverage),
+  );
+  const { issues: commonIssues, ...commonCoverage } = compareCommonCriteria(
+    root,
+    revisions.base,
+    state,
+    criteriaBase.requirements.entries,
+  );
+  issues.push(
+    ...commonIssues,
+    ...checkCommonPending(
+      commonCoverage.pending,
+      readArtifact(root, ARTIFACTS.commonPending),
     ),
   );
   const baseText = readRevisionFile(root, revisions.base, ARTIFACTS.baseline);
@@ -416,13 +437,24 @@ export const checkStaticState = async ({
   const policyDeltas = [
     ...(isNil(baseLedger) ? [] : comparePolicy(baseLedger, state.ledger)),
     ...criteriaCoverage.downgraded.map(({ delta }) => delta),
+    ...commonCoverage.narrowed,
   ].sort((left, right) => left.id.localeCompare(right.id));
   const downgradedByDelta = new Map(
     criteriaCoverage.downgraded.map((entry) => [entry.delta.id, entry]),
   );
+  const narrowedByDelta = new Map(
+    commonCoverage.narrowed.map((delta) => [delta.id, delta]),
+  );
   issues.push(
     ...validatePolicyMigrations(policyDeltas, migration?.policy ?? []).map(
       (issue) => {
+        const narrowed = narrowedByDelta.get(issue.subject);
+        if (issue.code === 'MISSING_POLICY_MIGRATION' && !isNil(narrowed))
+          return {
+            ...issue,
+            subject: narrowed.subject,
+            message: `共通要件の適用を弱めるには ${ARTIFACTS.migrations} に移行理由と参照先が必要です (deltaId: ${narrowed.id})`,
+          };
         const downgrade = downgradedByDelta.get(issue.subject);
         if (issue.code !== 'MISSING_POLICY_MIGRATION' || isNil(downgrade))
           return issue;
@@ -569,6 +601,7 @@ export const checkStaticState = async ({
       : issues.filter((issue) => !isNewSourceDiagnostic(issue)),
     policyDeltas,
     criteriaCoverage,
+    commonCoverage,
     isBootstrap,
     ...(isPushBootstrap
       ? { historicalComparison: 'unavailable' as const }

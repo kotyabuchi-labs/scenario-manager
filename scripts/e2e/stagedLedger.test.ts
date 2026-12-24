@@ -222,11 +222,30 @@ describe('ステージ済み台帳の軽量検査', { timeout: 30_000 }, () => {
     });
   });
 
+  it('共通要件の判定を読み、形の誤りを拒否する', () => {
+    const { root, git, writeJson } = createRepository();
+    const path = `${LEDGER}/common-criteria/fixture.json`;
+    const entry = {
+      target: 'api:src/app/api/home/route.ts#GET',
+      criteria: [{ id: 'common.error.api-unavailable', conditions: [] }],
+    };
+    writeJson(path, [entry]);
+    git(['add', '--', path]);
+    expect(checkStagedLedger(root).status).toBe('passed');
+    writeJson(path, [entry, entry]);
+    git(['add', '--', path]);
+    expect(checkStagedLedger(root)).toMatchObject({
+      status: 'failed',
+      failure: 'LEDGER_CONTENT_INVALID',
+    });
+  });
+
   it('既知のbaseline・生成物の内容は検査対象外と明示する', () => {
     const { root, git, write } = createRepository();
     const paths = [
       `${LEDGER}/pending-baseline.json`,
-      `${LEDGER}/criteria-pending.json`,
+      `${LEDGER}/criteria-pending/fixture.json`,
+      `${LEDGER}/common-criteria-pending.json`,
       `${LEDGER}/inventory.generated.json`,
     ];
     for (const path of paths) write(path, '{');

@@ -1,0 +1,277 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "シナリオとタグ紐付けの挿入。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/scenarios/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "作成/要求/ログアウトには特定の既存行への変更件数を結果として返す要件がない",
+          "reference": "src/app/(main)/scenarios/new/actions.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/scenarios/new/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/scenarios/new/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:078ee7275669d7dd9b275f4ff076044d0276b6fb7f94440b1faa45dd2f24194c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:08aeb8fa3413055a268f9167319e8e7c8d2254b12a1ed5de3514320cce1ae9d0",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/select/select.tsx"
+    }
+  },
+  {
+    "target": "surface:0b0ca6d817ef9506cd2335663151d216aea47a49606ee80c0bf63c225f6005c7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioFormFields/ScenarioThumbnailField.tsx"
+    }
+  },
+  {
+    "target": "surface:0cc2706a056b67858fb7fd38eb5090bc228495d07ef2feea7b29128f7e01a2da",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:38d3e901ea5d3e6c12a04c22911cb87e359b0972a8a0dcdb6737d40ca6669c3b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
+    }
+  },
+  {
+    "target": "surface:480f216a387ef28852fae4a1067585bb5cbb6bd21a5e6096236cb9b5122b29f9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:621e9893fc0153b9400b439fec20ecae5c183165d4b3d0b7de3ef15185cf15f8",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:7e3da90e34c2b6b21e571192614b11a02ed8930b635a5a5a8ccec06e2c3c9e51",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/ScenarioSubmitBar.tsx"
+    }
+  },
+  {
+    "target": "surface:84a46c6372b49e6a81d72691d0aa8357e2294381c97714ae0b37754f498cf9d6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:88d7705ab7d8427103eaf21b1d2c1b7cfbf5d7f92e439d9b6006337633cd70ee",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:ac2a9f665547e653306f36e275dd597f736cf0db7df684e84a1c4a7660ab33aa",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+    }
+  },
+  {
+    "target": "surface:bbe06c564cc5f7157224c4bdc6a01f08306d23291b78206c7cc516f0513a533a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:cbbd7a8bf1a92727b64ca4ba441dbc2d163fac0113c4adca38334e007db2b021",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
+    }
+  },
+  {
+    "target": "surface:da80655c72475c9c4ade34f379131feec3edf687eecc2101d44d3f0f71013090",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:f673a6175f6f733fed709cd1aa05c908269a4bba5d5ffb130b791c088be33ab4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/Chip/Chip.tsx"
+    }
+  },
+  {
+    "target": "surface:fbb1b09e78b4dd5c94c65e5ecbcfe9bc931ff4bb7d41da1b3ef9ad5ae1a44436",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  }
+]

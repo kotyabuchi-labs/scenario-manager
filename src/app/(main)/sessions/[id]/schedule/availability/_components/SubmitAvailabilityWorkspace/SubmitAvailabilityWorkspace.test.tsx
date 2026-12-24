@@ -16,6 +16,7 @@ import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { err, ok, type Result } from '@/types/result';
 
+import type { ActionFailure } from '@/lib/actionFailure';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
@@ -115,7 +116,7 @@ const fillTimeBlock = (start: string, end: string) => {
 
 const savedRows = (
   blocks: AvailabilityTimeBlockInput[],
-): Result<AvailabilityTimeBlockRow[]> =>
+): Result<AvailabilityTimeBlockRow[], ActionFailure> =>
   ok(blocks.map((block, index) => makeRow(block, myId, index)));
 
 describe('SubmitAvailabilityWorkspace', () => {
@@ -579,7 +580,7 @@ describe('SubmitAvailabilityWorkspace', () => {
     const user = userEvent.setup();
     const onSaveTimeBlocks = vi
       .fn(savedRows)
-      .mockReturnValueOnce(err(new Error('時間帯を確認してください。')));
+      .mockReturnValueOnce(err({ message: '時間帯を確認してください。' }));
     render(
       <SubmitAvailabilityWorkspace
         workspaceData={workspaceData}

@@ -1,7 +1,7 @@
 # 通知 要件定義書
 
 - 状態: 検討中
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」ボードと、全画面のヘッダーの簡易通知）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」「ヘッダーの通知を確認できないとき」ボードと、全画面のヘッダーの簡易通知）
 - 関連する計画: notifications（3324cf67）
 
 ## 1. 目的
@@ -68,7 +68,7 @@
 
 ### 範囲外
 
-- アプリの外への通知（Discord ボットなど）。Issue #32 で作る。前日・当日・1週間前のリマインダーと、種類ごとの受け取り設定もそこで決める
+- アプリの外への通知（Discord Botなど）は [Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38) で扱う。Discord DM通知の同意・確認は [requirements-auth.md](requirements-auth.md)、受信設定の切り替えは [requirements-profile.md](requirements-profile.md) の 5.5 が正本。通知の種類・届け先ごとの受け取り設定とリマインダー時刻の追加は同Issueで検討する
 - 動画リンクの登録の通知。動画リンクの登録（Issue #20）といっしょに作る
 - 1件ずつの参加申請の却下の通知。却下（`rejectApplicationAction`）は申請の行を消すので、通知が指す対象が残らない。締め切ったあとの一括拒否だけは、セッションを対象にして知らせる（`notifications.create.bulk-rejected`。決め事は [requirements-sessions-participation.md](requirements-sessions-participation.md) の `sessions.decision.participation-bulk-reject-notice`）
 - 投票した人への通知（`requirements-feedback-vote.md` の範囲。今は作らない）
@@ -460,6 +460,8 @@ GM（募集したセッションの作成者）:
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 利用者が入力する項目は無い。失敗しうる操作は、既読にする操作とキャラシの登録を促す操作。
 
 | 操作 | 失敗したときの扱い |
@@ -484,6 +486,34 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
+- id: notifications.error.list-load
+  kind: behavior
+  status: active
+  statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
+- id: notifications.error.viewer-check
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
+- id: notifications.error.bell-initial-load
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が画面を開きベル用の通知の取得に失敗すると、未読0件として表示されず、通知を確認できなかったことが分かる
+- id: notifications.error.bell-refresh
+  kind: behavior
+  status: active
+  statement: ベルの通知を取り直す処理に失敗すると、最後に取得できた未読件数と通知の表示は残り、最新の状態を確認できなかった旨が表示される
+- id: notifications.error.bell-mark
+  kind: behavior
+  status: active
+  statement: ベル用の通知の取得に失敗している間は、パネルを開かなくても、PCとスマホのベルに確認できていないことを示す印が表示される
+- id: notifications.error.bell-retry
+  kind: behavior
+  status: active
+  statement: ベル用の通知の取得に失敗しているとき、PCのパネルの「再試行」を押して取得に成功すると、未読の件数と通知が表示され、確認できなかった旨の表示が消える
+- id: notifications.read.error-reason
+  kind: behavior
+  status: active
+  statement: 既読にする操作が、ログインが切れていたか利用者を確認できなかったために失敗すると、既読にできなかったことに続けて、その理由（requirements-auth-viewer.md の 7 の文言）が表示される
 ```
 
 ## 8. 非機能要件
@@ -641,6 +671,10 @@ GM（募集したセッションの作成者）:
   status: accepted
   decision: 既読にする操作とキャラシの登録を促す操作の失敗は、画面の上部にメッセージで知らせる
   reason: 2026-12-14 に利用者が決めた。「すべて既読にする」のように行に結びつかない操作の失敗も同じ場所に出せる
+- id: notifications.decision.bell-failure-mark
+  status: accepted
+  decision: ベル用の通知を確認できていないことは、件数のバッジとは別の印（ベルの右下の「!」）で表し、アクセシブル名にも入れる。最初の取得の失敗では件数と「すべて既読にする」を出さず、取り直しの失敗では前の件数と通知を残す
+  reason: 2026-12-23 に利用者が画面モックで決めた。スマホのベルはパネルを開かないので、ベルだけで分かるようにする
 - id: notifications.decision.remind-no-targets
   status: accepted
   decision: キャラシが未登録のプレイヤーがいないとき、登録を促すボタンは押せない状態で出し、理由の文言は画面に出さず読み上げにだけ添える。直接呼ばれてもサーバーは受け付けず、1日1回の回数も使わない

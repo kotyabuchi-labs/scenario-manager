@@ -1,5 +1,11 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { fn } from 'storybook/test';
@@ -22,7 +28,10 @@ const {
   Step1WithErrors,
   Step2Default,
   Step2Filled,
+  Step3Default,
 } = composeStories(stories);
+
+const QUESTION = 'DiscordのDMで通知を受け取りますか？';
 
 describe('SignupModal', () => {
   beforeEach(() => {
@@ -52,32 +61,76 @@ describe('SignupModal', () => {
     ).toBeVisible();
   });
 
-  it('「次へ」と「戻る」で現在の手順と入力欄のフォーカスが移る', async () => {
-    const user = userEvent.setup();
-    render(<Step1Default />);
+  it(
+    '「次へ」と「戻る」で3手順の現在の手順とフォーカスが移り、入力が残る',
+    {
+      meta: {
+        criteria: [
+          'profile.signup.steps',
+          'profile.signup.details-next',
+          'profile.signup.details-back',
+          'profile.signup.back-keeps-input',
+          'profile.a11y.signup-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step1Default />);
 
-    const steps = within(screen.getByRole('list', { name: '手順' }));
-    const [basicStep, detailsStep] = steps.getAllByRole('listitem');
-    expect(basicStep).toHaveTextContent('基本情報');
-    expect(basicStep).toHaveAttribute('aria-current', 'step');
-    expect(detailsStep).not.toHaveAttribute('aria-current');
+      const steps = within(screen.getByRole('list', { name: '手順' }));
+      const items = steps.getAllByRole('listitem');
+      expect(items.map((item) => item.getAttribute('aria-current'))).toEqual([
+        'step',
+        null,
+        null,
+      ]);
+      const [basicStep, detailsStep, notificationStep] = items;
+      expect(basicStep).toHaveTextContent('基本情報');
+      expect(detailsStep).toHaveTextContent('追加情報');
+      expect(notificationStep).toHaveTextContent('通知');
 
-    await user.click(screen.getByRole('button', { name: '次へ' }));
+      await user.click(screen.getByRole('button', { name: '次へ' }));
 
-    const bio = await screen.findByRole('textbox', { name: /自己紹介/ });
-    expect(basicStep).not.toHaveAttribute('aria-current');
-    expect(basicStep).toHaveTextContent('基本情報（済み）');
-    expect(detailsStep).toHaveTextContent('追加情報');
-    expect(detailsStep).toHaveAttribute('aria-current', 'step');
-    expect(bio).toHaveFocus();
+      const bio = await screen.findByRole('textbox', { name: /自己紹介/ });
+      expect(bio).toHaveFocus();
+      expect(basicStep).toHaveTextContent('基本情報（済み）');
+      expect(basicStep).not.toHaveAttribute('aria-current');
+      expect(detailsStep).toHaveAttribute('aria-current', 'step');
+      await user.type(bio, 'はじめまして');
 
-    await user.click(screen.getByRole('button', { name: '戻る' }));
+      await user.click(screen.getByRole('button', { name: '次へ' }));
 
-    expect(basicStep).toHaveAttribute('aria-current', 'step');
-    expect(detailsStep).not.toHaveAttribute('aria-current');
-    expect(screen.getByLabelText(/ユーザーID/)).toHaveFocus();
-    expect(screen.getByLabelText(/表示名/)).toHaveValue('太郎');
-  });
+      expect(
+        await screen.findByRole('heading', {
+          name: QUESTION,
+        }),
+      ).toHaveFocus();
+      expect(detailsStep).toHaveTextContent('追加情報（済み）');
+      expect(detailsStep).not.toHaveAttribute('aria-current');
+      expect(notificationStep).toHaveAttribute('aria-current', 'step');
+      expect(registerUser).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: '戻る' }));
+
+      const restoredBio = await screen.findByRole('textbox', {
+        name: /自己紹介/,
+      });
+      expect(restoredBio).toHaveFocus();
+      expect(restoredBio).toHaveValue('はじめまして');
+      expect(detailsStep).toHaveAttribute('aria-current', 'step');
+
+      await user.click(screen.getByRole('button', { name: '戻る' }));
+
+      const userName = await screen.findByRole('textbox', {
+        name: /ユーザーID/,
+      });
+      expect(userName).toHaveFocus();
+      expect(userName).toHaveValue('taro_trpg');
+      expect(screen.getByLabelText(/表示名/)).toHaveValue('太郎');
+      expect(basicStep).toHaveAttribute('aria-current', 'step');
+    },
+  );
 
   it('基本情報が空の場合は入力エラーを表示して手順を進めない', async () => {
     const user = userEvent.setup();
@@ -151,108 +204,281 @@ describe('SignupModal', () => {
     expect(bio).toHaveAccessibleDescription('6 / 500文字');
   });
 
-  it('「スキップ」で基本情報だけを登録し、「はじめる」へフォーカスを移す', async () => {
-    const user = userEvent.setup();
-    render(<Step2Filled />);
+  it(
+    '「スキップ」で追加情報を空にして通知の手順に進む',
+    { meta: { criteria: ['profile.signup.skip-to-notification'] } },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step2Filled />);
 
-    await user.click(screen.getByRole('button', { name: 'スキップ' }));
+      await user.click(screen.getByRole('button', { name: 'スキップ' }));
 
-    const start = await screen.findByRole('button', { name: 'はじめる' });
-    expect(registerUser).toHaveBeenCalledWith({
-      userName: 'taro_trpg',
-      nickname: '太郎',
-    });
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '登録が完了しました！',
+      expect(
+        await screen.findByRole('heading', { name: QUESTION }),
+      ).toHaveFocus();
+      expect(registerUser).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: '戻る' }));
+
+      expect(
+        await screen.findByRole('textbox', { name: /自己紹介/ }),
+      ).toHaveValue('');
+      expect(screen.getByLabelText(/好きなシナリオ/)).toHaveValue('');
+    },
+  );
+
+  it(
+    '通知の手順を開くと、受け取るかどうかの質問と2つの選択肢を表示する',
+    { meta: { criteria: ['auth.dm.new-prompt'] } },
+    async () => {
+      render(<Step3Default />);
+
+      const heading = screen.getByRole('heading', { name: QUESTION });
+      expect(heading).toBeVisible();
+      expect(screen.getByRole('button', { name: '受け取る' })).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: '受け取らない' }),
+      ).toBeVisible();
+      await waitFor(() => expect(heading).toHaveFocus());
+    },
+  );
+
+  it('通知の手順に、届くお知らせと、任意であること・後から変えられること・届かない場合があることを表示する', () => {
+    render(<Step3Default />);
+
+    const notices = within(
+      screen.getByRole('list', { name: 'DMで届くお知らせ' }),
+    ).getAllByRole('listitem');
+    expect(notices).toHaveLength(3);
+    expect(notices[0]).toHaveTextContent(/スケジュール提出のリマインド.*20時/);
+    expect(notices[1]).toHaveTextContent(/日程確定のリマインド.*20時/);
+    expect(notices[2]).toHaveTextContent(
+      /セッション開始前のお知らせ.*前日と1時間前/,
     );
-    await waitFor(() => expect(start).toHaveFocus());
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent(
+      '受け取らなくても、アプリはすべての機能を使えます。',
+    );
+    expect(dialog).toHaveTextContent(
+      'あとから設定の「通知」でいつでも切り替えられます。',
+    );
+    expect(dialog).toHaveTextContent(
+      'Discordのプライバシー設定によっては、DMが届かないことがあります。',
+    );
   });
 
-  it('登録中は送信ボタンが無効になり、追加情報も登録する', async () => {
-    const user = userEvent.setup();
-    const submission =
-      Promise.withResolvers<Awaited<ReturnType<typeof registerUser>>>();
-    vi.mocked(registerUser).mockReturnValueOnce(submission.promise);
-    render(<Step2Filled />);
+  it(
+    '「受け取る」を選ぶと、入力と同意を登録して完了の表示に進む',
+    {
+      meta: {
+        criteria: [
+          'profile.signup.dm-choice-completes',
+          'profile.signup.success',
+          'profile.a11y.signup-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step2Filled />);
 
-    const bio = screen.getByRole('textbox', { name: /自己紹介/ });
-    await waitFor(() => expect(bio).toHaveFocus());
-    const submit = screen.getByRole('button', { name: '登録する' });
-    await user.click(submit);
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await user.click(await screen.findByRole('button', { name: '受け取る' }));
 
-    expect(await screen.findByRole('button', { name: /登録中/ })).toBe(submit);
-    expect(submit).toHaveAttribute('aria-disabled', 'true');
-    expect(submit).toHaveFocus();
-    expect(registerUser).toHaveBeenCalledWith({
-      userName: 'taro_trpg',
-      nickname: '太郎',
-      bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
-      favoriteScenarios: '狂気山脈、悪霊の家',
-    });
-    submission.resolve({ success: true, userId: 'user-123' });
-    await screen.findByRole('button', { name: 'はじめる' });
-  });
+      const start = await screen.findByRole('button', { name: 'はじめる' });
+      expect(registerUser).toHaveBeenCalledExactlyOnceWith({
+        userName: 'taro_trpg',
+        nickname: '太郎',
+        bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
+        favoriteScenarios: '狂気山脈、悪霊の家',
+        discordDmEnabled: true,
+      });
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '登録が完了しました！プロフィールはいつでも編集できます',
+      );
+      await waitFor(() => expect(start).toHaveFocus());
+    },
+  );
 
-  it('登録の失敗を共通のアラートに表示して入力を保持する', async () => {
+  it(
+    '「受け取らない」を選ぶと、受け取らない回答を登録して完了の表示に進む',
+    { meta: { criteria: ['profile.signup.dm-choice-completes'] } },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step3Default />);
+
+      await user.click(screen.getByRole('button', { name: '受け取らない' }));
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        '登録が完了しました！',
+      );
+      expect(registerUser).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ discordDmEnabled: false }),
+      );
+    },
+  );
+
+  it(
+    '登録の応答が返るまで、どちらの回答を押しても再送しない',
+    { meta: { criteria: ['profile.signup.pending'] } },
+    async () => {
+      const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+      for (const [selected, other] of [
+        ['受け取る', '受け取らない'],
+        ['受け取らない', '受け取る'],
+      ] as const) {
+        vi.mocked(registerUser).mockClear();
+        const submission =
+          Promise.withResolvers<Awaited<ReturnType<typeof registerUser>>>();
+        vi.mocked(registerUser).mockReturnValueOnce(submission.promise);
+        const { unmount } = render(<Step3Default />);
+
+        const selectedButton = screen.getByRole('button', { name: selected });
+        const otherButton = screen.getByRole('button', { name: other });
+        await user.click(selectedButton);
+
+        expect(await screen.findByRole('button', { name: /登録中/ })).toBe(
+          selectedButton,
+        );
+        expect(selectedButton).toHaveFocus();
+        expect(screen.getByRole('button', { name: '戻る' })).toBeDisabled();
+        await user.click(selectedButton);
+        await user.click(otherButton);
+        expect(registerUser).toHaveBeenCalledOnce();
+
+        submission.resolve({ success: true, userId: 'user-123' });
+        await screen.findByRole('button', { name: 'はじめる' });
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '登録に失敗すると通知の手順に留まって警告し、入力を保ったまま選び直せる',
+    { meta: { criteria: ['profile.signup.failure'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(registerUser)
+        .mockResolvedValueOnce({
+          success: false,
+          error: 'ユーザー登録に失敗しました',
+        })
+        .mockRejectedValueOnce(new Error('network error'));
+      render(<Step2Filled />);
+
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+
+      for (const answer of ['受け取る', '受け取らない']) {
+        await user.click(await screen.findByRole('button', { name: answer }));
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+          'ユーザー登録に失敗しました',
+        );
+        expect(screen.getByRole('heading', { name: QUESTION })).toBeVisible();
+      }
+
+      // 押したボタンにフォーカスが残り、キーボードだけでも選び直せる
+      expect(
+        await screen.findByRole('button', { name: '受け取らない' }),
+      ).toHaveFocus();
+      await user.keyboard('{Enter}');
+
+      await screen.findByRole('button', { name: 'はじめる' });
+      expect(registerUser).toHaveBeenCalledTimes(3);
+      expect(registerUser).toHaveBeenLastCalledWith({
+        userName: 'taro_trpg',
+        nickname: '太郎',
+        bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
+        favoriteScenarios: '狂気山脈、悪霊の家',
+        discordDmEnabled: false,
+      });
+    },
+  );
+
+  it('登録に失敗したあと「戻る」で追加情報に戻ると、警告が消える', async () => {
     const user = userEvent.setup();
     vi.mocked(registerUser).mockResolvedValueOnce({
       success: false,
       error: 'ユーザー登録に失敗しました',
     });
-    render(<Step2Filled />);
+    render(<Step3Default />);
 
-    await user.click(screen.getByRole('button', { name: '登録する' }));
+    await user.click(screen.getByRole('button', { name: '受け取る' }));
+    await screen.findByRole('alert');
+    await user.click(await screen.findByRole('button', { name: '戻る' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'ユーザー登録に失敗しました',
-    );
-    expect(screen.getByLabelText(/好きなシナリオ/)).toHaveValue(
-      '狂気山脈、悪霊の家',
-    );
-    const submit = await screen.findByRole('button', { name: '登録する' });
-    expect(submit).toBeEnabled();
-    expect(submit).not.toHaveAttribute('aria-disabled', 'true');
+    await screen.findByRole('textbox', { name: /自己紹介/ });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('登録時にユーザーIDが重複したら基本情報に戻り、欄のエラーとフォーカスを表示する', async () => {
+  it('前の手順の「次へ」を連続で押しても、回答を選んだことにしない', async () => {
     const user = userEvent.setup();
-    const message = 'このユーザーIDは既に使用されています';
-    vi.mocked(registerUser).mockResolvedValueOnce({
-      success: false,
-      error: message,
-      field: 'userName',
-    });
-    render(<Step1Default />);
-
-    const originalUserName = screen.getByLabelText(/ユーザーID/);
-    await user.clear(originalUserName);
-    await user.type(originalUserName, 'existing_user');
+    render(<Step2Default />);
     await user.click(screen.getByRole('button', { name: '次へ' }));
 
-    const bio = await screen.findByRole('textbox', { name: /自己紹介/ });
-    await user.type(bio, '自己紹介');
-    await user.click(screen.getByRole('button', { name: '登録する' }));
+    // ダブルクリックの2回目が、入れ替わった回答のボタンに当たった状態
+    for (const name of ['受け取る', '受け取らない']) {
+      fireEvent.click(await screen.findByRole('button', { name }), {
+        detail: 2,
+      });
+    }
+    expect(registerUser).not.toHaveBeenCalled();
 
-    const userName = await screen.findByRole('textbox', { name: /ユーザーID/ });
-    const basicForm = userName.closest('form');
-    if (isNil(basicForm)) throw new Error('基本情報フォームが見つかりません');
-    expect(within(basicForm).getByRole('alert')).toHaveTextContent(message);
-    expect(screen.getAllByRole('alert')).toHaveLength(1);
-    expect(userName).toHaveValue('existing_user');
-    expect(userName).toHaveAttribute('aria-invalid', 'true');
-    expect(userName).toHaveFocus();
-
-    await user.clear(userName);
-    await user.type(userName, 'new_user');
-    await user.click(screen.getByRole('button', { name: '次へ' }));
-
-    const restoredBio = await screen.findByRole('textbox', {
-      name: /自己紹介/,
-    });
-    expect(restoredBio).toHaveFocus();
-    expect(restoredBio).toHaveValue('自己紹介');
-    expect(restoredBio).toHaveAccessibleDescription('4 / 500文字');
+    await user.click(screen.getByRole('button', { name: '受け取る' }));
+    expect(registerUser).toHaveBeenCalledOnce();
   });
+
+  it(
+    '登録時にユーザーIDが重複したら基本情報に戻り、欄のエラーとフォーカスを表示する',
+    {
+      meta: {
+        criteria: [
+          'profile.signup.user-name-taken',
+          'profile.a11y.signup-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const message = 'このユーザーIDは既に使用されています';
+      vi.mocked(registerUser).mockResolvedValueOnce({
+        success: false,
+        error: message,
+        field: 'userName',
+      });
+      render(<Step1Default />);
+
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await user.type(
+        await screen.findByRole('textbox', { name: /自己紹介/ }),
+        '自己紹介',
+      );
+      await user.type(screen.getByLabelText(/好きなシナリオ/), '狂気山脈');
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await user.click(await screen.findByRole('button', { name: '受け取る' }));
+
+      const userName = await screen.findByRole('textbox', {
+        name: /ユーザーID/,
+      });
+      const basicForm = userName.closest('form');
+      if (isNil(basicForm)) throw new Error('基本情報フォームが見つかりません');
+      expect(within(basicForm).getByRole('alert')).toHaveTextContent(message);
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
+      expect(userName).toHaveValue('taro_trpg');
+      expect(userName).toHaveAttribute('aria-invalid', 'true');
+      expect(userName).toHaveFocus();
+      expect(screen.getByLabelText(/表示名/)).toHaveValue('太郎');
+
+      await user.clear(userName);
+      await user.type(userName, 'new_user');
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+
+      expect(
+        await screen.findByRole('textbox', { name: /自己紹介/ }),
+      ).toHaveValue('自己紹介');
+      expect(screen.getByLabelText(/好きなシナリオ/)).toHaveValue('狂気山脈');
+    },
+  );
 
   it('完了画面を直接開くと「はじめる」にフォーカスがある', async () => {
     const onComplete = fn();
@@ -272,25 +498,44 @@ describe('SignupModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('閉じるボタンがなく、Escape や幕のクリックでも閉じない', async () => {
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-    render(<Step1Default />);
+  it(
+    'どの手順でも閉じるボタンがなく、Escape や幕のクリックでも閉じない',
+    { meta: { criteria: ['profile.signup.cannot-dismiss'] } },
+    async () => {
+      const user = userEvent.setup({ pointerEventsCheck: 0 });
+      const onComplete = fn();
+      render(<Step1Default onComplete={onComplete} />);
 
-    const dialog = screen.getByRole('dialog', { name: 'プロフィール設定' });
-    expect(within(dialog).queryByRole('button', { name: '閉じる' })).toBeNull();
-    await waitFor(() =>
-      expect(screen.getByLabelText(/ユーザーID/)).toHaveFocus(),
-    );
+      const dialog = screen.getByRole('dialog', { name: 'プロフィール設定' });
+      const expectToStayOpen = async () => {
+        expect(
+          within(dialog).queryByRole('button', { name: '閉じる' }),
+        ).toBeNull();
+        await user.keyboard('{Escape}');
+        expect(dialog).toBeVisible();
 
-    await user.keyboard('{Escape}');
-    expect(dialog).toBeVisible();
+        const backdrop = document.querySelector(
+          '[data-scope="dialog"][data-part="backdrop"]',
+        );
+        if (isNil(backdrop)) throw new Error('ダイアログの幕が見つかりません');
+        await user.pointer({ keys: '[MouseLeft]', target: backdrop });
+        expect(dialog).toBeVisible();
+        // 開閉は親が持つので、閉じる合図も出していないことまで確かめる
+        expect(onComplete).not.toHaveBeenCalled();
+      };
 
-    const backdrop = document.querySelector(
-      '[data-scope="dialog"][data-part="backdrop"]',
-    );
-    if (isNil(backdrop)) throw new Error('ダイアログの幕が見つかりません');
-    await user.pointer({ keys: '[MouseLeft]', target: backdrop });
+      await waitFor(() =>
+        expect(screen.getByLabelText(/ユーザーID/)).toHaveFocus(),
+      );
+      await expectToStayOpen();
 
-    expect(dialog).toBeVisible();
-  });
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await screen.findByRole('textbox', { name: /自己紹介/ });
+      await expectToStayOpen();
+
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await screen.findByRole('heading', { name: QUESTION });
+      await expectToStayOpen();
+    },
+  );
 });

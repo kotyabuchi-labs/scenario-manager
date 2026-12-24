@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
 import { captureInputs, type InputFingerprint } from './fingerprint';
+import {
+  emptyCommonCoverage,
+  emptyCommonSources,
+} from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage, emptyCriteriaState } from './fixtures/criteria';
 import {
   impactFixture,
@@ -206,12 +210,14 @@ beforeEach(() => {
     registrations: selection.fullPlan.requirements.length,
     surfacePending: surfaceLedgerFixture().pending,
     criteriaState: emptyCriteriaState(),
+    commonState: emptyCommonSources(),
   });
   vi.mocked(checkStaticState).mockResolvedValue({
     ...surfaceLedgerFixture().receipt,
     issues: [],
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
+    commonCoverage: emptyCommonCoverage(),
     isBootstrap: false,
   });
   vi.mocked(baselineDigest).mockReturnValue(digest('baseline'));
@@ -354,6 +360,7 @@ describe('変更選択の準備境界', () => {
         issues,
         policyDeltas: [],
         criteriaCoverage: emptyCriteriaCoverage(),
+        commonCoverage: emptyCommonCoverage(),
         isBootstrap: false,
       };
     });

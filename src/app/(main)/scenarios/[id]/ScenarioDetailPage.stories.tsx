@@ -26,8 +26,11 @@ type ScenarioDetailPagePreviewProps = ComponentProps<
   isLoading?: boolean;
   /** 縮めた一覧に続きがある（「もっと見る」を出す） */
   hasMoreList?: boolean;
-  /** 縮めた一覧の取得に失敗した状態で開き、「再試行」で一覧を出す */
-  hasListFetchError?: boolean;
+  /**
+   * 縮めた一覧の取得に失敗した状態で開き、「再試行」で一覧を出す。
+   * initial は最初の取得、changed は条件を変えた取得（直前の行を残す）
+   */
+  listFetchError?: 'initial' | 'changed';
   /** 縮めた一覧に合うシナリオが無い */
   isListEmpty?: boolean;
 };
@@ -35,7 +38,7 @@ type ScenarioDetailPagePreviewProps = ComponentProps<
 const ScenarioDetailPagePreview = ({
   isLoading,
   hasMoreList = false,
-  hasListFetchError = false,
+  listFetchError,
   isListEmpty = false,
   ...args
 }: ScenarioDetailPagePreviewProps) => {
@@ -46,7 +49,7 @@ const ScenarioDetailPagePreview = ({
         ...scenarios.slice(1),
       ];
   const listProps = useScenarioListFixture(items, hasMoreList);
-  const [isListFailed, setIsListFailed] = useState(hasListFetchError);
+  const [isListFailed, setIsListFailed] = useState(Boolean(listFetchError));
   const [isListRetrying, setIsListRetrying] = useState(false);
   const handleListRetry = async () => {
     setIsListRetrying(true);
@@ -62,9 +65,10 @@ const ScenarioDetailPagePreview = ({
           {...(args.isLoggedIn ? {} : { categoryCounts: guestCategoryCounts })}
           {...(isListFailed
             ? {
-                // 実画面は取得に失敗すると一覧・件数・続きが無い
-                scenarios: [],
-                totalCount: 0,
+                // 実画面は初回の取得に失敗すると一覧・件数・続きが無い
+                ...(listFetchError === 'initial'
+                  ? { scenarios: [], totalCount: 0 }
+                  : {}),
                 hasMore: false,
                 onRetry: handleListRetry,
                 isRetrying: isListRetrying,
@@ -175,7 +179,12 @@ export const CompactListHasMore: Story = {
 /** 縮めた一覧の取得に失敗した（「再試行」で一覧が出る） */
 export const CompactListFetchFailed: Story = {
   name: '縮めた一覧の取得に失敗',
-  args: { hasListFetchError: true },
+  args: { listFetchError: 'initial' },
+};
+/** 条件を変えた取得に失敗した（直前の行を残し、見えている範囲の下端で知らせる） */
+export const CompactListRefetchFailed: Story = {
+  name: '縮めた一覧の条件を変えた取得に失敗',
+  args: { listFetchError: 'changed' },
 };
 /** 未ログインで個人の分類を URL で指定した、空の縮めた一覧（ログインを案内する） */
 export const CompactListGuestPersonalCategory: Story = {

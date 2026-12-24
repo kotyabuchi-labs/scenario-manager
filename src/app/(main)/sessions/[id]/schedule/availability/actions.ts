@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import { getCurrentUserId } from '../../../adapter';
 import { isSessionManager } from '../../../participantAdapter';
 import {
   canSubmitAvailabilityInCurrentPhase,
@@ -14,6 +13,8 @@ import { saveAvailabilityTimeBlocksSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -49,21 +50,21 @@ const canSubmitAvailability = async (
 export const saveAvailabilityTimeBlocksAction = async (
   sessionId: string,
   data: SaveAvailabilityTimeBlocksValues,
-): Promise<Result<AvailabilityTimeBlockRow[]>> => {
+): Promise<Result<AvailabilityTimeBlockRow[], ActionFailure>> => {
+  const failureMessage = '時間を置いて再試行してください';
   try {
-    const userId = await getCurrentUserId();
-    if (isNil(userId)) {
-      return err(new Error('ログインが必要です'));
-    }
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+    const userId = viewer.data;
 
     const hasPermission = await canSubmitAvailability(sessionId, userId);
     if (!hasPermission) {
-      return err(new Error('承認済み参加者または主催者のみ提出可能です'));
+      return err({ message: '承認済み参加者または主催者のみ提出可能です' });
     }
 
     const phasesResult = await getSchedulingPhases(sessionId);
     if (!phasesResult.success) {
-      return err(phasesResult.error);
+      return err(toActionFailure(phasesResult.error, failureMessage));
     }
     if (
       !canSubmitAvailabilityInCurrentPhase(
@@ -71,14 +72,14 @@ export const saveAvailabilityTimeBlocksAction = async (
         phasesResult.data.schedulePhase,
       )
     ) {
-      return err(new Error('現在のフェーズではスケジュールを提出できません'));
+      return err({ message: '現在のフェーズではスケジュールを提出できません' });
     }
 
     const parsed = saveAvailabilityTimeBlocksSchema.safeParse(data);
     if (!parsed.success) {
-      return err(
-        new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-      );
+      return err({
+        message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
+      });
     }
 
     const result = await replaceAvailabilityTimeBlocks(
@@ -88,7 +89,7 @@ export const saveAvailabilityTimeBlocksAction = async (
     );
     if (!result.success) {
       logger.error`スケジュール保存エラー: ${result.error}`;
-      return err(result.error);
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);
@@ -97,6 +98,7 @@ export const saveAvailabilityTimeBlocksAction = async (
 
     return ok(result.data);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    logger.error`スケジュールの保存に失敗しました: ${e}`;
+    return err({ message: failureMessage });
   }
 };

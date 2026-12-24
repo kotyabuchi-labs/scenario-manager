@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { scenarioFixture } from './fixtures';
-import { ScenarioDetailActions } from './ScenarioDetailActions';
+import {
+  ScenarioDetailActions,
+  type ScenarioDetailActionsProps,
+} from './ScenarioDetailActions';
 
 import { AuthPromptDialog } from '@/components/blocks/AuthPrompt';
 import {
@@ -11,6 +14,7 @@ import {
 } from '@/components/blocks/AuthPrompt/authPromptContext';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -31,8 +35,12 @@ const meta = {
     isLoggedIn: true,
     isFavorite: false,
     isPlayed: false,
-    onSetFavorite: fn(async () => {}),
-    onTogglePlayed: fn(async () => {}),
+    onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () =>
+      ok(undefined),
+    ),
+    onTogglePlayed: fn<ScenarioDetailActionsProps['onTogglePlayed']>(async () =>
+      ok(undefined),
+    ),
   },
   render: function InteractiveActions(args) {
     const [favoriteOverride, setFavoriteOverride] = useState<boolean>();
@@ -47,12 +55,14 @@ const meta = {
           isFavorite={favoriteOverride ?? args.isFavorite}
           isPlayed={args.isPlayed !== playedToggled}
           onSetFavorite={async (nextValue) => {
-            await args.onSetFavorite(nextValue);
-            setFavoriteOverride(nextValue);
+            const result = await args.onSetFavorite(nextValue);
+            if (result.success) setFavoriteOverride(nextValue);
+            return result;
           }}
           onTogglePlayed={async () => {
-            await args.onTogglePlayed();
-            setPlayedToggled((toggled) => !toggled);
+            const result = await args.onTogglePlayed();
+            if (result.success) setPlayedToggled((toggled) => !toggled);
+            return result;
           }}
         />
         <AuthPromptDialog
@@ -85,9 +95,10 @@ export const Played: Story = {
 export const Pending: Story = {
   name: '処理中',
   args: {
-    onSetFavorite: fn(async () => {
+    onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () => {
       const responseDelayMs = 3000;
       await new Promise((resolve) => setTimeout(resolve, responseDelayMs));
+      return ok(undefined);
     }),
   },
   play: async ({ canvasElement }) => {
@@ -102,21 +113,52 @@ export const Pending: Story = {
 export const Failure: Story = {
   name: '失敗',
   args: {
-    onSetFavorite: fn(async () => {
-      throw new Error('お気に入りの保存に失敗');
-    }),
-    onTogglePlayed: fn(async () => {
-      throw new Error('プレイ済みの保存に失敗');
-    }),
+    onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () =>
+      err({ message: 'お気に入りを保存できませんでした' }),
+    ),
+    onTogglePlayed: fn<ScenarioDetailActionsProps['onTogglePlayed']>(async () =>
+      err({ message: 'プレイ済みを保存できませんでした' }),
+    ),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'お気に入り' }));
-    await userEvent.click(canvas.getByRole('button', { name: 'プレイ済み' }));
     await expect(
       await canvas.findByText('お気に入りを保存できませんでした'),
     ).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'プレイ済み' }));
+    await expect(
+      await canvas.findByText('プレイ済みを保存できませんでした'),
+    ).toBeVisible();
   },
+};
+
+export const UnregisteredFailure: Story = {
+  name: '失敗（未登録）',
+  args: {
+    onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () =>
+      err({
+        reason: 'unregistered',
+        message:
+          'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+      }),
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'お気に入り' }));
+    await expect(
+      await canvas.findByText(
+        'お気に入りを保存できませんでした。はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+      ),
+    ).toBeVisible();
+  },
+};
+
+export const UnregisteredFailureMobile: Story = {
+  ...UnregisteredFailure,
+  name: '失敗（未登録）（スマホ）',
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 
 export const LoggedOut: Story = {

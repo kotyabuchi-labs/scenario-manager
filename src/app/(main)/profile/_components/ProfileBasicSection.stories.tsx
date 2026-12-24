@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { profileSettingsArgs } from '../__mocks__/profile';
@@ -18,16 +18,13 @@ const BasicSectionStory = ({
   initialValues,
   isPending,
 }: BasicSectionStoryProps) => {
-  const {
-    control,
-    register,
-    trigger,
-    formState: { errors },
-  } = useForm<ProfileFormValues>({
+  const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: initialValues,
     mode: 'onChange',
   });
+
+  const { trigger } = form;
 
   // 初期値の時点でエラーを出し、エラーの見た目を確かめられるようにする
   useEffect(() => {
@@ -35,12 +32,9 @@ const BasicSectionStory = ({
   }, [trigger]);
 
   return (
-    <ProfileBasicSection
-      control={control}
-      register={register}
-      errors={errors}
-      isPending={isPending}
-    />
+    <FormProvider {...form}>
+      <ProfileBasicSection isPending={isPending} />
+    </FormProvider>
   );
 };
 

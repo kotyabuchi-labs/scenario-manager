@@ -55,7 +55,7 @@ export const getHomeViewModel = async () => {
 
   if (!user) return { kind: 'guest' } as const;
 
-  const dbUser = await getDashboardUser(user.id);
+  const dbUser = await getDashboardUser();
   if (!dbUser.success) return { kind: 'unavailable' } as const;
 
   const { userId, nickname } = dbUser.data;

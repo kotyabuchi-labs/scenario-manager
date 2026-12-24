@@ -1,0 +1,992 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "日程提出の置換RPC。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "日程提出の置換RPCを要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/schedule/availability/page.tsx#AvailabilityPage/saveTimeBlocksServerAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "提出Actionへ同じ条件を委譲。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-result",
+        "notApplicable": {
+          "reason": "提出Actionへ同じ条件を委譲を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "確定日程置換RPC。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/page.tsx#ScheduleConfirmPage/confirmTimeBlocksServerAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": []
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": []
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": []
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "確定Actionへ同じ条件を委譲。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/confirm/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": []
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": []
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": []
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": []
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/sessions/[id]/schedule/availability/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/sessions/[id]/schedule/confirm/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/sessions/[id]/schedule/confirm/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:1d270e9c813a5c0273d6d5f1d97a888b76cf60939fc78abbc68ba8309de04ff8",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:1df2bb44f57c678ca6e43f8a2d9c9fe67e50313034cd304cc238dcf9a243d336",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:3625705d92855a8ad075b6fcccefb04190f627aa939b6d7aa78510be1c6ea143",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/icon-button/icon-button.tsx"
+    }
+  },
+  {
+    "target": "surface:440341fd6278c2fbad6bbcadea2c3645745cc4950e3cf0351601cdaf05798729",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/components/elements/Chip/Chip.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:451324bb3d1b8ea49dfe270fda5e1cc4f741120a9d33f42d79c34abd416248e3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+    }
+  },
+  {
+    "target": "surface:5d2af5da46e36fbf7259cf0ff1055aec343c937179572afd2efd27187c42d9e6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+    }
+  },
+  {
+    "target": "surface:644c36ed7360961f413b191ec71ed779eab300a2fa4b21eeddb9fcd216c5d295",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx"
+    }
+  },
+  {
+    "target": "surface:69d7a09e643292b6895465d3318a92b5955c538e898be04b470f15908f81ccfa",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:6b44811b4cb6b85fca58e55c32370eb630b8635e0840d155ab89663137f4de21",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/icon-button/icon-button.tsx"
+    }
+  },
+  {
+    "target": "surface:6fb936050c2e50a5aae9093657ad93f2426695cdb6611f5cebd7e69ffbc16650",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx"
+    }
+  },
+  {
+    "target": "surface:6feb5b5b60f62fc7eceb3537b29c078ff03f040cc9a7a1e61ab57a95a4dd7977",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx"
+    }
+  },
+  {
+    "target": "surface:7dff4424a26b315190aef8e87acd4f2a7f42538549a0a8c5da39a67d38d9c203",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:86425a7bde11c3fd03fc90e9e5147eb7dea8ba0d5d76638b76e1a72de3ec454a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+    }
+  },
+  {
+    "target": "surface:87be010922338fb6606ab2655c69551d0e1b1c323b4f1250a38b1b378ed6a2cb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/icon-button/icon-button.tsx"
+    }
+  },
+  {
+    "target": "surface:92a20e1730bc9a3bc40267bb4ffe9d875a990cfad372a9dbfb78e4688b13c4aa",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:993691e162c188c53f85c98ece678f2df8d957c46f33b5eb87b8e517d5117e80",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:9c8505bb49bcf747685fa445336c0d56f5172a85a980e8257657823ea9a6d12e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:ab5c68984c3cc5412e2261f800b574fc14cb99514d2c7da2c659aa408f740a4b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:c47bc7646ead6d827e83cb85791881af6bcdd1792df00688b8871896545c0d22",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": []
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d17fdf4e3ec9a5f7e582f50ab0c57a47f50e01ddcfec2439af4ad3b6d5525137",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:d28a1dbe13cdd9a493f6633bc36fd6982b04a0435a0dea356b46563a7d0111d1",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceLayoutFrame/WorkspaceLayoutFrame.tsx"
+    }
+  },
+  {
+    "target": "surface:dc003251d2382967f6dfee8809c6a6942235959a009fa418e3b822817e05c63a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/WorkspaceStickyBar/WorkspaceStickyBar.tsx"
+    }
+  },
+  {
+    "target": "surface:febefcfd443e5f743a4c84d70ddf7828905e0458ac9d5a5983d5698b72cd3752",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      }
+    ]
+  }
+]

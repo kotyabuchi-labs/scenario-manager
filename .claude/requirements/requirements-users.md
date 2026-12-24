@@ -245,6 +245,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 入力は無い。表示の失敗だけを扱う。
 
 | 状況 | 扱い |
@@ -261,6 +263,18 @@
   kind: behavior
   status: active
   statement: 利用者のページの表示に要るデータ（プロフィール・遊んだセッション・主催中の募集・レビューのいずれか）の取得に失敗すると、「公開プロフィールの取得に失敗しました」と再試行のボタンが表示される
+- id: users.page.viewer-check-error
+  kind: behavior
+  status: active
+  statement: 存在する利用者のページを開いたとき、見ている人の認証または利用者情報の取得に失敗すると、「公開プロフィールの取得に失敗しました」と再試行のボタンが表示される
+```
+
+
+```criteria
+- id: users.error.metadata-load
+  kind: behavior
+  status: active
+  statement: 公開プロフィールの取得に一時的に失敗したとき、ブラウザーのページタイトルは利用者が存在しないと判明した場合のタイトルにならない
 ```
 
 ## 8. 非機能要件

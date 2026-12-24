@@ -150,9 +150,7 @@ export const SessionActions = ({
       );
 
       if (!result.success) {
-        setCloseRecruitingError(
-          result.error?.message ?? '募集の締め切りに失敗しました',
-        );
+        setCloseRecruitingError(result.error.message);
         return;
       }
 

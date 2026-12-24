@@ -226,7 +226,7 @@ describe('ApplicationApprovalContent', () => {
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
 
     await act(async () => {
-      response.resolve(err(new Error('承認できませんでした')));
+      response.resolve(err({ message: '承認できませんでした' }));
     });
 
     expect(screen.getByText('承認できませんでした')).toBeVisible();

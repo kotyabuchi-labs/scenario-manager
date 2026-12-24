@@ -3,15 +3,12 @@
 import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import {
-  getScenarioById,
-  getUserByAuthUserId,
-  searchScenarios,
-} from '../../scenarios/adapter';
+import { getScenarioById, searchScenarios } from '../../scenarios/adapter';
 import { createSession } from './adapter';
 import { sessionFormSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
+import { getCurrentUser } from '@/db/currentUser';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
@@ -62,7 +59,7 @@ export const createSessionAction = async (
   }
 
   // ユーザーIDを取得
-  const userResult = await getUserByAuthUserId(authUser.id);
+  const userResult = await getCurrentUser();
   if (!userResult.success) {
     return err(userResult.error);
   }

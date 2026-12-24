@@ -88,20 +88,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
         "aspect": "contract",
         "layer": null,
@@ -215,20 +201,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/schedule/availability/page.tsx#AvailabilityPage/saveTimeBlocksServerAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#getScheduleRecommendationsAction",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -410,20 +382,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "api:src/app/api/upload/route.ts#POST",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "layout:src/app/layout.tsx",
         "aspect": "contract",
         "layer": null,
@@ -467,20 +425,6 @@
       "category": "deficiency",
       "deficiency": {
         "target": "page:src/app/(auth)/logout/page.tsx",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "page:src/app/(main)/scenarios/new/page.tsx",
         "aspect": "contract",
         "layer": null,
         "caseId": null,
@@ -638,43 +582,7 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
-        "syntaxHash": "0b841604dd91a61d1e4b9b0c841c278cc708849b0b2dfff7227739d73e7c1780",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
-        "syntaxHash": "6f583279b73f6ceb7accd6a02770152831d58411fa7a0a72f3762ae70f83748c",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileBasicSection.tsx#ProfileBasicSection",
-        "syntaxHash": "ee361d634b7cb52d0c60b395095930ad246c3e6e45d079c452ccf65ff6bf668d",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleReset",
-        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleSave",
+        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx#RecruitmentCompactList",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       }
@@ -683,8 +591,8 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleSave",
-        "syntaxHash": "5841e4d7837a35c1209601a943406ef597f15d046ff076ea4ba1cee11e40447c",
+        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentCompactList.tsx#RecruitmentCompactList/handleFilterOpenChange",
+        "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
         "occurrence": 0
       }
     },
@@ -692,8 +600,17 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/profile/_components/ProfileEditForm.tsx#ProfileEditForm/handleSave",
-        "syntaxHash": "adf07b12d250fa0da4440bf498b384293d161fb7635afb285dd11c9214bff3d6",
+        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentCompactList/RecruitmentFilterDialog.tsx#RecruitmentFilterDialog/handleReset",
+        "syntaxHash": "4607ee1e0262c957ea5ddcdde1f06dd07c4339854985a055fdd8f7aa7739da22",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilterFields.tsx#RecruitmentFilterFields",
+        "syntaxHash": "37a94db4d12d05ef793786989d7e5638d06fa45376714597919400e9343844e3",
         "occurrence": 0
       }
     },

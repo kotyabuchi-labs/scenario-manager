@@ -40,24 +40,19 @@
       },
       {
         "caseId": "storybook-compact-list-header-recruitments",
-        "title": "募集の縮めた一覧は一覧へ戻るリンクを出し、絞り込みシートを開閉できる",
+        "title": "募集の縮めた一覧は一覧へ戻るリンクを出し、絞り込みのダイアログを開閉できる",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "compact-list-stories",
         "roles": [],
         "checks": [
           {
-            "target": "surface:78396fd3ae5fc1eeb54333de239ffde2213c205aea8a811643d17afb8fc8a58e",
+            "target": "surface:247a180026d0c8916405fbd32d9cd6cc8822e74a67663e12c2c555d5a5f8f89c",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:be98fe2634af632756b3ba7ae07a83c9e3d3777fcd15c4d30f3004371ebc8712",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:56bcb0be75af047db44afe08c01e8f1fdf10d26e9b3d93db86973a5049cdb1a6",
+            "target": "surface:360b4d6f77cd463a227ce096f43227112942c7c98d6a65f3227b4d0e26896234",
             "aspect": "render",
             "layer": "storybook"
           }

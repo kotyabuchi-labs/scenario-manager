@@ -36,7 +36,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.preference.independent"]
       },
       {
         "caseId": "scenario-played-persist",
@@ -71,10 +72,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.preference.independent"]
       },
       {
         "caseId": "scenario-preference-deny",
+        "satisfies": ["scenarios.detail.access.preference-requires-login"],
         "title": "未ログインのお気に入りと遊んだを拒否し、行を作らない",
         "status": "implemented",
         "layer": "integration",
@@ -141,7 +144,183 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.preference.scenario-must-exist"]
+      },
+      {
+        "caseId": "scenario-preference-others",
+        "title": "ほかの利用者の記録は、DB を直接呼んでも作れず、変えられず、消せない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.access.own-preference-only"]
+      },
+      {
+        "caseId": "scenario-preference-single",
+        "title": "同じ利用者が同じシナリオに持つ記録は、どの経路からも2件目を作れない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.preference.one-per-user"]
+      },
+      {
+        "caseId": "scenario-preference-scenario-deleted",
+        "title": "シナリオを削除すると、そのシナリオの記録だけがすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.preference.cascade-scenario-deleted"]
+      },
+      {
+        "caseId": "scenario-preference-user-deleted",
+        "title": "利用者を削除すると、その利用者の記録だけがすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.preference.cascade-user-deleted"]
+      },
+      {
+        "caseId": "scenario-preference-guest-read",
+        "title": "未ログインでは、誰の記録かを読めず、プレイ済みの人数だけを読める",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:count_scenario_players",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.detail.access.guest-cannot-read-preferences"]
       }
     ]
   }

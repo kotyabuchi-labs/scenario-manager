@@ -1,4 +1,4 @@
-import { useWatch } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { type ProfileFormValues, profileFormSchema } from './schema';
@@ -8,24 +8,21 @@ import { FieldError } from '@/components/elements/field-error/field-error';
 import { Input } from '@/components/elements/input';
 import { Textarea } from '@/components/elements/textarea';
 
-import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form';
-
 const BIO_MAX_LENGTH = profileFormSchema.shape.bio.maxLength;
 
 type ProfileBasicSectionProps = {
-  control: Control<ProfileFormValues>;
-  register: UseFormRegister<ProfileFormValues>;
-  errors: FieldErrors<ProfileFormValues>;
   isPending: boolean;
 };
 
 /** プロフィールの編集欄と、入力ごとの補足またはエラーを表示する。 */
 export const ProfileBasicSection = ({
-  control,
-  register,
-  errors,
   isPending,
 }: ProfileBasicSectionProps) => {
+  const {
+    control,
+    register,
+    formState: { errors },
+  } = useFormContext<ProfileFormValues>();
   const bio = useWatch({ control, name: 'bio' });
   const bioHasError = !isNil(errors.bio);
 

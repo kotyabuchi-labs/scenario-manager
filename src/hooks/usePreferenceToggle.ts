@@ -1,26 +1,33 @@
-import { useOptimistic, useState, useTransition } from 'react';
+import { useOptimistic, useTransition } from 'react';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
+
+import type { Result } from '@/types/result';
 
 type PreferenceToggleOptions = {
   value: boolean;
-  onToggle: (nextValue: boolean) => Promise<void>;
-  onSaveError?: () => void;
+  onToggle: (nextValue: boolean) => Promise<Result<void, SaveFailure>>;
+  onSaved: (savedValue: boolean) => void;
+  /** 保存できなかったことを知らせる文 */
+  errorMessage: string;
   isLoggedIn: boolean;
   loginMessage: string;
 };
 
-/** 保存中は押下状態を先に反映し、失敗時は確定済みの値に戻す。 */
+/** 保存中は押下状態を先に反映し、失敗時は確定済みの値に戻して画面上部で知らせる。 */
 export const usePreferenceToggle = ({
   value,
   onToggle,
-  onSaveError,
+  onSaved,
+  errorMessage,
   isLoggedIn,
   loginMessage,
 }: PreferenceToggleOptions) => {
   const [pressed, setPressed] = useOptimistic(value);
   const [isPending, startTransition] = useTransition();
-  const [hasError, setHasError] = useState(false);
+  const { addMessage } = useSystemMessageActions();
   const openAuthPrompt = useAuthPrompt();
 
   const toggle = () => {
@@ -31,17 +38,18 @@ export const usePreferenceToggle = ({
     if (isPending) return;
 
     const nextValue = !pressed;
-    setHasError(false);
     startTransition(async () => {
       setPressed(nextValue);
       try {
-        await onToggle(nextValue);
+        const result = await onToggle(nextValue);
+        if (result.success) onSaved(nextValue);
+        else
+          addMessage('danger', saveFailureMessage(errorMessage, result.error));
       } catch {
-        setHasError(true);
-        onSaveError?.();
+        addMessage('danger', errorMessage);
       }
     });
   };
 
-  return { pressed, isPending, hasError, toggle };
+  return { pressed, isPending, toggle };
 };

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { PUBLIC_SEARCH_KEYWORD_MAX_LENGTH } from '@/app/(main)/sessions/publicSearchKeyword';
 import { publicSessionPhaseSchema } from '@/app/(main)/sessions/publicSearchPhases';
 import { DEFAULT_PUBLIC_PHASES } from '@/app/(main)/sessions/searchParams';
 
@@ -29,7 +30,7 @@ export const publicSessionSearchSchema = z
       .default(DEFAULT_PUBLIC_PHASES),
     dateFrom: dateSchema.optional(),
     dateTo: dateSchema.optional(),
-    q: z.string().max(200).optional(),
+    q: z.string().max(PUBLIC_SEARCH_KEYWORD_MAX_LENGTH).optional(),
     sort: z
       .enum(['date_asc', 'created_desc', 'seats_desc'])
       .default('date_asc'),

@@ -3,13 +3,11 @@
 E2E（Playwright）と UT（Vitest）を**グリーンに保つ**ための、このプロジェクトで実証済みの知見。
 新規テスト作成・既存テスト修正・UIリデザイン時に必ず参照すること。
 
-> 出典: 2026-06 のテストグリーン化作業（E2E 63失敗 → 286 passed）。（当時の進捗ファイルは廃止。残課題は GitHub Issue で管理する）
-
 ---
 
 ## 1. 共通品質ゲートと実行範囲
 
-PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly lint → 型 → pure/unit/tools → 全体の静的台帳検査 → 関連runner → 保存receipt再照合の順で実行する。比較元・HEAD・index・working bytesを固定し、途中変更は失敗にする。検査前の整形には `pnpm check`、検査自体には変更しない `check:ci` を使う。
+標準入口は `pnpm quality:changed --base <比較元ref>`。手元では計画の区切りで `--no-shadow` を付けて流し、全件の検査は PR の CI に任せる（`plan-mode.md` の「品質ゲートは区切りでまとめる」）。readonly lint → 型 → pure/unit/tools → 全体の静的台帳検査 → 関連runner → 保存receipt再照合の順で実行する。比較元・HEAD・index・working bytesを固定し、途中変更は失敗にする。検査前の整形には `pnpm check`、検査自体には変更しない `check:ci` を使う。
 
 | コマンド | 用途 |
 |---------|------|
@@ -40,7 +38,7 @@ PC だけ・スマホだけの画面の isolated の test は、`e2e/projectTags
 - `test-results/quality/changed.json` は最新品質サマリー。照合にはunique ID配下のplan/receipt/inputs-start/inputs-endを使い、latestの成功を流用しない。
 - skip/fixme/xfail/retry後成功/中断/登録不足/cleanup不足は必須caseの成功にしない。legacyの既存例外は明示目録の一致だけを確認し、requiredの成功件数に混ぜない。deferred-liveと旧integrationは未実行として残す。
 - docs-onlyは独立NoOp証明が成立した場合だけ許す。unknownな変更や未解決の依存は全requiredへ戻し、未検証領域の存在を表示する。
-- hookの台帳検査はindexのJSONだけが対象。未stageのtestやTS型検査をcommit内容の証明にしない。通常の `git add` → `git commit` を使う。別indexを使うpath限定commitは明示的に拒否する。PR前とCIの全体ゲートは省略しない。
+- hookの台帳検査はindexのJSONだけが対象。未stageのtestやTS型検査をcommit内容の証明にしない。通常の `git add` → `git commit` を使う。別indexを使うpath限定commitは明示的に拒否する。CIの全体ゲートは省略しない。
 
 ---
 

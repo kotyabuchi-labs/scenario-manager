@@ -7,10 +7,10 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の119条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の165条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(119);
+    expect(expected).toHaveLength(165);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -177,6 +177,23 @@ describe('integration必要集合', () => {
     'notifications-mark-all-read-deny',
     'notifications-mark-all-read-invalid',
     'notifications-no-direct-write',
+    'scenario-search-names',
+    'scenario-search-selections',
+    'scenario-search-exclusions',
+    'scenario-search-ranges',
+    'scenario-search-order',
+    'scenario-search-categories',
+    'scenario-search-category-counts',
+    'scenario-search-category-guest',
+    'scenario-search-category-own',
+    'scenario-search-public',
+    'scenario-detail-sessions',
+    'scenario-detail-played-count',
+    'scenario-preference-guest-read',
+    'scenario-preference-others',
+    'scenario-preference-single',
+    'scenario-preference-scenario-deleted',
+    'scenario-preference-user-deleted',
   ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
     const { ledger, collection } = await integrationLedgerFixture();
     for (const scenario of ledger.scenarios)

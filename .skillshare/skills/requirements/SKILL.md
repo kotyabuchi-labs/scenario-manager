@@ -91,13 +91,15 @@ YAML の `yaml` パッケージは開発用の依存に入っている。値は�
 
 ### Step 6. テストとの対応を調べる
 
-active な criteria を足す・消すと、不足の基準（`e2e/ledger/criteria-pending.json`）が合わなくなり、検査が `CRITERIA_PENDING_MISMATCH` で止まる。先に `pnpm e2e:ledger:update` で作り直し、`criteria-pending.json` を要件定義書と同じコミットに入れる。
+active な criteria を足す・消すと、不足の基準（`e2e/ledger/criteria-pending/<要件定義書の名前>.json`）が合わなくなり、検査が `CRITERIA_PENDING_MISMATCH` で止まる。先に `pnpm e2e:ledger:update` で作り直し、`criteria-pending/` の変更を要件定義書と同じコミットに入れる。
 
-`pnpm e2e:ledger:check --base <比較元>` の成果物 `test-results/quality/static-gate.json` から、active な criteria の対応表を作る。満たした数に入る結び付きを「あり」、不足の基準にある ID を「不足」とする（成果物のどこを読むかは [不足の基準を更新する](../../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pendingjson)）。
+`pnpm e2e:ledger:check --base <比較元>` の成果物 `test-results/quality/static-gate.json` から、active な criteria の対応表を作る。満たした数に入る結び付きを「あり」、不足の基準にある ID を「不足」とする（成果物のどこを読むかは [不足の基準を更新する](../../../docs/testing/e2e-ledger-howto.md#不足の基準を更新するcriteria-pending)）。
 
 | criteria | 状態 | テスト |
 |----------|------|-------|
 | `{id}` | あり / 不足 | ファイルと case ID またはテスト名。不足なら、分かっている不足の内容 |
+
+`scope` 付きの共通要件は `common-criteria-pending.json` の不足を見る。1つの要件でも入口ごとに分かれるので、`commonCoverage.rows` から、確認済み・不足・非適用の入口の数を書く（[共通要件を入口ごとに確かめる](../../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
 - statement を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとに確かめている assertion を当てる。欠けた句があれば、不足の内容としてその句を書く。
 - テストの assertion が statement 全体を確かめているかを確認する。一部だけを確かめるテストは結ばず、全体を確かめる結び付きがない criteria は不足として扱う。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)

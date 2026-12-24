@@ -1,0 +1,119 @@
+[
+  {
+    "target": "page:src/app/(main)/about/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/about/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:2bd85e558d01aeee9da1421409b9ccc8b1d0260276f2411f9d0ac1759754e0b3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:4bd3e101a220e3c1ea3095faa77fd4069915c09dbad2678b94f44d5abf16d597",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:5368e7e73473d09c071c7bc363655c2d8d4ef2ebf17c05719b90901980f31808",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutFeatureCard.tsx"
+    }
+  },
+  {
+    "target": "surface:805905d3faf630c7281ae48e237a494105555376941abd79ca79b5ae2b05d3f6",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutContent.tsx"
+    }
+  },
+  {
+    "target": "surface:9969b1f13b5dc2c22fe59b138e592136e35b7cdfb682ed4096a832eb9a29f3e5",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutFeatureCard.tsx"
+    }
+  },
+  {
+    "target": "surface:9dbc28d6ada2f6698dd3240fe541d7a5d21895812e6dc4627596adecafd0d56c",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutFeatureCard.tsx"
+    }
+  },
+  {
+    "target": "surface:b40ad9605e1fc47c42e2c76648f6b5e55255e5efcd4756953e6253c8900f80fe",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutFeatureCard.tsx"
+    }
+  },
+  {
+    "target": "surface:ed2a2949c86c67e3c7267ff0b26138fbfb83eeead412f1a1ec0fa59914017e2e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutContent.tsx"
+    }
+  }
+]

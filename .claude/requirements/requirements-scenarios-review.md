@@ -312,6 +312,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 表は概要で、約束の正本は下の criteria。
 
 | 入力項目 | 条件 | 違反したときの扱い |
@@ -349,6 +351,14 @@
   kind: behavior
   status: active
   statement: 投稿・編集・削除の送信中は、確定のボタンをもう一度押しても送信されない
+```
+
+
+```criteria
+- id: scenarios.review.error.count-load
+  kind: behavior
+  status: active
+  statement: レビューの内容を取得できてもレビュー件数の取得に失敗した場合、件数を0件として表示せず、件数を確認できなかったことが示される
 ```
 
 ## 8. 非機能要件

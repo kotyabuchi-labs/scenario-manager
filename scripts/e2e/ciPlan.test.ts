@@ -10,6 +10,7 @@ import {
 import { ciPartitionManifestSchema } from './ciPartitionSchema';
 import { planCiVerification } from './ciPlan';
 import { ciRuntimeSkippedLegacyFixture } from './fixtures/ciRuntime';
+import { emptyCommonCoverage } from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage } from './fixtures/criteria';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
@@ -100,6 +101,7 @@ const selectionFixture = () => {
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
+      commonCoverage: emptyCommonCoverage(),
       isBootstrap: false,
       baselineDigest: 'a'.repeat(64),
       registrations: 3,

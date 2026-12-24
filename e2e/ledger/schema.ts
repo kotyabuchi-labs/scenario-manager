@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { CRITERIA_ID } from '../../scripts/e2e/criteria';
 
 const text = z.string().trim().min(1);
-const id = text.regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/);
+export const id = text.regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/);
 export const layerSchema = z.enum(['browser', 'storybook', 'integration']);
 export const aspectSchema = z.enum([
   'render',
@@ -140,6 +140,40 @@ export const ledgerSchema = z.strictObject({
   executionGroups: z.array(executionGroupSchema),
   exceptions: z.array(exceptionSchema),
 });
+const judgementReasonSchema = z.strictObject({ reason: text, reference: text });
+/** 条件を確かめた証拠。case は実行条件（variant）まで絞り、unit は meta.commonEvidence の ID を指す。 */
+export const commonEvidenceSchema = z.union([
+  z.strictObject({ case: id, variants: z.array(id).min(1) }),
+  z.strictObject({ unit: id }),
+]);
+/** 共通要件（scope を持つ criteria）を、入口ごとに判定した結果と証拠。 */
+export const commonTargetSchema = z.union([
+  z.strictObject({ target: text, exempt: judgementReasonSchema }),
+  z.strictObject({
+    target: text,
+    criteria: z
+      .array(
+        z.union([
+          z.strictObject({
+            id: z.string().regex(CRITERIA_ID),
+            notApplicable: judgementReasonSchema,
+          }),
+          // 空の conditions は「当てはまるが、確かめる条件をまだ決めていない」を表す。
+          z.strictObject({
+            id: z.string().regex(CRITERIA_ID),
+            conditions: z.array(
+              z.strictObject({
+                id,
+                expectation: text,
+                evidence: z.array(commonEvidenceSchema),
+              }),
+            ),
+          }),
+        ]),
+      )
+      .min(1),
+  }),
+]);
 // Batch 5のrunner登録をこの境界へ変換する。fixtureの成功証拠ではない。
 export const registrationSchema = z.strictObject({
   testId: text,
@@ -166,6 +200,7 @@ type Registration = z.infer<typeof registrationSchema>;
 type LedgerIssue = z.infer<typeof ledgerIssueSchema>;
 type Aspect = z.infer<typeof aspectSchema>;
 type Layer = z.infer<typeof layerSchema>;
+type CommonTarget = z.infer<typeof commonTargetSchema>;
 export type {
   Ledger,
   LedgerCase,
@@ -177,4 +212,5 @@ export type {
   LedgerIssue,
   Aspect,
   Layer,
+  CommonTarget,
 };

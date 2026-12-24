@@ -1,5 +1,6 @@
 import { expect, applicationTest as test } from '../fixtures/test';
 import { SessionDetailPage } from '../pages/session-detail-page';
+import { DESKTOP_ONLY_TAG } from '../projectTags';
 
 test(
   '参加申請と取り消しが申請者と主催者の再読み込みに反映される',
@@ -95,5 +96,40 @@ test(
     await expect(confirmedCard).toBeVisible();
     await expect(applicantCard).toHaveCount(0);
     await fixtureJournal.removed(participant);
+  },
+);
+
+// 開発ビルドは Server Action の Error の文言も画面に送るので、本番ビルドでだけ確かめられる
+test(
+  'ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない',
+  {
+    tag: [
+      '@case:session-application-signed-out',
+      '@variant:signed-out',
+      '@binding:main',
+      DESKTOP_ONLY_TAG,
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId } = applicationFixture;
+    const context = await asActor('applicant');
+    const page = await context.newPage();
+    const applicant = new SessionDetailPage(page);
+    await applicant.goto(sessionId);
+    await applicant.participateButton.click();
+    const dialog = page.getByRole('dialog', {
+      name: 'セッションに参加申請',
+      exact: true,
+    });
+    await expect(dialog).toBeVisible();
+
+    const cookies = await context.cookies();
+    await context.clearCookies();
+    await dialog.getByRole('button', { name: '申請を送る' }).click();
+
+    await expect(dialog.getByRole('alert')).toHaveText('ログインが必要です');
+    await context.addCookies(cookies);
+    await applicant.goto(sessionId);
+    await expect(applicant.participateButton).toBeVisible();
   },
 );

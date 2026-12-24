@@ -9,6 +9,7 @@ import {
 } from '../searchParams';
 
 import { Roles } from '@/db/enum';
+import { selectCurrentUser } from '@/db/helpers';
 import { isValidUlid } from '@/lib/validateUlid';
 
 import type { SearchParams } from 'nuqs/server';
@@ -23,10 +24,8 @@ export const getFeedbackDetailViewModel = async (
   const { supabase, user: authUser } = await getFeedbackAuth();
   if (isNil(authUser)) return null;
 
-  const { data: user } = await supabase
-    .from('users')
+  const { data: user } = await selectCurrentUser(supabase)
     .select('user_id, role')
-    .eq('auth_user_id', authUser.id)
     .maybeSingle();
 
   const [result, filters] = await Promise.all([

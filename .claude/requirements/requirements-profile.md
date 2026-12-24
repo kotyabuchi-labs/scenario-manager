@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: profile-mock-redesign（9934d3bf）
+- 関連する計画: profile-mock-redesign（9934d3bf）、[auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)
 
 ## 1. 目的
 
@@ -15,8 +15,8 @@
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
 | 未ログイン | なし（ログインを案内する） | プロフィールを登録する・見る・直す |
-| ログイン済み・未登録 | 初回の登録で、ユーザーID・表示名・自己紹介・好きなシナリオを入れて登録する | 2人目の利用者を登録する |
-| ログイン済み（本人） | 自分の表示名・ユーザーID・自己紹介を直す、ログアウトする | 他人のプロフィールを直す、自分の権限・認証の情報を書き換える |
+| ログイン済み・未登録 | 初回の登録で、ユーザーID・表示名・自己紹介・好きなシナリオを入れ、DM通知の受信を選んで登録する | 2人目の利用者を登録する |
+| ログイン済み（本人） | 自分の表示名・ユーザーID・自己紹介を直す、DM通知の受信を切り替える、ログアウトする | 他人のプロフィールを直す、自分の権限・認証の情報を書き換える |
 
 ```criteria
 - id: profile.access.guest-login-required
@@ -49,7 +49,8 @@
 
 ### 対象
 
-- 初回の登録のダイアログ（プロフィール設定の2段の入力・完了の表示）の入力と送信
+- 初回の登録のダイアログ（プロフィール設定の3手順・完了の表示）の入力と送信
+- プロフィール設定の「通知」で、Discord DM通知の受信設定を切り替えること
 - プロフィール設定（`/profile`）: ほかの人からの見え方のプレビュー、表示名・ユーザーID・自己紹介の編集、アカウントの情報、ログアウト
 - 表示名・ユーザーID・自己紹介・好きなシナリオの入力の規則
 
@@ -58,6 +59,7 @@
 - 利用者のページ（`/users/[id]`）の表示（[requirements-users.md](requirements-users.md)）
 - 初回ログインのあとに登録のダイアログを出すこと、登録を終えたあとにどのページに留まるか（ログインの流れ。[requirements-auth.md](requirements-auth.md)）。登録を終えたあとのヘッダーとマイページの表示は、この文書の 5.4（profile.signup.after-complete）
 - プロフィール画像の取得と差し替え（Discord のアイコンをログインのたびに写す。[requirements-auth.md](requirements-auth.md)）
+- DM確認の表示内容・回答の記録・既存利用者への確認・Botの送信対象（[requirements-auth.md](requirements-auth.md) の 5.4・6）
 
 ## 4. 利用者の流れ
 
@@ -66,9 +68,10 @@
 1. 初めてログインした利用者に、登録のダイアログが開く。閉じるボタンは無く、Escape や外側を押しても閉じない。
 2. 1段目でユーザーIDと表示名を入れる（最初は Discord のユーザー名と表示名が入っている）。「次へ」で2段目へ進む。
    - 入力が規則に合わないと、欄にエラーが出て進めない。
-3. 2段目で自己紹介と好きなシナリオを入れて「登録する」を押す。入れずに「スキップ」でもよい。「戻る」で1段目に戻れる。
+3. 2段目で自己紹介と好きなシナリオを入れて「次へ」を押す。入れずに「スキップ」でもよい。「戻る」で1段目に戻れる。
+4. 3段目でDiscord DM通知について確認し、「受け取る」か「受け取らない」を選んで登録する。「戻る」で2段目に戻れる。
    - ユーザーIDが既に使われていると、1段目に戻り、ユーザーIDの欄にエラーが出る。
-4. 完了の表示が出る。「はじめる」でダイアログを閉じる。
+5. 完了の表示が出る。「はじめる」でダイアログを閉じる。
 
 ### プロフィール設定
 
@@ -80,6 +83,7 @@
    - 失敗すると、入力を保ったままエラーを表示する。
 4. 「公開プロフィールを開く」で、自分のページで見え方を確かめる。
 5. アカウントの欄で、ログイン方法・権限・登録日を確かめる。「ログアウト」でログアウトする。
+6. 「通知」のDiscord DM通知のスイッチで、受信するかを変更する。
 
 ## 5. 機能要件
 
@@ -203,8 +207,28 @@
   statement: 2段目で「戻る」を押すと1段目に戻り、1段目に入れたユーザーIDと表示名が欄に残っている
 - id: profile.signup.skip
   kind: behavior
-  status: active
+  status: retired
   statement: 2段目で「スキップ」を押すと、自己紹介と好きなシナリオを入れずに登録され、完了の表示に進む
+- id: profile.signup.skip-to-notification
+  kind: behavior
+  status: active
+  statement: 2段目で「スキップ」を押すと、自己紹介と好きなシナリオを空にして3段目の通知に進む
+- id: profile.signup.details-next
+  kind: behavior
+  status: active
+  statement: 2段目で規則に合う追加情報を入れて「次へ」を押すと、3段目の通知に進む
+- id: profile.signup.details-back
+  kind: behavior
+  status: active
+  statement: 3段目で「戻る」を押すと2段目に戻り、そこまでに入れた追加情報が欄に残っている
+- id: profile.signup.steps
+  kind: behavior
+  status: active
+  statement: 初回の登録では「基本情報」「追加情報」「通知」の3手順と現在の手順が表示される
+- id: profile.signup.dm-choice-completes
+  kind: behavior
+  status: active
+  statement: 3段目で「受け取る」か「受け取らない」を押して登録に成功すると、登録完了の表示に進む
 - id: profile.signup.favorite-systems
   kind: behavior
   status: planned
@@ -224,7 +248,7 @@
 - id: profile.signup.failure
   kind: behavior
   status: active
-  statement: ユーザーIDの重複以外の理由で登録に失敗すると、ダイアログに「ユーザー登録に失敗しました」と表示され、入力を保ったまま、もう一度登録できる
+  statement: ユーザーIDの重複以外の理由で最終手順の登録に失敗すると、通知の確認画面に留まり、「ユーザー登録に失敗しました」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
 - id: profile.signup.user-name-check-on-blur
   kind: behavior
   status: active
@@ -244,7 +268,32 @@
 - id: profile.signup.pending
   kind: behavior
   status: active
-  statement: 2段目で「登録する」か「スキップ」を押してから応答が返るまでは、もう一度押しても登録の操作は送られない
+  statement: 3段目で「受け取る」か「受け取らない」を押してから登録の応答が返るまでは、どちらのボタンを押しても登録の操作は再送されない
+```
+
+### 5.5 Discord DM通知の設定
+
+```criteria
+- id: profile.dm.current-setting
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者が自分のプロフィール設定を開くと、「通知」欄の「Discord DM通知」のスイッチは保存済みの受信設定を示す
+- id: profile.dm.toggle-save
+  kind: behavior
+  status: active
+  statement: Discord DM通知のスイッチを切り替えると、「更新する」を押さなくてもその設定が保存される
+- id: profile.dm.persists
+  kind: behavior
+  status: active
+  statement: Discord DM通知の設定の切り替えが保存されたあとプロフィール設定を開き直すと、スイッチは最後に保存した状態を示す
+- id: profile.dm.pending
+  kind: behavior
+  status: active
+  statement: Discord DM通知のスイッチの保存中にスイッチを再び操作しても、新たな設定変更は送信されない
+- id: profile.dm.keeps-form-draft
+  kind: behavior
+  status: active
+  statement: プロフィールの未保存の変更がある状態でDiscord DM通知の設定を切り替えても、入力していたプロフィールの内容は欄に残る
 ```
 
 ## 6. 業務ルールと不変条件
@@ -265,6 +314,8 @@
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
+
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
 表は概要で、約束の正本は下の criteria。
 
@@ -324,6 +375,10 @@
   kind: behavior
   status: active
   statement: ユーザーIDの重複以外の理由で更新に失敗すると、状態に「プロフィールの更新に失敗しました」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
+- id: profile.dm.save-failure
+  kind: behavior
+  status: active
+  statement: Discord DM通知の設定の保存に失敗すると、スイッチが最後に保存した設定に戻り、保存の失敗が表示され、再試行できる
 ```
 
 ## 8. 非機能要件
@@ -348,7 +403,11 @@
 - id: profile.a11y.signup-focus
   kind: constraint
   status: active
-  statement: 初回の登録で「次へ」「戻る」を押すと、移った段の最初の欄にフォーカスが移る。ユーザーIDの重複で1段目に戻ったときはユーザーIDの欄に、登録を終えたときは「はじめる」にフォーカスが移る
+  statement: 初回の登録で「次へ」「戻る」を押すと、移った段の最初の欄または通知の見出しにフォーカスが移る。ユーザーIDの重複で1段目に戻ったときはユーザーIDの欄に、登録を終えたときは「はじめる」にフォーカスが移る
+- id: profile.a11y.dm-switch
+  kind: constraint
+  status: active
+  statement: Discord DM通知のスイッチは「Discord DM通知」のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
 - id: profile.layout.pc
   kind: constraint
   status: active
@@ -413,7 +472,17 @@
 - id: profile.decision.signup-after-complete
   status: accepted
   decision: 登録を終えたあとのヘッダーとマイページの表示は、この文書に書く。ログインの流れの文書（requirements-auth.md）からはリンクする
-  reason: ログインの流れの文書がまだ新形式になっていない（2026-12-19 時点）
+  reason: プロフィール登録の結果表示として一緒に扱い、認証の文書との重複を避ける
+- id: profile.decision.signup-three-steps
+  status: accepted
+  decision: 初回の登録を基本情報・追加情報・通知の3手順とし、追加情報をスキップしても通知確認を経て登録する
+  reason: "追加情報は任意のまま、DM通知の受け取りは新規利用者全員が選べるようにする（Issue #38・画面モック）"
+  rejected:
+    - 2段目のスキップで登録を完了する（profile.signup.skip）: 通知確認の手順を飛ばしてしまう
+- id: profile.decision.dm-immediate-save
+  status: accepted
+  decision: Discord DM通知の設定はスイッチの操作で即保存する
+  reason: "本人の受信の意思をその場で反映するため（Issue #38）"
 - id: profile.decision.no-user-name-history
   status: accepted
   decision: ユーザーIDの変更の履歴は持たない

@@ -157,7 +157,7 @@ export const RemindFailed: Story = {
   args: Default.args,
   beforeEach: () => {
     mocked(requestCharacterSheetsAction).mockResolvedValue(
-      err(new Error('キャラシの登録を促せませんでした')),
+      err({ message: 'キャラシの登録を促せませんでした' }),
     );
   },
 };

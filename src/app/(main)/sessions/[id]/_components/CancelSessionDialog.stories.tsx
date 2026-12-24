@@ -70,7 +70,7 @@ export const Failed: Story = {
   name: '失敗',
   beforeEach: () => {
     mocked(cancelSessionAction).mockResolvedValueOnce(
-      err(new Error('セッションの取り消しに失敗しました')),
+      err({ message: 'セッションの取り消しに失敗しました' }),
     );
   },
   play: async (context) => {

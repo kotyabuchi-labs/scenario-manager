@@ -1,0 +1,7 @@
+[
+  "scenarios.detail.a11y.no-violations",
+  "scenarios.detail.error.load-failed",
+  "scenarios.detail.error.played-count-load-failed",
+  "scenarios.detail.error.preference-load-failed",
+  "scenarios.detail.error.sessions-load-failed"
+]

@@ -59,7 +59,7 @@ export const preview_bio = css({
   '&[data-empty="true"]': { color: 'text.placeholder' },
 });
 
-export const form = css({
+export const editor = css({
   display: 'flex',
   minH: '0',
   minW: '0',
@@ -172,6 +172,22 @@ export const account_actions = css({
   gap: '3',
   color: 'text.body',
   fontSize: 'sm',
+});
+
+export const notification_status = cva({
+  base: {
+    display: 'block',
+    px: '3.5',
+    py: '2.5',
+    borderRadius: 'xl-plus',
+    fontSize: 'sm',
+  },
+  variants: {
+    tone: {
+      neutral: { bg: 'bg.subtle', color: 'text.secondary' },
+      error: { bg: 'error.subtle', color: 'error.text' },
+    },
+  },
 });
 
 export const footer = css({

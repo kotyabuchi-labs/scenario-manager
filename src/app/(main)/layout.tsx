@@ -1,12 +1,18 @@
+import { isNil } from 'ramda';
+
 import { MainLayoutContent } from './_components/MainLayoutContent/MainLayoutContent';
 
 import { logout } from '@/app/(auth)/logout/actions';
 import { AuthProvider } from '@/context';
+import { selectCurrentUser } from '@/db/helpers';
+import { getAppLogger } from '@/lib/logger';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
 
 import type { PropsWithChildren } from 'react';
 import type { AuthUser, DiscordMeta } from '@/context';
+
+const logger = getAppLogger(['app', 'auth']);
 
 export default async function MainLayout({ children }: PropsWithChildren) {
   const supabase = await createClient();
@@ -18,10 +24,8 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   let initialDiscordMeta: DiscordMeta | null = null;
 
   if (authUser) {
-    const { data: dbUser } = await supabase
-      .from('users')
+    const { data: dbUser, error } = await selectCurrentUser(supabase)
       .select('user_id, discord_account_id, nickname, image, role')
-      .eq('auth_user_id', authUser.id)
       .maybeSingle();
 
     if (dbUser) {
@@ -32,6 +36,9 @@ export default async function MainLayout({ children }: PropsWithChildren) {
         avatar: dbUser.image,
         role: dbUser.role,
       };
+    } else if (!isNil(error)) {
+      // 未登録と確認できていないので、初回の登録のダイアログは開かない
+      logger.error`利用者情報の取得に失敗しました: ${error}`;
     } else {
       initialDiscordMeta = {
         discordId: getDiscordAccountIdFromAuthUser(authUser) ?? authUser.id,

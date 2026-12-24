@@ -31,9 +31,9 @@
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
 | ⑤ 最終確認 | 計画の間に決めたこと・変えた仕様が、要件定義書と関連する定義書に反映されているかを確かめる（下の「決め事・仕様が変わったら」）。最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を消す（`plan-mode.md` の「完了した計画」） | メインの Claude・レビューのエージェント |
-| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。`pnpm quality:changed --base $(git merge-base origin/main HEAD)` を全件 shadow で流し直す（PR 全体を覆う）。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
+| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。まとめ直したら `pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を流す。全件の検査は手元で流さず、PR の CI に任せる。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
 
-小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
+小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは区切りの Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 
 ## 既存の機能を変える
 
@@ -61,13 +61,14 @@
 ### criteria を変える
 
 - 意味を変えない書き直し（言葉を正確にする、曖昧な語を直す）は、同じ ID のまま statement を直す。
+- 共通要件（`scope` を持つ criteria）は、入口ごとの判定と証拠を `e2e/ledger/common-criteria/` に書く（[台帳の作業手順](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。1つの入口で通ったことを、ほかの入口の成功扱いにしない。
 - 約束の中身を変えるときは、古い criteria を `status: retired` にし、新しい ID の criteria を足す。やめた理由と新しい約束にした理由は decisions に書く。ID は使い回さない（テンプレートの規則）。
 - active な criteria を retired・planned に下げる・消すと、台帳の移行記録が要る（[台帳の作業手順](../../docs/testing/e2e-ledger-howto.md) の「active の criteria を下げる・消す」）。
 
 ### 既存のテストを変える
 
 - 新しい criteria の受け入れテストは、新しい機能と同じく `/gen-test` で書く。古い criteria を確かめていたテストがあるなら、それを新しい約束に書き換えて受け入れテストにし、今の実装で期待どおりに落ちる（Red）ことを確かめてから実装を変える。
-- retired にした criteria にだけ結んでいたテストは消す。ほかの criteria や契約にも結んでいるなら、結び付け（`satisfies`・`meta.criteria`・spec の tag）だけを外す。
+- retired にした criteria にだけ結んでいたテストは消す。ほかの criteria や契約にも結んでいるなら、結び付け（`satisfies`・`meta.criteria`・`common-criteria/` の証拠・spec の tag）だけを外す。
 - 機能を削除する・変えるときに、元の機能が無いことを確かめるテスト（「〇〇の案内は出ない」「消したページは 404」など）や、そう書いた criteria・ドキュメントを足さない。元の実装が無ければ意味をなさず、何の約束も守らないため。今もある規則による「出さない」（権限・状態での出し分け）は約束なので、これまでどおり確かめる。
 - 変える部品に契約待ちの binding があれば、行を触った時点で契約とテストが要る（「台帳が動くリファクタリング」の2）。計画の時点で件数を数える。
 - 画面の見た目が変わるなら、②で画面モックを直してから実装する（`/mock-design`）。
@@ -103,7 +104,7 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 計画では次を決めておく。
 
 1. 足す入口の一覧と、それぞれの契約の観点を、どの Step で書くか（criteria の Step で書く入口と、準備の Step で書く入口に分ける）
-2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程と参加申請しか無いので、それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
+2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程・参加申請・通知・シナリオ検索しか無いので、それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
 3. page object（`e2e/pages/`）は、その画面を最初に使う Step で作る。画面ができる前の準備の Step で作ると、セレクタを推測で書くことになる
 4. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、最後の1回にまとめてユーザーに確認してから行う（`plan-mode.md` の「リモートの DB への適用は最後にまとめる」）。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
 
@@ -135,9 +136,12 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 |---------|-----------|
 | `scripts/e2e/integrationExpectations.test.ts`（必要条件の数）・`scripts/e2e/testClassification.test.ts`（検証済みの DB テストの数）・`scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイルや case を足すとき |
 | `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` | 通知の fixture で統合テストの case を足すとき |
+| `scripts/e2e/scenarioSearchIntegrationPolicy.ts` の `SCENARIO_SEARCH_CASES` | シナリオ検索の fixture で統合テストの case を足すとき |
 | `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES` | 通知の受け手の isolated の case を足すとき |
+| `scripts/e2e/scheduleCheckExpectations.ts`・`scheduleCheckEvidence.ts` の case ごとの条件と、`scripts/e2e/fixtures/scheduleCheck.ts` | 参加申請・投票の fixture で isolated の case を足すとき。1本だけ流した成功ではこの照合を通らず、品質ゲートの `SELECTION_VERIFICATION_FAILED` で初めて分かる |
 | `git grep <古いID>` で見つかる台帳の外の直書き（`scripts/e2e/scheduleCheckExpectations.ts` など） | 部品の置き場所を変えて surface の ID が変わるとき |
-| `pnpm typecheck` を流す | unit・component のテストに `meta.criteria` を書いたとき |
+| `pnpm typecheck` を流す | unit・component のテストに `meta.criteria`・`meta.commonEvidence` を書いたとき |
+| `e2e/ledger/common-criteria/<機能>.json` | 新しい入口（ページ・Action・API・RPC・画面の操作）を足す、または `surface:` の ID が変わるとき |
 
 ## criteria の1件のループ
 
@@ -247,7 +251,7 @@ criteria の無い整理を単独で行うとき（後回しにした Issue、`/
 1. 範囲を決める。3ファイル以上か100行以上なら計画を書き（`plan-mode.md`）、決定事項に「振る舞いを変えない」ことと、台帳への影響（触る部品の契約待ちの件数、ID が変わる契約）を書く。
 2. 変える場所の振る舞いを確かめるテストがあるかを見る。無ければ、先に今の振る舞いをそのまま確かめるテストを足し（`test` の型で先にコミットしてよい）、通ることと、実装を壊すと落ちることを確かめてから変える。
 3. 小さく1つずつ変え、そのたびに対象のテストを流す（コマンドは「内側の TDD の決まり」の表）。
-4. 締めは Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
+4. 締めは区切りの Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 5. PR の本文に、振る舞いを変えていない根拠（通したテスト、台帳の保留の増減）を書く。
 
 ### テストのコードを整える
@@ -257,7 +261,7 @@ criteria の無い整理を単独で行うとき（後回しにした Issue、`/
 - 同じ準備（データの組み立て、ログイン、画面の操作）が2つ目のテストに現れたら、ヘルパー・page object（`e2e/pages/`）・fixture にまとめる。
 - 何を確かめているか（assertion と期待値）は、ヘルパーに隠さずテストの本文に残す。期待値を実装のコードから import して作らない（実装が壊れても一緒に変わり、テストが落ちなくなる）。
 - まとめたあと、そのテストが今も落ちうることを、実装を壊して確かめる（「内側の TDD の決まり」の6）。
-- 台帳に結んだテスト（spec の tag、統合テストの `meta.ledger`、`meta.criteria`）を動かす・名前を変える・まとめるときは、`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流して、case と criteria への結び付けが切れていないことを確かめる。Story のタイトルや書き出し名を変えると Story ID が変わるので、ID を参照するテストも直す（`react-rules.md`）。
+- 台帳に結んだテスト（spec の tag、統合テストの `meta.ledger`、`meta.criteria`、`meta.commonEvidence`）を動かす・名前を変える・まとめるときは、`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流して、case と criteria への結び付けが切れていないことを確かめる。Story のタイトルや書き出し名を変えると Story ID が変わるので、ID を参照するテストも直す（`react-rules.md`）。
 
 ## 要件定義書の配置
 
@@ -278,5 +282,5 @@ criteria の無い整理を単独で行うとき（後回しにした Issue、`/
 | バグ修正 | `/fix-bug` |
 | 要件定義書の無い実装（開発用スクリプト・機械的な移行） | `/codex-implement` か直接実装 |
 | 振る舞いを変えない整理だけを行う | 上の「リファクタリングだけを行う」（重複の検出は `/find-duplicates`） |
-| コーディング規約チェック | `/review-fix` |
+| コーディング規約チェック | `/review-diff`（指摘の反映は `/apply-review`） |
 | アドホックな問題解決 | `/serena` |

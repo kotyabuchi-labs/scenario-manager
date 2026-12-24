@@ -82,6 +82,35 @@ test(
         page.getByRole('button', { name: '通知（未読 3件）' }),
       ).toBeVisible();
     });
+
+    await test.step('最初の取得に失敗すると、件数や一覧の代わりに確認できなかったことを出す', async () => {
+      await openStory(page, `${BELL_STORY}--initial-load-failed`);
+      await page
+        .getByRole('button', { name: '通知（確認できませんでした）' })
+        .click();
+      const panel = page.getByRole('dialog', { name: '最近の通知' });
+      await expect(
+        panel.getByText('通知を確認できませんでした', { exact: true }),
+      ).toBeVisible();
+      await expect(panel.getByRole('button')).toHaveText(['再試行']);
+      await expect(panel.getByRole('listitem')).toHaveCount(0);
+    });
+
+    await test.step('取り直しに失敗すると、前の件数と一覧を残して知らせる', async () => {
+      await openStory(page, `${BELL_STORY}--refresh-failed`);
+      await page
+        .getByRole('button', {
+          name: '通知（未読 3件、最新の通知を確認できませんでした）',
+        })
+        .click();
+      const panel = page.getByRole('dialog', { name: '最近の通知' });
+      await expect(
+        panel.getByText('最新の通知を確認できませんでした', { exact: true }),
+      ).toBeVisible();
+      await expect(panel.getByRole('button', { name: '再試行' })).toBeVisible();
+      await expect(panel.getByText('未読 3件', { exact: true })).toBeVisible();
+      await expect(panel.getByRole('listitem')).toHaveCount(5);
+    });
   },
 );
 
@@ -102,5 +131,18 @@ test(
     await expect(bell.getByText('3', { exact: true })).toBeVisible();
     await bell.click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await openStory(page, 'blocks-notificationbelllink--initial-load-failed');
+    await expect(
+      page
+        .getByRole('link', { name: '通知（確認できませんでした）' })
+        .locator('[data-part="failure"]'),
+    ).toBeVisible();
+    await openStory(page, 'blocks-notificationbelllink--refresh-failed');
+    const staleBell = page.getByRole('link', {
+      name: '通知（未読 3件、最新の通知を確認できませんでした）',
+    });
+    await expect(staleBell.getByText('3', { exact: true })).toBeVisible();
+    await expect(staleBell.locator('[data-part="failure"]')).toBeVisible();
   },
 );

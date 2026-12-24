@@ -140,7 +140,10 @@ export const ScenarioListPanel = ({
     <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
   );
   const errorNotice = onRetry ? (
-    <div role="alert" className={styles.errorNotice}>
+    <div
+      role="alert"
+      className={styles.errorNotice({ isOverCards: scenarios.length > 0 })}
+    >
       <span>シナリオの取得に失敗しました</span>
       <RetryButton
         variant="outline"

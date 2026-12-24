@@ -7,6 +7,7 @@ import {
   FEEDBACK_SCREENSHOT_PREFIX,
   FEEDBACK_SCREENSHOT_TYPES,
 } from './feedbackScreenshotRules';
+import { detectImageType } from './imageType';
 
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
@@ -39,40 +40,6 @@ export const validateScreenshotFile = (file: File): Result<File> => {
   return ok(file);
 };
 
-type ScreenshotType = (typeof FEEDBACK_SCREENSHOT_TYPES)[number];
-
-/** 先頭バイトがこの並びと一致するか（offset から比べる） */
-const startsWithBytes = (
-  bytes: Uint8Array,
-  signature: readonly number[],
-  offset = 0,
-): boolean => signature.every((byte, index) => bytes[offset + index] === byte);
-
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
-/** "RIFF" と、8バイト目からの "WEBP" */
-const RIFF_SIGNATURE = [0x52, 0x49, 0x46, 0x46];
-const WEBP_SIGNATURE = [0x57, 0x45, 0x42, 0x50];
-const WEBP_SIGNATURE_OFFSET = 8;
-
-/**
- * ファイルの先頭バイトから画像の形式を判定する。
- * ブラウザが申告する MIME タイプは書き換えられるため、保存の前に中身で確かめる。
- */
-export const detectScreenshotType = (
-  bytes: Uint8Array,
-): ScreenshotType | null => {
-  if (startsWithBytes(bytes, PNG_SIGNATURE)) return 'image/png';
-  if (startsWithBytes(bytes, JPEG_SIGNATURE)) return 'image/jpeg';
-  if (
-    startsWithBytes(bytes, RIFF_SIGNATURE) &&
-    startsWithBytes(bytes, WEBP_SIGNATURE, WEBP_SIGNATURE_OFFSET)
-  ) {
-    return 'image/webp';
-  }
-  return null;
-};
-
 /** MIMEタイプから拡張子を決め、スクリーンショットのキーを生成する。 */
 export const buildScreenshotKey = (file: File): string => {
   const type = FEEDBACK_SCREENSHOT_TYPES.find((type) => type === file.type);
@@ -95,7 +62,7 @@ export const putScreenshot = async (file: File): Promise<Result<string>> => {
   try {
     const arrayBuffer = await file.arrayBuffer();
     // 申告された形式と中身が食い違うもの（拡張子を変えただけのファイルなど）は保存しない
-    if (detectScreenshotType(new Uint8Array(arrayBuffer)) !== file.type) {
+    if (detectImageType(new Uint8Array(arrayBuffer)) !== file.type) {
       return err(new Error(INVALID_TYPE_MESSAGE));
     }
     const bucket = getScreenshotBucket();

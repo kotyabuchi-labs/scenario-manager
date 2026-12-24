@@ -65,7 +65,7 @@ export const SubmitFailure: Story = {
   name: '送信失敗',
   args: {
     onApply: fn<RecruitmentApplyCardProps['onApply']>(async () =>
-      err(new Error('参加申請に失敗しました')),
+      err({ message: '参加申請に失敗しました' }),
     ),
   },
   play: async ({ canvasElement }) => {

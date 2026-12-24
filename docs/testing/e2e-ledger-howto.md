@@ -14,7 +14,9 @@
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由、旧 test を移した理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
-| `criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 満たすテストがない active の criteria の ID |
+| `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
+| `common-criteria/*.json` | 手書き | 共通要件（`scope` を持つ criteria）が入口ごとに当てはまるかの判定と、確かめた証拠 |
+| `common-criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 入口ごとに、確かめていない共通要件と条件 |
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
@@ -389,15 +391,81 @@ it(
 
 - `meta` を足したら、その場で `pnpm typecheck` を流す（`meta` の型は `scripts/e2e/integrationSchema.ts` の宣言にある）。
 - options と `meta` はオブジェクトリテラルで、`criteria` は重複のない文字列リテラルの配列で書く。`criteria` に変数、スプレッド、テンプレートリテラルを使うとエラーになる。options や `meta` から結び付きを静的に読めない書き方もエラーになる。
-- テスト名は文字列リテラルにし、実行関数を渡す。`skip`・`only`・`todo`・`fails`・`each` などで修飾した `it` / `test` や、`describe` / `suite` 自体には付けない。`each`・`fails`・`only`・`runIf`・`skip`・`skipIf`・`todo` で修飾した suite の中のテストにも付けられない。
+- テスト名は文字列リテラルにし、実行関数を渡す。`skip`・`only`・`todo`・`fails`・`each` などで修飾した `it` / `test` や、`describe` / `suite` 自体には付けない。
+- 必ず流れるテストだけを数える。置けるのは、ファイルの直下か、`describe('名前', () => { … })` の直下だけ。修飾した suite（`describe.each`・`describe.skip` など）や別名の suite（`const describeIfKey = … ? describe : describe.skip`）の中、条件・繰り返し・ほかの関数の中、suite の途中で `return` したあと、options の `skip`・`only`・`todo`・`fails` は使えない。実行関数はその場に書き、中で `ctx.skip()` を呼ばない（`ctx` をほかの関数へ渡す・分解するのも、skip しないと読み取れないので使えない）。
 
-### 不足の基準を更新する（`criteria-pending.json`）
+### 不足の基準を更新する（`criteria-pending/`）
 
-`pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending.json` から取り除く。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
+`pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending/` から取り除く。要件定義書 `requirements-<名前>.md` の不足は `criteria-pending/<名前>.json` に入る。並行の PR が別の要件定義書を変えても衝突しないように分けている。active の criteria（共通要件を除く）がある文書は、不足が0件でも空の配列のファイルを残す。文書を消した・名前を変えたときや、対象の criteria が無くなったときは、更新がファイルを消す。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
 
-比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。比較元に基準ファイルがないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
+比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。比較元に基準のファイルが1つもないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
 
-更新後に静的検査を実行する。`test-results/quality/static-gate.json` の `criteriaCoverage.criteria[]` に active の criteria と結び付きが出る。満たした結び付きは `links[].counts` が `true` になり、不足の ID は `criteriaCoverage.pending.ids` に出る。
+更新後に静的検査を実行する。`test-results/quality/static-gate.json` の `criteriaCoverage.criteria[]` に active の criteria と結び付きが出る。満たした結び付きは `links[].counts` が `true` になり、不足の ID は `criteriaCoverage.pending` に要件定義書の名前ごとに出る。
+
+### 共通要件を入口ごとに確かめる（`common-criteria/`）
+
+`scope` を持つ criteria（`requirements-common.md` など）は、多くの入口に当てはまる約束なので、`satisfies` や `meta.criteria` では結ばない（`INVALID_CRITERIA_REFERENCE` になる）。`e2e/ledger/common-criteria/<機能>.json` に、入口ごとの判定と証拠を書く。当てはまる入口は、`scope` と抽出した入口の種類から決まる。
+
+```json
+[
+  {
+    "target": "api:src/app/api/notifications/summary/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              { "case": "notifications-summary-read-deny", "variants": ["anonymous"] }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              { "unit": "current-user-signed-out" },
+              { "unit": "notifications-summary-signed-out" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": { "reason": "読み取りだけで、重複や競合が起きない", "reference": "src/app/api/notifications/summary/route.ts" }
+      }
+    ]
+  },
+  {
+    "target": "surface:…",
+    "exempt": { "reason": "ダイアログを開くだけで通信しない", "reference": "src/…" }
+  }
+]
+```
+
+1. 新しい入口は `pnpm e2e:ledger:check --base <比較元>` が `NEW_COMMON_CRITERIA_PENDING` で知らせる。要件ごとに、当てはまるなら `conditions`、当てはまらないなら `notApplicable` に理由と参照先を書く。
+2. 通信しない画面の操作は、要件ごとに書かず `exempt` に1件だけ書く。Action・API・RPC を呼ぶと抽出できている操作には使えない。
+3. `conditions` には、`statement` を確かめる条件を分けて書く。認証の障害と DB の障害のように、片方だけ壊れうるものは別の条件にする。空の `conditions` は「当てはまるが、条件を決めていない」を表し、不足に数える。
+4. `evidence` に書いたものは、すべてそろって初めて確認済みになる。
+   - `case`: その入口を `checks` に持つ case と、条件を確かめている `variants` だけを書く。
+   - `unit`: unit・unit-dom・component のテストの `meta: { commonEvidence: ['…'] }` に書いた ID。書ける場所と形は `meta.criteria` と同じ。1つの条件は1つの `it` で確かめ、複数の入口をまとめて確かめる `it` には、入口ごとの ID を並べる。
+5. 同じ `unit` を2つ以上の入口から指すと、共通の処理だけを確かめた証拠として扱う。それだけでは確認済みにならないので、その入口だけを確かめる証拠（呼び出し側の UT か case）を必ず1つ足す。
+6. kind が `authorization`・`invariant` の要件には、`integration` の case が要る。
+7. `pnpm e2e:ledger:update` で `common-criteria-pending.json` を作り直し、判定・テストと同じコミットに入れる。
+
+証拠の assertion が条件をそのまま確かめているかは、機械では確かめられない。レビューで `expectation` と assertion を見比べる。
+
+次の変更には移行記録が要る（`COMMON_CRITERION_NARROWED`。書き方は次の節と同じ）。
+
+- 条件を消す、`conditions` を `notApplicable` や `exempt` に変える
+- 要件の `scope` を外す・狭める、kind を `authorization`・`invariant` から統合テストの要らないものに変える
+
+既にある入口に、あとから気づいた条件を足すのは自由。証拠がそろうまで不足に記録される。
+
+ファイルの移動や改名で入口の ID が変わったときは、同じコミットで判定を新しい ID に付け替える。消えた入口1つにつき、同じ種類で不足がそれを超えない新しい入口1つは、引き継ぎとみなして通る。判定を付け替えずに `notApplicable` などへ書き換えても検査では分からないので、レビューで消えた入口と新しい入口の判定を見比べる。
+
+結果は `test-results/quality/static-gate.json` の `commonCoverage.rows[]`（入口・要件・条件ごとの判定と `isVerified`）で確かめる。
 
 ### active の criteria を下げる・消す（`migrations.json`）
 
@@ -418,11 +486,15 @@ it(
 | `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
 | `INVALID_BASE_REQUIREMENTS` | 比較元の要件定義書を読めないか、書式・ID・参照などに問題がある | 比較元が意図したコミットか確かめる。そのコミットに問題があれば、要件定義書の検査が通るよう比較元側で直す |
-| `INVALID_CRITERIA_META` | テストの分類・読み込みに失敗したか、`meta.criteria` の書き方に問題がある | 報告の場所とメッセージを確かめ、分類・ファイル、または `meta.criteria` の書き方を直す |
-| `INVALID_CRITERIA_REFERENCE` | 結び付きが存在しない ID や `planned`・`retired` の ID を指している | テストが確かめる active の ID に直す。対象外になった ID は外す |
+| `INVALID_CRITERIA_META` | テストの分類・読み込みに失敗したか、`meta.criteria`・`meta.commonEvidence` の書き方に問題がある | 報告の場所とメッセージを確かめ、分類・ファイル、または `meta` の書き方を直す |
+| `INVALID_CRITERIA_REFERENCE` | 結び付きが存在しない ID や `planned`・`retired` の ID、または共通要件の ID を指している | テストが確かめる active の ID に直す。対象外になった ID は外す。共通要件は `common-criteria/` に書く |
 | `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria が不足になった | `statement` 全体を確かめるテストを、層の下限を満たす形で結び直す |
 | `INVALID_CRITERIA_PENDING` | 作業ツリーの不足基準を JSON またはスキーマとして読めない | `pnpm e2e:ledger:update` で生成し直す |
 | `CRITERIA_PENDING_MISMATCH` | 不足基準がないか、ID が現在の不足と一致しない、または重複している | 結び付きと不足の増加を確認してから `pnpm e2e:ledger:update` で更新する |
+| `INVALID_COMMON_CRITERIA` | 共通要件の判定が、今の入口・`scope`・case・テストと合わない、または免除できない操作を免除している | メッセージに沿って、`common-criteria/` の対象・要件・証拠か、テストの `meta.commonEvidence` を直す |
+| `NEW_COMMON_CRITERIA_PENDING` | 比較元で active だった共通要件に、確かめていない入口が増えた、または確認済みの条件が不足に戻った | 「共通要件を入口ごとに確かめる」に沿って、証拠を結ぶか、当てはまらない理由を書く |
+| `INVALID_COMMON_CRITERIA_PENDING` | `common-criteria-pending.json` を読めない | `pnpm e2e:ledger:update` で生成し直す |
+| `COMMON_CRITERIA_PENDING_MISMATCH` | `common-criteria-pending.json` が、今の判定と証拠に合わない | 不足の増減を確認してから `pnpm e2e:ledger:update` で更新する |
 | `UI_SURFACE_PENDING_ADDED` / `UI_SURFACE_NEW_DEFICIENCY_CHANGED` | 行が変わった新しい契約不足 | 管理者の承認があっても通らない。手順1でその操作に契約・テストを足す |
 | `UI_SURFACE_PENDING_ADDED` / `UI_SURFACE_EXISTING_DEFICIENCY_CHANGED` | 行が変わった既存の契約待ち | 手順1でその操作の契約待ちを解消する |
 | `UI_SURFACE_DEFICIENCY_UNAPPROVED` | 行が変わっていない新しい契約待ちに承認が無い、または一致しない | 契約・テストを足すか、手順4で rebaseline し、その承認依頼を管理者に渡す |

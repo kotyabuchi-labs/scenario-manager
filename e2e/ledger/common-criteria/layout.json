@@ -1,0 +1,245 @@
+[
+  {
+    "target": "layout:src/app/(main)/layout.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+          "reference": "src/app/(main)/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "ランディング/共通レイアウトは認証状態の表示を担当し、一覧・件数・選択状態は子画面の責務。認証の問い合わせ失敗はauth-distinctionと画面案内で検証する",
+          "reference": "src/app/(main)/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/(main)/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "layout:src/app/layout.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/layout.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+          "reference": "src/app/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "認証確認・初期取得・preloadのみまたは単一のビューのための依存関係。個別に表示可能な複数の取得区画はこの入口にない",
+          "reference": "src/app/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "ランディング/共通レイアウトは認証状態の表示を担当し、一覧・件数・選択状態は子画面の責務。認証の問い合わせ失敗はauth-distinctionと画面案内で検証する",
+          "reference": "src/app/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": []
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "この入口は初期データ/詳細/フォームの取得を担当する。一覧再取得・続きを読み込む操作は一覧layout/各操作のtargetで検証する。編集中の値は送信時のinput-preserveで扱う",
+          "reference": "src/app/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ゲストに公開する画面。認証必須の操作・個人情報は別targetで確認",
+          "reference": "src/app/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:06c722c1bbef59dbba09a6bfb6e7030be59ec9451ea778994b1b6067c7b3f1c8",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/AuthAction.tsx"
+    }
+  },
+  {
+    "target": "surface:1b06e5fbe5a0b5bd6d772d637f2d9d25652e3107b0c2ee7f8868535efd704a65",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingFooter.tsx"
+    }
+  },
+  {
+    "target": "surface:29b7000bc16101ed3a43b48df8716f3827f7ef5a57e3120d7bc9d50d8bbf0149",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/AuthAction.tsx"
+    }
+  },
+  {
+    "target": "surface:2bde6a0029eb486cc22c09ee009153f336ca20f26cd85d9b3a3e62a9fb751749",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingHero.tsx"
+    }
+  },
+  {
+    "target": "surface:4e0a412b799ab992e261357a96acccc3a112464d596a6979d3b3b5e5052466cc",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:7f1846b33623e93994788730e2f5b9a8755526b098fff4a0992135586b9d521c",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:926c522c8de7d7463f3ea4f030064b696e8785e829911b4df2317e0cfa5ace31",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingFooter.tsx"
+    }
+  },
+  {
+    "target": "surface:9fde5c8a413720742f0a09860b02327436a069a4d7e457f35e0d285023085560",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:a8bd6f4fc3f20a77c954bfbe07d7758de1db3e03df882c9e3e992ed0f1a4b7e4",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:bdffda11c0b3957f90eeda34a6f0aef8dbc640d2dedd0ef5bd3b1cd239244b01",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:c522142964b9dd43be174566c54074ab8514a2bf97cbe3e78cf7af6d305cb578",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/AuthAction.tsx"
+    }
+  },
+  {
+    "target": "surface:ea2c5a816842222e2d6d770c1b5b83bdf89cb5d8548de4f7a03b8f45eb38c8cf",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/_components/landing/LandingFooter.tsx"
+    }
+  }
+]

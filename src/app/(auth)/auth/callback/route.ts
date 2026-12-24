@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { selectCurrentUser } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
@@ -51,10 +52,8 @@ export const GET = async (request: Request) => {
       } = await supabase.auth.getUser();
 
       if (authUser) {
-        const { data: existingUser } = await supabase
-          .from('users')
+        const { data: existingUser } = await selectCurrentUser(supabase)
           .select('user_id, nickname, image')
-          .eq('auth_user_id', authUser.id)
           .maybeSingle();
 
         const discordMeta = {

@@ -1,6 +1,7 @@
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { createScenarioSystem } from '../../../sessions/__mocks__/sessionMocks';
 import { recruitmentListArgs } from '../../__mocks__/RecruitmentsStoryFrame';
 import { RecruitmentBrowse } from './RecruitmentBrowse';
 
@@ -49,17 +50,40 @@ export const MobileFilterSheet: Story = {
 
 export const QueryTooLong: Story = {
   name: '検索条件が多すぎる',
+  // 選ぶだけで URL の長さの上限を超える
+  args: {
+    systems: [
+      createScenarioSystem({ systemId: 'x'.repeat(8000), name: '長い条件' }),
+    ],
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('searchbox', { name: 'キーワード' }),
+      await canvas.findByRole('button', { name: '長い条件' }),
     );
-    await userEvent.paste('あ'.repeat(900));
-    await userEvent.keyboard('{Enter}');
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
       SEARCH_QUERY_TOO_LONG_MESSAGE,
     );
   },
+};
+
+export const KeywordTooLong: Story = {
+  name: 'キーワードが長すぎる',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const keyword = await canvas.findByRole('searchbox', {
+      name: 'キーワード',
+    });
+    await userEvent.click(keyword);
+    await userEvent.paste('あ'.repeat(201));
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(keyword).toBeInvalid());
+  },
+};
+
+export const InvalidSearch: Story = {
+  name: '受け付けられない条件',
+  args: { fetcher: async () => new Response(null, { status: 400 }) },
 };
 
 export const Empty: Story = {

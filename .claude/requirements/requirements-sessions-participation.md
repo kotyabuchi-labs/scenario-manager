@@ -407,6 +407,8 @@
 
 ## 7. 入力の検証とエラー時の振る舞い
 
+エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
+
 | 入力項目 | 条件 | 違反したときの扱い |
 |---------|------|-------------------|
 | 参加の枠 | 選ぶ（必須） | 送信しない |
@@ -467,6 +469,22 @@
   kind: behavior
   status: active
   statement: 辞退が失敗すると、ダイアログは開いたまま、入力した理由を保ってエラーを表示する
+- id: sessions.participation.error.viewer-check
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.participation.error.viewer-reason
+  kind: behavior
+  status: active
+  statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+```
+
+
+```criteria
+- id: sessions.participation.error.manager-check
+  kind: behavior
+  status: active
+  statement: 参加申請の管理画面で主催者かどうかの確認に失敗すると、詳細の画面に戻されず、権限を確認できなかった旨と再試行が表示される
 ```
 
 ## 8. 非機能要件

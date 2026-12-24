@@ -178,6 +178,18 @@ export const createNotificationInboxActors = async (
   };
 };
 
+/** シナリオの登録のisolatedのcaseで、登録する1人を作る。 */
+export const createScenarioCreateActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return { 'creator-only': await create('creator-only') };
+};
+
+type ScenarioCreateActors = Awaited<
+  ReturnType<typeof createScenarioCreateActors>
+>;
 type FeedbackVoteActors = Awaited<ReturnType<typeof createFeedbackVoteActors>>;
 type CaseActors = Awaited<ReturnType<typeof createCaseActors>>;
 type ApplicationActors = Awaited<ReturnType<typeof createApplicationActors>>;
@@ -191,4 +203,5 @@ export type {
   FeedbackVoteActors,
   NotificationActors,
   NotificationInboxActors,
+  ScenarioCreateActors,
 };

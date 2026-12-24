@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { isNil } from 'ramda';
 
+import { selectCurrentUser } from '@/db/helpers';
 import { createClient } from '@/lib/supabase/client';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 
@@ -77,12 +78,17 @@ export const AuthProvider = ({
       return;
     }
 
-    // usersテーブルからユーザー情報を取得
-    const { data: dbUser } = await supabase
-      .from('users')
+    // 本人の行を取得
+    const { data: dbUser, error } = await selectCurrentUser(supabase)
       .select('user_id, discord_account_id, nickname, image, role')
-      .eq('auth_user_id', authUser.id)
-      .single();
+      .maybeSingle();
+
+    // 登録済みか確認できていないので、初回の登録を案内せず、今の表示を保つ。
+    // ログの出力先はサーバー側だけなので（instrumentation.ts）、ここでは記録しない
+    if (!isNil(error)) {
+      setIsLoading(false);
+      return;
+    }
 
     if (dbUser) {
       // 既存ユーザー

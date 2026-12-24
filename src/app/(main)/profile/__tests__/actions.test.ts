@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { updateProfile } from '../actions';
-import { getUserByAuthUserId, updateUserProfile } from '../adapter';
+import { updateUserProfile } from '../adapter';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { err } from '@/types/result';
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
@@ -11,8 +12,9 @@ vi.mock('@/lib/supabase/server', () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'auth-user' } } }) },
   }),
 }));
+vi.mock('@/db/currentUser', () => ({ getCurrentUser: vi.fn() }));
 vi.mock('../adapter', () => ({
-  getUserByAuthUserId: vi.fn(),
+  saveDiscordDmPreference: vi.fn(),
   updateUserProfile: vi.fn(),
 }));
 
@@ -20,10 +22,10 @@ const input = { userName: 'taro.trpg', nickname: '太郎', bio: '' };
 
 describe('updateProfile', () => {
   beforeEach(() => {
-    vi.mocked(getUserByAuthUserId).mockResolvedValue({
+    vi.mocked(getCurrentUser).mockResolvedValue({
       success: true,
       data: { userId: 'user-1' },
-    } as Awaited<ReturnType<typeof getUserByAuthUserId>>);
+    } as Awaited<ReturnType<typeof getCurrentUser>>);
   });
 
   it(
