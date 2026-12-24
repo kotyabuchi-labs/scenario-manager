@@ -538,6 +538,69 @@ describe('FeedbackModal', () => {
     expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
 
+  it(
+    'サーバーと通信できずに送れなかったときも、入力を残して知らせる',
+    { meta: { criteria: ['feedback.error.post-failed'] } },
+    async () => {
+      vi.mocked(createFeedbackAction).mockRejectedValueOnce(
+        new TypeError('Failed to fetch'),
+      );
+      const user = userEvent.setup();
+      const dialog = await renderDialog();
+      const title = dialog.getByRole('textbox', { name: /^タイトル/ });
+      await user.type(title, '届かない声');
+      await user.type(dialog.getByRole('textbox', { name: /^詳細/ }), '本文');
+
+      await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^送信に失敗しました。時間をおいてもう一度お試しください。$/,
+      );
+      expect(title).toHaveValue('届かない声');
+      expect(
+        await dialog.findByRole('button', { name: '送信する' }),
+      ).toBeEnabled();
+    },
+  );
+
+  it(
+    'サーバーと通信できずに編集を保存できなかったときも、入力を残して知らせる',
+    { meta: { criteria: ['feedback.error.edit-failed'] } },
+    async () => {
+      vi.mocked(updateFeedbackAction).mockRejectedValueOnce(
+        new TypeError('Failed to fetch'),
+      );
+      const user = userEvent.setup();
+      render(
+        <FeedbackModal
+          open
+          onOpenChange={vi.fn()}
+          editTarget={{
+            feedbackId: 'feedback-id',
+            category: FeedbackCategories.BUG.value,
+            title: '元の題名',
+            description: '元の本文',
+          }}
+        />,
+      );
+      const dialog = within(
+        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+      );
+      const title = dialog.getByRole('textbox', { name: /^タイトル/ });
+      await user.type(title, 'を直す');
+
+      await user.click(dialog.getByRole('button', { name: '更新する' }));
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^更新に失敗しました。時間をおいてもう一度お試しください。$/,
+      );
+      expect(title).toHaveValue('元の題名を直す');
+      expect(
+        await dialog.findByRole('button', { name: '更新する' }),
+      ).toBeEnabled();
+    },
+  );
+
   it('送信失敗時に入力を保持して再送信できる', async () => {
     vi.mocked(createFeedbackAction).mockResolvedValueOnce(
       err({ message: 'もう一度お試しください' }),
