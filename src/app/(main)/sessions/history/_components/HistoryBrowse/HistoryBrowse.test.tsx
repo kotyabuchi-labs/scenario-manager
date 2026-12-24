@@ -43,7 +43,14 @@ const overview = {
   },
 } satisfies HistoryOverview;
 
-const setup = (isWide: boolean, isDetailOpen = false, isListVisible = true) => {
+const setup = (
+  isWide: boolean,
+  isDetailOpen = false,
+  isListVisible = true,
+  /** 最初の1回だけ取得に失敗するパス */
+  failsOnce?: string,
+) => {
+  let shouldFail = true;
   usePathname.mockReturnValue(
     isDetailOpen ? '/sessions/history/harbor' : '/sessions/history',
   );
@@ -52,6 +59,10 @@ const setup = (isWide: boolean, isDetailOpen = false, isListVisible = true) => {
       String(input),
       'http://localhost',
     );
+    if (pathname === failsOnce && shouldFail) {
+      shouldFail = false;
+      return Response.json({ error: 'failed' }, { status: 500 });
+    }
     if (pathname === '/api/sessions/history/overview') {
       return Response.json(overview);
     }
@@ -98,7 +109,9 @@ const setup = (isWide: boolean, isDetailOpen = false, isListVisible = true) => {
 
 afterEach(cleanup);
 
-describe('HistoryBrowse', { timeout: 15_000 }, () => {
+vi.setConfig({ testTimeout: 15_000 });
+
+describe('HistoryBrowse', () => {
   it('詳細を開いているときは日付で区切った縮めた一覧と絞り込みを表示する', async () => {
     const user = userEvent.setup();
     setup(true, true);
@@ -184,4 +197,56 @@ describe('HistoryBrowse', { timeout: 15_000 }, () => {
       ),
     ).toHaveLength(2);
   });
+
+  it(
+    '一覧の取得に失敗すると、0件の表示ではなく取得できなかったことを出し、再試行で一覧を出す',
+    { meta: { criteria: ['sessions.history.error.list'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const isDetailOpen of [false, true]) {
+        setup(true, isDetailOpen, true, '/api/sessions/history');
+
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('一覧を取得できませんでした');
+        for (const empty of [
+          '参加履歴はまだありません',
+          '条件に合うセッションはありません',
+        ])
+          expect(screen.queryByText(empty)).toBeNull();
+
+        await user.click(within(alert).getByRole('button', { name: '再試行' }));
+        expect(
+          await screen.findByRole('link', { name: /港町のセッション/ }),
+        ).toBeVisible();
+        expect(screen.queryByRole('alert')).toBeNull();
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    '年別集計の取得に失敗すると、0 と出さずに取得できなかったことを出し、再試行で集計を出す',
+    { meta: { criteria: ['sessions.history.error.overview'] } },
+    async () => {
+      const user = userEvent.setup();
+      setup(true, false, true, '/api/sessions/history/overview');
+
+      const summary = within(
+        await screen.findByRole('region', { name: '今年のまとめ' }),
+      );
+      const alert = await summary.findByRole('alert');
+      expect(alert).toHaveTextContent('今年のまとめを取得できませんでした');
+      expect(summary.queryAllByRole('definition')).toEqual([]);
+
+      await user.click(summary.getByRole('button', { name: '再試行' }));
+      await waitFor(() =>
+        expect(
+          summary
+            .getAllByRole('definition')
+            .map((definition) => definition.textContent),
+        ).toEqual(['2回', '1回', '4時間', '3人']),
+      );
+      expect(summary.queryByRole('alert')).toBeNull();
+    },
+  );
 });
