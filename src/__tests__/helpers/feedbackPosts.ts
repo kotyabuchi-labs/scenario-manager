@@ -59,7 +59,7 @@ export const sendPostWithImages = async (
       image: elementImage,
     }),
   );
-  if (!result.success) throw result.error;
+  if (!result.success) throw new Error(result.error.message);
   const { feedbackId } = result.data;
   const post = (await readOwnPosts(author)).find(
     ({ feedback_id }) => feedback_id === feedbackId,

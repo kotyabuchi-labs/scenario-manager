@@ -164,14 +164,35 @@ export const SubmitError: Story = {
   name: '送信失敗',
   beforeEach: () => {
     mocked(createFeedbackAction).mockResolvedValueOnce(
-      err(new Error('送信に失敗しました。もう一度お試しください。')),
+      err({
+        message: '送信に失敗しました。時間をおいてもう一度お試しください。',
+      }),
     );
   },
   play: async (context) => {
     await submitFeedback(context);
     const dialog = within(await getDialog(context.canvasElement));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
-      '送信に失敗しました。もう一度お試しください。',
+      '送信に失敗しました。時間をおいてもう一度お試しください。',
+    );
+  },
+};
+
+export const LimitReachedOnSubmit: Story = {
+  name: '送るときに投稿上限',
+  beforeEach: () => {
+    mocked(createFeedbackAction).mockResolvedValueOnce(
+      err({
+        message:
+          '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+      }),
+    );
+  },
+  play: async (context) => {
+    await submitFeedback(context);
+    const dialog = within(await getDialog(context.canvasElement));
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(
+      '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
     );
   },
 };

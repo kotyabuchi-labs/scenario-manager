@@ -11,6 +11,7 @@ import {
   updateFeedback,
 } from '@/app/(main)/feedback/adapter';
 import { FeedbackCategories, Roles } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { putElementImage } from '@/lib/storage/feedbackElementImages';
 import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
@@ -44,6 +45,9 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: () => ({ select: () => ({ maybeSingle }) }),
   }),
 }));
+
+const POST_FAILED = '送信に失敗しました。時間をおいてもう一度お試しください。';
+
 describe('feedbackFormSchema', () => {
   describe('有効な入力', () => {
     it('すべてのフィールドが正しい場合にパースが成功する', () => {
@@ -294,7 +298,7 @@ describe('createFeedbackAction', () => {
     formData.delete('title');
 
     await expect(createFeedbackAction(formData, null)).resolves.toEqual(
-      err(new Error('ログインが必要です')),
+      err({ message: 'ログインが必要です' }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
@@ -305,7 +309,7 @@ describe('createFeedbackAction', () => {
 
     await expect(
       createFeedbackAction(createFormData(screenshot), null),
-    ).resolves.toEqual(err(new Error('ユーザーが見つかりません')));
+    ).resolves.toEqual(err({ message: 'ユーザーが見つかりません' }));
     expect(checkFeedbackRateLimit).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
     expect(createFeedback).not.toHaveBeenCalled();
@@ -331,7 +335,7 @@ describe('createFeedbackAction', () => {
     await expect(
       createFeedbackAction(createFormData(screenshot), null),
     ).resolves.toEqual(
-      err(new Error('スクリーンショットを保存できませんでした')),
+      err({ message: 'スクリーンショットを保存できませんでした' }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(deleteFeedbackImages).not.toHaveBeenCalled();
@@ -347,7 +351,7 @@ describe('createFeedbackAction', () => {
 
       await expect(
         createFeedbackAction(createFormData(screenshot), null),
-      ).resolves.toEqual(err(new Error('フィードバックの作成に失敗しました')));
+      ).resolves.toEqual(err({ message: POST_FAILED }));
       expect(logError).toHaveBeenCalledExactlyOnceWith(
         expect.anything(),
         vi.mocked(createFeedback).mock.calls[0]?.[0].p_feedback_id,
@@ -382,7 +386,7 @@ describe('createFeedbackAction', () => {
 
     await expect(
       createFeedbackAction(createFormData(screenshot), null),
-    ).resolves.toEqual(err(new Error('フィードバックの作成に失敗しました')));
+    ).resolves.toEqual(err({ message: POST_FAILED }));
     expect(deleteFeedbackImages).not.toHaveBeenCalled();
   });
 
@@ -438,7 +442,7 @@ describe('createFeedbackAction', () => {
         image: elementImage,
       }),
     ).resolves.toEqual(
-      err(new Error('選んだ要素の画像を保存できませんでした')),
+      err({ message: '選んだ要素の画像を保存できませんでした' }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(deleteFeedbackImages).toHaveBeenCalledWith([screenshotKey]);
@@ -456,7 +460,7 @@ describe('createFeedbackAction', () => {
         ...element,
         ...override,
       }),
-    ).resolves.toEqual(err(new Error('選んだ要素の情報を送れません')));
+    ).resolves.toEqual(err({ message: '選んだ要素の情報を送れません' }));
     expect(putScreenshot).not.toHaveBeenCalled();
     expect(createFeedback).not.toHaveBeenCalled();
   });
@@ -469,7 +473,10 @@ describe('createFeedbackAction', () => {
     await expect(
       createFeedbackAction(createFormData(screenshot), null),
     ).resolves.toEqual(
-      err(new Error('投稿上限に達しました。しばらくお待ちください。')),
+      err({
+        message:
+          '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+      }),
     );
     expect(putScreenshot).not.toHaveBeenCalled();
     expect(createFeedback).not.toHaveBeenCalled();
@@ -522,6 +529,35 @@ describe('updateFeedbackAction（統合テスト）', () => {
     expect(putScreenshot).not.toHaveBeenCalled();
     expect(deleteFeedbackImages).not.toHaveBeenCalled();
   });
+
+  it('利用者が対処できる理由はそのまま、それ以外は固定の文言で返す', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
+    maybeSingle.mockResolvedValue({ data: { user_id: 'feedback-user' } });
+    const cases = [
+      {
+        error: userFacingError(
+          '受付中または検討中のフィードバックのみ編集できます',
+        ),
+        message: '受付中または検討中のフィードバックのみ編集できます',
+      },
+      {
+        error: new Error('connection refused'),
+        message: '更新に失敗しました。時間をおいてもう一度お試しください。',
+      },
+    ];
+    for (const { error, message } of cases) {
+      vi.mocked(updateFeedback).mockResolvedValueOnce(err(error));
+
+      await expect(
+        updateFeedbackAction('01ARZ3NDEKTSV4RRFFQ69G5FAV', {
+          category: FeedbackCategories.BUG.value,
+          title: '題名',
+          description: '本文',
+        }),
+      ).resolves.toEqual(err({ message }));
+    }
+  });
+
   it.skip('未認証ユーザーでエラーを返す', () => {});
   it.skip('他ユーザーのフィードバックは更新できない', () => {});
   it.skip('ステータスがNEW/TRIAGED以外は更新できない', () => {});

@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { POST_FAILED_MESSAGE } from './messages';
+
 import { createFeedback, isFeedbackSaved } from '@/app/(main)/feedback/adapter';
 import { getAppLogger } from '@/lib/logger';
 import { putElementImage } from '@/lib/storage/feedbackElementImages';
@@ -9,6 +11,7 @@ import { putScreenshot } from '@/lib/storage/feedbackScreenshots';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { ActionFailure } from '@/lib/actionFailure';
 import type { FeedbackContext, FeedbackFormValues } from './schema';
 
 type CreateFeedbackArgs = Parameters<typeof createFeedback>[0];
@@ -35,7 +38,7 @@ export const saveFeedback = async ({
   browserInfo,
   appVersion,
 }: FeedbackFormValues & FeedbackContext): Promise<
-  Result<CreateFeedbackResult>
+  Result<CreateFeedbackResult, ActionFailure>
 > => {
   const feedbackId = ulid();
   const args: CreateFeedbackArgs = {
@@ -52,7 +55,7 @@ export const saveFeedback = async ({
   if (!isNil(screenshot)) {
     const upload = await putScreenshot(screenshot);
     if (!upload.success) {
-      return err(new Error('スクリーンショットを保存できませんでした'));
+      return err({ message: 'スクリーンショットを保存できませんでした' });
     }
     imageKeys.push(upload.data);
     args.p_screenshot_url = upload.data;
@@ -62,7 +65,7 @@ export const saveFeedback = async ({
       const upload = await putElementImage(feedbackId, element.image);
       if (!upload.success) {
         await deleteFeedbackImages(imageKeys);
-        return err(new Error('選んだ要素の画像を保存できませんでした'));
+        return err({ message: '選んだ要素の画像を保存できませんでした' });
       }
       imageKeys.push(upload.data);
     }
@@ -90,5 +93,5 @@ export const saveFeedback = async ({
   } else {
     logger.error`投稿の有無を確かめられないため、画像を残しました（${imageKeys}）: ${saved.error}`;
   }
-  return err(new Error('フィードバックの作成に失敗しました'));
+  return err({ message: POST_FAILED_MESSAGE });
 };
