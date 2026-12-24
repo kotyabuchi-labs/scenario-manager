@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { pauseMockActions } from './pauseMockActions';
+
 import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
@@ -156,8 +158,10 @@ test(
     });
     for (const attempt of [1, 2]) {
       await expect(errorNotice).toHaveCount(0);
+      await pauseMockActions(page);
       await favorite.click();
       await expect(favorite).toBeDisabled();
+      await page.clock.resume();
       await expect(errorNotice).toBeVisible();
       await expect(favorite).toHaveAttribute('aria-pressed', 'false');
       await expect(favorite).toBeEnabled();
