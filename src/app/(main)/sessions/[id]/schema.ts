@@ -22,6 +22,7 @@ export const sessionLinkSchema = z.object({
     }),
   label: z
     .string()
+    .trim()
     .max(100, 'ラベルは100文字以内で入力してください')
     .optional(),
 });

@@ -202,6 +202,22 @@ describe('セッションの進行の操作', () => {
   );
 });
 
+describe('完了のダイアログ', () => {
+  it(
+    '完了しても行わない処理を表示しない',
+    { meta: { criteria: ['sessions.detail.complete.no-unimplemented-steps'] } },
+    async () => {
+      const user = userEvent.setup();
+      await openAsManager({ sessionPhase: 'IN_PROGRESS' });
+      const dialog = await openComplete(user);
+      expect(within(dialog).queryByRole('list')).toBeNull();
+      expect(dialog).not.toHaveTextContent(
+        /完了時の処理|ステータス|経験点|アーカイブ/,
+      );
+    },
+  );
+});
+
 describe('セッションの進行の操作の失敗', () => {
   it(
     '締め切り・取り消し・完了が失敗すると、ダイアログは開いたままエラーを表示する',

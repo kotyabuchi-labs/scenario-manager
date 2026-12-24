@@ -247,6 +247,42 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
 });
 
 describe('updateCharacterSheetAction', () => {
+  it('申請中や辞退した利用者は、キャラシの URL を更新できない', async () => {
+    for (const participantStatus of ['PENDING', 'WITHDRAWN']) {
+      vi.resetAllMocks();
+      getCurrentUserId.mockResolvedValue(ok('player-1'));
+      const filters: ((status: string) => boolean)[] = [];
+      const read = {
+        eq: (column: string, value: string) => {
+          if (column === 'participant_status')
+            filters.push((status) => status === value);
+          return read;
+        },
+        neq: (column: string, value: string) => {
+          if (column === 'participant_status')
+            filters.push((status) => status !== value);
+          return read;
+        },
+        maybeSingle: async () => ({
+          data: filters.every((matches) => matches(participantStatus))
+            ? { user_id: 'player-1' }
+            : null,
+          error: null,
+        }),
+      };
+      const update = vi.fn();
+      from.mockReturnValue({ select: () => read, update });
+
+      await expect(
+        updateCharacterSheetAction('session-1', 'https://example.com/sheet'),
+      ).resolves.toEqual({
+        success: false,
+        error: { message: 'このセッションに参加していません' },
+      });
+      expect(update).not.toHaveBeenCalled();
+    }
+  });
+
   it(
     '空の URL の保存で、自分のキャラシを未登録に戻す',
     { meta: { criteria: ['sessions.detail.sheet.clear'] } },

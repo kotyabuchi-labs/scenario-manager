@@ -15,12 +15,15 @@ import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRec
 import {
   createDetail,
   createMember,
+  definitionList,
   gm,
   holdResponse,
+  intro,
   openAsManager,
   openSessionDetail,
   player,
   region,
+  statValue,
 } from '@/__tests__/helpers/sessionDetail';
 import { searchScenariosForSessionAction } from '@/app/(main)/sessions/new/actions';
 import { err, ok } from '@/types/result';
@@ -71,6 +74,116 @@ describe('基本情報の編集', () => {
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
     return region('基本情報');
   };
+
+  it(
+    'セッション名・募集文・参加上限数・初心者歓迎・公開範囲を変えて保存すると、応答を待たずに表示が変わる',
+    { meta: { criteria: ['sessions.detail.info.edit'] } },
+    async () => {
+      const user = userEvent.setup();
+      const save = holdResponse(updateBasicInfoAction);
+      const changed = {
+        sessionName: '雪の館',
+        sessionDescription: '新しい募集文',
+        maxParticipantCount: 6,
+        isBeginnerFriendly: true,
+        visibility: 'FOLLOWERS_ONLY',
+      } as const;
+      const detail = await openAsManager({
+        sessionName: '雨の館',
+        sessionDescription: '元の募集文',
+        maxParticipantCount: 5,
+        isBeginnerFriendly: false,
+        visibility: 'PUBLIC',
+      });
+      const form = await openForm(user);
+      const rewrite = async (input: HTMLElement, text: string) => {
+        await user.clear(input);
+        await user.type(input, text);
+      };
+      await rewrite(
+        form.getByRole('textbox', { name: /セッション名/ }),
+        changed.sessionName,
+      );
+      await rewrite(
+        form.getByRole('textbox', { name: /募集文/ }),
+        changed.sessionDescription,
+      );
+      await rewrite(
+        form.getByRole('spinbutton', { name: '参加上限数' }),
+        String(changed.maxParticipantCount),
+      );
+      await user.click(form.getByRole('checkbox', { name: '初心者歓迎' }));
+      await user.click(
+        form.getByRole('switch', { name: 'フォロワー限定公開' }),
+      );
+      await user.click(form.getByRole('button', { name: '保存' }));
+
+      const expectChanged = () => {
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+          '雪の館',
+        );
+        expect(intro().getByText('初心者歓迎')).toBeVisible();
+        expect(statValue('参加者')).toBe('2 / 6人');
+        expect(region('参加者').getByText('2 / 6人')).toBeVisible();
+        expect(definitionList(region('基本情報'))).toEqual(
+          expect.arrayContaining([
+            ['最大人数', '6人（PL）'],
+            ['公開範囲', 'フォロワー限定公開'],
+          ]),
+        );
+        expect(region('募集内容').getByText('新しい募集文')).toBeVisible();
+      };
+      await waitFor(expectChanged);
+      expect(updateBasicInfoAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        mockSession.updatedAt,
+        expect.objectContaining(changed),
+      );
+
+      await detail.refresh(changed);
+      await save.respond(ok(undefined));
+      expectChanged();
+      expect(region('基本情報').queryByRole('textbox')).toBeNull();
+    },
+  );
+
+  it('シナリオを解除して保存すると、応答を待つ間は前のシナリオとシステムを出さない', async () => {
+    const user = userEvent.setup();
+    const save = holdResponse(updateBasicInfoAction);
+    await openAsManager({ sessionPhase: 'RECRUITING' });
+    expect(region('基本情報').getByText('システム')).toBeVisible();
+    const form = await openForm(user);
+    await user.click(form.getByRole('button', { name: 'シナリオを解除' }));
+    await user.click(form.getByRole('button', { name: '保存' }));
+
+    await waitFor(() =>
+      expect(definitionList(region('基本情報'))).toContainEqual([
+        'シナリオ',
+        '未設定',
+      ]),
+    );
+    expect(region('基本情報').queryByText('システム')).toBeNull();
+    await save.respond(failed());
+  });
+
+  it('保存に失敗すると、入力した値を残したまま編集に戻り、保存のボタンにフォーカスする', async () => {
+    const user = userEvent.setup();
+    const save = holdResponse(updateBasicInfoAction);
+    await openAsManager({ sessionName: '雨の館' });
+    const form = await openForm(user);
+    const name = form.getByRole('textbox', { name: /セッション名/ });
+    await user.clear(name);
+    await user.type(name, '雪の館');
+    await user.click(form.getByRole('button', { name: '保存' }));
+    await waitFor(() => expect(name).not.toBeVisible());
+    // ブラウザは隠れた要素のフォーカスを外すが、jsdom は外さない
+    form.getByRole('button', { name: '保存', hidden: true }).blur();
+
+    await save.respond(failed());
+    await waitFor(() => expect(name).toBeVisible());
+    expect(name).toHaveValue('雪の館');
+    expect(form.getByRole('button', { name: '保存' })).toHaveFocus();
+  });
 
   it(
     '保存に失敗すると、変えて見せていたセッション名と募集文が保存前に戻り、エラーを表示する',
@@ -200,42 +313,47 @@ describe('自分のキャラシの URL の編集', () => {
   const card = () => region('参加者');
   const sheet = () => card().queryByRole('link', { name: 'キャラシあり' });
 
-  it('「登録」か編集のボタンから URL を入れて保存すると、キャラシの表示が変わる', async () => {
-    const user = userEvent.setup();
-    const url = 'https://example.com/sheet/new';
-    const unregistered = createMember('未登録の人');
-    vi.mocked(updateCharacterSheetAction).mockResolvedValue(ok(undefined));
-    const cases = [
-      { member: unregistered, open: '登録' },
-      { member: player, open: `${URL_LABEL}を編集` },
-    ];
-    for (const { member, open } of cases) {
-      const detail = await openSessionDetail({
-        viewerId: member.userId,
-        session: createDetail({ participants: [gm, member] }),
-      });
-      await user.click(card().getByRole('button', { name: open }));
-      const input = card().getByRole('textbox', { name: URL_LABEL });
-      expect(input).toHaveValue(member.characterSheetUrl ?? '');
-      await user.clear(input);
-      await user.type(input, url);
-      await user.click(card().getByRole('button', { name: '保存' }));
-      await waitFor(() =>
-        expect(updateCharacterSheetAction).toHaveBeenLastCalledWith(id, url),
-      );
-      await detail.refresh({
-        participants: [gm, { ...member, characterSheetUrl: url }],
-      });
-      expect(sheet()).toHaveAttribute('href', url);
-      expect(card().queryByRole('textbox')).toBeNull();
-    }
+  it(
+    '「登録」か編集のボタンから URL を入れて保存すると、応答を待たずにキャラシの表示が変わる',
+    { meta: { criteria: ['sessions.detail.sheet.edit'] } },
+    async () => {
+      const user = userEvent.setup();
+      const url = 'https://example.com/sheet/new';
+      const unregistered = createMember('未登録の人');
+      const cases = [
+        { member: unregistered, open: '登録' },
+        { member: player, open: `${URL_LABEL}を編集` },
+      ];
+      for (const { member, open } of cases) {
+        const save = holdResponse(updateCharacterSheetAction);
+        const detail = await openSessionDetail({
+          viewerId: member.userId,
+          session: createDetail({ participants: [gm, member] }),
+        });
+        await user.click(card().getByRole('button', { name: open }));
+        const input = card().getByRole('textbox', { name: URL_LABEL });
+        expect(input).toHaveValue(member.characterSheetUrl ?? '');
+        await user.clear(input);
+        await user.type(input, url);
+        await user.click(card().getByRole('button', { name: '保存' }));
+        await waitFor(() => expect(sheet()).toHaveAttribute('href', url));
+        expect(updateCharacterSheetAction).toHaveBeenLastCalledWith(id, url);
 
-    // GM には、自分のカードに登録の入口が出ない
-    await openSessionDetail({ viewerId: gm.userId });
-    expect(
-      card().queryByRole('button', { name: /^登録$|URLを編集/ }),
-    ).toBeNull();
-  });
+        await detail.refresh({
+          participants: [gm, { ...member, characterSheetUrl: url }],
+        });
+        await save.respond(ok(undefined));
+        expect(sheet()).toHaveAttribute('href', url);
+        expect(card().queryByRole('textbox')).toBeNull();
+      }
+
+      // GM には、自分のカードに登録の入口が出ない
+      await openSessionDetail({ viewerId: gm.userId });
+      expect(
+        card().queryByRole('button', { name: /^登録$|URLを編集/ }),
+      ).toBeNull();
+    },
+  );
 
   it(
     '入力欄を空にして保存すると、未登録に戻る',
@@ -303,8 +421,12 @@ describe('自分のキャラシの URL の編集', () => {
       await user.click(card().getByRole('button', { name: '保存' }));
 
       expect(await card().findByRole('alert')).toHaveTextContent(FAILED);
-      expect(input).toBeVisible();
-      expect(input).toHaveValue(`${player.characterSheetUrl}/x`);
+      await waitFor(() =>
+        expect(card().getByRole('button', { name: '保存' })).toHaveFocus(),
+      );
+      expect(card().getByRole('textbox', { name: URL_LABEL })).toHaveValue(
+        `${player.characterSheetUrl}/x`,
+      );
     },
   );
 });
@@ -358,49 +480,60 @@ describe('会場・ツールのリンクの編集', () => {
     return { urlInput, labelInput };
   };
 
-  it('種類・URL・ラベルを入れて追加すると、応答を待たずにリンクが加わり、ダイアログが閉じる', async () => {
-    const user = userEvent.setup();
-    for (const { type, value, url, label } of [
-      {
-        type: 'Discord',
-        value: 'DISCORD',
-        url: 'https://discord.gg/new',
-        label: '連絡用',
-      },
-      {
-        type: 'ココフォリア',
-        value: 'CCFOLIA',
-        url: 'https://ccfolia.com/rooms/new',
-        label: '部屋',
-      },
-      {
-        type: 'その他',
-        value: 'OTHER',
-        url: 'https://example.com/new',
-        label: '資料',
-      },
-    ] as const) {
-      const save = holdResponse(upsertLinkAction);
-      const detail = await openAsManager({ links: [link] });
-      const dialog = await openDialog(user, 'リンクを追加', 'リンクを追加');
-      await chooseType(user, dialog, type);
-      await fill(user, dialog, { url, label });
-      await user.click(within(dialog).getByRole('button', { name: '追加' }));
-      await waitFor(() =>
-        expect(upsertLinkAction).toHaveBeenLastCalledWith(
-          id,
-          expect.objectContaining({ linkType: value, url, label }),
-        ),
-      );
-      expect(linkNames()).toEqual(['本番の部屋', label]);
+  it(
+    '種類・URL・ラベルを入れて追加すると、応答を待たずにリンクが加わり、ダイアログが閉じる',
+    { meta: { criteria: ['sessions.detail.links.add'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const { type, value, url, label } of [
+        {
+          type: 'Discord',
+          value: 'DISCORD',
+          url: 'https://discord.gg/new',
+          label: '連絡用',
+        },
+        // ラベルを省くと、種類の名前で並ぶ
+        {
+          type: 'Discord',
+          value: 'DISCORD',
+          url: 'https://discord.gg/new',
+          label: '',
+        },
+        {
+          type: 'ココフォリア',
+          value: 'CCFOLIA',
+          url: 'https://ccfolia.com/rooms/new',
+          label: '部屋',
+        },
+        {
+          type: 'その他',
+          value: 'OTHER',
+          url: 'https://example.com/new',
+          label: '資料',
+        },
+      ] as const) {
+        const save = holdResponse(upsertLinkAction);
+        const detail = await openAsManager({ links: [link] });
+        const dialog = await openDialog(user, 'リンクを追加', 'リンクを追加');
+        await chooseType(user, dialog, type);
+        await fill(user, dialog, { url, label });
+        await user.click(within(dialog).getByRole('button', { name: '追加' }));
+        await waitFor(() =>
+          expect(upsertLinkAction).toHaveBeenLastCalledWith(
+            id,
+            expect.objectContaining({ linkType: value, url, label }),
+          ),
+        );
+        expect(linkNames()).toEqual(['本番の部屋', label || type]);
 
-      const added = { ...link, linkId: 'new', linkType: value, url, label };
-      await detail.refresh({ links: [link, added] });
-      await save.respond(ok(added));
-      await waitFor(() => expect(dialog).not.toBeInTheDocument());
-      expect(linkNames()).toEqual(['本番の部屋', label]);
-    }
-  });
+        const added = { ...link, linkId: 'new', linkType: value, url, label };
+        await detail.refresh({ links: [link, added] });
+        await save.respond(ok(added));
+        await waitFor(() => expect(dialog).not.toBeInTheDocument());
+        expect(linkNames()).toEqual(['本番の部屋', label || type]);
+      }
+    },
+  );
 
   it(
     '値を変えて「更新」を押すと、応答を待たずに欄のリンクが変わる',
@@ -579,24 +712,29 @@ describe('GMメモの編集', () => {
     return input;
   };
 
-  it('入力中は文字数を表示し、保存すると欄の文が変わる', async () => {
-    const user = userEvent.setup();
-    vi.mocked(updateMemoAction).mockResolvedValue(ok(undefined));
-    const detail = await openMemo();
-    await rewrite(user, '導入は短めに');
-    expect(memo().getByText('6 / 2000')).toBeVisible();
-    await user.click(memo().getByRole('button', { name: '保存' }));
-
-    await waitFor(() =>
+  it(
+    '入力中は文字数を表示し、保存すると応答を待たずに欄の文が変わる',
+    { meta: { criteria: ['sessions.detail.memo.edit'] } },
+    async () => {
+      const user = userEvent.setup();
+      const save = holdResponse(updateMemoAction);
+      const detail = await openMemo();
+      await rewrite(user, '導入は短めに');
+      expect(memo().getByText('6 / 2000')).toBeVisible();
+      await user.click(memo().getByRole('button', { name: '保存' }));
+      expect(await memo().findByText('導入は短めに')).toBeVisible();
+      expect(memo().queryByRole('textbox')).toBeNull();
       expect(updateMemoAction).toHaveBeenCalledExactlyOnceWith(
         id,
         '導入は短めに',
-      ),
-    );
-    await detail.refresh({ sessionMemo: '導入は短めに' });
-    expect(await memo().findByText('導入は短めに')).toBeVisible();
-    expect(memo().queryByRole('textbox')).toBeNull();
-  });
+      );
+
+      await detail.refresh({ sessionMemo: '導入は短めに' });
+      await save.respond(ok(undefined));
+      expect(memo().getByText('導入は短めに')).toBeVisible();
+      expect(memo().queryByRole('textbox')).toBeNull();
+    },
+  );
 
   it(
     '保存に失敗すると、入力欄は書いた文を保ったまま開いていて、エラーを表示する',
@@ -605,12 +743,14 @@ describe('GMメモの編集', () => {
       const user = userEvent.setup();
       vi.mocked(updateMemoAction).mockResolvedValue(failed());
       await openMemo();
-      const input = await rewrite(user, '導入は短めに');
+      await rewrite(user, '導入は短めに');
       await user.click(memo().getByRole('button', { name: '保存' }));
 
       expect(await memo().findByRole('alert')).toHaveTextContent(FAILED);
-      expect(input).toBeVisible();
-      expect(input).toHaveValue('導入は短めに');
+      await waitFor(() =>
+        expect(memo().getByRole('button', { name: '保存' })).toHaveFocus(),
+      );
+      expect(memo().getByRole('textbox')).toHaveValue('導入は短めに');
     },
   );
 });

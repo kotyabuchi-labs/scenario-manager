@@ -9,6 +9,7 @@ import { isNil } from 'ramda';
 import { updateMemoAction } from '../actions';
 import { type SessionMemoValues, sessionMemoSchema } from '../schema';
 import * as styles from '../styles';
+import { useFocusOnSaveError } from './useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
@@ -32,6 +33,7 @@ export const GMNotesSection = ({
   const [isPending, startTransition] = useTransition();
   const [optimisticMemo, setOptimisticMemo] = useOptimistic(memo);
   const [serverError, setServerError] = useState<string | null>(null);
+  const saveButtonRef = useFocusOnSaveError(isPending, serverError);
 
   const {
     register,
@@ -97,8 +99,8 @@ export const GMNotesSection = ({
         )}
       </div>
 
-      {/* 編集モード */}
-      {isEditing ? (
+      {/* 保存中は入力欄を閉じ、変えた値の表示に替える（入力はフォームの状態に残る） */}
+      {isEditing && !isPending ? (
         <form
           onSubmit={handleSubmit(onSubmit)}
           className={styles.memo_editForm}
@@ -126,18 +128,11 @@ export const GMNotesSection = ({
               variant="ghost"
               status="secondary"
               size="md"
-              disabled={isPending}
               onClick={handleCancel}
             >
               キャンセル
             </Button>
-            <Button
-              type="submit"
-              variant="solid"
-              size="md"
-              loading={isPending}
-              loadingText="保存中..."
-            >
+            <Button ref={saveButtonRef} type="submit" variant="solid" size="md">
               保存
             </Button>
           </div>

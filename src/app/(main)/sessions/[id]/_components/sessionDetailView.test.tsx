@@ -456,39 +456,45 @@ describe('セッション詳細の本文', () => {
     },
   );
 
-  it('会場・ツールにリンクをラベルで並べ、ラベルが無ければ種類の名前、リンクが無ければ案内を表示する', async () => {
-    await openSessionDetail({
-      session: createDetail({
-        links: [
-          createLink({ linkId: 'a', label: '卓のサーバー' }),
-          createLink({
-            linkId: 'b',
-            linkType: 'CCFOLIA',
-            url: 'https://ccfolia.com/rooms/example',
-          }),
-          createLink({
-            linkId: 'c',
-            linkType: 'OTHER',
-            url: 'https://example.com/',
-          }),
-        ],
-      }),
-    });
-    expect(
-      region('会場・ツール')
-        .getAllByRole('link')
-        .map((link) => [link.textContent, link.getAttribute('href')]),
-    ).toEqual([
-      ['卓のサーバー', 'https://discord.gg/example'],
-      ['ココフォリア', 'https://ccfolia.com/rooms/example'],
-      ['その他', 'https://example.com/'],
-    ]);
+  it(
+    '会場・ツールにリンクをラベルで並べ、ラベルが無ければ種類の名前、リンクが無ければ案内を表示する',
+    { meta: { criteria: ['sessions.detail.links.list'] } },
+    async () => {
+      await openSessionDetail({
+        session: createDetail({
+          links: [
+            createLink({ linkId: 'a', label: '卓のサーバー' }),
+            createLink({
+              linkId: 'b',
+              linkType: 'CCFOLIA',
+              url: 'https://ccfolia.com/rooms/example',
+            }),
+            createLink({
+              linkId: 'c',
+              linkType: 'OTHER',
+              url: 'https://example.com/',
+              // 画面から省いて追加すると、空の文で保存される
+              label: '',
+            }),
+          ],
+        }),
+      });
+      expect(
+        region('会場・ツール')
+          .getAllByRole('link')
+          .map((link) => [link.textContent, link.getAttribute('href')]),
+      ).toEqual([
+        ['卓のサーバー', 'https://discord.gg/example'],
+        ['ココフォリア', 'https://ccfolia.com/rooms/example'],
+        ['その他', 'https://example.com/'],
+      ]);
 
-    await openSessionDetail({ session: createDetail({ links: [] }) });
-    expect(
-      region('会場・ツール').getByText('リンクはまだ追加されていません'),
-    ).toBeVisible();
-  });
+      await openSessionDetail({ session: createDetail({ links: [] }) });
+      expect(
+        region('会場・ツール').getByText('リンクはまだ追加されていません'),
+      ).toBeVisible();
+    },
+  );
 
   it(
     'リンクの編集と削除のボタンの名前で、どのリンクのボタンかが分かる',
