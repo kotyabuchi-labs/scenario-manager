@@ -1445,6 +1445,17 @@
       ]
     },
     {
+      "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
+      "policy": [
+        {
+          "deltaId": "90fd9dd3ca8a94244506245862d70a6e2a953112a2b2a90318d89a863324bd7a",
+          "reason": "PC の幅でも案内を上へ移せるようにしたので、その期待を足した。390px の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-feedback-element.md"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "91839179bc9f77e47aa14374d81e644af0731e51",
       "policy": [],
       "legacy": [],

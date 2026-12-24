@@ -557,6 +557,55 @@ test(
   },
 );
 
+test(
+  'PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる',
+  {
+    tag: [
+      '@case:storybook-feedback-element-guide-move-desktop',
+      '@variant:pick-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, desktop, 'pages-feedback-一覧--default');
+    await page
+      .getByRole('button', { name: 'フィードバックを送る' })
+      .click({ timeout: 30_000 });
+    await startPicking(page);
+
+    const guide = getGuide(page);
+    const post = page.getByRole('link', {
+      name: 'プロフィールでアバターを変更できない',
+      exact: true,
+    });
+    const isPostCoveredByGuide = async () => {
+      const box = await post.boundingBox();
+      if (box === null) throw new Error('投稿が見えません');
+      const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      return guide.evaluate(
+        (element, { x, y }) =>
+          element.contains(document.elementFromPoint(x, y)),
+        center,
+      );
+    };
+    expect(await isPostCoveredByGuide()).toBe(true);
+
+    await guide.getByRole('button', { name: '案内を上へ移す' }).click();
+    await expect(
+      guide.getByRole('button', { name: '案内を下へ移す' }),
+    ).toBeVisible();
+    expect(await isPostCoveredByGuide()).toBe(false);
+
+    await post.click();
+    const selected = getSelected(page);
+    await expect(selected).toBeVisible();
+    await expect(
+      selected.getByText('プロフィールでアバターを変更できない'),
+    ).toBeVisible();
+    await expect(selected.getByText('リンク', { exact: true })).toBeVisible();
+  },
+);
+
 test.describe('スマホ', () => {
   test.use({ hasTouch: true });
 

@@ -58,7 +58,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "390pxのセッション一覧で「案内を上へ移す」を押すと、案内が下のナビに重なる位置から画面の上半分に移り、ボタンの名前が「案内を下へ移す」に変わる。",
+        "expectation": "390pxのセッション一覧で「案内を上へ移す」を押すと、案内が下のナビに重なる位置から画面の上半分に移り、ボタンの名前が「案内を下へ移す」に変わる。 1920pxのフィードバック一覧でも、案内が画面の上に移り、案内に隠れていた投稿をクリックで選べる。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
           ".storybook/tests/feedback-element-picker.spec.ts",
@@ -70,6 +70,13 @@
             "project": "",
             "runtime": "storybook",
             "variant": "pick-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
             "actorBindings": []
           }
         ]
