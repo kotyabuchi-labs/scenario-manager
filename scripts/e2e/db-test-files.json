@@ -195,12 +195,20 @@
       "reason": "所有fixtureと実利用者JWTで、要素の画像を取得できるのが運営だけであることと、返る内容を検証する。"
     },
     {
+      "path": "src/app/api/feedback/screenshots/[...key]/__tests__/route.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、添付の画像を取得できるのがログイン済みで投稿から参照されているときだけであることと、投稿の削除後・参照を確かめられないときの拒否を検証する。"
+    },
+    {
       "path": "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否と、運営だけが使う項目を利用者が決められないことを検証する。"
     },
     {
       "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/updateFeedback.integration.test.ts",
+      "reason": "投稿の編集の Action と表への直接の書き込みを利用者JWTで呼び、保存と、投稿者以外・編集できない状態の拒否を専用DBで検証する。"
     },
     {
       "path": "src/db/__tests__/recordLogin.integration.test.ts",

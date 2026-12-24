@@ -123,17 +123,14 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
               success: false,
               error: { message },
             });
-            if (kind !== 'creator-only') {
-              // 投稿者でない人は、DB を直接呼んでも消せない
-              const direct = await fixture.actors[kind].client
-                .from('feedbacks')
-                .delete()
-                .eq('feedback_id', feedbackIdOf(fixture))
-                .select('feedback_id');
-              if (kind === 'anonymous')
-                expect(direct.error?.code).toBe('42501');
-              else expect(direct).toMatchObject({ error: null, data: [] });
-            }
+            // DB を直接呼んでも消せない
+            const direct = await fixture.actors[kind].client
+              .from('feedbacks')
+              .delete()
+              .eq('feedback_id', feedbackIdOf(fixture))
+              .select('feedback_id');
+            if (kind === 'anonymous') expect(direct.error?.code).toBe('42501');
+            else expect(direct).toMatchObject({ error: null, data: [] });
             expect(await snapshot(fixture)).toEqual(initial);
             expect(revalidatePath).not.toHaveBeenCalled();
             completeIntegrationCheck(evidence, TARGET, 'authorization');

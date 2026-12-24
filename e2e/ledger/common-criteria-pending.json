@@ -438,7 +438,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result",
       "common.error.zero-affected"
     ],
@@ -489,9 +488,9 @@
       "common.error.authorization-unknown#profile-unavailable",
       "common.error.diagnostic-log",
       "common.error.read-result",
-      "common.error.safe-response#reference-unavailable",
       "common.error.visibility-unknown#auth-unavailable",
-      "common.error.visibility-unknown#profile-unavailable"
+      "common.error.visibility-unknown#profile-unavailable",
+      "common.error.visibility-unknown#reference-unavailable"
     ],
     "api:src/app/api/feedback/search/route.ts#GET": [
       "common.error.api-internal",

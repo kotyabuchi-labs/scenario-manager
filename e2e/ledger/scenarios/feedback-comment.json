@@ -196,6 +196,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["feedback.access.official-comment-moderator-only"]
+      },
+      {
+        "caseId": "feedback-comment-limit",
+        "title": "DB を直接呼んでも同時に送っても、コメントは直近1時間に20件まで",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.limits-on-every-path"]
       }
     ]
   }

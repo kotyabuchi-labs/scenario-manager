@@ -35,7 +35,7 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     getCurrentUserId.mockResolvedValue(ok('user-1'));
-    isScreenshotKeyReferenced.mockResolvedValue(true);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(true));
   });
 
   it('参照されている画像を、短い非公開のキャッシュ指定を付けて返す', async () => {
@@ -85,7 +85,7 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect((await request(['other', `${FILE}.png`])).status).toBe(404);
     expect(isScreenshotKeyReferenced).not.toHaveBeenCalled();
 
-    isScreenshotKeyReferenced.mockResolvedValue(false);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(false));
     expect(
       (await request(['feedback-screenshots', `${FILE}.png`])).status,
     ).toBe(404);

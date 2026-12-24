@@ -487,4 +487,19 @@ describe('通知fixtureのjournalの照合', () => {
       'FIXTURE_RESOURCES_MISMATCH',
     );
   });
+
+  it('投稿者による状態の履歴は、投稿者が操作する case だけで許す', () => {
+    const editedByAuthor = resources().map((resource) =>
+      resource.kind === 'feedback_status_history'
+        ? { ...resource, changedBy: actor('creator-only').appUserId }
+        : resource,
+    );
+
+    expect(codes(input({ resources: editedByAuthor }))).toContain(
+      'FIXTURE_RESOURCES_MISMATCH',
+    );
+    expect(
+      codes(input({ resources: editedByAuthor, operator: 'creator-only' })),
+    ).not.toContain('FIXTURE_RESOURCES_MISMATCH');
+  });
 });

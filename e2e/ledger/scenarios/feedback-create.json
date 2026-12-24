@@ -287,6 +287,37 @@
         "satisfies": ["feedback.rule.new-post-defaults"]
       },
       {
+        "caseId": "feedback-create-limit",
+        "title": "DB を直接呼んでも同時に送っても、投稿は日本時間の同じ日に10件まで",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.limits-on-every-path"]
+      },
+      {
         "caseId": "feedback-elements-read",
         "title": "要素の情報を読めるのは運営だけ",
         "status": "implemented",
