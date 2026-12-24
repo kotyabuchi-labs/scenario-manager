@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { GET } from '../route';
 
+import { failLookup } from '@/__tests__/helpers/failLookup';
 import { sendPostWithImages } from '@/__tests__/helpers/feedbackPosts';
 import { imageFile } from '@/__tests__/helpers/imageFile';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -24,17 +25,6 @@ const PERMISSION_LOOKUPS = [
   '/rest/v1/rpc/get_current_user',
   '/rest/v1/feedback_elements',
 ];
-
-/** 指定した問い合わせだけを、サーバーの障害にする。 */
-const failLookup = (path: string) => {
-  const send = globalThis.fetch;
-  vi.stubGlobal('fetch', (async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : input);
-    return url.pathname === path
-      ? Response.json({ message: `${path}の障害` }, { status: 500 })
-      : send(input, init);
-  }) satisfies typeof fetch);
-};
 
 afterEach(() => {
   vi.unstubAllGlobals();

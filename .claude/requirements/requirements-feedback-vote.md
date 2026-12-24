@@ -38,7 +38,7 @@
 - id: feedback.vote.access.count-not-writable
   kind: authorization
   status: active
-  statement: 利用者が票数を直接書き換えようとすると拒否され、票数は変わらない
+  statement: 利用者（運営を含む）が票数を直接書き換えようとすると拒否され、票数は変わらない
 - id: feedback.vote.access.closed-rejected
   kind: authorization
   status: active

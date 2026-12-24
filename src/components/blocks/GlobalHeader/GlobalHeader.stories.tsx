@@ -98,3 +98,15 @@ export const UserDetailPage: Story = {
     },
   },
 };
+
+/** 利用者を確認できなかったとき。ログインのボタンの代わりに知らせと再試行を出す。 */
+export const Unavailable: Story = {
+  name: '利用者を確認できない',
+  decorators: [
+    (Story) => (
+      <AuthProvider initialIsUnavailable>
+        <Story />
+      </AuthProvider>
+    ),
+  ],
+};

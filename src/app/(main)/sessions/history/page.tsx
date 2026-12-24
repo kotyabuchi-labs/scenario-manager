@@ -1,5 +1,3 @@
-import { preload } from 'react-dom';
-
 import {
   buildHistoryApiQueryString,
   buildHistoryListUrl,
@@ -7,6 +5,7 @@ import {
 } from '../listQueries';
 import { searchParamsCache } from '../searchParams';
 
+import { InitialFetchPreload } from '@/components/elements/InitialFetchPreload';
 import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { SearchParams } from 'nuqs/server';
@@ -38,13 +37,9 @@ export default async function SessionHistoryPage({
     parsed.historySystems,
     parsed.historySort,
   );
-  preload(buildHistoryListUrl(query, 0), {
-    as: 'fetch',
-    crossOrigin: 'anonymous',
-  });
-  preload(buildHistoryOverviewUrl(), {
-    as: 'fetch',
-    crossOrigin: 'anonymous',
-  });
-  return null;
+  return (
+    <InitialFetchPreload
+      urls={[buildHistoryListUrl(query, 0), buildHistoryOverviewUrl()]}
+    />
+  );
 }

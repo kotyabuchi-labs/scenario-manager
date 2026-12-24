@@ -309,4 +309,41 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
       );
     },
   );
+
+  for (const variant of ['applicant', 'creator-only', 'moderator'] as const) {
+    test(
+      `${variant}は、DB を直接呼んでも票数とコメント数を書き換えられない`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'feedback-vote-count-direct',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withNotificationIntegrationFixture(
+          context,
+          [{ role: 'operator', actor: variant }],
+          async (fixture, evidence) => {
+            const feedbackId = feedbackIdOf(fixture);
+            const before = await readFeedbackRows(feedbackId);
+
+            for (const change of [{ vote_count: 99 }, { comment_count: 99 }]) {
+              const { error } = await fixture.actors[variant].client
+                .from('feedbacks')
+                .update(change)
+                .eq('feedback_id', feedbackId);
+              expect(error?.code).toBe('42501');
+            }
+
+            expect(await readFeedbackRows(feedbackId)).toEqual(before);
+            completeIntegrationCheck(evidence, TARGET, 'rls');
+          },
+          VOTED,
+        );
+      },
+    );
+  }
 });

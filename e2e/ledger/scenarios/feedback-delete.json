@@ -103,7 +103,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["feedback.access.delete-author-only"]
+        "satisfies": [
+          "feedback.access.delete-author-only",
+          "feedback.access.delete-status-limited"
+        ]
       },
       {
         "caseId": "feedback-delete-invalid",

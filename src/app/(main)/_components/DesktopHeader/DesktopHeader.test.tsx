@@ -28,6 +28,7 @@ const loggedOutAuth: AuthContextType = {
   isLoading: false,
   isAuthenticated: false,
   isNewUser: false,
+  isUnavailable: false,
   setUser: vi.fn(),
   clearUser: vi.fn(),
 };

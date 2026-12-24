@@ -8,7 +8,10 @@ import {
   seedFeedbackDb,
   supabaseServer,
 } from '@/__tests__/helpers/feedbackDb';
-import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
+import {
+  createFeedbackAction,
+  updateFeedbackAction,
+} from '@/components/blocks/FeedbackModal/actions';
 import { FeedbackCategories } from '@/db/enum';
 import { err } from '@/types/result';
 
@@ -74,7 +77,7 @@ const COMMENT_LIMIT = err({
   message: 'コメントの投稿上限に達しました。しばらくお待ちください。',
 });
 
-describe('投稿とコメントの回数の制限', () => {
+describe('投稿とコメントの回数の制限と、DB が断ったときの理由', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
   });
@@ -180,4 +183,43 @@ describe('投稿とコメントの回数の制限', () => {
       }
     },
   );
+
+  it('件数を数えたあとに上限に達して DB が断ったときも、上限の文言を返す', async () => {
+    seed({
+      respond: ({ method, url }) =>
+        method === 'POST' &&
+        /\/(rpc\/create_feedback|feedback_comments)(\?|$)/.test(url)
+          ? Response.json(
+              { code: 'PT429', message: '上限', details: null, hint: null },
+              { status: 429 },
+            )
+          : undefined,
+    });
+
+    expect(await post('同時に送った投稿')).toEqual(POST_LIMIT);
+    expect(await comment('同時に送ったコメント')).toEqual(COMMENT_LIMIT);
+  });
+
+  it('編集できる状態を確かめたあとに状態が変わって DB が断ったときも、編集できない理由を返す', async () => {
+    seed({
+      posts: [{ ...TARGET, userId: MEMBER.userId, status: 'NEW' }],
+      respond: ({ method }) =>
+        method === 'PATCH'
+          ? Response.json(
+              { code: '42501', message: '拒否', details: null, hint: null },
+              { status: 403 },
+            )
+          : undefined,
+    });
+
+    expect(
+      await updateFeedbackAction(TARGET.feedbackId, {
+        category: FeedbackCategories.BUG.value,
+        title: '書き直した題名',
+        description: '書き直した詳細',
+      }),
+    ).toEqual(
+      err({ message: '受付中または検討中のフィードバックのみ編集できます' }),
+    );
+  });
 });

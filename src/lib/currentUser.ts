@@ -1,11 +1,8 @@
-import {
-  isAuthApiError,
-  isAuthSessionMissingError,
-} from '@supabase/supabase-js';
 import { unstable_rethrow } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { resolveCurrentAppUserId } from '@/db/helpers';
+import { isSignedOut, VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -31,7 +28,7 @@ const FAILURE_MESSAGES = {
   unauthenticated: 'ログインが必要です',
   unregistered:
     'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
-  unavailable: '利用者を確認できませんでした。時間をおいて再度お試しください',
+  unavailable: VIEWER_UNAVAILABLE_MESSAGE,
 } as const satisfies Record<CurrentUserFailureReason, string>;
 
 const FAILURE_STATUSES = {
@@ -39,22 +36,6 @@ const FAILURE_STATUSES = {
   unregistered: 403,
   unavailable: 503,
 } as const satisfies Record<CurrentUserFailureReason, number>;
-
-// ログインが無い・切れていることを表す Supabase Auth のエラーコード。
-// session_not_found は SDK が AuthSessionMissingError に変えて返す
-const SIGNED_OUT_CODES: ReadonlySet<string | undefined> = new Set([
-  'bad_jwt',
-  'no_authorization',
-  'refresh_token_already_used',
-  'refresh_token_not_found',
-  'session_expired',
-  'user_not_found',
-]);
-
-/** 未ログインと確認できた失敗だけを拾う。通信や認証サーバーの障害は含めない。 */
-const isSignedOut = (error: unknown) =>
-  isAuthSessionMissingError(error) ||
-  (isAuthApiError(error) && SIGNED_OUT_CODES.has(error.code));
 
 const fail = (
   reason: CurrentUserFailureReason,

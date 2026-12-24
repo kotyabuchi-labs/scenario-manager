@@ -67,7 +67,6 @@ describe('SessionActionCard', () => {
     await user.click(screen.getByRole('button', { name: '参加申請' }));
     expect(openAuthPrompt).toHaveBeenCalledWith({
       message: '参加申請にはログインが必要です。',
-      returnTo: pathname,
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

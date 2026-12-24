@@ -11,15 +11,15 @@ import {
   toggleFeedbackVote,
   updateFeedbackStatus,
 } from './adapter';
+import { COMMENT_LIMIT_MESSAGE } from './limits';
 
 import { Roles } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
-
-import type { ActionFailure } from '@/lib/actionFailure';
 
 const logger = getAppLogger(['app', 'feedback']);
 
@@ -104,9 +104,7 @@ export const createCommentAction = async (
       return err({ message: COMMENT_FAILED_MESSAGE });
     }
     if (rateLimitResult.data.isLimited) {
-      return err({
-        message: 'コメントの投稿上限に達しました。しばらくお待ちください。',
-      });
+      return err({ message: COMMENT_LIMIT_MESSAGE });
     }
   }
 
@@ -119,7 +117,7 @@ export const createCommentAction = async (
 
   if (!result.success) {
     logger.error`コメント作成失敗: ${result.error}`;
-    return err({ message: COMMENT_FAILED_MESSAGE });
+    return err(toActionFailure(result.error, COMMENT_FAILED_MESSAGE));
   }
 
   revalidatePath(`/feedback/${feedbackId}`);

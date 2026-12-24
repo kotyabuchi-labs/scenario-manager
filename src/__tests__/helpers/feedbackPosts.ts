@@ -68,6 +68,7 @@ export const sendPostWithImages = async (
     throw new Error('画像つきの投稿が保存されていません');
   return {
     feedbackId,
+    screenshotKey: post.screenshot_url,
     imageKeys: [`feedback-elements/${feedbackId}`, post.screenshot_url],
   };
 };

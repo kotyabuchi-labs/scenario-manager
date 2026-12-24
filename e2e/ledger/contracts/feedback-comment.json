@@ -163,11 +163,12 @@
       {
         "aspect": "rls",
         "layers": ["integration"],
-        "expectation": "Action が書く feedback_comments は、運営以外の利用者のJWTで表を直接呼んでも、運営のコメントを作ると 42501 で拒否され、投稿とコメントは変わらない。",
+        "expectation": "Action が書く feedback_comments は、運営以外の利用者のJWTで表を直接呼んでも、運営のコメントを作ると 42501 で拒否され、投稿とコメントは変わらない。運営以外の利用者のコメントは、まとめて送っても同時に送っても、直近1時間に20件までしか作られず、超えた分は PT429 で拒否される。日時を指定したコメントは 42501 で拒否される。運営は上限にかからない。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
           "supabase/migrations/0028_enable_rls_on_public_tables.sql",
-          "src/app/(main)/feedback/__tests__/createComment.integration.test.ts"
+          "src/app/(main)/feedback/__tests__/createComment.integration.test.ts",
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
         ],
         "executions": [
           {
