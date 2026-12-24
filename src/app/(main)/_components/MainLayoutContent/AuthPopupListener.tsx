@@ -2,25 +2,25 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { AUTH_RETURN_TO_KEY, normalizeAuthReturnTo } from '@/lib/authReturnTo';
+import {
+  AUTH_CHANNEL,
+  AUTH_FAILED_KEY,
+  AUTH_FAILED_MESSAGE,
+  type AuthResult,
+} from '@/lib/authResult';
+import {
+  AUTH_RETURN_TO_KEY,
+  AUTH_STARTED_AT_KEY,
+  normalizeAuthReturnTo,
+} from '@/lib/authReturnTo';
 
 import type { Route } from 'next';
 
-type AuthMessage =
-  | {
-      type: 'success';
-      redirectTo: Route<string>;
-      isNewUser: boolean;
-      nickname?: string;
-    }
-  | { type: 'error'; message: string };
-
-const AUTH_CHANNEL = 'auth';
-
 /**
- * ログインのポップアップから届く結果を受け取る。
+ * ログインの結果を受け取る。ポップアップからは BroadcastChannel で、同じタブの失敗は sessionStorage の印で届く。
  * BroadcastChannel は同じ名前の全チャンネルに届くので、アプリの外枠に1つだけ置く。
  */
 export const AuthPopupListener = () => {
@@ -28,18 +28,35 @@ export const AuthPopupListener = () => {
   const { addMessage } = useSystemMessageActions();
 
   useEffect(() => {
+    if (isNil(window.sessionStorage.getItem(AUTH_FAILED_KEY))) return;
+    window.sessionStorage.removeItem(AUTH_FAILED_KEY);
+    addMessage('danger', AUTH_FAILED_MESSAGE);
+  }, [addMessage]);
+
+  useEffect(() => {
     const channel = new BroadcastChannel(AUTH_CHANNEL);
 
-    channel.onmessage = (event: MessageEvent<AuthMessage>) => {
+    channel.onmessage = (event: MessageEvent<AuthResult>) => {
       const data = event.data;
+      const isStartedHere = !isNil(
+        window.sessionStorage.getItem(AUTH_STARTED_AT_KEY),
+      );
+      const savedReturnTo = window.sessionStorage.getItem(AUTH_RETURN_TO_KEY);
+      window.sessionStorage.removeItem(AUTH_STARTED_AT_KEY);
+      window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+
+      if (!isStartedHere) {
+        // ほかのタブで始めたログイン。いまの画面のまま、ログインの状態だけを合わせる
+        if (data.type === 'success') router.refresh();
+        return;
+      }
+      if (data.type === 'canceled') return;
       if (data.type === 'error') {
-        addMessage('danger', data.message);
+        addMessage('danger', AUTH_FAILED_MESSAGE);
         return;
       }
 
-      const returnTo = normalizeAuthReturnTo(
-        window.sessionStorage.getItem(AUTH_RETURN_TO_KEY) ?? data.redirectTo,
-      );
+      const returnTo = normalizeAuthReturnTo(savedReturnTo ?? data.redirectTo);
       if (!data.isNewUser) {
         addMessage(
           'success',

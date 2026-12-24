@@ -33,10 +33,9 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
   );
 
   const handleContinue = () => {
-    const returnTo =
-      request?.returnTo ??
-      `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    login(returnTo);
+    // 開いたままだと、失敗の知らせが案内の後ろに隠れる
+    setRequest(null);
+    login(request?.returnTo);
   };
 
   return (
