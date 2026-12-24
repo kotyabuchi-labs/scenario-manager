@@ -1,0 +1,282 @@
+@@META {"title":"画面の要素を選んでいるところ（淡い緑・PC）","nav":"recruit"}
+@@CSS
+/* 絞り込みの入力欄と選択肢（RecruitMain と同じ） */
+.field{width:auto}
+.field input{border:0;background:transparent;outline:0}
+.opt[aria-pressed="true"]{background:#fafbfa;border-color:#dfe4e0}
+/* 選んでいる要素の枠と札。重ねた要素だけに出す（見本は1件に付けておく） */
+.pk .pk-tag{display:none}
+.pk.on,.picks .pk:hover,.picks .pk:focus-within{outline:2px solid #26593b;outline-offset:3px}
+.pk.on::after,.picks .pk:hover::after,.picks .pk:focus-within::after{content:"";position:absolute;inset:0;border-radius:24px;background:rgba(38,89,59,.08);pointer-events:none}
+.pk.on .pk-tag,.picks .pk:hover .pk-tag,.picks .pk:focus-within .pk-tag{display:flex}
+.pk-tag{position:absolute;right:-5px;bottom:calc(100% + 5px);z-index:2;height:26px;padding:0 10px;border-radius:9px;background:#26593b;color:#ffffff;font-size:12px;font-weight:600;align-items:center;gap:8px;white-space:nowrap}
+.picks:hover .pk.on:not(:hover){outline:none}
+.picks:hover .pk.on:not(:hover)::after{content:none}
+.picks:hover .pk.on:not(:hover) .pk-tag{display:none}
+@@BODY
+  <!-- 送るダイアログを隠した元の画面。幕は敷かず、選んでいる間は画面の縁を accent で囲む -->
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">募集</p>
+      <div style="flex-grow: 1"></div>
+      <a href="SessionNew.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span class="u">セッションを募集</span>
+      </a>
+      <span role="img" aria-label="通知（未読 3件）" style="position: relative; width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; top: -4px; right: -5px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; border: 2px solid #e3e8e5; background: {{accent}}; color: #ffffff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></span>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: 絞り込み -->
+      <section aria-labelledby="filter-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; align-items: center">
+          <h2 id="filter-title" style="margin: 0; flex-grow: 1; font-size: 18px; font-weight: 600">絞り込み</h2>
+          <sc-if value="{{hasFilter}}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="u-host" onClick="{{clearAll}}" style="border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #303d34"><span class="u">条件をクリア</span></button>
+          </sc-if>
+        </div>
+
+        <label class="field" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6962" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input type="search" aria-label="キーワード" placeholder="セッション名・募集文" style="flex-grow: 1; min-width: 0; font-size: 15px">
+        </label>
+
+        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0 0 8px 4px; font-size: 13px; font-weight: 600; color: #5f6962">状態</legend>
+          <sc-for list="{{phaseOpts}}" as="p" hint-placeholder-count="2">
+            <button type="button" class="opt" aria-pressed="{{p.pressed}}" onClick="{{p.toggle}}" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; text-align: left; font-size: 15px">
+              <span aria-hidden="true" style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 6px; border: 1.5px solid {{p.boxBorder}}; background: {{p.boxBg}}; color: #ffffff; display: flex; align-items: center; justify-content: center">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{p.checkOpacity}}"><path d="M5 12.5 10 17 19 7"></path></svg>
+              </span>
+              <span style="flex-grow: 1">{{p.name}}</span>
+              <span style="font-size: 12px; color: #5f6962">{{p.hint}}</span>
+            </button>
+          </sc-for>
+        </fieldset>
+
+        <!-- シナリオ一覧のシステム欄と同じ形（チェックボックスの行・正式名・件数） -->
+        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 2px">
+          <legend style="padding: 0 0 10px; font-size: 16px; font-weight: 500; color: #303d34">システム</legend>
+          <sc-for list="{{systemOpts}}" as="s" hint-placeholder-count="5">
+            <button type="button" role="checkbox" class="sys u-host" aria-checked="{{s.pressed}}" onClick="{{s.toggle}}" style="display: flex; align-items: center; gap: 14px; padding: 10px 8px; border: 0; background: transparent; text-align: left; font-size: 15px; color: #303d34">
+              <span aria-hidden="true" style="flex: 0 0 22px; height: 22px; box-sizing: border-box; border-radius: 7px; background: {{s.boxBg}}; border: 1.5px solid {{s.boxBorder}}; display: flex; align-items: center; justify-content: center">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{s.checkOpacity}}"><path d="m5 12 5 5 9-10"></path></svg>
+              </span>
+              <span style="flex-grow: 1"><span class="u">{{s.name}}</span></span>
+              <span style="padding: 2px 8px; border-radius: 8px; background: #e5eae7; font-size: 13px; font-weight: 600; color: #3f4942">{{s.count}}</span>
+            </button>
+          </sc-for>
+        </fieldset>
+
+        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0 0 8px 4px; font-size: 13px; font-weight: 600; color: #5f6962">開催日</legend>
+          <label class="field" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; font-size: 14px">
+            <input type="date" aria-label="開催日の開始" value="{{dateValue}}" onClick="{{dateToggle}}" style="flex-grow: 1; min-width: 0">
+            <span style="flex: 0 0 auto; color: #5f6962">から</span>
+          </label>
+          <label class="field" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; font-size: 14px">
+            <input type="date" aria-label="開催日の終了" style="flex-grow: 1; min-width: 0">
+            <span style="flex: 0 0 auto; color: #5f6962">まで</span>
+          </label>
+          <span style="padding: 0 4px; font-size: 12px; line-height: 1.6; color: #5f6962">日程が未定の募集は、開催日を指定すると外れます</span>
+        </fieldset>
+      </section>
+
+      <!-- 一覧 -->
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">募集</h1>
+          <span style="font-size: 14px; color: #5f6962">参加するセッションを見つける</span>
+          <div style="flex-grow: 1"></div>
+          <span aria-live="polite" style="font-size: 14px; color: #3f4942">{{resultCount}}件</span>
+          <div role="group" aria-label="並び替え" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
+            <sc-for list="{{sorts}}" as="o" hint-placeholder-count="3">
+              <button type="button" class="seg" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">{{o.name}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{hasActive}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+            <span style="font-size: 13px; color: #5f6962">条件</span>
+            <sc-for list="{{activeChips}}" as="ac" hint-placeholder-count="2">
+              <button type="button" onClick="{{ac.remove}}" aria-label="{{ac.aria}}" class="u-host" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 12px; border: 0; border-radius: 10px; background: #e5eae7; font-size: 13px; font-weight: 600; color: #303d34">
+                <span class="u">{{ac.name}}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+          <div class="surface" style="padding: 48px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+            <strong style="font-size: 17px">条件に合う募集はありません</strong>
+            <span style="font-size: 14px; color: #5f6962">状態やゲームシステムの条件を外してみてください</span>
+          </div>
+        </sc-if>
+
+        <!-- 重ねたカードに枠と札が付く（押すと選ばれてダイアログに戻る） -->
+        <div class="picks" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{items}}" as="r" hint-placeholder-count="6">
+            <article class="card {{r.pick}}" style="position: relative; border-radius: 24px; padding: 14px 20px 14px 14px; display: flex; gap: 18px">
+              <sc-if value="{{r.dated}}" hint-placeholder-val="{{ true }}">
+                <span style="flex: 0 0 72px; height: 76px; border-radius: 18px; background: #e6ebe8; color: #303d34; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15">
+                  <span style="font-size: 11px">{{r.month}}</span>
+                  <strong style="font-size: 24px; font-weight: 600">{{r.day}}</strong>
+                  <span style="font-size: 11px">{{r.weekday}}</span>
+                </span>
+              </sc-if>
+              <sc-if value="{{r.undated}}" hint-placeholder-val="{{ false }}">
+                <span style="flex: 0 0 72px; height: 76px; box-sizing: border-box; border-radius: 18px; border: 1.5px dashed #bec6c0; color: #5f6962; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 600">未定<span style="font-size: 10px; font-weight: 500">日程調整</span></span>
+              </sc-if>
+              <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span style="padding: 2px 8px; border-radius: 7px; background: {{r.tint}}; font-size: 12px; font-weight: 600; color: #303d34">{{r.system}}</span>
+                  <sc-if value="{{r.beginner}}" hint-placeholder-val="{{ true }}">
+                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #2c5840"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"></path></svg>初心者歓迎</span>
+                  </sc-if>
+                  <div style="flex-grow: 1"></div>
+                  <sc-if value="{{r.gmUndecided}}" hint-placeholder-val="{{ false }}">
+                    <span style="padding: 3px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; background: #edf1ee; color: #303d34">GM未定</span>
+                  </sc-if>
+                  <span style="padding: 3px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; background: {{r.phaseBg}}; color: {{r.phaseFg}}">{{r.phase}}</span>
+                </div>
+                <h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35"><a href="RecruitDetail.dc.html" class="u" style="color: #151e18">{{r.title}}</a></h2>
+                <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #3f4942; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{r.desc}}</p>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; color: #3f4942">
+                  <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; background: #e5eae7; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.hostInitial}}</span>{{r.host}}</span>
+                  <span style="display: inline-flex; align-items: center; gap: 5px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{r.time}}</span>
+                  <div style="flex-grow: 1"></div>
+                  <span style="font-weight: 700; color: #151e18">残り{{r.seats}}席</span>
+                  <span style="color: #5f6962">/ {{r.total}}人</span>
+                </div>
+              </div>
+              <span class="pk-tag" aria-hidden="true">{{r.title}}<span style="font-weight: 500">リンク</span></span>
+              <a href="DialogsFeedbackElement.dc.html" aria-label="{{r.title}}を選ぶ" style="position: absolute; inset: 0; border-radius: 24px; cursor: crosshair"></a>
+            </article>
+          </sc-for>
+        </div>
+        <p style="margin: 0; text-align: center; font-size: 13px; color: #5f6962">すべての募集を表示しました</p>
+      </main>
+    </div>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; box-shadow: inset 0 0 0 4px {{accent}}; pointer-events: none"></div>
+  <section aria-label="要素の選択" style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; padding: 12px 12px 12px 20px; border-radius: 24px; background: #f8faf9; box-shadow: 0 18px 40px rgba(74, 89, 78, 0.28); display: flex; align-items: center; gap: 24px">
+    <div role="status" style="display: flex; align-items: center; gap: 14px"><span style="color: {{accent}}; display: flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M11.5 4h1M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M4 11.5v1M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M10.5 10.5 20 14l-4.2 1.8L14 20z"></path></svg></span><span style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 14px; font-weight: 600; color: #151e18">フィードバックに添える要素を選んでください</strong><span style="font-size: 12px; color: #5f6962">クリックで選ぶ ・ Tab と Enter でも選べる ・ Esc でキャンセル</span></span></div>
+    <button type="button" class="ghost u-host" style="flex: 0 0 auto; height: 44px; padding: 0 18px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button>
+  </section>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phases: { RECRUITING: true, PREPARATION: true }, systems: {}, sort: 'date_asc', dateOn: false };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#26593b';
+    const phaseMeta = {
+      RECRUITING: { phase: '募集中', phaseBg: '#f4dee5', phaseFg: '#7c2b50' },
+      PREPARATION: { phase: '準備中', phaseBg: '#dbe6ee', phaseFg: '#325167' },
+    };
+    const sysMeta = {
+      coc: { system: 'クトゥルフ神話TRPG', short: 'CoC', tint: '#cddce3' },
+      emo: { system: 'エモクロアTRPG', short: 'エモクロア', tint: '#dad7ea' },
+      mm: { system: 'マーダーミステリー', short: 'マダミス', tint: '#e5ddd4' },
+      shino: { system: 'シノビガミ', short: 'シノビガミ', tint: '#d4e2d8' },
+      dx: { system: 'ダブルクロス', short: 'ダブルクロス', tint: '#e3dbe0' },
+    };
+    const raw = [
+      { id: 1, sys: 'coc', p: 'RECRUITING', title: '月蝕の灯台守 新規PL募集', desc: '初めての方も歓迎です。キャラ作成から一緒にやります。ボイセで、雰囲気重視のゆったり進行です。', host: 'しおり', time: '約4時間', seats: 2, total: 3, beginner: true, date: [12, 13, '日'], created: 3 },
+      { id: 2, sys: 'emo', p: 'RECRUITING', title: 'ことのはの綴じ紐 タイマン', desc: 'エモクロアのタイマンです。日程は参加が決まってから調整します。テキセでも可。', host: 'つむぎ', gmUndecided: true, time: '約3時間', seats: 1, total: 1, beginner: true, date: null, created: 1 },
+      { id: 3, sys: 'mm', p: 'RECRUITING', title: '最終列車の乗客名簿', desc: '5人用マダミス。未読の方限定です。GM含めて全員初対面でも大丈夫な作品です。', host: 'ろく', time: '約4時間', seats: 3, total: 5, beginner: false, date: [12, 20, '日'], created: 2 },
+      { id: 4, sys: 'shino', p: 'PREPARATION', title: '影送りの社 補欠募集', desc: '1名辞退が出たため補欠を募集します。シノビガミ経験者だと助かります。', host: 'かなめ', time: '約5時間', seats: 1, total: 4, beginner: false, date: [12, 26, '土'], created: 5 },
+      { id: 5, sys: 'coc', p: 'RECRUITING', title: '雨音のアーカイブ 平日夜', desc: '平日21時から2回に分けて回します。継続探索者OK、ロスト率は低めです。', host: 'はると', time: '約6時間（2回）', seats: 2, total: 2, beginner: false, date: null, created: 4 },
+      { id: 6, sys: 'dx', p: 'RECRUITING', title: '夜鳴きの街 オープンキャンペーン', desc: '途中参加歓迎のキャンペーン。毎回1話完結なので1回だけの参加もできます。', host: 'みお', time: '約4時間', seats: 3, total: 4, beginner: true, date: [1, 9, '土'], created: 6 },
+    ];
+
+    const sysOn = Object.keys(this.state.systems).filter((k) => this.state.systems[k]);
+    let list = raw
+      .filter((r) => this.state.phases[r.p])
+      .filter((r) => sysOn.length === 0 || sysOn.includes(r.sys))
+      .filter((r) => !this.state.dateOn || !!r.date);
+    const dateKey = (r) => (r.date ? (r.date[0] === 1 ? 100 : 0) + r.date[0] * 40 + r.date[1] : 9999);
+    if (this.state.sort === 'date_asc') list = [...list].sort((a, b) => dateKey(a) - dateKey(b));
+    if (this.state.sort === 'created_desc') list = [...list].sort((a, b) => a.created - b.created);
+    if (this.state.sort === 'seats_desc') list = [...list].sort((a, b) => b.seats - a.seats);
+
+    const items = list.map((r) => ({
+      ...r,
+      ...phaseMeta[r.p],
+      system: sysMeta[r.sys].system,
+      tint: sysMeta[r.sys].tint,
+      hostInitial: r.host.slice(0, 1),
+      gmUndecided: !!r.gmUndecided,
+      pick: r.id === 6 ? 'pk on' : 'pk',
+      dated: !!r.date,
+      undated: !r.date,
+      month: r.date ? `${r.date[0]}月` : '',
+      day: r.date ? String(r.date[1]) : '',
+      weekday: r.date ? r.date[2] : '',
+    }));
+
+    const phaseOpts = [
+      { id: 'RECRUITING', name: '募集中', hint: '席が空いている' },
+      { id: 'PREPARATION', name: '準備中', hint: '補欠・追加募集' },
+    ].map((p) => {
+      const on = !!this.state.phases[p.id];
+      return {
+        ...p,
+        pressed: on ? 'true' : 'false',
+        boxBg: on ? accent : 'transparent',
+        boxBorder: on ? accent : '#a3aca6',
+        checkOpacity: on ? '1' : '0',
+        toggle: () => this.setState({ phases: { ...this.state.phases, [p.id]: !on } }),
+      };
+    });
+    const systemOpts = Object.keys(sysMeta).map((k) => {
+      const on = !!this.state.systems[k];
+      return {
+        name: sysMeta[k].system,
+        count: raw.filter((r) => r.sys === k).length,
+        pressed: on ? 'true' : 'false',
+        boxBg: on ? accent : '#fafbfa',
+        boxBorder: on ? accent : '#bec6c0',
+        checkOpacity: on ? '1' : '0',
+        toggle: () => this.setState({ systems: { ...this.state.systems, [k]: !on } }),
+      };
+    });
+
+    const activeChips = sysOn.map((k) => ({
+      name: sysMeta[k].short,
+      aria: `${sysMeta[k].short}の条件を外す`,
+      remove: () => this.setState({ systems: { ...this.state.systems, [k]: false } }),
+    }));
+    if (this.state.dateOn) activeChips.unshift({ name: '12月1日から', aria: '開催日の条件を外す', remove: () => this.setState({ dateOn: false }) });
+    const phaseDefault = this.state.phases.RECRUITING && this.state.phases.PREPARATION;
+
+    const sorts = [
+      { id: 'date_asc', name: '開催日順' },
+      { id: 'created_desc', name: '新着順' },
+      { id: 'seats_desc', name: '残り席順' },
+    ].map((o) => ({ ...o, pressed: this.state.sort === o.id ? 'true' : 'false', pick: () => this.setState({ sort: o.id }) }));
+
+    return {
+      accent,
+      items,
+      resultCount: items.length,
+      isEmpty: items.length === 0,
+      phaseOpts,
+      systemOpts,
+      activeChips,
+      hasActive: activeChips.length > 0,
+      hasFilter: sysOn.length > 0 || !phaseDefault || this.state.dateOn,
+      dateValue: this.state.dateOn ? '2026-12-01' : '',
+      dateToggle: () => this.setState({ dateOn: !this.state.dateOn }),
+      clearAll: () => this.setState({ systems: {}, phases: { RECRUITING: true, PREPARATION: true }, dateOn: false }),
+      sorts,
+    };
+  }
+}

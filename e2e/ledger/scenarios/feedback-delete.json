@@ -133,6 +133,72 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "feedback-delete-images",
+        "title": "画像と要素の付いた投稿を消すと、要素の行と保存先の画像も無くなる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.element.rule.image-gone-on-delete",
+          "feedback.element.rule.cascade-on-delete",
+          "feedback.rule.screenshot-file-deleted"
+        ]
+      },
+      {
+        "caseId": "feedback-delete-image-failed",
+        "title": "保存先の画像を消せないと投稿を残し、もう一度削除できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.error.delete-image-failed"]
       }
     ]
   }

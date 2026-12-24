@@ -111,7 +111,12 @@ export const SearchQueryInput = ({
           <MagnifyingGlass size={size === 'sm' ? 16 : 18} />
         </span>
         <div className={styles.textArea({ size })}>
-          <div className={styles.mirror} ref={mirrorRef} aria-hidden="true">
+          <div
+            className={styles.mirror}
+            ref={mirrorRef}
+            data-user-value
+            aria-hidden="true"
+          >
             {highlights.map(
               ({ key, value: rawValue, isUnmatched, isExcluded }, index) => {
                 const previousEnd = highlights[index - 1]?.value[1] ?? 0;

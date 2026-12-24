@@ -1,0 +1,137 @@
+[
+  {
+    "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "選んだ時点の画像を読み込めないとき、画像の代わりに「見た目の画像を表示できません」が出て、要素のほかの情報は残る。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-admin.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-image-error-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser", "storybook"],
+        "expectation": "運営が要素つきの投稿の詳細を開くと、要素の文言・種類・位置・大きさ・CSS セレクタと、選んだ時点の画像が全体の収まる大きさで表示される。投稿者とほかの利用者が同じ投稿を開くと、要素の欄は無く、ページのデータにも要素の文言・セレクタ・画像の URL が含まれない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          "e2e/isolated/feedback-element.spec.ts",
+          ".storybook/tests/feedback-element-admin.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "element-moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "element-moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "element-hidden",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "element-hidden",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3f90aa2c544c7dc1f2da5dedad6d179640417eb63915f2ac927624de23b32148",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "運営が「コピー」を押すと、要素の CSS セレクタがクリップボードに入り「コピーしました」と表示される。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-admin.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

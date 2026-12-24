@@ -1,0 +1,180 @@
+[
+  {
+    "scenarioId": "feedback-element-admin",
+    "title": "運営が見る、選ばれた要素の情報",
+    "cases": [
+      {
+        "caseId": "feedback-element-moderator",
+        "title": "運営が要素つきの投稿を開くと、選ばれた要素の情報が表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "feedback-element",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "element-moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "element-moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.admin.shown"]
+      },
+      {
+        "caseId": "feedback-element-hidden",
+        "title": "投稿者とほかの利用者が要素つきの投稿を開いても、選んだ要素の情報は渡されない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "feedback-element",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "element-hidden",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "element-hidden",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.access.detail-hidden"]
+      },
+      {
+        "caseId": "storybook-feedback-element-image",
+        "title": "運営の管理者設定に、選んだ時点の要素の画像が全体の収まる大きさで表示される",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.admin.image"]
+      },
+      {
+        "caseId": "storybook-feedback-element-copy",
+        "title": "運営は、選ばれた要素の CSS セレクタをコピーできる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:3f90aa2c544c7dc1f2da5dedad6d179640417eb63915f2ac927624de23b32148",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.admin.copy-selector"]
+      },
+      {
+        "caseId": "storybook-feedback-element-image-error",
+        "title": "選んだ時点の画像を読み込めないときは、代わりの文と要素のほかの情報が出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-image-error-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.admin.image-missing"]
+      }
+    ]
+  }
+]

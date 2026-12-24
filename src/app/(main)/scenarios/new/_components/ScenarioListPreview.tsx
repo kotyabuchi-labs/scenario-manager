@@ -53,6 +53,7 @@ export const ScenarioListPreview = ({
   return (
     <aside
       className={creationLayout.creationPreview}
+      data-user-value
       aria-labelledby={headingId}
     >
       <h2 id={headingId} className={creationLayout.creationPreviewTitle}>

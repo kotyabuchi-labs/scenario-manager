@@ -61,8 +61,21 @@ test(
       await edit.click();
       await expect(editDialog).toBeVisible();
       await editDialog
+        .getByRole('textbox', { name: 'タイトル必須', exact: true })
+        .fill('保存しない書きかけのタイトル');
+      await editDialog
         .getByRole('button', { name: 'キャンセル', exact: true })
         .click();
+      await expect(editDialog).toBeHidden();
+    });
+
+    await test.step('編集を開き直すと、書きかけではなく元の投稿内容が入っている', async () => {
+      await edit.click();
+      await expect(editDialog).toBeVisible();
+      await expect(
+        editDialog.getByRole('textbox', { name: 'タイトル必須', exact: true }),
+      ).toHaveValue(authorFeedback.title);
+      await page.keyboard.press('Escape');
       await expect(editDialog).toBeHidden();
     });
 

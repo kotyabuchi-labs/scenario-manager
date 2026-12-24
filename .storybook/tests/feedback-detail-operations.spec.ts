@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   mockDuplicateFeedback,
+  mockFeedbackContext,
   mockFeedbackDetail,
 } from '../../src/app/(main)/feedback/__mocks__/feedbackDetailMocks';
 import { authorFeedback } from '../../src/app/(main)/feedback/__mocks__/feedbackMocks';
@@ -396,5 +397,44 @@ test(
         exact: true,
       }),
     ).toBeHidden();
+  },
+);
+
+test(
+  '運営は「送ったときの情報」から、ページと GitHub のコミットを別タブで開ける',
+  {
+    tag: [
+      '@case:storybook-feedback-detail-context-links',
+      '@variant:moderator-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    // 外部のサイトには通信せず、開こうとした先だけを確かめる
+    await page
+      .context()
+      .route(/example\.com|github\.com/, (route) =>
+        route.fulfill({ contentType: 'text/html', body: '<p>開いた先</p>' }),
+      );
+    const detail = await openStory(page, 'pages-feedback-詳細--as-moderator');
+    const context = detail.getByRole('region', {
+      name: '送ったときの情報',
+      exact: true,
+    });
+    const { pageUrl, appVersion } = mockFeedbackContext;
+
+    for (const [name, url] of [
+      [pageUrl, pageUrl],
+      [
+        '5e895ce',
+        `https://github.com/kotyabuchi-labs/scenario-manager/commit/${appVersion}`,
+      ],
+    ] as const) {
+      const opened = page.waitForEvent('popup');
+      await context
+        .getByRole('link', { name: `${name}（別タブで開く）`, exact: true })
+        .click();
+      await expect(await opened).toHaveURL(url);
+    }
   },
 );
