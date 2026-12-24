@@ -220,7 +220,7 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 
 // 公開卓検索パラメータ
 type PublicSearchParams = {
-  creatorId?: GameSessionRow['createdById'];
+  keeperId?: GameSessionRow['keeperId'];
   systemIds?: string[];
   phases?: PublicSearchPhase[];
   dateFrom?: Date;
