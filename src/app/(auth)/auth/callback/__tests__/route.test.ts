@@ -4,25 +4,36 @@ import { GET } from '../route';
 
 import { Script } from 'node:vm';
 
-const { createClientMock, syncDiscordAvatar, deleteAvatar } = vi.hoisted(
-  () => ({
+const { createClientMock, syncDiscordAvatar, deleteAvatar, logError } =
+  vi.hoisted(() => ({
     createClientMock: vi.fn(),
+    logError: vi.fn(),
     syncDiscordAvatar: vi.fn(),
     deleteAvatar: vi.fn(),
-  }),
-);
+  }));
 
 vi.mock('@/lib/storage/discordAvatar', () => ({
   syncDiscordAvatar,
   deleteAvatar,
 }));
 vi.mock('@/lib/logger', () => ({
-  getAppLogger: () => ({ error: vi.fn() }),
+  getAppLogger: () => ({ error: logError }),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: createClientMock,
 }));
+
+/** 最終ログインの記録は成功させ、利用者の取得には渡した結果を返す。 */
+const mockRpc = (
+  currentUser: object,
+  recordLogin: () => Promise<{ error: Error | null }> = async () => ({
+    error: null,
+  }),
+) =>
+  vi.fn((name: string) =>
+    name === 'record_current_user_login' ? recordLogin() : currentUser,
+  );
 
 const getCallbackScript = async (code?: string) => {
   const url = new URL('http://localhost:3000/auth/callback');
@@ -82,7 +93,7 @@ describe('認証コールバックHTML', () => {
           data: { user: { id: 'auth-user', user_metadata: {} } },
         }),
       },
-      rpc: vi.fn().mockReturnValue({
+      rpc: mockRpc({
         select: vi.fn().mockReturnValue({
           maybeSingle: vi.fn().mockResolvedValue({
             data: { nickname: 'テスト"</script>\\ユーザー' },
@@ -173,7 +184,7 @@ describe('ログインのたびのアイコンの写し直し', () => {
           },
         }),
       },
-      rpc: vi.fn().mockReturnValue({
+      rpc: mockRpc({
         select: vi.fn().mockReturnValue({
           maybeSingle: vi.fn().mockResolvedValue({
             data: { user_id: USER_ID, nickname: 'テスト', image: OLD_IMAGE },
@@ -243,5 +254,62 @@ describe('ログインのたびのアイコンの写し直し', () => {
     await login();
 
     expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(NEW_IMAGE, USER_ID);
+  });
+});
+
+describe('ログインのたびの最終ログインの記録', () => {
+  const recordLogin = vi.fn();
+
+  const login = (currentUser: { nickname: string } | null) => {
+    createClientMock.mockResolvedValue({
+      auth: {
+        exchangeCodeForSession: async () => ({ error: null }),
+        getUser: async () => ({
+          data: { user: { id: 'auth-user', user_metadata: {} } },
+        }),
+      },
+      rpc: mockRpc(
+        {
+          select: () => ({ maybeSingle: async () => ({ data: currentUser }) }),
+        },
+        recordLogin,
+      ),
+    });
+    return GET(new Request('http://localhost:3000/auth/callback?code=code'));
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    recordLogin.mockResolvedValue({ error: null });
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: undefined });
+  });
+
+  it(
+    '記録に失敗してもログインは成功させ、失敗した操作と理由はログだけに残す',
+    { meta: { commonEvidence: ['auth-callback-login-record-failure'] } },
+    async () => {
+      const error = new Error('internal database error');
+      recordLogin.mockResolvedValue({ error });
+
+      const response = await login({ nickname: 'テスト' });
+
+      const html = await response.text();
+      expect(html).toContain('"type":"success"');
+      expect(html).not.toContain('internal database error');
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.arrayContaining([
+          expect.stringContaining('最終ログインを記録できませんでした'),
+        ]),
+        error,
+      );
+    },
+  );
+
+  it('初回の登録がまだの人には記録を頼まない', async () => {
+    const response = await login(null);
+
+    expect(await response.text()).toContain('"isNewUser":true');
+    expect(recordLogin).not.toHaveBeenCalled();
+    expect(logError).not.toHaveBeenCalled();
   });
 });
