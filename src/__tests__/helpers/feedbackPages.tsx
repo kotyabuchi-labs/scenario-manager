@@ -117,10 +117,7 @@ export const setupFeedback = async ({
         <JotaiProvider>
           <SystemMessage />
           {withLayout ? (
-            <MainLayoutContent
-              isAuthenticated={!isNil(viewer)}
-              onLogout={async () => undefined}
-            >
+            <MainLayoutContent isAuthenticated={!isNil(viewer)}>
               {page}
             </MainLayoutContent>
           ) : (
