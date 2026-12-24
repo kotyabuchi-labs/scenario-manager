@@ -1,3 +1,4 @@
+import { AuthSessionMissingError } from '@supabase/supabase-js';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
@@ -18,19 +19,25 @@ import { ok, type Result } from '@/types/result';
 import type { PropsWithChildren } from 'react';
 import type { UserRow } from '@/db/helpers';
 
-const { push, useAuth, getUser, signInWithOAuth } = vi.hoisted(() => ({
-  push: vi.fn(),
-  useAuth: vi.fn(),
-  getUser: vi.fn(),
-  signInWithOAuth: vi.fn(),
-}));
+const { push, useAuth, getUser, maybeSingle, signInWithOAuth } = vi.hoisted(
+  () => ({
+    push: vi.fn(),
+    useAuth: vi.fn(),
+    getUser: vi.fn(),
+    maybeSingle: vi.fn(),
+    signInWithOAuth: vi.fn(),
+  }),
+);
 vi.mock('../../adapter');
 vi.mock('@/db/currentUser');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  createClient: async () => ({
+    auth: { getUser },
+    rpc: () => ({ select: () => ({ maybeSingle }) }),
+  }),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { signInWithOAuth } }),
@@ -53,6 +60,10 @@ let viewerCount = 0;
 const setUp = () => {
   viewerCount += 1;
   getUser.mockResolvedValue({ data: { user: { id: 'auth' } }, error: null });
+  maybeSingle.mockResolvedValue({
+    data: { user_id: `viewer-${viewerCount}` },
+    error: null,
+  });
   vi.mocked(getCurrentUser).mockResolvedValue(
     ok({ userId: `viewer-${viewerCount}`, role: 'MEMBER' } as UserRow),
   );
@@ -150,7 +161,10 @@ const imagePreview = () =>
 
 describe('ログインの案内', () => {
   const openAsGuest = async () => {
-    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
     useAuth.mockReturnValue({ isAuthenticated: false, isNewUser: false });
     return openForm();
   };

@@ -13,11 +13,15 @@ const routes = [
   { name: '募集', message: 'セッションの取得に失敗しました' },
   { name: 'セッション', message: 'セッションの取得に失敗しました' },
   { name: '公開プロフィール', message: '公開プロフィールの取得に失敗しました' },
+  {
+    name: '作成ページ',
+    message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+  },
 ] as const;
 
 for (const { variant, viewport } of viewports) {
   test(
-    `4ルートのエラーと再試行を${viewport.width}pxで確認する`,
+    `5画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

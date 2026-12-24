@@ -12,3 +12,5 @@ export const viewerUnavailable_message = css({
   fontSize: 'xs',
   color: 'text.secondary',
 });
+
+export const viewerUnavailablePage_title = css({ srOnly: true });

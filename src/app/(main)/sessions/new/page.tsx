@@ -1,11 +1,13 @@
-import { isNil } from 'ramda';
-
 import { getAllSystems } from '../../scenarios/adapter';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
 import { getCurrentUser } from '@/db/currentUser';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
+
+const logger = getAppLogger(['app', 'sessions']);
 
 export const metadata = {
   title: '新規セッション',
@@ -14,12 +16,8 @@ export const metadata = {
 
 export default async function NewSessionPage() {
   // 認証チェック
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (isNil(authUser)) {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success && viewer.error.reason === 'unauthenticated') {
     return (
       <LoginRequired
         title={metadata.title}
@@ -32,7 +30,15 @@ export default async function NewSessionPage() {
     getCurrentUser(),
     getAllSystems(),
   ]);
-  const user = userResult.success ? userResult.data : null;
+  if (!userResult.success) {
+    logger.error`作成者の情報の取得に失敗しました: ${userResult.error}`;
+  }
+  const isViewerUnavailable =
+    !viewer.success && viewer.error.reason === 'unavailable';
+  if (isViewerUnavailable || !userResult.success) {
+    return <ViewerUnavailablePage title={metadata.title} />;
+  }
+  const user = userResult.data;
   const systems = systemsResult.success
     ? systemsResult.data.map((s) => ({ systemId: s.systemId, name: s.name }))
     : [];

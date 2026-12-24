@@ -70,6 +70,13 @@ export const AuthProvider = ({
   );
 
   const [isLookupFailed, setIsLookupFailed] = useState(initialIsUnavailable);
+  // 画面を取り直した結果は、中身の部品の effect（ログインの案内を開くなど）より先に反映する
+  const [syncedIsUnavailable, setSyncedIsUnavailable] =
+    useState(initialIsUnavailable);
+  if (syncedIsUnavailable !== initialIsUnavailable) {
+    setSyncedIsUnavailable(initialIsUnavailable);
+    setIsLookupFailed(initialIsUnavailable);
+  }
 
   // 認証状態からユーザー情報を取得する関数
   const fetchUserFromAuth = useCallback(async () => {

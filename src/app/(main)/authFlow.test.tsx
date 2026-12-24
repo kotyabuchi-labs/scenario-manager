@@ -19,8 +19,13 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { GET as authCallback } from '@/app/(auth)/auth/callback/route';
+import {
+  AuthPromptProvider,
+  LoginRequired,
+} from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { AuthProvider } from '@/context';
 import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
 
 import type { ReactElement } from 'react';
@@ -977,6 +982,29 @@ describe('利用者を確認できないとき', () => {
       expect(screen.queryByText(FAILURE)).toBeNull();
     }
   });
+});
+
+it('確認できなかった画面を取り直して未ログインと分かると、ログインの案内を開く', async () => {
+  const renderPage = (isUnavailable: boolean) => (
+    <JotaiProvider>
+      <SystemMessage />
+      <AuthProvider initialIsUnavailable={isUnavailable}>
+        <AuthPromptProvider>
+          {isUnavailable ? null : (
+            <LoginRequired message="作成するにはログインが必要です" />
+          )}
+        </AuthPromptProvider>
+      </AuthProvider>
+    </JotaiProvider>
+  );
+  const { rerender } = render(renderPage(true));
+
+  rerender(renderPage(false));
+
+  expect(
+    await screen.findByRole('dialog', { name: 'ログイン / 新規登録' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/利用者を確認できませんでした/)).toBeNull();
 });
 
 describe('Discord のアイコン', () => {
