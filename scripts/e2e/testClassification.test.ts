@@ -244,11 +244,11 @@ describe('getTestProjects', () => {
     expect(() => getTestProjects(root)).toThrow();
   });
 
-  it('基準リポジトリの旧DB10件、検証済みDB30件とpureの例外を分類できる', () => {
+  it('基準リポジトリの旧DB10件、検証済みDB31件とpureの例外を分類できる', () => {
     const root = fileURLToPath(new URL('../..', import.meta.url));
     const projects = getTestProjects(root);
     expect(projects.integration).toHaveLength(10);
-    expect(projects['integration-verified']).toHaveLength(30);
+    expect(projects['integration-verified']).toHaveLength(31);
     expect(projects.unit).toContain(
       'src/app/(main)/home/__tests__/adapter.test.ts',
     );
