@@ -1,7 +1,5 @@
 [
-  "discord.error.channel-create",
   "discord.error.channel-recovery",
   "discord.error.delivery-record",
-  "discord.error.delivery-retry",
   "discord.error.notification-prerequisite"
 ]

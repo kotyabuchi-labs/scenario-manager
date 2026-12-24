@@ -141,6 +141,7 @@ export const acquireCreationLock = async (
       template_id: lock.templateId,
       is_ready: false,
       category_id: null,
+      category_name: null,
       channels: [],
       created_at: now.toISOString(),
       updated_at: now.toISOString(),
@@ -158,7 +159,9 @@ export const acquireCreationLock = async (
       toResult<SessionChannelsRow>(
         client
           .from('session_discord_channels')
-          .select('session_id, is_ready, created_at, category_id')
+          .select(
+            'session_id, is_ready, created_at, category_id, category_name',
+          )
           .eq('session_id', lock.sessionId)
           .limit(1),
       ),
@@ -168,11 +171,12 @@ export const acquireCreationLock = async (
       return ok('ALREADY_EXISTS');
     }
     const staleBefore = new Date(now.getTime() - STALE_LOCK_MS);
-    // カテゴリまで作って打ち切られた記録は取り直さない（ID を失って孤立するため）。
+    // カテゴリを作った（作ったかもしれない）記録は取り直さない（手掛かりを失って孤立するため）。
     // 定期処理がカテゴリごと片付けて記録を消した後に作り直せる
     if (
       new Date(existing.data.created_at) > staleBefore ||
-      !isNil(existing.data.category_id)
+      !isNil(existing.data.category_id) ||
+      !isNil(existing.data.category_name)
     ) {
       return ok('IN_PROGRESS');
     }
@@ -185,6 +189,7 @@ export const acquireCreationLock = async (
         .eq('session_id', lock.sessionId)
         .eq('is_ready', false)
         .is('category_id', null)
+        .is('category_name', null)
         .lte('created_at', staleBefore.toISOString())
         .select('session_id'),
     );
@@ -196,8 +201,9 @@ export const acquireCreationLock = async (
 };
 
 /**
- * 作成したカテゴリを先に記録する。途中で処理が打ち切られても、
- * 削除 Cron（Batch 5）がカテゴリとその子チャンネルを片付けられるようにするため
+ * 作成中のカテゴリとして記録する。途中で処理が打ち切られても、
+ * 定期処理がカテゴリとその子チャンネルを片付けられるようにするため。
+ * 作成完了の記録だけが済んで応答が届かなかったときも、作成中に戻して片付けの対象にする
  */
 export const recordCategory = (
   env: DiscordBotEnv,
@@ -208,7 +214,28 @@ export const recordCategory = (
   toVoidResult(
     createBotDbClient(env)
       .from('session_discord_channels')
-      .update({ category_id: categoryId, updated_at: now.toISOString() })
+      .update({
+        category_id: categoryId,
+        is_ready: false,
+        updated_at: now.toISOString(),
+      })
+      .eq('session_id', sessionId),
+  );
+
+/**
+ * 作れたか分からないカテゴリの名前を記録する。
+ * 定期処理が同じ名前のカテゴリを探して片付けられるようにするため
+ */
+export const recordUnconfirmedCategory = (
+  env: DiscordBotEnv,
+  sessionId: string,
+  categoryName: string,
+  now: Date,
+) =>
+  toVoidResult(
+    createBotDbClient(env)
+      .from('session_discord_channels')
+      .update({ category_name: categoryName, updated_at: now.toISOString() })
       .eq('session_id', sessionId)
       .eq('is_ready', false),
   );
