@@ -22,3 +22,5 @@ export const profileGrid = css({
     height: 'desktopContentHeight',
   },
 });
+
+export const unregisteredTitle = css({ srOnly: true });
