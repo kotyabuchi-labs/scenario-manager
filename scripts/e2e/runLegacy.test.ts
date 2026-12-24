@@ -306,14 +306,46 @@ describe('legacy実行の結果の案内', () => {
     );
     expect(text).not.toContain(LEGACY_FAILURE_LOG);
   });
+  it('一部だけの実行の成功は、全件の成功と区別して示す', () => {
+    const projects = [{ project: 'chromium', status: 'passed', runId: 'a' }];
+    const describeStatus = (status: string) =>
+      describeLegacyResult('missing-root', { status, projects }).split('\n')[0];
+    expect(describeStatus('passed')).toBe('旧 E2E: 成功');
+    expect(describeStatus('partial-passed')).toBe(
+      '旧 E2E: 成功（一部だけの実行）',
+    );
+  });
 });
 
 describe('legacy実行CLIの引数', () => {
   it('引数なしは4project、--projectは単独診断を指定する', () => {
-    expect(parseLegacyArguments([])).toEqual(legacyProjectSchema.options);
-    expect(parseLegacyArguments(['--project', 'chromium-auth'])).toEqual([
-      'chromium-auth',
-    ]);
+    expect(parseLegacyArguments([])).toEqual({
+      projects: legacyProjectSchema.options,
+    });
+    expect(parseLegacyArguments(['--project', 'chromium-auth'])).toEqual({
+      projects: ['chromium-auth'],
+    });
+  });
+  it('--specは単独でも--projectとの組み合わせでも指定でき、Windowsの区切りも受け付ける', () => {
+    expect(parseLegacyArguments(['--spec', 'e2e\\auth\\home.spec.ts'])).toEqual(
+      {
+        projects: legacyProjectSchema.options,
+        spec: 'e2e/auth/home.spec.ts',
+      },
+    );
+    expect(
+      parseLegacyArguments([
+        '--spec',
+        'e2e/auth/home.spec.ts',
+        '--project',
+        'chromium-auth',
+      ]),
+    ).toEqual({ projects: ['chromium-auth'], spec: 'e2e/auth/home.spec.ts' });
+  });
+  it('PowerShellの補完が付ける先頭の.\\を除いて登録名にそろえる', () => {
+    expect(
+      parseLegacyArguments(['--spec', '.\\e2e\\auth\\home.spec.ts']).spec,
+    ).toBe('e2e/auth/home.spec.ts');
   });
   it.each(
     [
@@ -321,6 +353,8 @@ describe('legacy実行CLIの引数', () => {
       ['--project', 'unknown'],
       ['--all'],
       ['--project', 'chromium', '--project', 'mobile-chrome'],
+      ['--spec'],
+      ['e2e/auth/home.spec.ts'],
     ].map((args) => ({ args })),
   )('不正引数$argsを拒否する', ({ args }) => {
     expect(() => parseLegacyArguments(args)).toThrow();
@@ -449,7 +483,6 @@ describe('legacy実行の集約と中断', () => {
       root: await realpath(value.root),
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     });
     expect(validateLegacyDiscovery).toHaveBeenCalledWith(
       expect.objectContaining({ currentLegacy: value.currentLegacy }),
@@ -512,6 +545,38 @@ describe('legacy実行の集約と中断', () => {
       status: 'partial-passed',
       requestedProjects: ['chromium-auth'],
     });
+  });
+
+  it('spec指定は、そのspecを持つprojectだけを起動しpartial-passedとして保存する', async () => {
+    const value = await setup();
+    const spec = 'e2e/smoke.spec.ts';
+    const result = await runLegacy(value.root, ['--spec', spec]);
+    expect(result).toMatchObject({ status: 'partial-passed', results: null });
+    expect(
+      vi
+        .mocked(runLegacyProject)
+        .mock.calls.map(([, input]) => [input.project, input.spec]),
+    ).toEqual([
+      ['chromium', spec],
+      ['mobile-chrome', spec],
+    ]);
+    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(value.receipt()).toMatchObject({
+      status: 'partial-passed',
+      requestedProjects: ['chromium', 'mobile-chrome'],
+      spec,
+    });
+  });
+
+  it('どのprojectにも無いspecは、環境を起動せずに失敗する', async () => {
+    const value = await setup();
+    const result = await runLegacy(value.root, [
+      '--spec',
+      'e2e/unknown.spec.ts',
+    ]);
+    expect(result.status).toBe('failed');
+    expect(runLegacyProject).not.toHaveBeenCalled();
+    expect(value.written(LEGACY_FAILURE_LOG)).toContain('e2e/unknown.spec.ts');
   });
 
   it('固定projectの検証成功は全件成功と診断成功から区別し、全登録を先に照合する', async () => {

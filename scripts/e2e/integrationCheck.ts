@@ -37,6 +37,7 @@ export const prepareIntegrationCheck = async (root: string) => {
     inventory: buildInventory(loadSource(root)),
     ledger,
     registrations: bindings.registrations,
+    declaredContracts: ledgerResult.value.contracts,
   });
   if (bindings.issues.length > 0 || validation.issues.length > 0)
     throw new Error('integrationの台帳と登録が一致しません。');

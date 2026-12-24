@@ -150,6 +150,77 @@ describe('case所有のシナリオ検索fixture', () => {
     ]);
   });
 
+  it('関連セッションに、確定した日程の枠と参加者のスケジュールを付ける', async () => {
+    const { connection, journal, actors, api, actorResources } =
+      await fixture();
+    const first = {
+      start_at: '2030-06-15T11:00:00.000Z',
+      end_at: '2030-06-15T14:00:00.000Z',
+    };
+    const second = {
+      start_at: '2030-06-16T11:00:00.000Z',
+      end_at: '2030-06-16T14:00:00.000Z',
+    };
+    const { sessionIdByName } = await createScenarioSearchFixture(
+      connection,
+      journal,
+      actors,
+      [
+        {
+          name: '一つ目',
+          sessions: [
+            {
+              session_name: '確定',
+              schedule_phase: 'CONFIRMED',
+              schedule_date: first.start_at,
+              participants: [],
+              scheduleBlocks: [first, second],
+              availability: [{ user: 'outsider', ...second }],
+            },
+          ],
+        },
+      ],
+    );
+    const sessionId = api.rows.get('game_sessions')?.[0]?.game_session_id;
+    expect(sessionIdByName).toEqual(new Map([['確定', sessionId]]));
+    expect(api.rows.get('game_sessions')).toEqual([
+      expect.objectContaining({
+        schedule_phase: 'CONFIRMED',
+        schedule_date: first.start_at,
+      }),
+    ]);
+    const createdBy = actors['creator-only'].identity.appUserId;
+    expect(api.rows.get('game_schedule_time_blocks')).toEqual(
+      [first, second].map((range, index) =>
+        expect.objectContaining({
+          ...range,
+          session_id: sessionId,
+          block_order: index + 1,
+          created_by: createdBy,
+        }),
+      ),
+    );
+    expect(api.rows.get('session_availability_time_blocks')).toEqual([
+      expect.objectContaining({
+        ...second,
+        session_id: sessionId,
+        user_id: actors.outsider.identity.appUserId,
+      }),
+    ]);
+    expect(
+      journal
+        .snapshot()
+        .resources.slice(actorResources)
+        .map(({ resource, status }) => [resource.kind, status]),
+    ).toEqual([
+      ['scenarios', 'created'],
+      ['game_sessions', 'created'],
+      ['game_schedule_time_blocks', 'created'],
+      ['game_schedule_time_blocks', 'created'],
+      ['session_availability_time_blocks', 'created'],
+    ]);
+  });
+
   it('同じ名前のシナリオと、対象の無い検索を作る前に拒否する', async () => {
     const { connection, journal, actors, api } = await fixture();
     for (const seeds of [[], [{ name: '同じ' }, { name: '同じ' }]])

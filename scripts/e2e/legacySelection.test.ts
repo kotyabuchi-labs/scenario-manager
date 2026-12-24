@@ -73,6 +73,23 @@ describe('旧testのexact選択', () => {
     ).toBe(false);
   });
 
+  it('specを指定すると、全登録を照合したうえでそのファイルのtestだけを選ぶ', () => {
+    const value = input();
+    const spec = 'e2e/smoke.spec.ts';
+    const all = createLegacySelection(value);
+    const selection = createLegacySelection({ ...value, spec });
+    expect(selection.entries.length).toBeGreaterThan(0);
+    expect(selection.keys).toEqual(
+      all.entries
+        .filter((entry) => entry.file === spec)
+        .map((entry) => entry.key),
+    );
+    expect(selection.keys.length).toBeLessThan(all.keys.length);
+    expect(() =>
+      createLegacySelection({ ...value, spec: 'e2e/unknown.spec.ts' }),
+    ).toThrow('選択対象');
+  });
+
   it.each([
     'missing',
     'extra',

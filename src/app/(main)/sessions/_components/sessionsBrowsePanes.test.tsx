@@ -79,8 +79,15 @@ describe('左の列', () => {
   );
 
   it(
-    '「次の開催まで」のセッション名を押すと、そのセッションの詳細が開く',
-    { meta: { criteria: ['sessions.list.side.next-upcoming-link'] } },
+    '「次の開催まで」に残りの日数・開催日時・セッション名を出し、名前を押すと詳細が開く',
+    {
+      meta: {
+        criteria: [
+          'sessions.list.side.next-upcoming',
+          'sessions.list.side.next-upcoming-link',
+        ],
+      },
+    },
     async () => {
       const { follow } = setupSessionsBrowse({
         sessions,

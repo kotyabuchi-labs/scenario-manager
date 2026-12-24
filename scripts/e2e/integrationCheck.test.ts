@@ -7,6 +7,8 @@ import {
   runIntegrationCheck,
 } from './integrationCheck';
 import { createIntegrationExpectations } from './integrationExpectations';
+import { buildInventory } from './inventory';
+import { inventorySchema } from './inventorySchema';
 import { loadLedger } from './ledger';
 import { writeArtifact } from './ledgerArtifacts';
 import { validateLedger } from './requirements';
@@ -14,6 +16,8 @@ import {
   INTEGRATION_RECEIPT,
   runIntegrationEnvironment,
 } from './runIntegrationCheck';
+
+import type { Ledger } from '../../e2e/ledger/schema';
 
 vi.mock('./discoverIntegration', () => ({ discoverIntegration: vi.fn() }));
 vi.mock('./ledger', () => ({ loadLedger: vi.fn() }));
@@ -159,6 +163,111 @@ describe('integrationの実行入口', () => {
       status: 'failed',
       phase: 'evidence',
     });
+  });
+});
+
+const MIXED_TARGET = 'page:src/app/mixed/page.tsx';
+
+/** 契約の対象だけを持つinventoryを作る。実リポジトリの抽出は1分以上かかるため使わない。 */
+const inventoryOf = (targets: string[]) =>
+  inventorySchema.parse({
+    schemaVersion: 2,
+    extractorVersion: '2',
+    surfaceAnalysis: {
+      sites: [],
+      bindings: [],
+      diagnostics: [],
+      storyReferences: [],
+    },
+    source: { fingerprint: 'a'.repeat(64), files: [] },
+    nodes: targets.map((id) => ({
+      id,
+      kind: id.slice(0, id.indexOf(':')),
+      source: { file: 'src/app/page.tsx', line: 1, column: 1 },
+    })),
+    edges: [],
+    diagnostics: [],
+  });
+
+/** 表示はbrowser、権限はintegrationで確かめる画面の契約を足す。 */
+const addMixedContract = (ledger: Ledger) => {
+  const requirements = ledger.contracts.flatMap((contract) =>
+    contract.requirements.map((requirement) => ({ contract, requirement })),
+  );
+  const pick = (aspect: string, profile: string) => {
+    const found = requirements.find(
+      ({ requirement }) =>
+        requirement.aspect === aspect &&
+        requirement.executions.every((item) => item.profile === profile),
+    );
+    if (!found) throw new Error('契約のfixture不足');
+    return found;
+  };
+  const render = pick('render', 'app');
+  const authorization = pick('authorization', 'integration');
+  const contract = {
+    ...structuredClone(render.contract),
+    target: MIXED_TARGET,
+    requirements: [
+      structuredClone(render.requirement),
+      structuredClone(authorization.requirement),
+    ],
+    notApplicable: [],
+  };
+  ledger.contracts.push(contract);
+  return contract;
+};
+
+describe('integrationに絞った台帳の静的検査', () => {
+  const setupActual = async () => {
+    const actual =
+      await vi.importActual<typeof import('./requirements')>('./requirements');
+    const fixture = await setup();
+    vi.mocked(validateLedger).mockImplementation(actual.validateLedger);
+    const contract = addMixedContract(fixture.ledger);
+    const targets = fixture.ledger.contracts.map(({ target }) => target);
+    vi.mocked(buildInventory).mockReturnValue(inventoryOf(targets));
+    return { ...fixture, contract, targets };
+  };
+
+  it('既定の観点を別のrunnerで確かめる契約があっても、環境を起動する', async () => {
+    await setupActual();
+    expect(await runIntegrationCheck('/repository')).toMatchObject({
+      status: 'passed',
+    });
+    expect(runIntegrationEnvironment).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    '既定の観点をどのrunnerでも確かめない契約',
+    '対象がinventoryに無い契約',
+    '実装済みcaseの登録不足',
+  ])('%sは、環境の起動前に拒否する', async (fault) => {
+    const { contract, collection, targets } = await setupActual();
+    if (fault === '既定の観点をどのrunnerでも確かめない契約')
+      contract.requirements = contract.requirements.filter(
+        ({ aspect }) => aspect !== 'render',
+      );
+    if (fault === '対象がinventoryに無い契約')
+      vi.mocked(buildInventory).mockReturnValue(
+        inventoryOf(targets.filter((target) => target !== MIXED_TARGET)),
+      );
+    if (fault === '実装済みcaseの登録不足') {
+      const removed = collection.discovery.tests.pop();
+      collection.registrations = collection.registrations.filter(
+        ({ testId }) => testId !== removed?.testId,
+      );
+    }
+    expect(await runIntegrationCheck('/repository')).toMatchObject({
+      status: 'failed',
+      phase: 'discovery',
+    });
+    expect(runIntegrationEnvironment).not.toHaveBeenCalled();
+    expect(writeArtifact).toHaveBeenCalledWith(
+      '/repository',
+      'test-results/quality/integration-failure.log',
+      expect.stringContaining('integrationの台帳と登録が一致しません。'),
+    );
   });
 });
 

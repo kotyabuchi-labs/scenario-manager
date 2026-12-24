@@ -66,8 +66,16 @@ const defaultsFor = (node: InventoryNode, contract: Contract): Aspect[] => {
   return [];
 };
 
-/** kindの最低観点と手書き契約を照合し、明示した実行行だけを展開する。 */
-export const deriveRequirements = (inventory: Inventory, ledger: Ledger) => {
+/**
+ * kindの最低観点と手書き契約を照合し、明示した実行行だけを展開する。
+ * 最低観点を満たすかは契約の全体で決まる。runnerごとに絞った台帳を渡すときは、絞る前の契約を
+ * declaredContractsに渡す（絞った契約では、別のrunnerで確かめる観点が無いように見える）。
+ */
+export const deriveRequirements = (
+  inventory: Inventory,
+  ledger: Ledger,
+  declaredContracts: Contract[] = ledger.contracts,
+) => {
   const issues: LedgerIssue[] = [];
   const deficiencies: Deficiency[] = [];
   const requirements: Array<{
@@ -79,6 +87,12 @@ export const deriveRequirements = (inventory: Inventory, ledger: Ledger) => {
   const nodes = new Map(inventory.nodes.map((node) => [node.id, node]));
   const contracts = new Map(
     ledger.contracts.map((contract) => [contract.target, contract]),
+  );
+  const declaredAspects = new Map(
+    declaredContracts.map(({ target, requirements }) => [
+      target,
+      new Set(requirements.map(({ aspect }) => aspect)),
+    ]),
   );
   const profiles = new Map(
     ledger.profiles.map((profile) => [profile.id, profile]),
@@ -111,11 +125,10 @@ export const deriveRequirements = (inventory: Inventory, ledger: Ledger) => {
       });
     }
     const defaultAspects = defaultsFor(node, contract);
+    const declared = declaredAspects.get(contract.target);
     if (
       defaultAspects.length > 0 &&
-      !contract.requirements.some((requirement) =>
-        defaultAspects.includes(requirement.aspect),
-      )
+      !defaultAspects.some((aspect) => declared?.has(aspect))
     )
       issues.push({
         code: 'ALL_DEFAULT_ASPECTS_EXEMPT',
@@ -125,9 +138,7 @@ export const deriveRequirements = (inventory: Inventory, ledger: Ledger) => {
       });
     for (const aspect of defaultAspects) {
       if (
-        !contract.requirements.some(
-          (requirement) => requirement.aspect === aspect,
-        ) &&
+        !declared?.has(aspect) &&
         !contract.notApplicable.some((item) => item.aspect === aspect)
       )
         deficiencies.push(missing(contract.target, aspect));
@@ -160,12 +171,15 @@ export const validateLedger = ({
   inventory,
   ledger,
   registrations,
+  declaredContracts,
 }: {
   inventory: Inventory;
   ledger: Ledger;
   registrations?: Registration[];
+  /** runnerごとに絞った台帳を照合するときの、絞る前の契約。 */
+  declaredContracts?: Contract[];
 }) => {
-  const derived = deriveRequirements(inventory, ledger);
+  const derived = deriveRequirements(inventory, ledger, declaredContracts);
   const issues = [...derived.issues];
   const deficiencies = new Map(
     derived.deficiencies.map((item) => [deficiencyKey(item), item]),

@@ -93,7 +93,6 @@ for (const row of rows) {
       root,
       profile: 'fixture',
       config: 'playwright.config.ts',
-      setupProjects: [],
     });
     expect(discovery.tests).toHaveLength(4);
     expect(
