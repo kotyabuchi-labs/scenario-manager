@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { pauseMockActions } from './pauseMockActions';
+
 import type { Page } from '@playwright/test';
 
 const openStory = async (
@@ -98,6 +100,7 @@ test(
       const logout = page
         .getByRole('region', { name: 'アカウント' })
         .getByRole('button', { name: /ログアウト/ });
+      await pauseMockActions(page);
       // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
       await logout.click();
       await expect(logout).toHaveAttribute('aria-disabled', 'true');
@@ -311,6 +314,7 @@ test(
         .fill('削除する');
       // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
       const confirm = dialog.getByRole('button', { name: /削除する/ });
+      await pauseMockActions(page);
       await confirm.click();
       await expect(confirm).toHaveAttribute('aria-disabled', 'true');
     });

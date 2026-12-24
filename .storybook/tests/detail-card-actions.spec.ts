@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { pauseMockActions } from './pauseMockActions';
+
 import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
@@ -32,8 +34,10 @@ test(
       const admin = page.getByRole('region', { name: '管理者設定' });
       await expect(admin).toBeVisible({ timeout: 30_000 });
       const save = admin.getByRole('button', { name: /保存/ });
+      await pauseMockActions(page);
       await save.click();
       await expect(save).toHaveAttribute('aria-disabled', 'true');
+      await page.clock.resume();
       await expect(save).toHaveText('保存', { timeout: 15_000 });
     });
 
