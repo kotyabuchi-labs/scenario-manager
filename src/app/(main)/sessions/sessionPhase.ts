@@ -11,3 +11,5 @@ export const PHASE_DENIED_MESSAGE = '今の状態ではこの操作はできま�
 export const isEndedPhase = (phase: SessionPhase): boolean =>
   phase === SessionPhases.COMPLETED.value ||
   phase === SessionPhases.CANCELLED.value;
+
+export type { SessionPhase };

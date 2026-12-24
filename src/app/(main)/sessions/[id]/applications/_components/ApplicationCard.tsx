@@ -29,7 +29,7 @@ type ApplicationCardProps = {
   /** プレイヤーの席が埋まっているか（プレイヤーの申請を承認できない） */
   isPlayerSeatFull?: boolean;
   /** 承認・拒否を受け付けるセッションか（完了・中止では受け付けない） */
-  canReview?: boolean;
+  canReview: boolean;
   onStatusChange?: (userId: string, status: 'CONFIRMED' | 'REJECTED') => void;
   onSucceeded?: (message: string) => void;
 };
@@ -40,11 +40,12 @@ export const ApplicationCard = ({
   sessionId,
   optimisticStatus,
   isPlayerSeatFull = false,
-  canReview = true,
+  canReview,
   onStatusChange,
   onSucceeded,
 }: ApplicationCardProps) => {
   const noteId = useId();
+  const errorId = useId();
   const [error, setError] = useState<string | null>(null);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -104,6 +105,7 @@ export const ApplicationCard = ({
         ref={cardRef}
         tabIndex={-1}
         aria-label={`${displayName}さんの申請`}
+        aria-describedby={isNil(error) ? undefined : errorId}
       >
         <div className={styles.card_header}>
           <Avatar
@@ -178,7 +180,7 @@ export const ApplicationCard = ({
         ) : null}
 
         {isNil(error) ? null : (
-          <p role="alert" className={styles.card_errorMessage}>
+          <p id={errorId} role="alert" className={styles.card_errorMessage}>
             {error}
           </p>
         )}

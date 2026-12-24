@@ -271,7 +271,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
     );
 
   test(
-    '形の正しくない ID の拒否は受け付けない',
+    '形の正しくない ID と、辞退した人の拒否は受け付けず、辞退の記録は残る',
     {
       meta: {
         ledger: {
@@ -285,7 +285,15 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
       await withSessions(
         context,
         'creator-only',
-        [{ session_name: NAME, participants: PENDING_PLAYERS }],
+        [
+          {
+            session_name: NAME,
+            participants: [
+              ...PENDING_PLAYERS,
+              participant('keeper-only', 'PLAYER', 'WITHDRAWN'),
+            ],
+          },
+        ],
         async (fixture, evidence) => {
           const { sessionId, read, as } = sessionReader(fixture, NAME);
           const initial = await read();
@@ -300,6 +308,11 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
               session: sessionId,
               applicant: MALFORMED_ID,
               message: '無効な利用者IDです',
+            },
+            {
+              session: sessionId,
+              applicant: fixture.actors['keeper-only'].identity.appUserId,
+              message: 'この申請は既に処理済みです',
             },
           ]) {
             expect(

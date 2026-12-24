@@ -52,7 +52,7 @@
 - id: sessions.participation.access.withdraw-own-only
   kind: authorization
   status: active
-  statement: 確定した参加者でない利用者が、他人を辞退させようとすると拒否され、その人の参加は確定のまま残る
+  statement: 主催者でも本人でもない利用者が、確定した参加者を辞退させようとすると拒否され、その人の参加は確定のまま残る
 - id: sessions.participation.access.private-fields-db
   kind: authorization
   status: active

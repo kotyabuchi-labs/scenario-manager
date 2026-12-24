@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { mockSession } from '../__mocks__/detailMocks';
 import {
@@ -145,6 +145,9 @@ describe('参加申請', () => {
       },
     },
     async () => {
+      // ログインのあとに戻る先は、始めたときの URL から決まる。
+      window.history.replaceState(null, '', `/sessions/${id}`);
+      onTestFinished(() => window.history.replaceState(null, '', '/'));
       const user = userEvent.setup();
       await openSessionDetail({ viewerId: null, Wrapper: AuthPromptProvider });
       await user.click(screen.getByRole('button', { name: '参加申請' }));

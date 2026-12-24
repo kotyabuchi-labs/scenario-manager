@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { millisecondsInDay } from 'date-fns/constants';
 import { isNil } from 'ramda';
 
+import { isEndedPhase } from '../../../sessionPhase';
 import { formatSessionDetailTime } from '../../formatSessionDetailTime';
 import * as styles from './styles';
 
@@ -40,8 +41,7 @@ export const SessionCountdownCard = ({
 
   if (
     sessionPhase === SessionPhases.IN_PROGRESS.value ||
-    sessionPhase === SessionPhases.COMPLETED.value ||
-    sessionPhase === SessionPhases.CANCELLED.value ||
+    isEndedPhase(sessionPhase) ||
     (!isNil(schedule) && schedule.date < today)
   ) {
     return null;

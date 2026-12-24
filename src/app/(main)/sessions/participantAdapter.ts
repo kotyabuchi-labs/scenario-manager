@@ -261,19 +261,25 @@ export const approveApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
     }
 
-    // 承認処理
-    const { error: updateError } = await supabase
+    // 承認処理（上の確認のあとに本人が辞退した・ほかの主催者が処理した申請は変えない）
+    const { data: approved, error: updateError } = await supabase
       .from('session_participants')
       .update({
         participant_status: ParticipantStatuses.CONFIRMED.value,
         approved_at: new Date().toISOString(),
       })
       .eq('session_id', sessionId)
-      .eq('user_id', applicantUserId);
+      .eq('user_id', applicantUserId)
+      .eq('participant_status', ParticipantStatuses.PENDING.value)
+      .select('user_id')
+      .maybeSingle();
 
     if (updateError) {
       logger.error`参加申請承認エラー: ${updateError.message}`;
       return err(new Error(updateError.message));
+    }
+    if (isNil(approved)) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     return ok({
@@ -329,16 +335,22 @@ export const rejectApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
     }
 
-    // 参加者レコードを削除
-    const { error: deleteError } = await supabase
+    // 申請中の行だけを削除する（辞退の記録と、ほかの主催者が承認した参加者は残す）
+    const { data: rejected, error: deleteError } = await supabase
       .from('session_participants')
       .delete()
       .eq('session_id', sessionId)
-      .eq('user_id', applicantUserId);
+      .eq('user_id', applicantUserId)
+      .eq('participant_status', ParticipantStatuses.PENDING.value)
+      .select('user_id')
+      .maybeSingle();
 
     if (deleteError) {
       logger.error`参加申請拒否エラー: ${deleteError.message}`;
       return err(new Error(deleteError.message));
+    }
+    if (isNil(rejected)) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     return ok(undefined);

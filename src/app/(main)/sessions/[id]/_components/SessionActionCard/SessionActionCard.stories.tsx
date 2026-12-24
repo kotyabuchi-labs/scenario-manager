@@ -60,6 +60,14 @@ export const Participant: Story = {
   args: { userRole: 'participant', participantStatus: 'CONFIRMED' },
 };
 
+export const InProgress: Story = {
+  name: '参加者（進行中）',
+  args: {
+    ...Participant.args,
+    session: { ...mockSession, sessionPhase: 'IN_PROGRESS' },
+  },
+};
+
 export const AvailabilitySubmitted: Story = {
   name: 'スケジュール提出済み',
   args: { ...Participant.args, hasAvailabilitySubmission: true },

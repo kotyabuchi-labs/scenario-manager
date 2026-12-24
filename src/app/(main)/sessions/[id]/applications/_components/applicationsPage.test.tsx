@@ -583,6 +583,7 @@ describe('申請の承認と拒否', () => {
       expect(count('承認待ち')).toBe(3);
       expect(seat()).toHaveAttribute('aria-valuenow', '2');
       expect(card('かすみ')).toHaveFocus();
+      expect(card('かすみ')).toHaveAccessibleDescription(FAILED);
     },
   );
 
