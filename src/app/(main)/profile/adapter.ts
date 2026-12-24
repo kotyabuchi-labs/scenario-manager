@@ -8,6 +8,11 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { UserRow } from '@/db/helpers';
 
+/** PostgreSQL の一意制約違反 */
+const UNIQUE_VIOLATION_CODE = '23505';
+/** users.user_name の一意制約（supabase/migrations/0000） */
+const USER_NAME_UNIQUE_CONSTRAINT = 'users_user_name_unique';
+
 /**
  * ユーザープロフィールを更新する
  */
@@ -43,7 +48,13 @@ export const updateUserProfile = async (
       .single();
 
     if (error) {
-      return err(new Error(error.message));
+      // 上の確認のあとに取られた場合は、一意制約がはじく
+      const isUserNameTaken =
+        error.code === UNIQUE_VIOLATION_CODE &&
+        error.message.includes(USER_NAME_UNIQUE_CONSTRAINT);
+      return err(
+        new Error(isUserNameTaken ? USER_NAME_TAKEN_MESSAGE : error.message),
+      );
     }
 
     if (!updated) {
