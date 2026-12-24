@@ -219,14 +219,14 @@
         "id": "common.error.action-reason",
         "notApplicable": {
           "reason": "RPCは直接画面から呼び出す更新Actionではない",
-          "reference": "supabase/migrations/20261224100000_answer_current_user_discord_dm.sql"
+          "reference": "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
         }
       },
       {
         "id": "common.error.atomic-operation",
         "notApplicable": {
           "reason": "SQL の書き込みは1文だけで、途中まで保存された状態にならない",
-          "reference": "supabase/migrations/20261224100000_answer_current_user_discord_dm.sql"
+          "reference": "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
         }
       },
       {
@@ -277,21 +277,21 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
-          "reference": "supabase/migrations/20261224100000_answer_current_user_discord_dm.sql"
+          "reference": "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
         }
       },
       {
         "id": "common.error.diagnostic-log",
         "notApplicable": {
           "reason": "失敗は呼び出し元のActionに返し、記録はActionが残す",
-          "reference": "supabase/migrations/20261224100000_answer_current_user_discord_dm.sql"
+          "reference": "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
         }
       },
       {
         "id": "common.error.precondition-read",
         "notApplicable": {
           "reason": "未回答であることは、別に読み取らず、保存するUPDATEの条件で確かめる",
-          "reference": "supabase/migrations/20261224100000_answer_current_user_discord_dm.sql"
+          "reference": "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
         }
       },
       {
@@ -313,7 +313,7 @@
         "id": "common.error.safe-response",
         "notApplicable": {
           "reason": "利用者向けの応答はActionが作り、RPCのエラー文は渡さない",
-          "reference": "supabase/migrations/20261224100000_answer_current_user_discord_dm.sql"
+          "reference": "supabase/migrations/20261224110000_answer_current_user_discord_dm.sql"
         }
       },
       {

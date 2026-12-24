@@ -33,8 +33,10 @@ const appUserId = (fixture: Fixture, kind: NotificationUser) =>
   fixture.actors[kind].identity.appUserId;
 
 /** 利用者 ID から行を引ける形で、fixture の利用者全員の行を読む。 */
-const readUsers = async ({ actors }: Fixture) =>
-  new Map((await readFixtureUsers(actors)).map((user) => [user.user_id, user]));
+const readUsers = async (fixture: Fixture) =>
+  new Map(
+    (await readFixtureUsers(fixture)).map((user) => [user.user_id, user]),
+  );
 
 /** before のうち、指定した利用者の回答だけが保存された状態。 */
 const withAnswers = (

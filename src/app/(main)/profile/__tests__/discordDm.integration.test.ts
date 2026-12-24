@@ -1,5 +1,4 @@
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
 import { updateDiscordDmPreference } from '../actions';
@@ -7,6 +6,7 @@ import { updateDiscordDmPreference } from '../actions';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
   readFixtureUsers,
+  splitFixtureUsers,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
@@ -21,16 +21,6 @@ const ACTION =
 const RPC = 'rpc:set_current_user_discord_dm';
 
 type Fixture = NotificationIntegrationFixture;
-
-/** 本人の行と、それ以外の利用者の行に分ける。 */
-const splitUsers = (
-  users: Awaited<ReturnType<typeof readFixtureUsers>>,
-  userId: string,
-) => {
-  const own = users.find(({ user_id }) => user_id === userId);
-  if (isNil(own)) throw new Error('本人の行がありません');
-  return { own, others: users.filter((user) => user !== own) };
-};
 
 /** 指定した利用者の JWT で、画面と同じ Action を呼ぶ。 */
 const saveAs = (
@@ -63,8 +53,8 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
         [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           const userId = appUserId(fixture, 'creator-only');
-          const before = splitUsers(
-            await readFixtureUsers(fixture.actors),
+          const before = splitFixtureUsers(
+            await readFixtureUsers(fixture),
             userId,
           );
           expect(before.own).toMatchObject({
@@ -77,8 +67,8 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
             data: undefined,
           });
 
-          const accepted = splitUsers(
-            await readFixtureUsers(fixture.actors),
+          const accepted = splitFixtureUsers(
+            await readFixtureUsers(fixture),
             userId,
           );
           expect(accepted.own).toEqual({
@@ -95,8 +85,8 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
             data: undefined,
           });
 
-          const declined = splitUsers(
-            await readFixtureUsers(fixture.actors),
+          const declined = splitFixtureUsers(
+            await readFixtureUsers(fixture),
             userId,
           );
           expect(declined.own.discord_dm_enabled).toBe(false);
@@ -129,7 +119,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
         context,
         [{ role: 'operator', actor: 'anonymous' }],
         async (fixture, evidence) => {
-          const before = await readFixtureUsers(fixture.actors);
+          const before = await readFixtureUsers(fixture);
           const { client } = fixture.actors.anonymous;
 
           expect(await saveAs(fixture, 'anonymous', true)).toEqual({
@@ -146,7 +136,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
             .eq('user_id', appUserId(fixture, 'creator-only'));
           expect(direct.error?.code).toBe('42501');
 
-          expect(await readFixtureUsers(fixture.actors)).toEqual(before);
+          expect(await readFixtureUsers(fixture)).toEqual(before);
           completeIntegrationCheck(evidence, ACTION, 'authorization');
           completeIntegrationCheck(evidence, RPC, 'authorization');
         },
@@ -170,7 +160,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
         context,
         [{ role: 'operator', actor: 'outsider' }],
         async (fixture, evidence) => {
-          const before = await readFixtureUsers(fixture.actors);
+          const before = await readFixtureUsers(fixture);
           const { client } = fixture.actors.outsider;
           const target = appUserId(fixture, 'creator-only');
 
@@ -191,15 +181,17 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
           const named = { p_enabled: true, p_user_id: target };
           const rpc = await client.rpc('set_current_user_discord_dm', named);
           expect(rpc.error?.code).toBe('PGRST202');
-          expect(await readFixtureUsers(fixture.actors)).toEqual(before);
+          expect(await readFixtureUsers(fixture)).toEqual(before);
 
           // 正しい呼び出しで変わるのも、呼んだ本人の行だけ
           expect((await saveAs(fixture, 'outsider', true)).success).toBe(true);
-          const after = await readFixtureUsers(fixture.actors);
+          const after = await readFixtureUsers(fixture);
           const outsider = appUserId(fixture, 'outsider');
-          expect(splitUsers(after, outsider).own.discord_dm_enabled).toBe(true);
-          expect(splitUsers(after, outsider).others).toEqual(
-            splitUsers(before, outsider).others,
+          expect(
+            splitFixtureUsers(after, outsider).own.discord_dm_enabled,
+          ).toBe(true);
+          expect(splitFixtureUsers(after, outsider).others).toEqual(
+            splitFixtureUsers(before, outsider).others,
           );
           completeIntegrationCheck(evidence, RPC, 'rls');
         },
@@ -223,7 +215,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
         context,
         [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
-          const before = await readFixtureUsers(fixture.actors);
+          const before = await readFixtureUsers(fixture);
 
           // @ts-expect-error 画面を通さない呼び出しは、型に無い値も送れる
           const result = await saveAs(fixture, 'creator-only', 'true');
@@ -235,7 +227,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
                 '通知の設定を保存できませんでした。もう一度お試しください',
             },
           });
-          expect(await readFixtureUsers(fixture.actors)).toEqual(before);
+          expect(await readFixtureUsers(fixture)).toEqual(before);
           completeIntegrationCheck(evidence, ACTION, 'validation');
         },
       );
@@ -261,7 +253,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
           expect((await saveAs(fixture, 'creator-only', true)).success).toBe(
             true,
           );
-          const saved = await readFixtureUsers(fixture.actors);
+          const saved = await readFixtureUsers(fixture);
 
           const failed = await fixture.actors['creator-only'].client.rpc(
             'set_current_user_discord_dm',
@@ -270,7 +262,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
           );
 
           expect(failed.error?.code).toBe('23502');
-          expect(await readFixtureUsers(fixture.actors)).toEqual(saved);
+          expect(await readFixtureUsers(fixture)).toEqual(saved);
           completeIntegrationCheck(evidence, RPC, 'atomicity');
         },
       );

@@ -1176,6 +1176,7 @@ export type Database = {
       };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
           p_bio?: string;

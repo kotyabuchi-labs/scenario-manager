@@ -111,6 +111,8 @@ const buildClient = () => ({
       };
       return Promise.resolve({ error: null });
     }
+    if (name === 'record_current_user_login')
+      return Promise.resolve({ error: null });
     return {
       select: () => ({
         maybeSingle: async () => ({
