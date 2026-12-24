@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import NotificationsError from './notifications/error';
 import ProfileError from './profile/error';
 import RecruitmentsError from './recruitments/error';
+import ScenarioError from './scenarios/(browse)/[id]/error';
 import SessionsError from './sessions/error';
 import UserError from './users/[id]/error';
 
@@ -39,6 +40,7 @@ describe('画面を取得できなかったときの「再試行」', () => {
     ['セッション', SessionsError as ErrorComponent],
     ['プロフィール設定', ProfileError as ErrorComponent],
     ['公開プロフィール', UserError as ErrorComponent],
+    ['シナリオの詳細', ScenarioError as ErrorComponent],
   ])('%sの画面は、サーバーから取り直す', async (_, errorComponent) => {
     const user = userEvent.setup();
     render(

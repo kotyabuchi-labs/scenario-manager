@@ -17,6 +17,8 @@ import { createClient } from '@/lib/supabase/server';
 
 import type { SearchResult } from '@/app/(main)/scenarios/interface';
 
+const logger = getAppLogger(['app', 'scenarios']);
+
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
@@ -44,7 +46,11 @@ export async function GET(request: NextRequest) {
   const result = await searchScenarios(params, parsed.sort, limit, offset);
 
   if (!result.success) {
-    return NextResponse.json({ error: result.error.message }, { status: 500 });
+    logger.error`シナリオの検索に失敗しました: ${result.error}`;
+    return NextResponse.json(
+      { error: 'シナリオの検索に失敗しました' },
+      { status: 500 },
+    );
   }
 
   // 補助情報の取得に失敗しても検索結果は返す。
@@ -53,8 +59,7 @@ export async function GET(request: NextRequest) {
     withScenarioFavorites(result.data.scenarios, userId),
   ]);
   if (!categoryCountsResult.success) {
-    getAppLogger(['app', 'scenarios'])
-      .error`Category counts fetch error: ${categoryCountsResult.error}`;
+    logger.error`Category counts fetch error: ${categoryCountsResult.error}`;
   }
   return NextResponse.json<SearchResult>({
     ...result.data,

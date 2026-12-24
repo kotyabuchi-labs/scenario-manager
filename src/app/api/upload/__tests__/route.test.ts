@@ -4,13 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '../route';
 
-const { getUser, put } = vi.hoisted(() => ({
+const { getUser, maybeSingle, put } = vi.hoisted(() => ({
   getUser: vi.fn(),
+  maybeSingle: vi.fn(),
   put: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  createClient: async () => ({
+    auth: { getUser },
+    rpc: () => ({ select: () => ({ maybeSingle }) }),
+  }),
 }));
 vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => ({ env: { SCENARIO_IMAGES: { put } } }),
@@ -43,10 +47,14 @@ describe('POST /api/upload', () => {
     vi.clearAllMocks();
     vi.stubEnv('R2_PUBLIC_URL', PUBLIC_URL);
     put.mockResolvedValue(undefined);
+    maybeSingle.mockResolvedValue({ data: { user_id: 'user-1' }, error: null });
   });
 
   it('未ログインなら401を返し、R2に保存しない', async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: { __isAuthError: true, name: 'AuthSessionMissingError' },
+    });
 
     const response = await POST(buildRequest());
 
@@ -54,6 +62,44 @@ describe('POST /api/upload', () => {
     expect(await response.json()).toEqual({ error: 'ログインが必要です' });
     expect(put).not.toHaveBeenCalled();
   });
+
+  it(
+    '未登録なら403、利用者を確認できなければ503を返し、R2に保存しない',
+    { meta: { criteria: ['auth.viewer.upload-unconfirmed'] } },
+    async () => {
+      const upload = async () => {
+        const response = await POST(buildRequest());
+        return [response.status, await response.json()];
+      };
+      const unavailable = [
+        503,
+        {
+          error: '利用者を確認できませんでした。時間をおいて再度お試しください',
+        },
+      ];
+
+      getUser.mockResolvedValue({
+        data: { user: { id: 'user-1' } },
+        error: null,
+      });
+      maybeSingle.mockResolvedValue({ data: null, error: null });
+      expect(await upload()).toEqual([
+        403,
+        {
+          error:
+            'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+        },
+      ]);
+      maybeSingle.mockResolvedValue({ data: null, error: { message: 'db' } });
+      expect(await upload()).toEqual(unavailable);
+      getUser.mockResolvedValue({
+        data: { user: null },
+        error: new Error('fetch failed'),
+      });
+      expect(await upload()).toEqual(unavailable);
+      expect(put).not.toHaveBeenCalled();
+    },
+  );
 
   it('ログイン済みならscenarios/配下に保存し、公開URLとキーを返す', async () => {
     getUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
