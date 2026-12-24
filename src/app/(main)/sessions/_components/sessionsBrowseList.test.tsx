@@ -291,7 +291,7 @@ describe('続きの読み込み', () => {
 
   it(
     '続きの取得に失敗すると、出ているカードを残して失敗を知らせ、再試行できる',
-    { meta: { criteria: ['sessions.list.error.load-more'] } },
+    { meta: { criteria: ['sessions.list.error.load-more-named'] } },
     async () => {
       let isFailing = true;
       const { user } = setupSessionsBrowse({
@@ -529,7 +529,7 @@ describe('取得の途中・失敗・空', () => {
     {
       meta: {
         criteria: [
-          'sessions.list.error.section-fetch',
+          'sessions.list.error.section-fetch-named',
           'sessions.list.error.section-retry',
         ],
       },
