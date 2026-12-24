@@ -38,7 +38,7 @@ export const readCiLedgers = async (
   policy: GithubEventPolicy,
   rawStaticReport: unknown,
   binding: CiStaticBinding,
-  options?: CiStaticReportOptions,
+  options: CiStaticReportOptions,
 ) => {
   const staticReport = assertCiStaticReport(
     root,

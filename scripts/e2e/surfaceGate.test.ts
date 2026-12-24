@@ -408,7 +408,6 @@ describe('UI移行後の静的接続', () => {
       { ...saved, pending: { schemaVersion: 1, items: [] } },
       historicalArtifacts,
     );
-    historicalArtifacts.set(artifacts.inventory, JSON.stringify(inventory));
     save({ ...saved, pending }, workingArtifacts);
     const current = structuredClone(inventory);
     current.surfaceAnalysis.sites.push(site);
@@ -435,10 +434,9 @@ describe('UI移行後の静的接続', () => {
     expect(gitRead).not.toHaveBeenCalled();
   });
 
-  it('通常更新は初回再観測をせず、履歴と現在不足を照合する', async () => {
+  it('通常更新は比較元の目録と初回再観測を要さず、履歴と現在不足を照合する', async () => {
     const saved = migrated();
     save(saved, historicalArtifacts);
-    historicalArtifacts.set(artifacts.inventory, JSON.stringify(inventory));
     const resolved = { schemaVersion: 1 as const, items: [] };
     save({ ...saved, pending: resolved }, workingArtifacts);
     vi.mocked(captureSurfaceMigrationInventories).mockClear();
@@ -467,7 +465,6 @@ describe('UI移行後の静的接続', () => {
     const saved = migrated();
     save(saved, historicalArtifacts);
     save(saved, workingArtifacts);
-    historicalArtifacts.set(artifacts.inventory, JSON.stringify(inventory));
     historicalArtifacts.delete(SURFACE_ARTIFACTS.migration);
     await expect(checkSurfaceState(input)).rejects.toThrow(
       SURFACE_ARTIFACTS.migration,

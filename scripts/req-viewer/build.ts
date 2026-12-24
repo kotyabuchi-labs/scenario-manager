@@ -16,6 +16,7 @@ import {
   readCriteriaPending,
 } from '../e2e/criteriaCoverage';
 import { readCriteriaLinks } from '../e2e/criteriaLinks';
+import { INVENTORY_OUTPUT } from '../e2e/inventory';
 import { inventorySchema } from '../e2e/inventorySchema';
 import { compareDocs } from './diff';
 import {
@@ -331,15 +332,25 @@ const changes = baseFiles.map(({ base, files }) => {
 });
 
 // ---- 台帳: 入口（target）の場所 ----
-const inventory = inventorySchema.parse(
-  readJson('e2e/ledger/inventory.generated.json'),
-);
-const nodeById = new Map(inventory.nodes.map((n) => [n.id, n]));
+// 目録はコミットしない手元の書き出し。抽出は数分かかりコミットのフックを止めるため、
+// 無い・古い形で読めないときは作り直さず、場所なしで続けて警告する。
+const readInventory = () => {
+  try {
+    return inventorySchema.parse(readJson(INVENTORY_OUTPUT));
+  } catch {
+    process.stderr.write(
+      `${INVENTORY_OUTPUT} を読めないため、入口の場所を表示しません。pnpm e2e:ledger:update で作り直してください\n`,
+    );
+    return null;
+  }
+};
+const inventory = readInventory();
+const nodeById = new Map((inventory?.nodes ?? []).map((n) => [n.id, n]));
 const siteById = new Map(
-  (inventory.surfaceAnalysis?.sites ?? []).map((s) => [s.id, s]),
+  (inventory?.surfaceAnalysis.sites ?? []).map((s) => [s.id, s]),
 );
 const bindingById = new Map(
-  (inventory.surfaceAnalysis?.bindings ?? []).map((b) => [b.id, b]),
+  (inventory?.surfaceAnalysis.bindings ?? []).map((b) => [b.id, b]),
 );
 
 type Target = {
