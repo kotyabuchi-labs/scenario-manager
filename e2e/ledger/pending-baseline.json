@@ -4,34 +4,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
         "aspect": "contract",
         "layer": null,
@@ -579,15 +551,6 @@
       "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioFormFields/HandoutTypeField.tsx#HandoutTypeField",
         "syntaxHash": "702fc9bc15120f1e01eebe7b557b33410f53ba002e8ad327e91cb6edd20501d4",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx#PlayRangeField",
-        "syntaxHash": "b140a39d5a678cbe646e12b04362bc4a0c977ee0e04d1aaea0a1386c8228cbc0",
         "occurrence": 0
       }
     },

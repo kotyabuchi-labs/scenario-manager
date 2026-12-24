@@ -244,7 +244,7 @@ describe('ScenarioListPanel', () => {
     );
   });
 
-  it('空結果から条件をリセットでき、登録ダイアログへ進める', async () => {
+  it('空結果から条件をリセットでき、登録の画面へ進める', async () => {
     const { user, onUrlUpdate } = setup(
       { scenarios: [], totalCount: 0 },
       '?systems=coc7&q=海辺',
@@ -253,14 +253,8 @@ describe('ScenarioListPanel', () => {
     await user.click(screen.getByRole('button', { name: '条件をリセット' }));
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.calls[0]?.[0].queryString).toBe('');
-    await user.click(
-      screen.getByRole('button', { name: 'シナリオを登録する' }),
-    );
-    const dialog = await screen.findByRole('dialog', {
-      name: 'シナリオを登録',
-    });
     expect(
-      within(dialog).getByRole('link', { name: '手動で入力' }),
+      screen.getByRole('link', { name: 'シナリオを登録する' }),
     ).toHaveAttribute('href', '/scenarios/new');
   });
 

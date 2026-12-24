@@ -4,20 +4,15 @@
     "title": "認証済みの固定ルートの操作",
     "cases": [
       {
-        "caseId": "auth-scenario-manual-entry-routes",
-        "title": "シナリオ一覧とインポートページからの手動登録",
+        "caseId": "auth-scenario-create-route",
+        "title": "シナリオ一覧から登録の画面を開く",
         "status": "implemented",
         "layer": "browser",
         "fixture": "legacy-seed",
         "roles": ["operator"],
         "checks": [
           {
-            "target": "function:src/components/blocks/ScenarioRegisterDialog/ScenarioRegisterDialog.tsx#ScenarioRegisterDialog",
-            "aspect": "render",
-            "layer": "browser"
-          },
-          {
-            "target": "surface:884f90f875943c045d125e25f66cb72415c04142bce7fbe78d0636606b7d1a83",
+            "target": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx#MainLayoutContent",
             "aspect": "render",
             "layer": "browser"
           }
@@ -27,7 +22,7 @@
             "profile": "app",
             "project": "chromium-auth",
             "runtime": "next-production",
-            "variant": "manual-entry",
+            "variant": "scenario-create-link",
             "actorBindings": [
               {
                 "role": "operator",
@@ -39,7 +34,7 @@
             "profile": "app",
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
-            "variant": "manual-entry",
+            "variant": "scenario-create-link",
             "actorBindings": [
               {
                 "role": "operator",

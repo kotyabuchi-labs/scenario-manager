@@ -72,9 +72,6 @@ type CreateScenarioInput = {
   scenarioImageUrl?: string | undefined;
   distributeUrl?: string | undefined;
   tagIds?: string[];
-  sourceType?: 'manual' | 'booth' | 'talto';
-  sourceUrl?: string | undefined;
-  sourceFetchedAt?: string | undefined;
 };
 
 type CardTag = Pick<Tag, 'tagId' | 'name' | 'color'>;

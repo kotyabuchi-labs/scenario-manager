@@ -335,40 +335,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:c66b1a85859e3fd1b26c610f87f3c1c974a9da40441047cd1cb6906da976ec6e",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、利用者を確認できないときに読み込みページの中身の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
-        "basis": [
-          "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx",
-          "src/components/blocks/RouteError/RouteError.tsx",
-          "src/app/(main)/RouteErrorScreens.stories.tsx",
-          ".storybook/tests/route-error-screens.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:395ee60b7e6df12aa27bc42d755de6d121faa8c91954e589a11c93bb32cfc2e3",
     "classification": "support",
     "requirements": [

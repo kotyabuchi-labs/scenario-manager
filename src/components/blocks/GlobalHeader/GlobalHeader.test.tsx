@@ -50,12 +50,6 @@ vi.mock('@/hooks/useDiscordAuth', () => ({
   }),
 }));
 
-// ScenarioRegisterDialog をモック（Portalを使うため）
-vi.mock('@/components/blocks/ScenarioRegisterDialog', () => ({
-  ScenarioRegisterDialog: ({ children }: { children: React.ReactNode }) =>
-    children,
-}));
-
 // ログイン中はベルが通知の要約を読むので、QueryClient でくるむ。unreadCount を渡すと取得済みの値を入れる
 const renderHeader = (unreadCount?: number) => {
   const queryClient = createTestQueryClient();
@@ -231,53 +225,20 @@ describe('GlobalHeader', () => {
       },
     );
 
-    it('シナリオ画面で登録ボタンが表示される', () => {
-      mockPathname.mockReturnValue('/scenarios');
-      mockUseAuth.mockReturnValue({
-        user: {
-          userId: 'test-user',
-          discordId: 'discord-123',
-          nickname: 'Test',
-          avatar: null,
-          role: 'MEMBER',
-        },
-        discordMeta: null,
-        isLoading: false,
-        isAuthenticated: true,
-        isNewUser: false,
-        isUnavailable: false,
-        setUser: vi.fn(),
-        clearUser: vi.fn(),
-      });
+    it.each([
+      ['/scenarios', 1],
+      ['/scenarios/example', 1],
+      ['/scenarios/new', 0],
+      ['/sessions', 0],
+    ])('%s では登録の画面へのリンクを %i 個出す', (pathname, count) => {
+      mockPathname.mockReturnValue(pathname);
+      mockUseAuth.mockReturnValue(loggedIn);
       renderHeader();
-      expect(
-        screen.getByRole('button', { name: /シナリオを登録/i }),
-      ).toBeInTheDocument();
-    });
-
-    it('シナリオ登録ボタンがダイアログトリガーとして機能する', () => {
-      mockPathname.mockReturnValue('/scenarios');
-      mockUseAuth.mockReturnValue({
-        user: {
-          userId: 'test-user',
-          discordId: 'discord-123',
-          nickname: 'Test',
-          avatar: null,
-          role: 'MEMBER',
-        },
-        discordMeta: null,
-        isLoading: false,
-        isAuthenticated: true,
-        isNewUser: false,
-        isUnavailable: false,
-        setUser: vi.fn(),
-        clearUser: vi.fn(),
-      });
-      renderHeader();
-      const registerButton = screen.getByRole('button', {
-        name: /シナリオを登録/i,
-      });
-      expect(registerButton).toBeInTheDocument();
+      const links = screen.queryAllByRole('link', { name: 'シナリオを登録' });
+      expect(links).toHaveLength(count);
+      for (const link of links) {
+        expect(link).toHaveAttribute('href', '/scenarios/new');
+      }
     });
   });
 

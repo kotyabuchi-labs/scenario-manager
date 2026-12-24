@@ -6,7 +6,6 @@ import { creationSections } from '../creationSections';
 import { browseCompactBackLink } from '@/components/blocks/BrowsePanel/styles';
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { SectionToc } from '@/components/blocks/SectionToc';
-import { Button } from '@/components/elements/button/button';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { RefObject } from 'react';
@@ -50,23 +49,6 @@ export const ScenarioCreationSidebar = ({
           }}
         />
       </div>
-      <section
-        className={creationLayout.creationHint}
-        aria-labelledby="scenario-import-hint-title"
-      >
-        <h2
-          id="scenario-import-hint-title"
-          className={creationLayout.creationHintTitle}
-        >
-          配布ページから読み込む
-        </h2>
-        <p className={creationLayout.creationHintDescription}>
-          BOOTH・TALTO のページなら、名前や人数を読み込めます。
-        </p>
-        <Button asChild size="md" variant="outline" status="secondary">
-          <Link href="/scenarios/import">URLから読み込む</Link>
-        </Button>
-      </section>
     </aside>
   );
 };

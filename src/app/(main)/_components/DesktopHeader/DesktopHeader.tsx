@@ -8,7 +8,6 @@ import * as styles from './styles';
 import { UserMenu } from './UserMenu';
 
 import { NotificationBell } from '@/components/blocks/NotificationBell';
-import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Button } from '@/components/elements/button/button';
@@ -46,10 +45,7 @@ export const DesktopHeader = () => {
     (isBrowsePage || (page === 'history' && subpages.length === 1));
   const showRecruitmentButton = section === 'recruitments' && isBrowsePage;
   const showScenarioRegisterButton =
-    section === 'scenarios' &&
-    isBrowsePage &&
-    page !== 'new' &&
-    page !== 'import';
+    section === 'scenarios' && isBrowsePage && page !== 'new';
   const showFeedbackButton = section === 'feedback' && isBrowsePage;
 
   return (
@@ -64,12 +60,10 @@ export const DesktopHeader = () => {
           </LinkButton>
         ) : null}
         {isLoggedIn && showScenarioRegisterButton ? (
-          <ScenarioRegisterDialog>
-            <Button type="button" size="md" status="primary">
-              <Plus size={16} aria-hidden="true" />
-              シナリオを登録
-            </Button>
-          </ScenarioRegisterDialog>
+          <LinkButton href="/scenarios/new" size="md" status="primary">
+            <Plus size={16} aria-hidden="true" />
+            シナリオを登録
+          </LinkButton>
         ) : null}
         {isLoggedIn && showFeedbackButton ? (
           <FeedbackPostAction key={pathname} />

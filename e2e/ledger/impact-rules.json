@@ -6,12 +6,7 @@
       "reason": "一覧、詳細、登録・検索は画面経由で結び付き、importだけでは関連を列挙できない。",
       "paths": [
         { "kind": "directory", "path": "src/app/(main)/scenarios" },
-        { "kind": "directory", "path": "src/app/api/scenarios" },
-        {
-          "kind": "directory",
-          "path": "src/components/blocks/ScenarioRegisterDialog"
-        },
-        { "kind": "directory", "path": "src/lib/scenario-fetcher" }
+        { "kind": "directory", "path": "src/app/api/scenarios" }
       ],
       "targets": [
         "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
@@ -20,9 +15,7 @@
       "caseIds": [],
       "legacyPaths": [
         { "kind": "directory", "path": "e2e/scenarios" },
-        { "kind": "file", "path": "e2e/auth/import.spec.ts" },
-        { "kind": "file", "path": "e2e/auth/scenario-detail-actions.spec.ts" },
-        { "kind": "file", "path": "e2e/auth/scenario-new-banner.spec.ts" }
+        { "kind": "file", "path": "e2e/auth/scenario-detail-actions.spec.ts" }
       ]
     },
     {
