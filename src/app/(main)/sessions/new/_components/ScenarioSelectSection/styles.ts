@@ -106,8 +106,10 @@ export const searchPanel = css({
   flexShrink: '0',
 });
 
+// スマホの幅では1欄ずつ縦に並べる（入力欄の文字は16px で、横に2つ並べるとプレースホルダーが切れる）
 export const searchFields = css({
   display: 'flex',
+  flexDirection: { base: 'column', sm: 'row' },
   gap: '2.5',
 });
 
@@ -116,8 +118,8 @@ export const searchField = css({
   minW: '0',
 });
 
+// 文字の大きさは入力欄のレシピに任せる（タッチ操作の端末は 16px。小さくすると iPhone の Safari がフォーカス時に拡大する）
 export const searchInput = css({
-  fontSize: { base: 'xs', sm: 'sm' },
   '&::-webkit-search-cancel-button': {
     display: 'none',
   },
