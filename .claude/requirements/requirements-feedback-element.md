@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「画面の要素を選んでいるところ」PC・スマホ、「フィードバックのダイアログ（画面の要素を選ぶ）」、「フィードバック詳細の管理者設定」のボード）
-- 関連する計画: `docs/plans/feedback-element-picker.md`
+- 関連する計画: feedback-element-picker（7795d87d）
 
 ## 1. 目的
 
