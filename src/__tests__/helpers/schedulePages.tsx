@@ -27,8 +27,8 @@ export const SPECTATOR = 'id-かい';
 export const WITHDRAWN = 'id-はる';
 export const PENDING = 'id-そら';
 
-// 日本時間では11月26日になったばかりの時刻
-const SUBMITTED_AT = '2026-11-25T15:30:00+00:00';
+/** 保存済みの行の作成・更新の日時。日本時間では11月26日になったばかりの時刻 */
+export const SUBMITTED_AT = '2026-11-25T15:30:00+00:00';
 
 const participants = [
   [GM, 'KEEPER', 'CONFIRMED'],

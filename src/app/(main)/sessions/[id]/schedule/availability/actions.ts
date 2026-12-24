@@ -61,7 +61,7 @@ export const saveAvailabilityTimeBlocksAction = async (
     const result = await replaceAvailabilityTimeBlocks(
       sessionId,
       userId,
-      parsed.data.timeBlocks,
+      parsed.data,
     );
     if (!result.success) {
       logger.error`スケジュール保存エラー: ${result.error}`;
