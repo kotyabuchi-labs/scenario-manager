@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "4b7f6b308648beeebbe05d4e55c3456ea9348f44c810d7ac983f65bf34306807",
+    "fingerprint": "ab796919c23966f76e4528f692734df67981f3931b114706c069e0a6ec2648da",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1251,7 +1251,7 @@
       },
       {
         "path": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-        "hash": "01cfe7356ae0c77372885e969d723645257b6270aaf8c558ef88b0aa8c925469"
+        "hash": "74e6f25162b59e5226938a1276d84f8dbba91d97d169470f2c5f9545a348bde3"
       },
       {
         "path": "src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx",
@@ -8625,28 +8625,28 @@
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5},
       "symbol": "handleSearch",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29},
       "symbol": "handleInputChange",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25},
       "symbol": "handleKeyDown",
       "slots": []
     },
     {
       "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "function",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24},
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24},
       "symbol": "handleSelect",
       "slots": []
     },
@@ -33100,43 +33100,43 @@
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 79, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 85, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 113, "column": 11}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 119, "column": 11}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection/handleMemberSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5}
     },
     {
       "from": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
@@ -67287,43 +67287,43 @@
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 190, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 196, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 194, "column": 21}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 200, "column": 21}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
       "kind": "contains",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
       "to": "function:src/app/(main)/sessions/new/actions.ts#searchUsersAction",
       "kind": "calls",
-      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 61, "column": 32}
+      "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 67, "column": 32}
     },
     {
       "from": "module:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
@@ -93675,10 +93675,10 @@
         "tag": "intrinsic:div",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 191,
+          "line": 197,
           "column": 17,
-          "startLine": 182,
-          "endLine": 213
+          "startLine": 188,
+          "endLine": 219
         },
         "locator": [
           "render",
@@ -101398,10 +101398,10 @@
         "tag": "intrinsic:div",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 190,
+          "line": 196,
           "column": 17,
-          "startLine": 182,
-          "endLine": 213
+          "startLine": 188,
+          "endLine": 219
         },
         "locator": [
           "render",
@@ -103589,10 +103589,10 @@
         "tag": "export:src/components/elements/input/input.tsx#Input",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 143,
+          "line": 149,
           "column": 11,
-          "startLine": 143,
-          "endLine": 171
+          "startLine": 149,
+          "endLine": 177
         },
         "locator": ["render", "function:src/components/elements/form-field/form-field.tsx#FormField", "intrinsic:div", "intrinsic:div"],
         "kind": "mount"
@@ -103758,10 +103758,10 @@
         "tag": "array:map:@item[*]",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 181,
+          "line": 187,
           "column": 14,
-          "startLine": 181,
-          "endLine": 214
+          "startLine": 187,
+          "endLine": 220
         },
         "locator": [
           "render",
@@ -104462,10 +104462,10 @@
         "tag": "function:src/components/elements/avatar/avatar.tsx#Avatar",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 198,
+          "line": 204,
           "column": 17,
-          "startLine": 198,
-          "endLine": 204
+          "startLine": 204,
+          "endLine": 210
         },
         "locator": [
           "render",
@@ -106318,10 +106318,10 @@
         "tag": "function:src/components/elements/form-field/form-field.tsx#FormField",
         "source": {
           "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-          "line": 140,
+          "line": 146,
           "column": 5,
-          "startLine": 140,
-          "endLine": 218
+          "startLine": 146,
+          "endLine": 224
         },
         "locator": ["render"],
         "kind": "mount"
@@ -127861,10 +127861,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -127879,10 +127879,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 143,
+                  "line": 149,
                   "column": 11,
-                  "startLine": 143,
-                  "endLine": 171
+                  "startLine": 149,
+                  "endLine": 177
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a41727fc8c75fee499f03ba2e28e2ac8f1192c4f7f5e7e04135b37ef8be68509"}
@@ -137064,10 +137064,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -137082,10 +137082,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 181,
+                  "line": 187,
                   "column": 14,
-                  "startLine": 181,
-                  "endLine": 214
+                  "startLine": 187,
+                  "endLine": 220
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"}
@@ -137094,23 +137094,23 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 190,
+                  "line": 196,
                   "column": 17,
-                  "startLine": 182,
-                  "endLine": 213
+                  "startLine": 188,
+                  "endLine": 219
                 },
                 "from": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"},
                 "to": {"kind": "site", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 190, "column": 26},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 196, "column": 26},
                 "from": {"kind": "site", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"},
                 "to": {"kind": "handler", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 190, "column": 32},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 196, "column": 32},
                 "from": {"kind": "handler", "siteId": "surface-site:903ff02ffe8ec7191e87b5651d214cb7c7dee93cfc60db64347bc3c3fb863116"},
                 "to": {
                   "kind": "node",
@@ -137119,7 +137119,7 @@
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect"
@@ -137145,7 +137145,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "prop",
                   "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
@@ -211697,10 +211697,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -211715,10 +211715,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 143,
+                  "line": 149,
                   "column": 11,
-                  "startLine": 143,
-                  "endLine": 171
+                  "startLine": 149,
+                  "endLine": 177
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a41727fc8c75fee499f03ba2e28e2ac8f1192c4f7f5e7e04135b37ef8be68509"}
@@ -211731,7 +211731,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29},
                 "from": {"kind": "site", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {
                   "kind": "node",
@@ -211740,7 +211740,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 79, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 85, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange"
@@ -211749,19 +211749,19 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 59, "column": 26},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 65, "column": 26},
                 "from": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 60, "column": 9},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 66, "column": 9},
                 "from": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 61, "column": 32},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 67, "column": 32},
                 "from": {"kind": "handler", "siteId": "surface-site:b08497ec9ccf178080bbdd07018162484711ef0d5304fda424f18581f0e3e8ae"},
                 "to": {"kind": "node", "nodeId": "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction"}
               }
@@ -212445,10 +212445,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -212463,10 +212463,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 143,
+                  "line": 149,
                   "column": 11,
-                  "startLine": 143,
-                  "endLine": 171
+                  "startLine": 149,
+                  "endLine": 177
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a41727fc8c75fee499f03ba2e28e2ac8f1192c4f7f5e7e04135b37ef8be68509"}
@@ -212479,7 +212479,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25},
                 "from": {"kind": "site", "siteId": "surface-site:83b86e409bbafc4ffff8d68ccabd0250f3d7b9b47c9ad0665eb5dda66d6601c2"},
                 "to": {
                   "kind": "node",
@@ -212488,7 +212488,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 113, "column": 11},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 119, "column": 11},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown"
@@ -212500,7 +212500,7 @@
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect"
@@ -212526,7 +212526,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "prop",
                   "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
@@ -227762,10 +227762,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 140,
+                  "line": 146,
                   "column": 5,
-                  "startLine": 140,
-                  "endLine": 218
+                  "startLine": 146,
+                  "endLine": 224
                 },
                 "from": {"kind": "site", "siteId": "surface-site:3d82eb65c08fddf6f87729e13706ea4a40ba85b5fb9b9001622c7ecef939ff8a"},
                 "to": {"kind": "site", "siteId": "surface-site:bf76c85aa9c8d27c351b6fd2eb31bc676899b37324b7bd507d753b84680f7a68"}
@@ -227780,10 +227780,10 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 181,
+                  "line": 187,
                   "column": 14,
-                  "startLine": 181,
-                  "endLine": 214
+                  "startLine": 187,
+                  "endLine": 220
                 },
                 "from": {"kind": "site", "siteId": "surface-site:c7f291632ff45d863366ece52a29715bace26042d3bc552ddeb0df61b09d7fcb"},
                 "to": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"}
@@ -227792,23 +227792,23 @@
                 "kind": "render",
                 "source": {
                   "file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx",
-                  "line": 191,
+                  "line": 197,
                   "column": 17,
-                  "startLine": 182,
-                  "endLine": 213
+                  "startLine": 188,
+                  "endLine": 219
                 },
                 "from": {"kind": "site", "siteId": "surface-site:a695275fa0ed8160ea87e96509b76da7e2246fcc2a5816e4e047b8a31d0a0bf7"},
                 "to": {"kind": "site", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 191, "column": 28},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 197, "column": 28},
                 "from": {"kind": "site", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"},
                 "to": {"kind": "handler", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"}
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 194, "column": 21},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 200, "column": 21},
                 "from": {"kind": "handler", "siteId": "surface-site:4862fe348638c4b329ebeb452bc163b0f90ef629a860ddb8f4146c3a6ed1d1cf"},
                 "to": {
                   "kind": "node",
@@ -227817,7 +227817,7 @@
               },
               {
                 "kind": "invoke-prop",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "node",
                   "nodeId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect"
@@ -227843,7 +227843,7 @@
               },
               {
                 "kind": "invoke-handler",
-                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 83, "column": 5},
+                "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 89, "column": 5},
                 "from": {
                   "kind": "prop",
                   "ownerId": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput",
@@ -274611,22 +274611,22 @@
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/callback:useCallback:handleSearch",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 47, "column": 5},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 53, "column": 5},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleInputChange",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 76, "column": 29},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleKeyDown",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 90, "column": 25},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 96, "column": 25},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx#MemberSearchInput/handleSelect",
-        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 82, "column": 24},
+        "source": {"file": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx", "line": 88, "column": 24},
         "kind": "symbol"
       },
       {

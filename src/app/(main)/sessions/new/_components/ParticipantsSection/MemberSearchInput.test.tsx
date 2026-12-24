@@ -78,6 +78,19 @@ describe('MemberSearchInput', () => {
       expect(mockSearchUsersAction).toHaveBeenCalledWith('te');
     });
 
+    it('検索を待っている間に部品が消えたら、検索しない', () => {
+      const { unmount } = render(<MemberSearchInput {...defaultProps} />);
+      fireEvent.change(
+        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+        { target: { value: 'te' } },
+      );
+
+      unmount();
+      vi.advanceTimersByTime(300);
+
+      expect(mockSearchUsersAction).not.toHaveBeenCalled();
+    });
+
     it('1文字では検索されない', async () => {
       render(<MemberSearchInput {...defaultProps} />);
 
