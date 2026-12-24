@@ -14,7 +14,9 @@ export async function generateMetadata({
   const { id } = await params;
   const result = await getUserById(id);
 
-  if (!result.success || isNil(result.data)) {
+  // 取得の失敗では、利用者がいないとは分からない。題名は付けず、サイト名のままにする
+  if (!result.success) return {};
+  if (isNil(result.data)) {
     return {
       title: 'ユーザーが見つかりません',
     };
