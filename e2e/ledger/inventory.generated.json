@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "766b03bc121854f625f6b836c7ed16b90b8c6f29333f21e8c3ede8f41c66f45b",
+    "fingerprint": "a139b6b3a764100f49dfa9415de8c5870f8b19625811dcb34cc2885a9a583f2f",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1400,7 +1400,7 @@
       {"path": "src/components/blocks/AuthPrompt/styles.ts", "hash": "84c28351cc151b4078f630708f8703535a51e587842bf7b64498be335683be0f"},
       {"path": "src/components/blocks/BottomNav/BottomNav.tsx", "hash": "07ded799178b8b95b274ab17b1e4f8769d8ac9a33db57420e9cd0088295ef1dd"},
       {"path": "src/components/blocks/BottomNav/index.ts", "hash": "6c6664f6a81732814c9fff89402e7894110f2a4650dc5e900e7ea35bd5b2d3ff"},
-      {"path": "src/components/blocks/BottomNav/styles.ts", "hash": "82be6e73a558200297394968ea7ba01b7dead0e534f90b186e00676faf0f4c2e"},
+      {"path": "src/components/blocks/BottomNav/styles.ts", "hash": "42e0c92aebee12ff0baa07c7329898f89109c41f0c9b6afbf180253ba3d9bc44"},
       {"path": "src/components/blocks/BrowsePanel/BrowseCompactRowContent.tsx", "hash": "899000d0d0cbf8f2550a0539c45faafc6b1792907716b0f67541c1e7f588a98e"},
       {"path": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx", "hash": "70e463f66482133c711b16eff08cb47f47c2d1b9136e6ed7dcf9b3958ae19816"},
       {"path": "src/components/blocks/BrowsePanel/BrowsePanel.tsx", "hash": "1a4d16a96415b01df9174cf91567098060af9e429485df941e7a650f452ad740"},
@@ -1599,7 +1599,7 @@
       {"path": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx", "hash": "08bedff464e186319064fced7d14b4b00b79b240497049aeceb1b75cfcf0da94"},
       {"path": "src/components/blocks/SpeedDialFAB/index.ts", "hash": "63c0cd61e678b6f57fa1bd2307d7d34809f1ee72b47893e96dc8f1134bf2e133"},
       {"path": "src/components/blocks/SpeedDialFAB/share.ts", "hash": "27b90d021201afab1e057082f7ae5a02cc5f2e54554a0225221251d7fd01f217"},
-      {"path": "src/components/blocks/SpeedDialFAB/styles.ts", "hash": "9f3d872488717950907cde1f7b4493fc3c852bfbb586a07bc57d2537e3e6cc22"},
+      {"path": "src/components/blocks/SpeedDialFAB/styles.ts", "hash": "8f260685bb6a76175ebd2c5410fbb5e3da02a9932780f6e1637f7ffc7d2e0dc0"},
       {"path": "src/components/blocks/SpeedDialFAB/useSpeedDial.ts", "hash": "a252e0e6c9fbf11d58cbf73e71fec60d016969321cd5372a9a21b70cd9ebafc8"},
       {"path": "src/components/blocks/SystemMessage/SystemMessage.tsx", "hash": "e30505f795158a0f961597bfd7439f05cad14923ad15e9cd3791791a5bc5a81c"},
       {"path": "src/components/blocks/SystemMessage/index.ts", "hash": "fe3d1dc03ea169139505d07c9abf9d0a16acdc86d1ce4715ec45ed8c08c9d9e0"},
@@ -1707,7 +1707,7 @@
       {"path": "src/components/elements/slider/index.ts", "hash": "003f6e1fbebb82ccd604c17ef7e9f50e39cf2bdfdc080a85d2c75678879896f9"},
       {"path": "src/components/elements/slider/slider.tsx", "hash": "a3da494b52fd47172ba37211558c168a7542d81d857c55c6727005bf17ea2c87"},
       {"path": "src/components/elements/slider/styles.ts", "hash": "df3a3bcb75f1e72b3e0ffafa66675b7a00e5315fe0dd4227dd1d7962cfcf9afd"},
-      {"path": "src/components/elements/spinner/spinner.tsx", "hash": "97e8230738f0e35de27e3897325b99704e6f0fde52a64a74fb34b07357013894"},
+      {"path": "src/components/elements/spinner/spinner.tsx", "hash": "88f86fd2c997ee5b22d5ec725f9e310787b1c90d4f37a01487e3518df08e6a0d"},
       {"path": "src/components/elements/switch/index.ts", "hash": "28c39ae400e36096ee7b64745d9f2e99ffb63fce4e669d74ee4419cc34922946"},
       {"path": "src/components/elements/switch/styles.ts", "hash": "c0b049ce7057dc389fa55695d9549d1caa172a4b11162ab1a3c45bdd29a7428b"},
       {"path": "src/components/elements/switch/switch.tsx", "hash": "bba27fa3f98f263882c23e278d0c8202d9c29e72694d1bc3f094e762b5c0f23e"},
@@ -73856,7 +73856,7 @@
       "from": "module:src/components/blocks/BottomNav/styles.ts",
       "to": "module:styled-system/css/cva.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/BottomNav/styles.ts", "line": 318, "column": 31}
+      "source": {"file": "src/components/blocks/BottomNav/styles.ts", "line": 319, "column": 31}
     },
     {
       "from": "module:src/components/blocks/BottomNav/styles.ts",
@@ -73910,7 +73910,7 @@
       "from": "module:src/components/blocks/BottomNav/styles.ts",
       "to": "module:styled-system/types/recipe.d.ts",
       "kind": "uses",
-      "source": {"file": "src/components/blocks/BottomNav/styles.ts", "line": 318, "column": 31}
+      "source": {"file": "src/components/blocks/BottomNav/styles.ts", "line": 319, "column": 31}
     },
     {
       "from": "module:src/components/blocks/BottomNav/styles.ts",
@@ -261222,7 +261222,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 32, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 52, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
           "syntaxHash": "2ffca0f70ae620af87be03eaa1179f7106eddf0c89a6c6d41e8a373dfdcea390",
@@ -261234,7 +261234,7 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 33, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 53, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
           "syntaxHash": "f9c5fc9466d8aad0f1b64e3afae69a171a32f30169728d202501147e5eeec116",
@@ -261246,13 +261246,37 @@
       {
         "code": "SURFACE_UNRESOLVED_STORY_RENDER",
         "message": "CSFの明示renderを解決できません。",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 38, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 58, "column": 14},
         "anchor": {
           "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
           "syntaxHash": "28120495053791d83f06e633a81342330d10a29effa2cb424166d4ce8b970002",
           "occurrence": 0
         },
         "entry": {"kind": "storybook", "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SideMenuExpanded"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 75, "column": 14},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
+          "syntaxHash": "0aadc80e316fb2b3f468cd459be2f63bd3b2c90b5c7887b9e5ad2f6c7b0251ab",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#DialogOpen"},
+        "mountSiteIds": []
+      },
+      {
+        "code": "SURFACE_UNRESOLVED_STORY_RENDER",
+        "message": "CSFの明示renderを解決できません。",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 98, "column": 3},
+        "anchor": {
+          "ownerId": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
+          "syntaxHash": "69e0887c3b4a07c7ab6022fb6560080aa74ded5004fab49533ea23685b8b17b4",
+          "occurrence": 0
+        },
+        "entry": {"kind": "storybook", "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#DialogOpenMobile"},
         "mountSiteIds": []
       },
       {
@@ -277398,18 +277422,33 @@
         "kind": "symbol"
       },
       {
+        "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#DialogOpen/play",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 88, "column": 9},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#DialogOpenMobile/play",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 101, "column": 9},
+        "kind": "symbol"
+      },
+      {
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SideMenuExpanded/play",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 41, "column": 9},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 61, "column": 9},
+        "kind": "symbol"
+      },
+      {
+        "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#expectBelowBackdrop",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 37, "column": 29},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#meta/args/onLogout",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 21, "column": 15},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 24, "column": 15},
         "kind": "symbol"
       },
       {
         "id": "function:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#meta/render",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 24, "column": 11},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 27, "column": 11},
         "kind": "symbol"
       },
       {
@@ -292666,18 +292705,28 @@
         "kind": "entry"
       },
       {
+        "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#DialogOpen",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 75, "column": 14},
+        "kind": "entry"
+      },
+      {
+        "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#DialogOpenMobile",
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 98, "column": 3},
+        "kind": "entry"
+      },
+      {
         "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#Guest",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 33, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 53, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SideMenuExpanded",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 38, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 58, "column": 14},
         "kind": "entry"
       },
       {
         "id": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx#SignedIn",
-        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 32, "column": 14},
+        "source": {"file": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx", "line": 52, "column": 14},
         "kind": "entry"
       },
       {
