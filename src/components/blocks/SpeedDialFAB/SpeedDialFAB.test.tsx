@@ -21,6 +21,8 @@ vi.mock('@/hooks/useDiscordAuth', () => ({
   }),
 }));
 
+vi.mock('@/lib/supabase/client');
+
 vi.mock('../FeedbackModal', () => ({
   FeedbackModal: () => null,
 }));

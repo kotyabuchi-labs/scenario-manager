@@ -74,6 +74,7 @@ const createBrowserContext = (name: string, savedReturnTo: string | null) => {
     sessionStorage: {
       getItem: vi.fn().mockReturnValue(savedReturnTo),
       removeItem: vi.fn(),
+      setItem: vi.fn(),
     },
   };
   return {
@@ -163,7 +164,7 @@ describe('認証コールバックHTML', () => {
     script.runInNewContext(browser.context);
 
     expect(browser.browserWindow.location.replace).toHaveBeenCalledWith(
-      '/scenarios',
+      '/home',
     );
   });
 });

@@ -168,10 +168,7 @@ export const SessionActions = ({
     }
 
     if (action.dialog === 'participate' && currentUserId === null) {
-      openAuthPrompt({
-        message: '参加申請にはログインが必要です。',
-        returnTo: `${pathname}${search.size ? `?${search.toString()}` : ''}`,
-      });
+      openAuthPrompt({ message: '参加申請にはログインが必要です。' });
       return;
     }
     if (action.dialog) {

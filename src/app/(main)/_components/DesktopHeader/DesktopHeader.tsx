@@ -10,6 +10,7 @@ import { UserMenu } from './UserMenu';
 import { NotificationBell } from '@/components/blocks/NotificationBell';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
 import { useAuth } from '@/context';
@@ -31,7 +32,8 @@ const SECTION_LABELS = new Map([
  */
 export const DesktopHeader = () => {
   const pathname = usePathname();
-  const { user, discordMeta, isLoading, isAuthenticated } = useAuth();
+  const { user, discordMeta, isLoading, isAuthenticated, isUnavailable } =
+    useAuth();
   const { login } = useDiscordAuth();
 
   const [section = '', page, ...subpages] = pathname.split('/').filter(Boolean);
@@ -78,6 +80,8 @@ export const DesktopHeader = () => {
             displayName={user?.nickname ?? discordMeta?.displayName ?? 'ゲスト'}
             avatarUrl={user?.avatar ?? discordMeta?.avatarUrl ?? null}
           />
+        ) : isUnavailable ? (
+          <ViewerUnavailable />
         ) : (
           <Button
             variant="solid"

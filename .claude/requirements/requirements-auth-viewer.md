@@ -32,12 +32,13 @@
 - 利用者を確認できない理由の分け方と、理由ごとの文言
 - ログインを必要とするデータの取得の応答
 - 障害のときの初回の登録のダイアログの扱い
+- シナリオとセッションの作成ページで、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
 
 ### 範囲外
 
-- 画面ごとの失敗の表示: 機能ごとの要件定義書の ## 7
+- 上のほかの、画面ごとの失敗の表示: 機能ごとの要件定義書の ## 7
 - ログインと初回の登録の流れ: [requirements-auth.md](requirements-auth.md)、[requirements-profile.md](requirements-profile.md) の 5.4
-- ログインした直後に登録済みかどうかを調べる処理の失敗: GitHub Issue #218
+- ログインした直後に登録済みかどうかを調べる処理の失敗と、共通のヘッダー・ホームの表示: [requirements-auth.md](requirements-auth.md) の `auth.signup.lookup-failure`・`auth.error.*`
 
 ## 4. 利用者の流れ
 
@@ -68,6 +69,10 @@
   kind: behavior
   status: active
   statement: 登録済みの利用者がログインした状態で画面を開いたとき、利用者情報の取得に失敗しても、初回の登録のダイアログは開かない
+- id: auth.viewer.create-page-unavailable
+  kind: behavior
+  status: active
+  statement: 認証または利用者情報の取得に失敗した利用者がシナリオかセッションの作成ページを開くと、ログインの案内も入力欄も出ず、利用者を確認できなかった旨と再試行が表示される
 ```
 
 ## 8. 非機能要件
