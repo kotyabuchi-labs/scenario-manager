@@ -224,7 +224,7 @@ describe.sequential('シナリオの登録', () => {
           const { result, created } = await register(fixture, 'anonymous');
           expect(result).toEqual({
             success: false,
-            error: new Error('ログインが必要です'),
+            error: { reason: 'unauthenticated', message: 'ログインが必要です' },
           });
           expect(created).toEqual([]);
           completeIntegrationCheck(evidence, CREATE, 'authorization');
@@ -321,9 +321,9 @@ describe.sequential('シナリオの登録', () => {
           expect(sameName).toEqual({
             result: {
               success: false,
-              error: new Error(
-                '同じシステムに同名のシナリオが既に登録されています',
-              ),
+              error: {
+                message: '同じシステムに同名のシナリオが既に登録されています',
+              },
             },
             created: [],
           });
@@ -333,7 +333,7 @@ describe.sequential('シナリオの登録', () => {
           expect(sameUrl).toEqual({
             result: {
               success: false,
-              error: new Error('この配布URLのシナリオは既に登録されています'),
+              error: { message: 'この配布URLのシナリオは既に登録されています' },
             },
             created: [],
           });

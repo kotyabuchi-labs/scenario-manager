@@ -16,13 +16,6 @@ export const createSessionAction = fn<typeof Actions.createSessionAction>(
   },
 );
 
-export const createSessionAndRedirect = fn<
-  typeof Actions.createSessionAndRedirect
->(async () => {
-  await waitForMockAction();
-  return ok(undefined);
-});
-
 // 本物と同じく2文字から探し、名前に含むユーザーを返す
 export const searchUsersAction = fn<typeof Actions.searchUsersAction>(
   async (query) => {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isNil } from 'ramda';
 
 import { parseScenarioUrlAction } from '../actions';
+import { SCENARIO_PARSE_FAILED_MESSAGE } from '../parseFailedMessage';
 import { IMPORT_REVIEW_STATUS_ID, ImportReviewForm } from './ImportReviewForm';
 import { ImportSidebar } from './ImportSidebar';
 import { steps } from './ImportSteps';
@@ -43,17 +44,16 @@ export const ImportPageContent = ({
       setIsAutoParsing(true);
       setAutoParseError(null);
 
-      const result = await parseScenarioUrlAction(initialUrl);
-
-      if (controller.signal.aborted) return;
-
-      setIsAutoParsing(false);
-
-      if (result.success) {
-        setParsedData(result.data);
-      } else {
-        setAutoParseError(result.error.message);
+      try {
+        const result = await parseScenarioUrlAction(initialUrl);
+        if (controller.signal.aborted) return;
+        if (result.success) setParsedData(result.data);
+        else setAutoParseError(result.error.message);
+      } catch {
+        if (controller.signal.aborted) return;
+        setAutoParseError(SCENARIO_PARSE_FAILED_MESSAGE);
       }
+      setIsAutoParsing(false);
     };
 
     autoParse();

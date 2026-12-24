@@ -382,18 +382,6 @@
       "common.error.visibility-unknown",
       "common.error.write-result"
     ],
-    "action:src/app/(main)/sessions/new/actions.ts#createSessionAndRedirect": [
-      "common.error.action-reason",
-      "common.error.atomic-operation",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.precondition-read",
-      "common.error.retry-duplicate",
-      "common.error.safe-response",
-      "common.error.visibility-unknown",
-      "common.error.write-result"
-    ],
     "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction": [
       "common.error.auth-distinction",
       "common.error.authorization-unknown",

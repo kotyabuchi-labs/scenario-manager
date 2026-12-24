@@ -1,21 +1,23 @@
 'use server';
 
-import { redirect } from 'next/navigation';
-import { isNil } from 'ramda';
-
 import { getScenarioById, searchScenarios } from '../../scenarios/adapter';
 import { createSession } from './adapter';
-import { sessionFormSchema } from './schema';
+import { SESSION_CREATE_FAILED_MESSAGE, sessionFormSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
-import { getCurrentUser } from '@/db/currentUser';
+import { toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ScenarioWithRelations } from '@/app/(main)/scenarios/interface';
 import type { Database } from '@/db/types';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ScenarioSummary } from './interface';
 import type { SessionFormValues } from './schema';
+
+const logger = getAppLogger(['app', 'sessions']);
 
 type UserRow = Database['public']['Tables']['users']['Row'];
 
@@ -39,62 +41,29 @@ type CreateSessionActionResult = {
  */
 export const createSessionAction = async (
   input: SessionFormValues,
-): Promise<Result<CreateSessionActionResult>> => {
-  // 認証確認
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
+): Promise<Result<CreateSessionActionResult, SaveFailure>> => {
+  const user = await getCurrentUserId();
+  if (!user.success) return user;
 
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
-  }
-
-  // Zodバリデーション
   const parsed = sessionFormSchema.safeParse(input);
   if (!parsed.success) {
-    return err(
-      new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-    );
+    return err({
+      message: parsed.error.issues[0]?.message ?? SESSION_CREATE_FAILED_MESSAGE,
+    });
   }
 
-  // ユーザーIDを取得
-  const userResult = await getCurrentUser();
-  if (!userResult.success) {
-    return err(userResult.error);
-  }
-
-  if (isNil(userResult.data)) {
-    return err(new Error('ユーザーが見つかりません'));
-  }
-
-  // セッション作成
-  const createResult = await createSession(parsed.data, userResult.data.userId);
-
+  const createResult = await createSession(parsed.data, user.data);
   if (!createResult.success) {
-    return err(createResult.error);
+    logger.error`セッションを作成できませんでした: ${createResult.error}`;
+    return err(
+      toActionFailure(createResult.error, SESSION_CREATE_FAILED_MESSAGE),
+    );
   }
 
   // キャッシュの再検証
   revalidateSession(createResult.data.gameSessionId);
 
   return ok({ gameSessionId: createResult.data.gameSessionId });
-};
-
-/**
- * セッション作成後にリダイレクトするServer Action
- * 成功時はリダイレクト、失敗時はResult<void>でエラーを返す
- */
-export const createSessionAndRedirect = async (
-  input: SessionFormValues,
-): Promise<Result<void>> => {
-  const result = await createSessionAction(input);
-
-  if (!result.success) {
-    return err(result.error);
-  }
-
-  redirect(`/sessions/${result.data.gameSessionId}`);
 };
 
 /**

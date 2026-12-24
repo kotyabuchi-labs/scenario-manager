@@ -345,12 +345,15 @@ export const checkScenarioNameDuplicate = async (params: {
 }): Promise<Result<{ isDuplicate: boolean; existingScenarioId?: string }>> => {
   try {
     const supabase = await createDbClient();
-    const { data: existing } = await supabase
+    const { data: existing, error } = await supabase
       .from('scenarios')
       .select('scenario_id')
       .eq('scenario_system_id', params.scenarioSystemId)
       .eq('name', params.name)
+      .limit(1)
       .maybeSingle();
+
+    if (!isNil(error)) return err(new Error(error.message));
 
     if (existing) {
       return ok({
@@ -389,11 +392,14 @@ export const checkDistributeUrlDuplicate = async (params: {
     const normalizedUrl = params.distributeUrl.replace(/\/+$/, '');
 
     const supabase = await createDbClient();
-    const { data: existing } = await supabase
+    const { data: existing, error } = await supabase
       .from('scenarios')
       .select('scenario_id, name')
       .eq('distribute_url', normalizedUrl)
+      .limit(1)
       .maybeSingle();
+
+    if (!isNil(error)) return err(new Error(error.message));
 
     if (existing) {
       return ok({
@@ -447,7 +453,7 @@ export const createScenario = async (
     });
 
     if (insertError) {
-      return err(new Error('シナリオの作成に失敗しました'));
+      return err(new Error(insertError.message));
     }
 
     // タグがある場合は紐付け

@@ -14,7 +14,8 @@ import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getCurrentUser } from '@/db/currentUser';
 import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
-import { ok, type Result } from '@/types/result';
+import { checkRateLimit } from '@/lib/rateLimit';
+import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
 import type { UserRow } from '@/db/helpers';
@@ -420,6 +421,96 @@ describe('登録', () => {
       expect(submit()).toBeEnabled();
     },
   );
+});
+
+describe('登録の失敗', () => {
+  const LIMIT_MESSAGE = 'しばらく時間をおいてから再度お試しください';
+
+  it(
+    '保存に失敗すると、入力を保ったまま知らせて、もう一度登録できる',
+    { meta: { criteria: ['scenarios.new.error.save-failed'] } },
+    () =>
+      forEachCase(
+        [
+          () =>
+            vi
+              .mocked(adapter.createScenario)
+              .mockResolvedValueOnce(err(new Error('connection refused'))),
+          () =>
+            vi
+              .mocked(adapter.checkScenarioNameDuplicate)
+              .mockResolvedValueOnce(err(new Error('connection refused'))),
+        ],
+        async (failOnce) => {
+          failOnce();
+          const user = await openForm();
+          await fillRequired(user);
+          await user.type(textbox('作者名'), '灯台文庫');
+          await user.click(submit());
+
+          expect(
+            await screen.findByText('シナリオの作成に失敗しました'),
+          ).toBeVisible();
+          expect(screen.queryByText(/connection refused/)).toBeNull();
+          expect(push).not.toHaveBeenCalled();
+          expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+          expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+          expect(
+            within(handout()).getByRole('radio', { name: '秘匿' }),
+          ).toBeChecked();
+          expect(textbox('作者名')).toHaveValue('灯台文庫');
+
+          await user.click(
+            await screen.findByRole('button', { name: '登録する' }),
+          );
+          await waitFor(() =>
+            expect(push).toHaveBeenCalledExactlyOnceWith(
+              `/scenarios/${SCENARIO_ID}`,
+            ),
+          );
+        },
+      ),
+  );
+
+  it(
+    '回数の上限に達していると、入力を保ったまま時間をおくよう知らせ、数値は出さない',
+    { meta: { criteria: ['scenarios.new.error.limit-reached'] } },
+    async () => {
+      for (let index = 0; index < 5; index += 1)
+        await checkRateLimit({
+          userId: `viewer-${viewerCount}`,
+          action: 'create_scenario',
+          userRole: 'MEMBER',
+        });
+      const user = await openForm();
+      await fillRequired(user);
+      await user.click(submit());
+
+      const message = await screen.findByText(LIMIT_MESSAGE);
+      expect(message).toBeVisible();
+      expect(message.textContent).toBe(LIMIT_MESSAGE);
+      expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+      expect(adapter.createScenario).not.toHaveBeenCalled();
+    },
+  );
+
+  it('利用者を確認できないと、ログインを促さずに、時間をおくよう知らせる', async () => {
+    const user = await openForm();
+    await fillRequired(user);
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: new Error('fetch failed'),
+    });
+    await user.click(submit());
+
+    expect(
+      await screen.findByText(
+        '利用者を確認できませんでした。時間をおいて再度お試しください',
+      ),
+    ).toBeVisible();
+    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    expect(adapter.createScenario).not.toHaveBeenCalled();
+  });
 });
 
 describe('入力の検証', () => {
