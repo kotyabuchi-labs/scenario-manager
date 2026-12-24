@@ -6,6 +6,7 @@ import * as styles from './styles';
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
+import { USER_NAME_RULE, USER_NAME_TAKEN_MESSAGE } from '@/lib/profileFields';
 
 import type { ComponentProps } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -35,7 +36,9 @@ export const SignupBasicForm = ({
   const userNameId = `${formId}-username`;
   const userNameHintId = `${userNameId}-hint`;
   const userNameUnavailableId = `${userNameId}-unavailable`;
+  const userNameErrorId = `${userNameId}-error`;
   const nicknameId = `${formId}-nickname`;
+  const nicknameErrorId = `${nicknameId}-error`;
   const isUserNameUnavailable =
     !isCheckingUserName && userNameAvailable === false;
   const hasUserNameError = !isNil(errors.userName);
@@ -63,6 +66,7 @@ export const SignupBasicForm = ({
         required
         requiredText="必須"
         error={errors.userName}
+        errorId={userNameErrorId}
       >
         <Input
           id={userNameId}
@@ -73,15 +77,17 @@ export const SignupBasicForm = ({
           required
           hasError={hasUserNameError}
           aria-invalid={hasUserNameError || isUserNameUnavailable}
-          aria-describedby={
-            isUserNameUnavailable
-              ? `${userNameHintId} ${userNameUnavailableId}`
-              : userNameHintId
-          }
+          aria-describedby={[
+            userNameHintId,
+            hasUserNameError && userNameErrorId,
+            isUserNameUnavailable && userNameUnavailableId,
+          ]
+            .filter(Boolean)
+            .join(' ')}
           {...register('userName')}
         />
         <span id={userNameHintId} className={styles.fieldHint}>
-          英数字とアンダースコア（3〜20文字）
+          {USER_NAME_RULE}
         </span>
         {isCheckingUserName && (
           <output className={styles.fieldHint}>確認中...</output>
@@ -94,7 +100,7 @@ export const SignupBasicForm = ({
         )}
         {isUserNameUnavailable && (
           <output id={userNameUnavailableId} className={styles.errorText}>
-            このユーザーIDは既に使用されています
+            {USER_NAME_TAKEN_MESSAGE}
           </output>
         )}
       </FormField>
@@ -105,6 +111,7 @@ export const SignupBasicForm = ({
         required
         requiredText="必須"
         error={errors.nickname}
+        errorId={nicknameErrorId}
       >
         <Input
           id={nicknameId}
@@ -115,6 +122,7 @@ export const SignupBasicForm = ({
           required
           hasError={hasNicknameError}
           aria-invalid={hasNicknameError}
+          aria-describedby={hasNicknameError ? nicknameErrorId : undefined}
           {...register('nickname')}
         />
       </FormField>

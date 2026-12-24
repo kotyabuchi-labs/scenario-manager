@@ -1,0 +1,452 @@
+import { isNil } from 'ramda';
+import { ulid } from 'ulid';
+import { describe, expect, test } from 'vitest';
+
+import { updateProfile } from '../actions';
+import { getProfileViewModel } from '../viewModel';
+
+import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import {
+  createIntegrationAdminClient,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
+import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
+import { registerUser } from '@/components/blocks/SignupModal/actions';
+
+import type { TestContext } from 'vitest';
+import type {
+  NotificationIntegrationFixture,
+  NotificationUser,
+} from '@/__tests__/helpers/integrationFixture';
+import type { Database } from '@/db/types';
+
+const UPDATE = 'action:src/app/(main)/profile/actions.ts#updateProfile';
+const REGISTER =
+  'action:src/components/blocks/SignupModal/actions.ts#registerUser';
+const TAKEN = 'このユーザーIDは既に使用されています';
+
+type UserRow = Database['public']['Tables']['users']['Row'];
+type Fixture = NotificationIntegrationFixture;
+
+/** ほかの利用者の行が変わっていないことまで見るため、RLS を通さずに全員の行を読む。 */
+const readUsers = async () => {
+  const { data, error } = await createIntegrationAdminClient()
+    .from('users')
+    .select('*')
+    .order('user_id');
+  if (isNil(data)) throw error;
+  return data;
+};
+
+const appUserId = (fixture: Fixture, kind: NotificationUser) =>
+  fixture.actors[kind].identity.appUserId;
+
+const asUser = <T>(
+  fixture: Fixture,
+  kind: keyof Fixture['actors'],
+  operation: () => Promise<T>,
+) =>
+  withIntegrationRequest(
+    fixture.actors[kind],
+    fixture.journal.ownerTag,
+    operation,
+  );
+
+/** 利用者のページを本人が開いたときに、画面へ渡る利用者の表示データ。 */
+const openUserPage = async (userId: string) => {
+  const result = await getUserViewModel(userId);
+  if (!result.success) throw result.error;
+  return result.data?.user;
+};
+
+/** 重ならないユーザーID。ユーザーIDの規則に合わせ、32文字に収める。 */
+const uniqueUserName = () => `T.${ulid()}`;
+
+const run = (
+  context: TestContext,
+  actor: keyof Fixture['actors'],
+  operation: Parameters<typeof withNotificationIntegrationFixture>[2],
+) =>
+  withNotificationIntegrationFixture(
+    context,
+    [{ role: 'operator', actor }],
+    operation,
+  );
+
+/** 操作の間に作られた行を消し、fixture が作った行に戻す。 */
+const restoreUserRow = async (row: UserRow) => {
+  const admin = createIntegrationAdminClient();
+  const removed = await admin
+    .from('users')
+    .delete()
+    .eq('auth_user_id', row.auth_user_id);
+  if (!isNil(removed.error)) throw removed.error;
+  const { error } = await admin.from('users').insert(row);
+  if (!isNil(error)) throw error;
+};
+
+/** 利用者の行だけを消して未登録の状態にし、その本人の request の中で操作して、元の行に戻す。 */
+const withoutUserRow = (
+  fixture: Fixture,
+  kind: NotificationUser,
+  operation: () => Promise<void>,
+) =>
+  // request は始めるときに登録済みの本人かを確かめるので、行を消すのは request の中で行う
+  asUser(fixture, kind, async () => {
+    const removed = await createIntegrationAdminClient()
+      .from('users')
+      .delete()
+      .eq('user_id', appUserId(fixture, kind))
+      .select('*')
+      .single();
+    const row = removed.data;
+    if (isNil(row)) throw removed.error;
+    try {
+      await operation();
+    } finally {
+      await restoreUserRow(row);
+    }
+  });
+
+describe.sequential('プロフィールの更新', () => {
+  test(
+    '保存した値が、開き直したプロフィール設定と自分の利用者のページに出て、ほかの人の行は変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-update-persists',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'creator-only', async (fixture, evidence) => {
+        const userId = appUserId(fixture, 'creator-only');
+        const others = async () =>
+          (await readUsers()).filter(({ user_id }) => user_id !== userId);
+        const before = await others();
+        const userName = uniqueUserName();
+
+        for (const [bio, savedBio] of [
+          ['週末に遊んでいます。', '週末に遊んでいます。'],
+          ['', null],
+        ] as const) {
+          const input = { userName, nickname: '新しい名前', bio };
+          const saved = { ...input, bio: savedBio };
+          expect(
+            await asUser(fixture, 'creator-only', () => updateProfile(input)),
+          ).toEqual({ success: true, data: undefined });
+
+          const settings = await asUser(
+            fixture,
+            'creator-only',
+            getProfileViewModel,
+          );
+          expect(settings?.user).toMatchObject(saved);
+          expect(
+            await asUser(fixture, 'creator-only', () => openUserPage(userId)),
+          ).toMatchObject(saved);
+        }
+        expect(await others()).toEqual(before);
+        completeIntegrationCheck(evidence, UPDATE, 'persist');
+      });
+    },
+  );
+
+  test(
+    'ログインしていない呼び出しは拒否され、どの利用者のプロフィールも変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-update-guest-deny',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'anonymous', async (fixture, evidence) => {
+        const before = await readUsers();
+
+        expect(
+          await asUser(fixture, 'anonymous', () =>
+            updateProfile({
+              userName: uniqueUserName(),
+              nickname: '名前',
+              bio: '',
+            }),
+          ),
+        ).toMatchObject({
+          success: false,
+          error: { reason: 'unauthenticated' },
+        });
+        await fixture.actors.anonymous.client
+          .from('users')
+          .update({ nickname: '名前' })
+          .eq('user_id', appUserId(fixture, 'creator-only'));
+
+        expect(await readUsers()).toEqual(before);
+        completeIntegrationCheck(evidence, UPDATE, 'authorization');
+      });
+    },
+  );
+
+  test(
+    'DB を直接呼んでも、他人のプロフィールと、自分の権限・認証の情報は書き換えられない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-update-direct-deny',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const before = await readUsers();
+        const { client } = fixture.actors.outsider;
+        const update = (
+          userId: string,
+          values: Database['public']['Tables']['users']['Update'],
+        ) =>
+          client
+            .from('users')
+            .update(values)
+            .eq('user_id', userId)
+            .select('user_id');
+
+        for (const values of [
+          { nickname: '書き換え' },
+          { user_name: uniqueUserName() },
+          { bio: '書き換え' },
+        ]) {
+          const { data } = await update(
+            appUserId(fixture, 'creator-only'),
+            values,
+          );
+          expect(data ?? []).toEqual([]);
+        }
+        for (const values of [
+          { role: 'MODERATOR' },
+          { auth_user_id: crypto.randomUUID() },
+          { discord_account_id: '999999999999999999' },
+        ] as const) {
+          const { error } = await update(
+            appUserId(fixture, 'outsider'),
+            values,
+          );
+          expect(error?.code).toBe('42501');
+        }
+
+        expect(await readUsers()).toEqual(before);
+        completeIntegrationCheck(evidence, UPDATE, 'authorization');
+      });
+    },
+  );
+
+  test(
+    '使われているユーザーIDには、画面からも DB の直接の書き込みでも変えられない。大文字と小文字が違えば変えられる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-user-name-unique',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'creator-only', async (fixture, evidence) => {
+        const taken = uniqueUserName();
+        const values = { nickname: '名前', bio: '' };
+        expect(
+          await asUser(fixture, 'outsider', () =>
+            updateProfile({ ...values, userName: taken }),
+          ),
+        ).toEqual({ success: true, data: undefined });
+        const before = await readUsers();
+
+        expect(
+          await asUser(fixture, 'creator-only', () =>
+            updateProfile({ ...values, userName: taken }),
+          ),
+        ).toEqual({ success: false, error: { message: TAKEN } });
+        const direct = await fixture.actors['creator-only'].client
+          .from('users')
+          .update({ user_name: taken })
+          .eq('user_id', appUserId(fixture, 'creator-only'));
+        expect(direct.error?.code).toBe('23505');
+        expect(await readUsers()).toEqual(before);
+
+        const lowerCase = taken.toLowerCase();
+        expect(lowerCase).not.toBe(taken);
+        expect(
+          await asUser(fixture, 'creator-only', () =>
+            updateProfile({ ...values, userName: lowerCase }),
+          ),
+        ).toEqual({ success: true, data: undefined });
+        const names = (await readUsers()).map(({ user_name }) => user_name);
+        expect(names).toEqual(expect.arrayContaining([taken, lowerCase]));
+        completeIntegrationCheck(evidence, UPDATE, 'validation');
+      });
+    },
+  );
+});
+
+describe.sequential('初回の登録', () => {
+  const input = (userName = uniqueUserName()) => ({
+    userName,
+    nickname: 'はじめて',
+    bio: 'はじめまして。',
+    favoriteScenarios: '',
+    discordDmEnabled: false,
+  });
+
+  test(
+    'ログインしていない呼び出しは拒否され、利用者は作られない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-guest-deny',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'anonymous', async (fixture, evidence) => {
+        const before = await readUsers();
+
+        expect(
+          (await asUser(fixture, 'anonymous', () => registerUser(input())))
+            .success,
+        ).toBe(false);
+        const direct = await fixture.actors.anonymous.client.rpc(
+          'register_current_user',
+          {
+            p_user_id: '01HSIGNUP00000000000000001',
+            p_user_name: uniqueUserName(),
+            p_nickname: '名前',
+            p_dm_enabled: false,
+          },
+        );
+        expect(direct.error?.code).toBe('42501');
+
+        expect(await readUsers()).toEqual(before);
+        completeIntegrationCheck(evidence, REGISTER, 'authorization');
+      });
+    },
+  );
+
+  test(
+    '登録した値が自分の利用者のページに出て、もう一度登録しても2人目は作られない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-persists',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const { identity } = fixture.actors.outsider;
+        await withoutUserRow(fixture, 'outsider', async () => {
+          const before = await readUsers();
+          const [other] = before;
+          if (isNil(other)) throw new Error('ほかの利用者がいません');
+          expect(await registerUser(input(other.user_name))).toEqual({
+            success: false,
+            field: 'userName',
+            error: TAKEN,
+          });
+          expect(await readUsers()).toEqual(before);
+
+          const first = input();
+          const result = await registerUser(first);
+          if (!result.success) throw new Error(result.error);
+
+          expect(await openUserPage(result.userId)).toMatchObject({
+            userName: first.userName,
+            nickname: first.nickname,
+            bio: first.bio,
+          });
+
+          const registered = await readUsers();
+          expect(
+            registered.filter(
+              ({ auth_user_id }) => auth_user_id === identity.authUserId,
+            ),
+          ).toEqual([
+            expect.objectContaining({
+              user_id: result.userId,
+              role: 'MEMBER',
+            }),
+          ]);
+          expect((await registerUser(input())).success).toBe(false);
+          expect(await readUsers()).toEqual(registered);
+        });
+        completeIntegrationCheck(evidence, REGISTER, 'persist');
+        completeIntegrationCheck(evidence, REGISTER, 'validation');
+      });
+    },
+  );
+
+  test(
+    'DB を直接呼んでも、他人の Discord のアカウント ID や、一般以外の権限を持つ利用者は作れない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-own-account',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const { client, identity } = fixture.actors.outsider;
+        await withoutUserRow(fixture, 'outsider', async () => {
+          const before = await readUsers();
+          const row = {
+            user_id: '01HSIGNUP00000000000000002',
+            auth_user_id: identity.authUserId,
+            user_name: uniqueUserName(),
+            nickname: '名前',
+          };
+          for (const extra of [
+            { discord_account_id: '999999999999999999' },
+            { role: 'MODERATOR' },
+          ] as const) {
+            const inserted = await client
+              .from('users')
+              .insert({ ...row, ...extra });
+            expect(inserted.error?.code).toBe('42501');
+
+            // 登録の関数には、アカウント ID や権限を渡す口が無い
+            const named = {
+              p_user_id: row.user_id,
+              p_user_name: row.user_name,
+              p_nickname: row.nickname,
+              p_dm_enabled: false,
+              ...Object.fromEntries(
+                Object.entries(extra).map(([key, value]) => [
+                  `p_${key}`,
+                  value,
+                ]),
+              ),
+            };
+            const called = await client.rpc('register_current_user', named);
+            expect(called.error?.code).toBe('PGRST202');
+          }
+          expect(await readUsers()).toEqual(before);
+        });
+        completeIntegrationCheck(evidence, REGISTER, 'authorization');
+      });
+    },
+  );
+});

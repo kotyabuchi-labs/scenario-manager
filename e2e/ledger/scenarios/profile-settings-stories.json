@@ -1,0 +1,86 @@
+[
+  {
+    "scenarioId": "profile-settings-stories",
+    "title": "プロフィール設定の並び方と入力エラーの見た目",
+    "cases": [
+      {
+        "caseId": "storybook-profile-layout-desktop",
+        "title": "PC のプロフィール設定は、見え方の面を左、編集の面を右に並べる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.layout.pc"]
+      },
+      {
+        "caseId": "storybook-profile-layout-mobile",
+        "title": "スマホのプロフィール設定は、見え方のあとに編集を並べ、更新の段を画面の下に固定する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.layout.mobile"]
+      },
+      {
+        "caseId": "storybook-profile-bio-error",
+        "title": "自己紹介が500文字を超えると、エラーの文言が出て、文字数がエラーの色になる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:3aaf81f44346594d6b22d07596893dcd51fa13f3ce8ab6d17f6fb14773768968",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "bio-error-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.input.bio-error-message"]
+      }
+    ]
+  }
+]

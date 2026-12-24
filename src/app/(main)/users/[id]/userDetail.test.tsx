@@ -348,7 +348,11 @@ describe('プロフィールの面', () => {
 
   it(
     '自己紹介が空か空白だけなら、まだ無いことを表示する',
-    { meta: { criteria: ['users.profile.bio-empty'] } },
+    {
+      meta: {
+        criteria: ['users.profile.bio-empty', 'profile.update.bio-cleared'],
+      },
+    },
     () =>
       forEachCase([null, '', ' \n　'], async (bio) => {
         await openPage({ user: { bio } });

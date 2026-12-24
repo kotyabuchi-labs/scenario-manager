@@ -17,7 +17,6 @@ const meta = {
   },
   args: {
     isAuthenticated: true,
-    onLogout: async () => {},
     children: <h1>セッション</h1>,
   },
   render: (args) => (

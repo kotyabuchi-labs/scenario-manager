@@ -3292,7 +3292,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
       "profile": "app",
-      "fingerprint": "70e8bb477a822781153288d2faf7517011d8ce59cd24bc608d7e296a1e290cc2",
+      "fingerprint": "8fe883d82d26985f713fefd6c739f585d6f76ab2ca2a0e8de8345b22ce9c7634",
       "serialGroup": "serial:adab298719503e0c74469049909758ab9edeb2117d3233b169651424ac313f3e",
       "caseId": "redesign-auth-profile-edit",
       "variant": "empty-user-id",
@@ -3310,7 +3310,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"表示名を変更して送信すると成功メッセージが表示される\"],0]",
       "profile": "app",
-      "fingerprint": "c68686fa192d2560d38a4285cd269c465ee715ea215adb3f0b7d304118bb6501",
+      "fingerprint": "f8a778d9575fec64af4529045a4c3fcab4d4c2eac6ccc920001af9eba278254b",
       "serialGroup": "serial:adab298719503e0c74469049909758ab9edeb2117d3233b169651424ac313f3e",
       "caseId": "redesign-auth-profile-edit",
       "variant": "display-name",
@@ -6221,7 +6221,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
       "profile": "app",
-      "fingerprint": "70e8bb477a822781153288d2faf7517011d8ce59cd24bc608d7e296a1e290cc2",
+      "fingerprint": "8fe883d82d26985f713fefd6c739f585d6f76ab2ca2a0e8de8345b22ce9c7634",
       "serialGroup": "serial:ef1c203acb7dace8c9f01bacb9a5409b191cd14c01ce9fe7006f0fc2150bb061",
       "caseId": "redesign-auth-profile-edit",
       "variant": "empty-user-id",
@@ -6239,7 +6239,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"表示名を変更して送信すると成功メッセージが表示される\"],0]",
       "profile": "app",
-      "fingerprint": "c68686fa192d2560d38a4285cd269c465ee715ea215adb3f0b7d304118bb6501",
+      "fingerprint": "f8a778d9575fec64af4529045a4c3fcab4d4c2eac6ccc920001af9eba278254b",
       "serialGroup": "serial:ef1c203acb7dace8c9f01bacb9a5409b191cd14c01ce9fe7006f0fc2150bb061",
       "caseId": "redesign-auth-profile-edit",
       "variant": "display-name",
@@ -7466,6 +7466,40 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/profile-logout.spec.ts",
+      "titlePath": [
+        "PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-logout.spec.ts\",[\"PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "14f3cb86b6f2465364440c103570f23ce20740e6a8c9ea00fe9228b5095063a6",
+      "serialGroup": null,
+      "caseId": "header-logout",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/profile-logout.spec.ts",
+      "titlePath": [
+        "プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-logout.spec.ts\",[\"プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "0092a7132f515b399db409e4afd4ea9fa814b5f3e2dd8318105a4016d54b321a",
+      "serialGroup": null,
+      "caseId": "profile-logout",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/scenario-create.spec.ts",
       "titlePath": [
         "「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る"
@@ -7734,6 +7768,23 @@
       "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
       "serialGroup": null,
       "caseId": "profile-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/profile-logout.spec.ts",
+      "titlePath": [
+        "プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/profile-logout.spec.ts\",[\"プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "0092a7132f515b399db409e4afd4ea9fa814b5f3e2dd8318105a4016d54b321a",
+      "serialGroup": null,
+      "caseId": "profile-logout",
       "variant": "recipient",
       "binding": "main"
     },
@@ -9302,6 +9353,57 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/profile-settings.spec.ts",
+      "titlePath": [
+        "PC のプロフィール設定は、見え方の面を左、編集の面を右に並べる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/profile-settings.spec.ts\",[\"PC のプロフィール設定は、見え方の面を左、編集の面を右に並べる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1aae74ee350490c9e3206c5abfeaf51ad9c7ea948ee85eee1a47603fbe85d24b",
+      "serialGroup": null,
+      "caseId": "storybook-profile-layout-desktop",
+      "variant": "layout-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/profile-settings.spec.ts",
+      "titlePath": [
+        "スマホのプロフィール設定は、見え方のあとに編集を並べ、更新の段を画面の下に固定する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/profile-settings.spec.ts\",[\"スマホのプロフィール設定は、見え方のあとに編集を並べ、更新の段を画面の下に固定する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e15e20b9abf29e4c6cb1046f2f79b1f5a16b026ff62fc1baef4762975319b393",
+      "serialGroup": null,
+      "caseId": "storybook-profile-layout-mobile",
+      "variant": "layout-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/profile-settings.spec.ts",
+      "titlePath": [
+        "自己紹介が500文字を超えると、エラーの文言が出て、文字数がエラーの色になる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/profile-settings.spec.ts\",[\"自己紹介が500文字を超えると、エラーの文言が出て、文字数がエラーの色になる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "850c833a871758c18109a7aa7ee8575208a8de73a7f19a3d3519c7cd7239bd37",
+      "serialGroup": null,
+      "caseId": "storybook-profile-bio-error",
+      "variant": "bio-error-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/recruitment-compact-filter.spec.ts",
       "titlePath": [
         "募集詳細の左の絞り込みは、Tab で詳細へ移っても閉じず、適用できない理由を見える位置に出す"
@@ -9729,15 +9831,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "3ルートのエラーと再試行を1920pxで確認する"
+        "4ルートのエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"3ルートのエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"4ルートのエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8eed2402197835951331b49721aa9f7cd6fb3e6c7df9d32e3121eaa871c92823",
+      "fingerprint": "2f363d8eeb2f4aceda21071ef0d64faff03b48d13b60a3b1fe0f4c1d3a9f3551",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9746,15 +9848,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "3ルートのエラーと再試行を390pxで確認する"
+        "4ルートのエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"3ルートのエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"4ルートのエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8eed2402197835951331b49721aa9f7cd6fb3e6c7df9d32e3121eaa871c92823",
+      "fingerprint": "2f363d8eeb2f4aceda21071ef0d64faff03b48d13b60a3b1fe0f4c1d3a9f3551",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",

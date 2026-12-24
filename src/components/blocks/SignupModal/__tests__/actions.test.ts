@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerUser } from '../actions';
-import { SIGNUP_DETAILS_MAX_LENGTH } from '../schema';
+
+import { PROFILE_TEXT_MAX_LENGTH } from '@/lib/profileFields';
 
 const {
   createClient,
@@ -169,14 +170,14 @@ describe('registerUser', () => {
   it.each([
     {
       input: { ...basicProfile, userName: '', nickname: '' },
-      message: 'ユーザーIDを入力してください',
+      message: 'ユーザーIDは2文字以上で入力してください',
     },
     {
       input: {
         ...basicProfile,
-        bio: 'あ'.repeat(SIGNUP_DETAILS_MAX_LENGTH + 1),
+        bio: 'あ'.repeat(PROFILE_TEXT_MAX_LENGTH + 1),
       },
-      message: `自己紹介は${SIGNUP_DETAILS_MAX_LENGTH}文字以内で入力してください`,
+      message: `自己紹介は${PROFILE_TEXT_MAX_LENGTH}文字以内で入力してください`,
     },
   ])('入力が無効なら最初のエラーを返す（%#）', async ({ input, message }) => {
     expect(await registerUser(input)).toEqual({

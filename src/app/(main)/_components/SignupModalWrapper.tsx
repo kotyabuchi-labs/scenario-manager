@@ -16,7 +16,7 @@ export const SignupModalWrapper = () => {
       setUser({
         userId: '',
         discordId: discordMeta.discordId,
-        nickname: discordMeta.userName ?? '',
+        nickname: discordMeta.displayName ?? '',
         avatar: discordMeta.avatarUrl,
         role: 'MEMBER',
       });

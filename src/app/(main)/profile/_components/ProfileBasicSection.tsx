@@ -1,14 +1,14 @@
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isNil } from 'ramda';
 
-import { type ProfileFormValues, profileFormSchema } from './schema';
 import * as styles from './styles';
 
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Input } from '@/components/elements/input';
 import { Textarea } from '@/components/elements/textarea';
+import { PROFILE_TEXT_MAX_LENGTH, USER_NAME_RULE } from '@/lib/profileFields';
 
-const BIO_MAX_LENGTH = profileFormSchema.shape.bio.maxLength;
+import type { ProfileFormValues } from './schema';
 
 type ProfileBasicSectionProps = {
   isPending: boolean;
@@ -75,7 +75,7 @@ export const ProfileBasicSection = ({
           />
           <div id="userName-hint" className={styles.field_hint}>
             {isNil(errors.userName) ? (
-              '英数字とアンダースコア、3〜30文字。プロフィールのURLになります'
+              `${USER_NAME_RULE}。プロフィールのURLになります`
             ) : (
               <FieldError error={errors.userName} />
             )}
@@ -103,7 +103,7 @@ export const ProfileBasicSection = ({
           className={styles.field_count}
           data-invalid={bioHasError}
         >
-          {bio.length} / {BIO_MAX_LENGTH}
+          {bio.length} / {PROFILE_TEXT_MAX_LENGTH}
         </span>
         {bioHasError ? (
           <div id="bio-error">

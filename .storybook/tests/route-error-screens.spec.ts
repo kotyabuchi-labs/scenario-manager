@@ -9,11 +9,15 @@ const routes = [
   { name: '募集', message: 'セッションの取得に失敗しました' },
   { name: 'セッション', message: 'セッションの取得に失敗しました' },
   { name: '公開プロフィール', message: '公開プロフィールの取得に失敗しました' },
+  {
+    name: 'プロフィール設定',
+    message: 'プロフィールの取得に失敗しました',
+  },
 ] as const;
 
 for (const { variant, viewport } of viewports) {
   test(
-    `3ルートのエラーと再試行を${viewport.width}pxで確認する`,
+    `4ルートのエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',
@@ -41,8 +45,8 @@ for (const { variant, viewport } of viewports) {
         });
       }
 
-      await expect(canvas.locator('[data-retry-count]')).toHaveCount(3);
-      await expect(canvas.locator('[data-retry-count="1"]')).toHaveCount(3);
+      await expect(canvas.locator('[data-retry-count]')).toHaveCount(4);
+      await expect(canvas.locator('[data-retry-count="1"]')).toHaveCount(4);
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(viewport.width);

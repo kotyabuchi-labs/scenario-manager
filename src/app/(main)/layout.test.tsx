@@ -1,11 +1,15 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SignupModalWrapper } from './_components/SignupModalWrapper';
 import MainLayout from './layout';
 
 const { authUser, serverRow, browserRow, listeners } = vi.hoisted(() => ({
-  authUser: { id: 'auth-1', identities: [], user_metadata: {} },
+  authUser: {
+    id: 'auth-1',
+    identities: [],
+    user_metadata: {} as Record<string, unknown>,
+  },
   serverRow: vi.fn(),
   browserRow: vi.fn(),
   listeners: [] as ((event: string) => void)[],
@@ -49,6 +53,7 @@ describe('初回の登録のダイアログ', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     listeners.length = 0;
+    authUser.user_metadata = {};
   });
 
   it('利用者の行が無いと確認できた人には開く', async () => {
@@ -83,6 +88,39 @@ describe('初回の登録のダイアログ', () => {
       await refetchOnSignedIn();
       expect(browserRow).toHaveBeenCalled();
       expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
+  it(
+    'ユーザーIDの欄に Discord のユーザー名、表示名の欄に Discord の表示名が入っている',
+    { meta: { criteria: ['profile.signup.defaults'] } },
+    async () => {
+      authUser.user_metadata = {
+        full_name: 'Akane.trpg_1',
+        name: 'akane.trpg_1#0',
+        custom_claims: { global_name: 'あかね（卓募集中）' },
+      };
+      const expectDefaults = async () => {
+        const dialog = within(await screen.findByRole('dialog'));
+        expect(
+          dialog.getByRole('textbox', { name: /^ユーザーID/ }),
+        ).toHaveValue('Akane.trpg_1');
+        expect(dialog.getByRole('textbox', { name: /^表示名/ })).toHaveValue(
+          'あかね（卓募集中）',
+        );
+      };
+
+      serverRow.mockResolvedValue(NO_ROW);
+      await openPage();
+      await expectDefaults();
+      cleanup();
+
+      // サーバーで確認できず、画面を開いたあとの取り直しで未登録と分かったとき
+      serverRow.mockResolvedValue(FAILED);
+      browserRow.mockResolvedValue(NO_ROW);
+      await openPage();
+      await refetchOnSignedIn();
+      await expectDefaults();
     },
   );
 });

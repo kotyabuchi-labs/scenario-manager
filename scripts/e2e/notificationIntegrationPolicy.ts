@@ -503,6 +503,35 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
+  // プロフィールの更新と初回の登録。登録の case は利用者の行を消し、終わりに戻す
+  'profile-update-persists': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-update-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-update-direct-deny': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-user-name-unique': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-persists': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-own-account': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す
   'notifications-remind-no-targets': {
     operators: {

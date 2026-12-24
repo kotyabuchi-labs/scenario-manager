@@ -144,18 +144,16 @@ describe.sequential('利用者の公開しない列の利用者JWT境界', () =>
           });
 
           // 認証の ID で本人を絞る更新のポリシーは、その列を読めなくても効く
-          const profile = { userName: own.user_name, bio: '自己紹介' };
+          const profile = { nickname: '変更後の名前', bio: '自己紹介' };
           expect(
             await asOutsider(() =>
               updateUserProfile(own.user_id, {
                 ...profile,
-                nickname: '変更後の名前',
+                userName: own.user_name,
               }),
             ),
-          ).toEqual({
-            success: true,
-            data: { ...profile, nickname: '変更後の名前' },
-          });
+          ).toEqual({ success: true, data: undefined });
+          expect(await readUser(own.user_id)).toMatchObject(profile);
           completeIntegrationCheck(evidence, RPC, 'response');
         },
       );

@@ -27,10 +27,7 @@ export const PageStoryFrame = ({
     <NuqsTestingAdapter hasMemory searchParams={searchParams}>
       <AuthProvider initialUser={user}>
         <SystemMessage />
-        <MainLayoutContent
-          isAuthenticated={Boolean(user)}
-          onLogout={async () => {}}
-        >
+        <MainLayoutContent isAuthenticated={Boolean(user)}>
           {children}
         </MainLayoutContent>
       </AuthProvider>

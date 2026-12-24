@@ -5,7 +5,9 @@ import { ulid } from 'ulid';
 
 import { registerUserSchema } from './schema';
 
+import { isUserNameTakenError } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
+import { USER_NAME_TAKEN_MESSAGE } from '@/lib/profileFields';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
 
@@ -13,11 +15,6 @@ import type { RegisterUserInput } from './schema';
 
 const logger = getAppLogger(['app', 'auth']);
 const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録に失敗しました';
-/** PostgreSQL の一意制約違反 */
-const UNIQUE_VIOLATION_CODE = '23505';
-/** users.user_name の一意制約（supabase/migrations/0000） */
-const USER_NAME_UNIQUE_CONSTRAINT = 'users_user_name_unique';
-
 type RegisterUserResult =
   | { success: true; userId: string }
   | { success: false; error: string; field?: 'userName' };
@@ -70,13 +67,10 @@ export const registerUser = async (
     if (!isNil(error)) {
       if (!isNil(image)) await deleteAvatar(image, userId);
       // ユーザーIDの一意制約だけを欄のエラーにする（auth_user_id などの重複は登録済みの扱いで、固定文にする）
-      if (
-        error.code === UNIQUE_VIOLATION_CODE &&
-        error.message.includes(USER_NAME_UNIQUE_CONSTRAINT)
-      ) {
+      if (isUserNameTakenError(error)) {
         return {
           success: false,
-          error: 'このユーザーIDは既に使用されています',
+          error: USER_NAME_TAKEN_MESSAGE,
           field: 'userName',
         };
       }

@@ -15,8 +15,6 @@ import type { PropsWithChildren } from 'react';
 
 type MainLayoutContentProps = PropsWithChildren<{
   isAuthenticated: boolean;
-  /** PC ヘッダーのユーザーメニューから呼ぶログアウトの Server Action */
-  onLogout: () => Promise<void>;
 }>;
 
 /**
@@ -28,7 +26,6 @@ type MainLayoutContentProps = PropsWithChildren<{
 export const MainLayoutContent = ({
   children,
   isAuthenticated,
-  onLogout,
 }: MainLayoutContentProps) => (
   <div className={styles.mainLayout_container}>
     <ResetListReturnPosition />
@@ -38,7 +35,7 @@ export const MainLayoutContent = ({
       <SideMenu />
       <div className={styles.mainLayout_column}>
         <GlobalHeader />
-        <DesktopHeader onLogout={onLogout} />
+        <DesktopHeader />
         <main className={styles.mainLayout_content}>{children}</main>
       </div>
       <BottomNav />

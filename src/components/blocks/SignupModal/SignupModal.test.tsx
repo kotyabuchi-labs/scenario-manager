@@ -31,6 +31,7 @@ const {
   Step3Default,
 } = composeStories(stories);
 
+const USER_NAME_RULE = '英数字・アンダースコア・ドット、2〜32文字';
 const QUESTION = 'DiscordのDMで通知を受け取りますか？';
 
 describe('SignupModal', () => {
@@ -56,9 +57,7 @@ describe('SignupModal', () => {
     expect(screen.getByLabelText(/ユーザーID/)).toHaveValue('taro_trpg');
     expect(screen.getByLabelText(/表示名/)).toHaveValue('太郎');
     expect(screen.getByRole('img', { name: 'アバター' })).toBeVisible();
-    expect(
-      screen.getByText('英数字とアンダースコア（3〜20文字）'),
-    ).toBeVisible();
+    expect(screen.getByText(USER_NAME_RULE)).toBeVisible();
   });
 
   it(
@@ -132,26 +131,111 @@ describe('SignupModal', () => {
     },
   );
 
-  it('基本情報が空の場合は入力エラーを表示して手順を進めない', async () => {
-    const user = userEvent.setup();
-    render(<Step1WithErrors />);
+  it(
+    '基本情報が規則に合わないと、合わない欄だけにエラーを表示し、追加情報に進まない',
+    { meta: { criteria: ['profile.signup.step1-blocked'] } },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step1WithErrors />);
+      const userName = screen.getByLabelText(/ユーザーID/);
+      const nickname = screen.getByLabelText(/表示名/);
+      const next = screen.getByRole('button', { name: '次へ' });
 
-    expect(screen.getByLabelText(/ユーザーID/)).toHaveAttribute(
-      'placeholder',
-      '例: taro_trpg',
-    );
-    expect(screen.getByLabelText(/表示名/)).toHaveAttribute(
-      'placeholder',
-      '例: 太郎',
-    );
-    await user.click(screen.getByRole('button', { name: '次へ' }));
+      for (const [values, errors] of [
+        [
+          { userName: 'taro trpg', nickname: '太郎' },
+          ['ユーザーIDは英数字・アンダースコア・ドットのみ使用できます'],
+        ],
+        [
+          { userName: 'taro', nickname: 'あ'.repeat(51) },
+          ['表示名は50文字以内で入力してください'],
+        ],
+        [
+          { userName: '', nickname: '' },
+          [
+            'ユーザーIDは2文字以上で入力してください',
+            '表示名を入力してください',
+          ],
+        ],
+      ] as const) {
+        fireEvent.change(userName, { target: { value: values.userName } });
+        fireEvent.change(nickname, { target: { value: values.nickname } });
+        await user.click(next);
 
-    expect(
-      await screen.findByText('ユーザーIDを入力してください'),
-    ).toBeVisible();
-    expect(await screen.findByText('表示名を入力してください')).toBeVisible();
-    expect(screen.queryByLabelText(/自己紹介/)).not.toBeInTheDocument();
-  });
+        await waitFor(() =>
+          expect(
+            screen.getAllByRole('alert').map((alert) => alert.textContent),
+          ).toEqual(errors),
+        );
+        expect(screen.queryByLabelText(/自己紹介/)).not.toBeInTheDocument();
+      }
+    },
+  );
+
+  it(
+    '各欄は見出しを名前に持ち、説明とエラーが欄の説明になり、規則に合わない欄は無効になる',
+    { meta: { criteria: ['profile.a11y.signup-labels'] } },
+    async () => {
+      const user = userEvent.setup();
+      const { unmount } = render(<Step1Taken />);
+      const taken = screen.getByRole('textbox', { name: /^ユーザーID/ });
+      expect(taken).toHaveAttribute('aria-invalid', 'true');
+      expect(taken).toHaveAccessibleDescription(
+        `${USER_NAME_RULE} このユーザーIDは既に使用されています`,
+      );
+      unmount();
+
+      render(<Step1Default />);
+      /** 誤った値を入れて「次へ」を押し、無効の表示と説明を確かめてから元の値に戻す。 */
+      const expectInvalid = async (
+        name: RegExp,
+        hint: string,
+        invalidValue: string,
+        invalidDescription: string,
+      ) => {
+        const input = screen.getByRole<HTMLInputElement>('textbox', { name });
+        const { value } = input;
+        expect(input).toHaveAttribute('aria-invalid', 'false');
+        expect(input).toHaveAccessibleDescription(hint);
+
+        fireEvent.change(input, { target: { value: invalidValue } });
+        await user.click(screen.getByRole('button', { name: '次へ' }));
+
+        await waitFor(() =>
+          expect(input).toHaveAttribute('aria-invalid', 'true'),
+        );
+        expect(input).toHaveAccessibleDescription(invalidDescription);
+
+        fireEvent.change(input, { target: { value } });
+        await waitFor(() =>
+          expect(input).toHaveAttribute('aria-invalid', 'false'),
+        );
+      };
+
+      await expectInvalid(
+        /^ユーザーID/,
+        USER_NAME_RULE,
+        'a',
+        `${USER_NAME_RULE} ユーザーIDは2文字以上で入力してください`,
+      );
+      await expectInvalid(/^表示名/, '', '', '表示名を入力してください');
+
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await screen.findByRole('textbox', { name: /^自己紹介/ });
+      await expectInvalid(
+        /^自己紹介/,
+        '0 / 500文字',
+        'あ'.repeat(501),
+        '501 / 500文字 自己紹介は500文字以内で入力してください',
+      );
+      await expectInvalid(
+        /^好きなシナリオ/,
+        '0 / 500文字',
+        'あ'.repeat(501),
+        '501 / 500文字 500文字以内で入力してください',
+      );
+    },
+  );
 
   it.each([
     [Step1Checking, '確認中...'],
@@ -161,18 +245,6 @@ describe('SignupModal', () => {
     render(<Story />);
 
     expect(screen.getByRole('status')).toHaveTextContent(message);
-  });
-
-  it('使用済みのユーザーIDを無効として扱い、確認結果を欄の説明に含める', () => {
-    render(<Step1Taken />);
-
-    const userName = screen.getByLabelText(/ユーザーID/);
-    const status = screen.getByRole('status');
-    expect(status.id).not.toBe('');
-    expect(userName).toHaveAttribute('aria-invalid', 'true');
-    expect(userName).toHaveAccessibleDescription(
-      '英数字とアンダースコア（3〜20文字） このユーザーIDは既に使用されています',
-    );
   });
 
   it('追加情報に自己紹介と好きなシナリオだけを表示する', () => {
