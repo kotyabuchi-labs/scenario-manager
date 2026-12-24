@@ -13,12 +13,40 @@ const workflow = readFileSync(
 
 it('CIのquality jobは固定の品質検査をすべて1回ずつ流す', () => {
   // 検査を足したのにCIで流さないまま最終ゲートを通すことを防ぐ。
-  const matrices = [...workflow.matchAll(/^ {8}check: \[(.*)\]$/gmu)].map(
+  // 短い検査は1つのjobに空白区切りでまとめる。
+  const matrices = [...workflow.matchAll(/^ {8}checks: \[(.*)\]$/gmu)].map(
     ([, list]) =>
-      (list ?? '').split(',').map((item) => item.trim().replace(/^'|'$/gu, '')),
+      (list ?? '')
+        .split(',')
+        .flatMap((item) => item.trim().replace(/^'|'$/gu, '').split(' ')),
   );
   expect(matrices).toEqual([[...QUALITY_CHECK_NAMES]]);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
+});
+
+it('1つのjobにまとめた品質検査は、前の検査が落ちても残りを流してから失敗にする', () => {
+  expect(workflow).toContain(
+    'pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$check" || status=1',
+  );
+  expect(workflow).toMatch(/^ {10}exit "\$status"$/mu);
+});
+
+it('新しいpushで止めるのは同じPRの古い実行だけにする', () => {
+  // キューの実行を止めるとPRがキューから外れるため、PR以外は実行ごとに別のgroupにする。
+  expect(workflow).toContain(
+    `group: test-${'${{'} github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}`,
+  );
+  expect(workflow).toContain(
+    `cancel-in-progress: ${'${{'} github.event_name == 'pull_request' }}`,
+  );
+});
+
+it('最終ゲートを飛ばすのは、PRの実行を止めたときだけにする', () => {
+  // 止めた実行がゲートのrunnerを待つと、次の実行が始まらない。キューでは飛ばさず、必ず合否を出す。
+  const [, aggregate] = workflow.split(/^ {2}e2e-aggregate:$/mu);
+  expect(aggregate).toMatch(
+    /^ {4}if: \$\{\{ !cancelled\(\) \|\| github\.event_name != 'pull_request' \}\}$/mu,
+  );
 });
 
 it('plannerの後続jobは、reuseがskipされても既定のsuccess()で飛ばされない', () => {

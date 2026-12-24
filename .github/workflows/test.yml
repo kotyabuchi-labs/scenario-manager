@@ -16,6 +16,12 @@ on:
 permissions:
   contents: read
 
+# 同じ PR に新しい push が来たら、古い実行を止めて runner を空ける。
+# PR 以外（マージキュー・定期実行など）は実行ごとに別の group にして、互いに止めない。
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # マージキューの組が、PR の CI で既に全件を通ったものと同じ検査になるなら、重い検査を省く。
   # 組の中身（tree）が PR の head と同じで、PR の CI が組の親を比較元に全件を流して成功しているときだけ（scripts/e2e/mergeQueueReuse.ts）。
@@ -119,7 +125,7 @@ jobs:
   # 最終ゲートがこのjobの成功を要求する。各検査は `pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で流し、
   # 全検査のpackage scriptが固定コマンドであることも照合する。
   quality:
-    name: Quality (${{ matrix.check }})
+    name: Quality (${{ matrix.checks }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: reuse
@@ -127,14 +133,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ['check:ci', typecheck, 'test:unit', 'test:e2e-tools']
+        # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
+        checks: ['check:ci typecheck', 'test:unit', 'test:e2e-tools']
     steps:
       - *checkout
       - *setup
-      - name: Run ${{ matrix.check }}
-        run: pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$CHECK"
+      # 前の検査が落ちても残りを流し、1回の実行で全部の指摘を出す。
+      - name: Run ${{ matrix.checks }}
+        run: |
+          status=0
+          for check in $CHECKS; do
+            pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$check" || status=1
+          done
+          exit "$status"
         env:
-          CHECK: ${{ matrix.check }}
+          CHECKS: ${{ matrix.checks }}
 
   fixtures:
     name: E2E policy fixtures (${{ matrix.os }})
@@ -407,7 +420,9 @@ jobs:
 
   e2e-aggregate:
     name: E2E verification gate
-    if: ${{ always() }}
+    # PR の実行を止めたときは飛ばす。always() だと、止めた実行がこの job の runner を待つ間、次の push の実行が始まらない。
+    # PR 以外では、止められても必ず合否を出す（飛ばした必須 check が合格とみなされ、main に入るのを防ぐ）。
+    if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [reuse, planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-legacy-desktop, e2e-legacy-mobile]
