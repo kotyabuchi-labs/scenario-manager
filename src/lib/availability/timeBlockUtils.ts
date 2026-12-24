@@ -76,14 +76,6 @@ export const toggleExactTimeBlock = <T extends TimeBlockLike>(
   return [...list, timeBlock];
 };
 
-export const getUtcDateKey = (value: string): string => {
-  const time = parseTime(value);
-  if (!Number.isFinite(time)) {
-    throw new Error('Invalid datetime');
-  }
-  return new Date(time).toISOString().slice(0, 10);
-};
-
 export const calcGapMinutes = (a: TimeBlockLike, b: TimeBlockLike): number => {
   const aEnd = parseTime(a.endAt);
   const bStart = parseTime(b.startAt);

@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAvailabilityWorkspaceData } from '../availability/adapter';
 import { getScheduleRecommendations } from '../confirm/adapter';
 
+import { createScheduleDb } from '@/__tests__/helpers/scheduleDb';
 import { buildScheduleRecommendations } from '@/lib/availability/recommendation';
 
-import type { Database, Tables } from '@/db/types';
+import type { ScheduleRows } from '@/__tests__/helpers/scheduleDb';
+import type { Tables } from '@/db/types';
 
 const { createDbClient } = vi.hoisted(() => ({ createDbClient: vi.fn() }));
 
@@ -54,29 +56,8 @@ const participant = (
   participant_status: status,
 });
 
-type QueryTable = keyof Database['public']['Tables'];
-type QueryRow = Record<string, unknown>;
-type Query = Promise<{ data: QueryRow[]; error: null }> & {
-  eq: (column: string, value: string) => Query;
-  in: (column: string, values: string[]) => Query;
-  maybeSingle: () => Promise<{ data: QueryRow | null; error: null }>;
-  order: () => Query;
-};
-
-const queryFor = (rows: QueryRow[]): Query =>
-  Object.assign(Promise.resolve({ data: rows, error: null }), {
-    eq: (column: string, value: string) =>
-      queryFor(rows.filter((row) => row[column] === value)),
-    in: (column: string, values: string[]) =>
-      queryFor(
-        rows.filter((row) => values.some((value) => row[column] === value)),
-      ),
-    maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
-    order: () => queryFor(rows),
-  });
-
 const mockScheduleQueries = (includeUnsubmitted = true) => {
-  const rowsByTable: Partial<Record<QueryTable, QueryRow[]>> = {
+  const rowsByTable: ScheduleRows = {
     game_sessions: [
       {
         game_session_id: SESSION_ID,
@@ -111,11 +92,7 @@ const mockScheduleQueries = (includeUnsubmitted = true) => {
       { user_id: 'pending', user_name: '申請中' },
     ],
   };
-  createDbClient.mockResolvedValue({
-    from: (table: QueryTable) => ({
-      select: () => queryFor(rowsByTable[table] ?? []),
-    }),
-  });
+  createDbClient.mockResolvedValue(createScheduleDb(rowsByTable));
 };
 
 beforeEach(() => {

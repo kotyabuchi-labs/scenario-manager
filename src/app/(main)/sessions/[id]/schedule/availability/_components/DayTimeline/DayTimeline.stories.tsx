@@ -40,8 +40,8 @@ const block = (
   end: string,
 ): DayTimelineProps['blocks'][number] => ({
   userId,
-  startAt: `2026-12-12T${start}:00`,
-  endAt: `2026-12-12T${end}:00`,
+  startAt: `2026-12-12T${start}:00+09:00`,
+  endAt: `2026-12-12T${end}:00+09:00`,
 });
 
 const overlappingBlocks = [
@@ -53,7 +53,7 @@ const meta = {
   title: 'Pages/Sessions/日程の確定/Components/DayTimeline',
   component: DayTimeline,
   args: {
-    date: new Date(2026, 11, 12),
+    date: new Date('2026-12-12T00:00+09:00'),
     members: [keeper, player],
     blocks: overlappingBlocks,
   },
@@ -106,8 +106,8 @@ export const ExpandedWindow: Story = {
       ...overlappingBlocks,
       {
         userId: player.userId,
-        startAt: '2026-12-12T23:30:00',
-        endAt: '2026-12-13T05:30:00',
+        startAt: '2026-12-12T23:30+09:00',
+        endAt: '2026-12-13T05:30+09:00',
       },
     ],
   },

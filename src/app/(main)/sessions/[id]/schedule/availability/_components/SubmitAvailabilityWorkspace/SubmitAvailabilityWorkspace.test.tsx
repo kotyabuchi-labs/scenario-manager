@@ -26,11 +26,11 @@ import type {
 
 const myId = 'player-self';
 const sessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
-const submittedAt = new Date(2026, 10, 26, 12).toISOString();
+const submittedAt = new Date('2026-11-26T12:00+09:00').toISOString();
 
 const makeBlock = (start: string, end: string) => ({
-  startAt: new Date(start).toISOString(),
-  endAt: new Date(end).toISOString(),
+  startAt: new Date(`${start}+09:00`).toISOString(),
+  endAt: new Date(`${end}+09:00`).toISOString(),
 });
 const myBlock = makeBlock('2026-12-12T13:00', '2026-12-12T16:00');
 const addedBlock = makeBlock('2026-12-12T19:30', '2026-12-12T22:00');
@@ -122,7 +122,7 @@ const savedRows = (
 describe('SubmitAvailabilityWorkspace', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 11, 10, 12));
+    vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   });
 
   afterEach(() => {

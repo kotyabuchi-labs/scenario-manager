@@ -10,6 +10,7 @@ import {
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { jst } from '@/lib/jst';
 
 import type { CSSProperties } from 'react';
 import type { BuildDayTimelineInput } from './buildDayTimeline';
@@ -28,7 +29,7 @@ type TimelineBarStyle = CSSProperties & {
 /** 選んだ日に参加できる時間を、全員の共通部分と参加者ごとの帯で表示する。 */
 export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
   const headingId = useId();
-  const dateLabel = format(date, 'M月d日（EEE）', { locale: ja });
+  const dateLabel = format(date, 'M月d日（EEE）', { ...jst, locale: ja });
   const { ticks, commonBars, lanes } = useMemo(
     () => buildDayTimeline({ date, members, blocks }),
     [date, members, blocks],

@@ -285,6 +285,18 @@
       "reason": "Supabase SDKのfetchをvi.fnに固定し、お気に入りシナリオの検索条件を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/schedule/confirmPage.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の確定画面の操作とおすすめ候補を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/schedulePages.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の2画面を開ける人と取得の失敗の表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/submitPage.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、スケジュールの提出画面の操作と表示を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/__tests__/adapterWorkspace.test.ts",
       "reason": "Supabaseクライアントのクエリチェーンをモックし、ワークスペースのアダプターを検証する。"
     },

@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { isSessionManager } from '../../../participantAdapter';
+
 import { ParticipantStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
@@ -77,6 +79,30 @@ const validateAvailabilityTimeBlocks = (
   }
 
   return ok(undefined);
+};
+
+/**
+ * スケジュールを提出できるか（主催者か、観戦を含む確定した参加者）。
+ * 確認できなかったときは、できないこと（false）と区別して例外を投げる。
+ */
+export const canSubmitAvailability = async (
+  sessionId: string,
+  userId: string,
+): Promise<boolean> => {
+  const supabase = await createDbClient();
+  const [{ data: participant, error }, isManager] = await Promise.all([
+    supabase
+      .from('session_participants')
+      .select('user_id')
+      .eq('session_id', sessionId)
+      .eq('user_id', userId)
+      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+      .maybeSingle(),
+    isSessionManager(sessionId, userId),
+  ]);
+
+  if (!isNil(error)) throw new Error(error.message);
+  return !isNil(participant) || isManager;
 };
 
 /**

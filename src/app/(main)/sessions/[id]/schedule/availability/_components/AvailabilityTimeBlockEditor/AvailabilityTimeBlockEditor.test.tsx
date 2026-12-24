@@ -6,7 +6,7 @@ import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 
-const date = new Date(2026, 11, 12, 10, 0);
+const date = new Date('2026-12-12T10:00+09:00');
 
 describe('時間帯の入力', () => {
   it('指定された見出しと補足で領域を表示し、調整後の時間帯を追加する', async () => {
@@ -40,8 +40,8 @@ describe('時間帯の入力', () => {
 
     await user.click(editor.getByRole('button', { name: '時間帯を追加' }));
     expect(onAddTimeBlock).toHaveBeenCalledWith({
-      startAt: new Date(2026, 11, 12, 10, 30).toISOString(),
-      endAt: new Date(2026, 11, 12, 13, 0).toISOString(),
+      startAt: new Date('2026-12-12T10:30+09:00').toISOString(),
+      endAt: new Date('2026-12-12T13:00+09:00').toISOString(),
     });
   });
 

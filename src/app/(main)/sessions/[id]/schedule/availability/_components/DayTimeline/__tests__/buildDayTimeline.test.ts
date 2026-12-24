@@ -4,7 +4,7 @@ import { buildDayTimeline } from '../buildDayTimeline';
 
 import type { ScheduleMember } from '../../../interface';
 
-const date = new Date(2026, 11, 12);
+const date = new Date('2026-12-12T00:00+09:00');
 const host: ScheduleMember = {
   userId: 'host',
   userName: 'みどり',
@@ -31,7 +31,7 @@ const spectator: ScheduleMember = {
 };
 
 const at = (hour: number, minute = 0) =>
-  new Date(2026, 11, 12, hour, minute).toISOString();
+  new Date(Date.UTC(2026, 11, 12, hour - 9, minute)).toISOString();
 
 const block = (member: ScheduleMember, startAt: string, endAt: string) => ({
   userId: member.userId,

@@ -15,8 +15,8 @@ const timeBlock = (
   endHour = 22,
   endDay = day,
 ) => ({
-  startAt: new Date(2026, 11, day, startHour).toISOString(),
-  endAt: new Date(2026, 11, endDay, endHour).toISOString(),
+  startAt: new Date(Date.UTC(2026, 11, day, startHour - 9)).toISOString(),
+  endAt: new Date(Date.UTC(2026, 11, endDay, endHour - 9)).toISOString(),
 });
 
 const userTimeBlock = (

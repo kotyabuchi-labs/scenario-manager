@@ -13,6 +13,7 @@ import {
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { Chip } from '@/components/elements/Chip';
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 
 import type {
   AvailabilityTimeBlockInput,
@@ -37,15 +38,15 @@ const formatTimeChipLabel = ({
 }: AvailabilityTimeBlockInput) => {
   const start = new Date(startAt);
   const end = new Date(endAt);
-  const dayDifference = differenceInCalendarDays(end, start);
-  const endTime = format(end, 'HH:mm');
+  const dayDifference = differenceInCalendarDays(end, start, jst);
+  const endTime = format(end, 'HH:mm', jst);
   const endLabel =
     dayDifference > 1
-      ? format(end, 'M/d HH:mm')
+      ? format(end, 'M/d HH:mm', jst)
       : dayDifference === 1
         ? `翌${endTime}`
         : endTime;
-  return `${format(start, 'HH:mm')}〜${endLabel}`;
+  return `${format(start, 'HH:mm', jst)}〜${endLabel}`;
 };
 
 const timeBlockKey = ({ startAt, endAt }: AvailabilityTimeBlockInput) =>
@@ -71,7 +72,7 @@ export const SubmitSidebarContent = ({
   >();
 
   const blocksForDay = otherUserTimeBlocks.filter(({ startAt }) =>
-    isSameDay(startAt, selectedDate),
+    isSameDay(startAt, selectedDate, jst),
   );
   for (const { userId, startAt, endAt } of sortTimeBlocksByStart(
     blocksForDay,
@@ -85,7 +86,10 @@ export const SubmitSidebarContent = ({
     }
   }
 
-  const dayLabel = format(selectedDate, 'M月d日（EEE）', { locale: ja });
+  const dayLabel = format(selectedDate, 'M月d日（EEE）', {
+    ...jst,
+    locale: ja,
+  });
   const handleToggle = (timeBlock: AvailabilityTimeBlockInput) => {
     const result = onClickTimeBlock(timeBlock);
     setToggleError(result.ok ? '' : result.message);

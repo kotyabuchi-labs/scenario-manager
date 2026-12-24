@@ -20,6 +20,7 @@ import {
   isSameTimeBlock,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
@@ -105,7 +106,7 @@ export const SubmitAvailabilityWorkspace = ({
       return draftBlock && isSameTimeBlock(block, draftBlock);
     });
   const submittedStatus = savedSchedule.submittedAt
-    ? `${format(new Date(savedSchedule.submittedAt), 'M月d日')}に提出済み`
+    ? `${format(savedSchedule.submittedAt, 'M月d日', jst)}に提出済み`
     : '未提出';
   const statusText = saveFeedback?.success
     ? saveFeedback.data
@@ -119,7 +120,7 @@ export const SubmitAvailabilityWorkspace = ({
       ? `スケジュールを保存できませんでした。${saveFeedback.error}`
       : undefined;
 
-  const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { locale: ja })}に追加`;
+  const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { ...jst, locale: ja })}に追加`;
   const days = buildSubmitCalendarDays(
     draftTimeBlocks,
     workspaceData.otherUserAvailabilityTimeBlocks,
@@ -228,7 +229,7 @@ export const SubmitAvailabilityWorkspace = ({
       }
       sidebarSection={
         <SubmitSidebarContent
-          key={format(selectedDate, 'yyyy-MM-dd')}
+          key={format(selectedDate, 'yyyy-MM-dd', jst)}
           selectedDate={selectedDate}
           members={workspaceData.members}
           myTimeBlocks={draftTimeBlocks}

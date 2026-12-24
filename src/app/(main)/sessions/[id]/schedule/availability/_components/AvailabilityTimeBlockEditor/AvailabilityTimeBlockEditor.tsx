@@ -4,9 +4,16 @@ import { useEffect, useEffectEvent, useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Minus, Plus } from '@phosphor-icons/react/ssr';
-import { addMinutes, format } from 'date-fns';
+import {
+  addHours,
+  addMinutes,
+  differenceInMinutes,
+  format,
+  toDate,
+} from 'date-fns';
 
 import { sectionStack } from '../styles';
+import { parseInputValue, toInputValue } from './dateTimeInput';
 import { type TimeBlockEditorValues, timeBlockEditorSchema } from './schema';
 import * as styles from './styles';
 
@@ -15,10 +22,10 @@ import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
 import {
-  calcTimeBlockMinutes,
   formatMinutesLabel,
   THIRTY_MINUTES_MINUTES,
 } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 
 import type { ReactNode } from 'react';
 import type { AvailabilityTimeBlockInput } from '../../interface';
@@ -41,11 +48,8 @@ const fields = [
   ['endAt', '終了'],
 ] as const;
 
-const toLocalDateTimeValue = (date: Date): string =>
-  format(date, "yyyy-MM-dd'T'HH:mm");
-
 const startFromSelectedDate = (selectedDate: Date | null): Date => {
-  const base = selectedDate ? new Date(selectedDate) : new Date();
+  const base = toDate(selectedDate ?? new Date(), jst.in);
   base.setMinutes(base.getMinutes() < 30 ? 0 : 30, 0, 0);
   if (base.getHours() < 9) {
     base.setHours(9, 0, 0, 0);
@@ -58,14 +62,14 @@ const roundToNearest30 = (value: string): string => {
   if (!value) {
     return value;
   }
-  const date = new Date(value);
+  const date = parseInputValue(value);
   if (Number.isNaN(date.getTime())) {
     return value;
   }
   const minutes = date.getMinutes();
   const rounded = minutes < 15 ? 0 : minutes < 45 ? 30 : 60;
   date.setMinutes(rounded, 0, 0);
-  return toLocalDateTimeValue(date);
+  return toInputValue(date);
 };
 
 export const AvailabilityTimeBlockEditor = ({
@@ -80,7 +84,9 @@ export const AvailabilityTimeBlockEditor = ({
 }: AvailabilityTimeBlockEditorProps) => {
   const id = useId();
   const inlineAction = actionPlacement === 'inline';
-  const selectedDay = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null;
+  const selectedDay = selectedDate
+    ? format(selectedDate, 'yyyy-MM-dd', jst)
+    : null;
 
   const {
     control,
@@ -97,15 +103,16 @@ export const AvailabilityTimeBlockEditor = ({
     defaultValues: { startAt: '', endAt: '' },
   });
   const [startAt, endAt] = useWatch({ control, name: ['startAt', 'endAt'] });
-  const duration = calcTimeBlockMinutes({ startAt, endAt });
+  const duration = differenceInMinutes(
+    parseInputValue(endAt),
+    parseInputValue(startAt),
+  );
 
   const resetForDay = useEffectEvent((day: string | null) => {
     const start = startFromSelectedDate(day ? selectedDate : null);
-    const end = new Date(start);
-    end.setHours(start.getHours() + 3);
     reset({
-      startAt: toLocalDateTimeValue(start),
-      endAt: toLocalDateTimeValue(end),
+      startAt: toInputValue(start),
+      endAt: toInputValue(addHours(start, 3)),
     });
   });
 
@@ -117,22 +124,20 @@ export const AvailabilityTimeBlockEditor = ({
     field: keyof TimeBlockEditorValues,
     direction: -1 | 1,
   ) => {
-    const date = new Date(getValues(field));
+    const date = parseInputValue(getValues(field));
     if (!Number.isFinite(date.getTime())) return;
 
     setValue(
       field,
-      toLocalDateTimeValue(
-        addMinutes(date, direction * THIRTY_MINUTES_MINUTES),
-      ),
+      toInputValue(addMinutes(date, direction * THIRTY_MINUTES_MINUTES)),
     );
     clearErrors();
   };
 
   const handleAdd = ({ startAt, endAt }: TimeBlockEditorValues) => {
     const result = onAddTimeBlock({
-      startAt: new Date(startAt).toISOString(),
-      endAt: new Date(endAt).toISOString(),
+      startAt: new Date(parseInputValue(startAt)).toISOString(),
+      endAt: new Date(parseInputValue(endAt)).toISOString(),
     });
     if (!result.ok) {
       setError('root', { message: result.message });

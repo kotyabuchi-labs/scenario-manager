@@ -26,9 +26,10 @@ const spectatorId = 'spectator';
 const submittedAt = '2026-12-01T10:00:00+09:00';
 const MIN_PLAYTIME_MINUTES = 240;
 
+/** 2026年12月の日本時間で時間帯を作る。 */
 const timeBlock = (day: number, startHour: number, endHour: number) => ({
-  startAt: new Date(2026, 11, day, startHour).toISOString(),
-  endAt: new Date(2026, 11, day, endHour).toISOString(),
+  startAt: new Date(Date.UTC(2026, 11, day, startHour - 9)).toISOString(),
+  endAt: new Date(Date.UTC(2026, 11, day, endHour - 9)).toISOString(),
 });
 const firstBlock = timeBlock(7, 19, 22);
 const secondBlock = timeBlock(9, 21, 25);
@@ -170,7 +171,8 @@ const allUsersGroup = {
 } satisfies RecommendationGroup;
 const requiredUsersGroup = {
   group: 'required_users_only',
-  title: '必須参加者が参加できる候補',
+  title: '観戦者を除けば参加できる候補',
+  note: 'ここから下は観戦者が参加できない候補です',
   items: [second, combo],
 } satisfies RecommendationGroup;
 const belowMinimumWorkspaceData = makeWorkspaceData({

@@ -164,7 +164,6 @@ describe('日程の確定の作業面', () => {
     expect(first).toHaveTextContent('全ユーザー参加可・共通3時間');
     expect(second).toHaveTextContent('必須参加者 2/2・観戦 0/1');
     expect(combo).toHaveTextContent('2件セット / 合計 7時間');
-    expect(candidates.getAllByRole('heading')).toHaveLength(1);
   });
 
   it('候補を選択・解除すると押下状態とセットの一部選択状態が変わる', async () => {

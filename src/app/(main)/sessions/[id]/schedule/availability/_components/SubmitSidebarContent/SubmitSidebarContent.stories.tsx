@@ -10,8 +10,8 @@ import type {
   ScheduleMember,
 } from '../../interface';
 
-const selectedDate = new Date(2026, 11, 12);
-const savedAt = new Date(2026, 11, 1, 12).toISOString();
+const selectedDate = new Date('2026-12-12T00:00+09:00');
+const savedAt = new Date('2026-12-01T12:00+09:00').toISOString();
 
 const members: ScheduleMember[] = [
   {
@@ -52,8 +52,8 @@ const otherUserTimeBlocks: AvailabilityTimeBlockWithUser[] = [
     userName: '佐藤',
     participantType: 'KEEPER',
     isHost: true,
-    startAt: new Date(2026, 11, 12, 21).toISOString(),
-    endAt: new Date(2026, 11, 13, 1).toISOString(),
+    startAt: new Date('2026-12-12T21:00+09:00').toISOString(),
+    endAt: new Date('2026-12-13T01:00+09:00').toISOString(),
     createdAt: savedAt,
     updatedAt: savedAt,
   },
@@ -64,8 +64,8 @@ const otherUserTimeBlocks: AvailabilityTimeBlockWithUser[] = [
     userName: '田中',
     participantType: 'PLAYER',
     isHost: false,
-    startAt: new Date(2026, 11, 13, 12).toISOString(),
-    endAt: new Date(2026, 11, 13, 15).toISOString(),
+    startAt: new Date('2026-12-13T12:00+09:00').toISOString(),
+    endAt: new Date('2026-12-13T15:00+09:00').toISOString(),
     createdAt: savedAt,
     updatedAt: savedAt,
   },

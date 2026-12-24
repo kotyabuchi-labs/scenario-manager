@@ -1,27 +1,33 @@
+import { isValid } from 'date-fns';
 import { z } from 'zod';
 
-import { hasThirtyMinuteBoundary } from '@/lib/availability/timeBlockUtils';
+import { parseInputValue } from './dateTimeInput';
+
+import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
+
+const isOnGrid = (date: Date) =>
+  date.getMinutes() % THIRTY_MINUTES_MINUTES === 0;
 
 export const timeBlockEditorSchema = z
   .object({ startAt: z.string(), endAt: z.string() })
   .superRefine((values, context) => {
     const { startAt, endAt } = values;
-    const start = new Date(startAt).getTime();
-    const end = new Date(endAt).getTime();
+    const start = parseInputValue(startAt);
+    const end = parseInputValue(endAt);
     let message: string | undefined;
     let field: keyof typeof values = 'endAt';
     if (!startAt || !endAt) {
       message = '開始・終了日時を入力してください';
       if (!startAt) field = 'startAt';
-    } else if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    } else if (!isValid(start) || !isValid(end)) {
       message = '日時形式が不正です';
-      if (!Number.isFinite(start)) field = 'startAt';
+      if (!isValid(start)) field = 'startAt';
     } else if (start >= end) {
       message = '終了日時は開始日時より後にしてください';
-    } else if (!hasThirtyMinuteBoundary(startAt)) {
+    } else if (!isOnGrid(start)) {
       message = '30分単位で指定してください';
       field = 'startAt';
-    } else if (!hasThirtyMinuteBoundary(endAt)) {
+    } else if (!isOnGrid(end)) {
       message = '30分単位で指定してください';
     }
     if (message) {

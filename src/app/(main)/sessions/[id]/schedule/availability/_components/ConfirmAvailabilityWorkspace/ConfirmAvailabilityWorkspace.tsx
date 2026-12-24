@@ -21,6 +21,7 @@ import {
   isSameTimeBlock,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
@@ -192,7 +193,9 @@ export const ConfirmAvailabilityWorkspace = ({
   const selectedDateRecommendationCount = recommendationGroups
     .flatMap((group) => group.items)
     .filter((item) =>
-      item.timeBlocks.some((block) => isSameDay(block.startAt, selectedDate)),
+      item.timeBlocks.some((block) =>
+        isSameDay(block.startAt, selectedDate, jst),
+      ),
     ).length;
 
   return (

@@ -1,7 +1,8 @@
-import { differenceInCalendarDays, isSameDay } from 'date-fns';
+import { differenceInMinutes, isSameDay, startOfDay } from 'date-fns';
 import { isNil } from 'ramda';
 
 import { ParticipantTypes } from '@/db/enum';
+import { jst } from '@/lib/jst';
 
 import type { AvailabilityTimeBlockRow, ScheduleMember } from '../../interface';
 
@@ -25,10 +26,9 @@ const DEFAULT_WINDOW_START = 12 * MINUTES_PER_HOUR;
 const DEFAULT_WINDOW_END = MINUTES_PER_DAY + 2 * MINUTES_PER_HOUR;
 const MAX_WINDOW_END = MINUTES_PER_DAY + 6 * MINUTES_PER_HOUR;
 
-const toLocalMinutes = (time: Date, date: Date) =>
-  differenceInCalendarDays(time, date) * MINUTES_PER_DAY +
-  time.getHours() * MINUTES_PER_HOUR +
-  time.getMinutes();
+/** 選んだ日の日本時間の 0:00 からの分数。翌日以降は 24 時間を超える値になる。 */
+const toMinutesOfDay = (time: string, date: Date) =>
+  differenceInMinutes(time, startOfDay(date, jst));
 
 const formatTime = (minute: number) => {
   const hour = Math.floor((minute % MINUTES_PER_DAY) / MINUTES_PER_HOUR);
@@ -67,16 +67,12 @@ export const buildDayTimeline = ({
 }: BuildDayTimelineInput) => {
   const rangesByUser = new Map<ScheduleMember['userId'], MinuteRange[]>();
   for (const block of blocks) {
-    const startAt = new Date(block.startAt);
-    if (!isSameDay(startAt, date)) {
+    if (!isSameDay(block.startAt, date, jst)) {
       continue;
     }
 
-    const start = toLocalMinutes(startAt, date);
-    const end = Math.min(
-      toLocalMinutes(new Date(block.endAt), date),
-      MAX_WINDOW_END,
-    );
+    const start = toMinutesOfDay(block.startAt, date);
+    const end = Math.min(toMinutesOfDay(block.endAt, date), MAX_WINDOW_END);
     if (start < end) {
       const ranges = rangesByUser.get(block.userId) ?? [];
       ranges.push({ start, end });
