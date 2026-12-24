@@ -1,8 +1,12 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { COMMENTS_PER_HOUR, POSTS_PER_DAY } from './limits';
+
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
+import { getTokyoDate } from '@/lib/sessionSchedule';
 import { deleteScreenshot } from '@/lib/storage/feedbackScreenshots';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
@@ -572,12 +576,12 @@ export const updateFeedback = async (
       .maybeSingle();
 
     if (isNil(feedback))
-      return err(new Error('フィードバックが見つかりません'));
+      return err(userFacingError('フィードバックが見つかりません'));
     if (feedback.user_id !== userId)
-      return err(new Error('編集権限がありません'));
+      return err(userFacingError('編集権限がありません'));
     if (feedback.status !== 'NEW' && feedback.status !== 'TRIAGED')
       return err(
-        new Error('受付中または検討中のフィードバックのみ編集できます'),
+        userFacingError('受付中または検討中のフィードバックのみ編集できます'),
       );
 
     // TRIAGED で編集した場合は NEW にリセット
@@ -603,31 +607,30 @@ export const updateFeedback = async (
 };
 
 /**
- * フィードバック投稿のレート制限チェック（DB方式: 1日10件）
+ * フィードバック投稿のレート制限チェック（DB方式: 日本時間の1日に10件）
  */
 export const checkFeedbackRateLimit = async (
   userId: string,
 ): Promise<Result<{ isLimited: boolean; remaining: number }>> => {
   try {
     const supabase = await createDbClient();
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const startOfToday = new Date(
+      `${getTokyoDate()}T00:00:00+09:00`,
+    ).toISOString();
 
-    const { count, error } = await supabase
+    const { count, error, status } = await supabase
       .from('feedbacks')
       .select('feedback_id', { count: 'exact', head: true })
       .eq('user_id', userId)
-      .gte('created_at', oneDayAgo);
+      .gte('created_at', startOfToday);
 
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    const used = count ?? 0;
-    const maxPerDay = 10;
+    // 件数だけの照会は失敗の本文が無く、message が空になることがある
+    if (!isNil(error)) return err(new Error(`${status} ${error.message}`));
+    if (isNil(count)) return err(new Error('投稿の件数を取得できませんでした'));
 
     return ok({
-      isLimited: used >= maxPerDay,
-      remaining: Math.max(0, maxPerDay - used),
+      isLimited: count >= POSTS_PER_DAY,
+      remaining: Math.max(0, POSTS_PER_DAY - count),
     });
   } catch (e) {
     return err(
@@ -646,22 +649,21 @@ export const checkCommentRateLimit = async (
     const supabase = await createDbClient();
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
 
-    const { count, error } = await supabase
+    const { count, error, status } = await supabase
       .from('feedback_comments')
       .select('comment_id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', oneHourAgo);
 
-    if (error) {
-      return err(new Error(error.message));
+    // 件数だけの照会は失敗の本文が無く、message が空になることがある
+    if (!isNil(error)) return err(new Error(`${status} ${error.message}`));
+    if (isNil(count)) {
+      return err(new Error('コメントの件数を取得できませんでした'));
     }
 
-    const used = count ?? 0;
-    const maxPerHour = 20;
-
     return ok({
-      isLimited: used >= maxPerHour,
-      remaining: Math.max(0, maxPerHour - used),
+      isLimited: count >= COMMENTS_PER_HOUR,
+      remaining: Math.max(0, COMMENTS_PER_HOUR - count),
     });
   } catch (e) {
     return err(
