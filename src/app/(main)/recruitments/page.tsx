@@ -1,10 +1,10 @@
-import { preload } from 'react-dom';
-
 import {
   buildApiQueryString,
   buildPublicListUrl,
 } from '../sessions/listQueries';
 import { searchParamsCache } from '../sessions/searchParams';
+
+import { InitialFetchPreload } from '@/components/elements/InitialFetchPreload';
 
 import type { SearchParams } from 'nuqs/server';
 
@@ -16,9 +16,9 @@ export default async function RecruitmentsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { publicSort, ...params } = await searchParamsCache.parse(searchParams);
-  preload(buildPublicListUrl(buildApiQueryString(params, publicSort), 0), {
-    as: 'fetch',
-    crossOrigin: 'anonymous',
-  });
-  return null;
+  return (
+    <InitialFetchPreload
+      urls={[buildPublicListUrl(buildApiQueryString(params, publicSort), 0)]}
+    />
+  );
 }
