@@ -13,7 +13,7 @@ import {
 import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, resolveGitCommit } from './gitObjects';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
-import { projectInventoryV1, serializeInventoryV1 } from './inventory';
+import { INVENTORY_OUTPUT, serializeInventory } from './inventory';
 import { inventorySchema } from './inventorySchema';
 import {
   listArtifacts,
@@ -223,10 +223,6 @@ beforeEach(() => {
     ARTIFACTS.migrations,
     JSON.stringify({ schemaVersion: 1, entries: [] }),
   );
-  BASE_FILES.set(
-    ARTIFACTS.inventory,
-    serializeInventoryV1(projectInventoryV1(state.inventory)),
-  );
   vi.mocked(readArtifact).mockImplementation((_root, path) =>
     ARTIFACT_FILES.get(path),
   );
@@ -303,6 +299,10 @@ describe('通常更新の保存境界', () => {
       serializeSurfacePending(pending),
     );
     expect(namesIn(SAVED, CRITERIA_PENDING_DIR)).toEqual([]);
+    expect(SAVED.get(INVENTORY_OUTPUT)).toBe(
+      serializeInventory(state.inventory),
+    );
+    expect(SAVED.has(ARTIFACTS.inventory)).toBe(false);
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
   });
 

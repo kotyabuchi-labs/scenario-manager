@@ -12,6 +12,7 @@ import {
 } from './ciPartition';
 import { assertCiStaticReport, digestCiSurfaceHistory } from './ciStaticReport';
 import { ciPartitionFixture } from './fixtures/ciPartition';
+import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { loadLedger } from './ledger';
@@ -92,6 +93,8 @@ const setup = (isBootstrap = true) => {
   return { input, policy, report };
 };
 
+const options = { inventory: inventoryFixture() };
+
 beforeEach(() => vi.resetAllMocks());
 
 describe('初回PRの固定legacy smoke比較元', () => {
@@ -109,9 +112,9 @@ describe('初回PRの固定legacy smoke比較元', () => {
         surfacePendingDigest: report.surfacePendingDigest,
       } satisfies SurfaceMigrationHistoryProof,
     };
-    const checked = assertCiStaticReport(root, raw, policy, report);
+    const checked = assertCiStaticReport(root, raw, policy, report, options);
     const digest = digestCiSurfaceHistory(checked);
-    const ledgers = await readCiLedgers(root, policy, raw, report);
+    const ledgers = await readCiLedgers(root, policy, raw, report, options);
     expect(ledgers.surfaceMigrationHistoryDigest).toBe(digest);
     expect(digest).toMatch(/^[a-f0-9]{64}$/u);
     expect(
@@ -142,14 +145,14 @@ describe('初回PRの固定legacy smoke比較元', () => {
       expect(digestCiSurfaceHistory(changed)).not.toBe(digest);
     expect(
       digestCiSurfaceHistory(
-        assertCiStaticReport(root, report, policy, report),
+        assertCiStaticReport(root, report, policy, report, options),
       ),
     ).toBeUndefined();
   });
 
   it('承認済み静的証拠と固定祖先の14キーを照合し、元の差分判断を残して全件にする', async () => {
     const { input, policy, report } = setup();
-    const ledgers = await readCiLedgers(root, policy, report, report);
+    const ledgers = await readCiLedgers(root, policy, report, report, options);
     const { manifest, plans } = createCiPartitionManifest({
       ...input,
       ...ledgers,
@@ -185,7 +188,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
 
   it('通常PRはイベントbaseの目録を使い、固定祖先の探索も全件追加もしない', async () => {
     const { input, policy, report } = setup(false);
-    const ledgers = await readCiLedgers(root, policy, report, report);
+    const ledgers = await readCiLedgers(root, policy, report, report, options);
     const { manifest, plans } = createCiPartitionManifest({
       ...input,
       ...ledgers,
@@ -202,10 +205,22 @@ describe('初回PRの固定legacy smoke比較元', () => {
   it('承認済み初回を示す静的証拠がない場合は固定祖先を使わない', async () => {
     const { policy, report } = setup();
     await expect(
-      readCiLedgers(root, policy, { ...report, status: 'failed' }, report),
+      readCiLedgers(
+        root,
+        policy,
+        { ...report, status: 'failed' },
+        report,
+        options,
+      ),
     ).rejects.toThrow();
     await expect(
-      readCiLedgers(root, policy, { ...report, isBootstrap: false }, report),
+      readCiLedgers(
+        root,
+        policy,
+        { ...report, isBootstrap: false },
+        report,
+        options,
+      ),
     ).rejects.toThrow(/baseline/u);
     expect(gitRead).not.toHaveBeenCalled();
   });
@@ -224,9 +239,9 @@ describe('初回PRの固定legacy smoke比較元', () => {
               : input.smokeReference.legacy,
           ),
     );
-    await expect(readCiLedgers(root, policy, report, report)).rejects.toThrow(
-      /比較元/u,
-    );
+    await expect(
+      readCiLedgers(root, policy, report, report, options),
+    ).rejects.toThrow(/比較元/u);
     expect(gitRead).not.toHaveBeenCalled();
   });
 
@@ -241,9 +256,9 @@ describe('初回PRの固定legacy smoke比較元', () => {
     if (proof === 'object')
       vi.mocked(assertGitCommit).mockImplementationOnce(fail);
     else vi.mocked(gitRead).mockImplementationOnce(fail);
-    await expect(readCiLedgers(root, policy, report, report)).rejects.toThrow(
-      /固定origin/u,
-    );
+    await expect(
+      readCiLedgers(root, policy, report, report, options),
+    ).rejects.toThrow(/固定origin/u);
   });
 
   it('固定originに同数の別キーがある場合も拒否する', async () => {
@@ -252,9 +267,9 @@ describe('初回PRの固定legacy smoke比較元', () => {
     if (entry === undefined) throw new Error('fixture不足');
     entry.titlePath = ['別の登録'];
     entry.key = legacyKey(entry.profile, entry);
-    await expect(readCiLedgers(root, policy, report, report)).rejects.toThrow(
-      /key digest/u,
-    );
+    await expect(
+      readCiLedgers(root, policy, report, report, options),
+    ).rejects.toThrow(/key digest/u);
   });
 
   it('現行smokeを同数の別キーに置換しても固定originと一致しない', async () => {
@@ -270,7 +285,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
     );
-    const ledgers = await readCiLedgers(root, policy, report, report);
+    const ledgers = await readCiLedgers(root, policy, report, report, options);
     expect(() => createCiPartitionManifest({ ...input, ...ledgers })).toThrow(
       /exact key/u,
     );

@@ -155,25 +155,11 @@ export const fitWithin = (
   };
 };
 
-type ResizeKeepAspectOptions = Omit<ResizeOptions, 'size'> & {
-  maxSide?: number;
-};
-
-/** 画像全体を長辺の上限に収め、指定形式へ変換する。 */
-export const resizeImageKeepAspect = async (
-  file: File,
-  {
-    maxSide = 1920,
-    quality = 0.85,
-    format = 'image/webp',
-  }: ResizeKeepAspectOptions = {},
-): Promise<File> => {
-  const img = await loadImage(file);
-  const { width, height } = fitWithin(
-    img.naturalWidth,
-    img.naturalHeight,
-    maxSide,
-  );
+const drawScaled = (
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+): HTMLCanvasElement => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -185,8 +171,33 @@ export const resizeImageKeepAspect = async (
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, width, height);
+  ctx.drawImage(source, 0, 0, width, height);
+  return canvas;
+};
 
+/** 縦横比を保つ縮小での、圧縮の質 */
+const KEEP_ASPECT_QUALITY = 0.85;
+
+type ResizeKeepAspectOptions = Omit<ResizeOptions, 'size'> & {
+  maxSide?: number;
+};
+
+/** 画像全体を長辺の上限に収め、指定形式へ変換する。 */
+export const resizeImageKeepAspect = async (
+  file: File,
+  {
+    maxSide = 1920,
+    quality = KEEP_ASPECT_QUALITY,
+    format = 'image/webp',
+  }: ResizeKeepAspectOptions = {},
+): Promise<File> => {
+  const img = await loadImage(file);
+  const { width, height } = fitWithin(
+    img.naturalWidth,
+    img.naturalHeight,
+    maxSide,
+  );
+  const canvas = drawScaled(img, width, height);
   const blob = await canvasToBlob(canvas, format, quality);
   if (blob.type !== format) {
     throw new Error('指定された形式に変換できませんでした');
@@ -195,4 +206,32 @@ export const resizeImageKeepAspect = async (
   const ext = format === 'image/webp' ? 'webp' : 'jpg';
   const baseName = file.name.replace(/\.[^.]+$/, '');
   return new File([blob], `${baseName}.${ext}`, { type: format });
+};
+
+/** 縮める割合。前から順に試し、上限に収まったところで使う */
+const SHRINK_STEPS = [1, 0.75, 0.5, 0.35, 0.25] as const;
+
+/** 描いた画像を、上限のバイト数に収まるまで縮めてファイルにする。 */
+export const encodeWithin = async (
+  canvas: HTMLCanvasElement,
+  name: string,
+  maxBytes: number,
+): Promise<File> => {
+  for (const step of SHRINK_STEPS) {
+    const { width, height } = fitWithin(
+      canvas.width,
+      canvas.height,
+      Math.max(canvas.width, canvas.height) * step,
+    );
+    // WebP を書き出せないブラウザーでは PNG になる
+    const blob = await canvasToBlob(
+      drawScaled(canvas, width, height),
+      'image/webp',
+      KEEP_ASPECT_QUALITY,
+    );
+    if (blob.size <= maxBytes) {
+      return new File([blob], name, { type: blob.type });
+    }
+  }
+  throw new Error('画像を上限の大きさに収められませんでした');
 };

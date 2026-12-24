@@ -16,14 +16,12 @@ import {
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
-import { deleteScreenshot } from '@/lib/storage/feedbackScreenshots';
 import * as supabaseServer from '@/lib/supabase/server';
-import { err, ok } from '@/types/result';
 
 import type { Database } from '@/db/types';
 
-vi.mock('@/lib/storage/feedbackScreenshots', () => ({
-  deleteScreenshot: vi.fn(),
+vi.mock('@/lib/storage/feedbackImages', () => ({
+  deleteFeedbackImages: vi.fn(),
 }));
 
 const SCREENSHOT_KEY =
@@ -258,121 +256,6 @@ describe('Feedback Adapter の単体テスト', () => {
       expect(await isScreenshotKeyReferenced(SCREENSHOT_KEY)).toBe(false);
       expect(warn).toHaveBeenCalledTimes(1);
       expect(fetch).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('deleteFeedbackの添付削除', () => {
-    const feedbackId = 'test-feedback-id';
-    const userId = 'test-user-id';
-    const removeScreenshot = vi.mocked(deleteScreenshot);
-
-    const mockFeedback = (key: string | null) =>
-      mockDbFetch().mockResolvedValueOnce(
-        Response.json([
-          { user_id: userId, status: 'NEW', screenshot_url: key },
-        ]),
-      );
-
-    afterEach(() => {
-      removeScreenshot.mockReset();
-    });
-
-    it('DBで実際に削除した行の添付をR2から削除する', async () => {
-      const previouslyReadKey = SCREENSHOT_KEY.replace('.png', '.jpg');
-      const fetch = mockFeedback(previouslyReadKey)
-        .mockResolvedValueOnce(
-          Response.json({ screenshot_url: SCREENSHOT_KEY }),
-        )
-        .mockResolvedValueOnce(Response.json([]));
-      removeScreenshot.mockResolvedValueOnce(ok(undefined));
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(ok(undefined));
-      expect(fetch).toHaveBeenCalledTimes(3);
-      const select = new URL(String(fetch.mock.calls[0]?.[0])).searchParams;
-      expect(select.get('select')).toBe('user_id,status,screenshot_url');
-      expect(fetch.mock.calls[1]?.[1]?.method).toBe('DELETE');
-      const reference = new URL(String(fetch.mock.calls[2]?.[0])).searchParams;
-      expect(reference.get('screenshot_url')).toBe(`eq.${SCREENSHOT_KEY}`);
-      expect(removeScreenshot).toHaveBeenCalledExactlyOnceWith(SCREENSHOT_KEY);
-      expect(removeScreenshot.mock.invocationCallOrder[0]).toBeGreaterThan(
-        fetch.mock.invocationCallOrder[2] ?? Number.POSITIVE_INFINITY,
-      );
-    });
-
-    it('R2の削除に失敗したら警告し、フィードバックの削除は成功を返す', async () => {
-      const warn = vi.spyOn(getAppLogger(['app', 'feedback']), 'warn');
-      mockFeedback(SCREENSHOT_KEY)
-        .mockResolvedValueOnce(
-          Response.json({ screenshot_url: SCREENSHOT_KEY }),
-        )
-        .mockResolvedValueOnce(Response.json([]));
-      removeScreenshot.mockResolvedValueOnce(err(new Error('R2削除エラー')));
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(ok(undefined));
-      expect(removeScreenshot).toHaveBeenCalledExactlyOnceWith(SCREENSHOT_KEY);
-      expect(warn).toHaveBeenCalledTimes(1);
-    });
-
-    it('添付なしならR2に触れない', async () => {
-      const fetch = mockFeedback(null).mockResolvedValueOnce(
-        Response.json({ screenshot_url: null }),
-      );
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(ok(undefined));
-      expect(fetch).toHaveBeenCalledTimes(2);
-      expect(removeScreenshot).not.toHaveBeenCalled();
-    });
-
-    it('DBの削除がエラーならR2に触れない', async () => {
-      const fetch = mockFeedback(SCREENSHOT_KEY).mockResolvedValueOnce(
-        Response.json({ message: 'DB削除エラー' }, { status: 500 }),
-      );
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(
-        err(new Error('DB削除エラー')),
-      );
-      expect(fetch).toHaveBeenCalledTimes(2);
-      expect(removeScreenshot).not.toHaveBeenCalled();
-    });
-
-    it('DBで対象行が削除されなかった場合はR2に触れない', async () => {
-      const fetch = mockFeedback(SCREENSHOT_KEY).mockResolvedValueOnce(
-        Response.json(null),
-      );
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(
-        err(new Error('フィードバックの削除に失敗しました')),
-      );
-      expect(fetch).toHaveBeenCalledTimes(2);
-      expect(removeScreenshot).not.toHaveBeenCalled();
-    });
-
-    it('他の行から参照されている画像はR2に残す', async () => {
-      const fetch = mockFeedback(SCREENSHOT_KEY)
-        .mockResolvedValueOnce(
-          Response.json({ screenshot_url: SCREENSHOT_KEY }),
-        )
-        .mockResolvedValueOnce(
-          Response.json([{ feedback_id: 'another-feedback-id' }]),
-        );
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(ok(undefined));
-      expect(fetch).toHaveBeenCalledTimes(3);
-      expect(removeScreenshot).not.toHaveBeenCalled();
-    });
-
-    it('削除後の参照確認がエラーならR2に触れず成功を返す', async () => {
-      const fetch = mockFeedback(SCREENSHOT_KEY)
-        .mockResolvedValueOnce(
-          Response.json({ screenshot_url: SCREENSHOT_KEY }),
-        )
-        .mockResolvedValueOnce(
-          Response.json({ message: '照会エラー' }, { status: 500 }),
-        );
-
-      expect(await deleteFeedback(feedbackId, userId)).toEqual(ok(undefined));
-      expect(fetch).toHaveBeenCalledTimes(3);
-      expect(removeScreenshot).not.toHaveBeenCalled();
     });
   });
 

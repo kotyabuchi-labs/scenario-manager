@@ -296,7 +296,7 @@ describe('フィードバックを送る', () => {
         await openDialog({
           respond: (request) =>
             request.method === 'POST' &&
-            new URL(request.url).pathname.endsWith('/feedbacks')
+            new URL(request.url).pathname.endsWith('/rpc/create_feedback')
               ? promise
               : undefined,
         });
@@ -494,7 +494,7 @@ describe('サーバーでの検証', () => {
     }
     let isAccepted: boolean | undefined;
     await act(async () => {
-      isAccepted = (await createFeedbackAction(formData)).success;
+      isAccepted = (await createFeedbackAction(formData, null)).success;
     });
     await reload();
     await screen.findByText(isAccepted ? '1件' : '0件', {

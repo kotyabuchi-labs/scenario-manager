@@ -18,6 +18,12 @@ import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 
 import type { FeedbackDetail } from '../interface';
 
+// 投稿は、画像を保存先から消せたときだけ消える
+vi.mock('@opennextjs/cloudflare', () => ({
+  getCloudflareContext: () => ({
+    env: { FEEDBACK_SCREENSHOTS: { delete: async () => undefined } },
+  }),
+}));
 vi.mock(
   '@/lib/supabase/server',
   async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer,

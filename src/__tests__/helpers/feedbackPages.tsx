@@ -119,6 +119,7 @@ export const setupFeedback = async ({
           {withLayout ? (
             <MainLayoutContent
               isAuthenticated={!isNil(viewer)}
+              discordDmPrompt={null}
               onLogout={async () => undefined}
             >
               {page}
