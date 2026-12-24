@@ -369,7 +369,7 @@
 - id: sessions.detail.phase.in-progress-complete
   kind: behavior
   status: active
-  statement: 進行中のセッションの主催者には、操作カードに「セッションを完了にする」が表示される
+  statement: 進行中のセッションの主催者には、「進行状況」の欄に「セッションを完了にする」が表示される
 - id: sessions.detail.phase.no-actions-when-ended
   kind: behavior
   status: active

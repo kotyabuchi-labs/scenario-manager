@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { updateBasicInfoAction, updateSessionPhaseAction } from '../actions';
+import {
+  completeSessionAction,
+  updateBasicInfoAction,
+  updateCharacterSheetAction,
+  updateSessionPhaseAction,
+} from '../actions';
 
 import { ok } from '@/types/result';
 
@@ -99,27 +104,21 @@ describe('updateBasicInfoAction', () => {
     expect(revalidateSession).not.toHaveBeenCalled();
   });
 
-  it.each([
-    {
-      name: 'ほかの画面で先に更新されていたら、読み込み直しを促す',
-      saved: { data: [], error: null },
-      message:
-        'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
-    },
-    {
-      name: 'DB の文言は画面に渡さず、決まった文に替える',
-      saved: { data: null, error: { message: 'secret detail' } },
-      message: '基本情報の更新に失敗しました',
-    },
-  ])('$name', async ({ saved, message }) => {
+  it('DB の文言は画面に渡さず、決まった文に替える', async () => {
     updateEq.mockReturnValue({
       eq: updateEq,
-      select: vi.fn().mockResolvedValue(saved),
+      select: vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: 'secret detail' },
+      }),
     });
 
     await expect(
       updateBasicInfoAction(sessionId, updatedAt, info),
-    ).resolves.toEqual({ success: false, error: { message } });
+    ).resolves.toEqual({
+      success: false,
+      error: { message: '基本情報の更新に失敗しました' },
+    });
     expect(revalidateSession).not.toHaveBeenCalled();
   });
 
@@ -154,22 +153,131 @@ describe('updateBasicInfoAction', () => {
 });
 
 describe('updateSessionPhaseAction', () => {
-  it('今のフェーズから移れないときは、フェーズの内部の名前を出さずに断る', async () => {
-    vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue(ok('host-1'));
-    const maybeSingle = vi.fn().mockResolvedValue({
-      data: { created_by_id: 'host-1', session_phase: 'RECRUITING' },
-      error: null,
-    });
-    from.mockReturnValue({
-      select: () => ({ eq: () => ({ maybeSingle }) }),
-    });
+  it(
+    '今のフェーズから移れないときは、フェーズの内部の名前を出さずに断る',
+    { meta: { criteria: ['sessions.detail.error.transition-message'] } },
+    async () => {
+      vi.resetAllMocks();
+      getCurrentUserId.mockResolvedValue(ok('host-1'));
+      const maybeSingle = vi.fn().mockResolvedValue({
+        data: { created_by_id: 'host-1', session_phase: 'RECRUITING' },
+        error: null,
+      });
+      from.mockReturnValue({
+        select: () => ({ eq: () => ({ maybeSingle }) }),
+      });
 
-    await expect(
-      updateSessionPhaseAction('session-1', 'COMPLETED', 'updated-at'),
-    ).resolves.toEqual({
-      success: false,
-      error: { message: '今の状態ではこの操作はできません' },
-    });
-  });
+      await expect(
+        updateSessionPhaseAction('session-1', 'COMPLETED', 'updated-at'),
+      ).resolves.toEqual({
+        success: false,
+        error: { message: '今の状態ではこの操作はできません' },
+      });
+    },
+  );
+});
+
+describe('基本情報の保存・フェーズの変更・完了の競合', () => {
+  it(
+    'ほかの画面で先に更新されていたら、読み込み直しを促す',
+    { meta: { criteria: ['sessions.detail.error.stale-message'] } },
+    async () => {
+      const saved = vi.fn();
+      for (const { sessionPhase, run } of [
+        {
+          sessionPhase: 'RECRUITING',
+          run: () =>
+            updateBasicInfoAction('session-1', 'old-updated-at', {
+              sessionName: 'テストセッション',
+              sessionDescription: '参加者を募集します',
+              maxParticipantCount: 4,
+              isBeginnerFriendly: true,
+              scenarioId: null,
+              visibility: 'PUBLIC',
+            }),
+        },
+        {
+          sessionPhase: 'RECRUITING',
+          run: () =>
+            updateSessionPhaseAction(
+              'session-1',
+              'PREPARATION',
+              'old-updated-at',
+            ),
+        },
+        {
+          sessionPhase: 'IN_PROGRESS',
+          run: () => completeSessionAction('session-1', 'old-updated-at', {}),
+        },
+      ]) {
+        vi.resetAllMocks();
+        getCurrentUserId.mockResolvedValue(ok('host-1'));
+        saved.mockResolvedValue({ data: [], error: null });
+        const updateEq = vi.fn(() => ({ eq: updateEq, select: saved }));
+        from.mockReturnValue({
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: {
+                  created_by_id: 'host-1',
+                  session_phase: sessionPhase,
+                  scenario_id: null,
+                  max_participant_count: 4,
+                  remaining_seat_count: 2,
+                },
+                error: null,
+              }),
+            }),
+          }),
+          update: () => ({ eq: updateEq }),
+        });
+
+        await expect(run()).resolves.toEqual({
+          success: false,
+          error: {
+            message:
+              'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+          },
+        });
+        expect(updateEq).toHaveBeenCalledWith('updated_at', 'old-updated-at');
+        expect(revalidateSession).not.toHaveBeenCalled();
+      }
+    },
+  );
+});
+
+describe('updateCharacterSheetAction', () => {
+  it(
+    '空の URL の保存で、自分のキャラシを未登録に戻す',
+    { meta: { criteria: ['sessions.detail.sheet.clear'] } },
+    async () => {
+      vi.resetAllMocks();
+      getCurrentUserId.mockResolvedValue(ok('player-1'));
+      const read = {
+        eq: () => read,
+        neq: () => read,
+        maybeSingle: async () => ({
+          data: { user_id: 'player-1' },
+          error: null,
+        }),
+      };
+      const updateEq = vi.fn();
+      updateEq
+        .mockReturnValueOnce({ eq: updateEq })
+        .mockResolvedValueOnce({ error: null });
+      const update = vi.fn(() => ({ eq: updateEq }));
+      from.mockReturnValue({ select: () => read, update });
+
+      await expect(
+        updateCharacterSheetAction('session-1', ''),
+      ).resolves.toMatchObject({ success: true });
+      expect(update).toHaveBeenCalledExactlyOnceWith({
+        character_sheet_url: null,
+      });
+      expect(updateEq.mock.calls).toEqual([
+        ['session_id', 'session-1'],
+        ['user_id', 'player-1'],
+      ]);
+    },
+  );
 });
