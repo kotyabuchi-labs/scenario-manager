@@ -11,14 +11,6 @@
       "common.error.safe-response",
       "common.error.write-result"
     ],
-    "action:src/app/(main)/feedback/actions.ts#checkRateLimitAction": [
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.read-result",
-      "common.error.safe-response",
-      "common.error.visibility-unknown"
-    ],
     "action:src/app/(main)/feedback/actions.ts#createCommentAction": [
       "common.error.action-reason",
       "common.error.atomic-operation",
@@ -486,7 +478,6 @@
       "common.error.api-internal",
       "common.error.api-invalid-input",
       "common.error.api-not-found",
-      "common.error.api-rate-limit",
       "common.error.api-unavailable",
       "common.error.diagnostic-log",
       "common.error.read-result",
@@ -496,7 +487,6 @@
       "common.error.api-forbidden",
       "common.error.api-internal",
       "common.error.api-invalid-input",
-      "common.error.api-rate-limit",
       "common.error.api-unavailable",
       "common.error.auth-distinction",
       "common.error.authorization-unknown",
