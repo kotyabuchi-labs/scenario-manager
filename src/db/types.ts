@@ -129,6 +129,50 @@ export type Database = {
           },
         ];
       };
+      feedback_elements: {
+        Row: {
+          feedback_id: string;
+          has_image: boolean;
+          height: number;
+          kind: string;
+          label: string | null;
+          position_x: number;
+          position_y: number;
+          selector: string;
+          width: number;
+        };
+        Insert: {
+          feedback_id: string;
+          has_image: boolean;
+          height: number;
+          kind: string;
+          label?: string | null;
+          position_x: number;
+          position_y: number;
+          selector: string;
+          width: number;
+        };
+        Update: {
+          feedback_id?: string;
+          has_image?: boolean;
+          height?: number;
+          kind?: string;
+          label?: string | null;
+          position_x?: number;
+          position_y?: number;
+          selector?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_elements_feedback_id_fkey';
+            columns: ['feedback_id'];
+            isOneToOne: true;
+            referencedRelation: 'feedbacks';
+            referencedColumns: ['feedback_id'];
+          },
+        ];
+      };
       feedback_status_history: {
         Row: {
           changed_at: string;
@@ -204,6 +248,7 @@ export type Database = {
       feedbacks: {
         Row: {
           admin_note: string | null;
+          app_version: string | null;
           browser_info: string | null;
           category: Database['public']['Enums']['feedback_category'];
           comment_count: number;
@@ -223,6 +268,7 @@ export type Database = {
         };
         Insert: {
           admin_note?: string | null;
+          app_version?: string | null;
           browser_info?: string | null;
           category?: Database['public']['Enums']['feedback_category'];
           comment_count?: number;
@@ -242,6 +288,7 @@ export type Database = {
         };
         Update: {
           admin_note?: string | null;
+          app_version?: string | null;
           browser_info?: string | null;
           category?: Database['public']['Enums']['feedback_category'];
           comment_count?: number;
@@ -1118,6 +1165,20 @@ export type Database = {
           played_count: number;
           scenario_id: string;
         }[];
+      };
+      create_feedback: {
+        Args: {
+          p_app_version?: string;
+          p_browser_info?: string;
+          p_category: Database['public']['Enums']['feedback_category'];
+          p_description: string;
+          p_element?: Json;
+          p_feedback_id: string;
+          p_page_url?: string;
+          p_screenshot_url?: string;
+          p_title: string;
+        };
+        Returns: undefined;
       };
       create_session_transaction: {
         Args: {

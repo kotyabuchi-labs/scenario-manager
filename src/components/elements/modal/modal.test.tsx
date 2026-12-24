@@ -221,6 +221,26 @@ describe('Modal', () => {
     expect(alert.nextElementSibling).toContainElement(submit);
   });
 
+  it('finalFocus を渡すと、閉じたあとにその要素へフォーカスを移す', async () => {
+    const { user } = await openModal({
+      finalFocus: () => screen.getByRole('button', { name: '戻り先' }),
+      outside: <button type="button">戻り先</button>,
+    });
+    await screen.findByRole('dialog');
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '戻り先' })).toHaveFocus(),
+    );
+  });
+
+  it('outside は、閉じている間も描く', () => {
+    render(<TestModal outside={<p>ダイアログの外</p>} />);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('ダイアログの外')).toBeVisible();
+  });
+
   it('Escapeキーでモーダルを閉じて開いたボタンへフォーカスを戻す', async () => {
     const { user, trigger } = await openModal();
     const close = screen.getByRole('button', { name: '閉じる' });

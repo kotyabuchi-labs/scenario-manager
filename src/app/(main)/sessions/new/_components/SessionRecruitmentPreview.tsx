@@ -74,6 +74,7 @@ export const SessionRecruitmentPreview = ({
   return (
     <aside
       className={creationLayout.creationPreview}
+      data-user-value
       aria-labelledby="recruitment-preview-title"
     >
       <h2
