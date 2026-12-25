@@ -152,10 +152,12 @@ test(
       'pages-scenarios-詳細-components-scenariodetailpanel--favorite-failure',
     );
     const favorite = page.getByRole('button', { name: 'お気に入り' });
-    const errorNotice = page.getByRole('alert').getByRole('heading', {
-      name: 'お気に入りを保存できませんでした',
-      exact: true,
-    });
+    const errorNotice = page
+      .locator('[aria-live="polite"]')
+      .getByRole('heading', {
+        name: 'お気に入りを保存できませんでした',
+        exact: true,
+      });
     for (const attempt of [1, 2]) {
       await expect(errorNotice).toHaveCount(0);
       await pauseMockActions(page);
@@ -166,9 +168,7 @@ test(
       await expect(favorite).toHaveAttribute('aria-pressed', 'false');
       await expect(favorite).toBeEnabled();
       if (attempt === 1)
-        await page
-          .getByRole('button', { name: 'alert action', exact: true })
-          .click();
+        await page.getByRole('button', { name: '閉じる', exact: true }).click();
     }
   },
 );

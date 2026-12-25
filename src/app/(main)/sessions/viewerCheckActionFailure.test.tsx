@@ -94,8 +94,11 @@ const expectReason = async ({ name, ui, operate }: Operation) => {
   const reason = await screen.findByText(new RegExp(REASON));
   // 保存中の入力欄を隠して残す画面では、理由が入ってから入力欄が戻るまでに間がある
   await waitFor(() => expect(reason, name).toBeVisible());
-  // 読み上げにも伝わるよう、エラーの領域の中に出す
-  expect(reason.closest('[role="alert"]'), name).not.toBeNull();
+  // 読み上げにも伝わるよう、その場の alert か、画面の上部のメッセージの領域の中に出す
+  expect(
+    reason.closest('[role="alert"], [aria-live="polite"]'),
+    name,
+  ).not.toBeNull();
   cleanup();
 };
 

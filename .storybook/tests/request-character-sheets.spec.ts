@@ -14,9 +14,9 @@ const openStory = async (page: Page, name: string) => {
   return page.getByRole('region', { name: '参加者', exact: true });
 };
 
-/** 画面の上部に出るメッセージ（SystemMessage）。外枠と中の部品の両方が alert なので、文言で探す。 */
+/** 画面の上部に出るメッセージ（SystemMessage）。読み上げの領域の中を文言で探す。 */
 const topMessage = (page: Page, text: string) =>
-  page.getByRole('alert').getByText(text, { exact: true });
+  page.locator('[aria-live="polite"]').getByText(text, { exact: true });
 
 test(
   'キャラシの登録を促すボタンは GM と作成者にだけ出る',
@@ -87,7 +87,10 @@ test(
       }),
     ).toBeVisible();
     await button.click({ force: true });
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    // 画面の上部のメッセージには、必ず閉じるボタンが付く
+    await expect(
+      page.getByRole('button', { name: '閉じる', exact: true }),
+    ).toHaveCount(0);
   },
 );
 

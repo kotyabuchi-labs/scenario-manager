@@ -8,16 +8,16 @@ import {
   useSystemMessages,
 } from '@/hooks/useSystemMessage';
 
+/**
+ * 画面の上部のメッセージ。
+ * 読み上げの領域は、中身が変わったときに読まれるので、メッセージが無くても置いておく。
+ */
 export const SystemMessage = () => {
   const messages = useSystemMessages();
   const { removeMessage } = useSystemMessageActions();
 
-  if (messages.length === 0) {
-    return null;
-  }
-
   return (
-    <div className={styles.container} role="alert" aria-live="polite">
+    <div className={styles.container} aria-live="polite">
       {messages.map((msg) => (
         <Alert
           key={msg.id}

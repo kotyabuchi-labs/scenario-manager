@@ -851,7 +851,7 @@ describe('認証を始めた画面への戻り', () => {
       expect(popup.close).toHaveBeenCalledOnce();
       expect(currentUrl()).toBe(START);
       expect(router.push).not.toHaveBeenCalled();
-      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
       expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
       await expectCanLoginAgain(user);
 
@@ -864,7 +864,7 @@ describe('認証を始めた画面への戻り', () => {
         await returnFromDiscord('', CANCELED),
       );
       expect(url).toBe(START);
-      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
       expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
       await expectCanLoginAgain(returnedUser);
 
