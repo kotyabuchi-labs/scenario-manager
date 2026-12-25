@@ -136,7 +136,9 @@
         "satisfies": [
           "scenarios.browse.filter.players-overlap",
           "scenarios.browse.filter.playtime-overlap",
-          "scenarios.browse.filter.unset-range-included"
+          "scenarios.browse.filter.unset-range-included",
+          "scenarios.browse.filter.lower-only-unbounded",
+          "scenarios.browse.filter.upper-only-unbounded"
         ]
       },
       {

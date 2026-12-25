@@ -36,7 +36,6 @@ export const UserReviewsSection = ({
                   kind: 'scenario',
                   scenario: review.scenario,
                   role: review.role,
-                  createdAt: review.createdAt,
                 }}
                 review={review}
               />

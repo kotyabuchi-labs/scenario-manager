@@ -62,7 +62,9 @@ export const searchScenarios = async (
   }
 
   try {
-    const { playerCount, playtime, category } = params;
+    const { category } = params;
+    const { min: playerMin, max: playerMax } = params.playerCount ?? {};
+    const { min: playtimeMin, max: playtimeMax } = params.playtime ?? {};
     const systemIds = nonEmptyValues(params.systemIds);
     const excludedSystemIds = nonEmptyValues(params.excludedSystemIds);
     const tagIds = nonEmptyValues(params.tagIds);
@@ -84,18 +86,14 @@ export const searchScenarios = async (
       ...(isNil(excludedNames) ? {} : { p_not_names: excludedNames }),
       ...(author ? { p_author: author } : {}),
       ...(isNil(excludedAuthors) ? {} : { p_not_authors: excludedAuthors }),
-      ...(isNil(playerCount)
+      ...(isNil(playerMin) ? {} : { p_player_min: playerMin }),
+      ...(isNil(playerMax) ? {} : { p_player_max: playerMax }),
+      ...(isNil(playtimeMin)
         ? {}
-        : {
-            p_player_min: playerCount.min,
-            p_player_max: playerCount.max,
-          }),
-      ...(isNil(playtime)
+        : { p_playtime_min_minutes: playtimeMin * MINUTES_PER_HOUR }),
+      ...(isNil(playtimeMax)
         ? {}
-        : {
-            p_playtime_min_minutes: playtime.min * MINUTES_PER_HOUR,
-            p_playtime_max_minutes: playtime.max * MINUTES_PER_HOUR,
-          }),
+        : { p_playtime_max_minutes: playtimeMax * MINUTES_PER_HOUR }),
       ...(isNil(category) ? {} : { p_category: category }),
       ...(isNil(excludedCategories)
         ? {}

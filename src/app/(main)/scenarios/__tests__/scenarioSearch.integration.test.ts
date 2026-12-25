@@ -271,6 +271,20 @@ describe.sequential('シナリオ検索 API の結果', () => {
           { name: '下限だけ', min_player: 4, min_playtime: 240 },
           { name: '上限だけ', max_player: 4, max_playtime: 240 },
           { name: '登録なし' },
+          {
+            name: '大人数で長時間',
+            min_player: 25,
+            max_player: 30,
+            min_playtime: 15_000,
+            max_playtime: 18_000,
+          },
+          {
+            name: '9人で30分',
+            min_player: 9,
+            max_player: 9,
+            min_playtime: 20,
+            max_playtime: 30,
+          },
         ],
         async (fixture, evidence) => {
           // 人数（人）と時間（時間）に同じ数の範囲を登録しているので、結果も同じになる。
@@ -296,6 +310,39 @@ describe.sequential('シナリオ検索 API の結果', () => {
               expected,
             );
           }
+          // 片側だけの指定は、指定しなかった側を制限なしとして扱う。
+          for (const [text, expected] of [
+            [
+              'players:3-',
+              [
+                '両端あり',
+                '下限だけ',
+                '上限だけ',
+                '登録なし',
+                '大人数で長時間',
+                '9人で30分',
+              ],
+            ],
+            ['players:-4', ['両端あり', '下限だけ', '上限だけ', '登録なし']],
+            [
+              'time:3-',
+              [
+                '両端あり',
+                '下限だけ',
+                '上限だけ',
+                '登録なし',
+                '大人数で長時間',
+              ],
+            ],
+            [
+              'time:-4',
+              ['両端あり', '下限だけ', '上限だけ', '登録なし', '9人で30分'],
+            ],
+          ] as const)
+            expectFound(
+              await searchByText(fixture, 'anonymous', text),
+              expected,
+            );
           completeIntegrationCheck(evidence, SEARCH, 'response');
         },
       );
