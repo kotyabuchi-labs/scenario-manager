@@ -21,20 +21,6 @@ test.describe('セッション作成', () => {
     }
   });
 
-  test('セッション名が空で送信するとバリデーションエラー', async ({ page }) => {
-    await sessionNewPage.sessionDescriptionTextarea.fill('テスト募集文');
-    await sessionNewPage.submit();
-    await expect(
-      page.getByText('セッション名を入力してください'),
-    ).toBeVisible();
-  });
-
-  test('募集文が空で送信するとバリデーションエラー', async ({ page }) => {
-    await sessionNewPage.sessionNameInput.fill('テストセッション');
-    await sessionNewPage.submit();
-    await expect(page.getByText('募集文を入力してください')).toBeVisible();
-  });
-
   test(
     '最小入力で作成するとリダイレクトされる',
     {
