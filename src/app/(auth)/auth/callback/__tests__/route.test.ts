@@ -55,7 +55,11 @@ const getCallbackScript = async (code?: string) => {
   return new Script(script);
 };
 
-const createBrowserContext = (name: string, savedReturnTo: string | null) => {
+const createBrowserContext = (
+  name: string,
+  savedReturnTo: string | null,
+  draftReturnTo: string | null = null,
+) => {
   const postMessage = vi.fn();
   const closeChannel = vi.fn();
   const channelNames: string[] = [];
@@ -76,6 +80,7 @@ const createBrowserContext = (name: string, savedReturnTo: string | null) => {
       removeItem: vi.fn(),
       setItem: vi.fn(),
     },
+    localStorage: { getItem: vi.fn().mockReturnValue(draftReturnTo) },
   };
   return {
     context: { window: browserWindow, BroadcastChannel: TestBroadcastChannel },
@@ -151,6 +156,22 @@ describe('認証コールバックHTML', () => {
     ).toHaveBeenCalledWith('scenario-manager:auth-return-to');
     expect(browser.browserWindow.close).not.toHaveBeenCalled();
   });
+
+  it(
+    '別のタブで戻って戻り先が無いときは、書きかけの入力がある画面へ戻る',
+    { meta: { criteria: ['common.login-expired.return-to-form'] } },
+    async () => {
+      const browser = createBrowserContext('', null, '/sessions/new');
+      const script = await getCallbackScript('test-code');
+      script.runInNewContext(browser.context);
+      expect(browser.browserWindow.localStorage.getItem).toHaveBeenCalledWith(
+        'scenario-manager:form-draft-return-to',
+      );
+      expect(browser.browserWindow.location.replace).toHaveBeenCalledWith(
+        '/sessions/new',
+      );
+    },
+  );
 
   it.each([
     '//outside.example',

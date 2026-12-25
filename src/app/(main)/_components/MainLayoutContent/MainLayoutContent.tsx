@@ -5,6 +5,7 @@ import { DiscordDmPrompt } from '../DiscordDmPrompt';
 import { SignupModalWrapper } from '../SignupModalWrapper';
 import { AuthPopupListener } from './AuthPopupListener';
 import { ResetListReturnPosition } from './ResetListReturnPosition';
+import { StaleFormDraftCleaner } from './StaleFormDraftCleaner';
 import * as styles from './styles';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
@@ -38,6 +39,7 @@ export const MainLayoutContent = ({
     <ResetListReturnPosition />
     <RefetchNotificationsOnNavigation />
     <AuthPopupListener />
+    <StaleFormDraftCleaner />
     <AuthPromptProvider>
       <SideMenu />
       <div className={styles.mainLayout_column}>

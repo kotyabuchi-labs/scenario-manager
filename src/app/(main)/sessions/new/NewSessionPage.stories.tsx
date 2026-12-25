@@ -1,4 +1,4 @@
-import { expect, mocked, waitFor } from 'storybook/test';
+import { expect, mocked, screen, waitFor } from 'storybook/test';
 
 import {
   PageStoryFrame,
@@ -11,9 +11,11 @@ import { createSessionAction } from './actions';
 import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { clearFormDrafts, saveFormDraft } from '@/lib/formDraft';
 import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { SessionDraft } from './sessionDraft';
 
 const meta = {
   title: 'Pages/Sessions/作成',
@@ -28,6 +30,8 @@ const meta = {
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions/new' } },
   },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
+  // ほかの Story が残した入力を戻さない
+  beforeEach: () => clearFormDrafts(),
   decorators: [
     (Story, { parameters }) => (
       <PageStoryFrame {...(parameters.isGuest === true ? { user: null } : {})}>
@@ -109,6 +113,51 @@ export const MobileFailed: Story = {
   ...Failed,
   name: '送信エラー（スマホ）',
   globals: mobile,
+};
+
+export const LoginExpired: Story = {
+  ...Filled,
+  name: 'ログイン切れ',
+  beforeEach: () => {
+    mocked(createSessionAction).mockResolvedValueOnce(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'セッションを作成' }),
+    );
+    const message = await screen.findByText(
+      /^ログインが切れたため、セッションを作成できませんでした。入力した内容は残っています。/,
+    );
+    await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const MobileLoginExpired: Story = {
+  ...LoginExpired,
+  name: 'ログイン切れ（スマホ）',
+  globals: mobile,
+};
+
+export const Restored: Story = {
+  name: 'ログインし直して入力が戻った',
+  beforeEach: () => {
+    saveFormDraft('session-create', pageStoryUser.userId, {
+      values: { ...filledSessionValues, invitedMembers: [] },
+      scenario: scenarioFixture,
+      members: [],
+    } satisfies SessionDraft);
+  },
+  play: async ({ canvas }) => {
+    const message = await canvas.findByText(
+      'ログインの前に入力していた内容を戻しました',
+    );
+    await waitFor(() => expect(message).toBeVisible());
+    await expect(
+      canvas.getByRole('textbox', { name: 'セッション名' }),
+    ).toHaveValue(filledSessionValues.sessionName);
+  },
 };
 
 export const Guest: Story = {

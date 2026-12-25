@@ -10172,7 +10172,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"セッション作成の入力欄・切り替え・メンバーの招待・目次を操作でき、入力が募集のプレビューに映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "966f6a8b4a47575d391709cd8865cd95781ad2fbe5424ff8f70678883332dcde",
+      "fingerprint": "f59c8f69a10e55abd49ef917b74dfd17b9f6d046e3f4209485c16f7c0bc7b7a8",
       "serialGroup": null,
       "caseId": "storybook-session-new-inputs",
       "variant": "empty-1920",

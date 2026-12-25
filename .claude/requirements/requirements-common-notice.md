@@ -6,7 +6,7 @@
 
 ## 1. 目的
 
-操作に失敗したときの知らせを、いまの失敗だけが分かる形で出し、利用者が次に何をすればよいかを迷わないようにする。失敗の判別や入力の保持など、全機能の共通要件は [requirements-common.md](requirements-common.md) に置く。
+操作に失敗したときの知らせを、いまの失敗だけが分かる形で出し、利用者が次に何をすればよいかを迷わないようにする。失敗の判別や入力の保持など、全機能の共通要件は [requirements-common.md](requirements-common.md)、ログインが切れていたときの入力の扱いは [requirements-common-login-expired.md](requirements-common-login-expired.md) に置く。
 
 ## 2. 利用者と権限
 

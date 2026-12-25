@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { ParticipantsSection } from './ParticipantsSection';
@@ -10,6 +11,7 @@ import type { SessionFormInput } from '../../schema';
 const meta = {
   title: 'Pages/Sessions/作成/Components/ParticipantsSection',
   component: ParticipantsSection,
+  args: { memberUsers: [], onMemberAdd: () => {} },
   render: function Render(args) {
     const form = useForm<SessionFormInput>({
       defaultValues: {
@@ -18,10 +20,18 @@ const meta = {
       },
     });
 
+    const [memberUsers, setMemberUsers] = useState(args.memberUsers);
+
     return (
       <FormProvider {...form}>
         <form>
-          <ParticipantsSection {...args} />
+          <ParticipantsSection
+            {...args}
+            memberUsers={memberUsers}
+            onMemberAdd={(user) =>
+              setMemberUsers((current) => [...current, user])
+            }
+          />
         </form>
       </FormProvider>
     );

@@ -27,6 +27,7 @@ const { push, searchedUsers } = vi.hoisted(() => ({
 vi.mock('../adapter');
 vi.mock('../../../scenarios/adapter');
 vi.mock('@/lib/currentUser');
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
   revalidateSession: vi.fn(),
 }));

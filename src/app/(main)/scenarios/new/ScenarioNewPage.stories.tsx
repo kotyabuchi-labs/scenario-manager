@@ -1,6 +1,9 @@
-import { expect, mocked, waitFor, within } from 'storybook/test';
+import { expect, mocked, screen, waitFor, within } from 'storybook/test';
 
-import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import {
+  PageStoryFrame,
+  pageStoryUser,
+} from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
 import { SCENARIO_CREATE_FAILED_MESSAGE } from '../createFailedMessage';
 import { ScenarioForm } from './_components/ScenarioForm';
@@ -9,9 +12,11 @@ import ErrorPage from './error';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { HandoutTypes } from '@/db/enum';
+import { clearFormDrafts, saveFormDraft } from '@/lib/formDraft';
 import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ScenarioDraft } from './_components/scenarioDraft';
 import type { ScenarioFormInput } from './_components/schema';
 
 const meta = {
@@ -23,6 +28,8 @@ const meta = {
     nextjs: { appDirectory: true, navigation: { pathname: '/scenarios/new' } },
   },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
+  // ほかの Story が残した入力を戻さない
+  beforeEach: () => clearFormDrafts(),
   decorators: [
     (Story, { parameters }) => (
       <PageStoryFrame {...(parameters.isGuest === true ? { user: null } : {})}>
@@ -129,6 +136,48 @@ export const Failed: Story = {
     const message = await canvas.findByText(SCENARIO_CREATE_FAILED_MESSAGE);
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const LoginExpired: Story = {
+  ...Filled,
+  name: 'ログイン切れ',
+  beforeEach: () => {
+    mocked(createScenarioAction).mockResolvedValueOnce(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    const message = await screen.findByText(
+      /^ログインが切れたため、シナリオを登録できませんでした。入力した内容は残っています。/,
+    );
+    await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const MobileLoginExpired: Story = {
+  ...LoginExpired,
+  name: 'ログイン切れ（スマホ）',
+  globals: mobile,
+};
+
+export const Restored: Story = {
+  name: 'ログインし直して入力が戻った',
+  beforeEach: () => {
+    saveFormDraft('scenario-create', pageStoryUser.userId, {
+      values: { ...filledValues, scenarioImageUrl: undefined },
+      hadImage: true,
+    } satisfies ScenarioDraft);
+  },
+  play: async ({ canvas }) => {
+    const message = await canvas.findByText(
+      'ログインの前に入力していた内容を戻しました。画像は、もう一度選んでください',
+    );
+    await waitFor(() => expect(message).toBeVisible());
+    await expect(
+      canvas.getByRole('textbox', { name: 'シナリオ名' }),
+    ).toHaveValue(filledValues.name);
   },
 };
 

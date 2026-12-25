@@ -27,6 +27,7 @@ const constructors = new Set([
   'string',
   'undefined',
   'union',
+  'unknown',
   'uuid',
 ]);
 const modifiers = new Set([
