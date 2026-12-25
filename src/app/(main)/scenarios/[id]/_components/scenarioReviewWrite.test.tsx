@@ -91,6 +91,7 @@ const open = ({ reviews = [others], ...props }: OpenOptions = {}) => {
       <SystemMessage />
       <AuthPromptProvider>
         <ScenarioDetailPanel
+          canEdit={false}
           scenario={scenarioFixture}
           sections={getScenarioDetailSections(scenarioFixture)}
           nextSession={null}
