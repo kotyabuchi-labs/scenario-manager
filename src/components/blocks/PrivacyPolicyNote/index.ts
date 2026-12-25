@@ -1,0 +1,1 @@
+export { PrivacyPolicyNote } from './PrivacyPolicyNote';

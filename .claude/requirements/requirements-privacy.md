@@ -72,6 +72,18 @@
   kind: behavior
   status: active
   statement: 「サービスについて」のページに「プライバシーポリシーを見る」のリンクが表示され、リンク先はプライバシーポリシーのページである
+- id: privacy.entry.login-prompt
+  kind: behavior
+  status: active
+  statement: 「ログイン / 新規登録」の案内を開くと、「Discordで続ける」を押す前に「プライバシーポリシー」のリンクが見え、押すと新しいタブでプライバシーポリシーのページが開く
+- id: privacy.entry.signup
+  kind: behavior
+  status: active
+  statement: 初回の登録の1手順目に「プライバシーポリシー」のリンクが見え、押すと新しいタブでプライバシーポリシーのページが開き、元のタブの入力した内容は残る
+- id: privacy.entry.unregistered-read
+  kind: behavior
+  status: active
+  statement: 初回の登録を終えていない人がプライバシーポリシーのページを開くと、プロフィール設定のダイアログは開かず、本文を読める
 ```
 
 ## 6. 業務ルールと不変条件
@@ -120,6 +132,14 @@
   status: accepted
   decision: Cookie の同意の画面は置かず、使う目的と外部への送信をプライバシーポリシーで示す
   reason: Cookie とブラウザーの保存領域はログインと表示の設定だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
+- id: privacy.decision.operator-on-request
+  status: accepted
+  decision: 運営者の氏名と住所はページに載せず、請求に応じて遅滞なく回答すると書く
+  reason: 個人情報保護法第32条第1項は、求めに応じて遅滞なく回答する形も認めているため（2026-12-25 のユーザーの判断）
+- id: privacy.decision.notice-before-input
+  status: accepted
+  decision: ログインの案内と初回の登録の1手順目に、プライバシーポリシーへのリンクを置く。リンクは新しいタブで開く
+  reason: 個人情報保護委員会のガイドライン通則編 3-3-4 が、入力を送る前に利用目的が目に留まる配置を望ましいとしているため。同じタブで開くと入力中の内容が消える
 - id: privacy.decision.path
   status: accepted
   decision: 置き場所は /privacy にする
@@ -128,6 +148,4 @@
 
 ## 10. 未決定事項
 
-| 項目 | 選択肢 | 決める時期 |
-|------|-------|-----------|
-| 運営者の氏名と住所の示し方（今の本文は、請求に応じて回答する） | 請求に応じて回答する／氏名をページに載せる | PR 329 をマージする前 |
+なし。
