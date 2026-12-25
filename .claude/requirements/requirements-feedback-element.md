@@ -116,6 +116,10 @@
   kind: behavior
   status: active
   statement: スマホの画面で要素を選んでいる間に「案内を上へ移す」を押すと、選び方の案内が画面の下から上に移り、案内に隠れていた下のナビの項目を選べる
+- id: feedback.element.pick.mouse-guide-move
+  kind: behavior
+  status: active
+  statement: PC の画面で要素を選んでいる間に「案内を上へ移す」を押すと、選び方の案内が画面の下から上に移り、案内に隠れていた要素をマウスで選べる
 - id: feedback.element.pick.no-page-action
   kind: behavior
   status: active

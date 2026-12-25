@@ -127,11 +127,17 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
   const data = currentData ?? (isFetchError ? retainedData : undefined);
   // 失敗した条件を取得し直している間は isFetchError が外れる。押した「再試行」が消えて
   // フォーカスを失わないよう、結果が出るまで失敗の知らせを残す。
-  const isError = isFetchError || (isPlaceholderData && errorUpdateCount > 0);
+  const isListError =
+    isFetchError || (isPlaceholderData && errorUpdateCount > 0);
   const scenarios = useMemo(
     () => data?.pages.flatMap((page) => page.scenarios) ?? [],
     [data],
   );
+  // 縮めた一覧にはお気に入りを出さないので、知らせない。
+  const isFavoriteUnknown =
+    !isListError &&
+    !isDetailOpen &&
+    scenarios.some(({ isFavorite }) => isNil(isFavorite));
   const latestPage = data?.pages.at(-1);
 
   // FilterPanel の選択肢へ変換
@@ -183,7 +189,7 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
   };
   const { hasError, isRetrying } = getRetryState({
     data,
-    isError,
+    isError: isListError,
     isFetching,
     isPlaceholderData,
     errorUpdateCount,
@@ -209,8 +215,12 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       hasMore={hasNextPage && !isPlaceholderData && !hasError}
       isLoadingMore={isFetchingNextPage}
       onLoadMore={loadNextPage}
-      {...(hasError ? { onRetry: retry } : {})}
-      isRetrying={isRetrying}
+      isFavoriteUnknown={isFavoriteUnknown}
+      {...(hasError || isFavoriteUnknown ? { onRetry: retry } : {})}
+      // 「もっと見る」の取得中に、押していない「再試行」を読み込み中にしない
+      isRetrying={
+        isRetrying || (isFavoriteUnknown && isFetching && !isFetchingNextPage)
+      }
       onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
       listHref={listHref}
       variant={isDetailOpen ? 'compact' : 'grid'}

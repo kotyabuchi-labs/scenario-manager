@@ -8,14 +8,18 @@ import {
   searchScenarios,
   UNKNOWN_CATEGORY_COUNTS,
   withScenarioFavorites,
+  withUnknownFavorites,
 } from '@/app/(main)/scenarios/adapter';
 import {
   loadSearchParams,
   toSearchParams,
 } from '@/app/(main)/scenarios/searchParams';
-import { getCurrentUser } from '@/db/currentUser';
+import {
+  currentUserFailureResponse,
+  getCurrentUserId,
+} from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/server';
+import { ok } from '@/types/result';
 
 import type { SearchResult } from '@/app/(main)/scenarios/interface';
 
@@ -41,17 +45,13 @@ export async function GET(request: NextRequest) {
   const parsed = loadSearchParams(searchParams);
   const params = toSearchParams(parsed);
 
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  let userId: string | null = null;
-  if (!isNil(authUser)) {
-    const userResult = await getCurrentUser();
-    if (userResult.success && !isNil(userResult.data)) {
-      userId = userResult.data.userId;
-    }
+  const viewer = await getCurrentUserId();
+  const userId = viewer.success ? viewer.data : null;
+  const isViewerUnavailable =
+    !viewer.success && viewer.error.reason === 'unavailable';
+  // 個人の分類は利用者が分からないと絞り込めない。0件の結果に見せず、失敗として返す。
+  if (isViewerUnavailable && (!isNil(parsed.is) || parsed.notIs.length > 0)) {
+    return currentUserFailureResponse(viewer.error);
   }
 
   const result = await searchScenarios(params, parsed.sort, limit, offset);
@@ -66,8 +66,12 @@ export async function GET(request: NextRequest) {
 
   // 補助情報の取得に失敗しても検索結果は返す。
   const [categoryCountsResult, scenarios] = await Promise.all([
-    getScenarioCategoryCounts(userId),
-    withScenarioFavorites(result.data.scenarios, userId),
+    isViewerUnavailable
+      ? ok(UNKNOWN_CATEGORY_COUNTS)
+      : getScenarioCategoryCounts(userId),
+    isViewerUnavailable
+      ? withUnknownFavorites(result.data.scenarios)
+      : withScenarioFavorites(result.data.scenarios, userId),
   ]);
   if (!categoryCountsResult.success) {
     logger.error`Category counts fetch error: ${categoryCountsResult.error}`;

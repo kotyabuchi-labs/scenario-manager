@@ -285,6 +285,50 @@ describe('シナリオ一覧の表示', () => {
   );
 });
 
+describe('お気に入りの状態の取得の失敗', () => {
+  it(
+    'カードを未登録として見せずに知らせ、「再試行」で確認できると状態を出す',
+    { meta: { criteria: ['scenarios.browse.error.favorite-state'] } },
+    async () => {
+      let isUnknown = true;
+      const { user } = setupScenarioBrowse({
+        select: () =>
+          scenarios.map((scenario) => ({
+            ...scenario,
+            isFavorite: isUnknown ? null : true,
+          })),
+      });
+      const favorites = () =>
+        screen.queryAllByRole('button', { name: /お気に入り$/ });
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('お気に入りの状態を確認できませんでした');
+      expect(cardNames()).toEqual(scenarios.map(({ name }) => name));
+      expect(favorites()).toEqual([]);
+
+      isUnknown = false;
+      await user.click(within(alert).getByRole('button', { name: '再試行' }));
+      await waitFor(() => expect(favorites()).toHaveLength(scenarios.length));
+      for (const favorite of favorites())
+        expect(favorite).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('「もっと見る」で続きを取得している間、「再試行」を読み込み中にしない', async () => {
+    const { user, fetcher } = setupScenarioBrowse({
+      select: () =>
+        manyScenarios.map((scenario) => ({ ...scenario, isFavorite: null })),
+    });
+    const retry = await screen.findByRole('button', { name: '再試行' });
+    fetcher.mockImplementationOnce(() => new Promise<Response>(() => {}));
+    await user.click(screen.getByRole('button', { name: 'もっと見る' }));
+    await waitFor(() => expect(loadMoreButton()).not.toBeInTheDocument());
+    expect(retry).toHaveTextContent('再試行');
+    expect(retry).not.toHaveTextContent('読み込み中...');
+  });
+});
+
 describe('シナリオの取得の失敗', () => {
   it(
     '最初の取得の失敗を alert で知らせ、「再試行」が成功すると結果を出す。続きの失敗でも表示済みのカードを残す',

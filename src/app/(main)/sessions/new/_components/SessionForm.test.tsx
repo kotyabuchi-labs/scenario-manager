@@ -209,6 +209,23 @@ describe('SessionForm', () => {
       expect(screen.getByText('募集文は必須です')).toBeInTheDocument();
     });
 
+    it.each([
+      ['募集文', 'テスト募集文', 'セッション名を入力してください'],
+      ['セッション名', 'テストセッション', '募集文を入力してください'],
+    ])('%s だけ入れて送ると、空の欄の検証メッセージを出し、送信しない', async (filled, value, message) => {
+      const user = userEvent.setup();
+      const handleSubmit = vi.fn();
+      render(<Default onSubmit={handleSubmit} />);
+
+      await user.type(screen.getByRole('textbox', { name: filled }), value);
+      await user.click(
+        screen.getByRole('button', { name: /セッションを作成/i }),
+      );
+
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(handleSubmit).not.toHaveBeenCalled();
+    });
+
     it('送信中は送信ボタンが無効化される', () => {
       render(<Submitting />);
 

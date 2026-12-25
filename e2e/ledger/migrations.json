@@ -1476,6 +1476,17 @@
       ]
     },
     {
+      "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
+      "policy": [
+        {
+          "deltaId": "90fd9dd3ca8a94244506245862d70a6e2a953112a2b2a90318d89a863324bd7a",
+          "reason": "PC の幅でも案内を上へ移せるようにしたので、その期待を足した。390px の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-feedback-element.md"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "91839179bc9f77e47aa14374d81e644af0731e51",
       "policy": [],
       "legacy": [],
@@ -1539,6 +1550,120 @@
           "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
           "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
           "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
+        }
+      ]
+    },
+    {
+      "base": "359653bdfff3fba36d7fad9c355424fb502b4476",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
+          "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
+          "reason": "feedbackList.test.tsx の「検索欄の右に条件に合う件数を出し、変わると読み上げる」が、条件に合う件数（41件）が表示されることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
+          "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
+          "reason": "FeedbackBrowse.test.tsx の「詳細の横では取得済みの一覧を縮め、開いている投稿を選択中にする」が、一覧の表示で見出し「みんなのフィードバック」が出ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
+          "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
+          "reason": "feedbackList.test.tsx の「検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ」が、名前「フィードバックを検索」の検索欄に入力して絞り込めることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
+          "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
+          "reason": "HomeDashboard.test.tsx の「利用者の名前で挨拶する」（この PR で足した）が、見出し「ようこそ、〇〇さん」を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
+          "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
+          "reason": "homePage.test.tsx の「タブの題名を「ホーム」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
+          "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、3つの欄が出ていることを値まで含めて確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
+          "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
+          "reason": "profilePage.test.tsx の「タブの題名を「プロフィール設定」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
+          "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
+          "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
+          "reason": "feedbackList.test.tsx の「検索欄の右に条件に合う件数を出し、変わると読み上げる」が、条件に合う件数（41件）が表示されることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
+          "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
+          "reason": "FeedbackBrowse.test.tsx の「詳細の横では取得済みの一覧を縮め、開いている投稿を選択中にする」が、一覧の表示で見出し「みんなのフィードバック」が出ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
+          "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
+          "reason": "feedbackList.test.tsx の「検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ」が、名前「フィードバックを検索」の検索欄に入力して絞り込めることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
+          "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
+          "reason": "HomeDashboard.test.tsx の「利用者の名前で挨拶する」（この PR で足した）が、見出し「ようこそ、〇〇さん」を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
+          "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
+          "reason": "homePage.test.tsx の「タブの題名を「ホーム」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
+          "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、3つの欄が出ていることを値まで含めて確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
+          "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
+          "reason": "profilePage.test.tsx の「タブの題名を「プロフィール設定」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
+          "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
+        }
+      ]
+    },
+    {
+      "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
         }
       ]
     },

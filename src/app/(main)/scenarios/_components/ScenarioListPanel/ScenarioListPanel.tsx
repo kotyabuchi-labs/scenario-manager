@@ -66,6 +66,8 @@ export type ScenarioListPanelProps = {
   onLoadMore?: () => void;
   onRetry?: () => void;
   isRetrying?: boolean;
+  /** 一覧は取得でき、お気に入りの状態だけを確認できなかった */
+  isFavoriteUnknown?: boolean;
   /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
   /** 検索条件を含む現在の一覧URL */
@@ -107,6 +109,7 @@ export const ScenarioListPanel = ({
   onLoadMore,
   onRetry,
   isRetrying = false,
+  isFavoriteUnknown = false,
   onResetFilters,
   listHref,
   variant = 'grid',
@@ -144,7 +147,11 @@ export const ScenarioListPanel = ({
       role="alert"
       className={styles.errorNotice({ isOverCards: scenarios.length > 0 })}
     >
-      <span>シナリオの取得に失敗しました</span>
+      <span>
+        {isFavoriteUnknown
+          ? 'お気に入りの状態を確認できませんでした'
+          : 'シナリオの取得に失敗しました'}
+      </span>
       <RetryButton
         variant="outline"
         status="secondary"

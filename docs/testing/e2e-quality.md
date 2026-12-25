@@ -65,7 +65,7 @@ merge_groupで、headが「比較元を第1親とするマージコミット」�
 
 同じPRに新しいpushが来ると、古い実行を止める（`concurrency`）。止めた実行では最終ゲートも飛ばし、次の実行をすぐ始める。PR以外の実行は互いに止めず、手で止めたときも最終ゲートが合否を出す。
 
-developのキュー（`static-only`）では、`quality` は `check:ci`・`typecheck`・`test:e2e-tools` だけを流し（道具のテストは台帳の件数を直書きしていて、別々に件数を変えたPRの組み合わせで落ちるため）、`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。方針はイベントの種類から決まり、食い違う方針の計画は拒否する。
+developのキュー（`static-only`）では、`quality` は `check:ci`・`typecheck`・`test:e2e-tools` だけを流し（道具のテストは台帳とcaseの表を照合していて、別々に変えたPRの組み合わせで落ちうるため）、`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。方針はイベントの種類から決まり、食い違う方針の計画は拒否する。
 
 実行は次のjobに分ける。
 

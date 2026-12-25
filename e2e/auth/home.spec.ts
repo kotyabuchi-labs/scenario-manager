@@ -14,14 +14,6 @@ test.describe('ホームダッシュボード', () => {
     await homePage.goto();
   });
 
-  test('ページが表示される', async ({ page }) => {
-    await expect(page).toHaveTitle(/ホーム/);
-  });
-
-  test('ウェルカムメッセージが表示される', async () => {
-    await expect(homePage.welcomeMessage).toBeVisible();
-  });
-
   test(
     '「予定されているセッション」セクションが表示される',
     {
