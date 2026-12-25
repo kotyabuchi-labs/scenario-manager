@@ -5,6 +5,7 @@ import { rejectAllApplicationsAction } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
+  noticesOf,
   PARTICIPATION_ACTIONS,
   sessionReader,
 } from '@/__tests__/helpers/sessionDetailIntegration';
@@ -13,7 +14,6 @@ import {
   participant,
   withSessions,
 } from '@/__tests__/helpers/sessionsIntegration';
-import { listNotifications } from '@/app/(main)/notifications/adapter';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
@@ -31,27 +31,6 @@ const PENDING_PLAYERS = [
 ];
 
 type Applicant = (typeof APPLICANTS)[number];
-
-/** 本人の画面と同じ読み出しで、このセッションの通知を読む。 */
-const noticesOf = async (
-  fixture: ScenarioSearchIntegrationFixture,
-  name: string,
-  actor: Applicant | 'creator-only' | 'keeper-only',
-) => {
-  const { sessionId, as } = sessionReader(fixture, name);
-  const { client, identity } = fixture.actors[actor];
-  const own = await client
-    .from('notifications')
-    .select('notification_id')
-    .eq('session_id', sessionId);
-  if (own.error) throw new Error('通知を読めませんでした。');
-  const ids = own.data.map(({ notification_id }) => notification_id);
-  const listed = await as(actor, () => listNotifications(identity.appUserId));
-  if (!listed.success) throw listed.error;
-  return listed.data.filter(({ notification_id }) =>
-    ids.includes(notification_id),
-  );
-};
 
 /** 画面を通さずに、本人の JWT で DB の関数を直接呼ぶ。 */
 const callDirectly = (
@@ -158,7 +137,7 @@ describe.sequential('承認待ちの申請の一括拒否の規則', () => {
                     type: 'APPLICATION_REJECTED',
                     is_read: false,
                     left_session_name: name,
-                    rejection_reason: name === 'PREPARATION' ? REASON : null,
+                    organizer_message: name === 'PREPARATION' ? REASON : null,
                   }),
                 ]);
               for (const actor of ['creator-only', 'keeper-only'] as const)

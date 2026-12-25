@@ -325,3 +325,39 @@ test(
     await expect(card).toHaveCount(0);
   },
 );
+
+test(
+  '主催者が外した参加者は、再読み込みしても参加者に出ない',
+  {
+    tag: [
+      '@case:session-detail-remove-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId } = applicationFixture;
+    const page = await (await asActor('creator-only')).newPage();
+    const creator = new SessionDetailPage(page);
+    const card = creator.participantCard('E2E confirmed-player');
+    await creator.goto(sessionId);
+    await expect(card).toHaveCount(1);
+
+    await creator.removeParticipant(
+      'E2E confirmed-player',
+      '連絡が取れなかったため',
+    );
+    await expect(
+      page.getByText('E2E confirmed-playerさんを参加者から外しました', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(card).toHaveCount(0);
+
+    await creator.goto(sessionId);
+    await expect(
+      creator.participantsSection.getByRole('listitem').first(),
+    ).toBeVisible();
+    await expect(card).toHaveCount(0);
+  },
+);

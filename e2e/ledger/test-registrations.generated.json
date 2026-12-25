@@ -5837,6 +5837,23 @@
     {
       "file": "e2e/isolated/session-detail.spec.ts",
       "titlePath": [
+        "主催者が外した参加者は、再読み込みしても参加者に出ない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"主催者が外した参加者は、再読み込みしても参加者に出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "3ca4ca40defe3248e2925457ec858198d96a78121acda29200a175d5176a6b8e",
+      "serialGroup": null,
+      "caseId": "session-detail-remove-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
         "募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない"
       ],
       "project": "chromium",
@@ -6375,6 +6392,23 @@
       "fingerprint": "e6b84768413a8fd18f45ed1691d7600d1fc84023799d2b04008fd0c9a5b1534d",
       "serialGroup": null,
       "caseId": "session-detail-links-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "主催者が外した参加者は、再読み込みしても参加者に出ない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"主催者が外した参加者は、再読み込みしても参加者に出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "3ca4ca40defe3248e2925457ec858198d96a78121acda29200a175d5176a6b8e",
+      "serialGroup": null,
+      "caseId": "session-detail-remove-persist",
       "variant": "detail",
       "binding": "main"
     },
@@ -9812,6 +9846,23 @@
       "serialGroup": null,
       "caseId": "storybook-session-link-dialog-dismissal",
       "variant": "manager-link-dialogs-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-member-changes.spec.ts",
+      "titlePath": [
+        "主催者は参加者のカードのメニューから、メッセージを添えて参加者を外せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-member-changes.spec.ts\",[\"主催者は参加者のカードのメニューから、メッセージを添えて参加者を外せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "685c9cc845d0d53ef55442c95c0685976c6f8eb469827fc544d32b48d655fa24",
+      "serialGroup": null,
+      "caseId": "storybook-session-remove-participant",
+      "variant": "manager-1920",
       "binding": "main"
     },
     {

@@ -4,6 +4,7 @@ import { CharacterSheetEdit } from './CharacterSheetEdit';
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { ParticipantTypes } from '@/db/enum';
 
+import type { ReactNode } from 'react';
 import type { SessionParticipantView } from '../../../interface';
 
 type SessionParticipantCardProps = {
@@ -12,6 +13,8 @@ type SessionParticipantCardProps = {
   isCurrentUser: boolean;
   isSessionCreator: boolean;
   isManager?: boolean;
+  /** 主催者のための操作のメニュー */
+  menu?: ReactNode;
 };
 
 export const SessionParticipantCard = ({
@@ -20,6 +23,7 @@ export const SessionParticipantCard = ({
   isCurrentUser,
   isSessionCreator,
   isManager = false,
+  menu,
 }: SessionParticipantCardProps) => {
   const { user, participantType, characterSheetUrl, hasCharacterSheet } =
     participant;
@@ -41,6 +45,7 @@ export const SessionParticipantCard = ({
       image={user.image}
       participantType={participantType}
       isHost={isSessionCreator}
+      action={menu}
       detail={
         isCurrentUser && participantType !== ParticipantTypes.KEEPER.value ? (
           <CharacterSheetEdit

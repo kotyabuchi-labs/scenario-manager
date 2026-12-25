@@ -1,4 +1,8 @@
+import { DotsThreeVertical } from '@phosphor-icons/react/ssr';
+
 import { ParticipantCard, type ParticipantCardProps } from './ParticipantCard';
+
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -35,6 +39,26 @@ export const WithInitialAndDetail: Story = {
     name: '雨宮',
     participantType: 'PLAYER',
     detail: 'キャラシあり',
+  },
+};
+
+export const WithAction: Story = {
+  name: '操作つき（長い名前）',
+  args: {
+    name: '夜更かしが好きなキーパー見習いの雨宮',
+    participantType: 'PLAYER',
+    detail: 'キャラシあり',
+    action: (
+      <IconButton
+        type="button"
+        size="xs"
+        variant="ghost"
+        status="secondary"
+        aria-label="夜更かしが好きなキーパー見習いの雨宮の操作"
+      >
+        <DotsThreeVertical size={18} weight="bold" />
+      </IconButton>
+    ),
   },
 };
 

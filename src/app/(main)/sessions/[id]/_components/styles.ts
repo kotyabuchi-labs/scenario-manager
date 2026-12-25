@@ -162,6 +162,13 @@ export const dialog_label = css({
   color: 'text.secondary',
 });
 
+/** 送信ボタンのすぐ上に置く補足 */
+export const dialog_note = css({
+  fontSize: 'sm',
+  lineHeight: 'relaxed',
+  color: 'text.secondary',
+});
+
 // 警告ボックス（辞退ダイアログ用、極薄赤背景）
 export const dialog_warningBox = css({
   display: 'flex',

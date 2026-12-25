@@ -4821,6 +4821,34 @@
         "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
         "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
         "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+        "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+        "surface-site:e40dd19f7b8c73fbe64e6f1ac31d8f0c31982558fa1961dfa218dea9adfbf319",
+        "surface-site:d9ec38bfd9aff2f5389a613dcaccca1c25f08364f47f8a38e32b1ae1bda8eeca",
+        "surface-site:8bf4f91f786602c7356c1a0c6d5d99d038d0d7aa0501a86c2dfe35cdada03bdb",
+        "surface-site:c635e2c10ebd02742b710d71e6975a743bc51b1580049fd7f822e3d6b90b2590",
+        "surface-site:d493b3c25727697d1a51cbed5161900d652727b3615292d7a1334375d2000e55",
+        "surface-site:40ecdfdb433648b8c41be15c5b8b0a5a408db9138986aeb2dacbbcab10ec29df"
+      ],
+      "code": "SURFACE_UNRESOLVED_COMPONENT",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantMenu.tsx#ParticipantMenu",
+        "syntaxHash": "d05bdd18ae05dd010c430e0438dd19842c6e3af175a90b8d72e93eac728f5ac2",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "render-diagnostic",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+        "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+        "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+        "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
         "surface-site:3f9a397878fda24b95371c2acbb4835134d590cf7611e3685916837ebc90b6ef",
         "surface-site:4cccc3cb47cc803e7e014c1bdf027d4512c58f4537bc8a8cd0244e396174af48",
         "surface-site:e01e5ee2932ded39d35861f7272292d3efd19cfb4a9f4b02b426c3c4746898f1"
@@ -21527,6 +21555,146 @@
         "occurrence": 0
       },
       "bindingDigest": "4c9ea3cf85c2fa6b39be8cf5e05d352ca11a9728ce5b7fdf3186f979dca26ac2"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+        "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+        "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+        "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+        "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+        "surface-site:9a0ba3fc4765fe9038a89a987c68cf67046a54ea94c040888a32113f1d50003f",
+        "surface-site:8ba6ad03785f20f36f4717ae823bcde21969ffa27af5a6634c3e05713209dd10",
+        "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+        "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/hooks/useFormDraft.ts#useFormDraft",
+        "syntaxHash": "f97c39ec538502f2f2138ccadd7fd01b995da0edb5a76015a60cb87a7e8da8bf",
+        "occurrence": 0
+      },
+      "bindingDigest": "1940615ece33f0b8c4b5f4c15521b02015bcfa8cb04394fb0e712453af793b41"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+        "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+        "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+        "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+        "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+        "surface-site:9a0ba3fc4765fe9038a89a987c68cf67046a54ea94c040888a32113f1d50003f",
+        "surface-site:8ba6ad03785f20f36f4717ae823bcde21969ffa27af5a6634c3e05713209dd10",
+        "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+        "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#draftKeys",
+        "syntaxHash": "4fb55812736e6c1993848025bb4649dd5e1fb715c034a48aa2c3873b5f867793",
+        "occurrence": 0
+      },
+      "bindingDigest": "1940615ece33f0b8c4b5f4c15521b02015bcfa8cb04394fb0e712453af793b41"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+        "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+        "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+        "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+        "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+        "surface-site:9a0ba3fc4765fe9038a89a987c68cf67046a54ea94c040888a32113f1d50003f",
+        "surface-site:8ba6ad03785f20f36f4717ae823bcde21969ffa27af5a6634c3e05713209dd10",
+        "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+        "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#removeKeys",
+        "syntaxHash": "50fdb537bfe8b7e8057e8c5115d7966d66951f7786c40664e02aafd215727a53",
+        "occurrence": 0
+      },
+      "bindingDigest": "1940615ece33f0b8c4b5f4c15521b02015bcfa8cb04394fb0e712453af793b41"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+        "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+        "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+        "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+        "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+        "surface-site:9a0ba3fc4765fe9038a89a987c68cf67046a54ea94c040888a32113f1d50003f",
+        "surface-site:8ba6ad03785f20f36f4717ae823bcde21969ffa27af5a6634c3e05713209dd10",
+        "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+        "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#removeKeys",
+        "syntaxHash": "c46668adc6a988f4355a35bcebfb602894b2a816e80e37245aa545b840cbe946",
+        "occurrence": 0
+      },
+      "bindingDigest": "1940615ece33f0b8c4b5f4c15521b02015bcfa8cb04394fb0e712453af793b41"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:462ecffc6bbfa94de82e9b719a6415c978352ccba185a7731b1bc1b3bf17b662",
+        "surface-site:3ab14207b5bfc2c283b4169e0361103c8478b01971f6a6553031d0bdbdd0e26b",
+        "surface-site:18b12807cd9fd610fbb50aa69a602e0fcce9b45d8344ffc9968f92e08efec698",
+        "surface-site:c36402b6383429bae23943ad7c79e08bb0e8d32456de9640f03e2f6d47f901d9",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:716c3e06975ac1a11578923ec94167aba7ae6de970559e05c9e5fb9dc41870fa",
+        "surface-site:28f7726e5cf535084c146c05b536d01b1e84c170db598f6c3089018e1cca3236",
+        "surface-site:9a0ba3fc4765fe9038a89a987c68cf67046a54ea94c040888a32113f1d50003f",
+        "surface-site:8ba6ad03785f20f36f4717ae823bcde21969ffa27af5a6634c3e05713209dd10",
+        "surface-site:c112ee90a551c057b4bfe4d7504fbcd67f198415919819ebc4ef139b6f57d953",
+        "surface-site:b79cfc9f233e0fcf18f13b7185dec268e72a173998a8a5ad40f4bbb78b8ac422"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#saveFormDraft",
+        "syntaxHash": "8f2c00eac2d01dfbc7ba4be942558c782f70594d6c57fc9a2fa4842906c8059f",
+        "occurrence": 0
+      },
+      "bindingDigest": "1940615ece33f0b8c4b5f4c15521b02015bcfa8cb04394fb0e712453af793b41"
     },
     {
       "category": "unresolved-binding",

@@ -121,6 +121,7 @@ export const sectionTitle = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const sectionAction = cx(

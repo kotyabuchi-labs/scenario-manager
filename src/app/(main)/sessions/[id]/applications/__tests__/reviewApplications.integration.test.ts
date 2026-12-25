@@ -2,14 +2,14 @@ import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { describe, expect, test, vi } from 'vitest';
 
-import { applyToSessionAction, updateBasicInfoAction } from '../../actions';
+import { applyToSessionAction } from '../../actions';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import { getApplications } from '../adapter';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
-  basicInfoOf,
   PARTICIPATION_ACTIONS,
+  saveCapacity,
   sessionReader,
 } from '@/__tests__/helpers/sessionDetailIntegration';
 import { sessionRevalidationCalls } from '@/__tests__/helpers/sessionRevalidation';
@@ -17,8 +17,6 @@ import {
   participant,
   withSessions,
 } from '@/__tests__/helpers/sessionsIntegration';
-
-import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
 const NAME = '卓';
 const MALFORMED_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAI';
@@ -39,23 +37,6 @@ const confirmedIds = (
   rows
     .filter(({ participant_status }) => participant_status === 'CONFIRMED')
     .map(({ user_id }) => user_id);
-
-/** 作成者の画面から、参加上限を変えて保存する。 */
-const saveCapacity = async (
-  fixture: ScenarioSearchIntegrationFixture,
-  name: string,
-  maxParticipantCount: number,
-) => {
-  const { sessionId, read, as } = sessionReader(fixture, name);
-  const { session } = await read();
-  const result = await as('creator-only', () =>
-    updateBasicInfoAction(sessionId, session.updated_at, {
-      ...basicInfoOf(session),
-      maxParticipantCount,
-    }),
-  );
-  if (!result.success) throw new Error(result.error.message);
-};
 
 describe.sequential('参加申請の承認・拒否の規則', () => {
   for (const variant of ['creator-only', 'keeper-only'] as const)

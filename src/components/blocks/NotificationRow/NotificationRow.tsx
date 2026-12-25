@@ -31,6 +31,7 @@ const TYPE_TONE = {
   PARTICIPANT_ADDED: 'success',
   KEEPER_REPLACED: 'neutral',
   PARTICIPANT_WITHDRAWN: 'neutral',
+  PARTICIPANT_REMOVED: 'neutral',
   SCHEDULE_REQUESTED_ON_APPROVAL: 'info',
   DATE_CONFIRMED: 'success',
   SESSION_CANCELLED: 'neutral',
@@ -76,7 +77,7 @@ export const NotificationRow = ({
           <span
             data-part="detail"
             className={styles.notificationRow_detail({
-              full: notification.type === 'APPLICATION_REJECTED',
+              full: view.isDetailFull,
             })}
           >
             {view.detail}

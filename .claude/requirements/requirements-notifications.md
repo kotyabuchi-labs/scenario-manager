@@ -280,7 +280,7 @@ GM（募集したセッションの作成者）:
   statement: 「深海卓」の GM が交代した通知は、1行目に「「深海卓」の GM が交代しました」と表示され、2行目は表示されない
 - id: notifications.display.participant-removed
   kind: behavior
-  status: planned
+  status: active
   statement: 「深海卓」の参加者から外された通知は、1行目に「「深海卓」の参加者から外れました」、主催者がメッセージを書いたときは2行目にそのメッセージが表示される
 - id: notifications.display.bulk-rejected
   kind: behavior
@@ -340,7 +340,7 @@ GM（募集したセッションの作成者）:
   statement: フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知を押しても、ほかの画面に移らず通知の一覧のまま残る
 - id: notifications.link.participant-removed
   kind: behavior
-  status: planned
+  status: active
   statement: 全体公開のセッションの参加者から外された通知を押すと、そのセッションの詳細に移る
 - id: notifications.link.feedback
   kind: behavior
@@ -420,7 +420,7 @@ GM（募集したセッションの作成者）:
   statement: 主催者が募集への招待を送ると、選ばれた利用者に、招待された通知が1件作られる
 - id: notifications.create.participant-removed
   kind: invariant
-  status: planned
+  status: active
   statement: 主催者が確定した参加者を外すと、外された人に、参加者から外された通知が1件作られ、辞退の通知は誰にも作られない
 - id: notifications.create.no-notice-on-scenario-cleared
   kind: invariant

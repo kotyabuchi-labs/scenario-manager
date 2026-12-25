@@ -151,6 +151,32 @@ export class SessionDetailPage extends BasePage {
     await expect(dialog).toBeHidden();
   }
 
+  /** 参加者のカード */
+  participantCard(name: string) {
+    return this.participantsSection.getByRole('listitem').filter({
+      has: this.page.getByText(name, { exact: true }),
+    });
+  }
+
+  /** 参加者のカードのメニューから、メッセージを添えて参加者を外す */
+  async removeParticipant(name: string, message: string) {
+    await this.participantCard(name)
+      .getByRole('button', { name: `${name}の操作`, exact: true })
+      .click();
+    await this.page
+      .getByRole('menuitem', { name: '参加者から外す', exact: true })
+      .click();
+    const dialog = this.page.getByRole('dialog', {
+      name: `${name}さんを参加者から外す`,
+      exact: true,
+    });
+    await dialog
+      .getByRole('textbox', { name: `${name}さんへのメッセージ` })
+      .fill(message);
+    await dialog.getByRole('button', { name: '外す', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
     await this.phaseSection

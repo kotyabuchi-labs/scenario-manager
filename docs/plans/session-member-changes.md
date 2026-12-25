@@ -37,7 +37,7 @@
 
 ### Step 1-1. 通知の種類と列
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/`（種類の追加と、使う側を別のファイルに分ける。番号は develop の最新より後）・`src/db/types.ts`・`src/db/enum.ts`・`scripts/e2e/environmentCatalogExpected.ts`・`src/app/(main)/notifications/{adapter,buildNotificationView}.ts`・`__mocks__/notificationMocks.ts`・`src/components/blocks/NotificationRow/NotificationTypeIcon.tsx`
@@ -45,22 +45,22 @@
 
 ### Step 1-2. 外す RPC と直接の書き込みの守り
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.participation.rule.remove-leaves`, `sessions.participation.rule.remove-keeper-vacates`, `sessions.participation.rule.remove-ended-rejected`, `sessions.participation.rule.remove-allows-reapply`, `sessions.participation.access.remove-manager-only`, `sessions.participation.access.remove-creator-denied`, `sessions.participation.input.remove-reason-max`, `notifications.create.participant-removed`
 - 対象ファイル: 同じマイグレーション・`sessions/participantAdapter.ts`・`sessions/[id]/{actions,schema}.ts`・`sessions/[id]/__tests__/removeParticipant.integration.test.ts`（新規）・`scripts/e2e/{notificationIntegrationPolicy.ts,db-test-files.json}`・`e2e/ledger/contracts/`
 
 ### Review Checkpoint: Batch 1
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（`pnpm e2e:environment:check`・`pnpm test:integration:local`）
-- [ ] 軽い検査（`plan-mode.md`）。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] この Batch の criteria の受け入れテストがすべて通る（`pnpm e2e:environment:check`・`pnpm test:integration:local`）
+- [x] 軽い検査（`plan-mode.md`）。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 2: 参加者を加える DB の処理
 
 ### Step 2-1. 加える RPC
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.participation.rule.add-confirmed`, `sessions.participation.rule.add-withdrawn`, `sessions.participation.rule.add-existing-rejected`, `sessions.participation.rule.add-seat-limit`, `sessions.participation.rule.add-keeper`, `sessions.participation.rule.add-keeper-taken`, `sessions.participation.rule.add-ended-rejected`, `sessions.participation.access.add-manager-only`
 - 対象ファイル: `supabase/migrations/`・`src/db/types.ts`・`scripts/e2e/environmentCatalogExpected.ts`・`sessions/participantAdapter.ts`・`sessions/[id]/{actions,schema}.ts`・`sessions/[id]/__tests__/addParticipant.integration.test.ts`（新規）・`scripts/e2e/{notificationIntegrationPolicy.ts,db-test-files.json}`・`e2e/ledger/contracts/`
@@ -68,28 +68,28 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] Batch 1 と同じ（区切り: Batch 4）
+- [x] Batch 1 と同じ（区切り: Batch 4）
 
 ## Batch 3: 参加者を外す画面と通知
 
 ### Step 3-1. 参加者を外す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.participation.access.member-controls-manager-only`, `sessions.participation.remove.entry`, `sessions.participation.remove.confirm`, `sessions.participation.remove.done`, `sessions.participation.remove.persists`, `sessions.participation.remove.keeper-warning`, `sessions.participation.error.remove`, `sessions.participation.a11y.member-menu-names`
 - 対象ファイル: `sessions/[id]/_components/ParticipantsSection/{SessionParticipantCard,ParticipantMenu,RemoveParticipantDialog}.tsx` と Story・テスト・`src/components/blocks/ParticipantCard/`（メニューを置く場所）・`__mocks__/actions.ts`
 
 ### Step 3-2. 外された人への通知の表示
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `notifications.display.participant-removed`, `notifications.link.participant-removed`
 - 対象ファイル: `notifications/buildNotificationView.ts`・`NotificationRow` の Story
 
 ### Review Checkpoint: Batch 3
 
-- [ ] この Batch の criteria の受け入れテスト・軽い検査。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] この Batch の criteria の受け入れテスト・軽い検査。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 4: 募集を再開する
 

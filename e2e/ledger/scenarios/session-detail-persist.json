@@ -359,6 +359,49 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.participation.withdraw.persists"]
+      },
+      {
+        "caseId": "session-detail-remove-persist",
+        "title": "主催者が外した参加者は、再読み込みしても参加者に出ない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.remove.persists"]
       }
     ]
   }

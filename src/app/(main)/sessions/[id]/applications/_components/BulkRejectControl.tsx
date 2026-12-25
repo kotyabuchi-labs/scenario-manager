@@ -5,9 +5,9 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import * as fieldStyles from '../../_components/styles';
+import { ORGANIZER_MESSAGE_MAX_LENGTH } from '../../schema';
 import { rejectAllApplicationsAction } from '../actions';
 import {
-  BULK_REJECT_REASON_MAX_LENGTH,
   type BulkRejectValues,
   bulkRejectSchema,
   parseBulkRejectDraft,
@@ -151,17 +151,17 @@ export const BulkRejectControl = ({
             id={reasonId}
             {...register('reason')}
             rows={3}
-            maxLength={BULK_REJECT_REASON_MAX_LENGTH}
+            maxLength={ORGANIZER_MESSAGE_MAX_LENGTH}
             aria-invalid={Boolean(errors.reason)}
             aria-describedby={errors.reason ? `${countId} ${errorId}` : countId}
           />
           <p
             id={countId}
             className={fieldStyles.charCount({
-              warning: reasonLength > BULK_REJECT_REASON_MAX_LENGTH,
+              warning: reasonLength > ORGANIZER_MESSAGE_MAX_LENGTH,
             })}
           >
-            {reasonLength} / {BULK_REJECT_REASON_MAX_LENGTH}文字
+            {reasonLength} / {ORGANIZER_MESSAGE_MAX_LENGTH}文字
           </p>
           {errors.reason ? (
             <div id={errorId}>

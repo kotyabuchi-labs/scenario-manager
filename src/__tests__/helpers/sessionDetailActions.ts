@@ -1,11 +1,13 @@
 import { vi } from 'vitest';
 
 /** セッション詳細の Server Action の代わり。戻り値はテストごとに決める。 */
+export const addParticipantAction = vi.fn();
 export const applyToSessionAction = vi.fn();
 export const cancelApplicationAction = vi.fn();
 export const cancelSessionAction = vi.fn();
 export const completeSessionAction = vi.fn();
 export const deleteLinkAction = vi.fn();
+export const removeParticipantAction = vi.fn();
 export const requestCharacterSheetsAction = vi.fn();
 export const updateBasicInfoAction = vi.fn();
 export const updateCharacterSheetAction = vi.fn();

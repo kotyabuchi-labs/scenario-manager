@@ -193,6 +193,7 @@ export const SessionDetailContent = ({
           currentUserId={currentUserId}
           maxPlayer={shownSession.maxParticipantCount}
           creatorUserId={session.creator.userId}
+          keeperUserId={session.keeper?.userId ?? null}
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}
         />

@@ -126,8 +126,16 @@
       "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録ActionとRPCの保存・原子性・重複の拒否・回数の上限、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、参加者を直接加えられる人と状態、席・GM・通知のそろい方、同時の追加を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、参加者を外せる人と状態、席・GM・通知のそろい方、申請し直し、表への直接の書き込みの拒否を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/requestCharacterSheets.integration.test.ts",
@@ -386,6 +394,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/bulkRejectFailure.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに一括拒否の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/changeMembersFailure.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに参加者を加える・外す操作の失敗を検証する。"
     }
   ]
 }

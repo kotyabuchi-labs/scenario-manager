@@ -3164,5 +3164,810 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#addParticipantAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "終了したセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-add-ended",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "no-seat",
+            "expectation": "席を減らせなければ、参加者も増えない",
+            "evidence": [
+              {
+                "case": "session-add-seats",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、参加者を加える関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-viewer"
+              },
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "case": "session-add-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加の追加と席・通知の更新を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か参加者を加える関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、参加者を加える関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "case": "session-add-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "セッションの状態は、変更と同じDBの関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-add-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に参加している人をもう一度加えても、参加も通知も増えない",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときと結果を読めないときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-in",
+            "expectation": "確定か申請中の人を加えようとすると、成功ではなく、既に参加か申請をしていることを返す",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "終了したセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-remove-ended",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、参加も外れない",
+            "evidence": [
+              {
+                "case": "session-remove-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、参加者を外す関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-viewer"
+              },
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "case": "session-remove-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加を辞退済みにする更新と通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か参加者を外す関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、参加者を外す関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "case": "session-remove-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "セッションの状態は、変更と同じDBの関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-remove-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "外したあとでもう一度実行しても、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときと結果を読めないときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-left",
+            "expectation": "既に外れた人を外そうとすると、成功ではなく読み込み直しの案内を返す",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:add_session_participant",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "no-seat",
+            "expectation": "席を減らせなければ、参加者も増えない",
+            "evidence": [
+              {
+                "case": "session-add-seats",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、参加を変えない",
+            "evidence": [
+              {
+                "case": "session-add-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加の追加と席・通知の更新を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "add-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-add-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に参加している人をもう一度加えても、参加も通知も増えない",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "add-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "席を減らせなければ、参加者も増えない。成功を示す値ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-add-seats",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-in",
+            "expectation": "確定か申請中の人にはALREADY_PARTICIPANTを返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:remove_session_participant",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、参加も外れない",
+            "evidence": [
+              {
+                "case": "session-remove-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、参加を変えない",
+            "evidence": [
+              {
+                "case": "session-remove-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加を辞退済みにする更新と通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "remove-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-remove-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "外したあとでもう一度実行しても、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "remove-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "通知を作れなければ、参加も外れない。成功を示す値ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-remove-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-left",
+            "expectation": "対象の確定した参加者がいなければfalseを返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:6e358a4ff9b3e61978cc194ef5ae8de3d67f9af0497d3cce99fffe51b4135514",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:9d9f7e0193addfbfab25fbaecba349ffc78fcc2813d1c51e17917712fd752e36",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:3f0419a8dff39ef6cf7db7b9ed4cefe88f35a07f663c62e1183d953f326a332b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:f60dad8b8015d65a337a07f917380a7383563ec90d403921de9caaf0876e9f7f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "参加者を外す操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "参加者を外す操作に失敗しても、ダイアログは開いたまま、入力が残る",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して参加者を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        }
+      }
+    ]
   }
 ]

@@ -29,7 +29,7 @@ const base: NotificationItem = {
   // 日本時間 2026-12-14 10:24
   created_at: '2026-12-14T01:24:00Z',
   feedback_status: null,
-  rejection_reason: null,
+  organizer_message: null,
   left_session_name: null,
   actor: null,
   session: null,
@@ -78,12 +78,19 @@ export const notificationExamples = {
     type: 'APPLICATION_REJECTED',
     session: session('深海卓'),
     left_session_name: '深海卓',
-    rejection_reason: '席が埋まったため、今回は見送らせてください',
+    organizer_message: '席が埋まったため、今回は見送らせてください',
   },
   applicationRejectedFollowersOnly: {
     ...base,
     type: 'APPLICATION_REJECTED',
     left_session_name: '深海卓',
+  },
+  participantRemoved: {
+    ...base,
+    type: 'PARTICIPANT_REMOVED',
+    session: session('深海卓'),
+    left_session_name: '深海卓',
+    organizer_message: '連絡が取れないため、今回は席を空けさせてください',
   },
   scheduleRequestedOnApproval: {
     ...base,

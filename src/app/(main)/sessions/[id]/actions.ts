@@ -3,10 +3,13 @@
 import { isNil } from 'ramda';
 
 import {
+  addParticipant,
   applyToSession,
   cancelApplication,
   cancelSession,
   isSessionManager,
+  PARTICIPANT_ERROR_MESSAGES,
+  removeParticipant,
   withdrawFromSession,
 } from '../participantAdapter';
 import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
@@ -26,14 +29,17 @@ import {
   BASIC_INFO_FAILED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   MEMO_FAILED_MESSAGE,
+  REMOVE_PARTICIPANT_FAILED_MESSAGE,
 } from './messages';
 import {
+  addParticipantSchema,
   CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
   cancelApplicationSchema,
   cancelSessionSchema,
   characterSheetSchema,
   completeSessionSchema,
   participationRequestSchema,
+  removeParticipantSchema,
   sessionBasicInfoSchema,
   sessionLinkSchema,
   sessionMemoSchema,
@@ -53,11 +59,13 @@ import { err, ok, type Result } from '@/types/result';
 import type { Database } from '@/db/types';
 import type { SessionLink } from '../interface';
 import type {
+  AddParticipantValues,
   CancelApplicationValues,
   CancelSessionValues,
   CharacterSheetRequestStatus,
   CompleteSessionValues,
   ParticipationRequestValues,
+  RemoveParticipantValues,
   SessionBasicInfoValues,
   SessionLinkValues,
   WithdrawValues,
@@ -449,6 +457,96 @@ export const withdrawFromSessionAction = async (
     );
     if (!result.success) {
       logger.error`辞退処理エラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 参加していない利用者を、確定した参加者として加える（GM・作成者のみ）
+ */
+export const addParticipantAction = async (
+  sessionId: string,
+  input: AddParticipantValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = '参加者を追加できませんでした';
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  const parsed = addParticipantSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+    }
+
+    const result = await addParticipant(
+      sessionId,
+      parsed.data.userId,
+      parsed.data.participantType,
+    );
+    if (!result.success) {
+      logger.error`参加者を加える処理のエラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 確定した参加者を外す（GM・作成者のみ）
+ */
+export const removeParticipantAction = async (
+  sessionId: string,
+  participantUserId: string,
+  input: RemoveParticipantValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = REMOVE_PARTICIPANT_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  if (!isValidUlid(participantUserId)) {
+    return err({ message: '無効な利用者IDです' });
+  }
+  const parsed = removeParticipantSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+    }
+
+    const result = await removeParticipant(
+      sessionId,
+      participantUserId,
+      parsed.data.message,
+    );
+    if (!result.success) {
+      logger.error`参加者を外す処理のエラー: ${result.error}`;
       return err(toActionFailure(result.error, failureMessage));
     }
 

@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
 
+import { isValidUlid } from '@/lib/validateUlid';
+
 /** セッションメモのバリデーションスキーマ */
 export const sessionMemoSchema = z.object({
   memo: z.string().max(2000, 'メモは2000文字以内で入力してください'),
@@ -61,9 +63,11 @@ export type CharacterSheetRequestStatus = z.infer<
   typeof characterSheetRequestStatusSchema
 >;
 
+const participantTypeSchema = z.enum(['KEEPER', 'PLAYER', 'SPECTATOR']);
+
 /** 参加申請のバリデーションスキーマ */
 export const participationRequestSchema = z.object({
-  participantType: z.enum(['KEEPER', 'PLAYER', 'SPECTATOR']),
+  participantType: participantTypeSchema,
   applicationMessage: z
     .string()
     .max(200, '一言メッセージは200文字以内で入力してください')
@@ -97,6 +101,32 @@ export const withdrawSchema = z.object({
 
 /** 辞退フォームの値型 */
 export type WithdrawValues = z.infer<typeof withdrawSchema>;
+
+/** 参加者を加えるバリデーションスキーマ */
+export const addParticipantSchema = z.object({
+  userId: z.string().refine(isValidUlid, '追加する利用者を選んでください'),
+  participantType: participantTypeSchema,
+});
+
+/** 参加者を加えるフォームの値型 */
+export type AddParticipantValues = z.infer<typeof addParticipantSchema>;
+
+/** 主催者が通知に添えるメッセージ（拒否の理由・外すとき）の文字数の上限。notifications の CHECK 制約と同じ */
+export const ORGANIZER_MESSAGE_MAX_LENGTH = 200;
+
+/** 参加者を外すバリデーションスキーマ */
+export const removeParticipantSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .max(
+      ORGANIZER_MESSAGE_MAX_LENGTH,
+      `メッセージは${ORGANIZER_MESSAGE_MAX_LENGTH}文字以内で入力してください`,
+    ),
+});
+
+/** 参加者を外すフォームの値型 */
+export type RemoveParticipantValues = z.infer<typeof removeParticipantSchema>;
 
 /** 申請取り消しのバリデーションスキーマ */
 export const cancelApplicationSchema = z.object({});

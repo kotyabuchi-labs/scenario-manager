@@ -7,6 +7,7 @@ import {
   applyToSessionAction,
   cancelSessionAction,
   completeSessionAction,
+  removeParticipantAction,
   updateBasicInfoAction,
   updateCharacterSheetAction,
   updateMemoAction,
@@ -232,6 +233,30 @@ const forms: Form[] = [
     summary: '辞退できませんでした',
     expectInput: () =>
       expect(field('辞退の理由')).toHaveValue('体調が悪いため'),
+  },
+  {
+    form: '参加者を外す',
+    viewerId: CREATOR_ID,
+    action: removeParticipantAction,
+    fill: async (user) => {
+      await user.click(button('プレイヤーの人の操作'));
+      await user.click(
+        await screen.findByRole('menuitem', { name: '参加者から外す' }),
+      );
+      await screen.findByRole('dialog', {
+        name: 'プレイヤーの人さんを参加者から外す',
+      });
+      await user.type(
+        field('プレイヤーの人さんへのメッセージ'),
+        '連絡が取れなかったため',
+      );
+    },
+    submit: '外す',
+    summary: '参加者を外せませんでした',
+    expectInput: () =>
+      expect(field('プレイヤーの人さんへのメッセージ')).toHaveValue(
+        '連絡が取れなかったため',
+      ),
   },
   {
     form: 'セッションの取り消し',

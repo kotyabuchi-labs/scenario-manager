@@ -1,13 +1,19 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Users } from '@phosphor-icons/react/ssr';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { countConfirmedParticipants } from '../../../participantCount';
 import { sessionSubpageHref } from '../../../routeState';
+import { isEndedPhase } from '../../../sessionPhase';
 import * as styles from '../../styles';
+import { ParticipantMenu } from './ParticipantMenu';
 import { countPendingCharacterSheets } from './pendingCharacterSheets';
+import {
+  RemoveParticipantDialog,
+  type RemoveParticipantTarget,
+} from './RemoveParticipantDialog';
 import { RequestCharacterSheetsButton } from './RequestCharacterSheetsButton';
 import { SessionParticipantCard } from './SessionParticipantCard';
 
@@ -17,6 +23,7 @@ import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionParticipantView, UserRole } from '../../../interface';
+import type { SessionPhase } from '../../../sessionPhase';
 
 type ParticipantsSectionProps = {
   participants: SessionParticipantView[];
@@ -24,8 +31,9 @@ type ParticipantsSectionProps = {
   currentUserId: string | null;
   maxPlayer: number;
   creatorUserId: string;
+  keeperUserId: string | null;
   sessionId: string;
-  sessionPhase: string;
+  sessionPhase: SessionPhase;
 };
 
 const participantOrder = { KEEPER: 0, PLAYER: 1, SPECTATOR: 2 };
@@ -36,10 +44,15 @@ export const ParticipantsSection = ({
   currentUserId,
   maxPlayer,
   creatorUserId,
+  keeperUserId,
   sessionId,
   sessionPhase,
 }: ParticipantsSectionProps) => {
   const titleId = useId();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [removeTarget, setRemoveTarget] =
+    useState<RemoveParticipantTarget | null>(null);
+  const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const pathname = usePathname();
   const search = useSearchParams();
   const confirmedCount = countConfirmedParticipants(participants);
@@ -66,11 +79,26 @@ export const ParticipantsSection = ({
   const isBeforeSession =
     sessionPhase === SessionPhases.RECRUITING.value ||
     sessionPhase === SessionPhases.PREPARATION.value;
+  const canChangeMembers = isManager && !isEndedPhase(sessionPhase);
+
+  const openRemoveDialog = ({ userId, user }: SessionParticipantView) => {
+    setRemoveTarget({
+      userId,
+      name: user.nickname || user.userName,
+      isKeeper: userId === keeperUserId,
+    });
+    setIsRemoveOpen(true);
+  };
 
   return (
     <section className={styles.detailSection} aria-labelledby={titleId}>
       <div className={styles.sectionHeadingRow}>
-        <h2 id={titleId} className={styles.sectionTitle}>
+        <h2
+          ref={titleRef}
+          id={titleId}
+          tabIndex={-1}
+          className={styles.sectionTitle}
+        >
           参加者
         </h2>
         <span className={styles.participants_count}>{countLabel}</span>
@@ -112,6 +140,18 @@ export const ParticipantsSection = ({
               isCurrentUser={participant.userId === currentUserId}
               isSessionCreator={participant.userId === creatorUserId}
               isManager={isManager}
+              menu={
+                canChangeMembers &&
+                participant.userId !== currentUserId &&
+                participant.userId !== creatorUserId ? (
+                  <ParticipantMenu
+                    name={
+                      participant.user.nickname || participant.user.userName
+                    }
+                    onRemove={() => openRemoveDialog(participant)}
+                  />
+                ) : null
+              }
             />
           ))}
           {vacantSeats.map((seat) => (
@@ -120,6 +160,19 @@ export const ParticipantsSection = ({
         </ul>
       ) : (
         <p className={styles.emptyText}>まだ参加者はいません</p>
+      )}
+      {canChangeMembers && (
+        <RemoveParticipantDialog
+          sessionId={sessionId}
+          target={removeTarget}
+          open={isRemoveOpen}
+          onOpenChange={({ open }) => setIsRemoveOpen(open)}
+          onRestore={(target) => {
+            setRemoveTarget(target);
+            setIsRemoveOpen(true);
+          }}
+          headingRef={titleRef}
+        />
       )}
     </section>
   );

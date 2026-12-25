@@ -5,6 +5,7 @@ import {
   characterSheetSchema,
   completeSessionSchema,
   participationRequestSchema,
+  removeParticipantSchema,
   sessionBasicInfoSchema,
   sessionLinkSchema,
   sessionMemoSchema,
@@ -43,6 +44,22 @@ export const parseParticipationDraft = (value: unknown) =>
 
 export const parseWithdrawDraft = (value: unknown) =>
   withdrawSchema.safeParse(value).data;
+
+/** 外す人が分かるよう、名前と GM かどうかも残す */
+const removeParticipantDraftSchema = removeParticipantSchema.extend({
+  target: z.object({
+    userId: z.string(),
+    name: z.string(),
+    isKeeper: z.boolean(),
+  }),
+});
+
+export type RemoveParticipantDraft = z.infer<
+  typeof removeParticipantDraftSchema
+>;
+
+export const parseRemoveParticipantDraft = (value: unknown) =>
+  removeParticipantDraftSchema.safeParse(value).data;
 
 export const parseCancelSessionDraft = (value: unknown) =>
   cancelSessionSchema.safeParse(value).data;

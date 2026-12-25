@@ -1,0 +1,53 @@
+[
+  {
+    "scenarioId": "session-member-changes-stories",
+    "title": "参加者の入れ替えのダイアログの操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-remove-participant",
+        "title": "主催者は参加者のカードのメニューから、メッセージを添えて参加者を外せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-member-changes-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:6e358a4ff9b3e61978cc194ef5ae8de3d67f9af0497d3cce99fffe51b4135514",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9d9f7e0193addfbfab25fbaecba349ffc78fcc2813d1c51e17917712fd752e36",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3f0419a8dff39ef6cf7db7b9ed4cefe88f35a07f663c62e1183d953f326a332b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f60dad8b8015d65a337a07f917380a7383563ec90d403921de9caaf0876e9f7f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

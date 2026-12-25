@@ -1,0 +1,753 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "主催者（作成者とGM）が募集中・進行中のセッションで確定した参加者を外すと、その参加だけが辞退済みになり、プレイヤーなら席が1つ戻る（観戦なら変わらない）。外された人にだけ、前後の空白を除いたメッセージ（空なら無し）とセッションの名前の付いた通知が1件でき、辞退の通知は誰にもできない。もう一度外すと、成功ではなく読み込み直しの案内を返す。作成者がGMを外すとGMが空になる。外された人は、今も読めるセッションにだけ申請し直せる。画面では、再読み込みしても参加者の欄に出ない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql",
+          ".claude/requirements/requirements-notifications.md",
+          "e2e/isolated/session-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookieから解決した作成者とGMだけが参加者を外せる。匿名はログイン要求、参加者と参加していない人は権限なしで拒否する。GMは作成者も自分も外せず、外されたGMは主催者の操作ができない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "完了・中止のセッションでの操作と201文字のメッセージは、理由を示して受け付けず、参加は確定のまま残る。200文字は受け付ける。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:remove_session_participant",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "作成者とGMのJWTで、確定した参加者が辞退済みになり、席とGMがそろい、外された人に通知が1件できてtrueを返す。確定した参加者でなければfalseを返し、何も変えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql",
+          ".claude/requirements/requirements-notifications.md"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者とGMのJWTだけが実行できる。匿名・参加者・参加していない人・外された前のGMと、作成者か自分を外す操作は権限エラーになる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "本人のJWTでRPCを直接呼んでも、主催者でなければ参加は変わらない。主催者でも、表への直接の更新・削除では、ほかの人の確定・辞退済みの参加を変えられない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "完了・中止のセッションでは今のフェーズでできない操作として拒否し、201文字のメッセージは制約違反になる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "通知を作れない長さのメッセージを直接渡すと、先に外した参加も確定のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#addParticipantAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者（作成者とGM）が準備中・進行中のセッションに参加していない利用者を加えると、申請中を経ずに確定になり、プレイヤーなら席が1つ減り（観戦なら変わらない）、本人にだけ通知が1件できる。辞退した人は前の参加が選んだ枠の確定に戻る。GMのいないセッションにGMとして加えると、その人がGMになり主催者の操作ができる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookieから解決した作成者とGMだけが参加者を加えられる。匿名はログイン要求、参加者と参加していない人は権限なしで拒否し、自分を加えることもできない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "確定か申請中の利用者、残りの席を超えるプレイヤー、GMのいるセッションへのGM、完了・中止のセッションへの追加は、理由を示して受け付けず、参加は変わらない。観戦は満席でも加えられる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:add_session_participant",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "作成者とGMのJWTで、参加していない人と辞退した人が確定した参加者になり、席とGMがそろう。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者とGMのJWTだけが実行でき、匿名・参加者・参加していない人は権限エラーになる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "本人のJWTでRPCを直接呼んでも、主催者でなければ参加は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "確定か申請中の利用者とGMのいるセッションへのGMはその結果を返し、完了・中止のセッションと席の不足は拒否する。どれも何も変えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "残りの席が1つのときに2人を同時に加えると、1人だけが加わる。席の不足で断られた人の参加も通知も残らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+          "supabase/migrations/20261225131000_change_session_members.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

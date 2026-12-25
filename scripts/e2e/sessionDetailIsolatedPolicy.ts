@@ -43,6 +43,8 @@ export const SESSION_DETAIL_CASES: Readonly<
     operator: 'confirmed-player',
     observer: 'creator-only',
   },
+  // 参加者を外して再読み込みする（sessions.participation.remove.persists）
+  'session-detail-remove-persist': { operator: 'creator-only' },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

@@ -55,15 +55,15 @@
   statement: 主催者でも本人でもない利用者が、確定した参加者を辞退させようとすると拒否され、その人の参加は確定のまま残る
 - id: sessions.participation.access.remove-manager-only
   kind: authorization
-  status: planned
+  status: active
   statement: 作成者でも GM でもない利用者が、確定した参加者を外す操作を実行すると「この操作を行う権限がありません」のエラーになり、その人の参加は確定のまま残る
 - id: sessions.participation.access.remove-creator-denied
   kind: authorization
-  status: planned
+  status: active
   statement: 作成者でない GM が、参加しているセッションの作成者を外そうとすると、DB を直接呼んだ場合も拒否され、作成者の参加は確定のまま残る
 - id: sessions.participation.access.add-manager-only
   kind: authorization
-  status: planned
+  status: active
   statement: 作成者でも GM でもない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
 - id: sessions.participation.access.member-controls-manager-only
   kind: behavior
@@ -338,24 +338,24 @@
 ```criteria
 - id: sessions.participation.remove.entry
   kind: behavior
-  status: planned
+  status: active
   statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、自分と作成者を除く確定した参加者のカードのメニューに「参加者から外す」が表示される
 - id: sessions.participation.remove.confirm
   kind: behavior
-  status: planned
+  status: active
   statement: 「参加者から外す」を押すと、任意の「〜さんへのメッセージ」の欄と、メッセージが無くても本人に通知されることを示す「〜さんを参加者から外す」のダイアログが開き、フォーカスはメッセージの欄にあり、「キャンセル」を押すとその人は参加者の欄に残る
 - id: sessions.participation.remove.done
   kind: behavior
-  status: planned
+  status: active
   statement: 確認で「外す」を押して成功すると、確認が閉じ、その人が参加者の欄と人数から消え、「〜さんを参加者から外しました」が表示される
 - id: sessions.participation.remove.persists
   kind: behavior
-  status: planned
+  status: active
   statement: 参加者を外したあとに再読み込みしても、外した人は参加者の欄に表示されない
 - id: sessions.participation.remove.keeper-warning
   kind: behavior
-  status: planned
-  statement: 作成者が GM を外そうとすると、確認に「GM がいなくなります」が表示される
+  status: active
+  statement: 作成者が GM を外そうとすると、確認に「GMがいなくなります」が表示される
 ```
 
 ### 5.6 参加者を直接加える
@@ -494,47 +494,47 @@
   statement: セッションの GM が辞退すると、そのセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る
 - id: sessions.participation.rule.remove-leaves
   kind: invariant
-  status: planned
+  status: active
   statement: 主催者が確定した参加者を外すと、その参加は辞退済みになり、プレイヤーなら残りの席が1つ戻る
 - id: sessions.participation.rule.remove-keeper-vacates
   kind: invariant
-  status: planned
+  status: active
   statement: 作成者が GM を外すと、そのセッションの GM は空になり、作成者でない前の GM は主催者として扱われなくなる
 - id: sessions.participation.rule.remove-ended-rejected
   kind: invariant
-  status: planned
+  status: active
   statement: 完了か中止のセッションで参加者を外す操作は「今の状態ではこの操作はできません」のエラーになり、参加は変わらない
 - id: sessions.participation.rule.remove-allows-reapply
   kind: invariant
-  status: planned
+  status: active
   statement: 外された利用者は、そのセッションが募集中で、自分が読み出せるセッションならもう一度申請できる
 - id: sessions.participation.rule.add-confirmed
   kind: invariant
-  status: planned
+  status: active
   statement: 主催者が参加していない利用者を加えると、その利用者の参加は申請中を経ずに確定になり、プレイヤーなら残りの席が1つ減る
 - id: sessions.participation.rule.add-withdrawn
   kind: invariant
-  status: planned
+  status: active
   statement: 辞退したか外された利用者を主催者が加えると、参加は増えず、前の参加が確定に戻る
 - id: sessions.participation.rule.add-existing-rejected
   kind: invariant
-  status: planned
+  status: active
   statement: 確定した参加者か申請中の利用者を加える操作はエラーになり、その人の参加の枠と状態は変わらない
 - id: sessions.participation.rule.add-seat-limit
   kind: invariant
-  status: planned
+  status: active
   statement: プレイヤーの残りの席が無いときに利用者をプレイヤーとして加えると「残りのプレイヤー募集席がありません」のエラーになり、参加者は増えない
 - id: sessions.participation.rule.add-keeper
   kind: invariant
-  status: planned
+  status: active
   statement: GM の決まっていないセッションに利用者を GM として加えると、その利用者がセッションの GM になり、主催者として扱われる
 - id: sessions.participation.rule.add-keeper-taken
   kind: invariant
-  status: planned
+  status: active
   statement: GM の決まっているセッションに利用者を GM として加える操作はエラーになり、GM は変わらない
 - id: sessions.participation.rule.add-ended-rejected
   kind: invariant
-  status: planned
+  status: active
   statement: 完了か中止のセッションに参加者を加える操作は「今の状態ではこの操作はできません」のエラーになり、参加者は増えない
 ```
 
@@ -581,7 +581,7 @@
   statement: 一括拒否の理由は任意で200文字まで。201文字以上の理由の一括拒否は、サーバーが受け付けず、申請は申請中のまま残る
 - id: sessions.participation.input.remove-reason-max
   kind: constraint
-  status: planned
+  status: active
   statement: 参加者を外すときのメッセージは任意で200文字まで。201文字以上のメッセージで外す操作は、サーバーが受け付けず、参加は確定のまま残る
 - id: sessions.participation.error.applications-load
   kind: behavior
@@ -613,7 +613,7 @@
   statement: 辞退がログインが切れていたこと以外の理由で失敗すると、ダイアログは開いたまま、入力した理由を保ってエラーを表示する
 - id: sessions.participation.error.remove
   kind: behavior
-  status: planned
+  status: active
   statement: 参加者を外す操作が失敗すると、確認は開いたまま、入力したメッセージを保ってエラーを表示し、その人は参加者の欄に残る
 - id: sessions.participation.error.add
   kind: behavior
@@ -650,7 +650,7 @@
   statement: 申請のカードの「承認する」「拒否する」のアクセシブル名は、それぞれ「〜の申請を承認する」「〜の申請を拒否する」で、どの申請者のボタンかが分かる
 - id: sessions.participation.a11y.member-menu-names
   kind: constraint
-  status: planned
+  status: active
   statement: 参加者のカードのメニューを開くボタンのアクセシブル名は「〜の操作」で、どの参加者のメニューかが分かる
 - id: sessions.participation.a11y.seat-full-reason
   kind: constraint
