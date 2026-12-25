@@ -1,5 +1,7 @@
 # 台帳の抽出器: 推論で解ける保留を解消する（#95 の続き）
 
+> 2026-12-24 に開発の中心を develop に移した。まだ終わっていない Step の「main」（取り込み・比較元・ブランチの切り元）は develop のこと。develop への PR の CI は直接関係するテストだけを流すので、「PR の CI（全件）」は develop の6時間ごとの全件で確かめる。
+
 ## Context
 
 E2E 台帳の抽出器（`scripts/e2e/extractors/`・`scripts/e2e/sourceIndex.ts`）は、静的にたどれない呼び出し・描画を保留として記録する。保留が比較元より増えると CI で管理者の承認が要る。前の PR #97（計画 計画 ledger-extractor-resolution（aa449f19））で 887 → 771 件に減らし、範囲の外にした分を [#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95) にまとめた。この計画はその続き。
@@ -68,7 +70,7 @@ E2E 台帳の抽出器（`scripts/e2e/extractors/`・`scripts/e2e/sourceIndex.ts
 | 探索の上限 | 解ける範囲が広がると描画の探索が増え、`MAX_RENDER_VISITS`（8000）に当たる layout が増えうる。各 Batch の書き直しで RENDER_LIMIT の件数を見て、増えたら Batch 28 を前倒しする | 上限の診断は原因と関係ない場所に出るので、件数で見張る |
 | 全件のゲート | 手元では `pnpm quality:changed` を流さない（部分実行の `--no-shadow` も）。区切りの Batch をコミットしたら、main を取り込んで PR へ push し、PR の CI に全件を確かめさせる（下の「前提条件」） | 2026-12-17 ユーザーの指示。この計画はどの Batch も `scripts/e2e` を変えるので、部分実行でも全 required（約45分）に戻り、短くならない |
 | PR の分け方 | 3つの PR に分ける。PR-A: Batch 9〜18（名前の変更の対策と Issue の 9〜15）。PR-B: Batch 19〜24（パッケージと Supabase・createStyleContext の core）。PR-C: Batch 25〜28（部品の読み取りとその他）。順番は PR-A → PR-B → PR-C。前の PR の CI が通ったら、マージを待たずに次の PR の Batch を、前の PR のブランチから切ったブランチで始めてよい。次の PR を開くのは前の PR のマージ後で、そのとき main を取り込んでから push する（rebase はしない） | 20 Batch を1つの PR にすると、レビューも承認も重い。通知の PR #83 が待っているのは PR-A（名前の変更と import した配列の `.map`）だけ |
-| ほかの PR への影響 | PR-A がマージされると全診断のキーが入れ替わるので、開いている PR（#83 など）は main を取り込んで `pnpm e2e:ledger:rebaseline --base origin/main` で生成物を作り直し、承認を取り直す。この手順を PR-A の本文に書き、通知のセッションに伝える | 取り込んだ PR の台帳が古いキーのままだと、保存物と観測の食い違いで止まる |
+| ほかの PR への影響 | PR-A がマージされると全診断のキーが入れ替わるので、開いている PR（#83 など）は develop を取り込んで `pnpm e2e:ledger:rebaseline --base origin/develop` で生成物を作り直し、承認を取り直す。この手順を PR-A の本文に書き、通知のセッションに伝える | 取り込んだ PR の台帳が古いキーのままだと、保存物と観測の食い違いで止まる |
 | 変えないもの | `SURFACE_RULE_DIGEST`（`surfaceProjection.ts`）、inventory の `extractorVersion`、`surface-migration.json`、生成物の手での編集 | 規則の digest が変わると `checkSurfaceState` が止まる。移行記録の変更は承認があっても拒否される |
 | 実装の担い手 | 各 Batch を Codex ハーネス（`.claude/rules/codex-harness.md`）で実装する。台帳の書き直し（`e2e:ledger:update`・`rebaseline`）・入れ替えの証明・契約・件数の記録・承認の依頼・push と CI の確認はオーケストレータが行う | 要件定義書の無い開発用ツールの変更で、受け入れ基準（テスト）を具体的に書ける |
 | DOM の標準 API（Batch 20） | `lib.dom.d.ts` の宣言はメソッドごとの許可リストで扱う。読むだけのもの（`getElementById`・`querySelector(All)`・`getAttribute`・`getBoundingClientRect`・`getComputedStyle`・`closest` など）は `pure`、スクロールとフォーカス（`scrollIntoView`・`scrollTo`・`scrollBy`・`focus`・`blur`）は `focus`。`click`・`submit`・`requestSubmit`・`dispatchEvent`・`add/removeEventListener`・`setAttribute`・`location`/`history` のメソッド・`window.open` は許さない | 読み取りとスクロールは project の関数へ届かない。許さないものは、イベントを起こして project の handler を呼びうるか、遷移する。core では標準 lib だけに宣言がある呼び出しを `dependencyProvenance.ts` が前から外部の実装として扱うので、許さない側は UI だけに効く（Issue の候補） |
@@ -95,7 +97,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - ゲートの区切り（2026-12-17 ユーザーの指示「全件ゲートはローカルだとクソ時間かかるから、prのciに任せるようにして。結果は1分後のポーリングでチェックして」）:
   - 手元で流すのは、各 Batch の軽い検査（`pnpm check`・`pnpm typecheck`・その Batch の vitest・`pnpm test:e2e-tools`・`pnpm e2e:ledger:update`（増えたら `rebaseline`）・`pnpm e2e:ledger:check --base <Batch 開始時の HEAD>`）と `/review-diff`。全件のゲート（`pnpm quality:changed`）は流さない。
   - 区切り（PR へ push して CI に全件を確かめさせる Batch）: PR-A は Batch 9（単独。キーの総入れ替え）・12・15・17・18、PR-B は Batch 21・24、PR-C は Batch 26・28。
-  - PR は最初の区切り（Batch 9）で draft として開き、以後の区切りは同じ PR へ push する。push の前に `git fetch origin` → `git merge-base --is-ancestor origin/main HEAD`。入っていなければ origin/main をマージし（rebase・force-push はしない）、軽い検査を流し直す。台帳が変わったら承認の値も作り直す。
+  - PR は最初の区切り（Batch 9）で draft として開き、以後の区切りは同じ PR へ push する。push の前に `git fetch origin` → `git merge-base --is-ancestor origin/develop HEAD`。入っていなければ origin/develop をマージし（rebase・force-push はしない）、軽い検査を流し直す。台帳が変わったら承認の値も作り直す。
   - CI の結果は、push から1分後に `gh pr checks <番号>` で確かめ、終わっていなければ1分ごとに確かめる。E2E が揺れで落ちたら `gh run rerun <run-id>` を `--failed` なしで全ジョブ流し直す。抽出器や台帳の原因で落ちたら、次の区切りの前に直して push し直す。
   - CI の待ち時間の間は、次の Batch の実装を進めてよい。区切りの CI が落ちたら、その原因を先に直す。
 - 承認の回数: 手元の `e2e:ledger:check` 用の Batch ごとの承認（増えた Batch だけ、最大20回）と、区切りの push ごとの repo variable の差し替え（PR-A で最大5回）。下の登録の決定により、計画どおりの増加ならユーザーへの確認は最初の1回と、計画に無い増加のときだけになる。
@@ -138,8 +140,8 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 ## PR の締めの手順（各 PR の最後の Batch のコミットの後）
 
-1. `git fetch origin` → main の取り込み（入っていなければマージ）→ 軽い検査を流し直す。
-2. 入れ替えの証明を main と比べて流し、`pnpm e2e:ledger:check --base origin/main` の `approvalRequest` を、「入れ替え（件数と全単射）」と「本当の追加（一覧）」に分けて、件数の記録とあわせてユーザーに見せる。
+1. `git fetch origin` → develop の取り込み（入っていなければマージ）→ 軽い検査を流し直す。
+2. 入れ替えの証明を develop と比べて流し、`pnpm e2e:ledger:check --base origin/develop` の `approvalRequest` を、「入れ替え（件数と全単射）」と「本当の追加（一覧）」に分けて、件数の記録とあわせてユーザーに見せる。
 3. `docs/testing/e2e-surface.md` の「扱う書き方」を更新したコミットが入っていることを確かめる。
 4. repo variable を差し替えて読み直してから、push して CI を確かめる（前提条件の手順）。draft を外す。PR の本文に、前後の保留の件数（core・UI の種類ごと）、解けずに残した書き方と理由（Issue 候補）、ほかの PR への影響を書く。構成が変わるので `/pr-artifact` で構成図を付ける。Auto-fix をオンにする。自動マージはしない。
 

@@ -16,7 +16,7 @@
 
 - 要件定義書: `.claude/requirements/requirements-{機能}.md`（新形式。criteria の ID を下の Step で使う。要件定義書の無い計画は「なし」）
 - 台帳と fixture: 足す入口と、契約を書く Step／使う fixture と actor（足りなければ fixture を足す Batch を先に置く）。`tdd-workflow.md` の「台帳と fixture の準備」
-- リモートの DB への適用: マイグレーションを含むなら「途中では適用せず、最後に1回、確認を取ってから適用する」（`plan-mode.md`）。含まなければ「なし」
+- リモートの DB への適用: マイグレーションを含むなら「この計画では適用せず、リリースのとき（`/release`）に適用する。今の本番のコードが適用後も動く根拠」（`plan-mode.md`）。含まなければ「なし」
 - ゲートの区切り: 準備の Batch が続くなら、品質ゲートをまとめて流す区切りの Batch（例: Batch 1〜3 は Batch 3 でまとめる）。まとめないなら「Batch ごと」
 
 - 環境: ...
@@ -98,10 +98,10 @@
 ### 自動テスト
 
 ```bash
-pnpm quality:changed --base $(git merge-base origin/main HEAD) --no-shadow
+pnpm quality:changed --base $(git merge-base origin/develop HEAD) --no-shadow
 ```
 
-全件の検査は PR の CI で確かめる。
+全件の検査は develop の6時間ごとの全件で確かめる（PR の CI は直接関係するテストだけ）。
 
 - 要件定義書の active な criteria が、すべて受け入れテストで満たされていること（不足として残すものは ID と理由を Issue にする）
 
