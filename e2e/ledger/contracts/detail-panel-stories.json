@@ -219,5 +219,30 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:41596e256d58ffe9c916e083645b1e2e18d016c05f11ff820b76660a02936354",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでほかの人のレビューの「非表示」を押すと、そのレビューが一覧から消える。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

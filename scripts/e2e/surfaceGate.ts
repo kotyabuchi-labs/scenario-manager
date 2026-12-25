@@ -276,9 +276,7 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
       analysis: state.inventory.surfaceAnalysis,
       surfaceChanges: state.surfaceChanges,
     }),
-    ...(revisions.eventPolicy?.staticBase.kind === 'push-bootstrap'
-      ? {}
-      : { allowDiagnostics: true }),
+    allowDiagnostics: true,
   });
   return { receipt: migrationReceipt(saved, null, null), addedDiagnostics };
 };

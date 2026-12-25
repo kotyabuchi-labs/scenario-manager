@@ -216,7 +216,7 @@ describe('差分影響選択', () => {
   });
 });
 
-describe('develop向けのPRの直接関係だけの選択', () => {
+describe('PRのCIの直接関係だけの選択', () => {
   const direct = (input: ReturnType<typeof impactFixture>, path: string) =>
     selectImpacts({
       ...input,

@@ -16,9 +16,7 @@ const APPEAR_ATTEMPTS = 12;
 const APPEAR_WAIT_MS = 5000;
 
 /** runs は新しい順。 */
-const decideKick = ({ defaultBranch, head, runs, now }) => {
-  if (defaultBranch !== BRANCH)
-    return { isDue: false, reason: '既定のブランチがまだ develop ではない' };
+const decideKick = ({ head, runs, now }) => {
   if (runs.some((run) => run.status !== 'completed'))
     return { isDue: false, reason: '全件テストが実行中' };
   const previous = runs.find(isFinished);
@@ -38,14 +36,12 @@ const kick = async ({
   core,
   wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) => {
-  const { data: repository } = await github.rest.repos.get(context.repo);
   const { data: branch } = await github.rest.repos.getBranch({
     ...context.repo,
     branch: BRANCH,
   });
   const runs = await listFullTestRuns({ github, context });
   const { isDue, reason } = decideKick({
-    defaultBranch: repository.default_branch,
     head: branch.commit.sha,
     runs,
     now: Date.now(),

@@ -248,7 +248,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
       <div class="acts" id="src-grant" hidden><button type="button" class="pri">許可の設定を開く</button></div>
     </div>
     <div class="refbox">
-      <label for="ref">GitHub で開く参照先（空にすると main）</label>
+      <label for="ref">GitHub で開く参照先（空にすると develop）</label>
       <input id="ref" type="text" autocomplete="off" spellcheck="false">
     </div>
   </nav>
@@ -324,8 +324,8 @@ const feat=s=>s.split(/[.-]/)[0].replace(/s$/,'');
 const related=word=>{const w=feat(word);if(w.length<3)return [];
   return D.scenarios.flatMap(s=>s.cases.filter(c=>s.scenarioId.includes(w)||c.caseId.includes(w)||c.tests.some(t=>t.file.toLowerCase().includes(w))))};
 
-// worktree はすべて main から分けるので、GitHub の参照先は main を既定にする（作業中のブランチは push 前だと開けない）
-const BASE_BRANCH='main';
+// worktree は develop から分けるので、GitHub の参照先は develop を既定にする（作業中のブランチは push 前だと開けない）
+const BASE_BRANCH='develop';
 const ref=()=>$('#ref').value.trim()||BASE_BRANCH;
 const gh=(file,line)=>`https://github.com/${D.repo}/blob/${encodeURIComponent(ref()).replace(/%2F/g,'/')}/${encodeURI(file)}${line?`#L${line}`:''}`;
 const ghA=(file,line,label)=>`<a class="lk" href="${esc(gh(file,line))}" target="_blank" rel="noopener">${esc(label??`${file}${line?`:${line}`:''}`)} ↗</a>`;
@@ -857,7 +857,7 @@ const withSeen=async(d,source)=>{
 // GitHub の参照先を手で変えたときは、フォルダーごとに覚える（別の worktree に切り替えて、前のブランチへのリンクを残さない）
 const refKey=()=>`reqviewer.ref:${S.source}`;
 // 表示するデータを差し替える。source は前に読んだ内容を分ける名前、note は生成日時の行の末尾に添える注記
-// main の取り込みが遅れている worktree のデータには、あとから足した項目が無いので、空のものとして読む
+// develop の取り込みが遅れている worktree のデータには、あとから足した項目が無いので、空のものとして読む
 const EMPTY={commonTargets:[],commonPending:{},testsByEvidence:{},changes:{bases:[],bodies:{}}};
 const show=async(d,source,note)=>{D=await withSeen({...EMPTY,...d},source);index();renderBases();
   S.source=source;$('#ref').value=store.get(refKey())||BASE_BRANCH;

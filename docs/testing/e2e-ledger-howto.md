@@ -17,20 +17,20 @@
 | `common-criteria/*.json` | 手書き | 共通要件（`scope` を持つ criteria）が入口ごとに当てはまるかの判定と、確かめた証拠 |
 | `common-criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 入口ごとに、確かめていない共通要件と条件 |
 
-コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`）の目録は、コミットしない。`pnpm e2e:ledger:update` が手元の `test-results/ledger/inventory.json` に書き出し、ID を調べるときと要件のビュワーで使う。検査は毎回ソースから抽出し直し、このファイルを読まない。main を取り込んだあとやコードを変えたあとは、作り直すまで内容が古い。
+コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`）の目録は、コミットしない。`pnpm e2e:ledger:update` が手元の `test-results/ledger/inventory.json` に書き出し、ID を調べるときと要件のビュワーで使う。検査は毎回ソースから抽出し直し、このファイルを読まない。develop を取り込んだあとやコードを変えたあとは、作り直すまで内容が古い。
 
-目録をコミットしていた頃（2026-12 まで）に目録を変えたブランチは、main を取り込むと `e2e/ledger/inventory.generated.json` が「削除と変更」の衝突になる。`git rm e2e/ledger/inventory.generated.json` で消し、ほかの衝突も解いてコミットしてから `pnpm e2e:ledger:update` を流す（目録を残すとコミット時の検査が `LEDGER_PATH_UNSUPPORTED` で止める）。
+目録をコミットしていた頃（2026-12 まで）に目録を変えたブランチは、develop を取り込むと `e2e/ledger/inventory.generated.json` が「削除と変更」の衝突になる。`git rm e2e/ledger/inventory.generated.json` で消し、ほかの衝突も解いてコミットしてから `pnpm e2e:ledger:update` を流す（目録を残すとコミット時の検査が `LEDGER_PATH_UNSUPPORTED` で止める）。
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
 ## 比較元（移行記録の `base`）
 
-移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` に書く「比較元」は、**PR の分岐点**（`git merge-base origin/main HEAD`）。PR の CI も分岐点と比べるので、main を取り込んでいなくても main 側の変更が PR の差分に混ざらない。
+移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` に書く「比較元」は、**PR の分岐点**（`git merge-base origin/develop HEAD`。main に向ける hotfix だけは `git merge-base origin/main HEAD`）。PR の CI も分岐点と比べるので、develop を取り込んでいなくても develop 側の変更が PR の差分に混ざらない。
 
-- main を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` と `origin.revision` を新しい分岐点に書き直す。
-- マージキューと main への push は、PR を main の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
-- 同じ分岐点から出た別の PR が先に main に入り、その記録が組の親にあっても、検査中の PR の記録としては扱わない（`scripts/e2e/staticGate.ts`）。移行記録が要らない PR は、この理由で main を取り込む必要は無い。台帳を縮める PR には自分の記録が要り、先に入った PR の記録では代わりにならない（無ければ `MISSING_POLICY_MIGRATION` で止まる）。
-- 同じ分岐点から出た2つの PR がどちらも記録を書くと、同じ `base` の記録が2つになる（`DUPLICATE_MIGRATION_BASE`、または `migrations.json` の衝突）。後から入れる方が main を取り込み、新しい分岐点で書き直す。
+- develop を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` と `origin.revision` を新しい分岐点に書き直す。
+- マージキューは、PR を develop の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
+- 同じ分岐点から出た別の PR が先に develop に入り、その記録が組の親にあっても、検査中の PR の記録としては扱わない（`scripts/e2e/staticGate.ts`）。移行記録が要らない PR は、この理由で develop を取り込む必要は無い。台帳を縮める PR には自分の記録が要り、先に入った PR の記録では代わりにならない（無ければ `MISSING_POLICY_MIGRATION` で止まる）。
+- 同じ分岐点から出た2つの PR がどちらも記録を書くと、同じ `base` の記録が2つになる（`DUPLICATE_MIGRATION_BASE`、または `migrations.json` の衝突）。後から入れる方が develop を取り込み、新しい分岐点で書き直す。
 
 ## 値の一覧
 
@@ -232,10 +232,10 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 | --- | --- | --- |
 | tag の無い test を新しく足す | `NEW_LEGACY` | 足さない。case を作って tag を付ける（手順1） |
 | 旧 test の本文を直す | `CHANGED_LEGACY`、`FINGERPRINT_MISMATCH` | case へ移す。下の「旧 test を case へ移す」 |
-| 旧 test を消す | `REMOVED_LEGACY`、`EXECUTION_MISSING` | 黙っては消せない。同じ内容を確かめる case の test へ移す（下の「旧 test を case へ移す」の B） |
+| 旧 test を消す | `REMOVED_LEGACY`、`EXECUTION_MISSING` | 黙っては消せない。同じ内容をほかのテストが確かめているなら、退役の記録を書いて消す（下の「app の test を退役させる」）。確かめているテストが無いなら case へ移す（下の「旧 test を case へ移す」） |
 | 旧 test の名前・場所だけ変える（本文は同じ） | `REMOVED_LEGACY` と `NEW_LEGACY` | `migrations.json` の `legacy` に `{ "from": 旧key, "to": 新key, "reason" }`。本文も変えると `CHANGED_LEGACY` |
 | `legacy-execution.json` に無い app の test がある | `UNKNOWN_ENTRY` | 行を足す（手順1の5） |
-| 確かめる機能を削除したので、case に結んだ app の test を消す | `REMOVED_EXECUTION_ENTRY` | 下の「機能を削除して app の test を外す」 |
+| 確かめる機能を削除したので、case に結んだ app の test を消す | `REMOVED_EXECUTION_ENTRY` | 下の「app の test を退役させる」 |
 
 ### 旧 test を case へ移す
 
@@ -298,20 +298,21 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 - 比較元で `deferred-live` だった行にしか使えない。指紋が合わない、`rebaseline` で skip などの実行状態まで変えた、`retire` した行が実行台帳に残っている、といった記録は `UNUSED_DEFERRED_LIVE_MIGRATION` になる。
 - 外部へ出ずに確かめられるなら（リンク先の URL だけを見る、など）、`rebaseline` より case への `replacement` を選ぶ。実例は `e2e/auth/scenario-new-banner.spec.ts` の `import-link`。
 
-### 機能を削除して app の test を外す
+### app の test を退役させる
 
-確かめていた機能そのものを削除したときは、`legacy-execution.json` の `registered`・`replacement` の行を消し、`migrations.json` の比較元の行の `appRetire` に記録を書く。記録の無い削除は `REMOVED_EXECUTION_ENTRY` で止まる。
+確かめていた機能そのものを削除したとき、または同じことをほかのテスト（isolated・Storybook・unit など）が確かめているときは、app の test を消し、`legacy-execution.json` の行も消して、`migrations.json` の比較元の行の `appRetire` に記録を書く。記録の無い削除は `REMOVED_LEGACY`・`REMOVED_EXECUTION_ENTRY` で止まる。
 
 ```jsonc
 "appRetire": [
   // key と fingerprint は、比較元の legacy-execution.json の行をそのまま写す
-  { "key": "<行のkey>", "fingerprint": "<比較元の行の指紋>", "reason": "どの機能を削除したか" }
+  { "key": "<行のkey>", "fingerprint": "<比較元の行の指紋>", "reason": "どの機能を削除したか、または代わりにどのテストが確かめているか" }
 ]
 ```
 
-- 対象は比較元で `registered`・`replacement` だった行に限る。`local` などの旧 test は、これまでどおり case へ移す（上の「旧 test を case へ移す」）。`deferred-live` は「延期した旧 test を直す・消す」の `retire` を使う。
+- 対象は比較元で `registered`・`replacement`・`local`・`existing-skip`・`existing-fixme` だった行。`deferred-live` は「延期した旧 test を直す・消す」の `retire` を使う。
+- ほかのテストが確かめていることを理由にするときは、`reason` に代わりのテストのファイルと名前を書く。代わりのテストが無い旧 test は退役させず、case へ移す（上の「旧 test を case へ移す」）。
 - `replacement` の行は、置き換え先の test を消すときに、その置き換え先を指す行をすべて記録する（置き換え先が消えると `REPLACEMENT_TARGET_MISMATCH` になる）。
-- 比較元に同じ指紋の行が無い、行や登録がまだ残っている記録は `UNUSED_APP_RETIRE_MIGRATION`、同じ key の重複は `DUPLICATE_APP_RETIRE_MIGRATION` になる。
+- 比較元に同じ指紋の行が無い、test や行がまだ残っている記録は `UNUSED_APP_RETIRE_MIGRATION`、同じ key の重複は `DUPLICATE_APP_RETIRE_MIGRATION` になる。
 - 契約・case から外した分は、手順3の `policy` にも理由を書く。
 
 ### `disposition` の意味
@@ -347,7 +348,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 - 対応する delta が無い理由は `UNUSED_POLICY_MIGRATION`、同じ delta の重複は `DUPLICATE_POLICY_MIGRATION` で止まる。
 - 理由を書いても、新しい不足を足すことは許されない。
 - `expectation` の文章から `deltaId` が計算されるので、同じ Batch の中で文章を書き足すたびに ID が変わる。理由の記録は、その Batch で文章を書き終えてから、締めの前に1回だけ書く。
-- 記録は比較元ごとなので、Batch ごとに書いた記録（比較元は各 Batch の開始時の HEAD）は、PR 全体を main と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
+- 記録は比較元ごとなので、Batch ごとに書いた記録（比較元は各 Batch の開始時の HEAD）は、PR 全体を develop と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
 
 ## 手順4: 画面を作り直したとき
 
@@ -361,7 +362,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 ```
 
-書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や main の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
+書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や develop の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
 
 ## criteria とテストを結ぶ
 
@@ -520,8 +521,8 @@ it(
 | `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
 | `UNUSED_DEFERRED_LIVE_MIGRATION`・`DUPLICATE_DEFERRED_LIVE_MIGRATION` | 延期した旧 test の記録が合わない・重複 | 手順2の「延期した旧 test を直す・消す」 |
-| `REMOVED_EXECUTION_ENTRY` | 比較元にあった実行先の行が消えた | 機能を削除したなら手順2の「機能を削除して app の test を外す」。それ以外は行を戻す |
-| `UNUSED_APP_RETIRE_MIGRATION`・`DUPLICATE_APP_RETIRE_MIGRATION` | 外した app の実行先の記録が合わない・重複 | 手順2の「機能を削除して app の test を外す」 |
+| `REMOVED_EXECUTION_ENTRY` | 比較元にあった実行先の行が消えた | test を退役させたなら手順2の「app の test を退役させる」。それ以外は行を戻す |
+| `UNUSED_APP_RETIRE_MIGRATION`・`DUPLICATE_APP_RETIRE_MIGRATION` | 退役させた app の test の記録が合わない・重複 | 手順2の「app の test を退役させる」 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION`・`DUPLICATE_POLICY_MIGRATION` | 縮めた理由が無い・余っている・重複している | 手順3、または「active の criteria を下げる・消す」。対応する delta ごとに記録を1件にする |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |
 

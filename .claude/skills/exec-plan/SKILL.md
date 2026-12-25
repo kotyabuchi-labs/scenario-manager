@@ -77,7 +77,7 @@ TodoList の各タスクを上から順番に実行する。
 | Step の種類 | 進め方 |
 |---|---|
 | 満たす criteria がある | criteria を書かれた順に1件ずつ、`/gen-test <ID>` で受け入れテストを書き（Red）、メインのセッションで内側の TDD を回して通す（`tdd-workflow.md` の「criteria の1件のループ」）。サブエージェントや Codex に実装させない |
-| 準備（criteria なし: マイグレーション・トークン・設定・台帳の契約・fixture など） | 直接実装する。ロジックを含むなら内側の TDD で書く。DB のマイグレーションはファイルを書くところまで。一緒に直すファイルと、catalog の期待値・型の取り方は `tdd-workflow.md` の「DB のスキーマを変えるとき」に従う。`/supabase-migrate` はリモートの DB に `db push` するので、フローの中では呼ばない。リモートへの適用は計画の最後に1回まとめ、ユーザーに確認してから行う（`plan-mode.md`） |
+| 準備（criteria なし: マイグレーション・トークン・設定・台帳の契約・fixture など） | 直接実装する。ロジックを含むなら内側の TDD で書く。DB のマイグレーションはファイルを書くところまで。一緒に直すファイルと、catalog の期待値・型の取り方は `tdd-workflow.md` の「DB のスキーマを変えるとき」に従う。`/supabase-migrate` はリモートの DB に `db push` するので、フローの中では呼ばない。リモート（本番）への適用は計画の中では行わず、本番に出すときに `/release` で行う（`plan-mode.md`） |
 | 計画の前提条件が「要件定義書: なし」 | Batch ごとに Codex ハーネス（`codex-harness.md`）で実装する |
 
 3. 受け入れテストが通るたびに、関係するテストだけを流して戻りが無いかを確かめる（置き場所ごとのコマンドは `tdd-workflow.md` の内側の TDD の表。並行作業中は `--maxWorkers=2`）
@@ -98,7 +98,7 @@ TodoList の各タスクを上から順番に実行する。
 
 **実行フロー**:
 
-1. `pnpm check` で整形してから、`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテストと、入口・契約・criteria を変えたら `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` を流す。計画で区切りとした Batch（最終 Batch は必ず区切り）では、続けて `pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を実行し、unique品質receiptと各runnerの結果を確認する（`plan-mode.md` の「品質ゲートは区切りでまとめる」）。全件の検査は PR の CI に任せる。ゲートの実行中は作業ツリーを書き換えない
+1. `pnpm check` で整形してから、`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテストと、入口・契約・criteria を変えたら `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` を流す。計画で区切りとした Batch（最終 Batch は必ず区切り）では、続けて `pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を実行し、unique品質receiptと各runnerの結果を確認する（`plan-mode.md` の「品質ゲートは区切りでまとめる」）。全件の検査は develop の6時間ごとの全件に任せる。ゲートの実行中は作業ツリーを書き換えない
 2. 同じ合否は `.claude/rules/testing-patterns.md` を正本にする。操作数・成功件数だけでassertionの十分性を決めず、拒否・失敗・再試行の反例をレビューする
 3. **閾値チェック**: `git diff HEAD --stat -- . ":(exclude)docs/"` でファイル数・変更行数を確認
 4. **閾値超え**（ファイル数 > 5 or 変更行数 > 100）の場合:

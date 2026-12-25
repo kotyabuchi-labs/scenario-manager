@@ -173,11 +173,7 @@ export const ScenarioDetailPanel = ({
         </section>
 
         <section id={ids.videos} aria-labelledby={videosHeadingId}>
-          <VideoSection
-            headingId={videosHeadingId}
-            videos={videos}
-            isPlayed={isPlayed}
-          />
+          <VideoSection headingId={videosHeadingId} videos={videos} />
         </section>
       </article>
 

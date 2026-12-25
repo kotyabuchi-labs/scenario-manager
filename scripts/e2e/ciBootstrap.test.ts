@@ -150,7 +150,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
     ).toBeUndefined();
   });
 
-  it('承認済み静的証拠と固定祖先の14キーを照合し、元の差分判断を残して全件にする', async () => {
+  it('承認済み静的証拠と固定祖先の14キーを照合し、元の差分判断を残してapp以外の全件にする', async () => {
     const { input, policy, report } = setup();
     const ledgers = await readCiLedgers(root, policy, report, report, options);
     const { manifest, plans } = createCiPartitionManifest({
@@ -170,7 +170,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
       keyDigest: BOOTSTRAP_SMOKE_KEY_DIGEST,
     });
     expect(manifest.changeDecision).toEqual(input.changeDecision);
-    expect(manifest.effectivePlanDigest).toBe(manifest.fullPlanDigest);
+    expect(plans['legacy-desktop'].requirements).toEqual([]);
     expect(manifest.projectionReasons).toContainEqual(
       expect.objectContaining({ code: 'FORCED_FULL' }),
     );

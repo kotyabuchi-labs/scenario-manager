@@ -59,6 +59,8 @@ type SetupScenarioBrowseOptions = {
   isDetailOpen?: boolean;
   /** 一覧と同じ取得結果の保管場所を使って、横に出す画面 */
   beside?: ReactNode;
+  /** URL をテスト用の代わりではなく window.history に書き、「戻る」を試せるようにする（searchParams・onUrlUpdate・lastUrl は使えない） */
+  useBrowserHistory?: boolean;
 };
 
 /**
@@ -70,6 +72,7 @@ export const setupScenarioBrowse = ({
   select = () => fixtureScenarios,
   isDetailOpen = false,
   beside,
+  useBrowserHistory = false,
 }: SetupScenarioBrowseOptions = {}) => {
   const user = userEvent.setup();
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
@@ -77,8 +80,9 @@ export const setupScenarioBrowse = ({
   vi.stubGlobal('fetch', fetcher);
   const Wrapper = createQueryTestWrapper({
     queryClient: createTestQueryClient(),
-    searchParams,
-    onUrlUpdate,
+    ...(useBrowserHistory
+      ? { useBrowserHistory }
+      : { searchParams, onUrlUpdate }),
   });
   const { unmount } = render(
     <JotaiProvider>

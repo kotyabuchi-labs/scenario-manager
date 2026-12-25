@@ -48,11 +48,7 @@ export default defineConfig({
       name: 'chromium',
       fullyParallel: true,
       use: { ...DESKTOP_DEVICE },
-      testIgnore: [
-        /auth/,
-        /isolated/,
-        /[\\/]e2e[\\/]scenarios[\\/]routing\.spec\.ts$/,
-      ],
+      testIgnore: [/auth/, /isolated/],
     },
     {
       name: 'mobile-chrome',

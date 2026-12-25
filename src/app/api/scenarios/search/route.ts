@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
+import { scenarioSearchPageSchema } from './schema';
+
 import {
   getScenarioCategoryCounts,
   searchScenarios,
@@ -24,6 +26,18 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
 
+  const page = scenarioSearchPageSchema.safeParse({
+    limit: searchParams.get('limit') ?? undefined,
+    offset: searchParams.get('offset') ?? undefined,
+  });
+  if (!page.success) {
+    return NextResponse.json(
+      { error: '検索条件が正しくありません' },
+      { status: 400 },
+    );
+  }
+  const { limit, offset } = page.data;
+
   const parsed = loadSearchParams(searchParams);
   const params = toSearchParams(parsed);
 
@@ -39,9 +53,6 @@ export async function GET(request: NextRequest) {
       userId = userResult.data.userId;
     }
   }
-
-  const limit = Number.parseInt(searchParams.get('limit') ?? '20', 10);
-  const offset = Number.parseInt(searchParams.get('offset') ?? '0', 10);
 
   const result = await searchScenarios(params, parsed.sort, limit, offset);
 

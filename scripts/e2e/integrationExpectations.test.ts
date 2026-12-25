@@ -7,10 +7,10 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の295条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の297条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(295);
+    expect(expected).toHaveLength(297);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );

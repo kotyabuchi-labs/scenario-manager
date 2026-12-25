@@ -6,7 +6,6 @@ import {
   checkBaseline,
   isNewSourceDiagnostic,
 } from './baseline';
-import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import { gitShaSchema } from './gitObjects';
 import { inventoryV1Schema } from './inventorySchema';
 import { parseArtifact } from './ledgerArtifacts';
@@ -80,7 +79,7 @@ export const assertSurfaceReceipt = ({
   bootstrapApproval?: string | undefined;
   ledgerRebaselineApproval?: string | undefined;
 }) => {
-  const { head, staticBase } = policy;
+  const { head } = policy;
   const { base, baselineDigest: coreBaselineDigest } = report;
   const read = (revision: string, path: string) =>
     parseArtifact(readRevisionFile(root, revision, path), path);
@@ -102,25 +101,6 @@ export const assertSurfaceReceipt = ({
       !isNil(report.surfaceMigrationHistory)
     )
       throw new Error('移行済みの比較元をUI初期移行として扱えません。');
-    if (policy.event === 'push' && staticBase.kind === 'push-bootstrap') {
-      verifyGithubPushBootstrapApproval(
-        {
-          event: 'push',
-          repository: policy.repository,
-          ref: policy.eventRef,
-          before: staticBase.before,
-          head,
-          baselineDigest: coreBaselineDigest,
-        },
-        bootstrapApproval,
-      );
-      checkSurfacePending({
-        base: previous,
-        head: saved,
-        current: saved.pending,
-      });
-      return;
-    }
     const addedDiagnostics = checkSurfacePending({
       base: previous,
       head: saved,
