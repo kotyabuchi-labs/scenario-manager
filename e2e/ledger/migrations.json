@@ -807,6 +807,37 @@
       "legacy": []
     },
     {
+      "base": "3ee5367ad9831d9d310c8c0ece110b0c8a488599",
+      "policy": [
+        {
+          "deltaId": "0edbad00063a79c175fc434b578f54d46d921ee8b48c21aef0ffef4a19c0a9a3",
+          "reason": "完了・中止したセッションの取り消しを拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "546036141bd60df2aadf18eaa7eb7cdf8fa61a9ac4ac960dd0f782d19685d97f",
+          "reason": "画面を開いたあとにほかの主催者が更新したときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        },
+        {
+          "deltaId": "7790022f63dddc71ce5debffc67dfd1e60558841b39938a2ef30868e9a8672a9",
+          "reason": "存在しないセッションを開いたときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "876fe6445560181375edea9a20e38b4033a2eeea60c6d1f755d17a13a9a5bad8",
+          "reason": "募集を締め切ったあとの再読み込みと、ほかの利用者から見た表示の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "8cce14e7b8b83250c5870d90b1a6c4622451220d420cccf5914ee73ef00dbb97",
+          "reason": "新しい契約で、validation を適用外とした。受け取るのは ID だけで、形を確かめる入力が無い。今ある契約は減らしていない。",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
       "policy": [
         {

@@ -90,7 +90,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.access.cancel-manager-only",
+          "sessions.detail.access.cancel-requires-login"
+        ]
       },
       {
         "caseId": "session-cancel-invalid",

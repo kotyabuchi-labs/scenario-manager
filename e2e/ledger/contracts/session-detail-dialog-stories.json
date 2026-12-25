@@ -1006,5 +1006,265 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:0ca379b2f03041e70ba52e2461e27670a712ce65f2727f3d3e7dbc84af0a9f81",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyで、横の案内にはセッションの取り消しの操作を出さない（案内のカードは主催者に出さず、セッションの取り消しは進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:933d242533400c3753b397c11f8d2805d798c6cfaf7fb54b0b27c0ba1f5e5f06",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyで、横の案内にはセッションの取り消しの操作を出さない（案内のカードは主催者に出さず、セッションの取り消しは進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a018c04ddc5e0953e7b684f5ed78e6fc0b980b7f8a5dc870a1ec4a46cb269cdd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyで、横の案内にはセッションの取り消しの操作を出さない（案内のカードは主催者に出さず、セッションの取り消しは進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9593285ca02c321dd3d1f0d08e2344e5ca26cf233ef656256ed7fbbb5f588523",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者のセッション詳細Storyで、横の案内には募集の締め切りの操作を出さない（案内のカードは主催者に出さず、募集の締め切りは進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1c6c513ce64073fc5587b04692a6aeca3736f83c3adab9d73690616b25b03529",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未参加のセッション詳細Storyで、進行状況の欄を出さない（参加申請は横の案内のカードからだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5077ceb56a99b32d30696a59e8aa37fe981fcbcc986abaa9d315eb7963ea41e7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未参加のセッション詳細Storyで、進行状況の欄を出さない（参加申請は横の案内のカードからだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8b333ee6024da6e67f5a89bbd55f265c37ae3992bc7dd29f5c9fedf04bbfe0fe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの未参加のセッション詳細Storyで、進行状況の欄を出さない（参加申請は横の案内のカードからだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3a57451e38e26ed51dfbc088f9df0801b8ecb2123c98b696b5806e8078dee44b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加者のセッション詳細Storyで、進行状況の欄を出さない（辞退は横の案内のカードからだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cc8bfa37392b56f352917a0a6b5c8a7813412793d21b50b9240a5edb9dc1e947",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加者のセッション詳細Storyで、進行状況の欄を出さない（辞退は横の案内のカードからだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3f70e9ed6819a41d00a6dd866fd7f67e2d193d94b06e5066f7ded294177e416d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの承認待ちのセッション詳細Storyで、進行状況の欄を出さない（申請の取り消しは横の案内のカードからだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-dialogs.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pending-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

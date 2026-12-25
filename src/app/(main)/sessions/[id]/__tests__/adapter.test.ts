@@ -651,8 +651,8 @@ describe('Session Detail Adapter', () => {
       }
     });
 
-    // T-BI-003: 存在しないsessionIdでエラーを返す
-    it('存在しないsessionIdでエラーを返す', async () => {
+    // T-BI-003: 存在しないsessionIdでConflictエラーを返す
+    it('存在しないsessionIdでConflictエラーを返す', async () => {
       const result = await updateSessionBasicInfo(
         NON_EXISTENT_SESSION_ID,
         baseData,
@@ -661,7 +661,9 @@ describe('Session Detail Adapter', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toBe('セッションが見つかりません');
+        expect(result.error.message).toBe(
+          'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
+        );
       }
     });
 
@@ -680,7 +682,7 @@ describe('Session Detail Adapter', () => {
       expect(result.success).toBe(true);
     });
 
-    // T-BI-005: 無制限→有限に変更できる（参加者実カウントから残席算出）
+    // T-BI-005: 無制限→有限に変更できる
     it('無制限→有限に変更できる', async () => {
       // 現在maxParticipantCount=0（T-BI-004で設定済み）の状態から有限に変更
       const detail = await getSessionDetail(sessionId);
@@ -696,7 +698,7 @@ describe('Session Detail Adapter', () => {
       expect(result.success).toBe(true);
     });
 
-    // T-BI-006: 有限→有限でmaxを増加できる（デルタ計算）
+    // T-BI-006: 有限→有限でmaxを増加できる
     it('有限→有限でmaxを増加できる', async () => {
       const detail = await getSessionDetail(sessionId);
       expect(detail.success).toBe(true);

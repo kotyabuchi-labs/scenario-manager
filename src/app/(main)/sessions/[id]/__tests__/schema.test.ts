@@ -129,6 +129,15 @@ describe('sessionLinkSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it('空白だけのラベルは、ラベル無しとして扱う', () => {
+    const result = sessionLinkSchema.safeParse({
+      linkType: 'DISCORD',
+      url: 'https://discord.gg/example',
+      label: ' 　 ',
+    });
+    expect(result.data?.label).toBe('');
+  });
+
   it('101文字以上のラベルはバリデーション失敗する', () => {
     const result = sessionLinkSchema.safeParse({
       linkType: 'DISCORD',

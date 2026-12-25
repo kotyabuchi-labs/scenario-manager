@@ -25,6 +25,7 @@ import {
   SCENARIO_CREATE_ROLES,
 } from './scenarioCreateIsolatedPolicy';
 import { APPLICATION_SIGNED_OUT_CASE } from './scheduleCheckExpectations';
+import { sessionDetailCase } from './sessionDetailIsolatedPolicy';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -321,11 +322,14 @@ const checkFixture = (
     const participants = journal.resources.flatMap(({ resource }) =>
       resource.kind === 'session_participants' ? [resource] : [],
     );
-    // ログインが切れた申請では、申請者の参加行ができていないことを確かめる
+    // ログインが切れた申請と、申請をしない詳細の case では、申請者の参加行ができていないことを確かめる
     const participantRoles = [
       'creator-only',
       'confirmed-player',
-      ...(expected.caseId === APPLICATION_SIGNED_OUT_CASE ? [] : ['applicant']),
+      ...(expected.caseId === APPLICATION_SIGNED_OUT_CASE ||
+      !isNil(sessionDetailCase(expected.caseId))
+        ? []
+        : ['applicant']),
     ];
     if (
       session?.kind !== 'game_sessions' ||

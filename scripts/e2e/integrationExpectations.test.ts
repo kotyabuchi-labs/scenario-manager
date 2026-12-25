@@ -7,10 +7,10 @@ import {
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳の301条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の320条件を一意照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(301);
+    expect(expected).toHaveLength(320);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
@@ -226,6 +226,18 @@ describe('integration必要集合', () => {
     'session-access-withdraw',
     'session-access-not-found',
     'session-access-search',
+    'session-detail-manage-denied',
+    'session-detail-sheet-own',
+    'session-detail-sheet-denied',
+    'session-detail-sheet-apply',
+    'session-detail-save',
+    'session-detail-complete',
+    'session-detail-seats',
+    'session-detail-scenario-phase',
+    'session-detail-stale',
+    'session-cancel-ended',
+    'session-detail-invalid-input',
+    'session-detail-sheet-invalid',
   ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
     const { ledger, collection } = await integrationLedgerFixture();
     for (const scenario of ledger.scenarios)
