@@ -1,4 +1,3 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { isNil } from 'ramda';
 
 import {
@@ -11,6 +10,7 @@ import {
   toAvatarPath,
 } from './discordAvatarRules';
 import { IMAGE_EXTENSIONS } from './imageType';
+import { getScenarioImageBucket } from './scenarioImageBucket';
 
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
@@ -23,8 +23,6 @@ import { err, ok, type Result } from '@/types/result';
  * 「今の Discord のアイコンと同じか」を見分けられるようにしている。
  */
 
-type CloudflareEnv = { SCENARIO_IMAGES?: R2Bucket };
-
 const logger = getAppLogger(['app', 'auth']);
 
 const FETCH_TIMEOUT_MS = 5000;
@@ -34,15 +32,6 @@ const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
  * 高密度の画面でも足りる 256px にする（画像の最適化を通さず、そのまま配信するため）
  */
 const AVATAR_FETCH_SIZE = '256';
-
-const getAvatarBucket = (): R2Bucket => {
-  const { env } = getCloudflareContext();
-  const bucket = (env as CloudflareEnv).SCENARIO_IMAGES;
-  if (isNil(bucket)) {
-    throw new Error('ストレージが設定されていません');
-  }
-  return bucket;
-};
 
 const toError = (error: unknown, message: string): Error =>
   error instanceof Error ? error : new Error(message);
@@ -85,7 +74,7 @@ const copyToBucket = async (
   }
 
   const key = `${AVATAR_KEY_PREFIX}${userId}/${hash}.${IMAGE_EXTENSIONS[contentType]}`;
-  await getAvatarBucket().put(key, body, {
+  await getScenarioImageBucket().put(key, body, {
     httpMetadata: { contentType },
   });
   return key;
@@ -139,7 +128,7 @@ export const deleteAvatar = async (
   const key = toAvatarKey(image);
   if (isNil(key) || !isOwnAvatarKey(key, userId)) return ok(undefined);
   try {
-    await getAvatarBucket().delete(key);
+    await getScenarioImageBucket().delete(key);
     return ok(undefined);
   } catch (error) {
     logger.error`前のアイコンを R2 から消せませんでした: ${error}`;
@@ -155,7 +144,7 @@ export const getAvatar = async (
     return err(new Error('アイコンのキーが不正です'));
   }
   try {
-    return ok(await getAvatarBucket().get(key));
+    return ok(await getScenarioImageBucket().get(key));
   } catch (error) {
     logger.error`アイコンを R2 から取り出せませんでした: ${error}`;
     return err(toError(error, 'アイコンを取り出せませんでした'));

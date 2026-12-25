@@ -188,6 +188,33 @@ test(
 );
 
 test(
+  '重複で登録できなかったとき、重なった欄の下に登録済みのシナリオへのリンクが出る',
+  {
+    tag: [
+      '@case:storybook-scenario-new-duplicate',
+      '@variant:duplicate-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    for (const { story, field } of [
+      { story: 'duplicate', field: 'シナリオ名' },
+      { story: 'duplicate-url', field: '配布URL' },
+    ]) {
+      const form = await openStory(page, `pages-scenarios-作成--${story}`);
+      // 送信は Story の play が行う
+      const link = form.getByRole('link', { name: /登録済みのシナリオを見る/ });
+      await expect(link).toBeVisible({ timeout: 15_000 });
+      await expect(link).toHaveAttribute('href', '/scenarios/registered');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(
+        form.getByRole('textbox', { name: field, exact: true }),
+      ).toHaveAttribute('aria-invalid', 'true');
+    }
+  },
+);
+
+test(
   '入力済みのシナリオ登録フォームを送信すると登録中になり、押せなくなる',
   {
     tag: [

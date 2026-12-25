@@ -19,6 +19,10 @@ const routes = [
     message: 'ゲームシステムとタグの取得に失敗しました',
   },
   {
+    name: 'シナリオの編集',
+    message: 'シナリオの編集に必要な情報の取得に失敗しました',
+  },
+  {
     name: 'フィードバック詳細',
     message: 'フィードバックを取得できませんでした',
   },
@@ -30,7 +34,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `8画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `9画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

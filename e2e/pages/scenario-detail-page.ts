@@ -21,6 +21,8 @@ export class ScenarioDetailPage extends BasePage {
   readonly videoHeading: Locator;
   readonly reviewHeading: Locator;
   readonly createSessionLink: Locator;
+  /** 登録者と運営にだけ出る */
+  readonly editLink: Locator;
   readonly favoriteToggle: Locator;
   readonly playedToggle: Locator;
   readonly playedCount: Locator;
@@ -71,6 +73,10 @@ export class ScenarioDetailPage extends BasePage {
     this.reviewHeading = this.pane.getByRole('heading', { name: /レビュー/ });
     this.createSessionLink = this.article.getByRole('link', {
       name: 'このシナリオで募集する',
+      exact: true,
+    });
+    this.editLink = this.article.getByRole('link', {
+      name: '編集',
       exact: true,
     });
     this.favoriteToggle = this.article.getByRole('button', {

@@ -122,8 +122,12 @@
       "reason": "専用fixtureと利用者JWT・匿名で、シナリオ検索のRoute HandlerとRPCの絞り込み・並び順・分類の件数と、ほかの利用者の記録が混ざらないことを検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts",
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの編集ActionとRPCの全項目の置き換え・原子性・権限・重複の拒否・画像の後片付けと、表への直接の書き込みの拒否を検証する。画像の保存先だけをメモリー上のバケットに替える。"
+    },
+    {
       "path": "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
-      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録ActionとRPCの保存・原子性・重複の拒否・回数の上限、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録ActionとRPCの保存・原子性・重複の拒否・回数の上限、未ログインの登録・アップロードと直接の書き込みの拒否、失敗した登録の画像の後片付け、登録者を削除したあとの行を検証する。画像の保存先だけをメモリー上のバケットに替える。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",

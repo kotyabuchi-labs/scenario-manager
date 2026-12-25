@@ -10,16 +10,26 @@ import * as styles from './styles';
 import { CreationSubmitNote } from '@/components/blocks/CreationLayout';
 import { Button } from '@/components/elements/button/button';
 
+import type { Route } from 'next';
+import type { ScenarioFormTexts } from './scenarioFormTexts';
+
 type ScenarioSubmitBarProps = {
   missingFields: string[];
   isSubmitted: boolean;
   isSubmitting: boolean;
+  texts: Pick<
+    ScenarioFormTexts,
+    'submit' | 'submitting' | 'blocked' | 'termsLead'
+  >;
+  cancelHref: Route;
 };
 
 export const ScenarioSubmitBar = ({
   missingFields,
   isSubmitted,
   isSubmitting,
+  texts,
+  cancelHref,
 }: ScenarioSubmitBarProps) => {
   const noteId = useId();
   const termsNoteId = useId();
@@ -35,10 +45,11 @@ export const ScenarioSubmitBar = ({
             : '必須項目はすべて入力済みです'
         }
         isInvalid={isSubmitted && hasMissingFields}
+        warningPrefix={texts.blocked}
       />
-      <ScenarioTermsNote id={termsNoteId} />
+      <ScenarioTermsNote id={termsNoteId} lead={texts.termsLead} />
       <Button asChild size="md" variant="ghost" status="secondary">
-        <Link href="/scenarios">キャンセル</Link>
+        <Link href={cancelHref}>キャンセル</Link>
       </Button>
       <Button
         type="submit"
@@ -48,10 +59,10 @@ export const ScenarioSubmitBar = ({
         aria-describedby={`${noteId} ${termsNoteId}`}
         disabled={isSubmitting}
         loading={isSubmitting}
-        loadingText="登録中..."
+        loadingText={texts.submitting}
         prefix={<Check size={18} aria-hidden="true" />}
       >
-        登録する
+        {texts.submit}
       </Button>
     </div>
   );

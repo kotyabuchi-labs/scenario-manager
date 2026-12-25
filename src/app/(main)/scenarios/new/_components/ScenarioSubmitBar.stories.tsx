@@ -1,6 +1,7 @@
 import { expect } from 'storybook/test';
 
 import { ScenarioSubmitBar } from './ScenarioSubmitBar';
+import { CREATE_FORM_TEXTS, EDIT_FORM_TEXTS } from './scenarioFormTexts';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -12,6 +13,8 @@ const meta = {
     missingFields: ['シナリオ名', 'ゲームシステム', 'ハンドアウト形式'],
     isSubmitted: false,
     isSubmitting: false,
+    texts: CREATE_FORM_TEXTS,
+    cancelHref: '/scenarios',
   },
 } satisfies Meta<typeof ScenarioSubmitBar>;
 
@@ -48,4 +51,14 @@ export const Ready: Story = {
 export const Submitting: Story = {
   name: '登録中',
   args: { missingFields: [], isSubmitting: true },
+};
+
+export const Edit: Story = {
+  name: '編集で必須項目が未入力',
+  args: { isSubmitted: true, texts: EDIT_FORM_TEXTS },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      /^保存できません。/,
+    );
+  },
 };

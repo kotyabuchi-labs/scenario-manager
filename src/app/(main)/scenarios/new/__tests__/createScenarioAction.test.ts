@@ -45,12 +45,8 @@ const rejects = async (values: Partial<ScenarioFormValues>) => {
 describe('createScenarioAction', () => {
   beforeEach(() => {
     vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
-    vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
-      ok({ isDuplicate: false }),
-    );
-    vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
-      ok({ isDuplicate: false }),
-    );
+    vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(ok(null));
+    vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(ok(null));
     vi.mocked(adapter.createScenario).mockResolvedValue(
       ok({ scenarioId: 'created' }),
     );
@@ -157,10 +153,13 @@ describe('createScenarioAction', () => {
       );
       expect(await createScenarioAction(withUrl)).toStrictEqual(failed);
       vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValueOnce(
-        ok({ isDuplicate: true }),
+        ok('registered'),
       );
       expect(await createScenarioAction(withUrl)).toStrictEqual(
-        err({ message: 'この配布URLのシナリオは既に登録されています' }),
+        err({
+          message: 'この配布URLのシナリオは既に登録されています',
+          duplicate: { field: 'distributeUrl', scenarioId: 'registered' },
+        }),
       );
     },
   );

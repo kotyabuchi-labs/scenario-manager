@@ -1347,7 +1347,6 @@
       "common.error.login-prompt",
       "common.error.pending-submit",
       "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:62fa1deb416d2ae56993ac62b038fdb1a73d69b584b28ac4444aa809e54f5f84": [

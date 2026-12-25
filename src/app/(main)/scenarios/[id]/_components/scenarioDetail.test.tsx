@@ -36,11 +36,13 @@ import { setupScenarioBrowse } from '@/__tests__/helpers/scenarioBrowse';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { Roles } from '@/db/enum';
 import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
-import { getCurrentUserId } from '@/lib/currentUser';
+import { getCurrentViewer } from '@/lib/currentUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
+import type { CurrentAppUser } from '@/db/helpers';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type {
   ReviewWithUser,
@@ -82,6 +84,7 @@ const SECTION_NAMES = [
 type OpenOptions = {
   scenario?: Partial<ScenarioDetail>;
   isLoggedIn?: boolean;
+  role?: CurrentAppUser['role'];
   isFavorite?: boolean;
   isPlayed?: boolean;
   playedCount?: number;
@@ -94,6 +97,7 @@ type OpenOptions = {
 const buildDetail = ({
   scenario = {},
   isLoggedIn = true,
+  role = Roles.MEMBER.value,
   isFavorite = false,
   isPlayed = false,
   playedCount = 0,
@@ -101,16 +105,16 @@ const buildDetail = ({
   reviews = [reviewFixture],
   videos = [videoFixture],
 }: OpenOptions = {}) => {
-  const viewer = isLoggedIn ? { userId: 'viewer' } : null;
+  const viewer = isLoggedIn ? { userId: 'viewer', role } : null;
   useAuth.mockReturnValue({
     user: viewer,
     isAuthenticated: isLoggedIn,
     isNewUser: false,
   });
-  vi.mocked(getCurrentUserId).mockResolvedValue(
+  vi.mocked(getCurrentViewer).mockResolvedValue(
     isNil(viewer)
       ? err({ reason: 'unauthenticated', message: 'ログインが必要です' })
-      : ok(viewer.userId),
+      : ok(viewer),
   );
   vi.mocked(adapter.getScenarioDetail).mockResolvedValue(
     ok({ ...scenarioFixture, ...scenario }),
@@ -362,6 +366,46 @@ describe('詳細の表示', () => {
       expect(mark).toBeInTheDocument();
       expect(mark?.parentElement?.getAttribute('style')).toContain('245');
     },
+  );
+
+  it(
+    '登録者と運営には「編集」を出し、編集の画面へ移れる',
+    { meta: { criteria: ['scenarios.edit.entry.button'] } },
+    () =>
+      forEachCase(
+        [
+          { scenario: { createdById: 'viewer' } },
+          { scenario: { createdById: 'other' }, role: Roles.MODERATOR.value },
+          { scenario: { createdById: null }, role: Roles.MODERATOR.value },
+        ],
+        async (options) => {
+          await openDetail(options);
+          expect(article().getByRole('link', { name: '編集' })).toHaveAttribute(
+            'href',
+            `/scenarios/${SCENARIO_ID}/edit`,
+          );
+        },
+      ),
+  );
+
+  it(
+    '登録者でも運営でもない利用者と、未ログインの利用者には「編集」を出さない',
+    { meta: { criteria: ['scenarios.edit.entry.button-hidden'] } },
+    () =>
+      forEachCase(
+        [
+          { scenario: { createdById: 'other' } },
+          { scenario: { createdById: null } },
+          { scenario: { createdById: null }, isLoggedIn: false },
+        ],
+        async (options) => {
+          await openDetail(options);
+          expect(
+            article().getByRole('link', { name: 'このシナリオで募集する' }),
+          ).toBeVisible();
+          expect(article().queryByRole('link', { name: '編集' })).toBeNull();
+        },
+      ),
   );
 
   it(

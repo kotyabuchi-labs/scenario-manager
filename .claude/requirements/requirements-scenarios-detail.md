@@ -12,7 +12,7 @@
 
 ## 2. 利用者と権限
 
-表は概要で、約束の正本は下の criteria。レビューとプレイ動画の権限は、それぞれの文書の 2 に従う。
+表は概要で、約束の正本は下の criteria。レビューとプレイ動画、シナリオの編集の権限は、それぞれの文書の 2 に従う。
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
@@ -69,7 +69,7 @@
 - レビュー（[requirements-scenarios-review.md](requirements-scenarios-review.md)）
 - プレイ動画（[requirements-scenarios-video.md](requirements-scenarios-video.md)）
 - 一覧・検索、2ペインの切り替え・「一覧に戻る」・URL、一覧のカードのお気に入りボタンの見え方（[requirements-scenarios-browse.md](requirements-scenarios-browse.md)）
-- シナリオの編集（Issue #18）
+- シナリオの編集と、操作欄の「編集」ボタン（[requirements-scenarios-edit.md](requirements-scenarios-edit.md)）
 - 募集の作成画面の中身（セッション作成の文書）
 - 自分の経験シナリオの一覧（旧 v1 の US-504）。ユーザーページ・プロフィールの文書で扱う
 - 「GMできる」「観戦済み」「所持」の経験の登録。DB に列はあるが、使う機能（招待候補など）を作るときに決める

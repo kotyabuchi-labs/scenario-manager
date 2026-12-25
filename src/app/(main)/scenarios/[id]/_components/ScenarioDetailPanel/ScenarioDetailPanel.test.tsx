@@ -64,6 +64,7 @@ const defaultProps: ScenarioDetailPanelProps = {
   videos: [],
   reviewPage: reviewPageOf([]),
   isLoggedIn: true,
+  canEdit: false,
 };
 
 // 通信境界のコールバックだけを制御し、表示部品は実物で確認する。

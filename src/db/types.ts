@@ -1415,6 +1415,25 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: undefined;
       };
+      update_scenario: {
+        Args: {
+          p_author?: string;
+          p_description?: string;
+          p_distribute_url?: string;
+          p_handout_type: Database['public']['Enums']['handout_type'];
+          p_keeps_image?: boolean;
+          p_max_player?: number;
+          p_max_playtime?: number;
+          p_min_player?: number;
+          p_min_playtime?: number;
+          p_name: string;
+          p_scenario_id: string;
+          p_scenario_image_url?: string;
+          p_scenario_system_id: string;
+          p_tag_ids?: string[];
+        };
+        Returns: string;
+      };
     };
     Enums: {
       feedback_category: 'BUG' | 'FEATURE' | 'UI_UX' | 'OTHER';
