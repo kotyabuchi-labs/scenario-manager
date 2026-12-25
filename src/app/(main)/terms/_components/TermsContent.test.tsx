@@ -107,7 +107,7 @@ describe('TermsContent', () => {
       const liability = getSection('保証および責任の範囲');
       expect(
         liability.getByText(
-          /^運営者の過失（重大な過失を除きます）による.*合計5,000円を上限とします。$/,
+          /^運営者の過失（重大な過失を除きます）による.*合計3,000円を上限とします。$/,
         ),
       ).toBeVisible();
       expect(
