@@ -14,6 +14,9 @@ import {
 import type { ComponentProps } from 'react';
 import type { ReviewPage, ReviewWithUser } from '../interface';
 
+vi.mock('../actions');
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
+
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -48,7 +51,10 @@ const open = ({ reviews = [aoi, itsuki, uta], ...props }: OpenOptions = {}) => {
       headingId="reviews"
       scenarioId="scenario"
       firstPage={reviewPageOf(reviews)}
+      scenarioName="海辺の町の怪奇譚"
       isPlayed={false}
+      hasOwnReview={false}
+      onMarkPlayed={() => {}}
       {...props}
     />,
     {
@@ -442,6 +448,18 @@ describe('続きの読み込みと並び替え', () => {
       holdLoad();
       await user.click(retryButton());
       expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
+    },
+  );
+
+  it(
+    '0件のときは、まだ無いことと「レビューを書く」を出す',
+    { meta: { criteria: ['scenarios.review.list.empty'] } },
+    () => {
+      open({ reviews: [] });
+      expect(screen.getByText(/まだレビューがありません/)).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'レビューを書く' }),
+      ).toBeVisible();
     },
   );
 

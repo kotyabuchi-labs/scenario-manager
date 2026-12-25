@@ -349,5 +349,141 @@
         }
       }
     ]
+  },
+  {
+    "target": "rpc:create_review",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由は createReviewAction が決める",
+          "reference": "src/app/(main)/scenarios/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "レビューを保存できなければ、一緒に選んだプレイ済みも付かない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createReviewAction が分ける",
+          "reference": "supabase/migrations/20261225120000_create_review.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない（ログインの情報が無い）呼び出しでは、レビューもプレイ済みも保存しない",
+            "evidence": [
+              {
+                "case": "scenario-review-save-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "レビューとプレイ済みを足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261225120000_create_review.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が原因をログに残す",
+            "evidence": [
+              {
+                "unit": "create-review-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "投稿済みかどうかは保存と同じ文の一意制約で確かめ、投稿済みなら何も保存しない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "second-post",
+            "expectation": "投稿したあとにもう一度呼んでも拒否され、レビューは増えない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "create-review-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "レビューを保存できなければ、プレイ済みの保存に進まずエラーを返す",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "supabase/migrations/20261225120000_create_review.sql"
+        }
+      }
+    ]
   }
 ]

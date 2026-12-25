@@ -9390,6 +9390,74 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/scenario-review-write.spec.ts",
+      "titlePath": [
+        "シナリオ詳細からレビューのフォームを開き、評価と感想を書いて、プレイ済みにするかを選んで投稿できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-review-write.spec.ts\",[\"シナリオ詳細からレビューのフォームを開き、評価と感想を書いて、プレイ済みにするかを選んで投稿できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "12bf7ac6c971914339c33e6f0c6f8bfb22322b92ad1dcaf086d126087ae79eac",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-review-post",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-review-write.spec.ts",
+      "titlePath": [
+        "未プレイのシナリオに「プレイ済みにして投稿」でレビューを投稿できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-review-write.spec.ts\",[\"未プレイのシナリオに「プレイ済みにして投稿」でレビューを投稿できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e3974addee66d95aa1b64713f842fa4f0283bd6a2ae5046a5d8f163b0fe7f30a",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-review-post-played",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-review-write.spec.ts",
+      "titlePath": [
+        "未ログインで「レビューを書く」を押すと、フォームの代わりにログインの案内が開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-review-write.spec.ts\",[\"未ログインで「レビューを書く」を押すと、フォームの代わりにログインの案内が開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d98f33401f18ebc1be2851c4aba3e225a7498d4aad16742d42c365f1b4cefdb5",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-review-guest",
+      "variant": "guest-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-review-write.spec.ts",
+      "titlePath": [
+        "自分のレビューを編集し、確かめてから削除できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-review-write.spec.ts\",[\"自分のレビューを編集し、確かめてから削除できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4c96344d8e6f2a71a437004b0b4ffca1028db405298b576ea497b7b336ce490d",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-review-own",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/scenarios-browse.spec.ts",
       "titlePath": [
         "2ペインのシナリオの縮めた一覧で、検索欄・絞り込みのダイアログ・条件のチップ・リセットを操作できる"

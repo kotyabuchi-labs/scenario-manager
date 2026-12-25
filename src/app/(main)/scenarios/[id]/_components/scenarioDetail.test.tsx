@@ -122,6 +122,7 @@ const buildDetail = ({
   vi.mocked(adapter.getScenarioReviews).mockResolvedValue(
     ok(reviewPageOf(reviews)),
   );
+  vi.mocked(adapter.hasPostedReview).mockResolvedValue(ok(false));
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
   vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(ok(videos));
   vi.mocked(adapter.getScenarioPlayedCount).mockResolvedValue(ok(playedCount));
@@ -284,8 +285,8 @@ describe('詳細の表示', () => {
 
       const reviews = section('レビュー');
       expect(
-        reviews.getByRole('heading', { level: 2 }).parentElement,
-      ).toHaveTextContent(/^レビュー2件$/);
+        reviews.getByRole('heading', { level: 2 }).nextElementSibling,
+      ).toHaveTextContent(/^2件$/);
       expect(reviews.getAllByRole('article')).toHaveLength(2);
       for (const { user, rating, openComment } of [reviewFixture, second]) {
         const card = reviews

@@ -49,14 +49,14 @@
 
 ### Step 2-1. レビューとプレイ済みを1つの処理で保存する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `scenarios.review.post-with-played-atomic`, `scenarios.review.validation.comment-length`
 - 対象ファイル: `supabase/migrations/`・`src/db/types.ts`・`scripts/e2e/environmentCatalogExpected.ts`・`actions.ts`
 
 ### Step 2-2. フォームと確認のダイアログ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `scenarios.review.access.guest-write-prompts-login`, `scenarios.review.access.edit-entry-own-only`, `scenarios.review.list.empty`, `scenarios.review.post.*`, `scenarios.review.edit.*`, `scenarios.review.delete.*`, `scenarios.review.validation.comment-length-message`, `scenarios.review.error.save-failed`, `scenarios.review.error.already-posted`, `scenarios.review.error.delete-failed`, `scenarios.review.error.played-post-failed`, `scenarios.review.submit.no-double-submit`, `scenarios.review.a11y.dialog`, `scenarios.review.a11y.form-errors`
 

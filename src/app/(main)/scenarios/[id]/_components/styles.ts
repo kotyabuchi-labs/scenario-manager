@@ -230,6 +230,8 @@ export const reviewSection_header = css({
 
 export const reviewSection_heading = css({
   display: 'flex',
+  flexWrap: 'wrap',
+  flexBasis: 'full',
   alignItems: 'center',
   gap: '2.5',
 });
@@ -247,14 +249,18 @@ export const reviewSection_note = css({
   color: 'text.secondary',
 });
 
+export const reviewSection_write = css({
+  ml: 'auto',
+});
+
 export const reviewSection_controls = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  justifyContent: 'flex-end',
+  justifyContent: 'space-between',
+  flexBasis: 'full',
   columnGap: '3.5',
   rowGap: '2',
-  ml: 'auto',
   // ラベル内では折り返さず、コントロール単位で折り返す
   whiteSpace: 'nowrap',
 });
@@ -286,4 +292,26 @@ export const loadMore = css({
   alignItems: 'center',
   gap: '3',
   mt: '5',
+});
+
+// ========================================
+// レビューのフォームと確認
+// ========================================
+export const reviewForm = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4.5',
+});
+
+export const reviewForm_optional = css({
+  ml: '1.5',
+  fontSize: 'xs',
+  fontWeight: 'normal',
+  color: 'text.secondary',
+});
+
+export const playedConfirm_actions = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
 });

@@ -34,6 +34,9 @@ import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { ok } from '@/types/result';
 
+vi.mock('../../actions');
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
+
 const render = (ui: Parameters<typeof renderComponent>[0]) => {
   const QueryWrapper = createQueryTestWrapper({
     queryClient: createTestQueryClient(),
@@ -57,6 +60,7 @@ const defaultProps: ScenarioDetailPanelProps = {
   playedCount: 0,
   isFavorite: false,
   isPlayed: false,
+  hasOwnReview: false,
   now: '2026-12-01T00:00:00.000Z',
   onSetFavorite: async () => ok(undefined),
   onTogglePlayed: async () => ok(undefined),
@@ -165,12 +169,9 @@ describe('ScenarioDetailPanel', () => {
     expect(reviews).toHaveAttribute('aria-labelledby', reviewHeading.id);
     expect(
       within(reviews).getByText(
-        'まだレビューがありません。プレイしたら感想を書いてみましょう！',
+        'まだレビューがありません。最初の感想を書いてみませんか？',
       ),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'レビューを書く' }),
-    ).not.toBeInTheDocument();
   });
 
   it('関連セッションの各行をリンクにし、日程未定と過去の日程を表示する', () => {
@@ -209,7 +210,7 @@ describe('ScenarioDetailPanel', () => {
     expect(sessions.getAllByRole('link')).toEqual([unscheduled, past]);
   });
 
-  it('自分のレビューには操作を出さず、他の人のレビューは投稿者名つきの操作で非表示にできる', async () => {
+  it('自分のレビューは非表示にできず、他の人のレビューは投稿者名つきの操作で非表示にできる', async () => {
     const user = userEvent.setup();
     const { rerender } = render(
       <ScenarioDetailPanel
@@ -218,10 +219,6 @@ describe('ScenarioDetailPanel', () => {
         reviewPage={reviewPageOf([reviewFixture])}
       />,
     );
-    // 編集の画面はまだ無いので、押しても何も起きない「編集」は出さない
-    expect(
-      screen.queryByRole('button', { name: /編集/ }),
-    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /非表示/ }),
     ).not.toBeInTheDocument();

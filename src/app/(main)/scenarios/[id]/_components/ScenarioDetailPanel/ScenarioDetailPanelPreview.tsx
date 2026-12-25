@@ -16,6 +16,7 @@ import {
   type ScenarioDetailPanelProps,
 } from './ScenarioDetailPanel';
 
+import { useAuth } from '@/context';
 import { ok } from '@/types/result';
 
 const now = '2026-12-01T00:00:00.000Z';
@@ -64,6 +65,7 @@ export const detailStoryArgs = {
   canEdit: false,
   isFavorite: false,
   isPlayed: false,
+  hasOwnReview: false,
   onSetFavorite: async (): ReturnType<
     ScenarioDetailPanelProps['onSetFavorite']
   > => ok(undefined),
@@ -100,6 +102,7 @@ export const detailStoryVariants = {
     playedCount: null,
     isFavorite: null,
     isPlayed: null,
+    hasOwnReview: null,
   },
   played: { isPlayed: true, playedCount: detailStoryArgs.playedCount + 1 },
 } satisfies Record<string, Partial<ScenarioDetailPanelProps>>;
@@ -109,6 +112,7 @@ export const detailStoryVariants = {
  * Storybook 専用（詳細ページ・パネル・2ペインの Story で共有する）。アプリからは使わない。
  */
 export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
+  const { user } = useAuth();
   const [favoriteOverride, setFavoriteOverride] = useState<boolean>();
   const [playedOverride, setPlayedOverride] = useState<boolean>();
   const isFavorite = favoriteOverride ?? args.isFavorite;
@@ -120,6 +124,7 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
   return (
     <ScenarioDetailPanel
       {...args}
+      {...(isNil(user) ? {} : { currentUserId: user.userId })}
       sections={getScenarioDetailSections(args.scenario)}
       isFavorite={isFavorite}
       isPlayed={isPlayed}

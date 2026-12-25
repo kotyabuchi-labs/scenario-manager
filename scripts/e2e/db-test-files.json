@@ -114,6 +114,10 @@
       "reason": "専用fixtureと利用者JWT・匿名で、シナリオ詳細の関連セッションの範囲とプレイ済みの人数、未ログインで記録を読めないことを検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+      "reason": "検索用fixtureと利用者JWT・匿名で、レビューの投稿・編集・削除のActionとRPCの保存、プレイ済みとの同時保存、上限・未ログイン・他人のレビューの拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、シナリオ詳細のレビューと動画の並び順・役割・上限、ほかの利用者のレビューの書き込みの拒否、重複の拒否、削除の連鎖を検証する。"
     },
@@ -390,6 +394,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/bulkRejectFailure.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに一括拒否の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/reviewActions.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにレビューの保存の失敗を検証する。"
     }
   ]
 }

@@ -1,0 +1,484 @@
+[
+  {
+    "target": "surface:62c3abb21bbdb4d5eac038f5d3abc57b99a1421afdf39e86638a5d7a9177c641",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで「レビューを書く」を押すと、同名のフォームのダイアログが開く。未ログインでは、フォームの代わりにログインの案内が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2ac12285651b80b247db34a7f9944a51b75fc2304e288145a88520febe265c6a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで開いたレビューのフォームでEscapeを押すと、ダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c5d29abd2f619899fc6b0fa39640ee1b9e4beceb220c2ef5b6503fb7b7233a19",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで開いたレビューのフォームの「キャンセル」を押すとダイアログが閉じ、「レビューを書く」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b98e59285f04a057b059d0acc95ce0fcf7239c23cea6fecdc3fe28687a7dc83c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでフォームの「星4つ」を押すと選んだ状態になり、投稿したレビューに「評価 4 / 5」と出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ae12a6568bda0484d747c19d1f83833c83d7bf3c9bd5a64e03c7845c42a4ca14",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで付けた評価は「評価を外す」で外れ、選んだ星が無くなる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fc04826b945a3cf1d2d42d1a4fdfe5e00217b0b06d621f899a76b77dac8dbd23",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで公開コメントに入力した内容が、投稿したレビューにそのまま出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:694f45da8b349d2bd858d10a36c501c637f11a3cbd0548a452d6a53d635fb5aa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでネタバレを含む感想に入力した内容が、確認から戻ったフォームに残り、投稿したレビューでは隠れている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:80f51d0c8445840c57c1d1614370d2052ec045c64656298525e9dc75ccb7a7a3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでプレイ済みでないシナリオのフォームで「投稿する」を押すと、「プレイ済みにしますか？」の確認が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2cf9d5d57666d235888c9856c0459a669416abf89f5532577543c96b8e33e637",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでプレイ済みの確認でEscapeを押すと確認だけが閉じ、評価と感想を残したフォームに戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e7f3c37c73ca6afcbf50cf8a15dec1938325e5bca5084665787ad1dce552dec3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでプレイ済みの確認の「キャンセル」を押すと確認だけが閉じ、フォームから投稿し直せる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:914f2a5051a3b48d4ce1cb076e7310cdefce816ce1c00324fb0b5dfec13bccdc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで「プレイ済みにせず投稿」を押すとダイアログが閉じ、投稿したレビューが先頭に出て、「レビューを書く」が消える。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:23c422e5a95ed47e5ac10856b2ac791ff61e7cd449781670a9a5c84efd54c62d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで「プレイ済みにして投稿」を押すと、確認とフォームが閉じ、投稿したレビューが先頭に出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9fa2510053af88dce10eea46cd7958d4dc2f01d6e5bc0e9e22fb8f0844058e15",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで自分のレビューの「編集」を押すと、いまの評価と感想が入ったフォームが開き、保存すると一覧の内容が変わる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b0d0367ce0bf7769f0a190d913765fd10ae3c062f95f15220e9f2ff21ad4073d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで自分のレビューの「削除」を押すと、「レビューを削除しますか？」の確認が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:17a5be8a48e9cc12d2310bd9d129c674fd400cf54c09f3aec89d811d5b0f30df",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで削除の確認でEscapeを押すと確認が閉じ、レビューは残る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cb1907857251b5b33f99eafac9e1069c5084566189311ba018c661167aa37bae",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで削除の確認の「キャンセル」を押すと確認が閉じ、レビューは残る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2a847053f65f90cbec7ab5226decf957bf6170f2dbbbf73bb7a08b489509a4f8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで削除の確認で「削除する」を押すと、レビューが一覧から消える。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:74f14c329a8160419e0c2545fe1e8e017b4ad8ed64ea5ef8ef47c7618446c107",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのレビューの節のStoryで削除して確認が閉じたあと、同じ位置に来た次のレビューへフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:736b45779529b5ab88949ca4f5b9f4203d40a54b66cf8d3c4f65384c3e8c24aa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで投稿したあと、レビューのフォームが閉じ終わると、投稿したレビューにフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

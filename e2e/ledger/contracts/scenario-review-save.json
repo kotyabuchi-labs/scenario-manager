@@ -1,0 +1,440 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "確定プレイヤーが投稿すると、渡した ID のレビューが本人のものとして1件保存され、「プレイ済みにして投稿」のときだけ is_played が true になり、is_like は変わらない。空白だけの感想は null になる。詳細を開き直すと、投稿済みの判定・先頭のレビュー・総件数・平均評価に含まれ、/scenarios/<id> と /users/<id> を再検証する。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "投稿済みのシナリオに、プレイ済みにして投稿すると、「投稿済みです」という理由を返し、レビューもプレイ済みも保存しない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "createReviewAction。利用者JWTの本人のレビューだけを書き、未ログインでは「ログインが必要です」で拒否してレビューもプレイ済みも変えず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "評価の0と6、2001文字の公開コメントとネタバレを含む感想は、その理由を返して拒否し、レビューもプレイ済みも保存しない。DB の RPC と表を直接呼んでも 23514 で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/20261225120000_create_review.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人のレビューの評価と感想が渡した値に置き換わり、詳細を開き直しても新しい内容で並ぶ。ほかのレビューは変えない。もう無いレビューの編集は失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "updateReviewAction。利用者JWTの本人のレビューだけを書き、未ログインでは「ログインが必要です」で拒否してレビューもプレイ済みも変えず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "評価の0と6、2001文字の公開コメントとネタバレを含む感想は、その理由を返して拒否し、レビューを変えない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者のレビューの ID を渡しても失敗を返し、レビューは変わらない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人のレビューの行だけが消え、詳細を開き直すと一覧に無く、投稿済みでない状態になる。もう無いレビューの削除は失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "deleteReviewAction。利用者JWTの本人のレビューだけを書き、未ログインでは「ログインが必要です」で拒否してレビューもプレイ済みも変えず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者のレビューの ID を渡しても失敗を返し、レビューは消えない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "受け取るのはシナリオとレビューの ID だけで、形を確かめる入力が無い。ほかの利用者のレビューや無いレビューの ID は、本人の ID との組で行が見つからず失敗を返す。",
+        "reference": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction"
+      }
+    ]
+  },
+  {
+    "target": "rpc:create_review",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が呼ぶと、レビューが本人のものとして1件保存され、p_mark_played が true のときだけ、そのシナリオのプレイ済みも保存される。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "supabase/migrations/20261225120000_create_review.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "投稿済みのシナリオに、プレイ済みにして投稿すると、レビューが 23505 で拒否され、プレイ済みも付かない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "supabase/migrations/20261225120000_create_review.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインは42501で拒否し、レビューもプレイ済みも保存しない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "supabase/migrations/20261225120000_create_review.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "RPC は呼んだ利用者の権限で書くので、レビューは必ず呼んだ本人のものになり、ほかの利用者のレビューは変わらない。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "supabase/migrations/20261225120000_create_review.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

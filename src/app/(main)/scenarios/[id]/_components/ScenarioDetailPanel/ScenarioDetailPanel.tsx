@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useId, useOptimistic, useRef } from 'react';
 import { isNil } from 'ramda';
 
 import { getDistributionSource } from '../../distribution';
@@ -42,7 +42,8 @@ export const ScenarioDetailPanel = ({
   playedCount,
   currentUserId,
   isFavorite,
-  isPlayed,
+  isPlayed: savedIsPlayed,
+  hasOwnReview,
   isLoggedIn,
   canEdit,
   onSetFavorite,
@@ -50,6 +51,8 @@ export const ScenarioDetailPanel = ({
   now,
 }: ScenarioDetailPanelProps) => {
   const { scenarioId, description, tags } = scenario;
+  // レビューの投稿と一緒にプレイ済みにするときも、ボタンの表示を先に変える
+  const [isPlayed, setIsPlayed] = useOptimistic(savedIsPlayed);
   const headingPrefix = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { openedInApp } = useTwoPaneState();
@@ -159,7 +162,10 @@ export const ScenarioDetailPanel = ({
             firstPage={reviewPage}
             {...(currentUserId ? { currentUserId } : {})}
             scenarioId={scenarioId}
+            scenarioName={scenario.name}
             isPlayed={isPlayed}
+            hasOwnReview={hasOwnReview}
+            onMarkPlayed={() => setIsPlayed(true)}
           />
         </section>
 

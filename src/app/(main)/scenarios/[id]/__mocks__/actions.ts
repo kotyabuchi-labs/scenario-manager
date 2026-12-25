@@ -18,3 +18,24 @@ export const togglePlayedForCurrentUserAction = fn<
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const createReviewAction = fn<typeof Actions.createReviewAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
+export const updateReviewAction = fn<typeof Actions.updateReviewAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
+export const deleteReviewAction = fn<typeof Actions.deleteReviewAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);

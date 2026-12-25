@@ -7,6 +7,7 @@ import {
   getScenarioSessions,
   getScenarioVideoLinks,
   getUserScenarioPreference,
+  hasPostedReview,
 } from './adapter';
 import { canEditScenario } from './canEditScenario';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
@@ -36,6 +37,8 @@ export type ScenarioDetailViewModel = {
   currentUserId?: string;
   isFavorite: boolean | null;
   isPlayed: boolean | null;
+  /** このシナリオのレビューを投稿済みか */
+  hasOwnReview: boolean | null;
   isLoggedIn: boolean;
   canEdit: boolean;
   now: string;
@@ -73,6 +76,7 @@ export const getScenarioDetailViewModel = async (
 
   let isFavorite: boolean | null = false;
   let isPlayed: boolean | null = false;
+  let hasOwnReview: boolean | null = false;
   if (!isNil(currentUserId)) {
     const preferenceResult = await getUserScenarioPreference(id, currentUserId);
     if (preferenceResult.success) {
@@ -83,6 +87,10 @@ export const getScenarioDetailViewModel = async (
       isFavorite = null;
       isPlayed = null;
     }
+    hasOwnReview = valueOrNull(
+      await hasPostedReview(id, currentUserId),
+      '自分のレビュー',
+    );
   }
 
   const sessions = valueOrNull(sessionsResult, '関連セッション');
@@ -100,6 +108,7 @@ export const getScenarioDetailViewModel = async (
     ...(isNil(currentUserId) ? {} : { currentUserId }),
     isFavorite,
     isPlayed,
+    hasOwnReview,
     isLoggedIn: !isNil(currentUserId),
     canEdit: canEditScenario(viewer, scenarioResult.data.createdById),
   };
