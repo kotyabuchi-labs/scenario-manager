@@ -1628,6 +1628,33 @@
           "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
         }
       ]
+    },
+    {
+      "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
+        }
+      ]
     }
   ]
 }
