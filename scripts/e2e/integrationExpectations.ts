@@ -25,8 +25,8 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { IntegrationExpectation } from './integrationSchema';
 
-// Batch 10の初期受入条件。台帳からの削除も正常な0件として扱わない。
-const REQUIRED_VARIANTS = {
+// 日程の fixture を使う case と variant。ほかの fixture は、それぞれの方針の表が同じ役目を持つ。
+const SCHEDULE_VARIANTS = {
   'schedule-action-allow': ['creator-only', 'keeper-only'],
   'schedule-action-deny': ['anonymous', 'outsider', 'phase-recruiting'],
   'schedule-action-invalid': ['empty', 'reversed', 'off-grid', 'overlap'],
@@ -37,6 +37,35 @@ const REQUIRED_VARIANTS = {
   'schedule-calendar-user-sessions': ['creator-only'],
   'schedule-calendar-summary': ['creator-only'],
   'schedule-calendar-unconfirmed': ['creator-only'],
+  'scenario-favorite-persist': ['confirmed-player'],
+  'scenario-played-persist': ['confirmed-player'],
+  'scenario-preference-deny': ['anonymous'],
+  'scenario-preference-unknown-scenario': ['confirmed-player'],
+};
+
+const variantKeys = <T extends object>(
+  table: Readonly<Record<string, T>>,
+  variantsOf: (row: T) => object = (row) => row,
+) =>
+  Object.fromEntries(
+    Object.entries(table).map(([caseId, row]) => [
+      caseId,
+      Object.keys(variantsOf(row)),
+    ]),
+  );
+
+/**
+ * 統合テストが必ず持つ case と variant の組。台帳と実登録がこれと過不足なく一致することを確かめる。
+ * 件数ではなく名前で比べるので、別々に case を足した PR どうしが同じ行を書き換えずに済む。
+ * 表・台帳・テストをそろって減らす変更は、台帳の比較元との照合（policy.ts の CASE_REMOVED など）が、理由の記録が無ければ止める。
+ */
+export const REQUIRED_INTEGRATION_VARIANTS: Readonly<
+  Record<string, readonly string[]>
+> = {
+  ...SCHEDULE_VARIANTS,
+  ...variantKeys(APPLICATION_VARIANT_ACTORS),
+  ...variantKeys(NOTIFICATION_CASES, ({ operators }) => operators),
+  ...variantKeys(SCENARIO_SEARCH_CASES),
 };
 
 /** case の ID から、使うべき fixture の種類を決める。 */
@@ -219,37 +248,22 @@ export const createIntegrationExpectations = (
     new Set(expected.map(({ test }) => test.testId)).size !== expected.length
   )
     throw new Error('integrationに未知・重複・planned登録があります。');
-  const requiredVariants = {
-    ...REQUIRED_VARIANTS,
-    ...Object.fromEntries(
-      Object.entries(APPLICATION_VARIANT_ACTORS).map(([caseId, variants]) => [
-        caseId,
-        Object.keys(variants),
-      ]),
-    ),
-    ...Object.fromEntries(
-      Object.entries(NOTIFICATION_CASES).map(([caseId, { operators }]) => [
-        caseId,
-        Object.keys(operators),
-      ]),
-    ),
-    ...Object.fromEntries(
-      Object.entries(SCENARIO_SEARCH_CASES).map(([caseId, variants]) => [
-        caseId,
-        Object.keys(variants),
-      ]),
-    ),
-  };
-  for (const [caseId, variants] of Object.entries(requiredVariants))
+  for (const { claim } of expected)
+    if (
+      !Object.hasOwn(REQUIRED_INTEGRATION_VARIANTS, claim.caseId) ||
+      !REQUIRED_INTEGRATION_VARIANTS[claim.caseId]?.includes(claim.variant) ||
+      claim.binding !== 'main'
+    )
+      throw new Error('integrationの必須条件の表に無い登録があります。');
+  for (const [caseId, variants] of Object.entries(
+    REQUIRED_INTEGRATION_VARIANTS,
+  ))
     for (const variant of variants)
       if (
         expected.filter(
-          ({ claim }) =>
-            claim.caseId === caseId &&
-            claim.variant === variant &&
-            claim.binding === 'main',
+          ({ claim }) => claim.caseId === caseId && claim.variant === variant,
         ).length !== 1
       )
-        throw new Error('integrationの初期必須条件が不足しています。');
+        throw new Error('integrationの必須条件が不足しています。');
   return expected;
 };
