@@ -75,7 +75,7 @@
     },
     {
       "path": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、運営メモと送ったときの情報を運営だけに返す関数と、投稿の一覧・詳細の取得を検証する。"
+      "reason": "所有fixtureと実利用者JWTで、投稿・コメント・状態の履歴・票を未ログインに見せず、運営メモと送ったときの情報を運営だけに返すことを検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",

@@ -36,7 +36,7 @@ describe('固定catalogとのschema再現性', () => {
     expect(report.fingerprint).toMatch(/^[a-f0-9]{64}$/);
   });
 
-  it('履歴の公開読み取りを保ち、匿名・認証済みロールの書き込み等の権限が復活すれば拒否する', () => {
+  it('履歴の読み取りを認証済みロールだけに保ち、匿名の読み取りや書き込み等の権限が復活すれば拒否する', () => {
     const catalog = fixture();
     const history = catalog.tables.find(
       ({ name }) => name === 'feedback_status_history',
@@ -61,14 +61,14 @@ describe('固定catalogとのschema再現性', () => {
         name: 'feedback_status_history_select',
         command: 'SELECT',
         permissive: 'PERMISSIVE',
-        roles: ['anon', 'authenticated'],
+        roles: ['authenticated'],
         using: 'true',
         withCheck: null,
       },
     ]);
     for (const role of ['anon', 'authenticated'] as const) {
       const privileges = history.privileges[role];
-      expect(privileges.select).toBe(true);
+      expect(privileges.select).toBe(role === 'authenticated');
       for (const privilege of [
         'insert',
         'update',

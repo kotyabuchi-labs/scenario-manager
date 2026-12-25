@@ -1508,6 +1508,31 @@
       ]
     },
     {
+      "base": "53896389a2648198c29169165db20d91dd5e54f1",
+      "policy": [
+        {
+          "deltaId": "42330f46804919d031846fa5a1a308e379b0d9e794a6d2a6f94633000fc4918f",
+          "reason": "同じ人・同じ関数の拒否を確かめる case を feedback-reads-guest-deny に置き換えた。関数の拒否に加えて、4つの表と件数の拒否も確かめるので、確かめる範囲は広がっている。",
+          "reference": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts"
+        },
+        {
+          "deltaId": "b1e93153cc19d0583021da32b31427719faa9c3f6ae8e1c5309b4826d0fb2a49",
+          "reason": "DB の読み取りの権限を絞ったので、その拒否の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225070000_restrict_feedback_reads.sql"
+        },
+        {
+          "deltaId": "d1757fe7381223549613d73e8061781ad572c906b79c9816a70ff7a64fa6a766",
+          "reason": "期待は変えず、根拠に読み取りの権限を絞ったマイグレーションを足した。",
+          "reference": "supabase/migrations/20261225070000_restrict_feedback_reads.sql"
+        },
+        {
+          "deltaId": "e7420736b0292b8959963cc72bd4263dd5a76cb9a9b3df25f9225e47b839afc0",
+          "reason": "feedback-moderation-info-guest-deny を、同じ拒否を含む feedback-reads-guest-deny に置き換えた。",
+          "reference": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts"
+        }
+      ]
+    },
+    {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
       "policy": []
     }
