@@ -40,6 +40,27 @@ describe('ProfileSettings', () => {
   });
 
   it(
+    'アカウントの欄の下に、利用規約とプライバシーポリシーへのリンクを表示する',
+    { meta: { criteria: ['terms.entry.settings', 'privacy.entry.settings'] } },
+    () => {
+      setup();
+
+      const account = screen.getByRole('heading', { name: 'アカウント' });
+      for (const [name, href] of [
+        ['利用規約', '/terms'],
+        ['プライバシーポリシー', '/privacy'],
+      ] as const) {
+        const link = screen.getByRole('link', { name });
+        expect(link).toHaveAttribute('href', href);
+        expect(
+          account.compareDocumentPosition(link) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      }
+    },
+  );
+
+  it(
     '通知のスイッチを切り替えると、「更新する」を押さなくても設定が保存される',
     { meta: { criteria: ['profile.dm.toggle-save'] } },
     async () => {
