@@ -14,6 +14,7 @@ import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { getPageViewerId } from '@/lib/pageViewerId';
 
+import type { LastSavedAt } from '../scheduleConflict';
 import type { AvailabilityTimeBlockInput } from './interface';
 
 export const metadata = {
@@ -76,9 +77,10 @@ export default async function AvailabilityPage({
 
   async function saveTimeBlocksServerAction(
     timeBlocks: AvailabilityTimeBlockInput[],
+    lastSavedAt: LastSavedAt,
   ) {
     'use server';
-    return saveAvailabilityTimeBlocksAction(id, { timeBlocks });
+    return saveAvailabilityTimeBlocksAction(id, { timeBlocks, lastSavedAt });
   }
 
   return (

@@ -146,6 +146,10 @@
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、主催者でない人の保存・リンクの操作・完了の拒否と、キャラシのURLを確定した本人だけが変えられることを検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionPhaseFlow.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと主催者のJWTで、フェーズの変更で受け付ける組み合わせと、開始時刻を過ぎたセッションを進行中にする定期処理を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと主催者のJWTで、詳細の保存が次の読み出しに出ること、残りの席・シナリオの変更・更新の競合・取り消しの規則、入力の拒否を検証する。"
     },
@@ -294,6 +298,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/schedule/schedulePages.test.tsx",
       "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の2画面を開ける人と取得の失敗の表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/scheduleConflict.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、保存のRPCが競合を返したときの、提出と確定の画面の案内を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/schedule/submitPage.test.tsx",

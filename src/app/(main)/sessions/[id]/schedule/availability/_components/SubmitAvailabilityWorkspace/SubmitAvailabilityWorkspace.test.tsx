@@ -405,10 +405,10 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(editor).toHaveAttribute('aria-busy', 'false');
     expect(ownSchedule).toHaveAttribute('aria-busy', 'false');
 
-    expect(onSaveTimeBlocks).toHaveBeenCalledExactlyOnceWith([
-      myBlock,
-      addedBlock,
-    ]);
+    expect(onSaveTimeBlocks).toHaveBeenCalledExactlyOnceWith(
+      [myBlock, addedBlock],
+      workspaceData.myLastSubmittedAt,
+    );
     expect(
       await within(getBar()).findByText('スケジュールを保存しました。'),
     ).toBeVisible();
@@ -615,7 +615,7 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(await bar.findByText('スケジュールを保存しました。')).toBeVisible();
     expect(bar.queryByRole('alert')).not.toBeInTheDocument();
     expect(onSaveTimeBlocks).toHaveBeenCalledTimes(2);
-    expect(onSaveTimeBlocks).toHaveBeenNthCalledWith(1, [myBlock, addedBlock]);
-    expect(onSaveTimeBlocks).toHaveBeenNthCalledWith(2, [myBlock, addedBlock]);
+    const saved = [[myBlock, addedBlock], workspaceData.myLastSubmittedAt];
+    expect(onSaveTimeBlocks.mock.calls).toEqual([saved, saved]);
   });
 });

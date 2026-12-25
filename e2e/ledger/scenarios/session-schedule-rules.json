@@ -528,6 +528,73 @@
           "sessions.schedule.slot.thirty-minute-grid",
           "sessions.schedule.replace.atomic"
         ]
+      },
+      {
+        "caseId": "session-schedule-submit-conflict",
+        "title": "提出画面を開いたあとに別の画面で保存されていたら、後の保存は記録されず、先に保存したスケジュールが残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.conflict.submit"]
+      },
+      {
+        "caseId": "session-schedule-confirm-conflict",
+        "title": "確定画面を開いたあとに別の主催者が確定していたら、後の確定は保存されず、先に確定した日程が残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:replace_confirmed_schedule_time_blocks",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.conflict.confirm"]
       }
     ]
   }

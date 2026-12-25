@@ -150,6 +150,8 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   },
   'session-detail-seats': { 'creator-only': 'creator-only' },
   'session-detail-scenario-phase': { 'creator-only': 'creator-only' },
+  'session-phase-transitions': { 'creator-only': 'creator-only' },
+  'session-phase-auto-start': { 'creator-only': 'creator-only' },
   'session-detail-stale': { 'keeper-only': 'keeper-only' },
   'session-cancel-ended': { 'creator-only': 'creator-only' },
   'session-detail-invalid-input': { 'creator-only': 'creator-only' },
@@ -201,6 +203,10 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   },
   'session-schedule-confirm-date': { 'creator-only': 'creator-only' },
   'session-schedule-grid-atomic': { 'creator-only': 'creator-only' },
+  'session-schedule-submit-conflict': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-conflict': { 'creator-only': 'creator-only' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

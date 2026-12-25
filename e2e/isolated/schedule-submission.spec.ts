@@ -8,6 +8,7 @@ import {
 } from '../helpers/schedule-confirmation';
 import { AvailabilityPage } from '../pages/availability-page';
 import { ScheduleConfirmPage } from '../pages/schedule-confirm-page';
+import { SessionsPage } from '../pages/sessions-page';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
 
@@ -30,9 +31,22 @@ test(
     const creatorPage = await (await asActor('creator-only')).newPage();
     const submit = new AvailabilityPage(playerPage);
     const confirm = new ScheduleConfirmPage(creatorPage);
+    const list = new SessionsPage(playerPage);
+    const card = list.upcomingCard(
+      '日程調整・募集中',
+      `E2E session ${sessionId}`,
+    );
     const calendarDay = creatorPage.getByRole('button', {
       name: new RegExp(`${toMonthDay(timeBlock.startAt)} .*必須参加者`),
     });
+    /** 読み直さずに一覧へ移る。スマホの提出画面には下のナビが無いので、詳細に戻ってから移る */
+    const openList = async () => {
+      await submit.backLink.click();
+      await expect(playerPage).toHaveURL(
+        ({ pathname }) => pathname === `/sessions/${sessionId}`,
+      );
+      await list.openPersonalFromMenu();
+    };
     const saveAndReload = async () => {
       await submit.save();
       await expect(submit.successMessage).toBeVisible();
@@ -68,6 +82,18 @@ test(
       await confirm.expectRecommendations([]);
     });
 
+    await test.step('一覧のカードの「スケジュールを提出」から、提出画面を開く', async () => {
+      await openList();
+      await expect(card.getByText('スケジュールを提出')).toBeVisible();
+      await card.getByRole('link').click();
+      await playerPage
+        .getByRole('link', { name: 'スケジュールを提出', exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await expect(submit.submissionStatus).toHaveText('未提出');
+    });
+
     await test.step('保存した時間帯だけが残り、主催者の候補に使われる', async () => {
       // 主催者と GM が空いている2時間のうち、前半の1時間だけを提出する
       const submitted = {
@@ -80,7 +106,13 @@ test(
         toScheduleInput(submitted.endAt),
       );
       await expect(submit.myTimeBlockRows).toHaveCount(1);
-      await saveAndReload();
+      await submit.save();
+      await expect(submit.successMessage).toBeVisible();
+      await openList();
+      await expect(card.getByText('詳細を見る')).toBeVisible();
+      await expect(card.getByText('スケジュールを提出')).toHaveCount(0);
+
+      await submit.goto(sessionId);
       await expect(submit.myTimeBlockRows).toHaveCount(1);
       await expect(
         submit.myTimeBlockRows.getByRole('button', {

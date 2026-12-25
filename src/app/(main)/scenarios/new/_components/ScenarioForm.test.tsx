@@ -60,7 +60,7 @@ describe('ScenarioForm', () => {
 
     expect(submit).not.toHaveAttribute('aria-disabled');
     expect(status).toBeEmptyDOMElement();
-    expect(submit).toHaveAccessibleDescription('必須項目はすべて入力済みです');
+    expect(submit).toHaveAccessibleDescription(/^必須項目はすべて入力済みです/);
     expect(toc.getByRole('link', { name: '完了基本必須' })).toBeInTheDocument();
   });
 

@@ -9,6 +9,7 @@ describe.each([
 ])('%sの日時境界', (_name, schema) => {
   it('DB再取得のoffset付き既存枠と、UI追加のZ形式の枠を混在して保存できる', () => {
     const input = {
+      lastSavedAt: '2026-11-14T09:00:00.123456+00:00',
       timeBlocks: [
         {
           startAt: '2026-11-15T09:00:00+00:00',
@@ -29,6 +30,7 @@ describe.each([
 
   it('timezoneのない日時は引き続き開始・終了とも拒否する', () => {
     const result = schema.safeParse({
+      lastSavedAt: null,
       timeBlocks: [
         {
           startAt: '2026-11-15T09:00:00',
@@ -49,6 +51,7 @@ describe.each([
     ['逆転', '2026-11-15T11:00:00Z'],
   ])('%sの開始・終了を従来のpathで拒否する', (_name, startAt) => {
     const result = schema.safeParse({
+      lastSavedAt: null,
       timeBlocks: [{ startAt, endAt: '2026-11-15T09:00:00Z' }],
     });
     expect(result.success).toBe(false);
@@ -64,6 +67,7 @@ describe.each([
 
   it('逆転かつ30分境界外なら、両エラーのpathと実行順を維持する', () => {
     const result = schema.safeParse({
+      lastSavedAt: null,
       timeBlocks: [
         {
           startAt: '2026-11-15T11:15:00+00:00',
@@ -92,6 +96,7 @@ describe.each([
 describe('日程確定の件数上限', () => {
   it('offset表記が異なっても同一瞬間の枠の重複を拒否する', () => {
     const result = confirmScheduleTimeBlocksSchema.safeParse({
+      lastSavedAt: null,
       timeBlocks: [
         { startAt: '2026-11-15T09:00:00Z', endAt: '2026-11-15T11:00:00Z' },
         {
@@ -125,7 +130,10 @@ describe('日程確定の件数上限', () => {
           }
         : { startAt: start, endAt: end };
     });
-    const result = confirmScheduleTimeBlocksSchema.safeParse({ timeBlocks });
+    const result = confirmScheduleTimeBlocksSchema.safeParse({
+      timeBlocks,
+      lastSavedAt: null,
+    });
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues).toEqual([

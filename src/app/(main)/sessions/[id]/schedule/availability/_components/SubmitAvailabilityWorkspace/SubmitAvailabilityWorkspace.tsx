@@ -4,6 +4,7 @@ import { useId, useOptimistic, useState, useTransition } from 'react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 
+import { findLastSavedAt } from '../../../scheduleConflict';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
 import { buildSubmitCalendarDays, calendarLegendItems } from '../calendarDays';
@@ -29,6 +30,7 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
 import type { ActionFailure } from '@/lib/actionFailure';
+import type { LastSavedAt } from '../../../scheduleConflict';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
@@ -43,6 +45,7 @@ type SubmitAvailabilityWorkspaceProps = {
   onSaveTimeBlocks?:
     | ((
         timeBlocks: AvailabilityTimeBlockInput[],
+        lastSavedAt: LastSavedAt,
       ) =>
         | Promise<Result<AvailabilityTimeBlockRow[], ActionFailure>>
         | Result<AvailabilityTimeBlockRow[], ActionFailure>)
@@ -163,14 +166,17 @@ export const SubmitAvailabilityWorkspace = ({
     startTransition(async () => {
       setOptimisticTimeBlocks(draftTimeBlocks);
       try {
-        const result = await onSaveTimeBlocks(draftTimeBlocks);
+        const result = await onSaveTimeBlocks(
+          draftTimeBlocks,
+          savedSchedule.submittedAt,
+        );
         if (!result.success) {
           setSaveFeedback(err(result.error.message));
           return;
         }
         setSavedSchedule({
           timeBlocks: draftTimeBlocks,
-          submittedAt: result.data[0]?.updatedAt ?? null,
+          submittedAt: findLastSavedAt(result.data),
         });
       } catch {
         setSaveFeedback(err('再度お試しください。'));

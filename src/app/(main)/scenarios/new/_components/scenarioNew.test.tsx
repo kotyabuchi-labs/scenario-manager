@@ -361,6 +361,36 @@ describe('入力とプレビュー', () => {
   );
 
   it(
+    '「登録する」のそばで、規約への同意と使ってよい画像を示し、入力を残したまま規約を新しいタブで開ける',
+    { meta: { criteria: ['scenarios.new.submit.terms-note'] } },
+    async () => {
+      const user = await openForm();
+      await fillName(user);
+      const description = submit().getAttribute('aria-describedby') ?? '';
+      const note = description
+        .split(' ')
+        .map((id) => document.getElementById(id))
+        .find((element) => element?.textContent?.includes('利用規約'));
+      expect(note).toBeVisible();
+      expect(note).toHaveTextContent(
+        '登録すると、利用規約（新しいタブで開く）に同意したものとみなされます。画像は、ご自身で作成したもの、または権利者がWebサイトへの掲載を許可しているものを利用してください。',
+      );
+
+      const terms = screen.getByRole('link', {
+        name: '利用規約（新しいタブで開く）',
+      });
+      expect(note).toContainElement(terms);
+      expect(terms).toHaveAttribute('href', '/terms');
+      expect(terms).toHaveAttribute('target', '_blank');
+      // jsdom は移動できないので、既定の動きだけを止める
+      terms.addEventListener('click', (event) => event.preventDefault());
+      await user.click(terms);
+      expect(push).not.toHaveBeenCalled();
+      expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    },
+  );
+
+  it(
     '入力を変えるたびに、「一覧での見え方」のカードに反映する',
     { meta: { criteria: ['scenarios.new.form.list-preview'] } },
     async () => {

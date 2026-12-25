@@ -4,6 +4,7 @@ import { useId, useMemo, useOptimistic, useState, useTransition } from 'react';
 import { isSameDay } from 'date-fns';
 import { isNil } from 'ramda';
 
+import { findLastSavedAt } from '../../../scheduleConflict';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
 import { ConfirmSidebarContent } from '../ConfirmSidebarContent';
@@ -30,6 +31,7 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
 import type { confirmScheduleTimeBlocksAction } from '../../../confirm/actions';
+import type { LastSavedAt } from '../../../scheduleConflict';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityWorkspaceData,
@@ -50,6 +52,7 @@ type ConfirmAvailabilityWorkspaceProps = {
   recommendationGroups: RecommendationGroup[];
   onConfirmTimeBlocks: (
     timeBlocks: AvailabilityTimeBlockInput[],
+    lastSavedAt: LastSavedAt,
   ) =>
     | Promise<ConfirmScheduleTimeBlocksResult>
     | ConfirmScheduleTimeBlocksResult;
@@ -118,6 +121,9 @@ export const ConfirmAvailabilityWorkspace = ({
   const editorHeadingId = useId();
   const [savedTimeBlocks, setSavedTimeBlocks] = useState(() =>
     normalizeTimeBlocks(workspaceData.confirmedScheduleTimeBlocks),
+  );
+  const [lastSavedAt, setLastSavedAt] = useState(() =>
+    findLastSavedAt(workspaceData.confirmedScheduleTimeBlocks),
   );
   const [selectedTimeBlocks, setSelectedTimeBlocks] = useState(savedTimeBlocks);
   const [selectedDate, setSelectedDate] = useState(() => {
@@ -201,11 +207,15 @@ export const ConfirmAvailabilityWorkspace = ({
     startTransition(async () => {
       setOptimisticFeedback(ok('日程を確定しています。'));
       try {
-        const result = await onConfirmTimeBlocks(selectedTimeBlocks);
+        const result = await onConfirmTimeBlocks(
+          selectedTimeBlocks,
+          lastSavedAt,
+        );
         if (!result.success) {
           setConfirmFeedback(err(result.error.message));
           return;
         }
+        setLastSavedAt(findLastSavedAt(result.data));
       } catch {
         setConfirmFeedback(err('再度お試しください。'));
         return;

@@ -327,8 +327,11 @@ describe('利用者を確認できないときのセッションの操作', () =
           <SubmitAvailabilityWorkspace
             workspaceData={workspaceData}
             cancelHref="/sessions"
-            onSaveTimeBlocks={(timeBlocks) =>
-              saveAvailabilityTimeBlocksAction(sessionId, { timeBlocks })
+            onSaveTimeBlocks={(timeBlocks, lastSavedAt) =>
+              saveAvailabilityTimeBlocksAction(sessionId, {
+                timeBlocks,
+                lastSavedAt,
+              })
             }
           />
         ),
@@ -345,8 +348,11 @@ describe('利用者を確認できないときのセッションの操作', () =
           <ScheduleConfirmContent
             {...confirmMeta.args}
             {...BelowMinimum.args}
-            onConfirmTimeBlocks={(timeBlocks) =>
-              confirmScheduleTimeBlocksAction(sessionId, { timeBlocks })
+            onConfirmTimeBlocks={(timeBlocks, lastSavedAt) =>
+              confirmScheduleTimeBlocksAction(sessionId, {
+                timeBlocks,
+                lastSavedAt,
+              })
             }
           />
         ),
