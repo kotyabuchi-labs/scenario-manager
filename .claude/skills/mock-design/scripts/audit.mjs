@@ -1,6 +1,9 @@
 // 全ボードから「同じ意味の表示」の書き方を抜き出して並べる。ずれは同じ観点の行どうしを見比べて見つける。
 // 使い方: node audit.mjs <観点|all> <ボードのフォルダ（project/）>
-// 観点: menu header h1 h2 panel primary ghost count avatar status system role time date
+// 観点: menu header h1 h2 panel primary ghost count avatar status system role time date focus
+
+import { findFocusViolations } from './focus.mjs';
+
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -19,6 +22,7 @@ const ALL = [
   'role',
   'time',
   'date',
+  'focus',
 ];
 const [, , whatArg, dirArg] = process.argv;
 if (!whatArg || !dirArg) {
@@ -220,6 +224,10 @@ for (const what of whatArg === 'all' ? ALL : [whatArg]) {
         );
       }
       console.log(name.padEnd(22), [...seen].join(' | '));
+    }
+    if (what === 'focus') {
+      for (const { line, reason } of findFocusViolations(s))
+        console.log(name.padEnd(22), `${line}行目`, reason);
     }
     if (what === 'role') {
       const seen = new Set();
