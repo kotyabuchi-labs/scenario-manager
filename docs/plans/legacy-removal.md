@@ -30,7 +30,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 |------|------|------|
 | `legacy-execution.json` | ファイルごと消し、runner は目録の登録（tag 付き test の key・fingerprint）と結果を照合する | 全件に tag が付くと registered 行は目録の複製、replacement 行は由来の記録にすぎない。tag 付き test を消したときは baseline の `NEW_PENDING_ITEM` と契約の policy 差分で止まる |
 | appRetire・deferredLive・legacy の移動記録・origin の照合 | 消す（legacyAppRetire・legacyDeferredLive・legacyMigrationAudit・legacyOrigin） | 守る対象が無くなる |
-| tag 無しの app test | 履歴との比較（`NEW_LEGACY` など）をやめ、今の状態だけを見る `UNTAGGED_APP_TEST` で止める | 比較元を読まずに済む |
+| tag 無しの test | 履歴との比較（`NEW_LEGACY` など）をやめ、今の状態だけを見る `UNTAGGED_APP_TEST` で止める。Batch 8 で profile を問わない `UNTAGGED_TEST` にする（登録目録に載らないため） | 比較元を読まずに済む |
 | `migrations.json` の `legacy`・`appRetire`・`deferredLive` | 3欄をデータと schema から消す。消す PR（Batch 3）だけ、比較元を parse する前に3欄を落とす関数を置き、Batch 5 で必ず消す | 比較元を strict に parse しているので1回では消せない。欄を残し続けると死んだデータを抱える |
 | 目録 | 2段階で移す。Batch 7 で `test-registrations.generated.json` を並べて書き出し、Batch 8 で読み手を切り替えて旧ファイルを消す。名前は中身に合わせる（app だけでなく storybook・isolated の tag 付き test も載る） | ciBootstrap が比較元の同じパスを読むため |
 | `impact-rules.json` の `legacyPaths` | 先にデータを消し（欄は省略できるので比較元の parse は通る）、Batch 8 で schema の欄を消す | 互換の層を書かずに済む |
@@ -140,14 +140,18 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 8: 読み手を新しい目録に切り替え、旧目録を消す
 
 ### Step 8-1. パスと schema を切り替える
-- [ ] 完了
+- [x] 完了
 - 読み手を `ARTIFACTS.legacy` から `ARTIFACTS.registrations` に、`.registered` を `.tests` に切り替える。旧 schema と `legacy-tests.generated.json` を消す
-- 新しい目録は tag の付いた行だけを持つので、storybook・isolated の tag の無い test も静的ゲートで止める（今は app だけを `UNTAGGED_APP_TEST` で止めている）
+- 新しい目録は tag の付いた行だけを持つので、storybook・isolated の tag の無い test も静的ゲートで止める（`UNTAGGED_APP_TEST` を `UNTAGGED_TEST` にし、profile を問わない）
+- 列挙の結果（`buildLegacy` の戻り値）は tag の無い test と setup を見分けるために手元でだけ使い、型の名前は Batch 10 で変える
+- `surfaceReceipt.ts`・`surfaceMigrationOrigin.ts` の旧目録の parse と、v1 成果物の一覧の旧目録も外した
 
-### Step 8-2. 過去コミットを読む処理と legacyPaths の欄を消す
-- [ ] 完了
-- `surfaceReceipt.ts`・`surfaceMigrationOrigin.ts` の目録の parse、`impactRulesSchema.ts` の欄
-- PR の初回導入の承認（`staticGate.ts` の `bootstrapApproval`、`ledgerCheck.ts` と `test.yml` の `E2E_LEDGER_BOOTSTRAP_APPROVAL`）。Batch 6 で CI の固定 smoke が比較元の目録を必須にしたので、CI では使い道が無い
+### Step 8-2. PR の初回導入の承認を消す（別の PR）
+- [x] 完了
+- `staticGate.ts` の `bootstrapApproval`、`ledgerCheck.ts`・`ciPlan.ts`・`ciShard.ts`・`ciAggregate.ts`・`prepareChangedVerification.ts` と `test.yml` の `E2E_LEDGER_BOOTSTRAP_APPROVAL`。Batch 6 で CI の固定 smoke が比較元の目録を必須にしたので、CI では使い道が無い
+- 承認が無くなると、UI 初期移行の固定祖先へ戻る経路（`surfaceMigrationOrigin.ts`・`surfaceGate.ts` の `checkHistoricalMigration`・`surfaceReceipt.ts` の初期移行の照合）も通れなくなるので、同じ PR で消す。8-1 と合わせると30ファイルを超えるため PR を分けた
+- `impactRulesSchema.ts` の `legacyPaths` の欄もここで消す
+- 実際に消したもの: 履歴の再生（`surfaceMigrationReplay`・`surfaceMigrationReplayProcess`・`surfaceReplayFailure`・`surfaceMigrationHistory`・`surfaceHistoryCheck`）、CI の Linux の「固定履歴の再生」の段と成果物、静的証拠の `isBootstrap`、manifest の `surfaceMigrationHistoryDigest`、CI の失敗の公開診断の `surfaceReplay`。比較元に台帳の保存物（baseline・登録目録・契約台帳）か UI 不足と移行記録が無ければ、どのイベントでも止める
 
 ### Review Checkpoint: Batch 8（区切り。比較元は Batch 7 の開始時）
 

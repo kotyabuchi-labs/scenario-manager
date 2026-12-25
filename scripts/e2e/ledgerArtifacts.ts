@@ -65,7 +65,7 @@ export const listArtifacts = (root: string, directory: string): string[] => {
 export const removeArtifact = (root: string, file: string) =>
   rmSync(artifactPath(root, file));
 
-/** bootstrap・明示的更新からのみ呼び、既存artifactを原子的に置換する。 */
+/** 明示的な更新からのみ呼び、既存artifactを原子的に置換する。 */
 export const writeArtifact = (root: string, file: string, contents: string) => {
   const target = artifactPath(root, file);
   mkdirSync(dirname(target), { recursive: true });

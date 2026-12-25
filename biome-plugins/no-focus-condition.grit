@@ -1,0 +1,9 @@
+language js
+
+// フォーカスの見た目を、マウスのクリックでも当たる条件（_focus・_focusWithin・:focus・:focus-within）で書いた指定を検出する。
+// 枠はキーボードで操作しているときだけ出すので、_focusVisible・_focusVisibleWithin を使う。
+// 明確な理由があるものは `// biome-ignore lint/plugin: 理由` を付ける。
+`$k: $v` where {
+  $k <: r"__a__|^['\"]?_(?:focus|focusWithin|groupFocus|groupFocusWithin|peerFocus|peerFocusWithin)['\"]?$|^['\"\[`].*:focus(?:-within)?(?:[^-a-zA-Z].*)?$|__z__",
+  register_diagnostic(span=$k, message="フォーカスの見た目は _focusVisible（子孫は _focusVisibleWithin）で書いてください。クリックしただけでは枠を出しません（.claude/rules/styling-rules.md の「フォーカスの枠」）", severity="error")
+}

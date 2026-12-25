@@ -17,6 +17,7 @@ export const navWrapper = css({
   transitionDuration: 'normal',
   transitionTimingFunction: 'standardOut',
   transitionDelay: 'fast',
+  // biome-ignore lint/plugin: 枠ではなく、文字を入力している間かどうかの判定に使う
   'body:has(:is(input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [readonly]), textarea:not([readonly]), [contenteditable=true]):focus) &':
     {
       visibility: 'hidden',

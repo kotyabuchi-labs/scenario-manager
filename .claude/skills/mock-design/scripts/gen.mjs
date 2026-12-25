@@ -2,6 +2,9 @@
 // 使い方: node gen.mjs <画面名> <出力先フォルダ> [部品フォルダ（既定: docs/designs/mocks/frost/parts）]
 // 部品の書式: 1行目 `@@META {"title":..., "nav":"home", "guest":false, "h":1080}`、以降 `@@CSS` / `@@BODY` / `@@SCRIPT` の区切り
 // nav: home / scenario / session / recruit / notice / me / feedback / settings / none
+
+import { findFocusViolations } from './focus.mjs';
+
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -12,6 +15,12 @@ if (!name || !outDir) {
 }
 const partsDir = resolve(partsDirArg ?? 'docs/designs/mocks/frost/parts');
 const src = readFileSync(join(partsDir, `${name}.part.html`), 'utf8');
+const focusViolations = findFocusViolations(src);
+if (focusViolations.length > 0) {
+  for (const { line, reason } of focusViolations)
+    console.error(`${name}.part.html:${line} ${reason}`);
+  process.exit(1);
+}
 const metaLine = src.split('\n')[0].replace('@@META', '').trim();
 const meta = JSON.parse(metaLine);
 const section = (key) => {
@@ -96,10 +105,10 @@ button:disabled{cursor:not-allowed}
 .row:hover{background:rgba(255,255,255,.45)}
 .row[aria-current="page"],.row[aria-current="location"],.row[aria-pressed="true"]{background:#fafbfa;border-color:#dfe4e0}
 
-/* 入力欄: 枠線なし・地を一段暗く。フォーカスで縁取り */
+/* 入力欄: 枠線なし・地を一段暗く。キーボード操作のフォーカスで縁取り */
 .field{box-sizing:border-box;width:100%;border:1px solid transparent;background:#f0f3f1;border-radius:14px;color:#151e18;transition:border-color 140ms ease,background-color 140ms ease}
 .field:hover{background:#ebefec}
-.field:focus{outline:none;border-color:#26593b;background:#ffffff}
+.field:focus-visible{outline:none;border-color:#26593b;background:#ffffff}
 .field::placeholder{color:#6b756e}
 .field[aria-invalid="true"]{border-color:#812a37;background:#fbf4f5}
 
@@ -128,7 +137,7 @@ button:disabled{cursor:not-allowed}
 /* 一覧のカード（ホーム・セッション一覧・募集一覧と同じ） */
 .card{background:#fafbfa;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
 .card:hover{background:#ffffff}
-.card:focus-within{border-color:#26593b}
+.card:has(:focus-visible){border-color:#26593b}
 
 /* 並べ替え・表示の切り替え（シナリオ・募集・フィードバック一覧と同じ） */
 .seg{border:0;background:transparent;transition:background-color 140ms ease}

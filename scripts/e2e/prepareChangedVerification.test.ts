@@ -58,7 +58,7 @@ vi.mock('./trustedRevision', () => ({ resolveRevisions: vi.fn() }));
 
 const root = resolve('prepare-changed-verification-fixture');
 const prefix = 'test-results/quality/changed-fixture';
-const env = { ...process.env, CI: '', E2E_LEDGER_BOOTSTRAP_APPROVAL: '' };
+const env = { ...process.env, CI: '' };
 const readme = 'README.md';
 const generated = 'styled-system/css/index.mjs';
 const artifacts = new Map<string, string>();
@@ -181,7 +181,13 @@ beforeEach(() => {
     inventory: selection.inventories.working,
     ledger: selection.ledger,
     baseline: selection.baseline,
-    legacy: selection.legacy,
+    legacy: {
+      schemaVersion: 1,
+      tests: [],
+      registered: selection.legacy.tests,
+      setups: [],
+      groups: selection.legacy.groups,
+    },
     registrations: selection.fullPlan.requirements.length,
     surfacePending: surfaceLedgerFixture().pending,
     criteriaState: emptyCriteriaState(),
@@ -193,7 +199,6 @@ beforeEach(() => {
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
     commonCoverage: emptyCommonCoverage(),
-    isBootstrap: false,
   });
   vi.mocked(baselineDigest).mockReturnValue(digest('baseline'));
   vi.mocked(captureGitSnapshot).mockReturnValue({ snapshot });
@@ -366,7 +371,6 @@ describe('変更選択の準備境界', () => {
         policyDeltas: [],
         criteriaCoverage: emptyCriteriaCoverage(),
         commonCoverage: emptyCommonCoverage(),
-        isBootstrap: false,
       };
     });
     await expect(prepare()).rejects.toThrow('全体静的検査');

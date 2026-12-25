@@ -99,7 +99,6 @@ const setStaticArtifact = ({
     head: eventPolicy.head,
     eventPolicy,
     issues: [],
-    isBootstrap: false,
     baselineDigest: baselineDigest(baseline),
     ...surface.receipt,
   });
@@ -566,7 +565,6 @@ describe('CI aggregate', () => {
       head: setup.context.eventPolicy.head,
       eventPolicy: setup.context.eventPolicy,
       issues: [],
-      isBootstrap: false,
       baselineDigest: 'b'.repeat(64),
       ...surface.receipt,
     });

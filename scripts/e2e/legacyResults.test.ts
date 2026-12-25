@@ -8,10 +8,7 @@ import {
   aggregateLegacyResults,
   parseLegacyProjectResults,
 } from './legacyResults';
-import {
-  createLegacySelection,
-  isRegisteredLegacyEntry,
-} from './legacySelection';
+import { createLegacySelection } from './legacySelection';
 
 import type {
   JSONReportSpec,
@@ -67,13 +64,11 @@ const reportFor = (project: string) => {
       column: 1,
       id: entry.key,
       ok: true,
-      tags: isRegisteredLegacyEntry(entry)
-        ? [
-            `case:${entry.caseId}`,
-            `variant:${entry.variant}`,
-            `binding:${entry.binding}`,
-          ]
-        : [],
+      tags: [
+        `case:${entry.caseId}`,
+        `variant:${entry.variant}`,
+        `binding:${entry.binding}`,
+      ],
       tests: [
         {
           projectName: project,

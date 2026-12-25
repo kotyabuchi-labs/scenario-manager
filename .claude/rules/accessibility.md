@@ -40,6 +40,7 @@
 - すべてのインタラクティブ要素にフォーカス可能
 - フォーカス順序は論理的な読み順に従う
 - フォーカスリングは`borders.focusRing`トークン（`semanticTokens.ts`で定義）を使用
+- フォーカスリングはキーボードで操作しているときだけ出す。`_focus` ではなく `_focusVisible` を使う（`styling-rules.md` の「フォーカスの枠」）
 - キーボードナビゲーション対応（Tab, Enter, Space, Escape, 矢印キー）
 
 ## セマンティックHTML

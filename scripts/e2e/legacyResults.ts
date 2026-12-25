@@ -5,7 +5,6 @@ import { discoveryTestSchema } from './discoverySchema';
 import { legacyKey } from './legacy';
 import {
   createLegacySelection,
-  isRegisteredLegacyEntry,
   legacyAppEntries,
   validateLegacyDiscovery,
 } from './legacySelection';
@@ -205,17 +204,13 @@ export const parseLegacyProjectResults = (
       else skipped += 1;
       // Playwright 1.57の公式JSON reporterはタグ先頭の@を除去する。
       const tags = readTestTags(spec.tags.map((tag) => `@${tag}`));
-      if (isRegisteredLegacyEntry(entry)) {
-        if (
-          isNil(tags) ||
-          tags.caseId !== entry.caseId ||
-          tags.variant !== entry.variant ||
-          tags.binding !== entry.binding
-        )
-          throw new Error('登録済み結果のcase/variant/bindingが一致しません。');
-      } else if (!isNil(tags)) {
-        throw new Error('未登録の結果に予約caseタグがあります。');
-      }
+      if (
+        isNil(tags) ||
+        tags.caseId !== entry.caseId ||
+        tags.variant !== entry.variant ||
+        tags.binding !== entry.binding
+      )
+        throw new Error('登録済み結果のcase/variant/bindingが一致しません。');
       results.push({
         key,
         fingerprint: entry.fingerprint,

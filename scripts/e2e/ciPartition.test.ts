@@ -18,40 +18,6 @@ import { legacyKey } from './legacy';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 describe('CIの有効計画とowner分割', () => {
-  it('履歴移行digestはmanifest自身を信用せず検証済み静的証跡と照合する', () => {
-    const input = ciPartitionFixture();
-    const surfaceMigrationHistoryDigest = 'd'.repeat(64);
-    const { manifest } = createCiPartitionManifest({
-      ...input,
-      surfaceMigrationHistoryDigest,
-    });
-    expect(() =>
-      validateCiPartitionManifest({
-        ...input,
-        manifest,
-        surfaceMigrationHistoryDigest,
-      }),
-    ).not.toThrow();
-    for (const expected of [undefined, 'e'.repeat(64)])
-      expect(() =>
-        validateCiPartitionManifest({
-          ...input,
-          manifest,
-          ...(isNil(expected)
-            ? {}
-            : { surfaceMigrationHistoryDigest: expected }),
-        }),
-      ).toThrow('分割と一致しません');
-    const { surfaceMigrationHistoryDigest: _saved, ...missing } = manifest;
-    expect(() =>
-      validateCiPartitionManifest({
-        ...input,
-        manifest: missing,
-        surfaceMigrationHistoryDigest,
-      }),
-    ).toThrow('分割と一致しません');
-  });
-
   it('PRの文書のみの変更では固定Storybookだけを流し、legacy-localを空にする', () => {
     const input = ciPartitionFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
@@ -68,7 +34,7 @@ describe('CIの有効計画とowner分割', () => {
       requiredKeys: [],
     });
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.registered
+      input.smokeReference.legacy.tests
         .filter(({ caseId }) => caseId === APP_SMOKE_CASE)
         .map(({ key }) => key)
         .sort(),
@@ -156,7 +122,7 @@ describe('CIの有効計画とowner分割', () => {
         manifest: { ...manifest, shards: full.shards },
       }),
     ).toThrow();
-    input.legacy.registered.pop();
+    input.legacy.tests.pop();
     expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
   });
 
@@ -200,7 +166,7 @@ describe('CIの有効計画とowner分割', () => {
 
   it('app必須のreplacementが移行目録から消えた場合は失敗する', () => {
     const input = ciPartitionFixture();
-    input.legacy.registered.shift();
+    input.legacy.tests.shift();
     expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
   });
 
@@ -257,7 +223,7 @@ describe('CI固定smokeの完全性', () => {
 
   it('app smokeを同数の異なるcanonical keyで置き換えても通さない', () => {
     const input = ciPartitionFixture();
-    const row = input.legacy.registered.find(
+    const row = input.legacy.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     const smoke = input.fullPlan.requirements.find(
@@ -287,7 +253,7 @@ describe('CI固定smokeの完全性', () => {
     ]);
     expect(plans['legacy-desktop'].requirements).toEqual([]);
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.registered
+      input.smokeReference.legacy.tests
         .filter(({ caseId }) => caseId === APP_SMOKE_CASE)
         .map(({ key }) => key)
         .sort(),
@@ -326,7 +292,7 @@ describe('CI固定smokeの完全性', () => {
     const smokeCase = input.ledger.scenarios[0]?.cases.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
-    const registered = input.legacy.registered.find(
+    const registered = input.legacy.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     const row = input.fullPlan.requirements.find(
@@ -335,13 +301,8 @@ describe('CI固定smokeの完全性', () => {
     if (isNil(smokeCase) || isNil(registered) || isNil(row))
       throw new Error('fixture不足');
     if (failure === 'partial') {
-      // 一部だけ旧testに戻した混在は認めない
-      input.legacy.registered.splice(
-        input.legacy.registered.indexOf(registered),
-        1,
-      );
-      const { caseId: _c, variant: _v, binding: _b, ...entry } = registered;
-      input.legacy.tests.push(entry);
+      // 一部の登録が欠けた目録は認めない
+      input.legacy.tests.splice(input.legacy.tests.indexOf(registered), 1);
     } else if (failure === 'skip') row.test.annotations.push({ type: 'skip' });
     else if (failure === 'missing-row')
       input.fullPlan.requirements.splice(
