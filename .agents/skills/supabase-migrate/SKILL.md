@@ -35,7 +35,7 @@ RPC関数のnullableパラメータも自動修正する。
 cat supabase/.temp/project-ref
 ```
 
-ファイルが存在しない場合はユーザーに `npx supabase link --project-ref <ref>` の実行を促して終了。
+ファイルが存在しない場合はユーザーに `npx supabase@2.75.0 link --project-ref <ref>` の実行を促して終了。
 
 2. プロジェクトrefを変数に取得
 
@@ -48,17 +48,16 @@ PROJECT_REF=$(cat supabase/.temp/project-ref)
 `migration list` で Local / Remote の差分を確認する:
 
 ```bash
-npx supabase migration list
+npx supabase@2.75.0 migration list
 ```
 
+- Remote にのみ存在する番号がある → 記録とファイルがずれている。適用も `migration repair` もせずに止まり、`/release` の「マイグレーションを適用する」に従って調べる
 - Local と Remote が一致 → Step 4 へスキップ（型生成のみ実行）
 - Local にのみ存在するマイグレーションがある → `git fetch origin main` のうえで `git diff --quiet origin/main -- supabase/migrations` を流す。違いがあれば（まだ本番に出ていない変更が混ざっている）、適用も型の再生成もせずに `/release` を案内して終わる。違いが無ければ一覧をユーザーに表示し、適用確認
 
 ### Step 3: マイグレーション適用
 
-```bash
-npx supabase db push
-```
+`/release` の「マイグレーションを適用する」の手順で適用する（CLI の版、`--include-all` が要るとき、CLI がつながらないときの流し方もそこにある）。MCP の `apply_migration` は記録の番号がファイルとずれるので使わない。
 
 エラーが発生した場合:
 - SQL エラーの内容をユーザーに表示
@@ -69,7 +68,7 @@ npx supabase db push
 **重要**: stderr を分離してファイルに出力する。stdout のみを `types.ts` に書き込む。
 
 ```bash
-npx supabase gen types typescript --project-id "$PROJECT_REF" 2>"src/db/types.stderr" > "src/db/types.ts"
+npx supabase@2.75.0 gen types typescript --project-id "$PROJECT_REF" 2>"src/db/types.stderr" > "src/db/types.ts"
 ```
 
 生成後の確認:
