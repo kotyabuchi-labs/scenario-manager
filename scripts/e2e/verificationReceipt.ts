@@ -76,9 +76,7 @@ export const validateVerificationArtifacts = (input: {
         Object.values(checkpointChanges).some((paths) => paths.length > 0),
     ) ||
     receipt.legacyLocalRequested !==
-      [...plan.requirements, ...plan.allowedExtraTests].some(
-        ({ profile }) => profile === 'app',
-      ) ||
+      plan.requirements.some(({ profile }) => profile === 'app') ||
     (receipt.mode === 'partial' && isNil(receipt.selection))
   )
     throw new Error('検証artifactの完了状態・計画・入力が一致しません。');
@@ -118,9 +116,6 @@ export const validateVerificationArtifacts = (input: {
     inputDigestBefore: inputsStart.digest,
     inputDigestAfter: inputsEnd.digest,
     stages,
-    ...(receipt.mode === 'partial' && plan.requirements.length === 0
-      ? { allowLegacyExtrasOnly: true }
-      : {}),
   });
   if (
     verification.issues.length > 0 ||

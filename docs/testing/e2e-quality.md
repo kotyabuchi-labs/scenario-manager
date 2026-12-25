@@ -73,7 +73,7 @@ developのキュー（`static-only`）では、`quality` は `check:ci`・`typec
 2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
 4. `e2e-integration`・`e2e-isolated`・`e2e-storybook`: manifestの非app必須登録をprofileごとに独立したrunnerで実行。
-5. `e2e-legacy-desktop`・`e2e-legacy-mobile`: app必須登録とlegacy extrasをPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
+5. `e2e-legacy-desktop`・`e2e-legacy-mobile`: app必須登録をPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
 lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
@@ -84,7 +84,7 @@ lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外
 
 PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、developの6時間ごとの全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
-PRでappとlegacy-localを流さないのは待ち時間を減らすためで、app全体に効く不具合は6時間ごとの全件で初めて見つかることがある。関係を判断できない変更も広げず、全件に回す（[差分選択](e2e-selection.md) の「PRのCI」）。閉包後にowner境界で分け、app必須とlegacy extrasを混同しない。全件時は元の計画と全shardのexact keyの和が一致する。
+PRでappとlegacy-localを流さないのは待ち時間を減らすためで、app全体に効く不具合は6時間ごとの全件で初めて見つかることがある。関係を判断できない変更も広げず、全件に回す（[差分選択](e2e-selection.md) の「PRのCI」）。閉包後にowner境界で分ける。全件時は元の計画と全shardのexact keyの和が一致する。
 
 ## 成果物と合否の限界
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
+import { createLegacyManifestFixture } from './fixtures/legacyManifest';
 import { legacyKey } from './legacy';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 
@@ -22,7 +22,7 @@ vi.mock('node:fs', async (importOriginal) => {
   return { ...actual, realpathSync: vi.fn(actual.realpathSync) };
 });
 
-const { legacy } = readLegacyRevisionFixture();
+const legacy = createLegacyManifestFixture();
 const roots: string[] = [];
 const setup = () => {
   const root = realpathSync(
@@ -31,7 +31,7 @@ const setup = () => {
   roots.push(root);
   const files = [
     ...new Set(
-      legacy.tests
+      legacy.registered
         .filter((entry) => entry.profile === 'app')
         .map((entry) => entry.file),
     ),
@@ -59,10 +59,10 @@ afterEach(() => {
 });
 
 describe('旧app specの実bytes差替え検査', () => {
-  it('348登録の25specを重複なく安定順で実読し、保存済fingerprintを流用しない', () => {
+  it('全登録のspecを重複なく安定順で実読し、保存済fingerprintを流用しない', () => {
     const value = setup();
     const snapshot = captureLegacySources(value.root, value.manifest);
-    expect(snapshot.files).toHaveLength(25);
+    expect(snapshot.files).toHaveLength(3);
     expect(snapshot.files.map((entry) => entry.file)).toEqual(
       [...value.files].sort(),
     );
@@ -118,7 +118,7 @@ describe('旧app specの実bytes差替え検査', () => {
     'e2e/not-a-spec.ts',
   ])('不正path %sを拒否する', (file) => {
     const value = setup();
-    const first = value.manifest.tests[0];
+    const first = value.manifest.registered[0];
     if (!first) throw new Error('登録不足');
     first.file = file;
     first.key = legacyKey(first.profile, first);

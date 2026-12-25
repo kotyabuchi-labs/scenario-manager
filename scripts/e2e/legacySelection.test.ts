@@ -1,76 +1,59 @@
 import { describe, expect, it } from 'vitest';
 
-import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
-import { legacyKey, legacyManifestSchema } from './legacy';
+import {
+  createLegacyManifestFixture,
+  currentLegacyFixture,
+} from './fixtures/legacyManifest';
+import { legacyKey } from './legacy';
 import {
   createLegacySelection,
   validateLegacyDiscovery,
 } from './legacySelection';
 
-const { legacy, execution } = readLegacyRevisionFixture();
+const legacy = createLegacyManifestFixture();
 const input = () => ({
   legacy: structuredClone(legacy),
-  execution: structuredClone(execution),
-  currentLegacy: legacyManifestSchema.parse({
-    ...structuredClone(legacy),
-    registered: structuredClone(
-      legacy.registered.filter((entry) => entry.profile === 'app'),
-    ),
-    setups: [],
-  }),
+  currentLegacy: currentLegacyFixture(legacy),
   project: 'chromium',
 });
 
 describe('旧testのexact選択', () => {
-  it('移行済み5caseをauth projectごとの実行対象へ保つ', () => {
-    for (const project of ['chromium-auth', 'mobile-chrome-auth']) {
-      const selection = createLegacySelection({ ...input(), project });
-      expect(
-        selection.entries.filter((entry) => 'caseId' in entry),
-      ).toHaveLength(9);
-      expect(selection.keys).toHaveLength(108);
-    }
-  });
-
   it.each([
     'missing',
     'fingerprint',
     'caseId',
     'variant',
     'binding',
-  ] as const)('現在の移行済み登録の%s改変を拒否する', (mode) => {
+  ] as const)('現在の登録の%s改変を拒否する', (mode) => {
     const value = input();
     const first = value.currentLegacy.registered[0];
-    if (!first) throw new Error('replacement fixtureが空です。');
+    if (!first) throw new Error('fixtureが空です。');
     if (mode === 'missing') value.currentLegacy.registered.pop();
     else if (mode === 'fingerprint') first.fingerprint = '0'.repeat(64);
     else first[mode] = 'different';
     expect(() => createLegacySelection(value)).toThrow();
   });
-  it('全348登録を照合したうえで4projectの非deferred330件だけを選択する', () => {
+  it('全登録を照合したうえで、projectごとに登録をすべて選ぶ', () => {
     const value = input();
-    expect(value.currentLegacy.tests).toHaveLength(330);
-    expect(value.currentLegacy.registered).toHaveLength(18);
     const selections = [
-      ...new Set(legacy.tests.map((entry) => entry.project)),
+      'chromium',
+      'mobile-chrome',
+      'chromium-auth',
+      'mobile-chrome-auth',
     ].map((project) => createLegacySelection({ ...value, project }));
-    expect(
-      selections.reduce((count, selection) => count + selection.keys.length, 0),
-    ).toBe(330);
+    expect(selections.map((selection) => selection.keys.length)).toEqual([
+      3, 3, 2, 2,
+    ]);
     const selected = createLegacySelection(value);
+    expect(
+      selected.entries.every((entry) => entry.project === 'chromium'),
+    ).toBe(true);
     expect(selected.testList.split('\n').filter(Boolean)).toEqual(
       selected.entries.map(
         (entry) =>
           `[${entry.project}] › ${entry.file.slice(4)} › ${entry.titlePath.join(' › ')}`,
       ),
     );
-    expect(
-      selected.keys.some(
-        (key) =>
-          execution.entries.find((entry) => entry.key === key)?.disposition ===
-          'deferred-live',
-      ),
-    ).toBe(false);
   });
 
   it('specを指定すると、全登録を照合したうえでそのファイルのtestだけを選ぶ', () => {
@@ -97,24 +80,33 @@ describe('旧testのexact選択', () => {
     'status',
     'annotation',
     'setup',
-    'registered',
+    'profile',
   ] as const)('現在discoveryの%s差異を拒否する', (mode) => {
     const value = input();
-    const first = value.currentLegacy.tests[0];
+    const first = value.currentLegacy.registered[0];
     if (!first) throw new Error('fixtureが空です。');
-    if (mode === 'missing') value.currentLegacy.tests.pop();
+    if (mode === 'missing') value.currentLegacy.registered.pop();
     if (mode === 'extra') {
       const extra = { ...first, titlePath: ['追加', '登録'] };
       extra.key = legacyKey('app', extra);
-      value.currentLegacy.tests.push(extra);
+      value.currentLegacy.registered.push(extra);
     }
     if (mode === 'fingerprint') first.fingerprint = '0'.repeat(64);
     if (mode === 'status') first.expectedStatus = 'failed';
     if (mode === 'annotation') first.annotations.push({ type: 'skip' });
-    if (mode === 'setup') value.currentLegacy.setups = legacy.setups;
-    if (mode === 'registered')
-      value.currentLegacy.registered = legacy.registered;
-    expect(() => validateLegacyDiscovery(value)).toThrow();
+    if (mode === 'setup') {
+      const { caseId, variant, binding, ...entry } = first;
+      const setup = { ...entry, titlePath: ['準備'] };
+      setup.key = legacyKey('app', setup);
+      value.currentLegacy.setups = [setup];
+    }
+    if (mode === 'profile') {
+      first.profile = 'storybook';
+      first.key = legacyKey(first.profile, first);
+    }
+    expect(() => validateLegacyDiscovery(value)).toThrow(
+      mode === 'setup' || mode === 'profile' ? '旧app登録全体だけ' : undefined,
+    );
   });
 
   it.each([
@@ -126,9 +118,8 @@ describe('旧testのexact選択', () => {
     'project',
   ] as const)('test-listに正確に表現できない%sを拒否する', (mode) => {
     const value = input();
-    const first = value.legacy.tests[0];
+    const first = value.legacy.registered[0];
     if (!first) throw new Error('fixtureが空です。');
-    const oldKey = first.key;
     if (mode === 'separator') first.titlePath = ['a › b', 'test'];
     if (mode === 'newline') first.titlePath = ['a\nb', 'test'];
     if (mode === 'whitespace') first.titlePath = [' padded ', 'test'];
@@ -136,25 +127,19 @@ describe('旧testのexact選択', () => {
     if (mode === 'file') first.file = 'e2e/../outside.spec.ts';
     if (mode === 'project') first.project = 'bad]name';
     first.key = legacyKey('app', first);
-    const entry = value.execution.entries.find((item) => item.key === oldKey);
-    if (!entry) throw new Error('実行先が空です。');
-    entry.key = first.key;
-    value.currentLegacy.tests = structuredClone(value.legacy.tests);
+    value.currentLegacy = currentLegacyFixture(value.legacy);
     value.project = first.project;
     expect(() => createLegacySelection(value)).toThrow();
   });
 
-  it('重複登録・未知project・不正execution台帳を拒否する', () => {
+  it('重複登録・未知projectを拒否する', () => {
     const value = input();
-    const first = value.currentLegacy.tests[0];
+    const first = value.currentLegacy.registered[0];
     if (!first) throw new Error('fixtureが空です。');
-    value.currentLegacy.tests.push(first);
+    value.currentLegacy.registered.push(first);
     expect(() => createLegacySelection(value)).toThrow();
     expect(() =>
       createLegacySelection({ ...input(), project: 'unknown' }),
     ).toThrow();
-    const invalid = input();
-    invalid.execution.entries.pop();
-    expect(() => createLegacySelection(invalid)).toThrow();
   });
 });

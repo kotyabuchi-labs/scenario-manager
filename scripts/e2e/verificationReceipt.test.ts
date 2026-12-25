@@ -253,21 +253,6 @@ describe('保存した検証結果の独立照合', () => {
     expect(() => validateVerificationArtifacts(input)).toThrow(/runner結果/);
   });
 
-  it('成功要約が残っていても既存skipの理由変更を拒否する', () => {
-    const input = fixture();
-    const stage = input.receipt.execution?.stages[0];
-    if (!stage) throw new Error('fixture不足');
-    const report = verificationReportSchema.parse(stage.report);
-    const test = report.tests.find(({ testId }) => testId === 'old-skip');
-    const attempt = test?.results[0];
-    if (!test || !attempt) throw new Error('fixture不足');
-    const annotations = [{ type: 'skip', description: '異なる条件' }];
-    test.annotations = annotations;
-    attempt.annotations = annotations;
-    stage.report = report;
-    expect(() => validateVerificationArtifacts(input)).toThrow(/runner結果/);
-  });
-
   it('unique IDの成果物だけ読み、latestや別IDを流用しない', async () => {
     const root = await mkdtemp(join(tmpdir(), 'receipt-'));
     roots.push(root);

@@ -103,7 +103,6 @@ describe('差分影響選択', () => {
       'scenario',
     ]);
     expect(result.effective?.effectiveRequiredKeys).not.toContain('rpc');
-    expect(result.effective?.legacyExtraKeys).toEqual([]);
   });
 
   it.each([
@@ -465,18 +464,17 @@ describe('実行単位への拡張', () => {
     );
   });
 
-  it('legacy-localに未移行を別計上し、選んだsuiteの途中だけを許さない', () => {
+  it('legacy-localで、選んだsuiteの途中だけを許さない', () => {
     const input = choose(changed('e2e/old.spec.ts'));
     expect(input.decision.coverageStatus).toBe('insufficient');
     expect(input.decision.legacyPolicy).toBe('legacy-local');
-    expect(input.effective?.legacyExtraKeys).toHaveLength(2);
     expect(input.effective?.reasons).toContainEqual(
       expect.objectContaining({
         code: 'LEGACY_SERIAL_SUITE',
         ruleIds: ['old-suite'],
       }),
     );
-    input.legacy.groups[0]?.testKeys.push('deferred-live-member');
+    input.legacy.groups[0]?.testKeys.push('unselected-member');
     expect(() => projectSelection(input)).toThrow(/suite全体/u);
   });
 
@@ -485,7 +483,6 @@ describe('実行単位への拡張', () => {
     expect(input.decision.mode).toBe('partial');
     expect(input.decision.requestedRequiredKeys).toHaveLength(4);
     expect(input.effective?.supportKeys).toHaveLength(1);
-    expect(input.effective?.legacyExtraKeys).toHaveLength(2);
     expect(
       input.effective?.plan.requirements.every(
         ({ profile }) => profile === 'app',
@@ -669,7 +666,6 @@ describe('同じsnapshotのshadow比較', () => {
         requirements: input.fullPlan.requirements.filter(({ key }) =>
           requiredKeys.includes(key),
         ),
-        allowedExtraTests: [],
       };
       return compareSelectionShadow({
         ...input,

@@ -23,8 +23,8 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
-import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacyProgress } from './legacyProjectRun';
+import type { LegacyResult } from './legacyResults';
 import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 
@@ -137,7 +137,7 @@ export const runLegacy = async (
     failurePhase: string | null;
     progress: LegacyProgress | null;
     projects: Awaited<ReturnType<typeof runLegacyProject>>[];
-    results: LegacyExecutionResult[] | null;
+    results: LegacyResult[] | null;
     failure: ReturnType<typeof summarizeEnvironmentFailure>;
   } = {
     status: 'running',
@@ -179,11 +179,10 @@ export const runLegacy = async (
       throw new Error('既存runの環境変数を引き継いだ起動はできません。');
     const read = (file: string): unknown => {
       const content = readArtifact(worktreeRoot, file);
-      if (isNil(content)) throw new Error('旧suiteの移行台帳がありません。');
+      if (isNil(content)) throw new Error('旧suiteの登録目録がありません。');
       return JSON.parse(content);
     };
     const legacy = read('e2e/ledger/legacy-tests.generated.json');
-    const execution = read('e2e/ledger/legacy-execution.json');
     state.phase = 'discovery';
     const sources = captureLegacySources(worktreeRoot, legacy);
     controller.signal.throwIfAborted();
@@ -195,9 +194,9 @@ export const runLegacy = async (
       }),
     ]);
     assertLegacySources(worktreeRoot, sources);
-    const input = { legacy, execution, currentLegacy };
+    const input = { legacy, currentLegacy };
     validateLegacyDiscovery(input);
-    // 一部projectの診断でも移行台帳と全projectの登録対応を先に確認する。
+    // 一部projectの診断でも、全projectの登録を選べることを先に確認する。
     const selections = legacyProjectSchema.options.map((project) =>
       createLegacySelection({ ...input, project }),
     );

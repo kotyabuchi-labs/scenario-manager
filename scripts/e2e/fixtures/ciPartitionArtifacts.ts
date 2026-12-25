@@ -34,7 +34,7 @@ const shardArtifacts = (
         ? '222222222222'
         : '333333333333';
   const selectionDigest = digestVerificationPlan(plan);
-  const rows = [...plan.requirements, ...plan.allowedExtraTests];
+  const rows = plan.requirements;
   const stageIds = new Set(
     rows.map(({ profile, test }) =>
       profile === 'app' ? `app-${test.project}` : profile,
@@ -44,9 +44,6 @@ const shardArtifacts = (
     const matches = ({ profile, test }: (typeof rows)[number]) =>
       (profile === 'app' ? `app-${test.project}` : profile) === stageId;
     const requiredKeys = plan.requirements
-      .filter(matches)
-      .map(({ key }) => key);
-    const extraKeys = plan.allowedExtraTests
       .filter(matches)
       .map(({ key }) => key);
     const context = {
@@ -82,18 +79,17 @@ const shardArtifacts = (
         ],
       })),
     });
-    const total = requiredKeys.length + extraKeys.length;
+    const total = requiredKeys.length;
     return verificationStageResultSchema.parse({
       context,
       requiredKeys,
-      extraKeys,
       report,
       exitCode: 0,
       signal: null,
       evidence: {
         kind,
         context,
-        checkedKeys: [...requiredKeys, ...extraKeys],
+        checkedKeys: requiredKeys,
         result:
           kind === 'legacy'
             ? { issues: [], counts: { total }, resultsChecked: true }
@@ -129,7 +125,6 @@ const shardArtifacts = (
     stages,
     inputDigestBefore: fixtureInputDigest,
     inputDigestAfter: fixtureInputDigest,
-    ...(plan.requirements.length === 0 ? { allowLegacyExtrasOnly: true } : {}),
   });
   if (verification.issues.length > 0)
     throw new Error('CI artifact fixtureの結果が不正です。');
@@ -196,7 +191,7 @@ const shardArtifacts = (
 };
 
 /**
- * 全件の実行で、全app登録と全legacy extrasも流した分割実行の成果物。
+ * 全件の実行で、全app登録も流した分割実行の成果物。
  * shardArtifactsは専用DBのfixture・actorの証拠を作れないので、isolatedの登録を抜いた計画にする。
  */
 export const ciPartitionArtifactsFixture = () => {

@@ -41,10 +41,7 @@ const runtimeFrom = <
     },
   });
   const discoveries = ['app', 'isolated', 'storybook'].map((profile) => {
-    const tests = [
-      ...fixture.fullPlan.requirements,
-      ...fixture.fullPlan.allowedExtraTests,
-    ]
+    const tests = fixture.fullPlan.requirements
       .filter((entry) => entry.profile === profile)
       .map(({ test }) => test);
     return discoverySchema.parse({

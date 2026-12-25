@@ -1,6 +1,5 @@
 import { isNil } from 'ramda';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { createCiCheckError } from './ciCheckFailure';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
@@ -10,12 +9,7 @@ import { createIntegrationExpectations } from './integrationExpectations';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
-import { buildLegacy, legacyKey, legacyManifestSchema } from './legacy';
-import {
-  legacyExecutionSchema,
-  legacyExecutionTargetKey,
-} from './legacyExecutionSchema';
-import { createLegacySelection } from './legacySelection';
+import { legacyManifestSchema } from './legacy';
 import { validateLedger } from './requirements';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
 import { loadProductAndStorySources } from './source';
@@ -27,7 +21,6 @@ import type { Discovery } from './discoverySchema';
 import type { InputFingerprint } from './fingerprint';
 import type { IntegrationCollection } from './integrationSchema';
 import type { Inventory } from './inventorySchema';
-import type { VerificationExtraTest } from './verificationSchema';
 
 const fulfilled = <T>(result: PromiseSettledResult<T>): T => {
   if (result.status === 'rejected') throw result.reason;
@@ -131,52 +124,16 @@ export const prepareVerificationDetails = async (
     ledger,
     integration,
   );
-  const read = (name: string): unknown => {
-    const contents = readArtifact(root, `e2e/ledger/${name}`);
-    if (isNil(contents)) throw new Error('legacy移行台帳がありません。');
-    return JSON.parse(contents);
-  };
-  const legacy = legacyManifestSchema.parse(
-    read('legacy-tests.generated.json'),
+  const legacyContents = readArtifact(
+    root,
+    'e2e/ledger/legacy-tests.generated.json',
   );
-  const execution = legacyExecutionSchema.parse(read('legacy-execution.json'));
-  const currentLegacy = await buildLegacy(root, [app]);
-  const byLegacyKey = new Map(
-    execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
-  );
-  const byTestKey = new Map(
-    app.tests.map((test) => [legacyKey('app', test), test]),
-  );
-  const allowedExtraTests: Omit<VerificationExtraTest, 'key'>[] = [];
-  for (const project of legacyProjectSchema.options) {
-    const selected = createLegacySelection({
-      legacy,
-      execution,
-      currentLegacy,
-      project,
-    });
-    for (const row of selected.entries) {
-      const entry = byLegacyKey.get(row.key);
-      const test = byTestKey.get(row.key);
-      if (isNil(entry) || isNil(test))
-        throw new Error('legacy実行集合の対応がありません。');
-      if (
-        entry.disposition !== 'replacement' &&
-        entry.disposition !== 'registered'
-      )
-        allowedExtraTests.push({
-          profile: 'app',
-          runtime: 'next-production',
-          test,
-          legacy: entry,
-        });
-    }
-  }
+  if (isNil(legacyContents)) throw new Error('旧suiteの登録目録がありません。');
+  const legacy = legacyManifestSchema.parse(JSON.parse(legacyContents));
   const plan = createVerificationPlan({
     ledger,
     discoveries,
     integrationCollection: integration,
-    allowedExtraTests,
   });
   const after = await captureInputs(root);
   const changes = compareInputs(inputs, after);

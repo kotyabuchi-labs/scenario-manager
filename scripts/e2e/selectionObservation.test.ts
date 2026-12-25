@@ -46,7 +46,6 @@ const second = story('second');
 const fullPlan: VerificationPlan = {
   schemaVersion: 1,
   requirements: [first, second],
-  allowedExtraTests: [],
 };
 const partialPlan: VerificationPlan = { ...fullPlan, requirements: [first] };
 const provenance = {
@@ -100,7 +99,6 @@ const fixture = (plan = fullPlan, failed = true) => {
   const stage: VerificationStageResult = {
     context,
     requiredKeys,
-    extraKeys: [],
     report,
     exitCode: failed ? 1 : 0,
     signal: null,

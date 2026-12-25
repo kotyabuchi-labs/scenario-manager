@@ -42,7 +42,6 @@ const ciPhaseSchema = z.enum([
 // 実行して落ちたことを示すテスト単位の固定コード。未実行・照合不一致は件数だけで表す。
 const failedTestCodeSchema = z.enum([
   'REQUIRED_NOT_CLEAN_PASS',
-  'LEGACY_EXTRA_RESULT_FAILED',
   'VITEST_NOT_CLEAN_PASS',
 ]);
 const MAX_FAILED_TESTS = 20;
@@ -179,15 +178,12 @@ const findFailedAttempts = (
  */
 export const toPublicFailedTests = (
   issues: readonly { code: string; subject: string }[],
-  plan: Pick<VerificationPlan, 'requirements' | 'allowedExtraTests'>,
+  plan: Pick<VerificationPlan, 'requirements'>,
   stages: readonly Pick<VerificationStageResult, 'report'>[],
 ) => {
   const attempts = findFailedAttempts(stages);
   const declared = new Map(
-    [...plan.requirements, ...plan.allowedExtraTests].map((entry) => [
-      entry.key,
-      entry,
-    ]),
+    plan.requirements.map((entry) => [entry.key, entry]),
   );
   const reported = new Set<string>();
   const failedTests: z.infer<typeof failedTestSchema>[] = [];
