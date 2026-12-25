@@ -136,6 +136,7 @@ const approveAsCreator = async ({ actors, session, journal }: Fixture) => {
       approveApplicationAction(
         session.sessionId,
         actors.applicant.identity.appUserId,
+        'PLAYER',
       ),
   );
   expect(result.success).toBe(true);

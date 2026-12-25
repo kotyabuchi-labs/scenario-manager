@@ -534,13 +534,14 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。ブラウザーでは、主催者が申請管理で承認したあと、申請者に承認の通知が届き、通知から開いた画面で参加者としてスケジュールを提出できることを確認する。",
+        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。GM の枠の申請を承認すると申請者がセッションの GM になる。前の GM がいれば入れ替わり、参加していればその参加が辞退済みになって、交代の通知（KEEPER_REPLACED）が前の GM に1件できる。前の GM が自分で承認したときは通知を作らず、どちらでも辞退の通知は作らない。前の GM が作成者なら主催者のまま残る。ほかの GM の枠の参加者は残る。2件を同時に承認しても、GM は1人だけになる。ブラウザーでは、主催者が申請管理で承認したあと、申請者に承認の通知が届き、通知から開いた画面で参加者としてスケジュールを提出できることを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.application-approved",
           ".claude/requirements/requirements-notifications.md#notifications.create.schedule-requested-on-approval",
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",
-          "src/app/(main)/sessions/participantAdapter.ts:182"
+          "src/app/(main)/sessions/participantAdapter.ts:182",
+          "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
         ],
         "executions": [
           {
@@ -660,11 +661,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "承認できるのは作成者とGMだけ。作成者の承認は成功し、匿名はログイン要求、非参加者・申請者本人・承認済み参加者は権限なしで拒否する。拒否時は申請・参加行・親状態を保持し、再検証を要求しない。Action境界の観測とする。",
+        "expectation": "承認できるのは作成者とGMだけ。作成者の承認は成功し、匿名はログイン要求、非参加者・申請者本人・承認済み参加者は権限なしで拒否する。拒否時は申請・参加行・親状態を保持し、再検証を要求しない。Action境界の観測とする。GM が入れ替わったあとは、作成者でない前の GM を権限なしで拒否し、申請は申請中のまま残る。申請者が自分の申請を直接書き換えて、確定や別の枠に変えることも拒否する。",
         "basis": [
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",
-          "src/app/(main)/sessions/participantAdapter.ts:182"
+          "src/app/(main)/sessions/participantAdapter.ts:182",
+          "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
         ],
         "executions": [
           {
@@ -744,7 +746,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "形の正しくないセッションIDと申請者IDを、認証と更新の前に理由別に拒否し、申請・参加行・親状態を保持して再検証を要求しない。",
+        "expectation": "形の正しくないセッションIDと申請者IDを、認証と更新の前に理由別に拒否し、申請・参加行・親状態を保持して再検証を要求しない。主催者が画面で見ていた枠と申請の枠が違うときは、枠が変わったことを理由に拒否し、申請は申請中のまま残る。",
         "basis": [
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",

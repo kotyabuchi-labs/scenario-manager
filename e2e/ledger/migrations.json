@@ -587,6 +587,31 @@
       ]
     },
     {
+      "base": "fa1642abbd2e1a019aca065bf9852648f25b8c3a",
+      "policy": [
+        {
+          "deltaId": "2004b43dce4eeeae787cab8c661f71ab38bfbdaf70bf9c0d4f069863cf47f24e",
+          "reason": "画面で見ていた枠から変わった申請の承認を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/sessions/participantAdapter.ts"
+        },
+        {
+          "deltaId": "82560ed10948220964fbf5ed7e4447a1c828813390bfd64a6153b58c22befa67",
+          "reason": "入れ替わったあとの前の GM の承認と、申請者による枠の変更を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        },
+        {
+          "deltaId": "eb41ee0b26dabe1ee8f6545d9bd1c7741ebb1a946363a352dc5a66d2bb254373",
+          "reason": "入れ替わったあとの前の GM の拒否の操作を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        },
+        {
+          "deltaId": "edc9ef40690f0c2de9063c95bfac1d08cf4b86e014a2a01711d496c8ff790d3e",
+          "reason": "GM の枠の申請を承認すると GM が決まる・入れ替わる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        }
+      ]
+    },
+    {
       "base": "0821100892d3a013a201702803d6e8b914ab8269",
       "policy": [
         {
@@ -971,51 +996,6 @@
     {
       "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
       "policy": []
-    },
-    {
-      "base": "9494c60bfee6d0161ec8446343bbbb299d70eef4",
-      "policy": [
-        {
-          "deltaId": "0987f4861e97731a5ddef662bb1265b40549e372217b8d7abf6ce8ad4e32ed47",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "0e3d422bd54b517bcb6a60ebb2f92b664f82342a224eb12a1cff5a8c4b154a4c",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "185ee85ab53611fc505fc236d004cde83de92669e741fb611c38a48b4c98db74",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "2f65cde80c8b56ce844ab21c2b9e3c5a43f0e0d39d53bde90145cd70c07d056c",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "3a10c49dbdc79bf97e00af08f4384658d62dcaf53370e326b2a828a221c25a8a",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "762e44adc75b0fb1b763ad83c0218eaeb35d4327b4a2cd51a062c305646d2827",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "be04df0f9c64550ca33f87b591c1b9fd3da46cd2725e56fcf71c05bf243855f1",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "faac012540208995cddf3c2eb695b4b6db460a5baf272f225f0d3a769d05a918",
-          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        }
-      ]
     },
     {
       "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",

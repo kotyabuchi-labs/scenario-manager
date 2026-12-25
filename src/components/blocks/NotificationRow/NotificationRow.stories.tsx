@@ -52,6 +52,16 @@ export const ParticipantWithdrawn: Story = {
   args: { notification: notificationExamples.participantWithdrawn },
 };
 
+export const KeeperReplaced: Story = {
+  name: 'GM が交代した',
+  args: { notification: notificationExamples.keeperReplaced },
+};
+
+export const KeeperReplacedFollowersOnly: Story = {
+  name: 'GM が交代した（フォロワーのみ）',
+  args: { notification: notificationExamples.keeperReplacedFollowersOnly },
+};
+
 export const ScheduleRequestedOnApproval: Story = {
   name: 'スケジュールの提出の依頼',
   args: { notification: notificationExamples.scheduleRequestedOnApproval },

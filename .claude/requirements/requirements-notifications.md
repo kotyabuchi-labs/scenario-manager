@@ -202,7 +202,7 @@ GM（募集したセッションの作成者）:
 - id: notifications.list.open-marks-read
   kind: behavior
   status: active
-  statement: 未読の通知の行を押すと、その通知は既読として表示される
+  statement: 移る先のある未読の通知の行を押すと、その通知は既読として表示される
 - id: notifications.list.open-marks-read-persists
   kind: behavior
   status: active
@@ -614,6 +614,10 @@ GM（募集したセッションの作成者）:
   rejected:
     - 1行目だけにする: 日程の日時やコメントの中身を見るために、毎回画面を移る必要がある
     - 種類ごとの決まった案内文: 対象の中身が分からない
+- id: notifications.decision.no-link-row-read
+  status: accepted
+  decision: 移る先の無い通知の行は、1件ずつ既読にする操作を持たない。「すべて既読にする」で既読にする
+  reason: 行を押せるものとして読み上げない（notifications.a11y.no-link-row）。ごく少ない種類のためだけに、行の中のボタンを足さない
 - id: notifications.decision.cascade-on-target-delete
   status: accepted
   decision: 対象（セッション・フィードバック・コメント）を削除すると、その通知も削除する
