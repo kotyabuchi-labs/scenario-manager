@@ -330,8 +330,8 @@ describe('DesktopHeader', () => {
           );
           await selectLogout(user);
 
-          const [alert] = await screen.findAllByRole('alert');
-          expect(alert).toHaveTextContent(LOGOUT_FAILED);
+          const message = await screen.findByText(LOGOUT_FAILED);
+          expect(message.closest('[aria-live="polite"]')).not.toBeNull();
           expect(screen.queryByText(/Failed to fetch/)).toBeNull();
           unmount();
         }

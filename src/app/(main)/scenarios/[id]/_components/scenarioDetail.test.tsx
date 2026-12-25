@@ -723,11 +723,11 @@ describe('お気に入りとプレイ済み', () => {
         async ({ name, option, action, errorMessage, initial }) => {
           action.mockResolvedValueOnce(err({ message: errorMessage }));
           const { user } = await openDetail({ [option]: initial });
-          expect(screen.queryByRole('alert')).toBeNull();
+          expect(screen.queryByText(errorMessage)).toBeNull();
           await user.click(toggle(name));
           const message = await screen.findByText(errorMessage);
           expect(message).toBeVisible();
-          expect(message.closest('[role="alert"]')).toBeInTheDocument();
+          expect(message.closest('[aria-live="polite"]')).toBeInTheDocument();
           await waitFor(() => expect(isPressed(name)).toBe(String(initial)));
 
           const respond = holdSave({ action });
