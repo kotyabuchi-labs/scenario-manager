@@ -169,9 +169,6 @@ describe('ScenarioDetailPanel', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: '動画を登録する' }),
-    ).not.toBeInTheDocument();
-    expect(
       screen.queryByRole('button', { name: 'レビューを書く' }),
     ).not.toBeInTheDocument();
   });
@@ -294,19 +291,15 @@ describe('ScenarioDetailPanel', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('プレイ済みでは投稿導線を表示し、ネタバレ本文は操作するまで隠す', async () => {
+  it('レビューのネタバレ本文は操作するまで隠す', async () => {
     const user = userEvent.setup();
     render(
       <ScenarioDetailPanel
         {...defaultProps}
-        isPlayed
         reviews={[reviewFixture]}
         reviewTotalCount={1}
       />,
     );
-    expect(
-      screen.getByRole('button', { name: '動画を登録する' }),
-    ).toBeInTheDocument();
     expect(screen.getByText('探索と会話を楽しめました。')).toBeInTheDocument();
     expect(
       screen.queryByText('失踪事件の真相に驚きました。'),

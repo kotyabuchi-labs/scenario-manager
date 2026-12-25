@@ -7,6 +7,7 @@ export const reviewByAuthor = {
     role: 'PL',
   },
   review: {
+    createdAt: '2026-11-05T12:00:00Z',
     rating: 5,
     openComment: '静かな雰囲気の中で少しずつ真相に近づく体験が良かったです。',
     spoilerComment: '手紙を読み返してから、最後の選択が変わりました。',
@@ -17,10 +18,10 @@ export const reviewForScenario = {
   header: {
     kind: 'scenario',
     scenario: { scenarioId: 'library', name: '雨音の図書館' },
-    createdAt: '2026-11-08T15:00:00Z',
     role: 'PL',
   },
   review: {
+    createdAt: '2026-11-08T15:00:00Z',
     rating: 5,
     openComment: reviewByAuthor.review.openComment,
     spoilerComment: null,
@@ -31,10 +32,10 @@ export const spoilerReviewForScenario = {
   header: {
     kind: 'scenario',
     scenario: { scenarioId: 'deep-sea', name: '深海より還る声' },
-    createdAt: '2026-09-28T10:00:00Z',
     role: 'GM',
   },
   review: {
+    createdAt: '2026-09-28T10:00:00Z',
     rating: 4,
     openComment: null,
     spoilerComment:

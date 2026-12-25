@@ -26,7 +26,7 @@ const createVideo = (
 const open = (videos: VideoLinkWithSession[]) => {
   const user = userEvent.setup();
   const { unmount } = render(
-    <VideoSection headingId="videos" videos={videos} isPlayed={false} />,
+    <VideoSection headingId="videos" videos={videos} />,
   );
   return { user, unmount };
 };
@@ -119,6 +119,41 @@ describe('動画の一覧', () => {
       }
     },
   );
+});
+
+describe('動画のサイトの判定', () => {
+  it('ホスト名が YouTube・ニコニコ動画のときだけ、そのサイトの動画として出す', () => {
+    const sites = [
+      ['https://youtube.com/watch?v=aoi', 'YouTube動画'],
+      ['https://music.youtube.com/watch?v=aoi', 'YouTube動画'],
+      ['https://youtu.be/aoi', 'YouTube動画'],
+      ['https://nicovideo.jp/watch/sm9', 'ニコニコ動画'],
+      ['https://sp.nicovideo.jp/watch/sm9', 'ニコニコ動画'],
+      ['https://example.com/youtube.com/watch?v=aoi', '動画リンク'],
+      ['https://example.com/?v=aoi&from=youtu.be', '動画リンク'],
+      ['https://youtube.com.example.com/watch?v=aoi', '動画リンク'],
+      ['https://notyoutube.com/watch?v=aoi', '動画リンク'],
+      ['https://example.com/nicovideo.jp/watch/sm9', '動画リンク'],
+      ['youtube.com/watch?v=aoi', '動画リンク'],
+    ] as const;
+    open(
+      sites.map(([videoUrl], index) =>
+        createVideo(`投稿者${index + 1}`, { videoUrl }),
+      ),
+    );
+
+    for (const [index, [url, title]] of sites.entries()) {
+      expect(
+        inRow(index + 1).queryByRole('link', {
+          name: `${title}（投稿者${index + 1}の投稿、${index + 1}件目）`,
+        }),
+        url,
+      ).toBeInTheDocument();
+      const image = row(index + 1).querySelector('img');
+      if (title === 'YouTube動画') expect(image, url).toBeInTheDocument();
+      else expect(image, url).toBeNull();
+    }
+  });
 });
 
 describe('動画のネタバレ', () => {

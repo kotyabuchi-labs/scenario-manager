@@ -141,7 +141,7 @@ describe('toSearchParams', () => {
       expect(result.scenarioName).toBeUndefined();
     });
 
-    it('minPlayerのみ指定時はデフォルトmaxを使用', () => {
+    it('minPlayerのみ指定時は上限を渡さない', () => {
       const parsed = {
         ...DEFAULT_FILTER,
         systems: [],
@@ -159,10 +159,10 @@ describe('toSearchParams', () => {
 
       const result = toSearchParams(parsed);
 
-      expect(result.playerCount).toEqual({ min: 4, max: 20 });
+      expect(result.playerCount).toEqual({ min: 4 });
     });
 
-    it('maxPlayerのみ指定時はデフォルトminを使用', () => {
+    it('maxPlayerのみ指定時は下限を渡さない', () => {
       const parsed = {
         ...DEFAULT_FILTER,
         systems: [],
@@ -180,10 +180,10 @@ describe('toSearchParams', () => {
 
       const result = toSearchParams(parsed);
 
-      expect(result.playerCount).toEqual({ min: 1, max: 6 });
+      expect(result.playerCount).toEqual({ max: 6 });
     });
 
-    it('minPlaytimeのみ指定時はデフォルトmaxを使用', () => {
+    it('minPlaytimeのみ指定時は上限を渡さない', () => {
       const parsed = {
         ...DEFAULT_FILTER,
         systems: [],
@@ -201,10 +201,10 @@ describe('toSearchParams', () => {
 
       const result = toSearchParams(parsed);
 
-      expect(result.playtime).toEqual({ min: 3, max: 240 });
+      expect(result.playtime).toEqual({ min: 3 });
     });
 
-    it('maxPlaytimeのみ指定時はデフォルトminを使用', () => {
+    it('maxPlaytimeのみ指定時は下限を渡さない', () => {
       const parsed = {
         ...DEFAULT_FILTER,
         systems: [],
@@ -222,28 +222,7 @@ describe('toSearchParams', () => {
 
       const result = toSearchParams(parsed);
 
-      expect(result.playtime).toEqual({ min: 1, max: 6 });
-    });
-
-    it('複数日セッション（48時間以上）もデフォルトmax(240)を使用', () => {
-      const parsed = {
-        ...DEFAULT_FILTER,
-        systems: [],
-        tags: [],
-        minPlayer: null,
-        maxPlayer: null,
-        minPlaytime: 48,
-        maxPlaytime: null,
-        q: '',
-        author: '',
-        is: null,
-        unmatched: [],
-        sort: 'newest' as const,
-      };
-
-      const result = toSearchParams(parsed);
-
-      expect(result.playtime).toEqual({ min: 48, max: 240 });
+      expect(result.playtime).toEqual({ max: 6 });
     });
   });
 

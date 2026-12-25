@@ -2,7 +2,6 @@ import { isNil } from 'ramda';
 
 import { baselineSchema } from './baseline';
 import { captureInputs, compareInputs } from './fingerprint';
-import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { captureGitSnapshot } from './gitSnapshot';
 import { projectInventoryV1, serializeInventoryV1 } from './inventory';
@@ -85,18 +84,6 @@ export const resolveSurfaceMigrationOrigin = ({
   if (eventPolicy?.event === 'pull_request')
     verifyBootstrapApproval(
       { base: staticBaseSha, head, digest: coreBaselineDigest },
-      bootstrapApproval,
-    );
-  else if (eventPolicy?.event === 'push')
-    verifyGithubPushBootstrapApproval(
-      {
-        event: 'push',
-        repository: eventPolicy.repository,
-        ref: eventPolicy.eventRef,
-        before: staticBaseSha,
-        head,
-        baselineDigest: coreBaselineDigest,
-      },
       bootstrapApproval,
     );
   else throw new Error('UI初期移行の静的比較元にv1成果物がありません。');

@@ -525,27 +525,19 @@ describe('変更選択の準備境界', () => {
   });
 
   it.each([
-    ...(
-      [
-        'pull_request',
-        'merge_group',
-        'push',
-        'schedule',
-        'workflow_dispatch',
-      ] as const
-    ).flatMap((event) =>
-      [false, true].map((deferRunnerSelection) => ({
-        event,
-        deferRunnerSelection,
-      })),
+    ...(['pull_request', 'merge_group', 'workflow_dispatch'] as const).flatMap(
+      (event) =>
+        [false, true].map((deferRunnerSelection) => ({
+          event,
+          deferRunnerSelection,
+        })),
     ),
   ])('$event の静的比較・Git採取・実行方針とplanner共有 ($deferRunnerSelection)', async ({
     event,
     deferRunnerSelection,
   }) => {
     const isPullRequest = event === 'pull_request';
-    const isComparison =
-      isPullRequest || event === 'push' || event === 'merge_group';
+    const isComparison = event !== 'workflow_dispatch';
     const staticSha = isComparison ? revisions.base : revisions.head;
     const impactBase = isPullRequest ? 'd'.repeat(40) : null;
     const eventPolicy = githubEventPolicySchema.parse({
@@ -555,15 +547,19 @@ describe('変更選択の準備境界', () => {
       eventRef: isPullRequest
         ? 'refs/pull/1/merge'
         : event === 'merge_group'
-          ? `refs/heads/gh-readonly-queue/main/pr-1-${revisions.head}`
-          : 'refs/heads/main',
+          ? `refs/heads/gh-readonly-queue/develop/pr-1-${revisions.head}`
+          : 'refs/heads/develop',
       head: revisions.head,
       staticBase: {
         kind: isComparison ? 'comparison' : 'self',
         sha: staticSha,
       },
       impactBase,
-      execution: isPullRequest ? 'changed-plus-smoke' : 'full-required',
+      execution: isPullRequest
+        ? 'direct-plus-smoke'
+        : event === 'merge_group'
+          ? 'static-only'
+          : 'full-required',
     });
     const ciRevisions = {
       base: staticSha,
@@ -637,8 +633,12 @@ describe('変更選択の準備境界', () => {
     expect(result.revisions).toEqual(ciRevisions);
     expect(result.eventPolicy).toEqual(eventPolicy);
     if (isPullRequest) {
-      expect(result.decision.mode).toBe('docs-only');
-      expect(vi.mocked(provePandaOutputs)).toHaveBeenCalledOnce();
+      expect(result.decision.mode).toBe(
+        deferRunnerSelection ? 'direct' : 'docs-only',
+      );
+      expect(vi.mocked(provePandaOutputs)).toHaveBeenCalledTimes(
+        deferRunnerSelection ? 0 : 1,
+      );
     } else {
       expectFull(result, 'FORCED_FULL');
       expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
@@ -660,7 +660,7 @@ describe('変更選択の準備境界', () => {
     });
   };
 
-  it('develop向けのPRは、CIの計画でだけ直接関係の選択を使う', async () => {
+  it('PRは、CIの計画でだけ直接関係の選択を使う', async () => {
     useEventPolicy({
       event: 'pull_request',
       eventRef: 'refs/pull/1/merge',
@@ -682,7 +682,7 @@ describe('変更選択の準備境界', () => {
     expect(local.decision.mode).toBe('docs-only');
   });
 
-  it('developのキューは差分を選ばず、全件の計画を分割に渡す', async () => {
+  it('キューは差分を選ばず、全件の計画を分割に渡す', async () => {
     useEventPolicy({
       event: 'merge_group',
       eventRef: `refs/heads/gh-readonly-queue/develop/pr-1-${revisions.head}`,

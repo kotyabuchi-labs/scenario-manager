@@ -45,38 +45,35 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 | イベント | 静的比較 | runtime |
 | --- | --- | --- |
-| PR → main | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 選択required＋固定smoke（Storybook）。変更選択がlegacyを要すときだけ全legacy-local |
-| PR → develop | PR → main と同じ | 直接関係するrequired（appを除く）＋固定smoke。legacy-localは流さない。関係を決められない分は、6時間ごとの全件に回す（[差分選択](e2e-selection.md) の「develop向けのPR」） |
-| merge_group（developのマージキュー） | 組の親。mainと同じ確かめ方 | 流さない（`static-only`）。台帳・lint・型だけ |
-| merge_group（mainのマージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 全required＋全legacy-local （PRのCIが同じ中身・同じ比較元で全件を通っていれば省く。下の `reuse`） |
+| PR → develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 直接関係するrequired（appを除く）＋固定smoke（Storybook）。legacy-localは流さない。関係を決められない分は、6時間ごとの全件に回す（[差分選択](e2e-selection.md) の「PRのCI」） |
+| merge_group（developのマージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 流さない（`static-only`）。台帳・lint・型・道具のテストだけ |
 | workflow_dispatch（developの6時間ごとの全件と、hotfixの全件） | 選んだrefのイベントSHA自身 | 全required＋全legacy-local |
 
-main・developへのpushと定期実行（schedule）では流さない。マージキューが検査したコミットがそのまま入り、developの全件は次の仕組みで起動するため。
+main・developへのpushと定期実行（schedule）では流さない。マージキューが検査したコミットがそのまま入り、developの全件は次の仕組みで起動するため。mainに向くPRでも流さず、`release-gate.yml` が確かめる。
 
-欠落・不正なイベント、shallow history、HEAD不一致、複数merge-baseは失敗する。pushでbeforeがzeroまたはGit objectとして存在しないときは、静的診断の `historicalComparison` が `unavailable` になる。beforeが存在しても比較元にbaselineが未導入なら `baseline-not-introduced` と記録する。いずれもpush専用の外部承認 `E2E_LEDGER_BOOTSTRAP_APPROVAL` が必要で、event、repository、ref、before、head、現行baseline digestを実行ごとに照合する。破損・非commit・Git実行失敗を不存在扱いしない。
+欠落・不正なイベント、shallow history、HEAD不一致、複数merge-baseは失敗する。破損・非commit・Git実行失敗を不存在扱いしない。
 
-merge_groupとpushで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
+merge_groupで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
 
-初回PRでbaseにbaselineとlegacy目録の両方が未導入なら、既存M1の外部承認 `{base, head, digest}` を必要とする。承認されたHEADに含まれる固定祖先 `933c68933c82578e54019f5ca924fbaafcd8c08b` の目録を使い、祖先関係とsmokeキーの固定digestを各jobで検査する。manifestに由来を残し、初回は全requiredへ広げる。一方だけの欠落、承認不一致、origin不在、同数のキー入替えは失敗する。このPR承認をpushの別tupleへ流用しない。承認値の登録は本実装では行わない。
+初回PRでbaseにbaselineとlegacy目録の両方が未導入なら、既存M1の外部承認 `{base, head, digest}` を必要とする。承認されたHEADに含まれる固定祖先 `933c68933c82578e54019f5ca924fbaafcd8c08b` の目録を使い、祖先関係とsmokeキーの固定digestを各jobで検査する。manifestに由来を残し、初回はapp以外の全requiredへ広げる。一方だけの欠落、承認不一致、origin不在、同数のキー入替えは失敗する。承認値の登録は本実装では行わない。
 
 ### developの全件とリリースの検査
 
-- `full-test-kick.yml` が、developへのpushのたびと1時間おきに「流す時期か」だけを判定し、時期なら `test.yml` をdevelopで起動する（`.github/scripts/full-test/kick.cjs`）。流すのは、先端が前回の全件から変わり、前回の開始から6時間以上たち、ほかの全件が動いていないとき。落ちたSHAも自動では流し直さない。手で止めた全件は数えない。既定のブランチがdevelopになるまでは動かない。
+- `full-test-kick.yml` が、developへのpushのたびと1時間おきに「流す時期か」だけを判定し、時期なら `test.yml` をdevelopで起動する（`.github/scripts/full-test/kick.cjs`）。流すのは、先端が前回の全件から変わり、前回の開始から6時間以上たち、ほかの全件が動いていないとき。落ちたSHAも自動では流し直さない。手で止めた全件は数えない。
 - `full-test-report.yml` が、最新の全件が落ちたらラベル「全件テスト失敗」のIssueを1件作るか追記し、通ったら閉じる。前に通ったコミットからの差分と、その間に入ったPRを載せる。揺れと判断したときはrunの **Re-run all jobs** で流し直す。
 - `release-gate.yml`（job `Release gate`）が、mainに向いた `release/`・`hotfix/` のPRを確かめる。テストは流し直さず、headと同じSHAで通った `workflow_dispatch` の全件があること、今のmainとマージした結果の中身がheadと同じこと、本番用にビルドできることを見る。hotfixは `gh workflow run test.yml --ref hotfix/<名前>` で全件を流してから検査を流し直す。mainが進んでも検査は自動では流れないので、マージの直前にも流し直す。
 
 同じPRに新しいpushが来ると、古い実行を止める（`concurrency`）。止めた実行では最終ゲートも飛ばし、次の実行をすぐ始める。PR以外の実行は互いに止めず、手で止めたときも最終ゲートが合否を出す。
 
-developのキュー（`static-only`）では、`quality` は `check:ci` と `typecheck` だけを流し、`reuse`・`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。実行方針は組のref（`gh-readonly-queue/develop/`）から決め、refと食い違う方針の計画は拒否する。
+developのキュー（`static-only`）では、`quality` は `check:ci`・`typecheck`・`test:e2e-tools` だけを流し（道具のテストは台帳の件数を直書きしていて、別々に件数を変えたPRの組み合わせで落ちるため）、`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。方針はイベントの種類から決まり、食い違う方針の計画は拒否する。
 
 実行は次のjobに分ける。
 
-0. `reuse`（mainのmerge_groupだけ）: 組が「組の親へのマージコミット」で、中身（tree）がPRのheadと同じで、PRのheadで成功したTest workflowの計画（`e2e-plan` artifact）が組の親を比較元にした全件（`effectivePlanDigest` が `fullPlanDigest` と同じ）なら、`reuse=true` を出す（`scripts/e2e/mergeQueueReuse.ts`）。このとき1〜5を飛ばし、6は照合せずに成功だけを返す。PRのCIは普段は差分で絞った実行なので、多くの組は全件を流す。前に別のPRがある、最新のmainを取り込んでいない、判断に失敗した、のいずれも全件に倒す。
 1. `planner`: M1、全登録収集、変更選択、閉包、分割manifestの作成。
 2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
 4. `e2e-integration`・`e2e-isolated`・`e2e-storybook`: manifestの非app必須登録をprofileごとに独立したrunnerで実行。
-5. `e2e-legacy-desktop`・`e2e-legacy-mobile`: app必須登録とlegacy extrasをPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRで変更選択がshardを要さないときは、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
+5. `e2e-legacy-desktop`・`e2e-legacy-mobile`: app必須登録とlegacy extrasをPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
 lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
@@ -85,9 +82,9 @@ lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外
 
 失敗したworkflowを再実行するときはActionsの **Re-run all jobs** を選ぶ。失敗jobだけを再実行すると、新しいattemptに成功済みjobの成果物がないため照合できない。
 
-PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、mainのマージキューと、developの6時間ごとの全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
+PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、developの6時間ごとの全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
-PRでlegacy-localを絞るのは待ち時間を減らすためで、変更選択がlegacyを要さないPRでは、app全体に効く不具合をマージキュー以降の全件実行で初めて見つけることがある。main向けのPRでは、不明な変更を全件へ広げる。develop向けのPRでは広げず、後の全件実行に回す（[差分選択](e2e-selection.md) の「develop向けのPR」）。閉包後にowner境界で分け、app必須とlegacy extrasを混同しない。全件時は元の計画と全shardのexact keyの和が一致する。
+PRでappとlegacy-localを流さないのは待ち時間を減らすためで、app全体に効く不具合は6時間ごとの全件で初めて見つかることがある。関係を判断できない変更も広げず、全件に回す（[差分選択](e2e-selection.md) の「PRのCI」）。閉包後にowner境界で分け、app必須とlegacy extrasを混同しない。全件時は元の計画と全shardのexact keyの和が一致する。
 
 ## 成果物と合否の限界
 

@@ -56,7 +56,7 @@ export const decideSkip = (input: {
   if (!state.complete)
     return { skip: false, reason: '前回は撮れなかった Story があった' };
   if (state.baseSha !== input.baseSha)
-    return { skip: false, reason: '比較元（main との分岐点）が変わった' };
+    return { skip: false, reason: '比較元（取り込み先との分岐点）が変わった' };
   if (isMissing(changedFiles))
     return { skip: false, reason: '前回の head が今の履歴に無い' };
   const relevant = new Set(state.relevantFiles);

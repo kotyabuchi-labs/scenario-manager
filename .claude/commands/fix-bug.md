@@ -82,10 +82,10 @@ description: バグ修正をTDDアプローチで行う。テストケースの�
 特定すべき情報:
 | 情報 | 例 |
 |------|-----|
-| 該当コンポーネント | `SearchForm.tsx` |
-| 該当関数/メソッド | `handleSearch()` |
-| 関連スキーマ | `searchFormSchema` |
-| 関連テストファイル | `searchFormSchema.test.ts` |
+| 該当コンポーネント | `ScenarioForm.tsx` |
+| 該当関数/メソッド | `onSubmit()` |
+| 関連スキーマ | `scenarioFormSchema` |
+| 関連テストファイル | `scenarios/new/__tests__/schema.test.ts` |
 
 ---
 
@@ -140,12 +140,13 @@ pnpm vitest <related-test-file>
 #### Step 3.1: バグを再現するテストを書く
 
 ```typescript
-describe('searchFormSchema', () => {
+describe('scenarioFormSchema', () => {
   // 既存のテスト...
 
   // 🐛 バグ再現テスト（このテストが失敗することを確認）
   it('空文字列はundefinedに変換される（BUG-123修正）', () => {
-    const result = searchFormSchema.safeParse({
+    const result = scenarioFormSchema.safeParse({
+      ...validValues,
       minPlayer: '',
       maxPlayer: '',
     });
@@ -270,12 +271,12 @@ z.preprocess で空文字列・null・undefinedを事前にundefinedに変換
    - 追加: 3件
 
 ### 影響範囲
-- `src/app/(main)/scenarios/_components/schema.ts`
+- `src/app/(main)/scenarios/new/_components/schema.ts`
 ```
 
 #### Step 6.2: Issue の更新（必要に応じて）
 
-バグが GitHub Issue に起票されていた場合は、修正内容と追加したテストを Issue にコメントし、マージ後に閉じる（`gh issue comment` / `gh issue close`）。
+バグが GitHub Issue に起票されていた場合は、修正内容と追加したテストを Issue にコメントし、develop にマージしたあとに閉じる（`gh issue comment` / `gh issue close`）。
 
 
 ---

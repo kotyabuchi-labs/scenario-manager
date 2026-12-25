@@ -8,7 +8,6 @@ import {
   ciShardEnvelopeSchema,
 } from '../ciPartitionSchema';
 import { inputFingerprintSchema } from '../fingerprint';
-import { selectionReason } from '../selectionSchema';
 import { digestVerificationPlan } from '../verificationPlanDigest';
 import { verificationReceiptSchema } from '../verificationReceiptSchema';
 import {
@@ -17,7 +16,11 @@ import {
   verificationStageResultSchema,
 } from '../verificationSchema';
 import { verifyResults } from '../verifyResults';
-import { ciPartitionFixture, fixtureInputDigest } from './ciPartition';
+import {
+  ciPartitionFixture,
+  fixtureInputDigest,
+  fullRunFixture,
+} from './ciPartition';
 
 const shardArtifacts = (
   id: CiShardId,
@@ -192,26 +195,23 @@ const shardArtifacts = (
   };
 };
 
-const partitionArtifacts = (legacy: 'run' | 'skip') => {
-  const input = ciPartitionFixture();
-  if (legacy === 'run') {
-    input.changeDecision.mode = 'partial';
-    input.changeDecision.requestedRequiredKeys = [input.storyRow.key];
-    input.changeDecision.legacyPolicy = 'legacy-local';
-    input.changeDecision.reasons = [selectionReason('UNKNOWN_CHANGE')];
-  }
-  const { manifest, plans } = createCiPartitionManifest(input);
-  return {
-    input,
-    manifest,
-    plans,
-    storybook: shardArtifacts('storybook', manifest, plans.storybook),
-  };
-};
-
-/** PRで変更選択がlegacyを要し、全app登録と全legacy extrasも流した分割実行の成果物。 */
+/**
+ * 全件の実行で、全app登録と全legacy extrasも流した分割実行の成果物。
+ * shardArtifactsは専用DBのfixture・actorの証拠を作れないので、isolatedの登録を抜いた計画にする。
+ */
 export const ciPartitionArtifactsFixture = () => {
-  const { input, manifest, plans, storybook } = partitionArtifacts('run');
+  const full = fullRunFixture();
+  const input = {
+    ...full,
+    fullPlan: {
+      ...full.fullPlan,
+      requirements: full.fullPlan.requirements.filter(
+        ({ profile }) => profile !== 'isolated',
+      ),
+    },
+  };
+  const { manifest, plans } = createCiPartitionManifest(input);
+  const storybook = shardArtifacts('storybook', manifest, plans.storybook);
   return {
     ...input,
     manifest,
@@ -241,7 +241,9 @@ export const ciPartitionArtifactsFixture = () => {
 
 /** PRの文書のみの変更でlegacy-localが空になり、そのjobを飛ばした分割実行の成果物。 */
 export const ciPartitionSkippedLegacyFixture = () => {
-  const { input, manifest, storybook } = partitionArtifacts('skip');
+  const input = ciPartitionFixture();
+  const { manifest, plans } = createCiPartitionManifest(input);
+  const storybook = shardArtifacts('storybook', manifest, plans.storybook);
   return {
     ...input,
     manifest,

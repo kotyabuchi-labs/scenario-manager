@@ -59,7 +59,7 @@ const prRevisions = {
     head,
     staticBase: { kind: 'comparison', sha },
     impactBase: 'c'.repeat(40),
-    execution: 'changed-plus-smoke',
+    execution: 'direct-plus-smoke',
   },
 } as const;
 const inventory = inventoryV1Schema.parse({
@@ -210,40 +210,24 @@ describe('初期移行の固定観測元', () => {
     expect(() => resolveSurfaceMigrationOrigin(approved)).toThrow('祖先なし');
   });
 
-  it('初回pushではPR承認を流用せず実在するbeforeのpush承認を要求する', () => {
+  it('キューの組では、PRの初回承認があっても受け付けない', () => {
     vi.mocked(readRevisionFile).mockReturnValue(undefined);
-    const input = {
-      ...originInput,
-      revisions: {
-        ...revisions,
-        eventPolicy: {
-          ...prRevisions.eventPolicy,
-          event: 'push',
-          eventRef: 'refs/heads/main',
-          impactBase: null,
-          execution: 'full-required',
-        },
-      },
-    } as const;
     expect(() =>
       resolveSurfaceMigrationOrigin({
-        ...input,
+        ...originInput,
+        revisions: {
+          ...revisions,
+          eventPolicy: {
+            ...prRevisions.eventPolicy,
+            event: 'merge_group',
+            eventRef: `refs/heads/gh-readonly-queue/develop/pr-42-${head}`,
+            impactBase: null,
+            execution: 'static-only',
+          },
+        },
         bootstrapApproval: JSON.stringify({ base: sha, head, digest }),
       }),
-    ).toThrow('外部承認');
-    expect(
-      resolveSurfaceMigrationOrigin({
-        ...input,
-        bootstrapApproval: JSON.stringify({
-          event: 'push',
-          repository: 'example/repo',
-          ref: 'refs/heads/main',
-          before: sha,
-          head,
-          baselineDigest: digest,
-        }),
-      }).observationBaseSha,
-    ).toBe(SURFACE_MIGRATION_V1_ORIGIN);
+    ).toThrow('v1成果物がありません');
   });
 
   it('静的成果物が一部だけある場合は固定祖先へ戻らない', () => {
