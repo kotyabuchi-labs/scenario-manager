@@ -1402,5 +1402,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:6811a78a14f5c61b1b7164a2f3a7589a435165c0b329166e83d5f1c5f254b144",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオの検索に失敗するセッション詳細Storyで、基本情報の編集から開いたダイアログの「再試行」を押すと、失敗の表示が消えて候補が3件出る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

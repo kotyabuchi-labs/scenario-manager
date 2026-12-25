@@ -89,6 +89,8 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'user-detail-history-limit': { anonymous: 'anonymous' },
   'user-detail-recruitments': { 'confirmed-player': 'confirmed-player' },
   'user-detail-reviews': { anonymous: 'anonymous' },
+  'session-scenario-filter-outage': { 'creator-only': 'creator-only' },
+  'session-scenario-search-guest': { anonymous: 'anonymous' },
   'session-list-guest': { anonymous: 'anonymous' },
   'session-list-scope': {
     'creator-only': 'creator-only',

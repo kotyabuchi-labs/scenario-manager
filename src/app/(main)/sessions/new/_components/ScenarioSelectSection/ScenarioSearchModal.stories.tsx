@@ -1,6 +1,10 @@
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 
+import { searchScenariosForSessionAction } from '../../actions';
+import { SMART_FILTER_FAILED_MESSAGE } from '../../searchFailedMessages';
 import { ScenarioSearchModal } from './ScenarioSearchModal';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -61,5 +65,23 @@ export const NoSystems: Story = {
   args: {
     open: true,
     systems: [],
+  },
+};
+
+/**
+ * 絞り込みの条件を確認できなかった状態
+ */
+export const SmartFilterFailed: Story = {
+  name: '条件の確認の失敗',
+  args: { open: true, systems: [] },
+  beforeEach: () => {
+    mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
+      err({ message: SMART_FILTER_FAILED_MESSAGE }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const alert = await body.findByRole('alert');
+    await waitFor(() => expect(alert).toBeVisible());
   },
 };
