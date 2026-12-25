@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92#artboard-ScenarioEdit
-- 関連する計画: scenario-edit
+- 関連する計画: scenario-edit（be225827）
 
 ## 1. 目的
 
