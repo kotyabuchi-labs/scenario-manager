@@ -1694,6 +1694,23 @@
       ]
     },
     {
+      "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
+          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
+          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
+          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
+          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
+        }
+      ]
+    },
+    {
       "base": "c41214512fa0fd12c32210d11a8ded4ac5dcc9c1",
       "policy": [
         {

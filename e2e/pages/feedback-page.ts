@@ -60,18 +60,6 @@ export class FeedbackPage extends BasePage {
       .click();
   }
 
-  /** 最初のフィードバックカードの投票ボタンを取得 */
-  getVoteButton(cardIndex = 0) {
-    return this.feedbackCards
-      .nth(cardIndex)
-      .getByRole('button', { name: /投票/ });
-  }
-
-  /** フィードバックカードの投票数（投票ボタン内の読み上げ領域）を取得 */
-  getVoteCount(cardIndex = 0) {
-    return this.getVoteButton(cardIndex).locator('[aria-live="polite"]');
-  }
-
   /** フィードバックカードのタイトルリンクを取得 */
   getCardLink(cardIndex = 0) {
     return this.feedbackCards.nth(cardIndex).getByRole('link');

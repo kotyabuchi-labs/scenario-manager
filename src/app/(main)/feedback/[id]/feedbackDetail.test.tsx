@@ -767,6 +767,26 @@ describe('投票', () => {
     },
   );
 
+  it('一覧のカードで投票して取り消すと、票数が1増えてから元に戻る', async () => {
+    const { user } = await setupFeedback({
+      posts: [createPost(1, '一覧の声', { voteCount: 2 })],
+    });
+    await waitFor(() => expect(cardTitles()).toHaveLength(1));
+    const vote = () =>
+      card('一覧の声').getByRole('button', { name: '投票する' });
+    expect(vote()).toHaveTextContent(/^2$/);
+
+    await user.click(vote());
+    await waitFor(() => expect(vote()).toHaveAttribute('aria-pressed', 'true'));
+    expect(vote()).toHaveTextContent(/^3$/);
+
+    await user.click(vote());
+    await waitFor(() =>
+      expect(vote()).toHaveAttribute('aria-pressed', 'false'),
+    );
+    expect(vote()).toHaveTextContent(/^2$/);
+  });
+
   it(
     '押すと応答を待たずに票数と選択が変わり、応答までは押し直しても送らず、フォーカスも残る',
     {

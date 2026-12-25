@@ -2,51 +2,6 @@
   "schemaVersion": 1,
   "tests": [
     {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック一覧の投票",
-        "一覧で投票→取り消ししてもカウントが負にならない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-      "profile": "app",
-      "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
-      "serialGroup": null
-    },
-    {
       "file": "e2e/auth/import.spec.ts",
       "titlePath": [
         "インポートページ - Tier 1: ページ構造・バリデーション",
@@ -272,21 +227,6 @@
       "serialGroup": null
     },
     {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "serialGroup": null
-    },
-    {
       "file": "e2e/auth/scenario-new-banner.spec.ts",
       "titlePath": [
         "シナリオ新規登録 - インポート誘導バナー",
@@ -299,67 +239,6 @@
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
       "profile": "app",
       "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "スケジュール提出",
-        "スケジュールを追加して保存できる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-      "profile": "app",
-      "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック一覧の投票",
-        "一覧で投票→取り消ししてもカウントが負にならない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-      "profile": "app",
-      "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
       "serialGroup": null
     },
     {
@@ -588,21 +467,6 @@
       "serialGroup": null
     },
     {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "serialGroup": null
-    },
-    {
       "file": "e2e/auth/scenario-new-banner.spec.ts",
       "titlePath": [
         "シナリオ新規登録 - インポート誘導バナー",
@@ -616,22 +480,6 @@
       "profile": "app",
       "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
       "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "スケジュール提出",
-        "スケジュールを追加して保存できる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-      "profile": "app",
-      "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
     }
   ],
   "registered": [
@@ -2092,6 +1940,24 @@
       "file": "e2e/auth/feedback.spec.ts",
       "titlePath": [
         "フィードバック一覧",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "228f205f2279619fd1c3abd804ec44b9d85e0f4c7d181cdf985bd9695ed3f84a",
+      "serialGroup": null,
+      "caseId": "redesign-feedback-list",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/feedback.spec.ts",
+      "titlePath": [
+        "フィードバック一覧",
         "カードをクリックすると詳細ページに遷移する"
       ],
       "project": "chromium-auth",
@@ -2320,6 +2186,24 @@
       "serialGroup": null,
       "caseId": "redesign-home-sections",
       "variant": "new-scenarios",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/home.spec.ts",
+      "titlePath": [
+        "ホームダッシュボード",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "948e283c9f0c14c618a186b840b484af4d663a975710b2cfcaf81efae7bb0fa0",
+      "serialGroup": null,
+      "caseId": "redesign-home-sections",
+      "variant": "a11y",
       "binding": "main"
     },
     {
@@ -2589,6 +2473,24 @@
       "serialGroup": null,
       "caseId": "legacy-profile-public-link",
       "variant": "visible",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/profile.spec.ts",
+      "titlePath": [
+        "プロフィール設定",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "7e264f64e56825de81b70b81905332ee38b60e45f9ed6fa1c29fb72918771c14",
+      "serialGroup": null,
+      "caseId": "redesign-auth-profile-edit",
+      "variant": "a11y",
       "binding": "main"
     },
     {
@@ -3201,6 +3103,25 @@
       "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
       "caseId": "legacy-session-cancel-confirmation",
       "variant": "cancelled",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/session-lifecycle.spec.ts",
+      "titlePath": [
+        "セッションライフサイクル",
+        "スケジュール提出",
+        "スケジュールを追加して保存できる"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
+      "profile": "app",
+      "fingerprint": "7dd485bbffaa08ec907d2967cb979a84875d7f799f07a116f68302b7cc4ea07f",
+      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
+      "caseId": "legacy-session-confirm-recommendation",
+      "variant": "submit-availability",
       "binding": "main"
     },
     {
@@ -5039,6 +4960,24 @@
       "file": "e2e/auth/feedback.spec.ts",
       "titlePath": [
         "フィードバック一覧",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "228f205f2279619fd1c3abd804ec44b9d85e0f4c7d181cdf985bd9695ed3f84a",
+      "serialGroup": null,
+      "caseId": "redesign-feedback-list",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/feedback.spec.ts",
+      "titlePath": [
+        "フィードバック一覧",
         "カードをクリックすると詳細ページに遷移する"
       ],
       "project": "mobile-chrome-auth",
@@ -5267,6 +5206,24 @@
       "serialGroup": null,
       "caseId": "redesign-home-sections",
       "variant": "new-scenarios",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/home.spec.ts",
+      "titlePath": [
+        "ホームダッシュボード",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "948e283c9f0c14c618a186b840b484af4d663a975710b2cfcaf81efae7bb0fa0",
+      "serialGroup": null,
+      "caseId": "redesign-home-sections",
+      "variant": "a11y",
       "binding": "main"
     },
     {
@@ -5518,6 +5475,24 @@
       "serialGroup": null,
       "caseId": "legacy-profile-public-link",
       "variant": "visible",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/profile.spec.ts",
+      "titlePath": [
+        "プロフィール設定",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "7e264f64e56825de81b70b81905332ee38b60e45f9ed6fa1c29fb72918771c14",
+      "serialGroup": null,
+      "caseId": "redesign-auth-profile-edit",
+      "variant": "a11y",
       "binding": "main"
     },
     {
@@ -6112,6 +6087,25 @@
       "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
       "caseId": "legacy-session-cancel-confirmation",
       "variant": "cancelled",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/session-lifecycle.spec.ts",
+      "titlePath": [
+        "セッションライフサイクル",
+        "スケジュール提出",
+        "スケジュールを追加して保存できる"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
+      "profile": "app",
+      "fingerprint": "7dd485bbffaa08ec907d2967cb979a84875d7f799f07a116f68302b7cc4ea07f",
+      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
+      "caseId": "legacy-session-confirm-recommendation",
+      "variant": "submit-availability",
       "binding": "main"
     },
     {
