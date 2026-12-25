@@ -1,4 +1,5 @@
 import { atom } from 'jotai';
+import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 /**
@@ -14,15 +15,22 @@ export type SystemMessage = {
   level: MessageLevel;
   message: string;
   createdAt: number;
+  /** どの操作の結果か。同じ操作のメッセージは1つだけ残す */
+  operation: string | undefined;
 };
 
 /**
  * システムメッセージアクションの型定義
  */
 export type SystemMessageAction =
-  | { type: 'add'; level: MessageLevel; message: string }
+  | {
+      type: 'add';
+      level: MessageLevel;
+      message: string;
+      operation: string | undefined;
+    }
   | { type: 'remove'; id: string }
-  | { type: 'clear' };
+  | { type: 'removeByOperation'; operation: string };
 
 /**
  * システムメッセージのリストを管理するatom
@@ -31,9 +39,9 @@ export const systemMessagesAtom = atom<SystemMessage[]>([]);
 
 /**
  * システムメッセージを操作するための統合atom
- * - add: メッセージを追加
+ * - add: メッセージを追加（操作の結果なら、同じ操作の前の結果と置き換える）
  * - remove: 指定IDのメッセージを削除
- * - clear: 全メッセージをクリア
+ * - removeByOperation: 指定した操作の結果のメッセージを削除
  */
 export const systemMessageActionsAtom = atom(
   null,
@@ -47,8 +55,15 @@ export const systemMessageActionsAtom = atom(
           level: action.level,
           message: action.message,
           createdAt: Date.now(),
+          operation: action.operation,
         };
-        set(systemMessagesAtom, [...currentMessages, newMessage]);
+        set(systemMessagesAtom, [
+          ...currentMessages.filter(
+            (msg) =>
+              isNil(action.operation) || msg.operation !== action.operation,
+          ),
+          newMessage,
+        ]);
         break;
       }
       case 'remove': {
@@ -58,8 +73,11 @@ export const systemMessageActionsAtom = atom(
         );
         break;
       }
-      case 'clear': {
-        set(systemMessagesAtom, []);
+      case 'removeByOperation': {
+        set(
+          systemMessagesAtom,
+          currentMessages.filter((msg) => msg.operation !== action.operation),
+        );
         break;
       }
     }

@@ -6,7 +6,10 @@ import {
   markAllNotificationsReadAction,
   markNotificationReadAction,
 } from '@/app/(main)/notifications/actions';
-import { READ_ERROR_MESSAGE } from '@/app/(main)/notifications/messages';
+import {
+  READ_ERROR_MESSAGE,
+  readOperation,
+} from '@/app/(main)/notifications/messages';
 import { notificationKeys } from '@/app/(main)/notifications/notificationQueries';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
@@ -26,9 +29,10 @@ import type { Result } from '@/types/result';
 export const useSummaryRead = () => {
   const queryClient = useQueryClient();
   const [, startTransition] = useTransition();
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
 
   const markRead = (
+    operation: string,
     toRead: (summary: NotificationSummary) => NotificationSummary,
     save: () => Promise<Result<unknown, SaveFailure>>,
   ) => {
@@ -42,6 +46,7 @@ export const useSummaryRead = () => {
     // 取得中の値で書き換えを上書きしないよう、先に取得を止める
     void queryClient.cancelQueries({ queryKey: notificationKeys.summary });
     queryClient.setQueryData(notificationKeys.summary, next);
+    clearOperation(operation);
     startTransition(async () => {
       const result = await save();
       if (!result.success) {
@@ -49,6 +54,7 @@ export const useSummaryRead = () => {
         addMessage(
           'danger',
           saveFailureMessage(READ_ERROR_MESSAGE, result.error),
+          operation,
         );
       }
       // 保存の前に始まった取り直し（画面の移動など）が古い未読を書き戻すので、取り直す。
@@ -62,6 +68,7 @@ export const useSummaryRead = () => {
   return {
     markAllRead: () =>
       markRead(
+        readOperation('all'),
         ({ latest }) => ({
           unreadCount: 0,
           latest: latest.map((n) => ({ ...n, is_read: true })),
@@ -71,6 +78,7 @@ export const useSummaryRead = () => {
     markOneRead: (notification: NotificationItem) => {
       if (notification.is_read) return;
       markRead(
+        readOperation(notification.notification_id),
         ({ unreadCount, latest }) => ({
           unreadCount: Math.max(unreadCount - 1, 0),
           latest: latest.map((n) =>

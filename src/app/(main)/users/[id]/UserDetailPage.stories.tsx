@@ -1,5 +1,3 @@
-import { fn } from 'storybook/test';
-
 import {
   PageStoryFrame,
   pageStoryUser,
@@ -94,10 +92,9 @@ export const LoadingMobile: Story = {
 };
 
 const loadError = new Error('公開プロフィールの取得に失敗しました');
-const retry = fn();
 export const LoadError: Story = {
   name: 'エラー',
-  render: () => <UserDetailError error={loadError} retry={retry} />,
+  render: () => <UserDetailError error={loadError} retry={() => {}} />,
 };
 export const LoadErrorMobile: Story = {
   ...LoadError,
