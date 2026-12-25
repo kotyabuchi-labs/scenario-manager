@@ -54,7 +54,6 @@ const policy = {
 const artifacts = {
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
-  legacy: 'e2e/ledger/legacy-tests.generated.json',
 };
 const fixture = surfaceLedgerFixture();
 const inventory = inventoryFixture();
@@ -271,13 +270,6 @@ describe('初期移行のCI静的証跡', () => {
       diagnostics: inventory.diagnostics,
     });
     put(SURFACE_MIGRATION_V1_ORIGIN, artifacts.baseline, baseline);
-    put(SURFACE_MIGRATION_V1_ORIGIN, artifacts.legacy, {
-      schemaVersion: 1,
-      tests: [],
-      setups: [],
-      groups: [],
-      registered: [],
-    });
     save(SURFACE_MIGRATION_INTRODUCTION, { ...fixture, migration });
     put(SURFACE_MIGRATION_INTRODUCTION, artifacts.baseline, baseline);
     const pending = { schemaVersion: 1 as const, items: [] };

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { createLegacyManifestFixture } from './fixtures/legacyManifest';
+import {
+  createLegacyManifestFixture,
+  currentLegacyFixture,
+} from './fixtures/legacyManifest';
 import { legacyKey } from './legacy';
 import {
   testRegistrationsSchema,
@@ -9,7 +12,7 @@ import {
 
 describe('tag で結んだ test の登録目録', () => {
   it('列挙した目録から、tag の付いた登録と serial suite だけを写す', () => {
-    const legacy = createLegacyManifestFixture();
+    const legacy = currentLegacyFixture(createLegacyManifestFixture());
     const [registered] = legacy.registered;
     if (registered === undefined) throw new Error('fixture不足');
     const untagged = {
@@ -46,9 +49,7 @@ describe('tag で結んだ test の登録目録', () => {
   });
 
   it('同じ登録の重複と、フィールドと合わない key を拒否する', () => {
-    const { tests, groups } = toTestRegistrations(
-      createLegacyManifestFixture(),
-    );
+    const { tests, groups } = createLegacyManifestFixture();
     const [first] = tests;
     if (first === undefined) throw new Error('fixture不足');
     const parse = (rows: typeof tests) =>

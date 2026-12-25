@@ -16,7 +16,7 @@ import {
   ciPartitionManifestSchema,
   ciShardIdSchema,
 } from './ciPartitionSchema';
-import { type LegacyManifest, legacyKey } from './legacy';
+import { legacyKey } from './legacy';
 import { projectSelection } from './projectSelection';
 import {
   type SelectionDecision,
@@ -31,13 +31,14 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { GithubEventPolicy } from './githubEventSchema';
+import type { TestRegistrations } from './testRegistrations';
 import type { VerificationPlan } from './verificationSchema';
 
 const SMOKE_CASE = 'scenario-search-reset';
 
 type LedgerInputs = {
   ledger: Ledger;
-  legacy: LegacyManifest;
+  legacy: TestRegistrations;
   smokeReference?: CiSmokeReference;
   surfaceMigrationHistoryDigest?: string;
 };
@@ -137,10 +138,10 @@ const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
 
 const assertAppRegistrations = (
   app: VerificationPlan,
-  legacy: LegacyManifest,
+  legacy: TestRegistrations,
 ) => {
   const registered = new Map(
-    legacy.registered
+    legacy.tests
       .filter(({ profile }) => profile === 'app')
       .map((entry) => [entry.key, entry]),
   );

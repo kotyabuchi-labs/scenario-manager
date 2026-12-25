@@ -17,7 +17,6 @@ type SurfaceMigrationRevisions = {
 type SurfaceV1Artifacts = {
   inventory: string;
   baseline: string;
-  legacy: string;
 };
 
 type SurfaceMigrationOrigin = {
@@ -49,11 +48,7 @@ export const resolveSurfaceMigrationOrigin = ({
   )
     throw new Error('UI初期移行には履歴比較のある固定イベントが必要です。');
   const staticBaseSha = assertGitCommit(root, base);
-  const v1Artifacts = [
-    artifacts.inventory,
-    artifacts.baseline,
-    artifacts.legacy,
-  ];
+  const v1Artifacts = [artifacts.inventory, artifacts.baseline];
   const present = v1Artifacts.filter(
     (path) => !isNil(readRevisionFile(root, staticBaseSha, path)),
   ).length;
