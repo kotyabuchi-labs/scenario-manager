@@ -207,3 +207,29 @@ test(
     }
   },
 );
+
+test(
+  '合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている',
+  {
+    tag: ['@case:scenario-create-entry', '@variant:creator', '@binding:main'],
+  },
+  async ({ scenarioCreateFixture: { tagName }, asActor }) => {
+    const page = await (await asActor('creator-only')).newPage();
+    const list = new ScenariosPage(page);
+    const dialog = page.getByRole('dialog', {
+      name: 'シナリオを登録',
+      exact: true,
+    });
+
+    for (const [link, pathname] of [
+      ['手動で入力', '/scenarios/new'],
+      ['URLから読み込む', '/scenarios/import'],
+    ] as const) {
+      await list.goto(`?q=${encodeURIComponent(`無い話 ${tagName}`)}`);
+      await page.getByRole('button', { name: 'シナリオを登録する' }).click();
+      await dialog.getByRole('link', { name: link }).click();
+      await expect(page).toHaveURL((url) => url.pathname === pathname);
+      await expect(dialog).toHaveCount(0);
+    }
+  },
+);

@@ -216,7 +216,12 @@ const getFavoriteScenarioIds = async (
   }
 };
 
-/** シナリオに閲覧者のお気に入り状態を付与し、取得エラー時は未登録として表示する。 */
+/** お気に入りの状態を確認できなかったことを付ける。 */
+export const withUnknownFavorites = <T extends object>(
+  scenarios: readonly T[],
+) => scenarios.map((scenario) => ({ ...scenario, isFavorite: null }));
+
+/** シナリオに閲覧者のお気に入り状態を付与する。取得エラー時は、未登録と区別して null にする。 */
 export const withScenarioFavorites = async <
   T extends Pick<ScenarioCardData, 'scenarioId'>,
 >(
@@ -235,9 +240,10 @@ export const withScenarioFavorites = async <
   if (!favorites.success) {
     getAppLogger(['app', 'scenarios'])
       .error`お気に入りの取得に失敗しました ${favorites.error}`;
+    return withUnknownFavorites(scenarios);
   }
 
-  const favoriteIds = new Set(favorites.success ? favorites.data : []);
+  const favoriteIds = new Set(favorites.data);
   return scenarios.map((scenario) => ({
     ...scenario,
     isFavorite: favoriteIds.has(scenario.scenarioId),

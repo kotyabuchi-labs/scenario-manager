@@ -69,6 +69,11 @@ export const Favorited: Story = {
   args: { scenario: { ...baseScenario, isFavorite: true } },
 };
 
+/** お気に入りの状態を確認できなかったとき（未登録に見せないよう、ハートを出さない） */
+export const FavoriteUnknown: Story = {
+  name: 'お気に入りを確認できない',
+  args: { scenario: { ...baseScenario, isFavorite: null } },
+};
 export const Preview: Story = {
   name: 'プレビュー',
   args: { scenario: previewScenario, titleLevel: 'h3' },
