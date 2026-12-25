@@ -39,6 +39,7 @@ const render = (ui: Parameters<typeof renderComponent>[0]) => {
 const defaultProps = {
   scenarioId: 'scn_01',
   isLoggedIn: true,
+  canEdit: false,
   isFavorite: false,
   isPlayed: false,
   onSetFavorite: async () => ok(undefined),

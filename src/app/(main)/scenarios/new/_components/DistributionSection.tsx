@@ -3,8 +3,11 @@
 import { useId } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { LinkIcon } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { creationSections } from '../creationSections';
+import { DuplicateScenarioLink } from './DuplicateScenarioLink';
+import * as styles from './styles';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { FormField } from '@/components/elements/form-field';
@@ -15,9 +18,14 @@ import type { ScenarioFormInput } from './schema';
 
 type DistributionSectionProps = {
   errors: FieldErrors<ScenarioFormInput>;
+  /** 配布URLが重なったシナリオ */
+  duplicateScenarioId?: string | undefined;
 };
 
-export const DistributionSection = ({ errors }: DistributionSectionProps) => {
+export const DistributionSection = ({
+  errors,
+  duplicateScenarioId,
+}: DistributionSectionProps) => {
   const { register } = useFormContext<ScenarioFormInput>();
   const headingId = useId();
   const urlErrorId = useId();
@@ -34,7 +42,7 @@ export const DistributionSection = ({ errors }: DistributionSectionProps) => {
         {label}
       </h2>
 
-      <div>
+      <div className={styles.fieldWithDuplicate}>
         <FormField
           id="distributeUrl"
           label="配布URL"
@@ -55,6 +63,9 @@ export const DistributionSection = ({ errors }: DistributionSectionProps) => {
             prefix={<LinkIcon size={18} aria-hidden="true" />}
           />
         </FormField>
+        {isNil(duplicateScenarioId) ? null : (
+          <DuplicateScenarioLink scenarioId={duplicateScenarioId} />
+        )}
       </div>
     </section>
   );

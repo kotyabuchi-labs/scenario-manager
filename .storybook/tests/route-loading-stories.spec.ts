@@ -16,6 +16,11 @@ const groups = [
         desktop: 'default',
       },
       {
+        label: 'シナリオ編集を読み込み中',
+        story: 'pages-scenarios-編集-components-scenarioeditloading',
+        desktop: 'default',
+      },
+      {
         label: 'セッション作成を読み込み中',
         story: 'pages-sessions-作成-components-newsessionloading',
         desktop: 'desktop',

@@ -32,7 +32,7 @@ const expectStarsUnchangedByPointer = async (stars: Locator) => {
 };
 
 test(
-  'シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる',
+  'シナリオ詳細の見出しで、募集の作成・編集・配布ページへ進み、お気に入り・プレイ済みを切り替えられる',
   {
     tag: [
       '@case:storybook-scenario-detail-actions',
@@ -75,6 +75,14 @@ test(
       await pressed.click();
       await expect(toggle).toHaveAttribute('aria-busy', 'false');
     }
+
+    await expect(
+      page.getByRole('link', { name: '編集', exact: true }),
+    ).toHaveCount(0);
+    await openStory(page, 'pages-scenarios-詳細--editable');
+    await expect(
+      page.getByRole('link', { name: '編集', exact: true }),
+    ).toHaveAttribute('href', '/scenarios/01ARZ3NDEKTSV4RRFFQ69G5FAV/edit');
   },
 );
 

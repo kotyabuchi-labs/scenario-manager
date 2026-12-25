@@ -5,6 +5,7 @@ import FeedbackError from './feedback/[id]/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import ScenarioError from './scenarios/(browse)/[id]/error';
+import ScenarioEditError from './scenarios/[id]/edit/error';
 import ScenarioNewError from './scenarios/new/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
@@ -24,6 +25,7 @@ const RouteErrorScreens = () => {
   const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [scenarioRetries, setScenarioRetries] = useState(0);
+  const [scenarioEditRetries, setScenarioEditRetries] = useState(0);
   const [scenarioNewRetries, setScenarioNewRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
@@ -78,6 +80,15 @@ const RouteErrorScreens = () => {
         <ScenarioNewError
           error={routeError}
           retry={() => setScenarioNewRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="シナリオの編集"
+        data-retry-count={scenarioEditRetries}
+      >
+        <ScenarioEditError
+          error={routeError}
+          retry={() => setScenarioEditRetries((count) => count + 1)}
         />
       </section>
       <section

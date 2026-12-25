@@ -820,5 +820,12 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:e0ed08a2e0881eb6ee1b6f3b0588c2008f43ea9ad61a2a2a059909303d5bb563",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx"
+    }
   }
 ]

@@ -6,6 +6,7 @@ import {
 } from './adapter';
 import { scenarioFormSchema } from './new/_components/schema';
 import { normalizeDistributeUrl } from './normalizeDistributeUrl';
+import { DUPLICATE_MESSAGES } from './saveFailedMessages';
 
 import { toActionFailure } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
@@ -16,11 +17,6 @@ import type { Scenario } from './interface';
 import type { ScenarioFormValues } from './new/_components/schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
-
-const DUPLICATE_MESSAGES = {
-  name: '同じシステムに同名のシナリオが既に登録されています',
-  distributeUrl: 'この配布URLのシナリオは既に登録されています',
-} as const satisfies Partial<Record<keyof ScenarioFormValues, string>>;
 
 /** 重なった欄と、既にあるシナリオ */
 type ScenarioDuplicate = {

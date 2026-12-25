@@ -221,7 +221,17 @@
       },
       {
         "id": "common.error.unknown-outcome-ui",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "登録の応答を受け取れないとき、入力を保ったまま、結果を確認できなかったことと、一覧を開いて確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "scenario-new-unknown"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.unregistered-prompt",
@@ -237,7 +247,7 @@
     }
   },
   {
-    "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
+    "target": "surface:aba4493567bb27662ce3c61c8464cc4f95e848e9a73b73031ca8d334ad367f30",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
@@ -543,5 +553,19 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:487fc82458b54dc44dc2b4813c379d8fbfe4e9099d01d11a48e2d2a97d7f964f",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/DuplicateScenarioLink.tsx"
+    }
+  },
+  {
+    "target": "surface:b65742f3eea41121825a0e2b1b5ec8b29f22dd50eaad8c58da6d0575bcbd3338",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/DuplicateScenarioLink.tsx"
+    }
   }
 ]

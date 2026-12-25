@@ -5700,6 +5700,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/scenario-edit.spec.ts",
+      "titlePath": [
+        "登録したシナリオを詳細の「編集」から直すと、詳細を開き直しても、一覧を開いても、直した内容が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-edit.spec.ts\",[\"登録したシナリオを詳細の「編集」から直すと、詳細を開き直しても、一覧を開いても、直した内容が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "12af4ffdf9e99659dbfaf8da3c2e4842d9c79707435d015c88b132f27ae382c2",
+      "serialGroup": null,
+      "caseId": "scenario-edit-persists",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/schedule-confirmation-errors.spec.ts",
       "titlePath": [
         "21枠の確定を実Actionが拒否し、編集候補と旧確定枠の全値を保つ"
@@ -6257,6 +6274,23 @@
       "fingerprint": "19ee547453945ba14ae94b3e78f6e38ad9a30482f9f64d2ac52f3f2dc1f8c534",
       "serialGroup": null,
       "caseId": "scenario-create-thumbnail-removed",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-edit.spec.ts",
+      "titlePath": [
+        "登録したシナリオを詳細の「編集」から直すと、詳細を開き直しても、一覧を開いても、直した内容が出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-edit.spec.ts\",[\"登録したシナリオを詳細の「編集」から直すと、詳細を開き直しても、一覧を開いても、直した内容が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "12af4ffdf9e99659dbfaf8da3c2e4842d9c79707435d015c88b132f27ae382c2",
+      "serialGroup": null,
+      "caseId": "scenario-edit-persists",
       "variant": "creator",
       "binding": "main"
     },
@@ -8781,15 +8815,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "8画面のエラーと再試行を1920pxで確認する"
+        "9画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"8画面のエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"9画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "9bcff3a53f4cb866fcad3b76f3f52657c7a729f0ba4bb42bb23f2a264e91545a",
+      "fingerprint": "71cde77d9923cc9cf597539283b451c134b2fbf726e1920c0881278c45ccd520",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -8798,15 +8832,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "8画面のエラーと再試行を390pxで確認する"
+        "9画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"8画面のエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"9画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "9bcff3a53f4cb866fcad3b76f3f52657c7a729f0ba4bb42bb23f2a264e91545a",
+      "fingerprint": "71cde77d9923cc9cf597539283b451c134b2fbf726e1920c0881278c45ccd520",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",
@@ -8823,7 +8857,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"入力画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
+      "fingerprint": "50584f4ef34080504c5e71f9e202ac89d1ef0f8c73b760beafbca4a02c81996b",
       "serialGroup": null,
       "caseId": "storybook-route-loading-forms",
       "variant": "desktop",
@@ -8840,7 +8874,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"入力画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
+      "fingerprint": "50584f4ef34080504c5e71f9e202ac89d1ef0f8c73b760beafbca4a02c81996b",
       "serialGroup": null,
       "caseId": "storybook-route-loading-forms",
       "variant": "mobile",
@@ -8857,7 +8891,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"日程画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
+      "fingerprint": "50584f4ef34080504c5e71f9e202ac89d1ef0f8c73b760beafbca4a02c81996b",
       "serialGroup": null,
       "caseId": "storybook-route-loading-schedule",
       "variant": "desktop",
@@ -8874,7 +8908,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"日程画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
+      "fingerprint": "50584f4ef34080504c5e71f9e202ac89d1ef0f8c73b760beafbca4a02c81996b",
       "serialGroup": null,
       "caseId": "storybook-route-loading-schedule",
       "variant": "mobile",
@@ -8891,7 +8925,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"詳細画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
+      "fingerprint": "50584f4ef34080504c5e71f9e202ac89d1ef0f8c73b760beafbca4a02c81996b",
       "serialGroup": null,
       "caseId": "storybook-route-loading-detail",
       "variant": "desktop",
@@ -8908,7 +8942,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"詳細画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
+      "fingerprint": "50584f4ef34080504c5e71f9e202ac89d1ef0f8c73b760beafbca4a02c81996b",
       "serialGroup": null,
       "caseId": "storybook-route-loading-detail",
       "variant": "mobile",
@@ -8968,15 +9002,15 @@
     {
       "file": ".storybook/tests/scenario-detail-operations.spec.ts",
       "titlePath": [
-        "シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる"
+        "シナリオ詳細の見出しで、募集の作成・編集・配布ページへ進み、お気に入り・プレイ済みを切り替えられる"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の見出しで、募集の作成・編集・配布ページへ進み、お気に入り・プレイ済みを切り替えられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "a1d61b51a9dfa846c75c25ccabd70395b5abcc978e86392dc8ab00396ec58fb6",
+      "fingerprint": "45c6d7a2aae8d07036cd10b351073f11d312a0a02a5a3c55e5454bbb29fd5791",
       "serialGroup": null,
       "caseId": "storybook-scenario-detail-actions",
       "variant": "desktop-1920",
@@ -9068,6 +9102,91 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/scenario-edit-form.spec.ts",
+      "titlePath": [
+        "シナリオの編集で今の内容を直せて、直した内容が一覧のプレビューに映る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-edit-form.spec.ts\",[\"シナリオの編集で今の内容を直せて、直した内容が一覧のプレビューに映る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2a8a1ce5337bf1113a63235682a4b7e38608b186bd89e4c1ca48f3609ab6aa33",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-edit-inputs",
+      "variant": "filled-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-edit-form.spec.ts",
+      "titlePath": [
+        "シナリオの編集の画面に、色のコントラストを除くアクセシビリティ違反が無い（1920px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-edit-form.spec.ts\",[\"シナリオの編集の画面に、色のコントラストを除くアクセシビリティ違反が無い（1920px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9398cbff7f12737dcc9fccf0275e00465d8a86d0a2b1fd95a568b1ecdbf66dfe",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-edit-a11y",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-edit-form.spec.ts",
+      "titlePath": [
+        "シナリオの編集の画面に、色のコントラストを除くアクセシビリティ違反が無い（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-edit-form.spec.ts\",[\"シナリオの編集の画面に、色のコントラストを除くアクセシビリティ違反が無い（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9398cbff7f12737dcc9fccf0275e00465d8a86d0a2b1fd95a568b1ecdbf66dfe",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-edit-a11y",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-edit-form.spec.ts",
+      "titlePath": [
+        "シナリオの編集を保存すると保存中になって押せず、重複すると登録済みのシナリオへのリンクが出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-edit-form.spec.ts\",[\"シナリオの編集を保存すると保存中になって押せず、重複すると登録済みのシナリオへのリンクが出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "94b0d8a5d233c6db22da7348fbb9116ca17f35538506f73171ac5c5a9b38dad1",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-edit-submit",
+      "variant": "results-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-edit-form.spec.ts",
+      "titlePath": [
+        "シナリオを編集できない利用者には詳細に戻るリンクを、未ログインの利用者にはログインの案内を出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-edit-form.spec.ts\",[\"シナリオを編集できない利用者には詳細に戻るリンクを、未ログインの利用者にはログインの案内を出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "336d4e18fd91bad98323b3af324353cd890594bbbf1c66e2321cc9c19c78190f",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-edit-denied",
+      "variant": "denied-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/scenario-new-form.spec.ts",
       "titlePath": [
         "シナリオ登録の入力欄・選択・タグ・サムネイル・目次を操作でき、入力が一覧のプレビューに映る"
@@ -9099,6 +9218,23 @@
       "serialGroup": null,
       "caseId": "storybook-scenario-new-submit",
       "variant": "submitting-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-new-form.spec.ts",
+      "titlePath": [
+        "重複で登録できなかったとき、重なった欄の下に登録済みのシナリオへのリンクが出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-new-form.spec.ts\",[\"重複で登録できなかったとき、重なった欄の下に登録済みのシナリオへのリンクが出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "27341bf813ec5a5dac7f385b21c1dae2b83690ec211a34df43c24b05fea29f81",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-new-duplicate",
+      "variant": "duplicate-1920",
       "binding": "main"
     },
     {

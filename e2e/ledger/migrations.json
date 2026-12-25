@@ -1765,6 +1765,16 @@
           "reference": "src/app/(main)/scenarios/new/actions.ts"
         },
         {
+          "deltaId": "86f20e51e7d68dce02a0783d5c03e0bb592f50e7669fa987c07c9f2235e7851c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "cd19646cd9596f21ace04fd4980c6d1ae972a0216d884a5186c9dd42c1f6211c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
           "deltaId": "eb7619878910fdf7f7b0d83ef8ac16ce9a1eb23d38ee18ccfa13489f41448e09",
           "reason": "重複の拒否に既にあるシナリオのIDを返すことと末尾の / を区別しないこと、失敗した登録の画像を消すことの期待を書き足し、根拠のファイル名の変更に合わせた。今までの期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/scenario-create.json"

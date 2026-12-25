@@ -1,6 +1,4 @@
 [
   "scenarios.new.access.guest-return-after-login",
-  "scenarios.new.error.upload-failed",
-  "scenarios.new.validation.duplicate-name",
-  "scenarios.new.validation.duplicate-url"
+  "scenarios.new.error.upload-failed"
 ]
