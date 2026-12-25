@@ -1,3 +1,4 @@
+import { AuthSessionMissingError } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkUserNameAvailability, registerUser } from '../actions';
@@ -277,6 +278,31 @@ describe('registerUser', () => {
       success: false,
       error: 'ユーザー登録に失敗しました',
     });
+    expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
+  });
+
+  it('ログインが切れていたら、登録の失敗にログインが要ることを続けて返す', async () => {
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
+
+    expect(await registerUser(basicProfile)).toEqual({
+      success: false,
+      error: 'ユーザー登録に失敗しました。ログインが必要です',
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('認証の障害は記録し、未ログインとせずに固定文を返す', async () => {
+    const error = new Error('fetch failed');
+    getUser.mockResolvedValue({ data: { user: null }, error });
+
+    expect(await registerUser(basicProfile)).toEqual({
+      success: false,
+      error: 'ユーザー登録に失敗しました',
+    });
+    expect(rpc).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });
 

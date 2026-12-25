@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { updateProfile } from '../actions';
+import { updateDiscordDmPreference, updateProfile } from '../actions';
 
-const { getUser, save } = vi.hoisted(() => ({
+const { getUser, rpc, save } = vi.hoisted(() => ({
   getUser: vi.fn(),
+  rpc: vi.fn(),
   save: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
   createDbClient: async () => ({
+    rpc,
     from: () => ({
       update: () => ({ eq: () => ({ select: () => ({ single: save }) }) }),
     }),
@@ -66,5 +68,24 @@ describe('updateProfile の失敗', () => {
       error: { message: 'ユーザーIDは2文字以上で入力してください' },
     });
     expect(save).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateDiscordDmPreference の失敗', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('利用者を確認できなければ、保存せずにその理由を返す', async () => {
+    const failure = {
+      success: false,
+      error: {
+        reason: 'unavailable',
+        message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+      },
+    };
+    getUser.mockResolvedValue(failure);
+    expect(await updateDiscordDmPreference(true)).toEqual(failure);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

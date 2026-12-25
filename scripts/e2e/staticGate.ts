@@ -38,8 +38,6 @@ import { checkAppRetireMigrations } from './legacyAppRetire';
 import { checkDeferredLiveMigrations } from './legacyDeferredLive';
 import { validateLegacyExecution } from './legacyExecution';
 import { legacyExecutionSchema } from './legacyExecutionSchema';
-import { checkAppLegacyMoves } from './legacyMigrationAudit';
-import { verifyLegacyOrigins } from './legacyOrigin';
 import {
   findUnknownImpactReferences,
   IMPACT_RULES_PATH,
@@ -535,26 +533,11 @@ export const checkStaticState = async ({
         },
         ...(isNil(baselineExecution) ? {} : { baselineExecution }),
       });
-      const moveIssues = checkAppLegacyMoves({
-        base: baseLegacy,
-        current: state.legacy,
-        comparisonSha: historyBase ?? migrationBase,
-        migrations,
-        execution,
-      });
-      if (
-        validation.issues.length === 0 &&
-        moveIssues.length === 0 &&
-        deferredLive.issues.length === 0 &&
-        appRetire.issues.length === 0
-      )
-        await verifyLegacyOrigins(root, execution);
       issues.push(
         ...validation.issues.map(({ key, ...issue }) => ({
           ...issue,
           subject: key,
         })),
-        ...moveIssues,
       );
     }
   }

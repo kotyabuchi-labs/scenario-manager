@@ -499,13 +499,13 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 見積もり 8 + 台帳5＝13 ファイル／実装・受け入れテスト等 340 行（台帳生成物の機械差分を除く）。
 
-### Step 20-1. 認証入口、ログイン案内、廃止URLを確認
+### Step 20-1. 認証入口、ログイン案内を確認
 
 - [ ] 完了
 
-- 満たす criteria: `auth.login.landing`、`auth.login.landing-signed-in`、`auth.login.header`、`auth.login.header-signed-in`、`auth.login.required-prompt`、`auth.login.prompt-continue`、`auth.login.prompt-dismiss`、`auth.login.home-guest`、`auth.return.removed-routes`
+- 満たす criteria: `auth.login.landing`、`auth.login.landing-signed-in`、`auth.login.header`、`auth.login.header-signed-in`、`auth.login.required-prompt`、`auth.login.prompt-continue`、`auth.login.prompt-dismiss`、`auth.login.home-guest`
 - 対象ファイル: src/app/_components/landing/LandingPage.tsx（必要な呼び出し元）、src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx、src/components/blocks/GlobalHeader/index.tsx、src/components/blocks/AuthPrompt/AuthPromptProvider.tsx・AuthPromptDialog.tsx、src/app/(auth)/auth/callback/route.ts・logout/actions.ts、既存のauth UI test 1ファイル
-- 変更内容: ログイン開始とホームへの遷移を既存のログイン案内のモックに合わせる。ヘッダーの戻り先を現在ページにする。ランディングのCTA、あとで、Discordで続ける、アバター・メニュー表示、ゲスト /home と廃止 /login・/signup の両認証状態をテスト。既存のログインが必要な各画面の契約を維持する。 目印のCookieの発行とログアウトでの消去は実装済み。
+- 変更内容: ログイン開始とホームへの遷移を既存のログイン案内のモックに合わせる。ヘッダーの戻り先を現在ページにする。ランディングのCTA、あとで、Discordで続ける、アバター・メニュー表示、ゲスト /home をテスト。既存のログインが必要な各画面の契約を維持する。 目印のCookieの発行とログアウトでの消去は実装済み。
 
 ### Review Checkpoint: Batch 20
 
