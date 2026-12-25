@@ -36,7 +36,7 @@ pre-commit:
     - name: req-viewer
       run: pnpm req-viewer || echo "要件と台帳のビュワーの再生成に失敗しました（コミットは続けます）。pnpm req-viewer で確かめてください"
 
-# main を取り込んだあとも、要件や台帳が変わっていればビュワーを作り直す
+# develop を取り込んだあとも、要件や台帳が変わっていればビュワーを作り直す
 post-merge:
   jobs:
     # 取り込みで pnpm-lock.yaml が変わっていれば、依存をそろえる（scripts/e2e/ensureDeps.mjs）。

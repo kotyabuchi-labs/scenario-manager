@@ -39,4 +39,4 @@ argument-hint: "[機能名 | Issue番号]"
 ## Step 3. 完了報告
 
 - PR の URL、満たした criteria と、不足として残した criteria（ID と理由。⑤のとおり Issue にしたもの）
-- 対応した Issue があれば、マージ後に閉じるようコメントする（`gh issue comment`）
+- 対応した Issue があれば、develop に入ったら閉じるようコメントする（`gh issue comment`）
