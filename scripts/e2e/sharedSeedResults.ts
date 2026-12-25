@@ -2,15 +2,15 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { discoveryTestSchema } from './discoverySchema';
-import { legacyKey } from './legacy';
 import {
-  createLegacySelection,
-  legacyAppEntries,
-  validateLegacyDiscovery,
-} from './legacySelection';
+  createSharedSeedSelection,
+  sharedSeedAppEntries,
+  validateSharedSeedDiscovery,
+} from './sharedSeedSelection';
+import { registrationKey } from './testRegistrationDiscovery';
 import { readTestTags } from './testTags';
 
-import type { LegacySelectionInput } from './legacySelection';
+import type { SharedSeedSelectionInput } from './sharedSeedSelection';
 
 // Playwright 1.57は実行時annotationへ宣言位置を付加する。
 // 位置の形を検証した後、台帳が定義するtype/descriptionだけへ正規化する。
@@ -93,19 +93,22 @@ export const SKIPPING_ANNOTATIONS = new Set([
 ]);
 
 /** 選んだ登録ごとの最終結果。retryの生行を重複投入しない。 */
-export const legacyResultSchema = z.strictObject({
+export const sharedSeedResultSchema = z.strictObject({
   key: z.string().min(1),
   fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   status,
   expectedStatus: status,
   annotations: discoveryTestSchema.shape.annotations,
 });
-export const legacyResultsSchema = z.array(legacyResultSchema);
-type LegacyResult = z.infer<typeof legacyResultSchema>;
+export const sharedSeedResultsSchema = z.array(sharedSeedResultSchema);
+type SharedSeedResult = z.infer<typeof sharedSeedResultSchema>;
 
 /** 選んだ登録が、重複も過不足も無く、すべて素の成功で終わったかを確かめる。 */
-const checkProject = (input: LegacySelectionInput, results: LegacyResult[]) => {
-  const selection = createLegacySelection(input);
+const checkProject = (
+  input: SharedSeedSelectionInput,
+  results: SharedSeedResult[],
+) => {
+  const selection = createSharedSeedSelection(input);
   const entries = new Map(selection.entries.map((entry) => [entry.key, entry]));
   const issues: string[] = [];
   const seen = new Set<string>();
@@ -147,10 +150,10 @@ const checkProject = (input: LegacySelectionInput, results: LegacyResult[]) => {
  * 公式JSON reportの一project分だけを検査する。fingerprintはreportに存在しないため、
  * 現在のguard付きdiscoveryと旧台帳の一致を確認してから付与する。
  */
-export const parseLegacyProjectResults = (
-  input: LegacySelectionInput & { report: unknown },
-): LegacyResult[] => {
-  const selection = createLegacySelection(input);
+export const parseSharedSeedProjectResults = (
+  input: SharedSeedSelectionInput & { report: unknown },
+): SharedSeedResult[] => {
+  const selection = createSharedSeedSelection(input);
   const report = reportSchema.parse(input.report);
   const projects = report.config.projects.filter(
     (project) => project.name === input.project,
@@ -159,7 +162,7 @@ export const parseLegacyProjectResults = (
   if (projects.length !== 1 || isNil(project))
     throw new Error('reportのproject設定が一致しません。');
   const entries = new Map(selection.entries.map((entry) => [entry.key, entry]));
-  const results: LegacyResult[] = [];
+  const results: SharedSeedResult[] = [];
   let expected = 0;
   let skipped = 0;
   const visit = (
@@ -181,7 +184,7 @@ export const parseLegacyProjectResults = (
         test.projectId !== project.id
       )
         throw new Error('reportに別projectまたは不正なattemptがあります。');
-      const key = legacyKey('app', {
+      const key = registrationKey('app', {
         project: input.project,
         file: `e2e/${file}`,
         titlePath: [...titles, spec.title],
@@ -234,16 +237,16 @@ export const parseLegacyProjectResults = (
 };
 
 /** 部分project成功を全体成功にせず、projectごとに選んだ登録をすべて照合する。 */
-export const aggregateLegacyResults = (
-  input: Omit<LegacySelectionInput, 'project'> & {
+export const aggregateSharedSeedResults = (
+  input: Omit<SharedSeedSelectionInput, 'project'> & {
     projects: { project: string; results: unknown }[];
     /** CIの固定planから導いた実行project。指定しない場合は従来の全projectを要求する。 */
     verifiedProjects?: readonly string[];
   },
-): LegacyResult[] => {
-  const { legacy } = validateLegacyDiscovery(input);
+): SharedSeedResult[] => {
+  const { registrations } = validateSharedSeedDiscovery(input);
   const allProjects = new Set(
-    legacyAppEntries(legacy).map((entry) => entry.project),
+    sharedSeedAppEntries(registrations).map((entry) => entry.project),
   );
   const expected = new Set(input.verifiedProjects ?? allProjects);
   if (
@@ -254,12 +257,12 @@ export const aggregateLegacyResults = (
   )
     throw new Error('集約projectが未知または重複しています。');
   const seen = new Set<string>();
-  const results: LegacyResult[] = [];
+  const results: SharedSeedResult[] = [];
   for (const value of input.projects) {
     if (seen.has(value.project) || !expected.has(value.project))
       throw new Error('集約projectが未知または重複しています。');
     seen.add(value.project);
-    const partial = legacyResultsSchema.parse(value.results);
+    const partial = sharedSeedResultsSchema.parse(value.results);
     checkProject({ ...input, project: value.project }, partial);
     results.push(...partial);
   }
@@ -269,4 +272,4 @@ export const aggregateLegacyResults = (
   return results;
 };
 
-export type { LegacyResult };
+export type { SharedSeedResult };

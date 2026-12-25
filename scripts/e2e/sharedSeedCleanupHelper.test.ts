@@ -26,7 +26,7 @@ afterEach(() => {
 describe('旧E2Eの後始末の接続先', () => {
   it('専用環境の外では、アプリの接続設定を使わず通信前に止める', async () => {
     await expect(cleanupE2ESession('01SESSION')).rejects.toThrow(
-      'test:e2e:legacy:local',
+      'test:e2e:shared-seed:local',
     );
     expect(createClient).not.toHaveBeenCalled();
   });

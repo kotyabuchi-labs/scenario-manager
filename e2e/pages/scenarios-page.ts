@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { legacyFilterTagName } from '../fixtures/fixtureSchema';
+import { sharedSeedFilterTagName } from '../fixtures/fixtureSchema';
 import { sharedSeedContextFromEnvironment } from '../fixtures/sharedSeedContext';
 import { BasePage } from './base-page';
 
@@ -176,7 +176,7 @@ export class ScenariosPage extends BasePage {
     const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
     if (!ownerTag) throw new Error('絞り込みタグの所有設定がありません。');
 
-    const name = legacyFilterTagName(ownerTag);
+    const name = sharedSeedFilterTagName(ownerTag);
     const group = this.filters.getByRole('group', {
       name: 'タグ',
       exact: true,

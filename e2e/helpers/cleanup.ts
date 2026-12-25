@@ -28,6 +28,6 @@ export function generateE2ESessionName(base: string): string {
 export async function cleanupE2ESession(sessionId: string): Promise<void> {
   const local = sharedSeedContextFromEnvironment();
   if (isNil(local))
-    throw new Error('pnpm test:e2e:legacy:local から実行してください。');
+    throw new Error('pnpm test:e2e:shared-seed:local から実行してください。');
   await cleanupSharedSeedSession(local.connection, local.context, sessionId);
 }

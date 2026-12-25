@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  createLegacyManifestFixture,
-  currentLegacyFixture,
-} from './fixtures/legacyManifest';
+  createTestRegistrationsFixture,
+  discoveredRegistrationsFixture,
+} from './fixtures/discoveredRegistrations';
 import {
-  aggregateLegacyResults,
-  parseLegacyProjectResults,
-} from './legacyResults';
-import { createLegacySelection } from './legacySelection';
+  aggregateSharedSeedResults,
+  parseSharedSeedProjectResults,
+} from './sharedSeedResults';
+import { createSharedSeedSelection } from './sharedSeedSelection';
 
 import type {
   JSONReportSpec,
@@ -22,15 +22,15 @@ const PROJECTS = [
   'chromium-auth',
   'mobile-chrome-auth',
 ];
-const legacy = createLegacyManifestFixture();
+const registrations = createTestRegistrationsFixture();
 const input = () => ({
-  legacy: structuredClone(legacy),
-  currentLegacy: currentLegacyFixture(legacy),
+  registrations: structuredClone(registrations),
+  discovered: discoveredRegistrationsFixture(registrations),
   project: 'chromium',
 });
 const reportFor = (project: string) => {
   const value = { ...input(), project };
-  const selection = createLegacySelection(value);
+  const selection = createSharedSeedSelection(value);
   const suites: JSONReportSuite[] = selection.entries.map((entry) => {
     const annotations = entry.annotations.map(({ type, description }) =>
       typeof description === 'string' ? { type, description } : { type },
@@ -155,12 +155,12 @@ const withNote = (test: JSONReportTest) => {
 describe('旧test公式JSON結果の照合', () => {
   it('選んだ登録の成功を、現在の目録のfingerprintとともに返す', () => {
     const { value, report } = reportFor('chromium-auth');
-    const results = parseLegacyProjectResults({ ...value, report });
+    const results = parseSharedSeedProjectResults({ ...value, report });
     expect(results).toHaveLength(2);
     for (const result of results) {
       expect(result.status).toBe('passed');
       expect(
-        value.currentLegacy.registered.find((entry) => entry.key === result.key)
+        value.discovered.registered.find((entry) => entry.key === result.key)
           ?.fingerprint,
       ).toBe(result.fingerprint);
     }
@@ -187,7 +187,7 @@ describe('旧test公式JSON結果の照合', () => {
       spec.tags = spec.tags.map((tag) =>
         tag.startsWith(`${mode}:`) ? `${mode}:different` : tag,
       );
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow();
+    expect(() => parseSharedSeedProjectResults({ ...value, report })).toThrow();
   });
   it('Playwright 1.57のlocation付きannotationを正規化して受理する', () => {
     const { value, report } = reportFor('mobile-chrome');
@@ -199,7 +199,7 @@ describe('旧test公式JSON結果の照合', () => {
         column: 10,
       });
     }
-    const results = parseLegacyProjectResults({ ...value, report });
+    const results = parseSharedSeedProjectResults({ ...value, report });
     expect(results).toHaveLength(3);
     expect(results.every((result) => result.status === 'passed')).toBe(true);
     expect(
@@ -226,7 +226,7 @@ describe('旧test公式JSON結果の照合', () => {
     if (!test) throw new Error('reportが空です。');
     withNote(test);
     withLocation(test, location);
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow();
+    expect(() => parseSharedSeedProjectResults({ ...value, report })).toThrow();
   });
 
   it('location正規化後もtestとattemptのannotation identity不一致を拒否する', () => {
@@ -240,7 +240,7 @@ describe('旧test公式JSON結果の照合', () => {
       ...annotation,
       description: '変更した理由',
     }));
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow(
+    expect(() => parseSharedSeedProjectResults({ ...value, report })).toThrow(
       'annotation',
     );
   });
@@ -257,7 +257,7 @@ describe('旧test公式JSON結果の照合', () => {
     attempt.annotations = [{ type }];
     report.stats.expected -= 1;
     report.stats.skipped += 1;
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow(
+    expect(() => parseSharedSeedProjectResults({ ...value, report })).toThrow(
       'RESULT_FAILED',
     );
   });
@@ -267,16 +267,21 @@ describe('旧test公式JSON結果の照合', () => {
       const { value, report } = reportFor(project);
       return {
         project,
-        results: parseLegacyProjectResults({ ...value, report }),
+        results: parseSharedSeedProjectResults({ ...value, report }),
       };
     });
     expect(projects[0]?.results).toHaveLength(3);
-    expect(aggregateLegacyResults({ ...input(), projects })).toHaveLength(10);
+    expect(aggregateSharedSeedResults({ ...input(), projects })).toHaveLength(
+      10,
+    );
     expect(() =>
-      aggregateLegacyResults({ ...input(), projects: projects.slice(0, 1) }),
+      aggregateSharedSeedResults({
+        ...input(),
+        projects: projects.slice(0, 1),
+      }),
     ).toThrow('全project');
     expect(() =>
-      aggregateLegacyResults({
+      aggregateSharedSeedResults({
         ...input(),
         projects: [...projects, ...projects.slice(0, 1)],
       }),
@@ -294,7 +299,7 @@ describe('旧test公式JSON結果の照合', () => {
       const { value, report } = reportFor(project);
       return {
         project,
-        results: parseLegacyProjectResults({ ...value, report }),
+        results: parseSharedSeedProjectResults({ ...value, report }),
       };
     });
     const [first, second] = projects;
@@ -306,7 +311,7 @@ describe('旧test公式JSON結果の照合', () => {
     if (mode === 'fingerprint') row.fingerprint = '0'.repeat(64);
     if (mode === 'failed') row.status = 'failed';
     if (mode === 'missing') first.results.shift();
-    expect(() => aggregateLegacyResults({ ...input(), projects })).toThrow(
+    expect(() => aggregateSharedSeedResults({ ...input(), projects })).toThrow(
       code,
     );
   });
@@ -317,29 +322,29 @@ describe('旧test公式JSON結果の照合', () => {
       const { value, report } = reportFor(project);
       return {
         project,
-        results: parseLegacyProjectResults({ ...value, report }),
+        results: parseSharedSeedProjectResults({ ...value, report }),
       };
     });
     const scoped = { ...input(), projects, verifiedProjects };
-    const results = aggregateLegacyResults(scoped);
+    const results = aggregateSharedSeedResults(scoped);
     expect(results).toEqual(projects.flatMap(({ results }) => results));
     expect(() =>
-      aggregateLegacyResults({ ...scoped, projects: projects.slice(0, 1) }),
+      aggregateSharedSeedResults({ ...scoped, projects: projects.slice(0, 1) }),
     ).toThrow('全project');
     expect(() =>
-      aggregateLegacyResults({
+      aggregateSharedSeedResults({
         ...scoped,
         projects: [...projects, ...projects.slice(0, 1)],
       }),
     ).toThrow('重複');
     expect(() =>
-      aggregateLegacyResults({
+      aggregateSharedSeedResults({
         ...scoped,
         verifiedProjects: ['chromium', 'mobile-chrome'],
       }),
     ).toThrow('未知');
     expect(() =>
-      aggregateLegacyResults({
+      aggregateSharedSeedResults({
         ...scoped,
         verifiedProjects: ['chromium', 'chromium'],
       }),
@@ -348,7 +353,7 @@ describe('旧test公式JSON結果の照合', () => {
     if (first === undefined || second === undefined)
       throw new Error('fixture不足');
     expect(() =>
-      aggregateLegacyResults({
+      aggregateSharedSeedResults({
         ...scoped,
         projects: [{ ...first, results: first.results.slice(1) }, second],
       }),
@@ -391,15 +396,15 @@ describe('旧test公式JSON結果の照合', () => {
       if (!first) throw new Error('reportが空です。');
       report.suites[1] = first;
     }
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow();
+    expect(() => parseSharedSeedProjectResults({ ...value, report })).toThrow();
   });
 
   it('reportにfingerprintがなくても現在discoveryの不一致を拒否する', () => {
     const { value, report } = reportFor('chromium');
-    const first = value.currentLegacy.registered[0];
+    const first = value.discovered.registered[0];
     if (!first) throw new Error('fixtureが空です。');
     first.fingerprint = '0'.repeat(64);
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow(
+    expect(() => parseSharedSeedProjectResults({ ...value, report })).toThrow(
       'identity/本文/状態',
     );
   });

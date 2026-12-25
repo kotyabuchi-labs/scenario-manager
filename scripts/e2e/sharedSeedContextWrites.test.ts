@@ -29,7 +29,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) {
     if (
       !resolve(root).startsWith(
-        `${resolve('test-results')}${sep}legacy-writes-`,
+        `${resolve('test-results')}${sep}shared-seed-writes-`,
       )
     )
       throw new Error('テスト所有外です。');
@@ -38,7 +38,9 @@ afterEach(async () => {
 });
 const setup = async () => {
   await mkdir(resolve('test-results'), { recursive: true });
-  const root = await mkdtemp(join(resolve('test-results'), 'legacy-writes-'));
+  const root = await mkdtemp(
+    join(resolve('test-results'), 'shared-seed-writes-'),
+  );
   roots.push(root);
   const { connection, journal: memory } = fixtureContext(
     0,

@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
-import { legacyManifestSchema } from './legacy';
 import { playwrightTestListLine } from './playwrightTestList';
+import { discoveredRegistrationsSchema } from './testRegistrationDiscovery';
 import {
   testRegistrationsSchema,
   toTestRegistrations,
@@ -9,9 +9,9 @@ import {
 
 import type { TestRegistrations } from './testRegistrations';
 
-type LegacySelectionInput = {
-  legacy: unknown;
-  currentLegacy: unknown;
+type SharedSeedSelectionInput = {
+  registrations: unknown;
+  discovered: unknown;
   project: string;
   /** 指定した spec だけを流す診断実行用。全登録の照合は省かない。 */
   spec?: string | undefined;
@@ -29,35 +29,35 @@ const state = (entry: RegisteredEntry) =>
   ]);
 
 /** 同keyの通常case移行後も、既存app suiteの実行義務を列挙する。 */
-export const legacyAppEntries = (registrations: TestRegistrations) =>
+export const sharedSeedAppEntries = (registrations: TestRegistrations) =>
   registrations.tests.filter((entry) => entry.profile === 'app');
 
 /**
- * currentLegacyはguard付きdiscover(profile=app)を
- * buildLegacyへ渡して生成する。保存済み登録目録の再代入は実行証跡にならない。
+ * discoveredはguard付きdiscover(profile=app)を
+ * discoverTestRegistrationsへ渡して生成する。保存済み登録目録の再代入は実行証跡にならない。
  * tag の無い test と setup は登録目録に載らないので、列挙にあれば止める。
  */
-export const validateLegacyDiscovery = ({
-  legacy: original,
-  currentLegacy: discovered,
-}: Pick<LegacySelectionInput, 'legacy' | 'currentLegacy'>) => {
-  const legacy = testRegistrationsSchema.parse(original);
-  const discoveredLegacy = legacyManifestSchema.parse(discovered);
-  const previous = legacyAppEntries(legacy);
+export const validateSharedSeedDiscovery = ({
+  registrations: original,
+  discovered: rawDiscovery,
+}: Pick<SharedSeedSelectionInput, 'registrations' | 'discovered'>) => {
+  const registrations = testRegistrationsSchema.parse(original);
+  const parsedDiscovery = discoveredRegistrationsSchema.parse(rawDiscovery);
+  const previous = sharedSeedAppEntries(registrations);
   if (previous.length === 0)
     throw new Error('登録目録に app の登録がありません。');
   const unexpected = [
-    ...discoveredLegacy.tests,
-    ...discoveredLegacy.setups,
-    ...discoveredLegacy.registered.filter((entry) => entry.profile !== 'app'),
+    ...parsedDiscovery.tests,
+    ...parsedDiscovery.setups,
+    ...parsedDiscovery.registered.filter((entry) => entry.profile !== 'app'),
   ].map(({ key }) => key);
   if (unexpected.length > 0)
     throw new Error(
       `現在の列挙は tag で結んだ app の登録だけを含む必要があります（tag の無い test・setup・app 以外）: ${unexpected.join(', ')}`,
     );
-  const currentLegacy = toTestRegistrations(discoveredLegacy);
+  const discovered = toTestRegistrations(parsedDiscovery);
   const current = new Map(
-    legacyAppEntries(currentLegacy).map((entry) => [entry.key, entry]),
+    sharedSeedAppEntries(discovered).map((entry) => [entry.key, entry]),
   );
   if (current.size !== previous.length)
     throw new Error('現在の列挙と登録目録のapp登録の集合が一致しません。');
@@ -68,13 +68,13 @@ export const validateLegacyDiscovery = ({
         `現在の列挙と登録目録のidentity/本文/状態が一致しません: ${entry.key}`,
       );
   }
-  return { legacy, currentLegacy };
+  return { registrations, discovered };
 };
 
 /** rootDir=e2eのPlaywright --test-list用。行番号や正規表現で近似しない。 */
-export const createLegacySelection = (input: LegacySelectionInput) => {
-  const { currentLegacy } = validateLegacyDiscovery(input);
-  const entries = legacyAppEntries(currentLegacy)
+export const createSharedSeedSelection = (input: SharedSeedSelectionInput) => {
+  const { discovered } = validateSharedSeedDiscovery(input);
+  const entries = sharedSeedAppEntries(discovered)
     .filter(
       (entry) =>
         entry.project === input.project &&
@@ -104,4 +104,4 @@ export const createLegacySelection = (input: LegacySelectionInput) => {
   };
 };
 
-export type { LegacySelectionInput };
+export type { SharedSeedSelectionInput };

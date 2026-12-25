@@ -24,9 +24,9 @@ import { probeEnvironment } from './environmentProbe';
 import { writeFailureLog } from './failureLog';
 import { APP_PORT, withIsolatedApp } from './isolatedApp';
 import { readArtifact } from './ledgerArtifacts';
-import { parseLegacyProjectResults } from './legacyResults';
-import { createLegacySelection } from './legacySelection';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
+import { parseSharedSeedProjectResults } from './sharedSeedResults';
+import { createSharedSeedSelection } from './sharedSeedSelection';
 import {
   type VerificationStageHooks,
   verificationEnvironment,
@@ -49,8 +49,8 @@ import type {
   FixtureCleanup,
 } from '../../e2e/fixtures/fixtureSchema';
 import type { SharedSeedProject } from '../../e2e/fixtures/sharedSeedSchema';
-import type { LegacyResult } from './legacyResults';
-import type { LegacySelectionInput } from './legacySelection';
+import type { SharedSeedResult } from './sharedSeedResults';
+import type { SharedSeedSelectionInput } from './sharedSeedSelection';
 import type { VerificationAppBuild } from './verificationAppBuild';
 
 const runtimeSchema = z.object({ dockerHost: z.string() });
@@ -62,22 +62,22 @@ const SCENARIO_FILTER_TAG_CASES = new Set([
   'scenario-filter-controls-layout',
 ]);
 
-type LegacyProgress = {
+type SharedSeedProgress = {
   project: SharedSeedProject;
   phase: string;
   runId?: string;
 };
 
 /** projectごとに空DB・actor・stateを作り、借りたビルドで起動したappの終了と環境の後始末を待つ。 */
-export const runLegacyProject = async (
+export const runSharedSeedProject = async (
   root: string,
-  input: LegacySelectionInput & { project: SharedSeedProject },
+  input: SharedSeedSelectionInput & { project: SharedSeedProject },
   appBuild: VerificationAppBuild,
   signal: AbortSignal,
-  onProgress?: (value: LegacyProgress) => void,
+  onProgress?: (value: SharedSeedProgress) => void,
   verification?: VerificationStageHooks,
 ) => {
-  const selection = createLegacySelection(input);
+  const selection = createSharedSeedSelection(input);
   // 内側で記録済みの再throwだけを識別し、context自身の別の失敗は残す。
   const recordedOperationFailures = new Set<unknown>();
   const isRecordedOperationFailure = (error: unknown): boolean =>
@@ -90,7 +90,7 @@ export const runLegacyProject = async (
   const state: {
     phase: string;
     runId?: string;
-    results: LegacyResult[] | null;
+    results: SharedSeedResult[] | null;
     cleanup: FixtureCleanup | null;
     actor: FixtureActor | null;
     failurePhases: string[];
@@ -174,13 +174,13 @@ export const runLegacyProject = async (
                   appBuild,
                   environmentSignal,
                   async (app) => {
-                    const parent = join(root, 'test-results', 'legacy');
+                    const parent = join(root, 'test-results', 'shared-seed');
                     await mkdir(parent, { recursive: true, mode: 0o700 });
                     if (
                       (await lstat(parent)).isSymbolicLink() ||
                       (await realpath(parent)) !== parent
                     )
-                      throw new Error('legacy出力directoryが不正です。');
+                      throw new Error('共有 seed の出力先が不正です。');
                     const directory = join(parent, manifest.runId);
                     await mkdir(directory, { mode: 0o700 });
                     const listFile = join(directory, 'tests.txt');
@@ -222,7 +222,7 @@ export const runLegacyProject = async (
                           onClose: verification?.onExit,
                           log: join(
                             manifest.workdir,
-                            'legacy-browser.private.log',
+                            'shared-seed-browser.private.log',
                           ),
                         },
                       );
@@ -237,13 +237,17 @@ export const runLegacyProject = async (
                       relative(root, join(directory, 'playwright.json')),
                     );
                     if (isNil(report))
-                      throw new Error('legacy browser結果がありません。');
-                    state.results = parseLegacyProjectResults({
+                      throw new Error(
+                        '共有 seed のブラウザーの結果がありません。',
+                      );
+                    state.results = parseSharedSeedProjectResults({
                       ...input,
                       report: JSON.parse(report),
                     });
                     if (browserFailed)
-                      throw new Error('legacy browser commandが失敗しました。');
+                      throw new Error(
+                        '共有 seed のブラウザーのコマンドが失敗しました。',
+                      );
                   },
                   (value) => progress(value.phase),
                 );
@@ -272,7 +276,7 @@ export const runLegacyProject = async (
               if (operationFailures.length > 0) {
                 const failure = new AggregateError(
                   operationFailures,
-                  'legacy app実行またはUI行の後始末に失敗しました。',
+                  '共有 seed のアプリの実行または UI 行の後始末に失敗しました。',
                 );
                 recordedOperationFailures.add(failure);
                 throw failure;
@@ -290,7 +294,7 @@ export const runLegacyProject = async (
               state.cleanup = await cleanupFixture(connection, journal);
               if (state.cleanup.status !== 'complete') {
                 state.failurePhases.push(state.phase);
-                failures.push(new Error('legacy seedの後始末が不完全です。'));
+                failures.push(new Error('共有 seed の後始末が不完全です。'));
               }
             } catch (error) {
               state.failurePhases.push(state.phase);
@@ -312,12 +316,12 @@ export const runLegacyProject = async (
       if (failures.length > 0) {
         const failure = new AggregateError(
           failures,
-          'legacy projectの実行または後始末に失敗しました。',
+          '共有 seed の構成の実行または後始末に失敗しました。',
         );
         // 環境の管理側は例外を失敗として丸めるため、ここで原因を残してから投げる
         writeFailureLog(
           root,
-          relative(root, join(manifest.workdir, 'legacy-failure.log')),
+          relative(root, join(manifest.workdir, 'shared-seed-failure.log')),
           failure,
         );
         throw failure;
@@ -346,4 +350,4 @@ export const runLegacyProject = async (
   };
 };
 
-export type { LegacyProgress };
+export type { SharedSeedProgress };

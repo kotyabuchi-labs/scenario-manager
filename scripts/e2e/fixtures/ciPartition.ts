@@ -1,10 +1,10 @@
 import { isNil } from 'ramda';
 
 import { ledgerSchema } from '../../../e2e/ledger/schema';
-import { APP_SMOKE_CASE } from '../ciBootstrap';
+import { APP_SMOKE_CASE } from '../ciSmokeReference';
 import { githubEventPolicySchema } from '../githubEventSchema';
-import { legacyKey } from '../legacy';
 import { selectionDecisionSchema, selectionReason } from '../selectionSchema';
+import { registrationKey } from '../testRegistrationDiscovery';
 import { testRegistrationsSchema } from '../testRegistrations';
 import { verificationTestKey } from '../verificationPlan';
 import { digestVerificationPlan } from '../verificationPlanDigest';
@@ -150,7 +150,7 @@ export const ciPartitionFixture = () => {
     tests: [
       {
         profile: 'app',
-        key: legacyKey('app', appRow.test),
+        key: registrationKey('app', appRow.test),
         fingerprint: 'b'.repeat(64),
         serialGroup: null,
         file: appRow.test.file,
@@ -165,7 +165,7 @@ export const ciPartitionFixture = () => {
       },
       ...smokeTests.map((test, index) => ({
         profile: 'app',
-        key: legacyKey('app', test),
+        key: registrationKey('app', test),
         fingerprint: 'a'.repeat(64),
         serialGroup: null,
         file: test.file,

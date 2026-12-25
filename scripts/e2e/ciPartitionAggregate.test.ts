@@ -169,7 +169,7 @@ describe('CIの分割結果の集約', () => {
     expect(() => aggregateCiPartition(input)).toThrow(/計画/u);
   });
 
-  it('成功の要約が残っていてもlegacy smokeのskipは再検査で拒否する', () => {
+  it('成功の要約が残っていてもapp smoke のskipは再検査で拒否する', () => {
     const input = ciPartitionArtifactsFixture();
     const stage =
       input.shards['legacy-desktop'].verification.receipt.execution?.stages[0];

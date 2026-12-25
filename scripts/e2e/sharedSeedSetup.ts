@@ -14,7 +14,7 @@ import type { FullConfig } from '@playwright/test';
 export default async function sharedSeedSetup(config: FullConfig) {
   const local = sharedSeedContextFromEnvironment();
   if (isNil(local))
-    throw new Error('pnpm test:e2e:legacy:local から実行してください。');
+    throw new Error('pnpm test:e2e:shared-seed:local から実行してください。');
   const { connection, context } = local;
   if (
     process.env.SCENARIO_E2E_RUN_ID !== connection.manifest.runId ||

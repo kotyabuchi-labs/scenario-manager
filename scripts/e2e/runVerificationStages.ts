@@ -6,7 +6,7 @@ import { planGateRun, reportGateStage, reportGateStep } from './gateQueue';
 import { readArtifact } from './ledgerArtifacts';
 import { runIntegrationEnvironment } from './runIntegrationCheck';
 import { runIsolatedCheck } from './runIsolatedCheck';
-import { runLegacy } from './runLegacy';
+import { runSharedSeed } from './runSharedSeed';
 import { runStorybookVerification } from './runStorybookVerification';
 import { validateScheduleCheckEvidence } from './scheduleCheckEvidence';
 import { createVerificationAppBuild } from './verificationAppBuild';
@@ -305,7 +305,7 @@ export const runVerificationStages = async (input: {
                 'project' in definition && definition.project === project,
             ),
         );
-        const legacy = await runLegacy(root, [], {
+        const legacy = await runSharedSeed(root, [], {
           appBuild,
           ...(selectedProjects.length === sharedSeedProjectSchema.options.length
             ? {}

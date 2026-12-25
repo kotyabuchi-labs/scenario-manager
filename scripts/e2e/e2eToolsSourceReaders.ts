@@ -44,7 +44,8 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
     },
     {
       file: 'scripts/e2e/sharedSeedPrepare.test.ts',
-      reason: 'e2e/fixtures/legacySeed が依存する src/ のモジュールを読む。',
+      reason:
+        'e2e/fixtures/sharedSeedPrepare が依存する src/ のモジュールを読む。',
     },
     {
       file: 'scripts/e2e/testClassification.test.ts',
@@ -101,11 +102,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'e2e/fixtures の実装と test-results 内の一時 fixture の journal を読む。',
   },
   {
-    file: 'scripts/e2e/legacyProjectRun.test.ts',
-    reason:
-      'e2e/fixtures のモジュールをモックし、一時実行のログと資格情報ファイルの存在を確かめる。',
-  },
-  {
     file: 'scripts/e2e/nextE2eConfig.test.ts',
     reason: 'ルート直下の next.config を動的に読み込む。',
   },
@@ -127,6 +123,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     file: 'scripts/e2e/sharedSeedContext.test.ts',
     reason:
       'e2e/fixtures の実装と test-results 内の一時 fixture の状態を読む。',
+  },
+  {
+    file: 'scripts/e2e/sharedSeedProjectRun.test.ts',
+    reason:
+      'e2e/fixtures のモジュールをモックし、一時実行のログと資格情報ファイルの存在を確かめる。',
   },
   {
     file: 'scripts/e2e/sharedSeedSessionCleanup.test.ts',

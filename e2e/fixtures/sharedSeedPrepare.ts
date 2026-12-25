@@ -5,7 +5,10 @@ import { ulid } from 'ulid';
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { createCaseActors } from './actors';
 import { fixtureOwnerTag } from './fixtureManifest';
-import { fixtureManifestSchema, legacyFilterTagName } from './fixtureSchema';
+import {
+  fixtureManifestSchema,
+  sharedSeedFilterTagName,
+} from './fixtureSchema';
 import { createSessionFixture } from './sessions';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -132,7 +135,7 @@ export const prepareSharedSeed = async (
     const tag: FixtureResource = {
       kind: 'tags',
       id: ulid(),
-      name: legacyFilterTagName(journal.ownerTag),
+      name: sharedSeedFilterTagName(journal.ownerTag),
     };
     const tagRow: Database['public']['Tables']['tags']['Insert'] = {
       tag_id: tag.id,

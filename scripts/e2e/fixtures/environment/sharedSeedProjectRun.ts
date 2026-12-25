@@ -20,8 +20,8 @@ import {
 } from '../../environmentCredentials';
 import { probeEnvironment } from '../../environmentProbe';
 import { withIsolatedApp } from '../../isolatedApp';
-import { parseLegacyProjectResults } from '../../legacyResults';
-import { createLegacySelection } from '../../legacySelection';
+import { parseSharedSeedProjectResults } from '../../sharedSeedResults';
+import { createSharedSeedSelection } from '../../sharedSeedSelection';
 import { createVerificationAppBuild } from '../../verificationAppBuild';
 import { fixtureContext, mockFixtureApi } from '../fixtureApi';
 import { appFixture } from '../isolatedApp';
@@ -38,7 +38,7 @@ import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { LegacyResult } from '../../legacyResults';
+import type { SharedSeedResult } from '../../sharedSeedResults';
 
 const roots: string[] = [];
 const gate = () => {
@@ -49,7 +49,7 @@ const gate = () => {
   return { promise, release };
 };
 /** DB・本番appを起動せず、所有project実行の障害と終了順序を観測する。 */
-export const setupLegacyProjectRun = async () => {
+export const setupSharedSeedProjectRun = async () => {
   const value = appFixture();
   roots.push(value.root);
   const { connection, workdir } = value;
@@ -89,12 +89,12 @@ export const setupLegacyProjectRun = async () => {
   );
   writeFileSync(join(packageRoot, 'cli.js'), '// 実行しないmock用module');
   const input = {
-    legacy: {},
-    currentLegacy: {},
+    registrations: {},
+    discovered: {},
     project: 'chromium-auth' as const,
   };
   const events: string[] = [];
-  const results: LegacyResult[] = [
+  const results: SharedSeedResult[] = [
     {
       key: 'selected',
       fingerprint: 'a'.repeat(64),
@@ -116,7 +116,7 @@ export const setupLegacyProjectRun = async () => {
   const cleanupStarted = gate();
   const cleanupPending = gate();
   let shouldWaitForCleanup = false;
-  vi.mocked(createLegacySelection).mockReturnValue({
+  vi.mocked(createSharedSeedSelection).mockReturnValue({
     project: input.project,
     entries: [],
     keys: ['selected'],
@@ -196,7 +196,7 @@ export const setupLegacyProjectRun = async () => {
         join(
           root,
           'test-results',
-          'legacy',
+          'shared-seed',
           connection.manifest.runId,
           'playwright.json',
         ),
@@ -205,7 +205,7 @@ export const setupLegacyProjectRun = async () => {
     if (control.browserFailure) throw new Error('private-browser-error');
     return '';
   });
-  vi.mocked(parseLegacyProjectResults).mockImplementation(() => {
+  vi.mocked(parseSharedSeedProjectResults).mockImplementation(() => {
     events.push('results');
     if (control.report === 'invalid')
       throw new Error('private-invalid-results');
@@ -300,7 +300,7 @@ export const setupLegacyProjectRun = async () => {
 };
 
 /** このfixtureが作成した一時領域だけを破棄する。 */
-export const cleanupLegacyProjectRuns = () => {
+export const cleanupSharedSeedProjectRuns = () => {
   vi.unstubAllGlobals();
   for (const root of roots.splice(0)) {
     if (!root.startsWith(join(realpathSync(tmpdir()), 'e2e-isolated-app-')))

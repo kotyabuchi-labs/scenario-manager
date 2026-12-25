@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { discoverySchema } from './discoverySchema';
-import { buildLegacy, legacyManifestSchema } from './legacy';
-import { createLegacySource } from './legacySource';
+import {
+  discoveredRegistrationsSchema,
+  discoverTestRegistrations,
+} from './testRegistrationDiscovery';
+import { createTestSourceFingerprint } from './testSourceFingerprint';
 
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -27,7 +30,7 @@ const snapshot = async (
   tests: Array<Partial<DiscoveredTest> & { marker: string }>,
   file = 'e2e/sample.spec.ts',
 ) => {
-  const root = await mkdtemp(join(tmpdir(), 'legacy-fixture-'));
+  const root = await mkdtemp(join(tmpdir(), 'test-registrations-'));
   roots.push(root);
   await mkdir(dirname(join(root, file)), { recursive: true });
   await writeFile(join(root, file), source);
@@ -63,15 +66,21 @@ const snapshot = async (
       ...overrides,
     })),
   });
-  return { root, report, manifest: await buildLegacy(root, [report]) };
+  return {
+    root,
+    report,
+    manifest: await discoverTestRegistrations(root, [report]),
+  };
 };
 const one = "test('one', async () => { expect(1).toBe(1) });";
 const marker = "test('one'";
 
-describe('legacyの定義fingerprint', () => {
+describe('test の定義の指紋', () => {
   const fingerprint = (source: string, find = marker) =>
-    createLegacySource('e2e/sample.spec.ts', source)(location(source, find))
-      .fingerprint;
+    createTestSourceFingerprint(
+      'e2e/sample.spec.ts',
+      source,
+    )(location(source, find)).fingerprint;
   it('空白・コメント・引用符・位置だけの変更を同一とする', () => {
     expect(fingerprint(one)).toBe(
       fingerprint(
@@ -138,12 +147,12 @@ describe('legacyの定義fingerprint', () => {
     );
   });
   it('callee先頭から開き括弧の範囲だけを一意に識別する', () => {
-    const inspect = createLegacySource('e2e/sample.spec.ts', one);
+    const inspect = createTestSourceFingerprint('e2e/sample.spec.ts', one);
     expect(inspect({ line: 1, column: 5 })).toEqual(
       inspect({ line: 1, column: 1 }),
     );
     const multiline = "test\n(\n'one', () => { expect(1).toBe(1) });";
-    const multilineInspect = createLegacySource(
+    const multilineInspect = createTestSourceFingerprint(
       'e2e/sample.spec.ts',
       multiline,
     );
@@ -151,7 +160,7 @@ describe('legacyの定義fingerprint', () => {
       multilineInspect({ line: 1, column: 1 }),
     );
     const loop = `for (const row of [1, 2]) { test.skip('one', () => {}); }`;
-    const loopInspect = createLegacySource('e2e/sample.spec.ts', loop);
+    const loopInspect = createTestSourceFingerprint('e2e/sample.spec.ts', loop);
     const start = location(loop, 'test.skip');
     expect(loopInspect({ ...start, column: start.column + 5 })).toEqual(
       loopInspect(start),
@@ -162,12 +171,12 @@ describe('legacyの定義fingerprint', () => {
 
   it('登録の位置がsourceに存在しなければ推測しない', () => {
     expect(() =>
-      createLegacySource('e2e/test.ts', one)({ line: 100, column: 1 }),
+      createTestSourceFingerprint('e2e/test.ts', one)({ line: 100, column: 1 }),
     ).toThrow('特定');
   });
 });
 
-describe('legacy登録', () => {
+describe('test の登録の列挙', () => {
   it('内部IDや行番号の変更をidentityへ含めない', async () => {
     const before = await snapshot(one, [{ marker }]);
     const after = await snapshot(`\n${one}`, [
@@ -201,7 +210,7 @@ describe('legacy登録', () => {
       binding: 'main',
     });
   });
-  it('setupをlegacy業務testの代わりに数えない', async () => {
+  it('setupを業務testの代わりに数えない', async () => {
     const after = await snapshot(one, [{ marker, isSetup: true }]);
     expect(after.manifest.setups).toHaveLength(1);
     expect(after.manifest.tests).toEqual([]);
@@ -249,7 +258,7 @@ describe('legacy登録', () => {
         file: test.file.replaceAll('/', '\\'),
       })),
     };
-    await expect(buildLegacy(root, [invalid])).rejects.toThrow(
+    await expect(discoverTestRegistrations(root, [invalid])).rejects.toThrow(
       '不正なtestパス',
     );
   });
@@ -257,19 +266,19 @@ describe('legacy登録', () => {
   it('破損identity・重複登録・列挙errorを拒否する', async () => {
     const { root, report, manifest } = await snapshot(one, [{ marker }]);
     expect(() =>
-      legacyManifestSchema.parse({
+      discoveredRegistrationsSchema.parse({
         ...manifest,
         tests: [...manifest.tests, ...manifest.tests],
       }),
     ).toThrow('重複');
     expect(() =>
-      legacyManifestSchema.parse({
+      discoveredRegistrationsSchema.parse({
         ...manifest,
         tests: manifest.tests.map((test) => ({ ...test, key: 'spoofed' })),
       }),
     ).toThrow('一致');
     await expect(
-      buildLegacy(root, [{ ...report, errors: ['list failed'] }]),
+      discoverTestRegistrations(root, [{ ...report, errors: ['list failed'] }]),
     ).rejects.toThrow('列挙');
   });
 });

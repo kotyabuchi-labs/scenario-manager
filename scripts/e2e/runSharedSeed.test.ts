@@ -4,27 +4,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import { discover } from './discover';
 import { runLocalCommand } from './environmentCommands';
-import { appFixture } from './fixtures/isolatedApp';
 import {
-  createLegacyManifestFixture,
-  currentLegacyFixture,
-} from './fixtures/legacyManifest';
+  createTestRegistrationsFixture,
+  discoveredRegistrationsFixture,
+} from './fixtures/discoveredRegistrations';
+import { appFixture } from './fixtures/isolatedApp';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
-import { buildLegacy } from './legacy';
-import { runLegacyProject } from './legacyProjectRun';
-import { aggregateLegacyResults } from './legacyResults';
 import {
-  createLegacySelection,
-  validateLegacyDiscovery,
-} from './legacySelection';
-import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
+  describeSharedSeedResult,
+  parseSharedSeedArguments,
+  runSharedSeed,
+  SHARED_SEED_FAILURE_LOG,
+} from './runSharedSeed';
+import { runSharedSeedProject } from './sharedSeedProjectRun';
+import { aggregateSharedSeedResults } from './sharedSeedResults';
 import {
-  describeLegacyResult,
-  LEGACY_FAILURE_LOG,
-  parseLegacyArguments,
-  runLegacy,
-} from './runLegacy';
+  createSharedSeedSelection,
+  validateSharedSeedDiscovery,
+} from './sharedSeedSelection';
+import {
+  assertSharedSeedSources,
+  captureSharedSeedSources,
+} from './sharedSeedSourceGuard';
+import { discoverTestRegistrations } from './testRegistrationDiscovery';
 import { createVerificationAppBuild } from './verificationAppBuild';
 
 import {
@@ -39,39 +42,39 @@ import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import type { LegacyResult } from './legacyResults';
+import type { SharedSeedResult } from './sharedSeedResults';
 
 vi.mock('./discover', () => ({ discover: vi.fn() }));
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
-vi.mock('./legacySourceGuard', () => ({
-  captureLegacySources: vi.fn(),
-  assertLegacySources: vi.fn(),
+vi.mock('./sharedSeedSourceGuard', () => ({
+  captureSharedSeedSources: vi.fn(),
+  assertSharedSeedSources: vi.fn(),
 }));
-vi.mock('./legacy', async (original) => ({
-  ...(await original<typeof import('./legacy')>()),
-  buildLegacy: vi.fn(),
+vi.mock('./testRegistrationDiscovery', async (original) => ({
+  ...(await original<typeof import('./testRegistrationDiscovery')>()),
+  discoverTestRegistrations: vi.fn(),
 }));
-vi.mock('./legacyProjectRun', () => ({ runLegacyProject: vi.fn() }));
-vi.mock('./legacyResults', async (original) => {
-  const actual = await original<typeof import('./legacyResults')>();
+vi.mock('./sharedSeedProjectRun', () => ({ runSharedSeedProject: vi.fn() }));
+vi.mock('./sharedSeedResults', async (original) => {
+  const actual = await original<typeof import('./sharedSeedResults')>();
   return {
     ...actual,
-    aggregateLegacyResults: vi.fn(actual.aggregateLegacyResults),
+    aggregateSharedSeedResults: vi.fn(actual.aggregateSharedSeedResults),
   };
 });
-vi.mock('./legacySelection', async (original) => {
-  const actual = await original<typeof import('./legacySelection')>();
+vi.mock('./sharedSeedSelection', async (original) => {
+  const actual = await original<typeof import('./sharedSeedSelection')>();
   return {
     ...actual,
-    createLegacySelection: vi.fn(actual.createLegacySelection),
-    validateLegacyDiscovery: vi.fn(actual.validateLegacyDiscovery),
+    createSharedSeedSelection: vi.fn(actual.createSharedSeedSelection),
+    validateSharedSeedDiscovery: vi.fn(actual.validateSharedSeedDiscovery),
   };
 });
 vi.mock('./ledgerArtifacts', async (original) => {
   const actual = await original<typeof import('./ledgerArtifacts')>();
   return { ...actual, writeArtifact: vi.fn(actual.writeArtifact) };
 });
-const legacy = createLegacyManifestFixture();
+const registrations = createTestRegistrationsFixture();
 const roots: string[] = [];
 const gate = () => {
   let release = () => {};
@@ -87,9 +90,9 @@ const setup = async () => {
   mkdirSync(directory, { recursive: true });
   writeFileSync(
     join(directory, 'test-registrations.generated.json'),
-    JSON.stringify(legacy),
+    JSON.stringify(registrations),
   );
-  const currentLegacy = currentLegacyFixture(legacy);
+  const discovered = discoveredRegistrationsFixture(registrations);
   const discovery = {
     schemaVersion: 1 as const,
     profile: 'app',
@@ -109,11 +112,11 @@ const setup = async () => {
     shouldBuildApp: false,
     shouldFailBuildDisposal: false,
   };
-  vi.mocked(captureLegacySources).mockReturnValue({
+  vi.mocked(captureSharedSeedSources).mockReturnValue({
     root: value.root,
     files: [{ file: 'e2e/synthetic.spec.ts', sha256: 'a'.repeat(64) }],
   });
-  vi.mocked(assertLegacySources).mockImplementation(() => {
+  vi.mocked(assertSharedSeedSources).mockImplementation(() => {
     if (control.sourceChanged) throw new Error('source changed');
   });
   const started = gate();
@@ -124,11 +127,12 @@ const setup = async () => {
   const written = new Map<string, string>();
   vi.mocked(writeArtifact).mockImplementation((_root, file, content) => {
     if (
-      (control.saveFailure === 'initial' && file.endsWith('legacy-run.json')) ||
+      (control.saveFailure === 'initial' &&
+        file.endsWith('shared-seed-run.json')) ||
       (control.saveFailure === 'discovery' &&
-        file.endsWith('legacy-run-discovery.json')) ||
+        file.endsWith('shared-seed-run-discovery.json')) ||
       (control.saveFailure === 'final' &&
-        file.endsWith('legacy-run.json') &&
+        file.endsWith('shared-seed-run.json') &&
         content.includes('\n  "status": "passed",'))
     )
       throw new Error('private-write-error');
@@ -139,13 +143,15 @@ const setup = async () => {
     if (control.discoveryFailure) throw new Error('private-discovery-error');
     return discovery;
   });
-  vi.mocked(buildLegacy).mockImplementation(async (_root, reports) => {
-    events.push('build');
-    expect(reports).toEqual([discovery]);
-    if (control.buildFailure) throw new Error('private-build-error');
-    return currentLegacy;
-  });
-  vi.mocked(runLegacyProject, { partial: true }).mockImplementation(
+  vi.mocked(discoverTestRegistrations).mockImplementation(
+    async (_root, reports) => {
+      events.push('build');
+      expect(reports).toEqual([discovery]);
+      if (control.buildFailure) throw new Error('private-build-error');
+      return discovered;
+    },
+  );
+  vi.mocked(runSharedSeedProject, { partial: true }).mockImplementation(
     async (root, input, appBuild, signal, progress) => {
       if (control.shouldBuildApp) {
         if (signals.length === 0) {
@@ -182,9 +188,9 @@ const setup = async () => {
         started.release();
         await pending.promise;
       }
-      const results: LegacyResult[] = [
-        ...currentLegacy.tests,
-        ...currentLegacy.registered,
+      const results: SharedSeedResult[] = [
+        ...discovered.tests,
+        ...discovered.registered,
       ]
         .filter((entry) => entry.project === input.project)
         .map((entry) => ({
@@ -206,7 +212,7 @@ const setup = async () => {
     },
   );
   const receipt = (): unknown => {
-    const content = written.get('test-results/quality/legacy-run.json');
+    const content = written.get('test-results/quality/shared-seed-run.json');
     if (!content) throw new Error('receiptがありません。');
     return JSON.parse(content);
   };
@@ -216,11 +222,11 @@ const setup = async () => {
     control,
     started,
     pending,
-    currentLegacy,
+    discovered,
     signals,
     disposeBuild,
     receipt,
-    hasReceipt: () => written.has('test-results/quality/legacy-run.json'),
+    hasReceipt: () => written.has('test-results/quality/shared-seed-run.json'),
     written: (file: string) => written.get(file),
   };
 };
@@ -248,7 +254,7 @@ afterEach(() => {
   }
 });
 
-describe('legacy実行の結果の案内', () => {
+describe('共有 seed の実行の結果の案内', () => {
   it('projectごとの結果と、原因のログがある場所だけを示す', () => {
     const root = realpathSync(
       mkdtempSync(join(realpathSync(tmpdir()), 'e2e-isolated-app-')),
@@ -256,55 +262,57 @@ describe('legacy実行の結果の案内', () => {
     roots.push(root);
     const log = join(
       root,
-      'test-results/environments/run-b/legacy-failure.log',
+      'test-results/environments/run-b/shared-seed-failure.log',
     );
     mkdirSync(join(log, '..'), { recursive: true });
     writeFileSync(log, 'x');
-    const text = describeLegacyResult(root, {
+    const text = describeSharedSeedResult(root, {
       status: 'failed',
       projects: [
         { project: 'chromium', status: 'passed', runId: 'a' },
         { project: 'mobile-chrome', status: 'failed', runId: 'b' },
       ],
     });
-    expect(text).toContain('旧 E2E: 失敗');
+    expect(text).toContain('共有 seed E2E: 失敗');
     expect(text).toContain(
       'chromium: 成功（環境の記録: test-results/environments/run-a/）',
     );
     expect(text).toContain(
-      '失敗の原因: test-results/environments/run-b/legacy-failure.log',
+      '失敗の原因: test-results/environments/run-b/shared-seed-failure.log',
     );
-    expect(text).not.toContain(LEGACY_FAILURE_LOG);
+    expect(text).not.toContain(SHARED_SEED_FAILURE_LOG);
   });
   it('一部だけの実行の成功は、全件の成功と区別して示す', () => {
     const projects = [{ project: 'chromium', status: 'passed', runId: 'a' }];
     const describeStatus = (status: string) =>
-      describeLegacyResult('missing-root', { status, projects }).split('\n')[0];
-    expect(describeStatus('passed')).toBe('旧 E2E: 成功');
+      describeSharedSeedResult('missing-root', { status, projects }).split(
+        '\n',
+      )[0];
+    expect(describeStatus('passed')).toBe('共有 seed E2E: 成功');
     expect(describeStatus('partial-passed')).toBe(
-      '旧 E2E: 成功（一部だけの実行）',
+      '共有 seed E2E: 成功（一部だけの実行）',
     );
   });
 });
 
-describe('legacy実行CLIの引数', () => {
+describe('共有 seed の実行CLIの引数', () => {
   it('引数なしは4project、--projectは単独診断を指定する', () => {
-    expect(parseLegacyArguments([])).toEqual({
+    expect(parseSharedSeedArguments([])).toEqual({
       projects: sharedSeedProjectSchema.options,
     });
-    expect(parseLegacyArguments(['--project', 'chromium-auth'])).toEqual({
+    expect(parseSharedSeedArguments(['--project', 'chromium-auth'])).toEqual({
       projects: ['chromium-auth'],
     });
   });
   it('--specは単独でも--projectとの組み合わせでも指定でき、Windowsの区切りも受け付ける', () => {
-    expect(parseLegacyArguments(['--spec', 'e2e\\auth\\home.spec.ts'])).toEqual(
-      {
-        projects: sharedSeedProjectSchema.options,
-        spec: 'e2e/auth/home.spec.ts',
-      },
-    );
     expect(
-      parseLegacyArguments([
+      parseSharedSeedArguments(['--spec', 'e2e\\auth\\home.spec.ts']),
+    ).toEqual({
+      projects: sharedSeedProjectSchema.options,
+      spec: 'e2e/auth/home.spec.ts',
+    });
+    expect(
+      parseSharedSeedArguments([
         '--spec',
         'e2e/auth/home.spec.ts',
         '--project',
@@ -314,7 +322,7 @@ describe('legacy実行CLIの引数', () => {
   });
   it('PowerShellの補完が付ける先頭の.\\を除いて登録名にそろえる', () => {
     expect(
-      parseLegacyArguments(['--spec', '.\\e2e\\auth\\home.spec.ts']).spec,
+      parseSharedSeedArguments(['--spec', '.\\e2e\\auth\\home.spec.ts']).spec,
     ).toBe('e2e/auth/home.spec.ts');
   });
   it.each(
@@ -327,18 +335,18 @@ describe('legacy実行CLIの引数', () => {
       ['e2e/auth/home.spec.ts'],
     ].map((args) => ({ args })),
   )('不正引数$argsを拒否する', ({ args }) => {
-    expect(() => parseLegacyArguments(args)).toThrow();
+    expect(() => parseSharedSeedArguments(args)).toThrow();
   });
 });
 
-describe('legacy実行の集約と中断', () => {
+describe('共有 seed の実行の集約と中断', () => {
   it('列挙の失敗を保存し、projectを起動しない', async () => {
     const value = await setup();
     value.control.discoveryFailure = true;
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('failed');
-    expect(runLegacyProject).not.toHaveBeenCalled();
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(runSharedSeedProject).not.toHaveBeenCalled();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'failed',
       phase: 'discovery',
@@ -347,25 +355,25 @@ describe('legacy実行の集約と中断', () => {
       'private-discovery-error',
     );
     // 公開receiptに出さない原因は、非公開のログで追える
-    expect(value.written(LEGACY_FAILURE_LOG)).toContain(
+    expect(value.written(SHARED_SEED_FAILURE_LOG)).toContain(
       'private-discovery-error',
     );
   });
   it('成功した実行は、前回の失敗のログを残さない', async () => {
     const value = await setup();
     mkdirSync(join(value.root, 'test-results', 'quality'), { recursive: true });
-    writeFileSync(join(value.root, LEGACY_FAILURE_LOG), 'stale');
-    const result = await runLegacy(value.root);
+    writeFileSync(join(value.root, SHARED_SEED_FAILURE_LOG), 'stale');
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('passed');
-    expect(existsSync(join(value.root, LEGACY_FAILURE_LOG))).toBe(false);
+    expect(existsSync(join(value.root, SHARED_SEED_FAILURE_LOG))).toBe(false);
   });
   it('単独起動は4projectで1回のNextビルドを共有し最後に削除する', async () => {
     const value = await setup();
     value.control.shouldBuildApp = true;
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('passed');
     const builds = vi
-      .mocked(runLegacyProject)
+      .mocked(runSharedSeedProject)
       .mock.calls.map((call) => call[2]);
     const appBuild = builds[0];
     if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
@@ -392,14 +400,15 @@ describe('legacy実行の集約と中断', () => {
       value.control.failedProject = 'mobile-chrome';
       value.control.failurePhases = ['browser'];
     }
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     const failurePhase = projectFailed ? 'browser' : 'build-dispose';
     expect(result).toMatchObject({ status: 'failed', failurePhase });
     expect(value.receipt()).toMatchObject({ status: 'failed', failurePhase });
     expect(value.disposeBuild).toHaveBeenCalledOnce();
-    const log = value.written(LEGACY_FAILURE_LOG);
+    const log = value.written(SHARED_SEED_FAILURE_LOG);
     expect(log).toContain('private-build-dispose-error');
-    if (projectFailed) expect(log).toContain('legacy projectが失敗しました。');
+    if (projectFailed)
+      expect(log).toContain('共有 seed の構成が失敗しました。');
     expect(JSON.stringify(value.receipt())).not.toContain(
       'private-build-dispose-error',
     );
@@ -415,16 +424,19 @@ describe('legacy実行の集約と中断', () => {
       checkpoint: async () => {},
       onExit: () => {},
     }));
-    const result = await runLegacy(value.root, [], { appBuild, verification });
+    const result = await runSharedSeed(value.root, [], {
+      appBuild,
+      verification,
+    });
     expect(verification.mock.calls.flat()).toEqual(
       sharedSeedProjectSchema.options,
     );
     expect(
-      vi.mocked(runLegacyProject).mock.calls.map((call) => call[5]),
+      vi.mocked(runSharedSeedProject).mock.calls.map((call) => call[5]),
     ).toEqual(verification.mock.results.map(({ value }) => value));
     expect(
       vi
-        .mocked(runLegacyProject)
+        .mocked(runSharedSeedProject)
         .mock.calls.every((call) => call[2] === appBuild),
     ).toBe(true);
     expect(value.disposeBuild).not.toHaveBeenCalled();
@@ -451,16 +463,16 @@ describe('legacy実行の集約と中断', () => {
       profile: 'app',
       config: 'playwright.shared-seed.config.ts',
     });
-    expect(validateLegacyDiscovery).toHaveBeenCalledWith(
-      expect.objectContaining({ currentLegacy: value.currentLegacy }),
+    expect(validateSharedSeedDiscovery).toHaveBeenCalledWith(
+      expect.objectContaining({ discovered: value.discovered }),
     );
     expect(
       vi
-        .mocked(createLegacySelection)
+        .mocked(createSharedSeedSelection)
         .mock.calls.slice(0, 4)
         .map(([input]) => input.project),
     ).toEqual(sharedSeedProjectSchema.options);
-    expect(aggregateLegacyResults).toHaveBeenCalledOnce();
+    expect(aggregateSharedSeedResults).toHaveBeenCalledOnce();
     expect(value.receipt()).toMatchObject({
       status: 'passed',
       requestedProjects: sharedSeedProjectSchema.options,
@@ -470,24 +482,24 @@ describe('legacy実行の集約と中断', () => {
   it('project終了後の旧spec変更検知をfailedにし、次projectを起動しない', async () => {
     const value = await setup();
     const operation = vi
-      .mocked(runLegacyProject, { partial: true })
+      .mocked(runSharedSeedProject, { partial: true })
       .getMockImplementation();
     if (!operation) throw new Error('project mockがありません。');
-    vi.mocked(runLegacyProject, { partial: true }).mockImplementation(
+    vi.mocked(runSharedSeedProject, { partial: true }).mockImplementation(
       async (...args) => {
         const result = await operation(...args);
         value.control.sourceChanged = true;
         return result;
       },
     );
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('failed');
-    expect(captureLegacySources).toHaveBeenCalledWith(
+    expect(captureSharedSeedSources).toHaveBeenCalledWith(
       await realpath(value.root),
-      legacy,
+      registrations,
     );
-    expect(runLegacyProject).toHaveBeenCalledOnce();
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(runSharedSeedProject).toHaveBeenCalledOnce();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'failed',
       phase: 'source-check',
@@ -498,16 +510,19 @@ describe('legacy実行の集約と中断', () => {
 
   it('単独projectも全登録を先に照合しpartial-passedとして保存する', async () => {
     const value = await setup();
-    const result = await runLegacy(value.root, ['--project', 'chromium-auth']);
+    const result = await runSharedSeed(value.root, [
+      '--project',
+      'chromium-auth',
+    ]);
     expect(result).toMatchObject({ status: 'partial-passed', results: null });
     expect(result.projects).toHaveLength(1);
     expect(
       vi
-        .mocked(createLegacySelection)
+        .mocked(createSharedSeedSelection)
         .mock.calls.slice(0, 4)
         .map(([input]) => input.project),
     ).toEqual(sharedSeedProjectSchema.options);
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'partial-passed',
       requestedProjects: ['chromium-auth'],
@@ -517,17 +532,17 @@ describe('legacy実行の集約と中断', () => {
   it('spec指定は、そのspecを持つprojectだけを起動しpartial-passedとして保存する', async () => {
     const value = await setup();
     const spec = 'e2e/smoke.spec.ts';
-    const result = await runLegacy(value.root, ['--spec', spec]);
+    const result = await runSharedSeed(value.root, ['--spec', spec]);
     expect(result).toMatchObject({ status: 'partial-passed', results: null });
     expect(
       vi
-        .mocked(runLegacyProject)
+        .mocked(runSharedSeedProject)
         .mock.calls.map(([, input]) => [input.project, input.spec]),
     ).toEqual([
       ['chromium', spec],
       ['mobile-chrome', spec],
     ]);
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'partial-passed',
       requestedProjects: ['chromium', 'mobile-chrome'],
@@ -537,13 +552,15 @@ describe('legacy実行の集約と中断', () => {
 
   it('どのprojectにも無いspecは、環境を起動せずに失敗する', async () => {
     const value = await setup();
-    const result = await runLegacy(value.root, [
+    const result = await runSharedSeed(value.root, [
       '--spec',
       'e2e/unknown.spec.ts',
     ]);
     expect(result.status).toBe('failed');
-    expect(runLegacyProject).not.toHaveBeenCalled();
-    expect(value.written(LEGACY_FAILURE_LOG)).toContain('e2e/unknown.spec.ts');
+    expect(runSharedSeedProject).not.toHaveBeenCalled();
+    expect(value.written(SHARED_SEED_FAILURE_LOG)).toContain(
+      'e2e/unknown.spec.ts',
+    );
   });
 
   it('固定projectの検証成功は全件成功と診断成功から区別し、全登録を先に照合する', async () => {
@@ -555,7 +572,7 @@ describe('legacy実行の集約と中断', () => {
       onExit: vi.fn(),
     }));
     const verifiedProjects = ['chromium', 'chromium-auth'] as const;
-    const result = await runLegacy(value.root, [], {
+    const result = await runSharedSeed(value.root, [], {
       verification,
       verifiedProjects,
     });
@@ -564,7 +581,7 @@ describe('legacy実行の集約と中断', () => {
       verifiedProjects,
     );
     expect(result.results).not.toBeNull();
-    expect(aggregateLegacyResults).toHaveBeenCalledWith(
+    expect(aggregateSharedSeedResults).toHaveBeenCalledWith(
       expect.objectContaining({ verifiedProjects }),
     );
     expect(verification.mock.calls.flat()).toEqual(verifiedProjects);
@@ -573,10 +590,10 @@ describe('legacy実行の集約と中断', () => {
       requestedProjects: verifiedProjects,
     });
     await expect(
-      runLegacy(value.root, [], { verifiedProjects }),
+      runSharedSeed(value.root, [], { verifiedProjects }),
     ).rejects.toThrow('指定が不正');
     await expect(
-      runLegacy(value.root, ['--project', 'chromium'], {
+      runSharedSeed(value.root, ['--project', 'chromium'], {
         verification,
         verifiedProjects,
       }),
@@ -587,11 +604,11 @@ describe('legacy実行の集約と中断', () => {
     const value = await setup();
     value.control.failedProject = 'mobile-chrome';
     value.control.shouldBuildApp = true;
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('failed');
-    expect(runLegacyProject).toHaveBeenCalledTimes(2);
+    expect(runSharedSeedProject).toHaveBeenCalledTimes(2);
     expect(result.projects).toHaveLength(2);
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
     expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(value.receipt()).toMatchObject({
       status: 'failed',
@@ -610,15 +627,15 @@ describe('legacy実行の集約と中断', () => {
     const value = await setup();
     value.control.failedProject = 'chromium';
     value.control.failurePhases = [failurePhase, 'credentials-cleanup'];
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     expect(result).toMatchObject({
       status: 'failed',
       phase: 'source-check',
       failurePhase,
     });
     expect(value.receipt()).toMatchObject({ failurePhase });
-    expect(runLegacyProject).toHaveBeenCalledOnce();
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(runSharedSeedProject).toHaveBeenCalledOnce();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
   });
 
   it('stderrのパイプ切断が後から届いてもprojectと証跡保存を完了する', async () => {
@@ -635,7 +652,7 @@ describe('legacy実行の集約と中断', () => {
     });
 
     await expect(
-      runLegacy(value.root, ['--project', 'chromium']),
+      runSharedSeed(value.root, ['--project', 'chromium']),
     ).resolves.toMatchObject({
       status: 'partial-passed',
     });
@@ -650,7 +667,7 @@ describe('legacy実行の集約と中断', () => {
     value.control.shouldBuildApp = true;
     const beforeInt = process.listenerCount('SIGINT');
     const beforeTerm = process.listenerCount('SIGTERM');
-    const running = runLegacy(value.root);
+    const running = runSharedSeed(value.root);
     await Promise.race([
       value.started.promise,
       running.then(() => {
@@ -667,7 +684,7 @@ describe('legacy実行の集約と中断', () => {
       expect(value.events).toContain('closed:chromium');
       expect(value.events).not.toContain('closed:mobile-chrome');
       expect(value.disposeBuild).not.toHaveBeenCalled();
-      expect(runLegacyProject).toHaveBeenCalledTimes(2);
+      expect(runSharedSeedProject).toHaveBeenCalledTimes(2);
       expect(value.receipt()).toMatchObject({
         status: 'running',
         phase: 'fixture-cleanup',
@@ -683,7 +700,7 @@ describe('legacy実行の集約と中断', () => {
     });
     expect(value.receipt()).toMatchObject({ failurePhase: 'interrupted' });
     expect(value.events.at(-1)).toBe('closed:mobile-chrome');
-    expect(runLegacyProject).toHaveBeenCalledTimes(2);
+    expect(runSharedSeedProject).toHaveBeenCalledTimes(2);
     expect(value.signals[1]?.aborted).toBe(true);
     expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(process.listenerCount('SIGINT')).toBe(beforeInt);
@@ -700,15 +717,15 @@ describe('legacy実行の集約と中断', () => {
     if (fault === 'discover') value.control.discoveryFailure = true;
     if (fault === 'build') value.control.buildFailure = true;
     if (fault === 'fingerprint') {
-      const first = value.currentLegacy.registered[0];
+      const first = value.discovered.registered[0];
       if (!first) throw new Error('台帳が空です。');
       first.fingerprint = '0'.repeat(64);
     }
-    if (fault === 'missing') value.currentLegacy.registered.pop();
-    const result = await runLegacy(value.root);
+    if (fault === 'missing') value.discovered.registered.pop();
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('failed');
-    expect(runLegacyProject).not.toHaveBeenCalled();
-    expect(aggregateLegacyResults).not.toHaveBeenCalled();
+    expect(runSharedSeedProject).not.toHaveBeenCalled();
+    expect(aggregateSharedSeedResults).not.toHaveBeenCalled();
     expect(JSON.stringify(value.receipt()).includes('private-')).toBe(false);
   });
 
@@ -720,10 +737,10 @@ describe('legacy実行の集約と中断', () => {
     const value = await setup();
     value.control.saveFailure = phase;
     if (phase === 'discovery') {
-      expect((await runLegacy(value.root)).status).toBe('failed');
-      expect(runLegacyProject).not.toHaveBeenCalled();
+      expect((await runSharedSeed(value.root)).status).toBe('failed');
+      expect(runSharedSeedProject).not.toHaveBeenCalled();
     } else {
-      await expect(runLegacy(value.root)).rejects.toThrow(
+      await expect(runSharedSeed(value.root)).rejects.toThrow(
         'private-write-error',
       );
       if (phase === 'initial') expect(discover).not.toHaveBeenCalled();
@@ -741,10 +758,10 @@ describe('legacy実行の集約と中断', () => {
   ])('既存runの%sを継承した起動を拒否する', async (key) => {
     const value = await setup();
     vi.stubEnv(key, 'existing-private-value');
-    const result = await runLegacy(value.root);
+    const result = await runSharedSeed(value.root);
     expect(result.status).toBe('failed');
     expect(discover).not.toHaveBeenCalled();
-    expect(runLegacyProject).not.toHaveBeenCalled();
+    expect(runSharedSeedProject).not.toHaveBeenCalled();
     expect(
       JSON.stringify(value.receipt()).includes('existing-private-value'),
     ).toBe(false);

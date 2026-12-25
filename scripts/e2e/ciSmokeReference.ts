@@ -1,8 +1,8 @@
 import { isNil } from 'ramda';
 
 import { parseArtifact } from './ledgerArtifacts';
-import { legacyKey } from './legacy';
 import { ARTIFACTS } from './staticGate';
+import { registrationKey } from './testRegistrationDiscovery';
 import {
   type TestRegistrations,
   testRegistrationsSchema,
@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 
 import type { GithubEventPolicy } from './githubEventSchema';
 
-export const LEGACY_SMOKE_FILE = 'e2e/smoke.spec.ts';
+export const APP_SMOKE_FILE = 'e2e/smoke.spec.ts';
 const projects = ['chromium', 'mobile-chrome'];
 const entriesPerProject = 7;
 export const smokeControlAnnotations = new Set([
@@ -33,8 +33,8 @@ type CiSmokeReference = {
 export const APP_SMOKE_CASE = 'app-smoke';
 
 /** 固定fileの全登録をcanonical keyにし、欠落や非実行区分を拒否する。 */
-export const legacySmokeKeys = (legacy: TestRegistrations) => {
-  const rows = legacy.tests.filter(({ file }) => file === LEGACY_SMOKE_FILE);
+export const appSmokeKeys = (legacy: TestRegistrations) => {
+  const rows = legacy.tests.filter(({ file }) => file === APP_SMOKE_FILE);
   const caseKeys = new Set(
     legacy.tests
       .filter(
@@ -43,7 +43,7 @@ export const legacySmokeKeys = (legacy: TestRegistrations) => {
       )
       .map(({ key }) => key),
   );
-  const keys = rows.map((row) => legacyKey(row.profile, row)).sort();
+  const keys = rows.map((row) => registrationKey(row.profile, row)).sort();
   if (
     rows.some(({ key }) => !caseKeys.has(key)) ||
     rows.length !== projects.length * entriesPerProject ||
@@ -56,18 +56,18 @@ export const legacySmokeKeys = (legacy: TestRegistrations) => {
     rows.some(
       (row) =>
         row.profile !== 'app' ||
-        row.key !== legacyKey(row.profile, row) ||
+        row.key !== registrationKey(row.profile, row) ||
         row.expectedStatus !== 'passed' ||
         row.annotations.some(({ type }) => smokeControlAnnotations.has(type)),
     )
   )
     throw new Error(
-      `固定legacy smoke（${LEGACY_SMOKE_FILE}）の全登録（${rows.length}件）が、app smoke のcase登録（${projects.join('・')} で${entriesPerProject}件ずつ、passed で skip 等の印なし）と一致しません。`,
+      `固定 app smoke（${APP_SMOKE_FILE}）の全登録（${rows.length}件）が、app smoke のcase登録（${projects.join('・')} で${entriesPerProject}件ずつ、passed で skip 等の印なし）と一致しません。`,
     );
   return keys;
 };
 
-export const digestLegacySmokeKeys = (keys: readonly string[]) =>
+export const digestAppSmokeKeys = (keys: readonly string[]) =>
   createHash('sha256')
     .update(`${JSON.stringify(keys)}\n`)
     .digest('hex');

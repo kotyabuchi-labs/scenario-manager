@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtureManifestSchema,
   fixtureResourceKey,
-  legacyFilterTagName,
+  sharedSeedFilterTagName,
 } from '../../e2e/fixtures/fixtureSchema';
 import { prepareSharedSeed } from '../../e2e/fixtures/sharedSeedPrepare';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
@@ -113,7 +113,7 @@ describe('共有 seed のproject所有seed', () => {
     const result = await prepareSharedSeed(value.connection, value.journal, {
       shouldSeedScenarioFilterTag: true,
     });
-    const name = legacyFilterTagName(value.journal.ownerTag);
+    const name = sharedSeedFilterTagName(value.journal.ownerTag);
     const tag = value.api.rows.get('tags')?.find((row) => row.name === name);
     expect(tag?.tag_id).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
     expect(value.api.rows.get('tags')).toEqual([unrelated, tag]);

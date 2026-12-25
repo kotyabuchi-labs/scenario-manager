@@ -1,8 +1,8 @@
 import { isNil } from 'ramda';
 
-import { readCiSmokeReference } from './ciBootstrap';
 import { createCiCheckError } from './ciCheckFailure';
 import { ciWorkflowSchema } from './ciPartitionSchema';
+import { readCiSmokeReference } from './ciSmokeReference';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
 import {
   assertCiStaticReport,

@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
-import { APP_SMOKE_CASE, readCiSmokeReference } from './ciBootstrap';
 import { readCiLedgers } from './ciContext';
 import {
   createCiPartitionManifest,
   validateCiPartitionManifest,
 } from './ciPartition';
+import { APP_SMOKE_CASE, readCiSmokeReference } from './ciSmokeReference';
 import { ciPartitionFixture } from './fixtures/ciPartition';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
-import { legacyKey } from './legacy';
 import { ARTIFACTS } from './staticGate';
+import { registrationKey } from './testRegistrationDiscovery';
 import { readRevisionFile } from './trustedRevision';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
@@ -76,7 +76,7 @@ const options = { inventory: inventoryFixture() };
 
 beforeEach(() => vi.resetAllMocks());
 
-describe('PRの固定legacy smoke比較元', () => {
+describe('PRの固定 app smoke比較元', () => {
   it('静的比較元の目録とsmokeのkey digestを結び付ける', async () => {
     const { input, policy, report } = setup();
     const ledgers = await readCiLedgers(root, policy, report, report, options);
@@ -155,7 +155,7 @@ describe('PRの固定legacy smoke比較元', () => {
     );
     if (entry === undefined) throw new Error('fixture不足');
     entry.titlePath = ['別の登録'];
-    entry.key = legacyKey(entry.profile, entry);
+    entry.key = registrationKey(entry.profile, entry);
     const ledgers = await readCiLedgers(root, policy, report, report, options);
     expect(() => createCiPartitionManifest({ ...input, ...ledgers })).toThrow(
       /exact key/u,
@@ -173,7 +173,7 @@ describe('PRの固定legacy smoke比較元', () => {
     if (entry === undefined || smoke === undefined)
       throw new Error('fixture不足');
     entry.titlePath = ['別の登録'];
-    entry.key = legacyKey(entry.profile, entry);
+    entry.key = registrationKey(entry.profile, entry);
     smoke.test.titlePath = entry.titlePath;
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,

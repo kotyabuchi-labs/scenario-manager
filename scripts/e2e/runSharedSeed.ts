@@ -5,15 +5,18 @@ import { discover } from './discover';
 import { summarizeEnvironmentFailure } from './environmentDiagnostic';
 import { writeFailureLog } from './failureLog';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
-import { buildLegacy } from './legacy';
-import { runLegacyProject } from './legacyProjectRun';
-import { aggregateLegacyResults } from './legacyResults';
-import {
-  createLegacySelection,
-  validateLegacyDiscovery,
-} from './legacySelection';
-import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 import { writeProgressStderr } from './progressStderr';
+import { runSharedSeedProject } from './sharedSeedProjectRun';
+import { aggregateSharedSeedResults } from './sharedSeedResults';
+import {
+  createSharedSeedSelection,
+  validateSharedSeedDiscovery,
+} from './sharedSeedSelection';
+import {
+  assertSharedSeedSources,
+  captureSharedSeedSources,
+} from './sharedSeedSourceGuard';
+import { discoverTestRegistrations } from './testRegistrationDiscovery';
 import { TEST_REGISTRATIONS_PATH } from './testRegistrations';
 import { createVerificationAppBuildScope } from './verificationAppBuild';
 
@@ -24,14 +27,15 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import type { SharedSeedProject } from '../../e2e/fixtures/sharedSeedSchema';
-import type { LegacyProgress } from './legacyProjectRun';
-import type { LegacyResult } from './legacyResults';
+import type { SharedSeedProgress } from './sharedSeedProjectRun';
+import type { SharedSeedResult } from './sharedSeedResults';
 import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 
-const RECEIPT = 'test-results/quality/legacy-run.json';
-export const LEGACY_FAILURE_LOG = 'test-results/quality/legacy-failure.log';
-const DISCOVERY = 'test-results/quality/legacy-run-discovery.json';
+const RECEIPT = 'test-results/quality/shared-seed-run.json';
+export const SHARED_SEED_FAILURE_LOG =
+  'test-results/quality/shared-seed-failure.log';
+const DISCOVERY = 'test-results/quality/shared-seed-run-discovery.json';
 const LOCAL_VARIABLES = [
   'SCENARIO_E2E_BUILD_ID',
   'SCENARIO_E2E_RUN_ID',
@@ -41,7 +45,7 @@ const LOCAL_VARIABLES = [
 ];
 
 /** 指定project・specだけの診断実行はfull-suite成功として扱わない。 */
-export const parseLegacyArguments = (
+export const parseSharedSeedArguments = (
   args: string[],
 ): { projects: SharedSeedProject[]; spec?: string } => {
   const { values } = parseArgs({
@@ -55,7 +59,7 @@ export const parseLegacyArguments = (
   const [spec, ...otherSpecs] = values.spec ?? [];
   if (otherProjects.length > 0 || otherSpecs.length > 0)
     throw new Error(
-      '使用法: runLegacy.ts [--project <project>] [--spec <e2e/….spec.ts>]',
+      '使用法: runSharedSeed.ts [--project <project>] [--spec <e2e/….spec.ts>]',
     );
   return {
     projects: isNil(project)
@@ -68,7 +72,7 @@ export const parseLegacyArguments = (
 };
 
 /** 手元で流したときに、結果と原因を読む場所を示す。 */
-export const describeLegacyResult = (
+export const describeSharedSeedResult = (
   root: string,
   result: {
     status: string;
@@ -78,20 +82,20 @@ export const describeLegacyResult = (
   const partial =
     result.status === 'partial-passed' ? '（一部だけの実行）' : '';
   const lines = [
-    `旧 E2E: ${result.status === 'failed' ? '失敗' : '成功'}${partial}`,
+    `共有 seed E2E: ${result.status === 'failed' ? '失敗' : '成功'}${partial}`,
     ...result.projects.map(({ project, status, runId }) => {
       const workdir = `test-results/environments/run-${runId ?? '?'}`;
-      const log = `${workdir}/legacy-failure.log`;
+      const log = `${workdir}/shared-seed-failure.log`;
       return `  ${project}: ${status === 'passed' ? '成功' : '失敗'}（環境の記録: ${workdir}/${existsSync(join(root, log)) ? `、失敗の原因: ${log}` : ''}）`;
     }),
   ];
-  if (existsSync(join(root, LEGACY_FAILURE_LOG)))
-    lines.push(`失敗の原因: ${LEGACY_FAILURE_LOG}`);
+  if (existsSync(join(root, SHARED_SEED_FAILURE_LOG)))
+    lines.push(`失敗の原因: ${SHARED_SEED_FAILURE_LOG}`);
   return `${lines.join('\n')}\n`;
 };
 
 /** 現在の登録を照合し、同じビルドで4 projectを別の所有環境で順に実行する。 */
-export const runLegacy = async (
+export const runSharedSeed = async (
   root: string,
   args: string[] = [],
   options: {
@@ -113,7 +117,7 @@ export const runLegacy = async (
   )
     throw new Error('検証projectの指定が不正です。');
   const { projects: requested, spec } = isNil(options.verifiedProjects)
-    ? parseLegacyArguments(args)
+    ? parseSharedSeedArguments(args)
     : {
         projects: sharedSeedProjectSchema.options.filter((project) =>
           options.verifiedProjects?.includes(project),
@@ -136,9 +140,9 @@ export const runLegacy = async (
       | 'failed';
     phase: string;
     failurePhase: string | null;
-    progress: LegacyProgress | null;
-    projects: Awaited<ReturnType<typeof runLegacyProject>>[];
-    results: LegacyResult[] | null;
+    progress: SharedSeedProgress | null;
+    projects: Awaited<ReturnType<typeof runSharedSeedProject>>[];
+    results: SharedSeedResult[] | null;
     failure: ReturnType<typeof summarizeEnvironmentFailure>;
   } = {
     status: 'running',
@@ -165,7 +169,7 @@ export const runLegacy = async (
         2,
       )}\n`,
     );
-  const announce = (progress: LegacyProgress) => {
+  const announce = (progress: SharedSeedProgress) => {
     state.progress = progress;
     state.phase = progress.phase;
     save();
@@ -173,7 +177,7 @@ export const runLegacy = async (
   };
   process.once('SIGINT', interrupt);
   process.once('SIGTERM', interrupt);
-  rmSync(join(worktreeRoot, LEGACY_FAILURE_LOG), { force: true });
+  rmSync(join(worktreeRoot, SHARED_SEED_FAILURE_LOG), { force: true });
   try {
     save();
     if (LOCAL_VARIABLES.some((key) => !isNil(process.env[key])))
@@ -183,23 +187,23 @@ export const runLegacy = async (
       if (isNil(content)) throw new Error('test の登録目録がありません。');
       return JSON.parse(content);
     };
-    const legacy = read(TEST_REGISTRATIONS_PATH);
+    const registrations = read(TEST_REGISTRATIONS_PATH);
     state.phase = 'discovery';
-    const sources = captureLegacySources(worktreeRoot, legacy);
+    const sources = captureSharedSeedSources(worktreeRoot, registrations);
     controller.signal.throwIfAborted();
-    const currentLegacy = await buildLegacy(worktreeRoot, [
+    const discovered = await discoverTestRegistrations(worktreeRoot, [
       await discover({
         root: worktreeRoot,
         profile: 'app',
         config: 'playwright.shared-seed.config.ts',
       }),
     ]);
-    assertLegacySources(worktreeRoot, sources);
-    const input = { legacy, currentLegacy };
-    validateLegacyDiscovery(input);
+    assertSharedSeedSources(worktreeRoot, sources);
+    const input = { registrations, discovered };
+    validateSharedSeedDiscovery(input);
     // 一部projectの診断でも、全projectの登録を選べることを先に確認する。
     const selections = sharedSeedProjectSchema.options.map((project) =>
-      createLegacySelection({ ...input, project }),
+      createSharedSeedSelection({ ...input, project }),
     );
     // specを持たないprojectは流すものが無いので、記録する対象からも外す。
     if (!isNil(spec)) {
@@ -216,7 +220,7 @@ export const runLegacy = async (
     writeArtifact(
       worktreeRoot,
       DISCOVERY,
-      `${JSON.stringify(currentLegacy, null, 2)}\n`,
+      `${JSON.stringify(discovered, null, 2)}\n`,
     );
     buildScope = createVerificationAppBuildScope(
       worktreeRoot,
@@ -224,9 +228,9 @@ export const runLegacy = async (
     );
     for (const project of projects) {
       controller.signal.throwIfAborted();
-      assertLegacySources(worktreeRoot, sources);
+      assertSharedSeedSources(worktreeRoot, sources);
       announce({ project, phase: 'environment' });
-      const result = await runLegacyProject(
+      const result = await runSharedSeedProject(
         worktreeRoot,
         { ...input, project, spec },
         buildScope.appBuild,
@@ -238,11 +242,11 @@ export const runLegacy = async (
       if (result.status !== 'passed' && !controller.signal.aborted)
         state.failurePhase = result.failurePhases[0] ?? result.phase;
       state.phase = 'source-check';
-      assertLegacySources(worktreeRoot, sources);
+      assertSharedSeedSources(worktreeRoot, sources);
       save();
       // 未回収の所有物がある状態で、次projectの環境を作らない。
       if (result.status !== 'passed')
-        throw new Error('legacy projectが失敗しました。');
+        throw new Error('共有 seed の構成が失敗しました。');
     }
     controller.signal.throwIfAborted();
     state.phase = 'aggregate';
@@ -250,13 +254,13 @@ export const runLegacy = async (
       isNil(spec) &&
       projects.length === sharedSeedProjectSchema.options.length
     ) {
-      state.results = aggregateLegacyResults({
+      state.results = aggregateSharedSeedResults({
         ...input,
         projects: state.projects,
       });
       state.status = 'passed';
     } else if (!isNil(options.verifiedProjects)) {
-      state.results = aggregateLegacyResults({
+      state.results = aggregateSharedSeedResults({
         ...input,
         projects: state.projects,
         verifiedProjects: projects,
@@ -299,12 +303,12 @@ export const runLegacy = async (
   if (failures.length > 0)
     writeFailureLog(
       worktreeRoot,
-      LEGACY_FAILURE_LOG,
+      SHARED_SEED_FAILURE_LOG,
       failures.length === 1
         ? failures[0]
         : new AggregateError(
             failures,
-            'legacy実行とビルドの後始末に失敗しました。',
+            '共有 seed の実行とビルドの後始末に失敗しました。',
           ),
     );
   save();
@@ -315,10 +319,10 @@ if (
   !isNil(process.argv[1]) &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
-  runLegacy(process.cwd(), process.argv.slice(2))
+  runSharedSeed(process.cwd(), process.argv.slice(2))
     .then(async (result) => {
       writeProgressStderr(
-        describeLegacyResult(await realpath(process.cwd()), result),
+        describeSharedSeedResult(await realpath(process.cwd()), result),
       );
       process.stdout.write(
         `${JSON.stringify({

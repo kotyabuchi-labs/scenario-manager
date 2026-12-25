@@ -68,7 +68,7 @@ const callPath = (expression: ts.Expression): string[] => {
 };
 
 /** 実登録位置からtest定義と共有contextを静的に読み、意味を変えない整形を除外する。 */
-export const createLegacySource = (file: string, text: string) => {
+export const createTestSourceFingerprint = (file: string, text: string) => {
   const source = ts.createSourceFile(
     file,
     text,

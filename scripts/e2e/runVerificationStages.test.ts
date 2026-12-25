@@ -33,7 +33,7 @@ import { dirname, join } from 'node:path';
 import type { SharedSeedProject } from '../../e2e/fixtures/sharedSeedSchema';
 import type { prepareVerification } from './prepareVerification';
 import type { runIsolatedCheck } from './runIsolatedCheck';
-import type { runLegacy } from './runLegacy';
+import type { runSharedSeed } from './runSharedSeed';
 import type { VerificationAppBuild } from './verificationAppBuild';
 import type { VerificationStageHooks } from './verificationContext';
 import type { VerificationStageResult } from './verificationSchema';
@@ -58,7 +58,7 @@ vi.mock('./runStorybookVerification', () => ({
   runStorybookVerification: mocks.storybook,
 }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
-vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
+vi.mock('./runSharedSeed', () => ({ runSharedSeed: mocks.legacy }));
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
 
 const roots: string[] = [];
@@ -282,7 +282,7 @@ const setup = () => {
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-type LegacyOptions = Required<NonNullable<Parameters<typeof runLegacy>[2]>>;
+type LegacyOptions = Required<NonNullable<Parameters<typeof runSharedSeed>[2]>>;
 type IsolatedOptions = Pick<
   Required<Parameters<typeof runIsolatedCheck>[1]>,
   'appBuild' | 'verification'

@@ -155,6 +155,6 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 ## しないこと
 
 - 自分のスタブ・モックの戻り値を確かめるテスト（大原則 2）
-- 旧 app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（`test:e2e:legacy:local` が旧 E2E のために作るもの）
+- 旧 app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（`test:e2e:shared-seed:local` が旧 E2E のために作るもの）
 - `vitest.config.ts` や Playwright の設定を、テストを通すために書き換えること
 - テストを通すための `skip`・`fixme`・`retry`

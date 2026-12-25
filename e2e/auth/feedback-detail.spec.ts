@@ -164,7 +164,7 @@ test.describe('フィードバック一覧の投票', () => {
       await listPage.goto();
       await expect(listPage.resultCount).toBeVisible();
 
-      const link = listPage.getCardLinkForLegacySeed();
+      const link = listPage.getCardLinkForSharedSeed();
       await expect(link).toBeVisible();
       const card = listPage.feedbackCards.filter({
         has: page.getByRole('link', {

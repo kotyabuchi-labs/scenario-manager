@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { discoverySchema, discoveryTestSchema } from './discoverySchema';
-import { createLegacySource } from './legacySource';
+import { createTestSourceFingerprint } from './testSourceFingerprint';
 import { readTestTags } from './testTags';
 
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { DiscoveredTest, Discovery } from './discoverySchema';
 
 const text = z.string().trim().min(1);
-export const legacyEntrySchema = discoveryTestSchema
+export const registrationEntrySchema = discoveryTestSchema
   .pick({
     file: true,
     titlePath: true,
@@ -27,14 +27,18 @@ export const legacyEntrySchema = discoveryTestSchema
     fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
     serialGroup: text.nullable(),
   });
-export const legacyManifestSchema = z
+export const discoveredRegistrationsSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
-    tests: z.array(legacyEntrySchema),
+    tests: z.array(registrationEntrySchema),
     registered: z.array(
-      legacyEntrySchema.extend({ caseId: text, variant: text, binding: text }),
+      registrationEntrySchema.extend({
+        caseId: text,
+        variant: text,
+        binding: text,
+      }),
     ),
-    setups: z.array(legacyEntrySchema),
+    setups: z.array(registrationEntrySchema),
     groups: z.array(
       z.strictObject({
         id: text,
@@ -58,7 +62,7 @@ export const legacyManifestSchema = z
           code: 'custom',
           message: `登録identity重複: ${entry.key}`,
         });
-      if (entry.key !== legacyKey(entry.profile, entry))
+      if (entry.key !== registrationKey(entry.profile, entry))
         context.addIssue({
           code: 'custom',
           message: `登録identityがフィールドと一致しません: ${entry.key}`,
@@ -67,7 +71,7 @@ export const legacyManifestSchema = z
     }
   });
 /** 内部test IDとsource位置を除く、runner登録の恒久identity。 */
-export const legacyKey = (
+export const registrationKey = (
   profile: string,
   test: Pick<
     DiscoveredTest,
@@ -83,20 +87,23 @@ export const legacyKey = (
   ]);
 
 /** 未登録test・ID付きtest・setupを分離し、serial suiteの全登録を保持する。 */
-export const buildLegacy = async (
+export const discoverTestRegistrations = async (
   root: string,
   reports: Discovery[],
-): Promise<LegacyManifest> => {
+): Promise<DiscoveredRegistrations> => {
   const physicalRoot = await realpath(root);
-  const sources = new Map<string, ReturnType<typeof createLegacySource>>();
-  const manifest: LegacyManifest = {
+  const sources = new Map<
+    string,
+    ReturnType<typeof createTestSourceFingerprint>
+  >();
+  const manifest: DiscoveredRegistrations = {
     schemaVersion: 1,
     tests: [],
     registered: [],
     setups: [],
     groups: [],
   };
-  const groups = new Map<string, LegacyManifest['groups'][number]>();
+  const groups = new Map<string, DiscoveredRegistrations['groups'][number]>();
   for (const input of reports) {
     const report = discoverySchema.parse(input);
     if (report.errors.length > 0)
@@ -114,11 +121,14 @@ export const buildLegacy = async (
         const path = relative(physicalRoot, file);
         if (isAbsolute(path) || path === '..' || path.startsWith(`..${sep}`))
           throw new Error(`testがproject外を参照しています: ${test.file}`);
-        inspect = createLegacySource(test.file, await readFile(file, 'utf8'));
+        inspect = createTestSourceFingerprint(
+          test.file,
+          await readFile(file, 'utf8'),
+        );
         sources.set(test.file, inspect);
       }
       const source = inspect(test);
-      const key = legacyKey(report.profile, test);
+      const key = registrationKey(report.profile, test);
       const serialGroup = isNil(source.serialScope)
         ? null
         : `serial:${createHash('sha256')
@@ -131,7 +141,7 @@ export const buildLegacy = async (
               ]),
             )
             .digest('hex')}`;
-      const entry = legacyEntrySchema.parse({
+      const entry = registrationEntrySchema.parse({
         key,
         profile: report.profile,
         file: test.file,
@@ -173,8 +183,8 @@ export const buildLegacy = async (
     a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
   );
   for (const group of manifest.groups) group.testKeys.sort();
-  return legacyManifestSchema.parse(manifest);
+  return discoveredRegistrationsSchema.parse(manifest);
 };
 
-type LegacyManifest = z.infer<typeof legacyManifestSchema>;
-export type { LegacyManifest };
+type DiscoveredRegistrations = z.infer<typeof discoveredRegistrationsSchema>;
+export type { DiscoveredRegistrations };

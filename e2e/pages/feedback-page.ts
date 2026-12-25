@@ -66,7 +66,7 @@ export class FeedbackPage extends BasePage {
   }
 
   /** 隔離runnerでは、この実行が所有するseedの投稿だけを選ぶ。 */
-  getCardLinkForLegacySeed() {
+  getCardLinkForSharedSeed() {
     const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
     return ownerTag
       ? this.feedbackCards.getByRole('link', {

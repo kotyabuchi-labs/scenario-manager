@@ -2,21 +2,20 @@ import { isNil } from 'ramda';
 
 import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import {
-  APP_SMOKE_CASE,
-  type CiSmokeReference,
-  digestLegacySmokeKeys,
-  LEGACY_SMOKE_FILE,
-  legacySmokeKeys,
-  smokeControlAnnotations,
-} from './ciBootstrap';
-import {
   type CiPartitionManifest,
   type CiShardId,
   type CiWorkflow,
   ciPartitionManifestSchema,
   ciShardIdSchema,
 } from './ciPartitionSchema';
-import { legacyKey } from './legacy';
+import {
+  APP_SMOKE_CASE,
+  APP_SMOKE_FILE,
+  appSmokeKeys,
+  type CiSmokeReference,
+  digestAppSmokeKeys,
+  smokeControlAnnotations,
+} from './ciSmokeReference';
 import { projectSelection } from './projectSelection';
 import {
   type SelectionDecision,
@@ -24,6 +23,7 @@ import {
   selectionDecisionSchema,
   selectionReason,
 } from './selectionSchema';
+import { registrationKey } from './testRegistrationDiscovery';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 import { createHash } from 'node:crypto';
@@ -92,16 +92,14 @@ const fixedAppSmokeCase = (input: PartitionInput, legacyKeys: string[]) => {
     ) ||
     !isDeepStrictEqual(
       legacyKeys,
-      rows.map(({ profile, test }) => legacyKey(profile, test)).sort(),
+      rows.map(({ profile, test }) => registrationKey(profile, test)).sort(),
     ) ||
     fullPlan.requirements.some(
       ({ claim, test }) =>
-        test.file === LEGACY_SMOKE_FILE && claim?.caseId !== APP_SMOKE_CASE,
+        test.file === APP_SMOKE_FILE && claim?.caseId !== APP_SMOKE_CASE,
     )
   )
-    throw new Error(
-      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
-    );
+    throw new Error('固定 app smokeのexact keyまたは実行区分が一致しません。');
   return { requiredCaseIds: [SMOKE_CASE], legacyKeys };
 };
 
@@ -127,11 +125,9 @@ const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
   )
     throw new Error('固定Storybook smokeの業務登録がありません。');
 
-  const legacyKeys = legacySmokeKeys(reference.legacy);
-  if (!isDeepStrictEqual(legacyKeys, legacySmokeKeys(legacy)))
-    throw new Error(
-      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
-    );
+  const legacyKeys = appSmokeKeys(reference.legacy);
+  if (!isDeepStrictEqual(legacyKeys, appSmokeKeys(legacy)))
+    throw new Error('固定 app smokeのexact keyまたは実行区分が一致しません。');
   return fixedAppSmokeCase(input, legacyKeys);
 };
 
@@ -146,13 +142,13 @@ const assertAppRegistrations = (
   );
   const business = app.requirements.filter(({ kind }) => kind === 'business');
   const businessKeys = business.map(({ profile, test }) =>
-    legacyKey(profile, test),
+    registrationKey(profile, test),
   );
   if (
     registered.size !== business.length ||
     new Set(businessKeys).size !== business.length ||
     business.some(({ profile, test, claim }) => {
-      const entry = registered.get(legacyKey(profile, test));
+      const entry = registered.get(registrationKey(profile, test));
       return (
         isNil(entry) ||
         isNil(claim) ||
@@ -310,11 +306,11 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       throw new Error('PRの差分判断が実行方針と一致しません。');
     const reference = input.smokeReference;
     if (isNil(reference))
-      throw new Error('静的比較元のlegacy smokeを取得できません。');
+      throw new Error('静的比較元の app smokeを取得できません。');
     fixedSmoke = fixedPrSmoke(input, reference);
-    const keyDigest = digestLegacySmokeKeys(fixedSmoke.legacyKeys);
+    const keyDigest = digestAppSmokeKeys(fixedSmoke.legacyKeys);
     if (reference.revision !== eventPolicy.staticBase.sha)
-      throw new Error('PRの固定legacy smokeの比較元が一致しません。');
+      throw new Error('PRの固定 app smokeの比較元が一致しません。');
     smokeReference = {
       revision: reference.revision,
       keyDigest,

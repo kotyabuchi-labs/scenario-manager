@@ -1,4 +1,7 @@
-import { legacyKey, legacyManifestSchema } from '../legacy';
+import {
+  discoveredRegistrationsSchema,
+  registrationKey,
+} from '../testRegistrationDiscovery';
 import { testRegistrationsSchema } from '../testRegistrations';
 
 import { createHash } from 'node:crypto';
@@ -28,7 +31,7 @@ const fingerprint = (value: string) =>
  * smoke.spec は未ログインだけが持つ。すべてcaseに結んだ形で持つ。
  * 過去のコミットを読まず、件数を固定したまま選択・結果照合を検査する。
  */
-export const createLegacyManifestFixture = (): TestRegistrations =>
+export const createTestRegistrationsFixture = (): TestRegistrations =>
   testRegistrationsSchema.parse({
     schemaVersion: 1,
     tests: PROJECTS.flatMap((project) =>
@@ -44,7 +47,7 @@ export const createLegacyManifestFixture = (): TestRegistrations =>
           };
           return {
             ...identity,
-            key: legacyKey('app', identity),
+            key: registrationKey('app', identity),
             profile: 'app',
             expectedStatus: 'passed',
             annotations: [],
@@ -61,8 +64,10 @@ export const createLegacyManifestFixture = (): TestRegistrations =>
   });
 
 /** 登録目録と同じ集合を、guard付きdiscoveryで列挙し直した形で返す。 */
-export const currentLegacyFixture = (registrations: TestRegistrations) =>
-  legacyManifestSchema.parse({
+export const discoveredRegistrationsFixture = (
+  registrations: TestRegistrations,
+) =>
+  discoveredRegistrationsSchema.parse({
     schemaVersion: 1,
     tests: [],
     registered: structuredClone(registrations.tests),

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { FIXTURE_PARENT_REFERENCES } from '../../e2e/fixtures/fixtureCleanupRelations';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
-import { legacyFilterTagName } from '../../e2e/fixtures/fixtureSchema';
+import { sharedSeedFilterTagName } from '../../e2e/fixtures/fixtureSchema';
 import { EXPECTED_ENVIRONMENT_CATALOG } from './environmentCatalogExpected';
 import {
   createFeedbackCleanupFixture,
@@ -42,7 +42,7 @@ const tagId = '01J00000000000000000000008';
 const setupWithTag = () => {
   const value = createCleanupFixture('shared-seed-suite');
   mocks.createClient.mockReturnValue(value.client);
-  const name = legacyFilterTagName(value.journal.ownerTag);
+  const name = sharedSeedFilterTagName(value.journal.ownerTag);
   value.manifest.resources.push(
     { resource: { kind: 'tags', id: tagId, name }, status: 'created' },
     {

@@ -32,8 +32,6 @@ import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { migrationsSchema } from './ledgerMigrationSchema';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
-import { buildLegacy } from './legacy';
-import { SKIPPING_ANNOTATIONS } from './legacyResults';
 import {
   findUnknownImpactReferences,
   IMPACT_RULES_PATH,
@@ -41,6 +39,7 @@ import {
 import { resolveMigrationBase } from './migrationBase';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
+import { SKIPPING_ANNOTATIONS } from './sharedSeedResults';
 import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
@@ -48,6 +47,7 @@ import { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { withSurfaceNodes } from './surfaceProjection';
+import { discoverTestRegistrations } from './testRegistrationDiscovery';
 import {
   TEST_REGISTRATIONS_PATH,
   toTestRegistrations,
@@ -144,7 +144,7 @@ export const collectStaticState = async (
       inventory.diagnostics,
     ),
   });
-  const legacy = await buildLegacy(root, reports);
+  const legacy = await discoverTestRegistrations(root, reports);
   const commonState: CommonSources = {
     registrations: bindings.registrations,
     targets: readCommonTargets(root),

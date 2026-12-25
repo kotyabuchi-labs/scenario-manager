@@ -42,7 +42,7 @@ describe('sharedSeedSetup の接続先', () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co');
     vi.mocked(sharedSeedContextFromEnvironment).mockReturnValue(undefined);
     await expect(sharedSeedSetup(configFor('chromium', 2))).rejects.toThrow(
-      'test:e2e:legacy:local',
+      'test:e2e:shared-seed:local',
     );
     expect(sharedSeedAdmin).not.toHaveBeenCalled();
   });

@@ -6,7 +6,7 @@ const ulid = z.string().regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
 const uuid = z.uuid();
 
 /** 旧シナリオ絞り込みの実タグ名。検索語と所有照合で同じ値を使う。 */
-export const legacyFilterTagName = (ownerTag: string) =>
+export const sharedSeedFilterTagName = (ownerTag: string) =>
   `legacy-filter-${ownerTag}`;
 /** シナリオ検索の統合テストのタグ名。前の部分で所有を照合し、後ろの名前でcase内のタグを見分ける。 */
 export const scenarioSearchTagName = (ownerTag: string, name: string) =>
@@ -227,7 +227,7 @@ export const fixtureManifestSchema = z
           has('game_sessions', resource.sessionId)) ||
         (resource.kind === 'tags' &&
           ((manifest.owner.caseId === 'shared-seed-suite' &&
-            resource.name === legacyFilterTagName(manifest.ownerTag)) ||
+            resource.name === sharedSeedFilterTagName(manifest.ownerTag)) ||
             (ISOLATED_PROJECTS.includes(manifest.owner.project) &&
               resource.name === scenarioCreateTagName(manifest.ownerTag)) ||
             (manifest.owner.project === 'integration' &&

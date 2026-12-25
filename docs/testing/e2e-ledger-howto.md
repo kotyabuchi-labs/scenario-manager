@@ -201,7 +201,7 @@ pnpm e2e:ledger:check --base <比較元のSHA>
 
 | profile | コマンド |
 | --- | --- |
-| app | `pnpm test:e2e:legacy:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
+| app | `pnpm test:e2e:shared-seed:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
 | storybook | `pnpm test:storybook <spec> --output <別フォルダー>` |
 | isolated・integration | 専用DBが要る。`pnpm e2e:verify:changed --base <比較元> --no-shadow` で変更に関係するcaseだけを流す（Dockerとローカルの Supabase CLI が必要） |
 

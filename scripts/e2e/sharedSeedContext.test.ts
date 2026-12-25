@@ -31,7 +31,7 @@ const roots: string[] = [];
 const setup = async () => {
   const base = join(process.cwd(), 'test-results');
   mkdirSync(base, { recursive: true });
-  const root = realpathSync(mkdtempSync(join(base, 'legacy-context-')));
+  const root = realpathSync(mkdtempSync(join(base, 'shared-seed-context-')));
   roots.push(root);
   const { connection, journal: memoryJournal } = fixtureContext(
     0,
@@ -103,7 +103,9 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   for (const root of roots.splice(0)) {
-    if (!root.startsWith(`${resolve('test-results')}${sep}legacy-context-`))
+    if (
+      !root.startsWith(`${resolve('test-results')}${sep}shared-seed-context-`)
+    )
       throw new Error('テスト一時領域以外は削除しません。');
     rmSync(root, { recursive: true, force: true });
   }

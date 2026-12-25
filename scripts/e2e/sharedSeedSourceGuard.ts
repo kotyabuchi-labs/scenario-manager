@@ -38,7 +38,7 @@ const snapshotSchema = z.strictObject({
         });
     }),
 });
-type LegacySourceSnapshot = z.infer<typeof snapshotSchema>;
+type SharedSeedSourceSnapshot = z.infer<typeof snapshotSchema>;
 
 const readSourceHash = (root: string, file: string): string => {
   const target = resolve(root, sourcePath.parse(file));
@@ -58,15 +58,15 @@ const readSourceHash = (root: string, file: string): string => {
 };
 
 /** 旧app登録のspec全体を実読し、discoveryと実行の間の差替え検査に使う。 */
-export const captureLegacySources = (
+export const captureSharedSeedSources = (
   root: string,
   input: unknown,
-): LegacySourceSnapshot => {
-  const legacy = testRegistrationsSchema.parse(input);
+): SharedSeedSourceSnapshot => {
+  const registrations = testRegistrationsSchema.parse(input);
   const physicalRoot = realpathSync(root);
   const files = [
     ...new Set(
-      legacy.tests
+      registrations.tests
         .filter((entry) => entry.profile === 'app')
         .map((entry) => entry.file),
     ),
@@ -84,9 +84,9 @@ export const captureLegacySources = (
 };
 
 /** 保存済fingerprintを流用せず、同一worktreeの実bytesを再照合する。 */
-export const assertLegacySources = (
+export const assertSharedSeedSources = (
   root: string,
-  input: LegacySourceSnapshot,
+  input: SharedSeedSourceSnapshot,
 ): void => {
   const snapshot = snapshotSchema.parse(input);
   const physicalRoot = realpathSync(root);
@@ -97,4 +97,4 @@ export const assertLegacySources = (
       throw new Error(`旧specの内容が実行中に変更されました: ${entry.file}`);
 };
 
-export type { LegacySourceSnapshot };
+export type { SharedSeedSourceSnapshot };

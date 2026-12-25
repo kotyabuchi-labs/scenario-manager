@@ -12,11 +12,11 @@ import { cleanupSharedSeedPreferences } from '../../e2e/fixtures/sharedSeedSessi
 import { runLocalCommand } from './environmentCommands';
 import { probeEnvironment } from './environmentProbe';
 import {
-  cleanupLegacyProjectRuns,
-  setupLegacyProjectRun as setup,
-} from './fixtures/environment/legacyProjectRun';
-import { runLegacyProject } from './legacyProjectRun';
-import { createLegacySelection } from './legacySelection';
+  cleanupSharedSeedProjectRuns,
+  setupSharedSeedProjectRun as setup,
+} from './fixtures/environment/sharedSeedProjectRun';
+import { runSharedSeedProject } from './sharedSeedProjectRun';
+import { createSharedSeedSelection } from './sharedSeedSelection';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,13 +56,17 @@ vi.mock('./environmentCredentials', async (original) => ({
 }));
 vi.mock('./environmentProbe', () => ({ probeEnvironment: vi.fn() }));
 vi.mock('./isolatedApp', () => ({ APP_PORT: 23100, withIsolatedApp: vi.fn() }));
-vi.mock('./legacyResults', () => ({ parseLegacyProjectResults: vi.fn() }));
-vi.mock('./legacySelection', () => ({ createLegacySelection: vi.fn() }));
+vi.mock('./sharedSeedResults', () => ({
+  parseSharedSeedProjectResults: vi.fn(),
+}));
+vi.mock('./sharedSeedSelection', () => ({
+  createSharedSeedSelection: vi.fn(),
+}));
 
 beforeEach(() => vi.resetAllMocks());
-afterEach(cleanupLegacyProjectRuns);
+afterEach(cleanupSharedSeedProjectRuns);
 
-describe('legacy projectの障害伝播と後始末', () => {
+describe('共有 seed の構成の障害伝播と後始末', () => {
   it.each([
     ['filter.spec.ts', 'scenario-filter-tag-query-sync', true],
     ['filter.spec.ts', 'scenario-filter-tag-ui-exclusion', true],
@@ -74,7 +78,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     ['search.spec.ts', 'scenario-filter-tag-query-sync', false],
   ] as const)('%s の登録 %s にだけタグseedを選ぶ', async (file, caseId, expected) => {
     const value = await setup();
-    const selection = createLegacySelection(value.input);
+    const selection = createSharedSeedSelection(value.input);
     const selectedEntry = {
       key: 'selected',
       profile: 'app',
@@ -90,11 +94,11 @@ describe('legacy projectの障害伝播と後始末', () => {
       variant: 'default',
       binding: 'main',
     };
-    vi.mocked(createLegacySelection).mockReturnValue({
+    vi.mocked(createSharedSeedSelection).mockReturnValue({
       ...selection,
       entries: [selectedEntry],
     });
-    const result = await runLegacyProject(
+    const result = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -138,7 +142,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       inputDigest: 'b'.repeat(64),
     };
     const onExit = vi.fn();
-    const running = runLegacyProject(
+    const running = runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -213,7 +217,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       }
       if (phase === fault) throw new Error('private-input-changed');
     });
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -254,7 +258,7 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('借りたビルドを残し、app終了→UI行→context/state→seed→credentials→環境の順に片付ける', async () => {
     const value = await setup();
     const signal = new AbortController().signal;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -307,7 +311,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     );
 
     const onProgress = vi.fn();
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -330,7 +334,7 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('seed途中で失敗しても親が保持するjournalをcleanupする', async () => {
     const value = await setup();
     value.control.seedFailure = true;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -354,10 +358,10 @@ describe('legacy projectの障害伝播と後始末', () => {
     expect(existsSync(value.credentials)).toBe(false);
     // 環境の管理側に丸められる前に、原因を作業フォルダーへ残す
     const log = readFileSync(
-      join(value.connection.manifest.workdir, 'legacy-failure.log'),
+      join(value.connection.manifest.workdir, 'shared-seed-failure.log'),
       'utf8',
     );
-    expect(log).toContain('legacy projectの実行または後始末に失敗しました。');
+    expect(log).toContain('共有 seed の構成の実行または後始末に失敗しました。');
     expect(log).toContain('--- error 1 ---');
   });
 
@@ -367,7 +371,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       throw new Error('e2e/.auth/user.json が既にあります。');
     });
     await expect(
-      runLegacyProject(
+      runSharedSeedProject(
         value.root,
         value.input,
         value.appBuild,
@@ -387,7 +391,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const value = await setup();
     if (fault === 'browser') value.control.browserFailure = true;
     else value.control.report = fault;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -414,7 +418,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     value.control.browserFailure = true;
     value.control.report = 'missing';
     value.control.uiFailure = true;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -440,7 +444,7 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('build失敗でもapp終了後のUI cleanupとseed cleanupを省略しない', async () => {
     const value = await setup();
     value.control.appFailure = true;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -469,7 +473,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     else
       value.control.cleanup =
         fault === 'fixture-throw' ? 'throw' : 'incomplete';
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -501,7 +505,7 @@ describe('legacy projectの障害伝播と後始末', () => {
         throw new AggregateError([error], 'context wrapper');
       }
     });
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -515,7 +519,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const value = await setup();
     value.control.report = 'invalid';
     value.control.uiFailure = true;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -546,7 +550,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       }
       throw new Error('private-context-error');
     });
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -563,7 +567,7 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('seed cleanupの完了前にcredentialsや所有環境を破棄しない', async () => {
     const value = await setup();
     value.waitForCleanup();
-    const running = runLegacyProject(
+    const running = runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -585,7 +589,7 @@ describe('legacy projectの障害伝播と後始末', () => {
     const progress = vi.fn(() => {
       throw new Error('private-progress-error');
     });
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -612,7 +616,7 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('credentials読取失敗でも作成済秘密fileを破棄する', async () => {
     const value = await setup();
     value.control.credentialsReadFailure = true;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
@@ -628,7 +632,7 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('credentials削除失敗を失敗段階へ残し環境cleanupを完了する', async () => {
     const value = await setup();
     value.control.credentialsDeleteFailure = true;
-    const output = await runLegacyProject(
+    const output = await runSharedSeedProject(
       value.root,
       value.input,
       value.appBuild,
