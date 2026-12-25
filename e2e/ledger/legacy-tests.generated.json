@@ -7067,7 +7067,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
       "profile": "isolated",
-      "fingerprint": "90fe673518f776563443602689f0ddf6f81581fe2111ed3eae7211c2631a8c38",
+      "fingerprint": "cadc640841a767440d35ee8f888ee8a4ea59a4953d60a81e79a86f84bf3ecb14",
       "serialGroup": null,
       "caseId": "session-detail-close-recruiting-persist",
       "variant": "detail",
@@ -7190,6 +7190,23 @@
       "serialGroup": null,
       "caseId": "session-history-detail-ongoing-redirect",
       "variant": "confirmed-player",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ceeb7a6b0827f543605af4d19318cb02836cdb7dd5a85adaa1bd3b863e9ee7db",
+      "serialGroup": null,
+      "caseId": "session-journey",
+      "variant": "complete",
       "binding": "main"
     },
     {
@@ -7560,7 +7577,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
       "profile": "isolated",
-      "fingerprint": "90fe673518f776563443602689f0ddf6f81581fe2111ed3eae7211c2631a8c38",
+      "fingerprint": "cadc640841a767440d35ee8f888ee8a4ea59a4953d60a81e79a86f84bf3ecb14",
       "serialGroup": null,
       "caseId": "session-detail-close-recruiting-persist",
       "variant": "detail",
@@ -7683,6 +7700,23 @@
       "serialGroup": null,
       "caseId": "session-history-detail-ongoing-redirect",
       "variant": "confirmed-player",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ceeb7a6b0827f543605af4d19318cb02836cdb7dd5a85adaa1bd3b863e9ee7db",
+      "serialGroup": null,
+      "caseId": "session-journey",
+      "variant": "complete",
       "binding": "main"
     },
     {

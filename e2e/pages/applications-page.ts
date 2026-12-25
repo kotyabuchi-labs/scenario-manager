@@ -44,6 +44,14 @@ export class ApplicationsPage extends BasePage {
     await this.navigate(`/sessions/${sessionId}/applications`);
   }
 
+  /** 申請を承認するボタン */
+  approveButton(applicantName: string): Locator {
+    return this.applicationCards.getByRole('button', {
+      name: `${applicantName}の申請を承認する`,
+      exact: true,
+    });
+  }
+
   /** 状態の選択肢（名前は「承認待ち 2件」のように件数を含む） */
   statusOption(label: ApplicationStatusLabel): Locator {
     return this.statusGroup.getByRole('radio', {

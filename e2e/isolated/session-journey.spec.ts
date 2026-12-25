@@ -100,12 +100,7 @@ test(
       const applications = new ApplicationsPage(gm);
       const card = applications.applicationCards.filter({ hasText: message });
       await expect(card).toHaveCount(1);
-      await card
-        .getByRole('button', {
-          name: 'E2E applicantの申請を承認する',
-          exact: true,
-        })
-        .click();
+      await applications.approveButton('E2E applicant').click();
       await expect(
         gm.getByText('E2E applicantさんの申請を承認しました', { exact: true }),
       ).toBeAttached();
