@@ -37,7 +37,7 @@
 | ブランチ | `develop` を既定のブランチにし、通常の PR はすべて develop に入れる。`main` は本番に出したものだけにする | 定期実行と Issue の自動クローズは既定のブランチが基準になる。新しいセッションも develop から始まる |
 | PR の検査 | 変更に直接関係するテストだけ（lint・型・unit・道具のテスト・台帳・選ばれた integration / isolated / Storybook）。関係を判断できない分と、旧 E2E の環境（app）で流すテストは定期の全件に回す | 「フルテストは最後に回す」を PR にも及ぼす。安全側に全件へ広げる今の作りは、全件を最後に流す場所があれば要らない |
 | 旧テストの整理 | 別のスレッド「ゲートの旧 E2E を整理する」で、台帳に結び付けるか、不要なら消す。この計画は完了を待たない | PR から app を外せば互いに待たずに進められる。整理が進むほど、定期の全件が短くなる |
-| develop への取り込み | マージキューは残し、台帳の静的検査・lint・型だけを流す。見込みは4〜5分 | 並行する PR どうしの台帳の食い違いと型の壊れは件数が多く、6時間後に見つかると後続の PR がすべて止まる。キューを無くす案は、この理由で採らない |
+| develop への取り込み | マージキューは残し、台帳の静的検査・lint・型と道具のテストだけを流す（道具のテストは 2026-12-25 に追加。PR 322 と 326 が統合テストの件数を別々に変え、組み合わせで落ちたのをキューが見逃したため。並行に流すので、延びるのは1分ほど）。見込みは4〜5分 | 並行する PR どうしの台帳の食い違いと型の壊れは件数が多く、6時間後に見つかると後続の PR がすべて止まる。キューを無くす案は、この理由で採らない |
 | 全件テスト | develop の先端が前回の全件から変わっていて、前回の開始から6時間以上たっていれば流す | 変更が無ければ流さない。落ちた SHA も自動では流し直さない |
 | 6時間の計り方 | GitHub の cron だけに頼らない。develop への push のたびと、1時間おきの cron で「流す時期か」だけを判定し、時期なら Test を起動する | cron は遅れたり落ちたりすると GitHub のドキュメントにあり、上の実測でも起きている |
 | 全件が落ちたとき | Issue を1件作り、前回成功した SHA からの差分と失敗した run を載せる。次に通ったら閉じる。develop への取り込みは止めないが、本番には出せない | 気づけないまま積み上がるのを防ぐ |
@@ -50,7 +50,7 @@
 | 段 | 答える問い | 検査 |
 |---|---|---|
 | PR | この変更は正しいか | 変更に関係するテスト、レビュー |
-| develop への取り込み | ほかの変更と合わせて開発を続けられるか | 台帳・lint・型 |
+| develop への取り込み | ほかの変更と合わせて開発を続けられるか | 台帳・lint・型・道具のテスト |
 | 定期の全件 | develop 全体が壊れていないか | 全 required ＋ 旧 E2E 全件 |
 | develop → main | いま本番に出してよいか | 下の表 |
 
@@ -65,7 +65,7 @@
 | 本番用にビルドできるか | `pnpm build:cloudflare`（いまはデプロイのときに初めて走る） | 自動 |
 | DB を先に変える必要があるか | main との差分にあるマイグレーションの一覧と、本番に未適用のもの | 人が確認して適用 |
 | 今の本番のコードが、適用後の DB で動くか | 足すだけの変更は先に適用。消す・権限を外す変更は、使わなくなるリリースと消すリリースの2回に分ける。分けられないときはメンテナンス枠を取る | 人 |
-| ほかに手で出すものがあるか | `src/workers/discord-bot/` に差分があれば `pnpm bot:deploy`。環境変数・secrets の追加 | 人 |
+| ほかに手で出すものがあるか | `src/workers/discord-bot/` に差分があれば Deploy Discord Bot を main で手動起動。環境変数・secrets の追加 | 人 |
 | 利用者に何が変わるか | 含まれる PR の一覧と、main と比べた Visual Diff | 人 |
 | 出したあと動いているか | 本番 URL の主な画面が開くこと。書き込みはしない | 自動 |
 | 戻せるか | 戻す先の Worker の版を控える。画面だけなら `wrangler rollback`。DB は戻らないので前に進めて直す | 人 |
@@ -171,7 +171,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 3-1. キューを空にし、develop を main に合わせる
 
-- [ ] 完了
+- [x] 完了（2026-12-25）
 
 - 2026-12-24 に、こちゃぶちさんの依頼で develop を main の `1849aae6` まで進めた。develop は main の履歴に含まれるので、強制 push も退避用の tag も要らない
 - 切り替えまでは develop に直接コミットを入れず、main から早送りするだけにする。`push: develop` の全件を何度も起動しないよう、合わせ直すのは Batch 2 が main に入ったあと（`push: develop` が無くなる）と、切り替えの直前にする
@@ -181,7 +181,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 3-2. GitHub の設定（こちゃぶちさん）
 
-- [ ] 完了
+- [x] 完了（2026-12-25）
 
 1. 既定のブランチを develop にする（マージ後のブランチの自動削除がオンなので、リリースの PR より先に行う）
 2. develop のルールセットを作る: PR 必須、必須の検査 `E2E verification gate`、マージキュー（今の main と同じ値）、削除と force-push の禁止
@@ -190,40 +190,40 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 3-3. 開いている PR を develop に向け直す
 
-- [ ] 完了
+- [x] 完了（2026-12-25）
 
 - 開いている PR の base を API で develop に変える。develop と main の先端が同じなので分岐点は変わらず、通っている CI の結果はそのまま使える
 - 進行中のほかのスレッドと PC のセッションに、新しい base と `git remote set-head origin -a` を知らせる
 
 ### Review Checkpoint: Batch 3
 
-- [ ] PR を1件 develop のキューに通し、軽い検査だけで入ること、本番へのデプロイが動かないこと
-- [ ] 1回目の定期の全件が自動で始まること
-- [ ] その全件が終わったとき Full Test Report が動くこと（`GITHUB_TOKEN` で起動した run の終了で `workflow_run` が動くかは、公式の説明に明記が無い）。動かなければ `test.yml` の最後の job から呼ぶ
+- [x] PR を develop のキューに通し、軽い検査だけで入ること（PR 322・326・324・314・330、約3分）、本番へのデプロイが動かないこと
+- [x] 1回目の定期の全件が自動で始まること（2026-12-25 09:24 JST に `0465dd1e` で始まり、約16分ですべて成功）
+- [x] その全件が終わったとき Full Test Report が動くこと → 動かなかった（`GITHUB_TOKEN` で起動した run の終了では `workflow_run` が動かない）。`test.yml` の最後の job から呼ぶ形に変えた
 
 問題があれば、既定のブランチと main のルールセットを元の値に戻し、PR の base を main に戻す。
 
 ## Batch 4: 規約と道具を develop に合わせる（最初に develop に入れる PR）
 
-切り替え前に入れると、古い develop との分岐点で比べてしまうため、切り替えの直後に入れる。
+切り替え前に入れると、古い develop との分岐点で比べてしまうため、切り替えの直後に入れる。すぐ要る Step 4-1〜4-2b と、急がない Step 4-3 の2つの PR に分ける。Step 4-1 では、切り替えまでの間だけの条件（`full-test-kick`・`release-gate` の「既定のブランチが develop のときだけ」）も外す。
 
 ### Step 4-1. 比較元を origin/develop に変える
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `scripts/pre-push-check.mjs`、`scripts/req-viewer/`（`build.ts` と、GitHub の参照先の既定が main の `index.html`）、`lefthook.yml`（コメント）、`.github/workflows/`（`claude.yml`・`issue-pipeline.yml`・`issue-pipeline-ci-fix.yml`・`pr-visual-diff.yml`・`duplicates.yml`）
 - 変更内容: `origin/main` と `--base main` を develop に変える。Visual Diff は develop と main の両方の PR で動かす。`release/`・`hotfix/` のブランチと main への push では、台帳の push 前検査を飛ばす
 
 ### Step 4-2. 規約・手引き
 
-- [ ] 完了
+- [x] 完了
 
 - 対象ファイル: `.claude/rules/coding-standards.md`・`tdd-workflow.md`・`plan-mode.md`、`.claude/templates/plan-template.md`、`CLAUDE.md`、`README.md`、`docs/testing/e2e-quality.md`・`e2e-ledger-howto.md`・`e2e-surface.md`、`docs/issue-pipeline.md`、`AGENTS.md`（生成）、進行中の計画のうち `git merge-base origin/main HEAD` を使うもの（`docs/plans/auth-onboarding-discord-dm.md`・`ledger-extractor-inference.md`。残っていれば）
 - 変更内容: 分岐点を `git merge-base origin/develop HEAD` に。マージ・リリース・hotfix の手順を書く。DB の適用は「PR のマージの前」から「リリースのとき」に変える。Issue は develop に入った時点で閉じる（本番に出た時点ではない）と明記する
 
 ### Step 4-2b. スキルとコマンド
 
-- [ ] 完了
+- [x] 完了
 
 2026-12-24 に `.skillshare/skills`・`.claude/commands`・`.claude/agents` を「main」「分岐」「ブランチ」「マージ」「リモート」「db push」で洗い出した結果。スキルの本文に `origin/main` や「main に PR」と書いた箇所は無いが、main が本番に直結する前提の手順がある。
 
@@ -240,17 +240,18 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 4-3. 使わなくなったものを消す
 
-- [ ] 完了
+- [x] CI のイベント処理（下の1・2つ目。PR を分ける）
+- [x] PandaCSS の証明（下の3つ目）。UI 台帳の v1 からの初期移行（旧 `surfaceMigrationObservation.ts` の再観測）も証明を使っていたが、移行は済んでいて、証明が成立しない今は流しても必ず止まるので、あわせて消した。移行の履歴の再生（`surfaceMigrationReplay.ts`）は残す
 
-- 対象ファイル: `test.yml` の `reuse` job と main 向けの条件、`scripts/e2e/mergeQueueReuse.ts` とテスト、main のキュー用の全件の分岐、`feat/ui-local-test-prerequisite` の指定
+- 対象ファイル: `test.yml` の `reuse` job と main 向けの条件、`scripts/e2e/mergeQueueReuse.ts` とテスト、main のキュー用の全件の分岐（`docs/testing/e2e-quality.md` の main のキューと `reuse` の説明、`test.yml` のコメントも）、`pull_request` の対象の main（リリースの PR は `Release gate` が確かめ、全件は同じ SHA で流してあるため）、`feat/ui-local-test-prerequisite` の指定
 - `scripts/e2e/githubEvent.ts`・`githubEventSchema.ts`・`migrationBase.ts` などの `push`・`schedule` の分岐と、push 専用の外部承認（`E2E_LEDGER_BOOTSTRAP_APPROVAL` のうち push の分）、`docs/testing/e2e-quality.md` のその説明を消す。全件は `workflow_dispatch` だけになったため
 - PandaCSS の生成物の由来の証明（`scripts/e2e/pandaProvenance.ts` と、選択で使う `UNVERSIONED_RUNTIME_INPUT` の扱い）を消す。いまは証明が成立しておらず、消しても手元の選択は変わらない
 
 ### Review Checkpoint: Batch 4
 
-- [ ] `git grep -nE "origin/main|main (から|に|へ|を|との)|--base main"` の残りが、リリース・hotfix と過去の記録だけ。検索に出ない前提（本番 DB への適用、Issue を閉じる時期）は、上の表で1つずつ確かめる
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・actionlint が通過
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] `git grep -nE "origin/main|main (から|に|へ|を|との)|--base main"` の残りが、リリース・hotfix と過去の記録だけ。検索に出ない前提（本番 DB への適用、Issue を閉じる時期）は、上の表で1つずつ確かめる
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・actionlint が通過
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 5: 最初のリリースで通し確認
 
@@ -283,7 +284,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 | ファイル | 用途 |
 |---------|------|
 | `.github/workflows/full-test-kick.yml` | 全件を流す時期かを判定して起動する |
-| `.github/workflows/full-test-report.yml` | 全件の失敗を Issue にする |
+| `.github/workflows/test.yml` の `full-test-report` | 全件の失敗を Issue にする |
 | `.github/workflows/release-gate.yml` | main に出してよいかの検査 |
 | `.github/scripts/full-test/` | 6時間・変更ありの判定と、失敗の Issue |
 | `.github/scripts/release/` | 全件の証拠とマージ結果の照合 |

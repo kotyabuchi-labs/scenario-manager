@@ -139,6 +139,10 @@
         { "kind": "file", "path": ".storybook/vitest.setup.ts" },
         { "kind": "directory", "path": "e2e/fixtures" },
         { "kind": "file", "path": "e2e/devices.ts" },
+        {
+          "kind": "file",
+          "path": "scripts/e2e/environmentCatalogExpected.ts"
+        },
         { "kind": "file", "path": "e2e/isolatedRuntime.ts" },
         { "kind": "file", "path": "package.json" },
         { "kind": "file", "path": "pnpm-lock.yaml" },

@@ -807,6 +807,37 @@
       "legacy": []
     },
     {
+      "base": "3ee5367ad9831d9d310c8c0ece110b0c8a488599",
+      "policy": [
+        {
+          "deltaId": "0edbad00063a79c175fc434b578f54d46d921ee8b48c21aef0ffef4a19c0a9a3",
+          "reason": "完了・中止したセッションの取り消しを拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "546036141bd60df2aadf18eaa7eb7cdf8fa61a9ac4ac960dd0f782d19685d97f",
+          "reason": "画面を開いたあとにほかの主催者が更新したときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        },
+        {
+          "deltaId": "7790022f63dddc71ce5debffc67dfd1e60558841b39938a2ef30868e9a8672a9",
+          "reason": "存在しないセッションを開いたときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "876fe6445560181375edea9a20e38b4033a2eeea60c6d1f755d17a13a9a5bad8",
+          "reason": "募集を締め切ったあとの再読み込みと、ほかの利用者から見た表示の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "8cce14e7b8b83250c5870d90b1a6c4622451220d420cccf5914ee73ef00dbb97",
+          "reason": "新しい契約で、validation を適用外とした。受け取るのは ID だけで、形を確かめる入力が無い。今ある契約は減らしていない。",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
       "policy": [
         {
@@ -1228,6 +1259,22 @@
       "legacy": []
     },
     {
+      "base": "0465dd1e77eb5f58c81053e06435d9bf5969ba12",
+      "policy": [
+        {
+          "deltaId": "0c2d4b869527729740ab1f6e07e1054b4646e9af51406bd725086759c6f14be7",
+          "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
+          "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        },
+        {
+          "deltaId": "b54ee52f35e52f3c5d4879889f727f9f455d532844041c27901fcae16621e6b9",
+          "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
+          "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
       "policy": [
         {
@@ -1265,27 +1312,17 @@
       "legacy": []
     },
     {
-      "base": "4b7fbcc32478661f399546d1891fadee97293ef5",
+      "base": "d1146046525521b79a9d69e362608954a7f39c7c",
       "policy": [
         {
-          "deltaId": "0c22962bf9f6b64fa653dd36426096e25762e75b27abd987a7e7548e8aee0e28",
-          "reason": "空白で区切った言葉をすべて名前に含むものに絞る期待を書き足した。今ある条件と並び順の期待はそのまま残し、確かめる範囲を狭めていない。",
-          "reference": "supabase/migrations/20261224230000_search_scenarios_all_words.sql"
+          "deltaId": "9d4d51320d9f2f96f17b7b97aee0fb07db00f16c25b6388352e11dbdd865551e",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
         },
         {
-          "deltaId": "21732035adef7aa624832608e293be235659ac374b80016fa8fd49b32010ff7f",
-          "reason": "プレイ動画も、紐づいたセッションを読める人にだけ返る期待を書き足した。関連セッションの期待はそのまま残し、確かめる範囲を狭めていない。",
-          "reference": "supabase/migrations/20261224220000_restrict_video_links_to_visible_sessions.sql"
-        },
-        {
-          "deltaId": "a5a4fe27c12217e65bfb05ec599b9e02b437c6fcbbf3af49c93299177847ba1c",
-          "reason": "評価の範囲と、セッションを削除してもレビューが残る期待を書き足した。今ある拒否と削除の期待はそのまま残し、確かめる範囲を狭めていない。",
-          "reference": "supabase/migrations/20261224210000_guard_scenario_reviews.sql"
-        },
-        {
-          "deltaId": "d480b90dea8f54ebeb3e43e10405292a5078b4c277a49833b2897125f7525674",
-          "reason": "検索の関数を作り直したので、根拠を最新の定義に替えた。期待は変えていない。",
-          "reference": "supabase/migrations/20261224230000_search_scenarios_all_words.sql"
+          "deltaId": "f7bfbaf3d695f03de858633bc80fdb703900b1a7f84176306125c9c69e9ce98f",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
         }
       ],
       "legacy": []
@@ -1347,7 +1384,303 @@
       "legacy": []
     },
     {
-      "base": "b887b5ceececaada5249410266301a8fed77e054",
+      "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
+          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
+          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
+          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
+          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
+          "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
+          "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
+          "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
+          "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
+          "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
+          "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
+          "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
+          "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
+          "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
+          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
+          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
+          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
+          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
+        }
+      ]
+    },
+    {
+      "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
+      "policy": [
+        {
+          "deltaId": "90fd9dd3ca8a94244506245862d70a6e2a953112a2b2a90318d89a863324bd7a",
+          "reason": "PC の幅でも案内を上へ移せるようにしたので、その期待を足した。390px の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-feedback-element.md"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "91839179bc9f77e47aa14374d81e644af0731e51",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
+          "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
+          "reason": "authFlow.test.tsx の「未ログインの人がログインの要る操作を選ぶと、その場でログインの案内を出す」が、サイドメニュー・ヘッダー・スマホの下のナビの3つのホームを押してログインの案内が開き、URL が /scenarios のままであることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
+          "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、シナリオのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
+          "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、セッションのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
+          "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
+          "reason": "PC は SideMenu.test.tsx の「現在パスのリンクに aria-current=page が付く」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」が、/scenarios でシナリオのリンクだけに aria-current=page が付くことを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
+          "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
+          "reason": "PC は SideMenu.test.tsx の「ブランドタイルがホームへのリンクで、名前はサービス名になる」、スマホのヘッダーは GlobalHeader.test.tsx の「ロゴがホームへのリンクになっている」が、ロゴの名前と /home への href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
+          "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
+          "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
+          "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
+          "reason": "authFlow.test.tsx の「未ログインの人がログインの要る操作を選ぶと、その場でログインの案内を出す」が、サイドメニュー・ヘッダー・スマホの下のナビの3つのホームを押してログインの案内が開き、URL が /scenarios のままであることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
+          "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、シナリオのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
+          "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、セッションのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
+          "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
+          "reason": "PC は SideMenu.test.tsx の「現在パスのリンクに aria-current=page が付く」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」が、/scenarios でシナリオのリンクだけに aria-current=page が付くことを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
+          "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
+          "reason": "PC は SideMenu.test.tsx の「ブランドタイルがホームへのリンクで、名前はサービス名になる」、スマホのヘッダーは GlobalHeader.test.tsx の「ロゴがホームへのリンクになっている」が、ロゴの名前と /home への href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
+          "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
+          "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
+        }
+      ]
+    },
+    {
+      "base": "07144954a31275a071bfa03e67af93578dd365a9",
+      "policy": [
+        {
+          "deltaId": "08852af3eef78eb31338dd296e4f7a2f251bbfb2abb8b949c79c6f8a8b0d4a6b",
+          "reason": "検索の関数を作り直したので、根拠を最新の定義に替えた。期待は変えていない。",
+          "reference": "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "0c22962bf9f6b64fa653dd36426096e25762e75b27abd987a7e7548e8aee0e28",
+          "reason": "空白で区切った言葉をすべて名前に含むものに絞る期待を書き足した。今ある条件と並び順の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "43f8e9a0a61c34c0951b71bfb4fa27ddfbb78d69f8dc74ea1e8fc5ae83ac1373",
+          "reason": "評価の範囲と、セッションを削除してもレビューが残る期待を書き足した。今ある拒否と削除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225010000_guard_scenario_reviews.sql"
+        },
+        {
+          "deltaId": "91a3d944ac21bd2588188f91f038df2c2d0bb9bf5d9937ba64609c3f10b2b18f",
+          "reason": "プレイ動画も、紐づいたセッションを読める人にだけ返る期待を書き足した。関連セッションの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225020000_restrict_video_links_to_visible_sessions.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "359653bdfff3fba36d7fad9c355424fb502b4476",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
+          "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
+          "reason": "feedbackList.test.tsx の「検索欄の右に条件に合う件数を出し、変わると読み上げる」が、条件に合う件数（41件）が表示されることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
+          "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
+          "reason": "FeedbackBrowse.test.tsx の「詳細の横では取得済みの一覧を縮め、開いている投稿を選択中にする」が、一覧の表示で見出し「みんなのフィードバック」が出ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
+          "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
+          "reason": "feedbackList.test.tsx の「検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ」が、名前「フィードバックを検索」の検索欄に入力して絞り込めることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
+          "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
+          "reason": "HomeDashboard.test.tsx の「利用者の名前で挨拶する」（この PR で足した）が、見出し「ようこそ、〇〇さん」を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
+          "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
+          "reason": "homePage.test.tsx の「タブの題名を「ホーム」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
+          "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、3つの欄が出ていることを値まで含めて確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
+          "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
+          "reason": "profilePage.test.tsx の「タブの題名を「プロフィール設定」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
+          "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
+          "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
+          "reason": "feedbackList.test.tsx の「検索欄の右に条件に合う件数を出し、変わると読み上げる」が、条件に合う件数（41件）が表示されることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
+          "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
+          "reason": "FeedbackBrowse.test.tsx の「詳細の横では取得済みの一覧を縮め、開いている投稿を選択中にする」が、一覧の表示で見出し「みんなのフィードバック」が出ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
+          "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
+          "reason": "feedbackList.test.tsx の「検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ」が、名前「フィードバックを検索」の検索欄に入力して絞り込めることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
+          "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
+          "reason": "HomeDashboard.test.tsx の「利用者の名前で挨拶する」（この PR で足した）が、見出し「ようこそ、〇〇さん」を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
+          "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
+          "reason": "homePage.test.tsx の「タブの題名を「ホーム」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
+          "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、3つの欄が出ていることを値まで含めて確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
+          "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
+          "reason": "profilePage.test.tsx の「タブの題名を「プロフィール設定」にする」（この PR で足した）が、ページの題名を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
+          "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
+          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
+        }
+      ]
+    },
+    {
+      "base": "0f6f935d2d2f50745e43bd6cf281c7454becb0b9",
+      "policy": [
+        {
+          "deltaId": "1e9a8fa74a46bb928e1013b98954a8a7b2a44fb6f2efcf0197ee9c44b789a293",
+          "reason": "シナリオの詳細の読み込みに失敗したときの文言を、要件どおり「シナリオを読み込めませんでした」に直したので、期待する文言を合わせた。",
+          "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
+        }
+      ],
+      "legacy": [],
+      "appRetire": [],
+      "deferredLive": []
+    },
+    {
+      "base": "df6948556a2419818cdeecca7b690632cb977e63",
       "policy": [
         {
           "deltaId": "0023a89f54262910c18789979b07637182bac0fa030e80cf8d3a277b8a63cd87",
@@ -1540,6 +1873,11 @@
           "reference": ".claude/requirements/requirements-scenarios-new.md"
         },
         {
+          "deltaId": "5b2520c326e73e24c9812487fec44dae457e13e08b8973df05ef5043a4a4501b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
           "deltaId": "5e7d325906986257b0d656a12b08007e5f02ed8f208480ec8ef0e0c7e8341e38",
           "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
           "reference": ".claude/requirements/requirements-scenarios-import.md"
@@ -1710,6 +2048,11 @@
           "reference": ".claude/requirements/requirements-scenarios-import.md"
         },
         {
+          "deltaId": "ccf6d27d28a281cc320d18f3277e23f54881a6fdf88a323f77a4e58c846c9c92",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
           "deltaId": "cd92adb12a8a44697867e49ab00e732e053013580d490292024701d997dcece7",
           "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
           "reference": ".claude/requirements/requirements-scenarios-import.md"
@@ -1770,18 +2113,23 @@
           "reference": ".claude/requirements/requirements-scenarios-import.md"
         },
         {
-          "deltaId": "e07bdfd466512beead50261dda9004b7527ae7215adf483bdd971fcd301057a9",
-          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
-          "reference": ".claude/requirements/requirements-scenarios-import.md"
-        },
-        {
           "deltaId": "e262184c6097a82c1f2fa5f513ff06325270f3c33e2e4680d197d86a0d106404",
           "reason": "登録の入口を、ダイアログ経由の手動入力から登録の画面への直接の移動に替えた。外枠から登録の画面へ進めることは scenario-create-link の実行で引き続き確かめる。",
           "reference": "e2e/auth/fixed-routes.spec.ts"
         },
         {
+          "deltaId": "e5c048da933d46cc7e1e604b517833168aa54be5fbcee4f219dd162fd49a5735",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
           "deltaId": "e6d70dfd35dfa47f8f040019d18e6c48fcf9e501c445841683f07bcac94bd265",
           "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e7764d5571382c1271228e7b31103822e8e7b51afa99e5a0352be1f8bda8f66f",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
           "reference": ".claude/requirements/requirements-scenarios-import.md"
         },
         {
@@ -1812,6 +2160,11 @@
         {
           "deltaId": "f8723132cce1e0d5e892f349181e990b6f6f6a93ca56ba33e6b1cf6a08522e65",
           "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "fb53d726ddaba8d12b5eeee4b57c2556d14b9f3d2bae36245bf81f72c04f8d4f",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
           "reference": ".claude/requirements/requirements-scenarios-import.md"
         }
       ],
@@ -2106,7 +2459,7 @@
       ]
     },
     {
-      "base": "9b268a4edaf750d6337e948e706f2053d88abb0f",
+      "base": "2117c6c52c342956a1e2af5825b2259a88922d05",
       "policy": [
         {
           "deltaId": "02bb769e6a9f967ca241fe30916104965cde2aa7822ea7589bbcc1ffc30fc48b",
@@ -2129,94 +2482,29 @@
       "deferredLive": []
     },
     {
-      "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
+      "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
       "policy": [],
       "legacy": [],
       "appRetire": [
         {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
         },
         {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
         },
         {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
         },
         {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
-          "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-          "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
-          "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-          "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
-          "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
-          "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-          "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
-          "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-          "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
         }
       ]
     }

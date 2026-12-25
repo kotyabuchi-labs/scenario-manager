@@ -3,18 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { integrationLedgerFixture } from './fixtures/integrationLedger';
 import {
   createIntegrationExpectations,
+  REQUIRED_INTEGRATION_VARIANTS,
   scopeIntegrationLedger,
 } from './integrationExpectations';
 
 describe('integration必要集合', () => {
-  it('実台帳のすべての条件を一意照合し、actor申告と複数checkを保持する', async () => {
+  it('実台帳の条件を必須条件の表と過不足なく照合し、actor申告と複数checkを保持する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const expected = createIntegrationExpectations(ledger, collection);
-    expect(expected).toHaveLength(304);
     const applications = expected.filter(
       ({ fixture }) => fixture === 'session-application',
     );
-    expect(applications).toHaveLength(33);
     expect(
       applications.find(({ claim }) => claim.variant === 'outsider-self')
         ?.actorBindings,
@@ -116,120 +115,9 @@ describe('integration必要集合', () => {
     expect(() => createIntegrationExpectations(ledger, collection)).toThrow();
   });
 
-  it.each([
-    'schedule-rpc-atomic',
-    'schedule-calendar-missing-user',
-    'schedule-calendar-user-sessions',
-    'schedule-calendar-summary',
-    'schedule-calendar-unconfirmed',
-    'session-application-apply',
-    'session-application-apply-deny',
-    'session-application-apply-invalid',
-    'session-application-cancel',
-    'session-application-cancel-deny',
-    'session-application-cancel-invalid',
-    'session-application-approve',
-    'session-application-approve-deny',
-    'session-application-approve-invalid',
-    'session-withdraw',
-    'session-withdraw-deny',
-    'session-withdraw-invalid',
-    'session-cancel',
-    'session-cancel-deny',
-    'session-cancel-invalid',
-    'session-phase-update',
-    'session-phase-update-deny',
-    'session-phase-update-invalid',
-    'session-create-rpc',
-    'session-create-rpc-deny',
-    'session-create-rpc-atomic',
-    'notifications-create-application-received',
-    'notifications-create-application-approved',
-    'notifications-create-schedule-requested-on-approval',
-    'notifications-create-participant-added',
-    'notifications-create-participant-withdrawn',
-    'notifications-create-no-notice-on-cancel',
-    'notifications-create-no-notice-on-pending-withdrawal',
-    'notifications-create-no-self-notice',
-    'notifications-create-unread-on-create',
-    'notifications-create-date-confirmed',
-    'notifications-create-session-cancelled',
-    'notifications-create-session-cancelled-by-phase',
-    'feedback-status-update',
-    'feedback-status-update-deny',
-    'feedback-status-update-invalid',
-    'feedback-comment-create',
-    'feedback-comment-create-deny',
-    'feedback-comment-create-invalid',
-    'feedback-delete',
-    'feedback-delete-deny',
-    'feedback-delete-invalid',
-    'notifications-create-feedback-status-changed',
-    'notifications-create-feedback-official-comment',
-    'notifications-create-no-notice-on-unofficial-comment',
-    'notifications-lifecycle-feedback-deleted',
-    'notifications-lifecycle-target-deleted',
-    'notifications-lifecycle-recipient-deleted',
-    'notifications-lifecycle-retention',
-    'notifications-summary-read',
-    'notifications-summary-read-deny',
-    'notifications-mark-read',
-    'notifications-mark-read-deny',
-    'notifications-mark-read-invalid',
-    'notifications-mark-all-read',
-    'notifications-mark-all-read-deny',
-    'notifications-mark-all-read-invalid',
-    'notifications-no-direct-write',
-    'scenario-search-names',
-    'scenario-search-words',
-    'scenario-search-selections',
-    'scenario-search-exclusions',
-    'scenario-search-ranges',
-    'scenario-search-order',
-    'scenario-search-categories',
-    'scenario-search-category-counts',
-    'scenario-search-category-guest',
-    'scenario-search-category-own',
-    'scenario-search-public',
-    'scenario-detail-sessions',
-    'scenario-detail-played-count',
-    'scenario-preference-guest-read',
-    'scenario-preference-others',
-    'scenario-preference-single',
-    'scenario-preference-scenario-deleted',
-    'scenario-preference-user-deleted',
-    'scenario-review-rating-range',
-    'scenario-review-session-deleted',
-    'scenario-video-access',
-    'user-detail-readable-sessions',
-    'user-detail-history-scope',
-    'user-detail-history-limit',
-    'user-detail-recruitments',
-    'user-detail-reviews',
-    'profile-update-persists',
-    'profile-update-guest-deny',
-    'profile-update-direct-deny',
-    'profile-user-name-unique',
-    'profile-input-rules',
-    'signup-input-rules',
-    'signup-guest-deny',
-    'signup-persists',
-    'signup-own-account',
-    'signup-user-name-check',
-    'session-list-guest',
-    'session-list-scope',
-    'session-list-groups',
-    'session-list-order',
-    'session-list-participant-count',
-    'session-list-next',
-    'session-list-availability-own',
-    'session-access-read',
-    'session-access-children',
-    'session-access-apply-denied',
-    'session-access-withdraw',
-    'session-access-not-found',
-    'session-access-search',
-  ])('%sのcaseと登録の両方を消しても初期必須条件の削減を拒否する', async (id) => {
+  it.each(
+    Object.keys(REQUIRED_INTEGRATION_VARIANTS),
+  )('%sのcaseと登録の両方を消しても必須条件の削減を拒否する', async (id) => {
     const { ledger, collection } = await integrationLedgerFixture();
     for (const scenario of ledger.scenarios)
       scenario.cases = scenario.cases.filter(({ caseId }) => caseId !== id);
@@ -245,7 +133,7 @@ describe('integration必要集合', () => {
       ({ testId }) => !removed.has(testId),
     );
     expect(() => createIntegrationExpectations(ledger, collection)).toThrow(
-      '初期必須条件',
+      '必須条件が不足',
     );
   });
 
@@ -277,6 +165,62 @@ describe('integration必要集合', () => {
     );
   });
 
+  it.each([
+    'case',
+    'variant',
+  ])('必須条件の表に無い日程の%sを、台帳と登録の両方に足しても拒否する', async (kind) => {
+    const { ledger, collection } = await integrationLedgerFixture();
+    const item = ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === 'schedule-calendar-summary');
+    const execution = item?.executions[0];
+    const side = collection.registrations.find(
+      ({ claim }) => claim.caseId === item?.caseId,
+    );
+    const test = collection.discovery.tests.find(
+      ({ testId }) => testId === side?.testId,
+    );
+    if (!item || !execution || !side || !test)
+      throw new Error('日程fixture不足');
+    const claim = {
+      ...side.claim,
+      ...(kind === 'case'
+        ? { caseId: 'schedule-unlisted' }
+        : { variant: 'unlisted' }),
+    };
+    if (kind === 'case')
+      ledger.scenarios
+        .find(({ cases }) => cases.includes(item))
+        ?.cases.push({ ...structuredClone(item), caseId: claim.caseId });
+    else
+      item.executions.push({
+        ...structuredClone(execution),
+        variant: claim.variant,
+      });
+    const titlePath = [claim.caseId, claim.variant, claim.binding];
+    const testId = titlePath.join(':');
+    collection.registrations.push({
+      ...structuredClone(side),
+      claim,
+      testId,
+      titlePath,
+      fullName: titlePath.join(' '),
+    });
+    collection.discovery.tests.push({
+      ...structuredClone(test),
+      testId,
+      titlePath,
+      tags: [
+        `@case:${claim.caseId}`,
+        `@variant:${claim.variant}`,
+        `@binding:${claim.binding}`,
+      ],
+    });
+    expect(() => createIntegrationExpectations(ledger, collection)).toThrow(
+      '表に無い登録',
+    );
+  });
+
   it('caseを残して1つの申請variantと実登録だけを減らしても拒否する', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const item = ledger.scenarios
@@ -301,11 +245,11 @@ describe('integration必要集合', () => {
       ({ testId }) => !removed.has(testId),
     );
     expect(() => createIntegrationExpectations(ledger, collection)).toThrow(
-      '初期必須条件',
+      '必須条件が不足',
     );
   });
 
-  it('必須10条件を保っていても未知の申請variantを追加できない', async () => {
+  it('必須条件を保っていても未知の申請variantを追加できない', async () => {
     const { ledger, collection } = await integrationLedgerFixture();
     const item = ledger.scenarios
       .flatMap(({ cases }) => cases)

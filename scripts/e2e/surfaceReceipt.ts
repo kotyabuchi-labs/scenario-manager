@@ -6,7 +6,6 @@ import {
   checkBaseline,
   isNewSourceDiagnostic,
 } from './baseline';
-import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import { gitShaSchema } from './gitObjects';
 import { inventoryV1Schema } from './inventorySchema';
 import { parseArtifact } from './ledgerArtifacts';
@@ -27,20 +26,15 @@ import {
   assertSurfaceMigrationHistoryProof,
   surfaceMigrationHistoryProofSchema,
 } from './surfaceMigrationHistory';
-import {
-  captureSurfaceMigrationSnapshot,
-  resolveSurfaceMigrationOrigin,
-} from './surfaceMigrationObservation';
-import { surfaceObservationDigest } from './surfacePending';
+import { resolveSurfaceMigrationOrigin } from './surfaceMigrationOrigin';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import { readRevisionFile } from './trustedRevision';
 
 import { isDeepStrictEqual } from 'node:util';
 
-import type { InputFingerprint } from './fingerprint';
 import type { GithubEventPolicy } from './githubEventSchema';
 import type { Inventory } from './inventorySchema';
-import type { SurfaceV1Artifacts } from './surfaceMigrationObservation';
+import type { SurfaceV1Artifacts } from './surfaceMigrationOrigin';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
 export const surfaceReceiptSchema = z.strictObject({
@@ -49,12 +43,11 @@ export const surfaceReceiptSchema = z.strictObject({
   observationBaseSha: gitShaSchema,
   surfaceMigrationOrigin: z
     .strictObject({
-      kind: z.enum(['static-base', 'approved-bootstrap-origin']),
+      kind: z.literal('approved-bootstrap-origin'),
       staticBaseSha: gitShaSchema,
       observationBaseSha: gitShaSchema,
     })
     .nullable(),
-  surfaceMigrationSnapshotDigest: digest.nullable(),
   surfaceMigrationHistory: surfaceMigrationHistoryProofSchema.optional(),
 });
 
@@ -67,7 +60,6 @@ export const assertSurfaceReceipt = ({
   report,
   artifacts,
   inventory,
-  inputs,
   bootstrapApproval,
   ledgerRebaselineApproval,
 }: {
@@ -76,11 +68,10 @@ export const assertSurfaceReceipt = ({
   report: SurfaceReceipt & { base: string; baselineDigest: string };
   artifacts: SurfaceV1Artifacts;
   inventory: Inventory;
-  inputs?: InputFingerprint;
   bootstrapApproval?: string | undefined;
   ledgerRebaselineApproval?: string | undefined;
 }) => {
-  const { head, staticBase } = policy;
+  const { head } = policy;
   const { base, baselineDigest: coreBaselineDigest } = report;
   const read = (revision: string, path: string) =>
     parseArtifact(readRevisionFile(root, revision, path), path);
@@ -98,29 +89,9 @@ export const assertSurfaceReceipt = ({
   if (!isNil(previous)) {
     if (
       !isNil(report.surfaceMigrationOrigin) ||
-      !isNil(report.surfaceMigrationSnapshotDigest) ||
       !isNil(report.surfaceMigrationHistory)
     )
       throw new Error('移行済みの比較元をUI初期移行として扱えません。');
-    if (policy.event === 'push' && staticBase.kind === 'push-bootstrap') {
-      verifyGithubPushBootstrapApproval(
-        {
-          event: 'push',
-          repository: policy.repository,
-          ref: policy.eventRef,
-          before: staticBase.before,
-          head,
-          baselineDigest: coreBaselineDigest,
-        },
-        bootstrapApproval,
-      );
-      checkSurfacePending({
-        base: previous,
-        head: saved,
-        current: saved.pending,
-      });
-      return;
-    }
     const addedDiagnostics = checkSurfacePending({
       base: previous,
       head: saved,
@@ -168,16 +139,6 @@ export const assertSurfaceReceipt = ({
     origin.observationBaseSha !== saved.migration.observationBaseSha
   )
     throw new Error('CI初期UI移行の由来が一致しません。');
-  if (origin.kind === 'static-base') {
-    if (!isNil(report.surfaceMigrationHistory))
-      throw new Error('通常のUI初期移行に履歴証跡を指定できません。');
-    if (
-      saved.migration.newObservationDigest !==
-        surfaceObservationDigest(inventory) ||
-      saved.migration.newPendingDigest !== pendingDigest
-    )
-      throw new Error('CI初期UI移行の現在の観測が一致しません。');
-  }
   inventoryV1Schema.parse(read(origin.observationBaseSha, artifacts.inventory));
   legacyManifestSchema.parse(read(origin.observationBaseSha, artifacts.legacy));
   const oldCore = baselineSchema.parse(
@@ -192,37 +153,21 @@ export const assertSurfaceReceipt = ({
     }).length
   )
     throw new Error('CI初期UI移行の旧core baselineと一致しません。');
-  if (origin.kind === 'approved-bootstrap-origin') {
-    if (
-      isNil(report.surfaceMigrationHistory) ||
-      !isNil(report.surfaceMigrationSnapshotDigest)
-    )
-      throw new Error('CI初期UI移行の履歴証跡がないか、証跡が重複しています。');
-    const { introduced, baseline } = readSurfaceMigrationHistoryAtRevision(
-      root,
-      head,
-      artifacts.baseline,
-    );
-    assertSurfaceMigrationHistoryProof(
-      report.surfaceMigrationHistory,
-      introduced,
-      baseline,
-    );
-    checkSurfacePending({
-      base: introduced,
-      head: saved,
-      current: saved.pending,
-    });
-    return;
-  }
-  if (isNil(inputs) || isNil(report.surfaceMigrationSnapshotDigest))
-    throw new Error('CI初期UI移行の固定snapshotがありません。');
-  const { snapshot } = captureSurfaceMigrationSnapshot({
+  if (isNil(report.surfaceMigrationHistory))
+    throw new Error('CI初期UI移行の履歴証跡がありません。');
+  const { introduced, baseline } = readSurfaceMigrationHistoryAtRevision(
     root,
-    revisions,
-    origin,
-    inputs,
+    head,
+    artifacts.baseline,
+  );
+  assertSurfaceMigrationHistoryProof(
+    report.surfaceMigrationHistory,
+    introduced,
+    baseline,
+  );
+  checkSurfacePending({
+    base: introduced,
+    head: saved,
+    current: saved.pending,
   });
-  if (snapshot.digest !== report.surfaceMigrationSnapshotDigest)
-    throw new Error('CI初期UI移行のGit snapshotが一致しません。');
 };

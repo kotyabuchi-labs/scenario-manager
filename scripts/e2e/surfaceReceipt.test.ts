@@ -7,9 +7,6 @@ import {
   surfaceLedgerFixture,
 } from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
-import { captureGitSnapshot } from './gitSnapshot';
-import { gitSnapshotSchema } from './gitSnapshotSchema';
-import { projectInventoryV1 } from './inventory';
 import {
   LedgerRebaselineApprovalError,
   pendingAdditionsDigest,
@@ -21,13 +18,11 @@ import {
   surfacePendingKey,
 } from './surfaceMigration';
 import { SURFACE_MIGRATION_INTRODUCTION } from './surfaceMigrationHistory';
-import { SURFACE_MIGRATION_V1_ORIGIN } from './surfaceMigrationObservation';
-import { surfaceObservationDigest } from './surfacePending';
+import { SURFACE_MIGRATION_V1_ORIGIN } from './surfaceMigrationOrigin';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { assertSurfaceReceipt, surfaceReceiptSchema } from './surfaceReceipt';
 import { readRevisionFile } from './trustedRevision';
 
-import type { InputFingerprint } from './fingerprint';
 import type { GithubEventPolicy } from './githubEventSchema';
 import type { SavedSurfaceState } from './surfaceMigration';
 import type { SurfaceMigrationHistoryProof } from './surfaceMigrationHistory';
@@ -36,10 +31,6 @@ vi.mock('./gitObjects', async (original) => ({
   ...(await original<typeof import('./gitObjects')>()),
   assertGitCommit: vi.fn(),
   gitRead: vi.fn(),
-}));
-vi.mock('./gitSnapshot', async (original) => ({
-  ...(await original<typeof import('./gitSnapshot')>()),
-  captureGitSnapshot: vi.fn(),
 }));
 vi.mock('./trustedRevision', async (original) => ({
   ...(await original<typeof import('./trustedRevision')>()),
@@ -58,34 +49,13 @@ const policy = {
   head,
   staticBase: { kind: 'comparison', sha: base },
   impactBase: 'c'.repeat(40),
-  execution: 'changed-plus-smoke',
+  execution: 'direct-plus-smoke',
 } as const satisfies GithubEventPolicy;
 const artifacts = {
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
 };
-const inputs: InputFingerprint = {
-  schemaVersion: 1,
-  algorithm: 'sha256',
-  root,
-  rules: 'fixed-input-scope-v1-next16-template-v1',
-  files: [],
-  digest,
-};
-const snapshot = gitSnapshotSchema.parse({
-  schemaVersion: 1,
-  mode: 'ci',
-  base,
-  head,
-  eventBase: base,
-  objectFormat: 'sha1',
-  indexEntries: [],
-  changedPaths: [],
-  workingFiles: [],
-  reasons: [],
-  digest,
-});
 const fixture = surfaceLedgerFixture();
 const inventory = inventoryFixture();
 const baseline = baselineSchema.parse({ schemaVersion: 1, items: [] });
@@ -101,7 +71,7 @@ const report = {
   base,
   baselineDigest: baselineDigest(baseline),
 };
-const input = { root, policy, artifacts, inventory, report, inputs };
+const input = { root, policy, artifacts, inventory, report };
 const pendingWithDiagnostic: SavedSurfaceState['pending'] = {
   schemaVersion: 1,
   items: [
@@ -126,21 +96,13 @@ beforeEach(() => {
   );
   vi.mocked(assertGitCommit).mockImplementation((_root, revision) => revision);
   vi.mocked(gitRead).mockReturnValue(Buffer.alloc(0));
-  vi.mocked(captureGitSnapshot).mockReturnValue({ snapshot });
 });
 
 describe('移行済みbaseのCI静的証跡', () => {
-  it('目録の保存が無い固定HEADと履歴を照合し、観測時のGit snapshotを作り直さない', () => {
+  it('目録の保存が無い固定HEADと履歴を照合し、初期移行の証跡を受け付けない', () => {
     save(base, fixture);
     put(base, artifacts.baseline, baseline);
     expect(() => assertSurfaceReceipt(input)).not.toThrow();
-    expect(captureGitSnapshot).not.toHaveBeenCalled();
-    expect(() =>
-      assertSurfaceReceipt({
-        ...input,
-        report: { ...report, surfaceMigrationSnapshotDigest: digest },
-      }),
-    ).toThrow('初期移行として');
     expect(() =>
       assertSurfaceReceipt({
         ...input,
@@ -258,49 +220,6 @@ describe('移行済みbaseのCI静的証跡', () => {
     );
   });
 
-  it('push-bootstrapでは一致する作り直し承認があっても診断を追加できない', () => {
-    save(base, fixture);
-    put(base, artifacts.baseline, baseline);
-    save(head, { ...fixture, pending: pendingWithDiagnostic });
-    // 証跡の比較対象に差がある場合も、push-bootstrapでは追加を拒否する。
-    const pushPolicy = {
-      ...policy,
-      event: 'push',
-      eventRef: 'refs/heads/main',
-      staticBase: {
-        kind: 'push-bootstrap',
-        before: '0'.repeat(40),
-        reason: 'ZERO_BEFORE',
-      },
-      impactBase: null,
-      execution: 'full-required',
-    } satisfies GithubEventPolicy;
-    const bootstrapApproval = JSON.stringify({
-      event: pushPolicy.event,
-      repository: pushPolicy.repository,
-      ref: pushPolicy.eventRef,
-      before: pushPolicy.staticBase.before,
-      head,
-      baselineDigest: report.baselineDigest,
-    });
-    expect(() =>
-      assertSurfaceReceipt({
-        ...input,
-        policy: pushPolicy,
-        report: {
-          ...report,
-          surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
-        },
-        bootstrapApproval,
-        ledgerRebaselineApproval: JSON.stringify([
-          {
-            digest: pendingAdditionsDigest({ core: [], surface: surfaceKeys }),
-          },
-        ]),
-      }),
-    ).toThrow(SurfacePendingSubsetError);
-  });
-
   it.each([
     'surfacePendingDigest',
     'surfaceMigrationDigest',
@@ -336,130 +255,54 @@ describe('移行済みbaseのCI静的証跡', () => {
   });
 });
 
-const initial = (observationBaseSha = base) => {
-  put(observationBaseSha, artifacts.inventory, projectInventoryV1(inventory));
-  put(observationBaseSha, artifacts.baseline, baseline);
-  put(observationBaseSha, artifacts.legacy, {
-    schemaVersion: 1,
-    tests: [],
-    setups: [],
-    groups: [],
-    registered: [],
-  });
-  const migration = {
-    ...fixture.migration,
-    observationBaseSha,
-    newObservationDigest: surfaceObservationDigest(inventory),
-  };
-  save(head, { ...fixture, migration });
-  return {
-    ...report,
-    observationBaseSha,
-    surfaceMigrationDigest: surfaceMigrationDigest(migration),
-    surfaceMigrationOrigin: {
-      kind:
-        observationBaseSha === base
-          ? ('static-base' as const)
-          : ('approved-bootstrap-origin' as const),
-      staticBaseSha: base,
-      observationBaseSha,
-    },
-    surfaceMigrationSnapshotDigest: digest,
-  };
-};
-
 describe('初期移行のCI静的証跡', () => {
-  it('静的baseからGit snapshotを再取得し、影響merge-baseで代用しない', () => {
-    const report = initial();
-    expect(() => assertSurfaceReceipt({ ...input, report })).not.toThrow();
-    expect(captureGitSnapshot).toHaveBeenCalledExactlyOnceWith({
-      root,
-      base,
-      expectedHead: head,
-      mode: 'ci',
-      eventBase: base,
-      runtimeInputPaths: [],
-    });
-    expect(() =>
-      assertSurfaceReceipt({
-        ...input,
-        report: { ...report, surfaceMigrationSnapshotDigest: '0'.repeat(64) },
-      }),
-    ).toThrow('Git snapshot');
-  });
-
-  it('通常の初期移行の証跡は承認が一致しても観測に無い診断を拒否する', () => {
-    const report = initial();
-    const migration = {
-      ...fixture.migration,
-      newObservationDigest: surfaceObservationDigest(inventory),
-      observationBaseSha: base,
-    };
-    save(head, { pending: pendingWithDiagnostic, migration });
-    expect(() =>
-      assertSurfaceReceipt({
-        ...input,
-        report: {
-          ...report,
-          surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
-        },
-        ledgerRebaselineApproval: JSON.stringify([
-          {
-            digest: pendingAdditionsDigest({ core: [], surface: surfaceKeys }),
-          },
-        ]),
-      }),
-    ).toThrow('現在の観測');
-  });
-
-  it('抽出したUI観測が移行記録と違えば初期証跡を拒否する', () => {
-    const report = initial();
-    const changed = {
-      ...inventory,
-      surfaceAnalysis: {
-        ...inventory.surfaceAnalysis,
-        storyReferences: [
-          {
-            id: 'fixture-story',
-            kind: 'entry' as const,
-            source: { file: 'src/fixture.stories.tsx', line: 1, column: 1 },
-          },
-        ],
-      },
-    };
-    expect(() =>
-      assertSurfaceReceipt({ ...input, inventory: changed, report }),
-    ).toThrow('現在の観測');
-  });
-
   const historical = () => {
-    const initialReport = initial(SURFACE_MIGRATION_V1_ORIGIN);
     const migration = {
       ...fixture.migration,
       observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
-      newObservationDigest: '0'.repeat(64),
       newPendingDigest: surfacePendingDigest(fixture.pending),
     };
+    put(SURFACE_MIGRATION_V1_ORIGIN, artifacts.inventory, {
+      schemaVersion: 1,
+      extractorVersion: '1',
+      source: inventory.source,
+      nodes: inventory.nodes,
+      edges: inventory.edges,
+      diagnostics: inventory.diagnostics,
+    });
+    put(SURFACE_MIGRATION_V1_ORIGIN, artifacts.baseline, baseline);
+    put(SURFACE_MIGRATION_V1_ORIGIN, artifacts.legacy, {
+      schemaVersion: 1,
+      tests: [],
+      setups: [],
+      groups: [],
+      registered: [],
+    });
     save(SURFACE_MIGRATION_INTRODUCTION, { ...fixture, migration });
     put(SURFACE_MIGRATION_INTRODUCTION, artifacts.baseline, baseline);
     const pending = { schemaVersion: 1 as const, items: [] };
     save(head, { pending, migration });
-    const report = {
-      ...initialReport,
+    const historicalReport = {
+      ...report,
+      observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
       surfacePendingDigest: surfacePendingDigest(pending),
       surfaceMigrationDigest: surfaceMigrationDigest(migration),
-      surfaceMigrationSnapshotDigest: null,
+      surfaceMigrationOrigin: {
+        kind: 'approved-bootstrap-origin' as const,
+        staticBaseSha: base,
+        observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
+      },
       surfaceMigrationHistory: {
         schemaVersion: 1,
         observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
         introductionSha: SURFACE_MIGRATION_INTRODUCTION,
         snapshotDigest: digest,
-        baselineDigest: initialReport.baselineDigest,
+        baselineDigest: report.baselineDigest,
         surfaceMigrationDigest: surfaceMigrationDigest(migration),
         surfacePendingDigest: surfacePendingDigest(fixture.pending),
       } satisfies SurfaceMigrationHistoryProof,
     };
-    return { report, migration };
+    return { report: historicalReport, migration };
   };
 
   it('台帳未導入のPRは外部承認・固定祖先・導入時の成果物を独立照合する', () => {
@@ -489,7 +332,35 @@ describe('初期移行のCI静的証跡', () => {
       SURFACE_MIGRATION_INTRODUCTION,
       head,
     ]);
-    expect(captureGitSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('固定HEADのcore不足が旧core baselineを超えれば拒否する', () => {
+    const { report } = historical();
+    put(head, artifacts.baseline, {
+      schemaVersion: 1,
+      items: [
+        {
+          category: 'source-diagnostic',
+          code: 'UNRESOLVED_CALL',
+          anchor: {
+            ownerId: 'function:render',
+            syntaxHash: digest,
+            occurrence: 0,
+          },
+        },
+      ],
+    });
+    expect(() =>
+      assertSurfaceReceipt({
+        ...input,
+        report,
+        bootstrapApproval: JSON.stringify({
+          base,
+          head,
+          digest: report.baselineDigest,
+        }),
+      }),
+    ).toThrow('旧core baseline');
   });
 
   it('承認済みの初期移行の証跡でも固定導入後の診断を追加できない', () => {
@@ -516,7 +387,7 @@ describe('初期移行のCI静的証跡', () => {
     ).toThrow(SurfacePendingSubsetError);
   });
 
-  it('履歴証跡の欠落・snapshot重複・digest改変・固定導入祖先の欠落を拒否する', () => {
+  it('履歴証跡の欠落・digest改変・固定導入祖先の欠落を拒否する', () => {
     const { report } = historical();
     const approved = {
       ...input,
@@ -530,12 +401,6 @@ describe('初期移行のCI静的証跡', () => {
     expect(() =>
       assertSurfaceReceipt({ ...approved, report: missing }),
     ).toThrow('履歴証跡');
-    expect(() =>
-      assertSurfaceReceipt({
-        ...approved,
-        report: { ...report, surfaceMigrationSnapshotDigest: digest },
-      }),
-    ).toThrow('重複');
     expect(() =>
       assertSurfaceReceipt({
         ...approved,
@@ -558,23 +423,9 @@ describe('初期移行のCI静的証跡', () => {
     );
   });
 
-  it('履歴証跡を通常の初期移行に指定できない', () => {
-    const { report: historicalReport } = historical();
-    const report = initial();
-    expect(() =>
-      assertSurfaceReceipt({
-        ...input,
-        report: {
-          ...report,
-          surfaceMigrationHistory: historicalReport.surfaceMigrationHistory,
-        },
-      }),
-    ).toThrow('通常のUI初期移行');
-  });
-
   it('証跡の初期移行フィールドを省略できない', () => {
-    const { surfaceMigrationSnapshotDigest, ...missing } = fixture.receipt;
-    expect(surfaceMigrationSnapshotDigest).toBeNull();
+    const { surfaceMigrationOrigin, ...missing } = fixture.receipt;
+    expect(surfaceMigrationOrigin).toBeNull();
     expect(surfaceReceiptSchema.safeParse(missing).success).toBe(false);
   });
 });

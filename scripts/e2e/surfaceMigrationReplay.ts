@@ -43,6 +43,7 @@ const PNPM_VERSION = '10.33.0';
 const HISTORICAL_RECEIPT = 'test-results/quality/static-gate.json';
 type ReplayStep = SurfaceReplayDiagnostic['step'];
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
+/** 導入コミットの当時の検査が書く証跡の形。現在の証跡の形とは別に固定する。 */
 const childReceiptSchema = z.object({
   stage: z.literal('M1-static'),
   status: z.literal('passed'),

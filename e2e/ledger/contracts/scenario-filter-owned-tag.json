@@ -228,7 +228,7 @@
         "expectation": "隔離DBの検索で、未ログインが分類を含める・除く条件にすると1件も返さず、ログイン中は本人の記録だけで分類を絞り、ほかの利用者だけのお気に入りを返さない。DB の関数 search_scenarios を直接呼んでも同じになる。",
         "basis": [
           "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts",
-          "supabase/migrations/20261224230000_search_scenarios_all_words.sql"
+          "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
         ],
         "executions": [
           {

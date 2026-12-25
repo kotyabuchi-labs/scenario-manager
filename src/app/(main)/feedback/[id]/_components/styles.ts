@@ -49,6 +49,30 @@ export const feedbackScreenshot_error = css({
   '& > svg': { flexShrink: '0' },
 });
 
+export const detailLoadError = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  ps: '3.5',
+  pe: '2',
+  py: '2',
+  borderRadius: 'xl-plus',
+  bg: 'bg.sunken',
+  color: 'text.body',
+  fontSize: 'sm',
+});
+
+export const detailLoadError_icon = css({
+  flexShrink: '0',
+  color: 'error.text',
+});
+
+export const detailLoadError_message = css({
+  flex: '1',
+  minW: '0',
+  lineHeight: 'normal',
+});
+
 export const detail_aside = css({
   display: 'grid',
   gap: '4',
@@ -112,13 +136,13 @@ export const mergedFeedbacks_heading = cx(
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '2',
+    mb: '2',
   }),
 );
 
 export const mergedFeedbacks_list = css({
   display: 'grid',
   gap: '1',
-  mt: '2',
   ps: '6',
   listStyle: 'disc',
 });

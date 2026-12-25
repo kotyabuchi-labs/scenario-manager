@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { isNil } from 'ramda';
 
 import { MAX_PLAY_RECORDS } from '../playStats';
 import { userDetailSections } from '../sections';
@@ -12,7 +13,7 @@ import {
   PlayHistoryMonths,
   PlayHistoryRow,
 } from '@/components/blocks/PlayHistoryRow';
-import { ToggleGroup } from '@/components/elements/toggle-group';
+import { RadioGroup } from '@/components/elements/radio-group';
 import { ParticipantTypes } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
@@ -22,9 +23,9 @@ import type { UserViewModel } from '../viewModel';
 type PlayHistorySectionProps = Pick<UserViewModel, 'playHistory'>;
 
 const ROLE_OPTIONS = [
-  { value: 'all', item: 'すべて', label: 'すべて' },
-  { value: ParticipantTypes.KEEPER.shortLabel, item: 'GM', label: 'GM' },
-  { value: ParticipantTypes.PLAYER.shortLabel, item: 'PL', label: 'PL' },
+  { value: 'all', label: 'すべて' },
+  { value: ParticipantTypes.KEEPER.shortLabel, label: 'GM' },
+  { value: ParticipantTypes.PLAYER.shortLabel, label: 'PL' },
 ];
 
 /** 役割で表示を切り替え、該当する記録を開催年月ごとに表示する。 */
@@ -84,16 +85,13 @@ export const PlayHistorySection = ({
       <h2 id={headingId} className={browseDetailSectionTitle}>
         {label}
       </h2>
-      <ToggleGroup
+      <RadioGroup
         aria-label="役割で絞り込む"
-        itemWidth="hug"
+        variant="segment"
         items={ROLE_OPTIONS}
         value={role}
         onValueChange={({ value }) => {
-          // 選択中の項目をもう一度押しても、未選択にはしない
-          if (ROLE_OPTIONS.some((option) => option.value === value)) {
-            setRole(value);
-          }
+          if (!isNil(value)) setRole(value);
         }}
       />
       <div className={styles.history_body}>{history}</div>

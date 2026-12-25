@@ -208,8 +208,8 @@ const docs = alignFeatures(
 );
 
 // ---- 要件の変更: 過去の時点の要件定義書と、今のファイルを比べる ----
-// 比較元は、最後のコミット・main から分かれた時点・要件を変えた最近のコミット（PR）の直前。
-// main に取り込んだあとも、どの PR で何が変わったかを追えるようにする
+// 比較元は、最後のコミット・develop から分かれた時点・要件を変えた最近のコミット（PR）の直前。
+// develop に取り込んだあとも、どの PR で何が変わったかを追えるようにする
 const HISTORY_LIMIT = 10;
 type Base = {
   /** history は「そのコミットの前」、commit は「そのコミット」と比べる */
@@ -246,16 +246,16 @@ const historyBases = () =>
       return [{ kind: 'history', commit, label, date: date ?? null }];
     });
 const headCommit = git('rev-parse', 'HEAD');
-const mainFork = git('merge-base', 'origin/main', 'HEAD');
+const developFork = git('merge-base', 'origin/develop', 'HEAD');
 const candidates: Base[] = [
   { kind: 'commit', commit: headCommit, label: '最後のコミット', date: null },
-  ...(mainFork === ''
+  ...(developFork === ''
     ? []
     : [
         {
           kind: 'commit' as const,
-          commit: mainFork,
-          label: 'main から分かれた時点',
+          commit: developFork,
+          label: 'develop から分かれた時点',
           date: null,
         },
       ]),

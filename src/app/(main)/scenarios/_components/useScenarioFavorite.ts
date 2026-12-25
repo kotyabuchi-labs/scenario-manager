@@ -12,10 +12,8 @@ import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { Result } from '@/types/result';
 import type { ScenarioCardData } from '../interface';
 
-type ScenarioFavoriteOptions = Pick<
-  ScenarioCardData,
-  'scenarioId' | 'isFavorite'
-> & {
+type ScenarioFavoriteOptions = Pick<ScenarioCardData, 'scenarioId'> & {
+  isFavorite: boolean;
   isLoggedIn: boolean;
   onSetFavorite: (isFavorite: boolean) => Promise<Result<void, SaveFailure>>;
 };

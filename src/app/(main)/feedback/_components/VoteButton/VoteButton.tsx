@@ -1,19 +1,28 @@
 'use client';
 
 import { CaretUp } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
+import { isVotingOpen } from '../../helpers';
 import { useVoteToggle } from '../../hooks/useVoteToggle';
+import { VoteCount } from '../VoteCount';
 import * as styles from './styles';
+
+import type { FeedbackWithUser } from '../../interface';
 
 type VoteButtonProps = {
   feedbackId: string;
-  initialHasVoted: boolean;
+  status: FeedbackWithUser['status'];
+  /** 自分が投票したか。null は、取得できなかったことを表す */
+  initialHasVoted: boolean | null;
   initialVoteCount: number;
   size?: 'default' | 'large';
 };
 
+/** 投票するボタン。終わった投稿と、自分の投票の状態が分からないときは、押せない票数にする。 */
 export const VoteButton = ({
   feedbackId,
+  status,
   initialHasVoted,
   initialVoteCount,
   size = 'default',
@@ -21,9 +30,13 @@ export const VoteButton = ({
   const isLarge = size === 'large';
   const { hasVoted, voteCount, isPending, toggle } = useVoteToggle(
     feedbackId,
-    initialHasVoted,
+    initialHasVoted ?? false,
     initialVoteCount,
   );
+
+  if (!isVotingOpen(status) || isNil(initialHasVoted)) {
+    return <VoteCount count={initialVoteCount} size={size} />;
+  }
 
   return (
     <button

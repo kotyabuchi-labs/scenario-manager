@@ -12,8 +12,8 @@ import type { ScenarioCardData } from '../../interface';
 
 type ScenarioFavoriteButtonProps = Pick<
   ScenarioCardData,
-  'scenarioId' | 'name' | 'isFavorite'
->;
+  'scenarioId' | 'name'
+> & { isFavorite: boolean };
 
 /** カードに表示するお気に入りの切り替えボタン。 */
 export const ScenarioFavoriteButton = ({

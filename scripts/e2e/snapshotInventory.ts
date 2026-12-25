@@ -1,6 +1,5 @@
 import { isNil } from 'ramda';
 
-import { assertGitFilePaths } from './gitRecords';
 import {
   type GitSnapshotCapture,
   type GitSnapshotRevision,
@@ -8,7 +7,6 @@ import {
 } from './gitSnapshot';
 import { buildInventory } from './inventory';
 import { loadProductAndStorySources } from './source';
-import { isGeneratedLibraryPath } from './sourceFiles';
 import { createStablePackageSystem } from './sourceSnapshotSystem';
 
 import { createHash } from 'node:crypto';
@@ -46,10 +44,7 @@ const snapshotInputDigest = (
  * 各時点の既存extractorを動かし、旧aliasや削除された依存を別々に保つ。
  * 同一入力の結果は共有されるため、返却Inventoryは読み取り専用として扱う。
  */
-export const buildSnapshotInventories = (
-  capture: GitSnapshotCapture,
-  provenRuntimeInputPaths: readonly string[] = [],
-) => {
+export const buildSnapshotInventories = (capture: GitSnapshotCapture) => {
   if (
     capture.snapshot.reasons.some(
       ({ code }) => code === 'DEPENDENCY_INPUT_CHANGED',
@@ -58,20 +53,6 @@ export const buildSnapshotInventories = (
     throw new Error(
       '依存が変わった時点のgraphは現在のnode_modulesで構築できません',
     );
-  const unversioned = new Set(
-    capture.snapshot.reasons
-      .filter(({ code }) => code === 'UNVERSIONED_RUNTIME_INPUT')
-      .flatMap(({ paths }) => paths),
-  );
-  const working = getSnapshotFiles(capture, 'working');
-  const generated = new Map<string, Buffer>();
-  // 呼び出し元で由来を照合できた生成物だけを、旧graphの型解決にも見せる。
-  for (const path of provenRuntimeInputPaths) {
-    const bytes = working.read(path);
-    if (!isGeneratedLibraryPath(path) || !unversioned.has(path) || !bytes)
-      throw new Error('生成物が固定済みの追跡外入力と一致しません');
-    generated.set(path, bytes);
-  }
   const packages = createStablePackageSystem();
   const inventoriesByInput = new Map<
     string,
@@ -80,10 +61,8 @@ export const buildSnapshotInventories = (
   const build = (revision: GitSnapshotRevision) => {
     const input = getSnapshotFiles(capture, revision);
     input.preload?.();
-    const files = new Set([...input.files, ...generated.keys()]);
-    if (generated.size) assertGitFilePaths(files);
-    const readBytes = (path: string) => input.read(path) ?? generated.get(path);
-    const digest = snapshotInputDigest(input.root, files, readBytes);
+    const files = new Set(input.files);
+    const digest = snapshotInputDigest(input.root, files, input.read);
     // 参照先の欠落を空ファイルと同一視せず、従来の解析に委ねる。
     if (!isNil(digest)) {
       const cached = inventoriesByInput.get(digest);
@@ -93,7 +72,7 @@ export const buildSnapshotInventories = (
       files,
       packages: packages.system,
       read: (path: string) => {
-        const bytes = readBytes(path);
+        const bytes = input.read(path);
         return bytes === undefined ? undefined : decodeSource(bytes);
       },
     };

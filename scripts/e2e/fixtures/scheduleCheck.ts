@@ -16,6 +16,10 @@ import {
   scenarioCreateCase,
 } from '../scenarioCreateIsolatedPolicy';
 import { createScheduleExpectations } from '../scheduleCheckExpectations';
+import {
+  SESSION_DETAIL_CASES,
+  SESSION_DETAIL_VARIANT,
+} from '../sessionDetailIsolatedPolicy';
 import { fixture as environment } from './environment/ownership';
 
 const at = <T>(values: T[], index: number): T => {
@@ -46,6 +50,12 @@ const createKinds = Object.keys(SCENARIO_CREATE_CASES).map((caseId) => ({
 const elementKinds = Object.entries(FEEDBACK_ELEMENT_CASES).map(
   ([caseId, { variant }]) => ({ caseId, variant, projects }),
 );
+// セッション詳細の case も、照合の表の行から作る
+const detailKinds = Object.keys(SESSION_DETAIL_CASES).map((caseId) => ({
+  caseId,
+  variant: SESSION_DETAIL_VARIANT,
+  projects,
+}));
 // 実登録の1つ1つ（case と variant の組）。project ごとに1件ずつの test になる
 const kinds = [
   { caseId: 'schedule-confirm-persist', variant: 'creator-only', projects },
@@ -60,6 +70,7 @@ const kinds = [
     projects: ['chromium'],
   },
   ...createKinds,
+  ...detailKinds,
 ];
 /** fixture の test（と、全部通ったときの成功・journal）の件数。 */
 export const SCHEDULE_EVIDENCE_TEST_COUNT = kinds.reduce(
@@ -79,6 +90,7 @@ export const scheduleEvidenceFixture = () => {
       (definition) => definition.variant === variant,
     );
   const isElement = (variant: string) => elementCase(variant) !== undefined;
+  const isDetail = (variant: string) => variant === SESSION_DETAIL_VARIANT;
   // 投票・通知の受け手・シナリオの登録・ログインが切れた申請の case は、見ている側（observer）の利用者を持たない
   const hasObserver = (variant: string) =>
     (!isElement(variant) || elementCase(variant)?.observer !== undefined) &&
@@ -97,7 +109,9 @@ export const scheduleEvidenceFixture = () => {
             ? 'notifications.spec.ts'
             : isCreate(variant)
               ? 'scenario-create.spec.ts'
-              : 'schedule.spec.ts';
+              : isDetail(variant)
+                ? 'session-detail.spec.ts'
+                : 'schedule.spec.ts';
   const operatorOf = (variant: string) =>
     isVote(variant)
       ? 'outsider'
@@ -106,27 +120,30 @@ export const scheduleEvidenceFixture = () => {
         : isCreate(variant)
           ? 'creator-only'
           : (elementCase(variant)?.operator ?? variant);
-  const executions = variants.flatMap((variant) =>
-    projects.map((project) => ({
-      profile: 'isolated',
-      project,
-      runtime: 'next-production',
-      variant,
-      actorBindings: [
-        { role: 'operator', actor: operatorOf(variant) },
-        ...(hasObserver(variant)
-          ? [
-              {
-                role: 'observer',
-                actor: isApplication(variant)
-                  ? 'creator-only'
-                  : (elementCase(variant)?.observer ?? 'confirmed-player'),
-              },
-            ]
-          : []),
-      ],
-    })),
-  );
+  // 詳細の case は、同じ variant でも case ごとに立場が違うので、下で別に作る
+  const executions = variants
+    .filter((variant) => !isDetail(variant))
+    .flatMap((variant) =>
+      projects.map((project) => ({
+        profile: 'isolated',
+        project,
+        runtime: 'next-production',
+        variant,
+        actorBindings: [
+          { role: 'operator', actor: operatorOf(variant) },
+          ...(hasObserver(variant)
+            ? [
+                {
+                  role: 'observer',
+                  actor: isApplication(variant)
+                    ? 'creator-only'
+                    : (elementCase(variant)?.observer ?? 'confirmed-player'),
+                },
+              ]
+            : []),
+        ],
+      })),
+    );
   const ledger = ledgerSchema.parse({
     schemaVersion: 1,
     profiles: [],
@@ -294,6 +311,38 @@ export const scheduleEvidenceFixture = () => {
         })),
       },
       {
+        scenarioId: 'session-detail-persist',
+        title: 'セッション詳細で保存したあとの表示',
+        cases: Object.entries(SESSION_DETAIL_CASES).map(
+          ([caseId, { operator, observer }]) => ({
+            caseId,
+            title: caseId,
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'session-application',
+            roles: ['operator', ...(observer ? ['observer'] : [])],
+            checks: [
+              {
+                target: 'page:src/app/(main)/sessions/(browse)/[id]/page.tsx',
+                aspect: 'render',
+                layer: 'browser',
+              },
+            ],
+            executions: projects.map((project) => ({
+              profile: 'isolated',
+              project,
+              runtime: 'next-production',
+              variant: SESSION_DETAIL_VARIANT,
+              actorBindings: [
+                { role: 'operator', actor: operator },
+                ...(observer ? [{ role: 'observer', actor: observer }] : []),
+              ],
+            })),
+            testBindings: ['main'],
+          }),
+        ),
+      },
+      {
         scenarioId: 'session-application-failure',
         title: '参加申請の失敗',
         cases: [
@@ -347,14 +396,22 @@ export const scheduleEvidenceFixture = () => {
               ? 20 +
                 10 *
                   elementKinds.findIndex(({ caseId }) => caseId === kind.caseId)
-              : isSignedOut(kind.variant)
-                ? 30
-                : kind.variant === 'creator-only'
-                  ? 10
-                  : 20,
+              : isDetail(kind.variant)
+                ? 20 +
+                  10 *
+                    detailKinds.findIndex(
+                      ({ caseId }) => caseId === kind.caseId,
+                    )
+                : isSignedOut(kind.variant)
+                  ? 30
+                  : kind.variant === 'creator-only'
+                    ? 10
+                    : 20,
         column: 3,
         titlePath:
-          isInbox(kind.variant) || isCreate(kind.variant)
+          isInbox(kind.variant) ||
+          isCreate(kind.variant) ||
+          isDetail(kind.variant)
             ? [kind.caseId]
             : isApplication(kind.variant) ||
                 isElement(kind.variant) ||
@@ -538,17 +595,18 @@ export const scheduleEvidenceFixture = () => {
                 },
                 status: 'removed',
               },
-              // ログインが切れた申請では、申請者（actors[1]）の行ができない
-              ...(isSignedOut(entry.variant) ? [0, 2] : [0, 1, 2]).map(
-                (position) => ({
-                  resource: {
-                    kind: 'session_participants',
-                    sessionId,
-                    userId: at(actors, position).appUserId,
-                  },
-                  status: 'removed',
-                }),
-              ),
+              // ログインが切れた申請と詳細の case では、申請者（actors[1]）の行ができない
+              ...(isSignedOut(entry.variant) || isDetail(entry.variant)
+                ? [0, 2]
+                : [0, 1, 2]
+              ).map((position) => ({
+                resource: {
+                  kind: 'session_participants',
+                  sessionId,
+                  userId: at(actors, position).appUserId,
+                },
+                status: 'removed',
+              })),
             ]
           : []),
       ],
@@ -602,7 +660,9 @@ export const scheduleEvidenceFixture = () => {
     return {
       id: first.testId,
       title:
-        isInbox(kind.variant) || isCreate(kind.variant)
+        isInbox(kind.variant) ||
+        isCreate(kind.variant) ||
+        isDetail(kind.variant)
           ? kind.caseId
           : kind.variant,
       file: testFile(kind.variant),
@@ -665,6 +725,12 @@ export const scheduleEvidenceFixture = () => {
         title: 'scenario-create.spec.ts',
         file: 'scenario-create.spec.ts',
         specs: specsOf('scenario-create.spec.ts'),
+        suites: [],
+      },
+      {
+        title: 'session-detail.spec.ts',
+        file: 'session-detail.spec.ts',
+        specs: specsOf('session-detail.spec.ts'),
         suites: [],
       },
     ],

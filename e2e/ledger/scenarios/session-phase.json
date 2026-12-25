@@ -90,7 +90,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.access.phase-manager-only",
+          "sessions.detail.access.phase-requires-login"
+        ]
       },
       {
         "caseId": "session-phase-update-invalid",

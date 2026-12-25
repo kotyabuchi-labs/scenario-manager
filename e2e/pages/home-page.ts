@@ -6,7 +6,6 @@ import type { Locator, Page } from '@playwright/test';
  * ホームダッシュボードのPage Object
  */
 export class HomePage extends BasePage {
-  readonly welcomeMessage: Locator;
   readonly upcomingSessionsHeading: Locator;
   readonly newScenariosHeading: Locator;
   readonly viewAllSessionsLink: Locator;
@@ -18,10 +17,6 @@ export class HomePage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.welcomeMessage = page.getByRole('heading', {
-      level: 2,
-      name: /^ようこそ、.+さん$/,
-    });
     this.upcomingSessionsHeading = page.getByRole('heading', {
       name: '予定されているセッション',
     });

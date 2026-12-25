@@ -17,20 +17,20 @@
 | `common-criteria/*.json` | 手書き | 共通要件（`scope` を持つ criteria）が入口ごとに当てはまるかの判定と、確かめた証拠 |
 | `common-criteria-pending.json` | 自動（`pnpm e2e:ledger:update`） | 入口ごとに、確かめていない共通要件と条件 |
 
-コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`）の目録は、コミットしない。`pnpm e2e:ledger:update` が手元の `test-results/ledger/inventory.json` に書き出し、ID を調べるときと要件のビュワーで使う。検査は毎回ソースから抽出し直し、このファイルを読まない。main を取り込んだあとやコードを変えたあとは、作り直すまで内容が古い。
+コードから抽出した入口（page・route・Action・RPC・画面の操作 `surface`）の目録は、コミットしない。`pnpm e2e:ledger:update` が手元の `test-results/ledger/inventory.json` に書き出し、ID を調べるときと要件のビュワーで使う。検査は毎回ソースから抽出し直し、このファイルを読まない。develop を取り込んだあとやコードを変えたあとは、作り直すまで内容が古い。
 
-目録をコミットしていた頃（2026-12 まで）に目録を変えたブランチは、main を取り込むと `e2e/ledger/inventory.generated.json` が「削除と変更」の衝突になる。`git rm e2e/ledger/inventory.generated.json` で消し、ほかの衝突も解いてコミットしてから `pnpm e2e:ledger:update` を流す（目録を残すとコミット時の検査が `LEDGER_PATH_UNSUPPORTED` で止める）。
+目録をコミットしていた頃（2026-12 まで）に目録を変えたブランチは、develop を取り込むと `e2e/ledger/inventory.generated.json` が「削除と変更」の衝突になる。`git rm e2e/ledger/inventory.generated.json` で消し、ほかの衝突も解いてコミットしてから `pnpm e2e:ledger:update` を流す（目録を残すとコミット時の検査が `LEDGER_PATH_UNSUPPORTED` で止める）。
 
 `contracts/` と `scenarios/` は配下の JSON をまとめて読む。ファイルの分け方は自由で、同じ機能の契約とシナリオを同じ名前のファイルに置く慣習になっている。
 
 ## 比較元（移行記録の `base`）
 
-移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` に書く「比較元」は、**PR の分岐点**（`git merge-base origin/main HEAD`）。PR の CI も分岐点と比べるので、main を取り込んでいなくても main 側の変更が PR の差分に混ざらない。
+移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` に書く「比較元」は、**PR の分岐点**（`git merge-base origin/develop HEAD`。main に向ける hotfix だけは `git merge-base origin/main HEAD`）。PR の CI も分岐点と比べるので、develop を取り込んでいなくても develop 側の変更が PR の差分に混ざらない。
 
-- main を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` と `origin.revision` を新しい分岐点に書き直す。
-- マージキューと main への push は、PR を main の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
-- 同じ分岐点から出た別の PR が先に main に入り、その記録が組の親にあっても、検査中の PR の記録としては扱わない（`scripts/e2e/staticGate.ts`）。移行記録が要らない PR は、この理由で main を取り込む必要は無い。台帳を縮める PR には自分の記録が要り、先に入った PR の記録では代わりにならない（無ければ `MISSING_POLICY_MIGRATION` で止まる）。
-- 同じ分岐点から出た2つの PR がどちらも記録を書くと、同じ `base` の記録が2つになる（`DUPLICATE_MIGRATION_BASE`、または `migrations.json` の衝突）。後から入れる方が main を取り込み、新しい分岐点で書き直す。
+- develop を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` と `origin.revision` を新しい分岐点に書き直す。
+- マージキューは、PR を develop の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
+- 同じ分岐点から出た別の PR が先に develop に入り、その記録が組の親にあっても、検査中の PR の記録としては扱わない（`scripts/e2e/staticGate.ts`）。移行記録が要らない PR は、この理由で develop を取り込む必要は無い。台帳を縮める PR には自分の記録が要り、先に入った PR の記録では代わりにならない（無ければ `MISSING_POLICY_MIGRATION` で止まる）。
+- 同じ分岐点から出た2つの PR がどちらも記録を書くと、develop には同じ `base` の記録が2つ並ぶ。比較元にある記録は照合に使わないので、後の PR は自分の記録だけで照合され、書き直さなくてよい。`migrations.json` が衝突したときは両方の記録を残して解く。1つの PR が同じ `base` の記録を2つ書くと `DUPLICATE_MIGRATION_BASE` で止まる。
 
 ## 値の一覧
 
@@ -348,7 +348,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 - 対応する delta が無い理由は `UNUSED_POLICY_MIGRATION`、同じ delta の重複は `DUPLICATE_POLICY_MIGRATION` で止まる。
 - 理由を書いても、新しい不足を足すことは許されない。
 - `expectation` の文章から `deltaId` が計算されるので、同じ Batch の中で文章を書き足すたびに ID が変わる。理由の記録は、その Batch で文章を書き終えてから、締めの前に1回だけ書く。
-- 記録は比較元ごとなので、Batch ごとに書いた記録（比較元は各 Batch の開始時の HEAD）は、PR 全体を main と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
+- 記録は比較元ごとなので、Batch ごとに書いた記録（比較元は各 Batch の開始時の HEAD）は、PR 全体を develop と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
 
 ## 手順4: 画面を作り直したとき
 
@@ -362,7 +362,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 ```
 
-書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や main の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
+書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や develop の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
 
 ## criteria とテストを結ぶ
 

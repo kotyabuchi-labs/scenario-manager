@@ -8,7 +8,6 @@ import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
 import { mergeImpactGraphs } from './impactGraph';
 import { writeArtifact } from './ledgerArtifacts';
 import { IMPACT_RULES_PATH, loadImpactRules } from './loadImpactRules';
-import { provePandaOutputs } from './pandaProvenance';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import {
   prepareVerificationDetails,
@@ -153,34 +152,13 @@ export const prepareChangedVerification = async (input: {
       null,
     ledger: prepared.ledger,
   });
-  // 直接関係だけの選択は、styles を変えたかどうかで証明の成否と選ぶケースが揺れないよう、証明を使わない。
-  const proof =
-    forceFull || isDirect
-      ? null
-      : await provePandaOutputs({
-          root,
-          directory: join(root, prefix, 'panda'),
-          capture,
-          inputs: prepared.inputs,
-          ...(input.signal ? { signal: input.signal } : {}),
-        });
-  save('generated-inputs', proof);
-  const unversioned = new Set(
-    capture.snapshot.reasons
-      .filter(({ code }) => code === 'UNVERSIONED_RUNTIME_INPUT')
-      .flatMap(({ paths }) => paths),
-  );
-  const provenUnversionedPaths =
-    proof?.status === 'proven'
-      ? proof.paths.filter((path) => unversioned.has(path))
-      : [];
   let graph: ReturnType<typeof mergeImpactGraphs>;
   try {
     // static-only は選択の結果を使わないので、時間のかかる依存グラフを作らない。
     graph = mergeImpactGraphs(
       eventPolicy?.execution === 'static-only'
         ? null
-        : buildSnapshotInventories(capture, provenUnversionedPaths),
+        : buildSnapshotInventories(capture),
     );
   } catch {
     // 現行依存で旧graphを再現できない場合、由来を偽装せず全件へ戻す。
@@ -194,7 +172,6 @@ export const prepareChangedVerification = async (input: {
     ledger: prepared.ledger,
     legacy: prepared.legacy,
     baseline: surfaceSelectionBaseline(state.baseline, state.surfacePending),
-    provenUnversionedPaths,
     ...(forceFull ? { forceFull: true } : {}),
     isDirect,
   };
@@ -258,8 +235,6 @@ export const prepareChangedVerification = async (input: {
     rules,
     decision,
     effective,
-    proof,
-    provenUnversionedPaths,
     staticReport,
     checkpoint,
   };

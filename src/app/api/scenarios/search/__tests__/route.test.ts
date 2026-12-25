@@ -87,8 +87,8 @@ describe('シナリオ検索 API の分類の件数', () => {
     played: 'unavailable',
     unplayed: 'unavailable',
   };
-  const readCounts = async () => {
-    const response = await search('?is=fav');
+  const readCounts = async (query = '?is=fav') => {
+    const response = await search(query);
     expect(response.status).toBe(200);
     const { categoryCounts }: SearchResult = await response.json();
     return categoryCounts;
@@ -133,6 +133,6 @@ describe('シナリオ検索 API の分類の件数', () => {
     vi.mocked(getScenarioCategoryCounts).mockResolvedValue(
       ok({ all: 3, ...guest }),
     );
-    expect(await readCounts()).toEqual({ all: 3, ...unavailable });
+    expect(await readCounts('')).toEqual({ all: 3, ...unavailable });
   });
 });

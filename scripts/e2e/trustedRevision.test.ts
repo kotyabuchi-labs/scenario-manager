@@ -80,7 +80,7 @@ const fixture = (format: ObjectFormat = 'sha1') => {
       pull_request: {
         base: {
           sha: base,
-          ref: 'main',
+          ref: 'develop',
           repo: { full_name: env.GITHUB_REPOSITORY },
         },
         head: { sha: head },
@@ -151,7 +151,7 @@ describe('比較元revisionの信頼境界', () => {
           pull_request: {
             base: {
               sha: 'a'.repeat(40),
-              ref: 'main',
+              ref: 'develop',
               repo: { full_name: 'owner/repository' },
             },
             head: { sha: head },

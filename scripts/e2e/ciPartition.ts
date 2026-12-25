@@ -72,7 +72,7 @@ export const digestCiFullCollection = (
 
 /**
  * app の smoke を case に結んだ場合も、同じ14キーの業務登録であることを照合する。
- * PR では流さず（legacy-local を全件にしてしまうため）、main への push などの全件で流す。
+ * PR では流さず（legacy-local を全件にしてしまうため）、6時間ごとの全件で流す。
  * `fixedSmoke.legacyKeys` は入替えを防ぐ照合用の記録で、PR で実行することを意味しない。
  */
 const fixedAppSmokeCase = (input: PartitionInput, legacyKeys: string[]) => {
@@ -222,7 +222,7 @@ const fullAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   allowedExtraTests: fullPlan.allowedExtraTests,
 });
 
-/** app（旧 E2E の環境）以外の全件。develop 向けの PR で、関係するケースを絞れないときに使う。 */
+/** app（旧 E2E の環境）以外の全件。PR で、関係するケースを絞れないときに使う。 */
 const nonAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   schemaVersion: 1,
   requirements: fullPlan.requirements.filter(
@@ -346,7 +346,6 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
     : selectionDecisionSchema.parse(input.changeDecision);
   const fullPlanDigest = digestVerificationPlan(fullPlan);
   const isStaticOnly = eventPolicy.execution === 'static-only';
-  const isDirect = eventPolicy.execution === 'direct-plus-smoke';
   let plan: VerificationPlan = isStaticOnly
     ? { schemaVersion: 1, requirements: [], allowedExtraTests: [] }
     : fullPlan;
@@ -364,8 +363,7 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       changeDecision.snapshotDigest !== snapshotDigest
     )
       throw new Error('PRの差分判断がイベントまたはsnapshotと一致しません。');
-    // 絞った選択をmain向けのPRに使わせない（逆も受け付けない）。
-    if ((changeDecision.mode === 'direct') !== isDirect)
+    if (changeDecision.mode !== 'direct')
       throw new Error('PRの差分判断が実行方針と一致しません。');
     const reference = input.smokeReference;
     if (isNil(reference))
@@ -391,23 +389,14 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       fullPlan,
       ledger: input.ledger,
       legacy: input.legacy,
-      additions: {
-        mandatoryCaseIds: fixedSmoke.requiredCaseIds,
-        // legacyは変更選択が要する場合（legacyPolicyまたはappのcase）だけ流す。
-        runLegacyLocal: false,
-      },
+      mandatoryCaseIds: fixedSmoke.requiredCaseIds,
     });
     if (isNil(effective)) throw new Error('CI実行計画が空です。');
-    if (
-      input.runnerSelectionFallback &&
-      (reference.isBootstrap || changeDecision.mode === 'full-required')
-    )
+    if (input.runnerSelectionFallback && reference.isBootstrap)
       throw new Error('全件CI計画にrunnerの追加fallbackは指定できません。');
     plan =
       reference.isBootstrap || input.runnerSelectionFallback
-        ? isDirect
-          ? nonAppPlan(fullPlan)
-          : fullPlan
+        ? nonAppPlan(fullPlan)
         : effective.plan;
     projectionReasons = [...effective.reasons];
     if (reference.isBootstrap)

@@ -104,7 +104,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "501文字の中止の理由を拒否し、セッションと参加行を保持して再検証を要求しない。",
+        "expectation": "501文字の中止の理由を拒否し、セッションと参加行を保持して再検証を要求しない。完了したセッションと中止したセッションの取り消しを理由別に拒否し、行を保つ。",
         "basis": [
           "docs/plans/notifications.md#step-12-1-cancelsessionaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/actions.ts:434",
@@ -116,6 +116,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "reason-too-long",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
             "actorBindings": [
               {
                 "role": "operator",

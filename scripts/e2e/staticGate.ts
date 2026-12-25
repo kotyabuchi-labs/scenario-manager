@@ -23,7 +23,6 @@ import { readCriteriaLinks } from './criteriaLinks';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
-import { verifyGithubPushBootstrapApproval } from './githubEvent';
 import {
   type GithubEventPolicy,
   githubEventPolicySchema,
@@ -219,9 +218,7 @@ export const checkStaticState = async ({
   if (
     !isNil(policy) &&
     !isNil(staticBase) &&
-    (revisions.head !== policy.head ||
-      revisions.base !==
-        (staticBase.kind === 'push-bootstrap' ? policy.head : staticBase.sha))
+    (revisions.head !== policy.head || revisions.base !== staticBase.sha)
   )
     throw new Error('静的比較のbase/headがGitHubイベントと一致しません');
   if (
@@ -268,28 +265,9 @@ export const checkStaticState = async ({
     ),
   );
   const baseText = readRevisionFile(root, revisions.base, ARTIFACTS.baseline);
-  if (
-    isNil(baseText) &&
-    (staticBase?.kind === 'self' || staticBase?.kind === 'push-bootstrap')
-  )
+  if (isNil(baseText) && staticBase?.kind === 'self')
     throw new Error('固定HEADに保存済みbaselineがありません');
-  const isPushBootstrap = staticBase?.kind === 'push-bootstrap';
-  const isBaselineMissing = isNil(baseText);
-  if (policy?.event === 'push' && (isPushBootstrap || isBaselineMissing)) {
-    const { staticBase: pushBase } = policy;
-    verifyGithubPushBootstrapApproval(
-      {
-        event: 'push',
-        repository: policy.repository,
-        ref: policy.eventRef,
-        before:
-          pushBase.kind === 'push-bootstrap' ? pushBase.before : pushBase.sha,
-        head: policy.head,
-        baselineDigest: baselineDigest(head),
-      },
-      bootstrapApproval,
-    );
-  }
+  const isBootstrap = isNil(baseText);
   const eventLedger = await readRevisionLedger(root, revisions.base);
   const eventMigrationText = readRevisionFile(
     root,
@@ -303,29 +281,27 @@ export const checkStaticState = async ({
   );
   if (
     policy?.event === 'pull_request' &&
-    isBaselineMissing !== isNil(eventLegacyText)
+    isBootstrap !== isNil(eventLegacyText)
   )
     throw new Error('PRの比較元にはbaselineとlegacy目録の両方が必要です');
-  if (!isBaselineMissing && isNil(eventLegacyText))
+  if (!isBootstrap && isNil(eventLegacyText))
     throw new Error('baseのlegacy目録が欠落しています');
 
   // キューの組の head は前もって分からないので、PR 用の初回承認（base・head を書く）を使えない。
-  if (policy?.event === 'merge_group' && isBaselineMissing)
+  if (policy?.event === 'merge_group' && isBootstrap)
     throw new Error(
       'マージキューの比較元にbaselineがありません。初回導入はキューを通さずに行ってください',
     );
-  const isBootstrap = isPushBootstrap || isBaselineMissing;
   if (isNil(baseText)) {
     // PRとローカル初回導入にも、固定した比較元・HEAD・baselineの承認が必要。
-    if (policy?.event !== 'push')
-      verifyBootstrapApproval(
-        {
-          base: revisions.base,
-          head: revisions.head,
-          digest: baselineDigest(head),
-        },
-        bootstrapApproval,
-      );
+    verifyBootstrapApproval(
+      {
+        base: revisions.base,
+        head: revisions.head,
+        digest: baselineDigest(head),
+      },
+      bootstrapApproval,
+    );
     issues.push(
       ...checkBaseline({ base: head, head, current: state.baseline.items }),
     );
@@ -364,7 +340,7 @@ export const checkStaticState = async ({
   if (!isNil(historyBase)) {
     // 公開比較元にある実行義務は、固定導入の履歴で上書きしない。
     if (
-      !isBaselineMissing ||
+      !isBootstrap ||
       !isNil(eventLedger) ||
       !isNil(eventMigrationText) ||
       !isNil(eventLegacyText)
@@ -398,16 +374,19 @@ export const checkStaticState = async ({
   const previousEntries = new Set(
     previousMigrations.entries.map((entry) => serialize(entry)),
   );
+  // 比較元にある記録は照合に使わない（下の migration）ため、同じ分岐点から先に入った PR の
+  // 記録と base が同じでも曖昧にならない。重複として止めるのは、比較元に無い記録どうしだけ。
   const bases = new Set<string>();
   for (const entry of migrations.entries) {
-    if (bases.has(entry.base))
+    const isPrevious = previousEntries.has(serialize(entry));
+    if (!isPrevious && bases.has(entry.base))
       issues.push({
         code: 'DUPLICATE_MIGRATION_BASE',
         subject: entry.base,
         message: '同じbaseの移行記録が重複しています',
       });
-    bases.add(entry.base);
-    if (entry.base !== migrationBase && !previousEntries.has(serialize(entry)))
+    if (!isPrevious) bases.add(entry.base);
+    if (entry.base !== migrationBase && !isPrevious)
       issues.push({
         code: 'UNRELATED_MIGRATION',
         subject: entry.base,
@@ -605,11 +584,6 @@ export const checkStaticState = async ({
     criteriaCoverage,
     commonCoverage,
     isBootstrap,
-    ...(isPushBootstrap
-      ? { historicalComparison: 'unavailable' as const }
-      : policy?.event === 'push' && isBaselineMissing
-        ? { historicalComparison: 'baseline-not-introduced' as const }
-        : {}),
   };
 };
 

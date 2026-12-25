@@ -12,10 +12,7 @@ const workflow = readFileSync(
   'utf8',
 );
 
-const DEVELOP_QUEUE =
-  "github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop'";
-
-it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、developのキューだけlintと型に絞る', () => {
+it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キューだけlintと型に絞る', () => {
   // 検査を足したのにCIで流さないまま最終ゲートを通すことを防ぐ。
   // 短い検査は1つのjobに空白区切りでまとめる。
   const matrices = [
@@ -30,23 +27,15 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、devel
       .array(z.string())
       .parse(JSON.parse(list))
       .flatMap((item) => item.split(' '));
-  expect(condition).toBe(DEVELOP_QUEUE);
-  expect(checks(queue)).toEqual(['check:ci', 'typecheck']);
+  expect(condition).toBe("github.event_name == 'merge_group'");
+  expect(checks(queue)).toEqual(['check:ci', 'typecheck', 'test:e2e-tools']);
   expect(checks(all)).toEqual([...QUALITY_CHECK_NAMES]);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
 });
 
-it('全件の再利用を調べるのはmainのキューだけにする', () => {
-  expect(workflow).toContain(
-    "    if: github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main'\n",
-  );
-});
-
-it('fixturesを飛ばすのは、再利用できるときとdevelopのキューだけにする', () => {
+it('fixturesを飛ばすのは、キューだけにする', () => {
   const [, fixtures] = workflow.split(/^ {2}fixtures:$/mu);
-  expect(fixtures).toContain(
-    `if: ${'${{'} !cancelled() && needs.reuse.outputs.reuse != 'true' && !(${DEVELOP_QUEUE}) }}`,
-  );
+  expect(fixtures).toMatch(/^ {4}if: github\.event_name != 'merge_group'$/mu);
 });
 
 it('1つのjobにまとめた品質検査は、前の検査が落ちても残りを流してから失敗にする', () => {
@@ -74,17 +63,6 @@ it('最終ゲートを飛ばすのは、PRの実行を止めたときだけに�
   );
 });
 
-it('plannerの後続jobは、reuseがskipされても既定のsuccess()で飛ばされない', () => {
-  // reuseはmerge_group以外でskipされ、既定のsuccess()は祖先のskipで後続を飛ばす。
-  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
-  const afterPlanner = jobs.filter((job) => /^ {4}needs: planner$/mu.test(job));
-  expect(afterPlanner).toHaveLength(5);
-  for (const job of afterPlanner)
-    expect(job).toMatch(
-      /^ {4}if: \$\{\{ !cancelled\(\) && needs\.planner\.result == 'success'/mu,
-    );
-});
-
 it('全shardをplannerの空判定で起動し、同attemptの成果物をgateに結ぶ', () => {
   const blocks = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
   const aggregate = blocks.find((block) => block.startsWith('e2e-aggregate:'));
@@ -95,7 +73,7 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
 `),
     );
     const output = id.replaceAll('-', '_');
-    expect(job).toContain(`needs.planner.outputs.${output} == 'true'`);
+    expect(job).toContain(`if: needs.planner.outputs.${output} == 'true'\n`);
     expect(job).toContain(`pnpm e2e:ci shard ${id}`);
     expect(job).toContain(`test-results/ci/${id}/receipt.json`);
     expect(aggregate).toContain(`needs.e2e-${id}.result == 'success'`);

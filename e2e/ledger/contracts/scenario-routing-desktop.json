@@ -285,7 +285,7 @@
         "basis": [
           ".claude/requirements/requirements-scenarios-detail.md",
           ".claude/requirements/requirements-scenarios-video.md",
-          "supabase/migrations/20261224220000_restrict_video_links_to_visible_sessions.sql",
+          "supabase/migrations/20261225020000_restrict_video_links_to_visible_sessions.sql",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioDetail.integration.test.ts",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
           "src/app/(main)/scenarios/[id]/viewModel.ts",
@@ -425,7 +425,7 @@
           ".claude/requirements/requirements-scenarios-review.md",
           ".claude/requirements/requirements-scenarios-video.md",
           "supabase/migrations/0000_sleepy_moonstone.sql",
-          "supabase/migrations/20261224210000_guard_scenario_reviews.sql",
+          "supabase/migrations/20261225010000_guard_scenario_reviews.sql",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts"
         ],
         "executions": [

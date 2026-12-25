@@ -73,7 +73,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 - 要件定義書のactive IDを下の各Stepに列挙する。旧 `profile.signup.skip` は retired、好きなシステムは planned のまま。作業中の `criteria-pending/`、`migrations.json` は計画開始時点の要件変更分を保持する。
 - 台帳・fixtureはBatch 1〜3で準備する。入口の契約・case・bindingは後述の表のStepで作り、現行の関係するcaseを残す。新規UIのStorybook、モック、page objectは対応Stepで作る。
 - 環境は専用ローカルSupabaseとStorybook。キーやJWTをリポジトリ・ログ・証跡に書かない。
-- DB変更はマイグレーションファイル・生成型をローカルで検証する。本番では途中に適用せず、全体完成後に適用対象と型差分をユーザー確認し、1回にまとめて適用する。列のGRANTを撤回すると旧アプリのSELECT、旧登録INSERTが失敗するため、旧ビルドが利用される状態を挟まないリリースの手順を最終Batchで確定する（必要なら短いメンテナンス枠。現行のBotのCronは別Issue）。
+- DB変更はマイグレーションファイル・生成型をローカルで検証する。本番への適用はリリースのとき（`/release`）に、適用対象をユーザーに確認して行う。develop に入った分は次のリリースですべて適用される。列のGRANTを撤回すると旧アプリのSELECT、旧登録INSERTが失敗するため、旧ビルドが利用される状態を挟まないリリースの手順を最終Batchで確定する（必要なら短いメンテナンス枠。現行のBotのCronは別Issue）。
 - ゲートの準備区切りはBatch 1〜3をBatch 3、Batch 5〜7をBatch 7でまとめる（どちらも3 Batch）。criteria Batchは個別ゲート、単独の準備Batchも個別ゲートを実施する。分割数が多く、品質ゲートの全件実行（台帳・fixture変更時）には相応の時間がかかる。各BatchはTDDで1 criteria ずつ進め、Redの根拠、必要層のテスト、台帳との結び付けを残す。
 - 各Batchの見積もりには実装・テスト・モック・カタログ等の明示対象と台帳の変更枠を含む。台帳5枠の通常内訳は contract、scenario、inventory.generated、criteria-pending、surface-pending（該当するものだけ）。pending-baseline/surface-migration/追加テスト等が必要な場合は同枠の未使用分を使い、実装・テスト・意味のある台帳差分を計上し、機械的に生成される全行の大規模な差分は計画の実装行見積もりから区別する。準備と接続を分けた箇所は先行Batchで部品・試験・権限移行の足場を確定し、未接続操作を公開画面へ出さず、criteriaの実ルートでの合格は接続Batchに帰属する。3手順切替は分割しない（台帳7枠を予約）。
 
@@ -777,13 +777,13 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 - /gen-test でcriteriaのkindに必要な層を選び、既にassertionがある場合は全文が実証できる場合にだけ結び付ける。特に認可・DBの不変条件は専用DBに対するJWTのintegrationで検証し、UIモックだけで満たした扱いにしない。
 - マイグレーションごとに `pnpm e2e:environment:check` のcatalog結果を読み、`environmentCatalogExpected.ts` と件数テストを更新。正しい `src/db/types.ts` の生成物形を維持する。FKやテーブルを変更することになった場合はcleanup relations及び件数テストも追加修正する。
 - 検証済みDBテストの登録、integration必要件数、surfaceの既存ID／caseの変更、fixture schemaに依存するテストを実データから更新する。テスト実行中にファイルを変えない。
-- 各Batchに `pnpm check`、必要な `pnpm typecheck`・Vitest・Storybook・isolated・integration、台帳更新と比較元に対する検査、`pnpm quality:changed --base <Batch開始HEAD> --no-shadow`。最終的に以下の全体ゲートを通す（PowerShellの場合は先に `$base = git merge-base origin/main HEAD`）。
+- 各Batchに `pnpm check`、必要な `pnpm typecheck`・Vitest・Storybook・isolated・integration、台帳更新と比較元に対する検査、`pnpm quality:changed --base <Batch開始HEAD> --no-shadow`。最終的に以下の全体ゲートを通す（PowerShellの場合は先に `$base = git merge-base origin/develop HEAD`）。
 
 ```bash
 pnpm requirements:check
 pnpm e2e:ledger:update
-pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)
-pnpm quality:changed --base $(git merge-base origin/main HEAD)
+pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)
+pnpm quality:changed --base $(git merge-base origin/develop HEAD)
 ```
 
 - 最終Batch前に authのactiveな53件全件、今回のprofile/signup/DM・入力権限・関連usersのactive criteriaを `test-results/quality/static-gate.json` の criteriaCoverage と不足基準で照合。関連外の既存不足は本計画の終了条件に含めない。対象のテスト不足を残す場合はIDと具体的な未検証の句・理由をIssueにしてPR本文に記す。

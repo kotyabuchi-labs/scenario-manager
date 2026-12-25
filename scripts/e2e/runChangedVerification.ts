@@ -121,15 +121,7 @@ export const runChangedVerification = async (
       signal: controller.signal,
       onPhase: publish,
     });
-    const {
-      prepared,
-      capture,
-      graph,
-      rules,
-      decision,
-      effective,
-      provenUnversionedPaths,
-    } = selection;
+    const { prepared, capture, graph, rules, decision, effective } = selection;
     state.decision = decision;
     state.effectiveSelectionDigest = effective?.selectionDigest ?? null;
     const provenance = {
@@ -162,7 +154,6 @@ export const runChangedVerification = async (
         rules,
         fullPlan: prepared.plan,
         legacy: prepared.legacy,
-        provenUnversionedPaths,
       });
       state.noOp = true;
       // 0件はrunner成功を捏造せず、検査済みNoOpとしてshadowの空集合を表す。

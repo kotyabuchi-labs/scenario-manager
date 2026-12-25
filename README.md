@@ -131,20 +131,19 @@ pnpm storybook      # http://localhost:6006
 - **integration テスト**: 専用のローカル Supabase（Docker と Supabase CLI）で流す。既存のクラウドや開発用の DB は使わない。手順は [専用E2E環境](docs/testing/e2e-environment.md) にある。
 - **E2E 台帳**（[`e2e/ledger/`](e2e/ledger)）: コードから入口（ページ・API・Server Actions・画面の操作）を抽出し、どの観点をどのテストで確かめるかを台帳で管理する。テストが足りない入口が増えると CI で止まる。書き換え方は [台帳の作業手順](docs/testing/e2e-ledger-howto.md)。
 - **要件定義書**（[`.claude/requirements/`](.claude/requirements)）: 画面ごとの約束を `criteria` として ID 付きで書き、台帳を通してテストと結ぶ。新しい形式のひな形は [`.claude/templates/requirements-template.md`](.claude/templates/requirements-template.md)、移行の状況は [要件定義書の新形式化](docs/requirements-migration.md)。
-- **Storybook**: コンポーネントと画面の見た目を確かめる。PR では、見た目が変わりうる Story を main と撮り比べた結果が出る。
+- **Storybook**: コンポーネントと画面の見た目を確かめる。PR では、見た目が変わりうる Story を取り込み先と撮り比べた結果が出る。
 
 ## CI とマージ
 
-main には**マージキュー**を通ったコミットだけが入ります。main へのマージ後、Cloudflare へ自動でデプロイします。
+ふだんの変更は develop に PR を出し、**マージキュー**を通して入れます。main は本番に出したものだけを持ち、全件テストが通ったコミットを `release/`・`hotfix/` のブランチから入れます。main へのマージ後、Cloudflare へ自動でデプロイします。
 
 | ワークフロー | いつ動くか | すること |
 |---|---|---|
 | [Test](.github/workflows/test.yml) | PR・マージキュー | Biome・型検査・unit・検査ツールのテスト、台帳の検査と E2E の計画、必要な E2E |
-| [Visual Diff](.github/workflows/pr-visual-diff.yml) | PR | 見た目が変わりうる Story を main と撮り比べ、PR の Artifacts に出す（マージの条件にはしない） |
+| [Visual Diff](.github/workflows/pr-visual-diff.yml) | PR | 見た目が変わりうる Story を取り込み先と撮り比べ、PR の Artifacts に出す（マージの条件にはしない） |
 | [Code Duplication Check](.github/workflows/duplicates.yml) | PR | 似たコードを検出して PR にコメントする（失敗にはしない） |
 | [Deploy to Cloudflare Pages](.github/workflows/deploy-cloudflare.yml) | main への push | OpenNext でビルドして Cloudflare にデプロイし、主な画面が開くか確かめる |
-| [Full Test Kick](.github/workflows/full-test-kick.yml) | develop への push・1時間おき | 変更があれば、6時間に1回 develop の全件テストを起動する（既定のブランチが develop になるまでは動かない） |
-| [Full Test Report](.github/workflows/full-test-report.yml) | develop の全件テストの終了 | 落ちたら Issue にまとめ、通ったら閉じる |
+| [Full Test Kick](.github/workflows/full-test-kick.yml) | develop への push・1時間おき | 変更があれば、6時間に1回 develop の全件テストを起動する（結果は Test の最後の job が Issue に知らせる） |
 | [Release Gate](.github/workflows/release-gate.yml) | `release/`・`hotfix/` から main への PR | 全件テストの証拠、main とのマージ結果、本番用のビルドを確かめる |
 
 Discord Bot は自動ではデプロイしません。[Deploy Discord Bot](.github/workflows/deploy-discord-bot.yml) を Actions の画面から main で実行します（手元の `pnpm bot:deploy` と同じ）。

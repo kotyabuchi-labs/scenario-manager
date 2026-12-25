@@ -20,6 +20,10 @@ const switchRoot = (scope: Locator, label: string) =>
     .locator('[data-scope="switch"][data-part="root"]')
     .filter({ hasText: label });
 
+/** 主催者だけに出す、進行状況の欄 */
+const progressRegion = (detail: Locator) =>
+  detail.getByRole('region', { name: '進行状況', exact: true });
+
 /** Escで閉じ、開き直して閉じるボタンで閉じる。 */
 const dismissTwice = async (
   page: Page,
@@ -48,9 +52,26 @@ test(
   },
   async ({ page }) => {
     const detail = await openStory(page, 'pages-sessions-詳細--default');
+    await expect(progressRegion(detail)).toBeVisible();
     const tools = page.getByRole('region', {
       name: '会場・ツール',
       exact: true,
+    });
+
+    await test.step('横の案内には、募集の締め切りとセッションの取り消しを出さない', async () => {
+      const aside = page.getByRole('complementary', {
+        name: 'セッションの案内',
+        exact: true,
+      });
+      await expect(
+        aside.getByRole('heading', { name: '目次', exact: true }),
+      ).toBeVisible();
+      await expect(
+        aside.getByRole('button', { name: '募集を締め切る' }),
+      ).toHaveCount(0);
+      await expect(
+        aside.getByRole('button', { name: 'セッションの操作' }),
+      ).toHaveCount(0);
     });
 
     await test.step('リンクを追加して閉じる', async () => {
@@ -197,6 +218,7 @@ test(
   },
   async ({ page }) => {
     const detail = await openStory(page, 'pages-sessions-詳細--as-participant');
+    await expect(progressRegion(detail)).toHaveCount(0);
     const open = () =>
       detail.getByRole('button', { name: '辞退する', exact: true }).click();
     const dialog = page.getByRole('dialog', {
@@ -231,6 +253,7 @@ test(
   },
   async ({ page }) => {
     const detail = await openStory(page, 'pages-sessions-詳細--as-visitor');
+    await expect(progressRegion(detail)).toHaveCount(0);
     const open = () =>
       detail.getByRole('button', { name: '参加申請', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'セッションに参加申請' });
@@ -272,6 +295,7 @@ test(
   },
   async ({ page }) => {
     const detail = await openStory(page, 'pages-sessions-詳細--as-pending');
+    await expect(progressRegion(detail)).toHaveCount(0);
     const open = () =>
       detail.getByRole('button', { name: '申請取り消し', exact: true }).click();
     const dialog = page.getByRole('alertdialog', {

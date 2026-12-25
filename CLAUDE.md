@@ -145,5 +145,5 @@ Serenaメモリ（`.serena/memories/`）:
 
 - **本番環境**: Cloudflare Workers
 - **ビルド**: `pnpm build:cloudflare`
-- **デプロイ**: `pnpm deploy`
+- **デプロイ**: main に入ると自動（`/release`）。手元から `pnpm deploy` を流さない
 - **本番URL**: https://scenario-manager.kotyabuchi.workers.dev

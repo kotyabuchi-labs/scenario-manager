@@ -7,6 +7,7 @@ import {
   POST_LIMIT_MESSAGE,
   POSTS_PER_DAY,
 } from './limits';
+import { VOTE_CLOSED_MESSAGE } from './messages';
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
@@ -20,6 +21,7 @@ import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
+import type { PostgrestError } from '@supabase/supabase-js';
 import type { Database, Tables } from '@/db/types';
 
 type FeedbackCategory = Database['public']['Enums']['feedback_category'];
@@ -30,14 +32,20 @@ type FeedbackTableRow = Database['public']['Tables']['feedbacks']['Row'];
 import type {
   CommentWithUser,
   FeedbackCounts,
-  FeedbackDetail,
   FeedbackElementDetail,
+  FeedbackModerationInfo,
+  FeedbackPublicDetail,
   FeedbackSearchParams,
   FeedbackSearchResult,
   FeedbackSortOption,
   FeedbackWithUser,
-  MergedFeedback,
 } from './interface';
+
+const logger = getAppLogger(['app', 'feedback']);
+
+/** ログイン中の利用者ならだれでも読む列。運営だけが読む列は getFeedbackModerationInfo で取得する */
+const FEEDBACK_COLUMNS =
+  'feedback_id, user_id, category, title, description, screenshot_url, status, priority, vote_count, comment_count, merged_into_id, resolved_at, created_at, updated_at, app_version';
 
 // --- 型安全マッピング関数 ---
 // Supabase join クエリの結果は正確な型が付くが、camelCaseKeys 変換後の
@@ -46,9 +54,15 @@ import type {
 // トレードオフ: 型安全性は犠牲になるが、各マッピング関数が変換の境界を
 // 1箇所に集約しており、フィールド追加時の修正箇所が明確になっている。
 
+/** `FEEDBACK_COLUMNS` で取得する行。列を足して一覧に入れ忘れると、変換関数に渡す所で型が合わなくなる */
+type FeedbackPublicRow = Omit<
+  FeedbackTableRow,
+  'admin_note' | 'page_url' | 'browser_info'
+>;
+
 /** Supabase行をキャメルケースに変換しFeedbackWithUserとして返す */
-const toFeedbackWithUser = <T extends Record<string, unknown>>(
-  row: T,
+const toFeedbackWithUser = (
+  row: FeedbackPublicRow & Record<string, unknown>,
   hasVoted: boolean,
 ): FeedbackWithUser => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
@@ -83,15 +97,15 @@ const toElementDetail = ({
   imageUrl: hasImage ? `/api/feedback/elements/${feedbackId}/image` : null,
 });
 
-/** Supabase行をキャメルケースに変換しFeedbackDetailとして返す */
+/** Supabase行をキャメルケースに変換しFeedbackPublicDetailとして返す */
 const toFeedbackDetail = (
-  row: Pick<FeedbackTableRow, 'screenshot_url'> & Record<string, unknown>,
-  comments: CommentWithUser[],
-  hasVoted: boolean,
-  mergedFeedbacks: MergedFeedback[],
-  statusHistory: FeedbackDetail['statusHistory'],
-  element: FeedbackDetail['element'],
-): FeedbackDetail => {
+  row: FeedbackPublicRow & Record<string, unknown>,
+  comments: FeedbackPublicDetail['comments'],
+  hasVoted: FeedbackPublicDetail['hasVoted'],
+  mergedFeedbacks: FeedbackPublicDetail['mergedFeedbacks'],
+  statusHistory: FeedbackPublicDetail['statusHistory'],
+  element: FeedbackPublicDetail['element'],
+): FeedbackPublicDetail => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
     ...camel,
@@ -101,7 +115,7 @@ const toFeedbackDetail = (
     mergedFeedbacks,
     statusHistory,
     element,
-  } as unknown as FeedbackDetail;
+  } as unknown as FeedbackPublicDetail;
 };
 
 type FeedbackCountRow = Omit<
@@ -165,7 +179,7 @@ export const searchFeedbacks = async (
     let query = supabase
       .from('feedbacks')
       .select(
-        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image)',
+        `${FEEDBACK_COLUMNS}, user:users!feedbacks_user_id_fkey(user_id, nickname, image)`,
         { count: 'exact' },
       );
 
@@ -256,14 +270,14 @@ export const searchFeedbacks = async (
 export const getFeedbackById = async (
   id: string,
   userId?: string,
-): Promise<Result<FeedbackDetail | null>> => {
+): Promise<Result<FeedbackPublicDetail | null>> => {
   try {
     const supabase = await createDbClient();
 
     const { data, error } = await supabase
       .from('feedbacks')
       .select(
-        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at), element:feedback_elements(*)',
+        `${FEEDBACK_COLUMNS}, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at), element:feedback_elements(*)`,
       )
       .order('changed_at', {
         ascending: true,
@@ -296,7 +310,7 @@ export const getFeedbackById = async (
             .eq('feedback_id', id)
             .eq('user_id', userId)
             .maybeSingle()
-        : Promise.resolve({ data: null }),
+        : Promise.resolve({ data: null, error: null }),
       supabase
         .from('feedbacks')
         .select('feedback_id, title, status, created_at')
@@ -304,13 +318,17 @@ export const getFeedbackById = async (
         .order('created_at', { ascending: true }),
     ]);
 
-    const commentsData = commentsResult.data;
-    const hasVoted = !isNil(voteResult.data);
-    const mergedFeedbacks = camelCaseRows(mergedResult.data ?? []);
-
-    const comments: CommentWithUser[] = (commentsData ?? []).map((c) =>
-      toCommentWithUser(c),
-    );
+    // 一部だけ取得できなくても、残りは見せる
+    for (const { error } of [commentsResult, voteResult, mergedResult]) {
+      if (!isNil(error)) {
+        logger.error`フィードバックの詳細の一部を取得できませんでした（feedbackId: ${id}）: ${error}`;
+      }
+    }
+    const comments = commentsResult.data?.map(toCommentWithUser) ?? null;
+    const hasVoted = isNil(voteResult.error) ? !isNil(voteResult.data) : null;
+    const mergedFeedbacks = isNil(mergedResult.data)
+      ? null
+      : camelCaseRows(mergedResult.data);
 
     const { status_history, element, ...feedback } = data;
     return ok(
@@ -328,6 +346,31 @@ export const getFeedbackById = async (
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
+
+/** 運営だけが読む項目を取得する。運営でない人と、存在しない投稿には null を返す。 */
+export const getFeedbackModerationInfo = async (
+  feedbackId: string,
+): Promise<Result<FeedbackModerationInfo | null>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .rpc(
+        'get_feedback_moderation_info',
+        { p_feedback_id: feedbackId },
+        { get: true },
+      )
+      .maybeSingle();
+    if (!isNil(error)) throw error;
+    return ok(isNil(data) ? null : camelCaseKeys(data));
+  } catch (error) {
+    logger.error`運営だけが読む項目を取得できませんでした（feedbackId: ${feedbackId}）: ${error}`;
+    return err(new Error('運営だけが読む項目を取得できませんでした'));
+  }
+};
+
+/** 対応が終わった投稿は DB のトリガー `guard_feedback_votes` が 42501 で断る。本人の票だけを書くので、ほかの理由では 42501 にならない */
+const toVoteError = ({ code, message }: PostgrestError) =>
+  code === '42501' ? userFacingError(VOTE_CLOSED_MESSAGE) : new Error(message);
 
 /**
  * 投票をトグルする
@@ -356,7 +399,7 @@ export const toggleFeedbackVote = async (
         .eq('user_id', userId);
 
       if (error) {
-        return err(new Error(error.message));
+        return err(toVoteError(error));
       }
       return ok(false);
     }
@@ -368,7 +411,7 @@ export const toggleFeedbackVote = async (
     });
 
     if (error) {
-      return err(new Error(error.message));
+      return err(toVoteError(error));
     }
     return ok(true);
   } catch (e) {
@@ -474,8 +517,6 @@ export const updateFeedbackStatus = async (
     );
   }
 };
-
-const logger = getAppLogger(['app', 'feedback']);
 
 /** キーを参照しているフィードバックがあるかを確認する。 */
 export const isScreenshotKeyReferenced = async (

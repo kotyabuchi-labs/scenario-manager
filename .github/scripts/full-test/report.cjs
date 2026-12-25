@@ -70,8 +70,12 @@ const ensureLabel = async ({ github, context }) => {
   }
 };
 
-const report = async ({ github, context, core }) => {
-  const runs = await listFullTestRuns({ github, context });
+/** 全件の run の中の最後の job から呼ぶ。自分の run はまだ終わっていないので、最終ゲートの結果を成否として使う。 */
+const report = async ({ github, context, core, conclusion }) => {
+  const { runId } = context;
+  const runs = (await listFullTestRuns({ github, context })).map((run) =>
+    run.id === runId ? { ...run, status: 'completed', conclusion } : run,
+  );
   const { data: issues } = await github.rest.issues.listForRepo({
     ...context.repo,
     state: 'open',
@@ -79,7 +83,7 @@ const report = async ({ github, context, core }) => {
   });
   const openIssue = issues[0];
   const { action, latest, lastSuccess } = decideReport({
-    runId: context.payload.workflow_run.id,
+    runId,
     runs,
     openIssue,
   });

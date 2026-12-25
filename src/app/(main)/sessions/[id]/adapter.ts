@@ -3,7 +3,12 @@ import { ulid } from 'ulid';
 
 import { characterSheetRequestStatusSchema } from './schema';
 
-import { SchedulePhases, SessionPhases } from '@/db/enum';
+import {
+  ParticipantStatuses,
+  ParticipantTypes,
+  SchedulePhases,
+  SessionPhases,
+} from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import {
@@ -410,57 +415,25 @@ export const updateSessionBasicInfo = async (
   try {
     const supabase = await createDbClient();
 
-    // 現在のmax/remainingを取得してdelta計算
-    const { data: current, error: fetchError } = await supabase
-      .from('game_sessions')
-      .select('max_participant_count, remaining_seat_count')
-      .eq('game_session_id', sessionId)
-      .maybeSingle();
-
-    if (fetchError) {
-      logger.error`基本情報取得エラー: ${fetchError.message}`;
-      return err(new Error(fetchError.message));
-    }
-
-    if (isNil(current)) {
-      return err(userFacingError('セッションが見つかりません'));
-    }
-
-    // remaining_seat_count の計算（maxParticipantCount=0 は「制限なし」）
-    let newRemaining: number;
-
-    if (data.maxParticipantCount === 0) {
-      // 有限→無制限 または 無制限→無制限: remaining=0（無制限マーカー）
-      newRemaining = 0;
-    } else if (current.max_participant_count === 0) {
-      // 無制限→有限: 現在の参加者数を実カウントして残席を算出
+    // 残りの席は、確定したプレイヤーだけを数えて決める（GM と観戦者は席を使わない）。
+    // 上限が 0（制限なし）のときは 0 にする
+    let remainingSeatCount = 0;
+    if (data.maxParticipantCount > 0) {
       const { count, error: countError } = await supabase
         .from('session_participants')
         .select('*', { count: 'exact' })
-        .limit(0)
         .eq('session_id', sessionId)
-        .in('participant_type', ['PLAYER', 'KEEPER'])
-        .eq('participant_status', 'CONFIRMED');
+        .eq('participant_type', ParticipantTypes.PLAYER.value)
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+        .limit(0);
 
       if (countError) {
         logger.error`参加者数取得エラー: ${countError.message}`;
         return err(new Error(countError.message));
       }
 
-      const occupiedSeats = count ?? 0;
-      newRemaining = data.maxParticipantCount - occupiedSeats;
-
-      if (newRemaining < 0) {
-        return err(
-          userFacingError('参加上限を現在の参加者数以下に設定できません'),
-        );
-      }
-    } else {
-      // 有限→有限: デルタ計算
-      const delta = data.maxParticipantCount - current.max_participant_count;
-      newRemaining = current.remaining_seat_count + delta;
-
-      if (newRemaining < 0) {
+      remainingSeatCount = data.maxParticipantCount - (count ?? 0);
+      if (remainingSeatCount < 0) {
         return err(
           userFacingError('参加上限を現在の参加者数以下に設定できません'),
         );
@@ -473,7 +446,7 @@ export const updateSessionBasicInfo = async (
         session_name: data.sessionName,
         session_description: data.sessionDescription,
         max_participant_count: data.maxParticipantCount,
-        remaining_seat_count: newRemaining,
+        remaining_seat_count: remainingSeatCount,
         is_beginner_friendly: data.isBeginnerFriendly,
         visibility: data.visibility,
         scenario_id: data.scenarioId,
