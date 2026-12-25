@@ -18,7 +18,7 @@
     </div>
   </div>
 
-  <!-- 幕: 画面全体を覆う。シナリオを選ぶ・登録の入口・検索の書き方を並べる（実際は1つずつ開く） -->
+  <!-- 幕: 画面全体を覆う。シナリオを選ぶ・検索の書き方を並べる（実際は1つずつ開く） -->
   <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 32px">
     <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">シナリオを選ぶ ・ 幅 760 ・ 候補だけスクロール ・ セッション作成の「変更」から開く</span><section role="dialog" aria-modal="true" aria-labelledby="ss-title" style="width: 760px; max-height: 760px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; align-items: center">
@@ -59,18 +59,6 @@
           </sc-for>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; "><span class="u">選択</span></button></div>
-      </section></div>
-
-    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">登録の入口 ・ 幅 440 ・ ヘッダーの「シナリオを登録」から開く</span><section role="dialog" aria-modal="true" aria-labelledby="sr-title" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
-        <div style="display: flex; align-items: center">
-          <h2 id="sr-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">シナリオを登録</h2>
-          <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 8px">
-          <a href="ScenarioNew.dc.html" class="opt u-host" style="height: 64px; padding: 0 18px; border-radius: 18px; display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; color: #151e18; outline: 2px solid #26593b; outline-offset: 2px; "><span style="display: flex; color: #303d34"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"></path></svg></span><span class="u" style="flex-grow: 1">手動で入力</span><span style="display: flex; color: #5f6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
-          <a href="ScenarioImport.dc.html" class="opt u-host" style="height: 64px; padding: 0 18px; border-radius: 18px; display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; color: #151e18"><span style="display: flex; color: #303d34"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></span><span class="u" style="flex-grow: 1">URLから読み込む</span><span style="display: flex; color: #5f6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
-        </div>
-        
       </section></div>
 
     <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">説明 ・ 幅 600 ・ 本文だけスクロール</span><section role="dialog" aria-modal="true" aria-labelledby="sh-title" style="width: 600px; max-height: 640px; box-sizing: border-box; padding: 28px 28px 12px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">

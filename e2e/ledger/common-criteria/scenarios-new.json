@@ -123,6 +123,13 @@
     }
   },
   {
+    "target": "surface:156fc150ac2ec2fac72c0a2b7f99cecf5610cdeaea9d6eebb246034801e2e941",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
+    }
+  },
+  {
     "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -205,10 +212,24 @@
     ]
   },
   {
+    "target": "surface:6653d304f6449d62d4e752e8e4a5746c13ec78bb44f2ed236cd10eed4dbdec6f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
+    }
+  },
+  {
     "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:7b783a81254fc516fdc5f1cdfd81ae3727c33db4f1910066f488e4802634e9cd",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
     }
   },
   {
@@ -233,10 +254,10 @@
     }
   },
   {
-    "target": "surface:ac2a9f665547e653306f36e275dd597f736cf0db7df684e84a1c4a7660ab33aa",
+    "target": "surface:b212cad2a8aac6bcaa33139cfba3d8cf4b80b3404bbf2fbc6af7dc65fea14fd2",
     "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
     }
   },
   {
@@ -244,13 +265,6 @@
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
-    }
-  },
-  {
-    "target": "surface:cbbd7a8bf1a92727b64ca4ba441dbc2d163fac0113c4adca38334e007db2b021",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
     }
   },
   {
@@ -273,5 +287,243 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/textarea/textarea.tsx"
     }
+  },
+  {
+    "target": "rpc:create_scenario",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "supabase/migrations/20261225040000_create_scenario.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "tag-violation",
+            "expectation": "存在しないタグが混ざると、シナリオのINSERTのあとで失敗する。RPCの失敗後にシナリオもほかのタグの紐付けも残らない",
+            "evidence": [
+              {
+                "case": "scenario-create-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createScenarioAction が分ける",
+          "reference": "supabase/migrations/20261225040000_create_scenario.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない（ログインの情報が無い）呼び出しでは、シナリオを保存しない",
+            "evidence": [
+              {
+                "case": "scenario-create-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一トランザクションでシナリオとタグの紐付けを足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261225040000_create_scenario.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が原因をログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-create-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "権限・タグの存在・IDの重複は、保存と同じトランザクションの制約とポリシーで確かめる。直近の件数の読み取りに失敗すると、トランザクションごと失敗する",
+          "reference": "supabase/migrations/20261225040000_create_scenario.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "same-id",
+            "expectation": "同じシナリオのIDでもう一度呼んでも拒否され、シナリオもタグの紐付けも増えない",
+            "evidence": [
+              {
+                "case": "scenario-create-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "scenario-create-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "tag-violation",
+            "expectation": "シナリオを保存できてもタグを保存できなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "scenario-create-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "supabase/migrations/20261225040000_create_scenario.sql"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:ab4320ceda5e25004f338d16a33ee45668d9ac51644163a04fbcc8d4829163a4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "ゲームシステムかタグの取得に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "scenario-new-load-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "この操作はサーバーから取り直すだけ。認証/登録情報の条件判定と案内は、取り直した先のpage/layoutが担当する",
+          "reference": "src/app/(main)/scenarios/new/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "ゲームシステムかタグの取得に失敗したとき、選択肢の無いフォームを出さない",
+            "evidence": [
+              {
+                "unit": "scenario-new-load-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "ゲームシステムかタグの取得に失敗したことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "scenario-new-load-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "フォームの代わりに出す画面で、残す一覧も入力も無い。押すとサーバーから取り直す",
+          "reference": "src/app/(main)/scenarios/new/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことだけが出て、DB の生のエラー文は出ない",
+            "evidence": [
+              {
+                "unit": "scenario-new-load-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "この操作はサーバーから取り直すだけ。認証/登録情報の条件判定と案内は、取り直した先のpage/layoutが担当する",
+          "reference": "src/app/(main)/scenarios/new/error.tsx"
+        }
+      }
+    ]
   }
 ]

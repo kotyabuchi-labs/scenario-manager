@@ -170,6 +170,15 @@ for (const variant of ['creator-only', 'keeper-only'] as const) {
           (block) => block.game_schedule_time_block_id,
         );
         await expectDetailSchedule(operatorPage, sessionId, blocks);
+        // 日程の調整中の操作（日程を確定する）でなく、確定済みの操作に変わる
+        await expect(
+          operatorPage
+            .getByRole('link', { name: '確定日程を編集', exact: true })
+            .filter({ visible: true }),
+        ).toBeVisible();
+        await expect(
+          operatorPage.getByText('日程を確定する', { exact: true }),
+        ).toHaveCount(0);
         await expectDetailSchedule(observerPage, sessionId, blocks);
       }
     },

@@ -111,6 +111,13 @@ export const about_contact = css({
   '& a': { flexShrink: '0' },
 });
 
+export const about_policyLinks = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '2',
+});
+
 export const about_copyright = css({
   ...surface,
   display: 'flex',

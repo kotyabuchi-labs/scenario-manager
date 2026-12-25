@@ -15,6 +15,11 @@
             "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
             "aspect": "persist",
             "layer": "integration"
+          },
+          {
+            "target": "rpc:create_scenario",
+            "aspect": "persist",
+            "layer": "integration"
           }
         ],
         "executions": [
@@ -35,6 +40,108 @@
         "satisfies": ["scenarios.new.rule.creator-recorded"]
       },
       {
+        "caseId": "scenario-create-atomic",
+        "title": "タグの保存に失敗すると、シナリオも作らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:create_scenario",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.rule.tags-atomic"]
+      },
+      {
+        "caseId": "scenario-create-limit",
+        "title": "直近1時間に作ったシナリオが5件になると、作れなかった操作は数えずに、次の登録から拒否する",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.new.limit.hourly",
+          "scenarios.new.limit.count-created-only",
+          "scenarios.new.limit.shared-across-servers"
+        ]
+      },
+      {
+        "caseId": "scenario-create-limit-moderator",
+        "title": "運営は、直近1時間に5件作っていても登録できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.limit.moderator-exempt"]
+      },
+      {
         "caseId": "scenario-create-guest",
         "title": "未ログインの登録と画像のアップロードを拒否し、何も保存しない",
         "status": "implemented",
@@ -49,6 +156,11 @@
           },
           {
             "target": "api:src/app/api/upload/route.ts#POST",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_scenario",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -152,6 +264,11 @@
         "checks": [
           {
             "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_scenario",
             "aspect": "rls",
             "layer": "integration"
           }

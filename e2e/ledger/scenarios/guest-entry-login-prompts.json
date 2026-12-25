@@ -143,53 +143,6 @@
           }
         ],
         "testBindings": ["main"]
-      },
-      {
-        "caseId": "guest-scenario-import-login-prompt",
-        "title": "未ログインでもクエリを保持したままログインを案内する",
-        "status": "implemented",
-        "layer": "browser",
-        "fixture": "legacy-guest-seed",
-        "roles": ["visitor"],
-        "checks": [
-          {
-            "target": "surface:07011a36e2c299c9d71cb5287d134b06b84abc7d106d052f09f0f0f65b21f45a",
-            "aspect": "render",
-            "layer": "browser"
-          },
-          {
-            "target": "surface:344eff21909705528e1b717618cae9289818ae02116bf9499749e795fbe096ac",
-            "aspect": "render",
-            "layer": "browser"
-          }
-        ],
-        "executions": [
-          {
-            "profile": "app",
-            "project": "chromium",
-            "runtime": "next-production",
-            "variant": "guest-direct-navigation",
-            "actorBindings": [
-              {
-                "role": "visitor",
-                "actor": "anonymous"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome",
-            "runtime": "next-production",
-            "variant": "guest-direct-navigation",
-            "actorBindings": [
-              {
-                "role": "visitor",
-                "actor": "anonymous"
-              }
-            ]
-          }
-        ],
-        "testBindings": ["main"]
       }
     ]
   }

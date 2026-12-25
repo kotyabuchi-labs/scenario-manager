@@ -16,11 +16,6 @@ const groups = [
         desktop: 'default',
       },
       {
-        label: '配布ページからの読み込みを準備中',
-        story: 'pages-scenarios-インポート-components-scenarioimportloading',
-        desktop: 'default',
-      },
-      {
         label: 'セッション作成を読み込み中',
         story: 'pages-sessions-作成-components-newsessionloading',
         desktop: 'desktop',

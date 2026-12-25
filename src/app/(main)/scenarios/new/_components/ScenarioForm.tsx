@@ -66,7 +66,7 @@ export const ScenarioForm = ({
     name: ['name', 'scenarioSystemId', 'handoutType'],
     compute: ([name, systemId, handoutType]) => {
       const fields: string[] = [];
-      if (!name) fields.push('シナリオ名');
+      if (!name.trim()) fields.push('シナリオ名');
       if (!systemId) fields.push('ゲームシステム');
       if (isNil(handoutType)) fields.push('ハンドアウト形式');
       return fields;

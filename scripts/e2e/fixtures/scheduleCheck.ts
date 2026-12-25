@@ -15,7 +15,10 @@ import {
   SCENARIO_CREATE_VARIANT,
   scenarioCreateCase,
 } from '../scenarioCreateIsolatedPolicy';
-import { createScheduleExpectations } from '../scheduleCheckExpectations';
+import {
+  createScheduleExpectations,
+  SCHEDULE_SUBMIT,
+} from '../scheduleCheckExpectations';
 import {
   SESSION_DETAIL_CASES,
   SESSION_DETAIL_VARIANT,
@@ -81,6 +84,11 @@ const kinds = [
     variant: SESSION_JOURNEY_CASE.variant,
     projects,
   },
+  {
+    caseId: SCHEDULE_SUBMIT.caseId,
+    variant: SCHEDULE_SUBMIT.variant,
+    projects,
+  },
 ];
 /** fixture の test（と、全部通ったときの成功・journal）の件数。 */
 export const SCHEDULE_EVIDENCE_TEST_COUNT = kinds.reduce(
@@ -92,6 +100,7 @@ export const scheduleEvidenceFixture = () => {
   const variants = [...new Set(kinds.map(({ variant }) => variant))];
   const isApplication = (variant: string) => variant === 'applicant';
   const isVote = (variant: string) => variant === 'voter';
+  const isSubmit = (variant: string) => variant === SCHEDULE_SUBMIT.variant;
   const isInbox = (variant: string) => variant === 'recipient';
   const isSignedOut = (variant: string) => variant === 'signed-out';
   const isCreate = (variant: string) => variant === SCENARIO_CREATE_VARIANT;
@@ -125,7 +134,9 @@ export const scheduleEvidenceFixture = () => {
                 ? 'session-detail.spec.ts'
                 : isJourney(variant)
                   ? 'session-journey.spec.ts'
-                  : 'schedule.spec.ts';
+                  : isSubmit(variant)
+                    ? 'schedule-submission.spec.ts'
+                    : 'schedule.spec.ts';
   const operatorOf = (variant: string) =>
     isVote(variant)
       ? 'outsider'
@@ -133,7 +144,9 @@ export const scheduleEvidenceFixture = () => {
         ? 'applicant'
         : isCreate(variant)
           ? 'creator-only'
-          : (elementCase(variant)?.operator ?? variant);
+          : isSubmit(variant)
+            ? SCHEDULE_SUBMIT.operator
+            : (elementCase(variant)?.operator ?? variant);
   // 詳細の case は同じ variant でも case ごとに立場が違い、通しの流れは立場を表から取るので、下で別に作る
   const executions = variants
     .filter((variant) => !isDetail(variant) && !isJourney(variant))
@@ -149,9 +162,10 @@ export const scheduleEvidenceFixture = () => {
             ? [
                 {
                   role: 'observer',
-                  actor: isApplication(variant)
-                    ? 'creator-only'
-                    : (elementCase(variant)?.observer ?? 'confirmed-player'),
+                  actor:
+                    isApplication(variant) || isSubmit(variant)
+                      ? 'creator-only'
+                      : (elementCase(variant)?.observer ?? 'confirmed-player'),
                 },
               ]
             : []),
@@ -184,6 +198,7 @@ export const scheduleEvidenceFixture = () => {
               ({ variant }) =>
                 !isApplication(variant) &&
                 !isElement(variant) &&
+                !isSubmit(variant) &&
                 hasObserver(variant),
             ),
             testBindings: ['main'],
@@ -415,6 +430,25 @@ export const scheduleEvidenceFixture = () => {
           },
         ],
       },
+      {
+        scenarioId: 'schedule-submission',
+        title: 'スケジュールの提出',
+        cases: [
+          {
+            caseId: SCHEDULE_SUBMIT.caseId,
+            title: '提出',
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'schedule',
+            roles: ['operator', 'observer'],
+            checks: [
+              { target: 'page:sample', aspect: 'persist', layer: 'browser' },
+            ],
+            executions: executions.filter(({ variant }) => isSubmit(variant)),
+            testBindings: ['main'],
+          },
+        ],
+      },
     ],
   });
   const discovery = discoverySchema.parse({
@@ -462,6 +496,7 @@ export const scheduleEvidenceFixture = () => {
             : isApplication(kind.variant) ||
                 isJourney(kind.variant) ||
                 isElement(kind.variant) ||
+                isSubmit(kind.variant) ||
                 !hasObserver(kind.variant)
               ? [kind.variant]
               : ['日程', kind.variant],
@@ -791,6 +826,12 @@ export const scheduleEvidenceFixture = () => {
         title: 'session-journey.spec.ts',
         file: 'session-journey.spec.ts',
         specs: specsOf('session-journey.spec.ts'),
+        suites: [],
+      },
+      {
+        title: 'schedule-submission.spec.ts',
+        file: 'schedule-submission.spec.ts',
+        specs: specsOf('schedule-submission.spec.ts'),
         suites: [],
       },
     ],

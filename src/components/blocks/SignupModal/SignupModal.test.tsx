@@ -73,6 +73,35 @@ describe('SignupModal', () => {
     },
   );
 
+  it(
+    '1手順目で、続けると利用規約に同意したことになると示し、入力を残したまま新しいタブで開ける',
+    { meta: { criteria: ['terms.entry.signup'] } },
+    async () => {
+      const user = userEvent.setup();
+      render(<Step1Default />);
+      const nickname = screen.getByRole('textbox', { name: /^表示名/ });
+      await user.clear(nickname);
+      await user.type(nickname, 'あかり');
+
+      const link = screen.getByRole('link', {
+        name: '利用規約（新しいタブで開く）',
+      });
+      expect(link).toBeVisible();
+      expect(link.closest('p')).toHaveTextContent(
+        /^続けると、利用規約.*に同意したことになります/,
+      );
+      expect(
+        screen.getByRole('button', { name: '次へ' }),
+      ).toHaveAccessibleDescription(
+        /続けると、利用規約.*に同意したことになります/,
+      );
+      expect(link).toHaveAttribute('href', '/terms');
+      expect(link).toHaveAttribute('target', '_blank');
+      await user.click(link);
+      expect(nickname).toHaveValue('あかり');
+    },
+  );
+
   it('基本情報に Discord のユーザーID・表示名・アバターを表示する', () => {
     render(<Step1Default />);
 

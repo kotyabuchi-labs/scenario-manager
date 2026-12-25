@@ -120,6 +120,20 @@ describe('LandingPage', () => {
     },
   );
 
+  it(
+    'フッターの「利用規約」から利用規約へ移動できる',
+    { meta: { criteria: ['terms.entry.landing-footer'] } },
+    () => {
+      render(<Guest />);
+
+      expect(
+        within(screen.getByRole('contentinfo')).getByRole('link', {
+          name: '利用規約',
+        }),
+      ).toHaveAttribute('href', '/terms');
+    },
+  );
+
   it('上部ナビから関連する画面と主な機能へ移動できる', () => {
     render(<Guest />);
 

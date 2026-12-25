@@ -8,8 +8,8 @@ import { ScenarioCard } from './ScenarioCard';
 import { ScenarioCardSkeletonGrid } from './ScenarioCardSkeletonGrid';
 import * as styles from './styles';
 
-import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { Button } from '@/components/elements/button/button';
+import { LinkButton } from '@/components/elements/link-button';
 
 import type { ScenarioListProps } from '../interface';
 
@@ -68,12 +68,10 @@ export const ScenarioList = ({
               ログイン
             </Button>
           ) : (
-            <ScenarioRegisterDialog>
-              <Button status="primary" size="md">
-                <Plus size={16} />
-                シナリオを登録する
-              </Button>
-            </ScenarioRegisterDialog>
+            <LinkButton href="/scenarios/new" status="primary" size="md">
+              <Plus size={16} />
+              シナリオを登録する
+            </LinkButton>
           )}
         </div>
       </div>

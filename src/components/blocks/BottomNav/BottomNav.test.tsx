@@ -6,11 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthContextType } from '@/context/auth-context';
 
 const mockPathname = vi.fn(() => '/scenarios');
+const mockPush = vi.fn();
 const mockUseAuth = vi.fn<() => Partial<AuthContextType>>();
 
 vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 vi.mock('@/context', () => ({
@@ -28,9 +29,6 @@ vi.mock('@/hooks/useDiscordAuth', () => ({
 }));
 
 vi.mock('../FeedbackModal', () => ({ FeedbackModal: () => null }));
-vi.mock('../ScenarioRegisterDialog', () => ({
-  ScenarioRegisterDialog: () => null,
-}));
 
 import * as stories from './BottomNav.stories';
 
@@ -39,6 +37,7 @@ const { Default } = composeStories(stories);
 describe('BottomNav', () => {
   beforeEach(() => {
     mockPathname.mockReturnValue('/scenarios');
+    mockPush.mockClear();
     mockUseAuth.mockReturnValue({ isAuthenticated: false, isNewUser: false });
   });
 
@@ -77,6 +76,24 @@ describe('BottomNav', () => {
         within(actions).getByRole('button', { name: 'ログイン' }),
       ).toBeInTheDocument();
       expect(actions).not.toHaveTextContent('シナリオ登録');
+    },
+  );
+
+  it(
+    'ログイン中に「シナリオ登録」を押すと、クイック操作を閉じて登録の画面へ移る',
+    { meta: { criteria: ['scenarios.new.entry.quick-action-to-form'] } },
+    async () => {
+      mockUseAuth.mockReturnValue({ isAuthenticated: true });
+      const user = userEvent.setup();
+      render(<Default />);
+
+      await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
+      await user.click(screen.getByRole('button', { name: 'シナリオ登録' }));
+
+      expect(mockPush.mock.calls).toEqual([['/scenarios/new']]);
+      expect(
+        screen.queryByRole('region', { name: 'クイック操作' }),
+      ).not.toBeInTheDocument();
     },
   );
 

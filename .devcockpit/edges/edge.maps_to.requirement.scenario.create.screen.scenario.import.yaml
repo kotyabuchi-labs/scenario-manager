@@ -1,6 +1,0 @@
-id: edge.maps_to.requirement.scenario.create.screen.scenario.import
-kind: maps_to
-source: requirement.scenario.create
-target: screen.scenario.import
-label: ""
-properties: {}

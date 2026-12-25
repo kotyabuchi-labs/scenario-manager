@@ -1,4 +1,5 @@
 import type { ScenarioRow, ScenarioSystemRow, TagRow } from '@/db/helpers';
+import type { ScenarioFormValues } from './new/_components/schema';
 import type { ScenarioCategory } from './searchParams';
 
 // 基本型
@@ -59,23 +60,7 @@ type SearchResult = {
 };
 
 // シナリオ作成入力
-type CreateScenarioInput = {
-  name: string;
-  scenarioSystemId: string;
-  handoutType: 'NONE' | 'PUBLIC' | 'SECRET';
-  author?: string | undefined;
-  description?: string | undefined;
-  minPlayer?: number | undefined;
-  maxPlayer?: number | undefined;
-  minPlaytime?: number | undefined;
-  maxPlaytime?: number | undefined;
-  scenarioImageUrl?: string | undefined;
-  distributeUrl?: string | undefined;
-  tagIds?: string[];
-  sourceType?: 'manual' | 'booth' | 'talto';
-  sourceUrl?: string | undefined;
-  sourceFetchedAt?: string | undefined;
-};
+type CreateScenarioInput = Omit<ScenarioFormValues, 'scenarioImage'>;
 
 type CardTag = Pick<Tag, 'tagId' | 'name' | 'color'>;
 

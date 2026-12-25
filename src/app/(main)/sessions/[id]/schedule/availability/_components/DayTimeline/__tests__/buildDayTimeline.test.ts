@@ -4,7 +4,7 @@ import { buildDayTimeline } from '../buildDayTimeline';
 
 import type { ScheduleMember } from '../../../interface';
 
-const date = new Date(2026, 11, 12);
+const date = new Date('2026-12-12T00:00+09:00');
 const host: ScheduleMember = {
   userId: 'host',
   userName: 'みどり',
@@ -31,7 +31,7 @@ const spectator: ScheduleMember = {
 };
 
 const at = (hour: number, minute = 0) =>
-  new Date(2026, 11, 12, hour, minute).toISOString();
+  new Date(Date.UTC(2026, 11, 12, hour - 9, minute)).toISOString();
 
 const block = (member: ScheduleMember, startAt: string, endAt: string) => ({
   userId: member.userId,
@@ -41,7 +41,12 @@ const block = (member: ScheduleMember, startAt: string, endAt: string) => ({
 
 describe('buildDayTimeline', () => {
   it('既定の表示範囲を正午から翌2時にして2時間ごとの目盛りを返す', () => {
-    const timeline = buildDayTimeline({ date, members: [], blocks: [] });
+    const timeline = buildDayTimeline({
+      withdrawnMembers: [],
+      date,
+      members: [],
+      blocks: [],
+    });
 
     expect(timeline.windowStart).toBe(720);
     expect(timeline.windowEnd).toBe(1560);
@@ -59,6 +64,7 @@ describe('buildDayTimeline', () => {
 
   it('観戦者の時間帯も含め、両端を2時間単位で広げる', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [host, spectator],
       blocks: [
@@ -75,6 +81,7 @@ describe('buildDayTimeline', () => {
 
   it('表示範囲を当日0時から翌6時に収め、帯もその範囲で表示する', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [host],
       blocks: [block(host, at(0), at(34))],
@@ -95,6 +102,7 @@ describe('buildDayTimeline', () => {
 
   it('観戦者を除く必須参加者の共通部分を出し、行は参加者の順序を保つ', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [player, spectator, host],
       blocks: [
@@ -127,6 +135,7 @@ describe('buildDayTimeline', () => {
 
   it('連続する時間帯をひとつにまとめ、離れた共通部分をそれぞれ出す', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [host, player],
       blocks: [
@@ -148,6 +157,7 @@ describe('buildDayTimeline', () => {
 
   it('必須参加者の時間帯が境界で接するだけなら共通部分を空にする', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [host, player],
       blocks: [block(host, at(19), at(21)), block(player, at(21), at(23))],
@@ -159,6 +169,7 @@ describe('buildDayTimeline', () => {
 
   it('必須参加者が未提出なら共通部分を空にする', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [host, { ...player, hasSubmitted: false }],
       blocks: [block(host, at(19), at(26))],
@@ -170,6 +181,7 @@ describe('buildDayTimeline', () => {
 
   it('必須参加者にその日から始まる時間帯がなければ共通部分を空にする', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [host, player],
       blocks: [
@@ -185,6 +197,7 @@ describe('buildDayTimeline', () => {
 
   it('必須参加者がいなければ観戦者の行だけに帯を出す', () => {
     const timeline = buildDayTimeline({
+      withdrawnMembers: [],
       date,
       members: [spectator],
       blocks: [block(spectator, at(19), at(26))],

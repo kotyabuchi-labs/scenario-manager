@@ -11,7 +11,7 @@ const meta = {
   component: BaseAvailabilityCalendar,
   args: {
     title: 'スケジュールカレンダー',
-    selectedDate: new Date(2026, 11, 12),
+    selectedDate: new Date('2026-12-12T00:00+09:00'),
     days: {
       '2026-12-12': {
         level: 0,

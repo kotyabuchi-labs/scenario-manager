@@ -39,6 +39,13 @@ const APPLICATION_CASE = 'session-application-round-trip';
 export const APPLICATION_SIGNED_OUT_CASE = 'session-application-signed-out';
 const APPLICATION_SIGNED_OUT_PROJECT = 'chromium';
 const APPLICATION_FIXTURE = 'session-application';
+/** 参加者が保存したスケジュールを主催者が見る case。ほかの日程の case と、操作する立場が逆になる。 */
+export const SCHEDULE_SUBMIT = {
+  caseId: 'schedule-submit-persist',
+  variant: 'submit',
+  operator: 'confirmed-player',
+  observer: 'creator-only',
+} as const;
 const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';
 const FEEDBACK_VOTE_FIXTURE = 'feedback-vote';
 const FEEDBACK_VOTE_RENDER_TARGETS = [
@@ -139,6 +146,12 @@ const hasExpectedIsolatedActors = ({
     );
   if (fixture === FEEDBACK_VOTE_FIXTURE)
     return operator === 'outsider' && isNil(observer) && variant === 'voter';
+  if (caseId === SCHEDULE_SUBMIT.caseId)
+    return (
+      operator === SCHEDULE_SUBMIT.operator &&
+      observer === SCHEDULE_SUBMIT.observer &&
+      variant === SCHEDULE_SUBMIT.variant
+    );
   return (
     (isReadOnly
       ? READ_ONLY_OPERATORS.includes(operator ?? '')
@@ -340,6 +353,16 @@ export const createScheduleExpectations = (
       )
         throw new Error('日程確定の必要4条件が不足しています。');
     }
+    if (
+      expected.filter(
+        (entry) =>
+          entry.caseId === SCHEDULE_SUBMIT.caseId &&
+          entry.fixture === 'schedule' &&
+          entry.test.project === project &&
+          entry.binding === 'main',
+      ).length !== 1
+    )
+      throw new Error('スケジュールの提出の必要2条件が不足しています。');
     if (
       expected.filter(
         (entry) =>

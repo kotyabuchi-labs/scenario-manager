@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +12,7 @@ import { logout } from '@/app/(auth)/logout/actions';
 import { checkRateLimitAction } from '@/components/blocks/FeedbackModal/actions';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { LEAVE_REQUEST, LeaveRequest } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
 import type { AuthContextType } from '@/context/auth-context';
@@ -91,7 +92,6 @@ describe('DesktopHeader', () => {
   it.each([
     ['/home', 'ホーム'],
     ['/scenarios/new', 'シナリオ'],
-    ['/scenarios/import', 'シナリオ'],
     ['/sessions/new', 'セッション'],
     ['/recruitments', '募集'],
     ['/feedback', 'フィードバック'],
@@ -99,6 +99,7 @@ describe('DesktopHeader', () => {
     ['/users/u_1', 'ユーザー'],
     ['/about', 'サービスについて'],
     ['/privacy', 'プライバシーポリシー'],
+    ['/terms', '利用規約'],
     ['/profile', '設定'],
     ['/sessions/example/schedule/availability', 'セッション'],
     ['/sessions/example/schedule/confirm', 'セッション'],
@@ -124,26 +125,33 @@ describe('DesktopHeader', () => {
     );
   });
 
-  it.each([
-    '/scenarios',
-    '/scenarios/example',
-  ])('%s では登録ダイアログから手動入力と取り込みを選べる', async (pathname) => {
-    mockPathname.mockReturnValue(pathname);
-    mockUseAuth.mockReturnValue(loggedInAuth);
-    const user = userEvent.setup();
-    renderHeader(<DesktopHeader />);
-    await user.click(screen.getByRole('button', { name: 'シナリオを登録' }));
-    const dialog = within(
-      await screen.findByRole('dialog', { name: 'シナリオを登録' }),
-    );
-    expect(dialog.getByRole('link', { name: '手動で入力' })).toHaveAttribute(
-      'href',
-      '/scenarios/new',
-    );
-    expect(
-      dialog.getByRole('link', { name: 'URLから読み込む' }),
-    ).toHaveAttribute('href', '/scenarios/import');
-  });
+  it(
+    'ログイン中のシナリオの一覧と詳細には「シナリオを登録」を出し、登録の画面へ移れる',
+    { meta: { criteria: ['scenarios.new.entry.header-to-form'] } },
+    () => {
+      mockUseAuth.mockReturnValue(loggedInAuth);
+      for (const pathname of ['/scenarios', '/scenarios/example']) {
+        mockPathname.mockReturnValue(pathname);
+        const { unmount } = renderHeader(<DesktopHeader />);
+        expect(
+          screen.getByRole('link', { name: 'シナリオを登録' }),
+        ).toHaveAttribute('href', '/scenarios/new');
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '登録の画面では「シナリオを登録」を出さない',
+    { meta: { criteria: ['scenarios.new.entry.header-hidden-on-new'] } },
+    () => {
+      mockUseAuth.mockReturnValue(loggedInAuth);
+      mockPathname.mockReturnValue('/scenarios/new');
+      renderHeader(<DesktopHeader />);
+      expect(screen.getByRole('banner')).toBeVisible();
+      expect(screen.queryByText('シナリオを登録')).toBeNull();
+    },
+  );
 
   it.each([
     '/feedback',
@@ -163,8 +171,6 @@ describe('DesktopHeader', () => {
 
   it.each([
     '/sessions/new',
-    '/scenarios/new',
-    '/scenarios/import',
     '/sessions/example/applications',
     '/sessions/example/schedule/availability',
     '/sessions/example/schedule/confirm',
@@ -354,5 +360,27 @@ describe('DesktopHeader', () => {
         response.resolve(ok(undefined));
       },
     );
+
+    it('保存していない変更で止められたログアウトは、確認のあとで行う', async () => {
+      vi.mocked(logout).mockClear();
+      vi.mocked(logout).mockResolvedValue(ok(undefined));
+      const stopped = vi.fn((event: Event) => event.preventDefault());
+      document.addEventListener(LEAVE_REQUEST, stopped, { once: true });
+      const user = userEvent.setup();
+      renderHeader(<DesktopHeader />);
+      await user.click(
+        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+      );
+      await user.click(
+        await screen.findByRole('menuitem', { name: 'ログアウト' }),
+      );
+      expect(logout).not.toHaveBeenCalled();
+
+      const request = stopped.mock.calls[0]?.[0];
+      if (!(request instanceof LeaveRequest))
+        throw new Error('離れる合図が届いていません');
+      act(() => request.leave());
+      expect(logout).toHaveBeenCalledOnce();
+    });
   });
 });

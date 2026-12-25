@@ -94,12 +94,6 @@ for (const viewport of [
       null,
       null,
     ],
-    [
-      `pages-scenarios-インポート--${viewport.width > 1000 ? 'default' : 'mobile'}`,
-      '配布ページから読み込む',
-      null,
-      null,
-    ],
     ['pages-recruitments-一覧--default', '募集', '26px', '600'],
     [
       'pages-sessions-詳細--default',
@@ -123,7 +117,6 @@ for (const viewport of [
             ['pages-sessions-履歴', 'session-history'],
             ['pages-sessions-作成', 'session-create'],
             ['pages-scenarios-作成', 'scenario-create'],
-            ['pages-scenarios-インポート', 'scenario-import'],
             ['pages-recruitments-一覧', 'recruitment-list'],
             ['pages-sessions-詳細', 'session-detail'],
             ['pages-recruitments-詳細', 'recruitment-detail'],

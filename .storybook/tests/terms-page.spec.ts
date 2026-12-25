@@ -1,0 +1,82 @@
+import { expect, test } from '@playwright/test';
+
+import type { Page } from '@playwright/test';
+
+const devices = [
+  { variant: 'desktop', viewport: { width: 1920, height: 1080 }, suffix: '' },
+  {
+    variant: 'mobile',
+    viewport: { width: 390, height: 844 },
+    suffix: '-mobile',
+  },
+] as const;
+
+const openStory = async (page: Page, id: string) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`);
+  await expect(page.locator('.sb-errordisplay')).toBeHidden();
+};
+
+for (const { variant, viewport, suffix } of devices) {
+  test(
+    `利用規約と、そこへ移るリンクを${viewport.width}pxで表示する`,
+    {
+      tag: [
+        '@case:storybook-terms-page',
+        `@variant:${variant}`,
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+
+      await test.step('未ログインで開く', async () => {
+        await openStory(page, `pages-terms-利用規約--guest${suffix}`);
+        const main = page.getByRole('main');
+        await expect(
+          main.getByRole('heading', {
+            level: 1,
+            name: '利用規約',
+            exact: true,
+          }),
+        ).toBeVisible();
+        const prohibited = main.getByRole('region', {
+          name: '禁止事項',
+          exact: true,
+        });
+        await expect(prohibited.getByRole('listitem').first()).toBeVisible();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+          .toBeLessThanOrEqual(viewport.width);
+
+        const mail = main
+          .getByRole('region', { name: 'お問い合わせ窓口', exact: true })
+          .getByRole('link');
+        await expect(mail).toHaveAttribute('href', /^mailto:[^@\s]+@[^@\s]+$/);
+        await mail.scrollIntoViewIfNeeded();
+        await expect(mail).toBeInViewport();
+      });
+
+      await test.step('サービスについてのリンク', async () => {
+        await openStory(page, `pages-about-サービスについて--guest${suffix}`);
+        const link = page.getByRole('main').getByRole('link', {
+          name: '利用規約を見る',
+          exact: true,
+        });
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute('href', '/terms');
+      });
+
+      await test.step('トップのフッターのリンク', async () => {
+        await openStory(page, `pages-landing-トップ--guest${suffix}`);
+        const link = page.getByRole('contentinfo').getByRole('link', {
+          name: '利用規約',
+          exact: true,
+        });
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute('href', '/terms');
+      });
+    },
+  );
+}

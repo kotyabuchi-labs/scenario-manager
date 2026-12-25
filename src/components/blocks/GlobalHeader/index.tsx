@@ -9,7 +9,6 @@ import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { NotificationBellLink } from '@/components/blocks/NotificationBell';
-import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Avatar } from '@/components/elements/avatar';
@@ -59,9 +58,7 @@ export const GlobalHeader = () => {
   };
 
   const showScenarioRegisterButton =
-    pathname.startsWith('/scenarios') &&
-    pathname !== '/scenarios/new' &&
-    pathname !== '/scenarios/import';
+    pathname.startsWith('/scenarios') && pathname !== '/scenarios/new';
   const showSessionCreateButton =
     pathname.startsWith('/sessions') && pathname !== '/sessions/new';
 
@@ -113,15 +110,13 @@ export const GlobalHeader = () => {
         {isLoggedIn ? (
           <>
             {showScenarioRegisterButton && (
-              <ScenarioRegisterDialog>
-                <Button
-                  type="button"
-                  className={styles.registerButton}
-                  prefix={<Plus aria-hidden />}
-                >
-                  シナリオを登録
-                </Button>
-              </ScenarioRegisterDialog>
+              <LinkButton
+                href="/scenarios/new"
+                className={styles.registerButton}
+              >
+                <Plus aria-hidden />
+                シナリオを登録
+              </LinkButton>
             )}
             {showSessionCreateButton && (
               <LinkButton

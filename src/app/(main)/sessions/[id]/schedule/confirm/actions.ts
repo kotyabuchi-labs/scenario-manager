@@ -63,7 +63,7 @@ export const confirmScheduleTimeBlocksAction = async (
       parsed.data.timeBlocks,
     );
     if (!result.success) {
-      return err({ message: failureMessage });
+      return err(toActionFailure(result.error, failureMessage));
     }
 
     revalidateSession(sessionId);

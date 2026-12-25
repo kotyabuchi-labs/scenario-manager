@@ -100,12 +100,14 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "inline Action経由のUI保存からexport Actionを通り、複数枠の確定と再編集による全置換が永続化される。再読込と別参加者の表示で同じ枠を確認し、session_phaseは変えない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。通知のfixtureでは、準備中の卓で作成者が日程を確定したとき、および確定済みの日程を組み直したときに、確定した参加者（作成者本人を除く）それぞれに日程が確定した通知（DATE_CONFIRMED）が1件ずつでき、申請中の人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
+        "expectation": "inline Action経由のUI保存からexport Actionを通り、複数枠の確定と再編集による全置換が永続化される。再読込と別参加者の表示で同じ枠を確認し、session_phaseは変えない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。通知のfixtureでは、準備中の卓で作成者が日程を確定したとき、および確定済みの日程を組み直したときに、確定した参加者（作成者本人を除く）それぞれに日程が確定した通知（DATE_CONFIRMED）が1件ずつでき、申請中の人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。 確定した時間帯のうち最も早い開始を開催日時にし、確定日時を記録する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.date-confirmed",
+          ".claude/requirements/requirements-sessions-schedule.md",
           "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化",
           "docs/plans/notifications.md#step-14-1-日程が確定した通知",
-          "docs/plans/session-availability-confirmation-redesign.md:417-441"
+          "docs/plans/session-availability-confirmation-redesign.md:417-441",
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts"
         ],
         "executions": [
           {
@@ -225,11 +227,13 @@
       {
         "aspect": "authorization",
         "layers": ["browser", "integration"],
-        "expectation": "creator-onlyとkeeper-onlyのPREPARATIONでの保存を個別に許可する。匿名・非参加outsider・RECRUITINGのcreator-onlyによるAction呼出を拒否し、確定枠とセッション状態を変更しない。phase制約はこのActionの要件であり、RPC直接呼出のphase保証を意味しない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。",
+        "expectation": "creator-onlyとkeeper-onlyのPREPARATIONでの保存を個別に許可する。匿名・非参加outsider・RECRUITINGのcreator-onlyによるAction呼出を拒否し、確定枠とセッション状態を変更しない。専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。 確定した参加者も拒否し、準備中でないセッションは、主催者でも募集中・進行中・完了・中止のどれでも拒否する。",
         "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "docs/plans/e2e-ledger-quality-gates.md#step-10-1-uiの外側にある拒否と原子性",
           "docs/plans/session-availability-confirmation-redesign.md:16-17",
           "docs/plans/session-availability-confirmation-redesign.md:425-426",
-          "docs/plans/e2e-ledger-quality-gates.md#step-10-1-uiの外側にある拒否と原子性"
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts"
         ],
         "executions": [
           {
@@ -355,17 +359,31 @@
                 "actor": "keeper-only"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
           }
         ]
       },
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "PREPARATIONのcreator-onlyでも、空の枠配列、開始が終了以後の枠、30分境界外、重複・交差する枠をそれぞれ拒否し、既存の確定枠とセッション状態を保持する。",
+        "expectation": "PREPARATIONのcreator-onlyでも、空の枠配列、開始が終了以後の枠、30分境界外、重複・交差する枠をそれぞれ拒否し、既存の確定枠とセッション状態を保持する。 30分単位でない時間帯と、終了が開始より後でない時間帯は、正しい時間帯に混ぜても拒否し、元の日程がすべて残る。",
         "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "docs/plans/e2e-ledger-quality-gates.md#step-9-2-ui失敗状態と境界",
           "docs/plans/session-availability-confirmation-redesign.md:428-433",
           "docs/plans/session-availability-confirmation-redesign.md:756-762",
-          "docs/plans/e2e-ledger-quality-gates.md#step-9-2-ui失敗状態と境界"
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts"
         ],
         "executions": [
           {
@@ -409,6 +427,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "overlap",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
             "actorBindings": [
               {
                 "role": "operator",
@@ -463,10 +493,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "利用者JWTのcreator-only/keeper-onlyは許可する。匿名、outsider、認可されたkeeper-onlyがcreator-onlyのactor IDを申告する不一致をそれぞれ拒否し、旧枠とセッション状態を保持する。SECURITY DEFINER関数内の明示認可とEXECUTE権限を対象とし、service-roleの成功を利用者の権限証拠にしない。",
+        "expectation": "利用者JWTのcreator-only/keeper-onlyは許可する。匿名、outsider、認可されたkeeper-onlyがcreator-onlyのactor IDを申告する不一致をそれぞれ拒否し、旧枠とセッション状態を保持する。SECURITY DEFINER関数内の明示認可とEXECUTE権限を対象とし、service-roleの成功を利用者の権限証拠にしない。 主催者でない人が本人か主催者のIDを名乗って呼んでも拒否し、準備中でないセッションは主催者でも拒否する。日程の表と、セッションの開催日時・日程の状態・確定日時は、主催者でも直接は書き込めない。",
         "basis": [
-          "docs/plans/session-availability-confirmation-redesign.md:425-426",
+          ".claude/requirements/requirements-sessions-schedule.md",
           "docs/plans/e2e-ledger-quality-gates.md#step-10-1-uiの外側にある拒否と原子性",
+          "docs/plans/session-availability-confirmation-redesign.md:425-426",
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts",
           "supabase/migrations/0022_fix_schedule_rpc_auth_and_type.sql:26-48"
         ],
         "executions": [
@@ -541,15 +573,53 @@
                 "actor": "creator-only"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
           }
         ]
       },
       {
         "aspect": "atomicity",
         "layers": ["integration"],
-        "expectation": "creator-only/keeper-onlyを独立に、正常枠とDB制約違反の不正枠を混在させてRPC全置換を試みる。RPC失敗後も旧確定枠・schedule_date・schedule_phaseがすべて元のままで、途中の削除やセッション更新が残らない。",
+        "expectation": "creator-only/keeper-onlyを独立に、正常枠とDB制約違反の不正枠を混在させてRPC全置換を試みる。RPC失敗後も旧確定枠・schedule_date・schedule_phaseがすべて元のままで、途中の削除やセッション更新が残らない。 30分単位でない時間帯か、終了が開始より後でない時間帯を正しい時間帯に混ぜたときも、元の日程がすべて残る。",
         "basis": [
-          "docs/plans/e2e-ledger-quality-gates.md#step-10-1-uiの外側にある拒否と原子性"
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "docs/plans/e2e-ledger-quality-gates.md#step-10-1-uiの外側にある拒否と原子性",
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts"
         ],
         "executions": [
           {
@@ -573,6 +643,18 @@
               {
                 "role": "operator",
                 "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }

@@ -156,5 +156,9 @@
   {
     "id": "session-journey",
     "actors": ["creator-only", "applicant"]
+  },
+  {
+    "id": "session-schedule-stories",
+    "actors": []
   }
 ]

@@ -1,5 +1,16 @@
 import { css, cva } from '@/styled-system/css';
 
+export const recommendationGroup = css({
+  display: 'grid',
+  gap: '2',
+});
+
+export const recommendationGroupTitle = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
 export const sidebarList = css({
   display: 'grid',
   gap: '2',
