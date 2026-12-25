@@ -1,7 +1,7 @@
 [
   {
     "scenarioId": "route-error-screens",
-    "title": "7画面のエラー表示と再試行",
+    "title": "8画面のエラー表示と再試行",
     "cases": [
       {
         "caseId": "storybook-route-error-retry",
