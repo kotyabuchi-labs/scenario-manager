@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { pauseMockActions } from './pauseMockActions';
+
 import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
@@ -32,15 +34,11 @@ test(
       const admin = page.getByRole('region', { name: '管理者設定' });
       await expect(admin).toBeVisible({ timeout: 30_000 });
       const save = admin.getByRole('button', { name: /保存/ });
-      // 保存中の表示は 0.8 秒で消える。押したあとに見に行くと、遅い環境では消えてから見ることがあるので、
-      // 押す前から描画のたびに見張る
-      const saving = page.waitForFunction(() =>
-        [...document.querySelectorAll('button[aria-disabled="true"]')].some(
-          (button) => button.textContent === '保存中...',
-        ),
-      );
+      await pauseMockActions(page);
       await save.click();
-      await saving;
+      await expect(save).toHaveAttribute('aria-disabled', 'true');
+      await expect(save).toHaveText('保存中...');
+      await page.clock.resume();
       await expect(admin.getByText('保存しました')).toBeVisible({
         timeout: 15_000,
       });
