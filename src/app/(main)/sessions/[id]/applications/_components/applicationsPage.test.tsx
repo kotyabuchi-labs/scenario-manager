@@ -476,11 +476,11 @@ describe('参加申請の一覧', () => {
 
   it(
     '申請が無いときと、検索に一致しないときで、違う案内を出す',
-    { meta: { criteria: ['sessions.participation.review.empty'] } },
+    { meta: { criteria: ['sessions.participation.review.empty-by-status'] } },
     async () => {
       const user = userEvent.setup();
       await open({ applications: [confirmed] });
-      expect(list().getByText('この状態の申請はありません')).toBeVisible();
+      expect(list().getByText('承認待ちの申請はありません')).toBeVisible();
 
       await open();
       await user.type(

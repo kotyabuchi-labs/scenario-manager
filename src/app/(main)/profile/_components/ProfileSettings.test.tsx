@@ -41,6 +41,42 @@ describe('ProfileSettings', () => {
   });
 
   it(
+    'ユーザーIDが使われていると、ユーザーIDの欄の下にエラーを出して欄へ移る',
+    {
+      meta: { criteria: ['profile.input.user-name-taken-field'] },
+    },
+    async () => {
+      const { user, form, nickname, save, status } = setup();
+      const userName = within(form).getByRole('textbox', {
+        name: /ユーザーID/,
+      });
+      const message = 'このユーザーIDは既に使用されています';
+      vi.mocked(updateProfile).mockResolvedValue(
+        err({ message, field: 'userName' }),
+      );
+
+      await user.clear(userName);
+      await user.type(userName, 'trpg_player');
+      await user.click(save);
+
+      await waitFor(() =>
+        expect(userName).toHaveAccessibleDescription(message),
+      );
+      expect(userName).toHaveAttribute('aria-invalid', 'true');
+      expect(userName).toHaveFocus();
+      expect(userName).toHaveValue('trpg_player');
+      expect(status).not.toHaveTextContent(message);
+
+      await user.type(userName, '2');
+      await waitFor(() =>
+        expect(userName).toHaveAttribute('aria-invalid', 'false'),
+      );
+      expect(save).toHaveAttribute('aria-disabled', 'false');
+      expect(nickname).toHaveAttribute('aria-invalid', 'false');
+    },
+  );
+
+  it(
     'アカウントの欄の下に、利用規約とプライバシーポリシーへのリンクを表示する',
     { meta: { criteria: ['terms.entry.settings', 'privacy.entry.settings'] } },
     () => {
@@ -125,4 +161,60 @@ describe('ProfileSettings', () => {
 
     expect(status).toHaveTextContent(error);
   });
+
+  it(
+    'プロフィール画像に Discord のアイコンを使うことを案内し、画像の入力欄は置かない',
+    { meta: { criteria: ['profile.view.avatar-discord-icon'] } },
+    () => {
+      const { container } = render(
+        <ProfileSettings {...profileSettingsArgs} />,
+      );
+
+      expect(
+        screen.getByRole('img', { name: /のプロフィール画像$/ }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'プロフィール画像には Discord のアイコンが表示されます。',
+        ),
+      ).toBeVisible();
+      expect(container.querySelector('input[type="file"]')).toBeNull();
+    },
+  );
+
+  it(
+    'ユーザーIDが使われていると、ユーザーIDの欄の下にエラーを出して欄へ移る',
+    {
+      meta: { criteria: ['profile.input.user-name-taken-field'] },
+    },
+    async () => {
+      const { user, form, nickname, save, status } = setup();
+      const userName = within(form).getByRole('textbox', {
+        name: /ユーザーID/,
+      });
+      const message = 'このユーザーIDは既に使用されています';
+      vi.mocked(updateProfile).mockResolvedValue(
+        err({ message, field: 'userName' }),
+      );
+
+      await user.clear(userName);
+      await user.type(userName, 'trpg_player');
+      await user.click(save);
+
+      await waitFor(() =>
+        expect(userName).toHaveAccessibleDescription(message),
+      );
+      expect(userName).toHaveAttribute('aria-invalid', 'true');
+      expect(userName).toHaveFocus();
+      expect(userName).toHaveValue('trpg_player');
+      expect(status).not.toHaveTextContent(message);
+
+      await user.type(userName, '2');
+      await waitFor(() =>
+        expect(userName).toHaveAttribute('aria-invalid', 'false'),
+      );
+      expect(save).toHaveAttribute('aria-disabled', 'false');
+      expect(nickname).toHaveAttribute('aria-invalid', 'false');
+    },
+  );
 });

@@ -60,7 +60,7 @@ const sections = [
     key: 'activities',
     region: '最近のアクティビティ',
     subject: 'アクティビティ',
-    loaded: () => screen.queryByText('最近のアクティビティはありません'),
+    loaded: () => screen.queryByText('最近の動きはありません'),
   },
   {
     key: 'calendarDates',

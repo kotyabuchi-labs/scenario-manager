@@ -14,8 +14,8 @@
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
-| 未ログイン・参加していない人 | 公開されている情報を見る | 主催者の操作、キャラシの登録 |
-| 確定した参加者 | 自分のキャラシの URL を登録・変更する | 他人のキャラシの変更、主催者の操作 |
+| 未ログイン・参加が確定していない人 | 公開されている情報を見る | 会場・ツールのリンクを見る、主催者の操作、キャラシの登録 |
+| 確定した参加者 | 会場・ツールのリンクを見る、自分のキャラシの URL を登録・変更する | 他人のキャラシの変更、主催者の操作 |
 | 主催者 | 基本情報・GMメモ・リンクの編集、募集の締め切り、取り消し、完了 | — |
 
 ```criteria
@@ -123,6 +123,14 @@
   kind: authorization
   status: active
   statement: 参加者のキャラシの URL は、どの経路で読み出しても主催者とその参加者本人にだけ値が返り、ほかの利用者と未ログインの利用者には返らない
+- id: sessions.detail.links.non-member-hidden
+  kind: behavior
+  status: active
+  statement: 主催者でも参加が確定した人でもない利用者（未ログイン・申請中を含む）のセッション詳細には、リンクは表示されず、「リンクは参加が確定した人にだけ表示されます」が表示される
+- id: sessions.detail.links.non-member-unreadable
+  kind: authorization
+  status: active
+  statement: 主催者でも参加が確定した人でもない利用者は、データベースの API を直接呼んでもセッションのリンクを読めない
 ```
 
 ## 3. 範囲
@@ -178,8 +186,12 @@
   statement: 初心者歓迎のセッションの詳細では、見出しの領域に「初心者歓迎」が表示される
 - id: sessions.detail.view.scenario-link
   kind: behavior
-  status: active
+  status: retired
   statement: シナリオが決まっているセッションの詳細では、見出しの領域にシナリオの詳細へのリンクが表示される
+- id: sessions.detail.view.basic-info-scenario-link
+  kind: behavior
+  status: active
+  statement: シナリオが決まっているセッションの詳細では、基本情報のシナリオ名がシナリオの詳細へのリンクになる
 - id: sessions.detail.view.host-chip
   kind: behavior
   status: active
@@ -302,8 +314,12 @@
 ```criteria
 - id: sessions.detail.links.list
   kind: behavior
-  status: active
+  status: retired
   statement: 会場・ツールの欄には、セッションのリンクがラベル（無ければリンクの種類の名前）とともに表示され、リンクが無ければ「リンクはまだ追加されていません」が表示される
+- id: sessions.detail.links.member-list
+  kind: behavior
+  status: active
+  statement: 主催者と参加が確定した人の会場・ツールの欄には、セッションのリンクがラベル（無ければリンクの種類の名前）とともに表示され、リンクが無ければ「リンクはまだ追加されていません」が表示される
 - id: sessions.detail.links.add
   kind: behavior
   status: active
@@ -425,8 +441,12 @@
   statement: セッションの作成と同じ日時の出来事があるときは、セッションの作成をいちばん下に表示する
 - id: sessions.detail.timeline.empty
   kind: behavior
-  status: active
+  status: retired
   statement: 出来事が無いときは、タイムラインに「まだイベントはありません」が表示される
+- id: sessions.detail.timeline.empty-named
+  kind: behavior
+  status: active
+  statement: 出来事が無いときは、タイムラインに「まだ記録はありません」が表示される
 ```
 
 ## 6. 業務ルールと不変条件
@@ -669,6 +689,10 @@
   rejected:
     - 通知しない: 未定のまま申請した人が、決まったことに気づけない
     - 解除でも通知する: 解除は選び直す途中で起きることが多く、次のシナリオを設定すればその通知が届く。短い間に同じ卓から2通届く
+- id: sessions.decision.detail-links-members-only
+  status: accepted
+  decision: 会場・ツールのリンクは、種類によらず、主催者と参加が確定した人だけが読める。画面とサーバーに加え、DB の行の権限でも絞る。募集の詳細の「ツール」は、リンクを読めない人には作成時の「使用ツール」の値を表示する。参加の行を別のセッションや別の利用者へ付け替える操作は、管理者にも認めない（付け替えで参加確定者になり、リンクを読めてしまうため）
+  reason: 2026-12-23 に利用者が決めた。Discord の招待などを参加者以外に渡さないため。「その他」のリンクにも非公開のものが入るので、種類では分けない
 - id: sessions.decision.detail-dropped-old-features
   status: accepted
   decision: 旧要件にあった会場のリンクの「コピー」ボタンと、観戦者の人数の上限は作らない。リンク集の「Googleカレンダーに追加」は[requirements-sessions-schedule.md](requirements-sessions-schedule.md)に任せる

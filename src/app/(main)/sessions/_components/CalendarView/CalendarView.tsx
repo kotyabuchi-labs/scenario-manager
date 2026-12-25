@@ -33,9 +33,10 @@ import { useMonthGesture } from './useMonthGesture';
 
 import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
-import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { RetryButton } from '@/components/elements/retry-button';
 import { SkeletonStatus } from '@/components/elements/skeleton';
+import { getRetryState } from '@/lib/queryRetry';
 
 import type { UpcomingFiltersState } from '../useUpcomingFilters';
 
@@ -140,6 +141,8 @@ export const CalendarView = ({
   const gestureRef = useMonthGesture((delta) => {
     if (canShiftCalendarMonth(year, month, delta)) handleMonthChange(delta);
   });
+  const calendarRetry = getRetryState(calendar);
+  const overlayRetry = getRetryState(overlay);
   const isCalendarLoading =
     isListVisible &&
     calendar.isFetching &&
@@ -218,32 +221,26 @@ export const CalendarView = ({
           isAvailabilityShown={availability}
           availabilityTitles={[...availabilityTitles.values()]}
         />
-        {calendar.isError && !calendar.isFetching ? (
+        {calendarRetry.hasError ? (
           <p role="alert" className={styles.calendar_message}>
             カレンダーを取得できませんでした。
-            <Button
-              type="button"
+            <RetryButton
               variant="ghost"
               status="secondary"
-              size="sm"
               onClick={() => void calendar.refetch({ cancelRefetch: false })}
-            >
-              再試行
-            </Button>
+              loading={calendarRetry.isRetrying}
+            />
           </p>
         ) : null}
-        {availability && overlay.isError && !overlay.isFetching ? (
+        {availability && overlayRetry.hasError ? (
           <p role="alert" className={styles.calendar_message}>
             出したスケジュールを取得できませんでした。
-            <Button
-              type="button"
+            <RetryButton
               variant="ghost"
               status="secondary"
-              size="sm"
               onClick={() => void overlay.refetch({ cancelRefetch: false })}
-            >
-              再試行
-            </Button>
+              loading={overlayRetry.isRetrying}
+            />
           </p>
         ) : null}
         {isScheduledEmpty ? (
@@ -277,9 +274,10 @@ export const CalendarView = ({
           showScheduled
             ? {
                 rows: monthSessions,
-                isLoading: isCalendarLoading,
+                isLoading: isCalendarLoading && !calendarRetry.isRetrying,
                 isEmpty: isScheduledEmpty,
-                isError: calendar.isError && !calendar.isFetching,
+                isError: calendarRetry.hasError,
+                isRetrying: calendarRetry.isRetrying,
                 onRetry: () => void calendar.refetch({ cancelRefetch: false }),
               }
             : undefined

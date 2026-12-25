@@ -23,10 +23,11 @@ import {
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Badge } from '@/components/elements/badge/badge';
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import { SkeletonStatus } from '@/components/elements/skeleton';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import { groupByJstMonth } from '@/lib/groupByJstMonth';
+import { getRetryState } from '@/lib/queryRetry';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -40,7 +41,13 @@ type HistoryListProps = {
   fetcher?: typeof fetch;
   overview: Pick<
     UseQueryResult<HistoryOverview>,
-    'data' | 'isLoading' | 'isError' | 'refetch'
+    | 'data'
+    | 'isLoading'
+    | 'isError'
+    | 'isFetching'
+    | 'isPlaceholderData'
+    | 'errorUpdateCount'
+    | 'refetch'
   >;
   /** 条件の状態。親（HistoryBrowse）が useHistoryFilters で1回だけ作って渡す。 */
   historyFilters: HistoryFiltersState;
@@ -79,6 +86,8 @@ export const HistoryList = ({
     hasNextPage,
     fetchNextPage,
     refetch,
+    isPlaceholderData,
+    errorUpdateCount,
   } = useInfiniteQuery({
     ...historyListQueryOptions(viewerId, query, fetcher),
     enabled: isListVisible,
@@ -105,6 +114,14 @@ export const HistoryList = ({
   const isEmpty =
     !isNil(data) && !isFetching && !isError && months.length === 0;
   const summary = overview.data?.summary;
+  const { hasError, isRetrying } = getRetryState({
+    data,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    errorUpdateCount,
+  });
+  const overviewRetry = getRetryState(overview);
 
   return (
     <div className={styles.historyList_panel}>
@@ -142,15 +159,16 @@ export const HistoryList = ({
           <SearchQueryLengthAlert failureId={queryLengthErrorId} />
           <HistoryYearSummary
             {...(isNil(summary) ? {} : { summary })}
-            isLoading={overview.isLoading}
-            isError={overview.isError}
+            isLoading={overview.isLoading && !overviewRetry.isRetrying}
+            isError={overviewRetry.hasError}
+            isRetrying={overviewRetry.isRetrying}
             onRetry={() => void overview.refetch({ cancelRefetch: false })}
           />
           <div
             className={styles.historyList_content}
             aria-busy={isFetching && !isPending && !isFetchingNextPage}
           >
-            {isPending && isListVisible ? (
+            {isPending && isListVisible && !isRetrying ? (
               <SkeletonStatus label="履歴を読み込み中">
                 <PlayHistoryList>
                   <PlayHistoryRowSkeleton />
@@ -210,16 +228,15 @@ export const HistoryList = ({
               ) : (
                 <EmptyState type="history" />
               ))}
-            {isError && !isFetching ? (
+            {hasError ? (
               <div role="alert" className={styles.historyList_notice}>
-                <p>一覧を取得できませんでした。もう一度お試しください。</p>
-                <Button
-                  type="button"
-                  size="sm"
+                <p>
+                  参加履歴の一覧を取得できませんでした。もう一度お試しください。
+                </p>
+                <RetryButton
                   onClick={() => void refetch({ cancelRefetch: false })}
-                >
-                  再試行
-                </Button>
+                  loading={isRetrying}
+                />
               </div>
             ) : null}
             {hasNextPage ? (

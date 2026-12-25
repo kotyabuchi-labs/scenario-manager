@@ -171,38 +171,6 @@
         "satisfies": ["users.layout.mobile"]
       },
       {
-        "caseId": "storybook-session-detail-scenario-link",
-        "title": "セッション詳細の見出しの下にシナリオへのリンクを出す",
-        "status": "implemented",
-        "layer": "storybook",
-        "fixture": "detail-panel-stories",
-        "roles": [],
-        "checks": [
-          {
-            "target": "surface:6be5d641b058d56b433c120874e125b5ac828ece465bf22109bf476a0e900242",
-            "aspect": "render",
-            "layer": "storybook"
-          }
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop-1920",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile-390",
-            "actorBindings": []
-          }
-        ],
-        "testBindings": ["main"]
-      },
-      {
         "caseId": "storybook-session-detail-back-mobile",
         "title": "スマホのセッション詳細は上にセッション一覧へ戻るリンクを出す",
         "status": "implemented",

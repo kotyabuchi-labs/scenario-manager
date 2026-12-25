@@ -252,10 +252,9 @@ describe('フィードバック詳細の管理者設定', () => {
     await user.type(note, '保存に失敗するメモ');
     await user.click(admin.getByRole('button', { name: /^保存$/ }));
 
-    expect(await admin.findByText('保存に失敗しました')).toHaveAttribute(
-      'aria-live',
-      'polite',
-    );
+    expect(
+      await admin.findByText('管理者設定を保存できませんでした'),
+    ).toHaveAttribute('aria-live', 'polite');
     expect(admin.queryByText('保存しました')).not.toBeInTheDocument();
     await waitFor(() => expect(getCurrentStep()).toHaveTextContent('対応予定'));
     expect(admin.getByRole('radio', { name: /^対応予定$/ })).toHaveAttribute(

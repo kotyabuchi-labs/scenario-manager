@@ -213,7 +213,7 @@ export const upsertLinkAction = async (
   sessionId: string,
   formData: SessionLinkValues,
 ): Promise<Result<SessionLink, SaveFailure>> => {
-  const failureMessage = '保存に失敗しました';
+  const failureMessage = 'リンクを保存できませんでした';
   try {
     // 認可チェック
     const viewer = await getCurrentUserId();
@@ -255,7 +255,7 @@ export const deleteLinkAction = async (
   linkId: string,
   sessionId: string,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '削除に失敗しました';
+  const failureMessage = 'リンクを削除できませんでした';
   try {
     // 認可チェック（sessionIdで検証）
     const viewer = await getCurrentUserId();

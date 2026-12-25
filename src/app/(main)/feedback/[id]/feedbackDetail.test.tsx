@@ -1334,7 +1334,7 @@ describe('自分の投稿の編集', () => {
 
   it(
     '保存に失敗すると、入力を残して知らせ、もう一度保存できる',
-    { meta: { criteria: ['feedback.error.edit-failed'] } },
+    { meta: { criteria: ['feedback.error.edit-failed-named'] } },
     async () => {
       const fail = failWrites('/feedbacks');
       let isDown = true;
@@ -1347,7 +1347,7 @@ describe('自分の投稿の編集', () => {
       await user.click(save);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^更新に失敗しました。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを更新できませんでした。時間をおいてもう一度お試しください。$/,
       );
       expect(title).toHaveValue('開いた声を直す');
 
@@ -1507,7 +1507,7 @@ describe('自分の投稿の削除', () => {
 
   it(
     '失敗すると、確認のダイアログに理由を出し、投稿は残る',
-    { meta: { criteria: ['feedback.error.delete-failed'] } },
+    { meta: { criteria: ['feedback.error.delete-failed-named'] } },
     async () => {
       const { user, dialog, input, run, reload } = await openDelete({
         respond: failWrites('/feedbacks'),
@@ -1517,7 +1517,7 @@ describe('自分の投稿の削除', () => {
       await user.click(run);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        '削除に失敗しました。時間をおいて再度お試しください',
+        '投稿を削除できませんでした。時間をおいて再度お試しください',
       );
       await reload();
       expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
@@ -1611,11 +1611,14 @@ describe('運営の管理者設定', () => {
 
   it(
     '保存の成功と失敗のどちらも、割り込まずに読み上げる欄に出す',
-    { meta: { criteria: ['feedback.a11y.admin-result-announced'] } },
+    { meta: { criteria: ['feedback.a11y.admin-result-announced-named'] } },
     async () => {
       const cases = [
         { message: '保存しました' },
-        { message: '保存に失敗しました', respond: failWrites('/feedbacks') },
+        {
+          message: '管理者設定を保存できませんでした',
+          respond: failWrites('/feedbacks'),
+        },
       ];
       await forEachCase(cases, async ({ message, ...options }) => {
         await openDetail(before, { viewer: MODERATOR, ...options });
@@ -1663,13 +1666,15 @@ describe('運営の管理者設定', () => {
   );
 
   it(
-    '失敗すると「保存に失敗しました」と出て、値と詳細の状態が保存前に戻る',
-    { meta: { criteria: ['feedback.error.admin-save-failed'] } },
+    '失敗すると「管理者設定を保存できませんでした」と出て、値と詳細の状態が保存前に戻る',
+    { meta: { criteria: ['feedback.error.admin-save-failed-named'] } },
     async () => {
       await changeAndSave({ respond: failWrites('/feedbacks') });
 
       expect(
-        await region('管理者設定').findByText('保存に失敗しました'),
+        await region('管理者設定').findByText(
+          '管理者設定を保存できませんでした',
+        ),
       ).toBeVisible();
       await waitFor(() => expectShown('新規', '低', '前のメモ'));
     },

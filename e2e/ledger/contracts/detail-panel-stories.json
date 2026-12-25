@@ -164,38 +164,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:6be5d641b058d56b433c120874e125b5ac828ece465bf22109bf476a0e900242",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920px・390pxのセッション詳細Storyで、見出しの下の「シナリオ:」にシナリオ名のリンクが表示され、遷移先がシナリオ詳細になる。",
-        "basis": [
-          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
-          ".storybook/tests/detail-panel-controls.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop-1920",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile-390",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:da2b29101f396f6056f4a81097b786d2993486644417b96897cdb3f2f51907aa",
     "classification": "support",
     "requirements": [

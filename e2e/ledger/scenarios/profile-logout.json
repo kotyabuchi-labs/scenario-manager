@@ -55,7 +55,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "surface:1e2b395a5c2cdfaaf5a6bdf2b75d838bd366a0440cef461b8680f9bb0c6b43fd",
+            "target": "surface:7564702c9de26d0041999272b5ca5d1c533c100192e79ce5f3b8fa02fd7da90f",
             "aspect": "render",
             "layer": "browser"
           }

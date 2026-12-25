@@ -15,7 +15,7 @@ import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import type { FeedbackFormValues } from '@/components/blocks/FeedbackModal/schema';
 
 const DELETE_ERROR_MESSAGE =
-  '削除に失敗しました。時間をおいて再度お試しください';
+  '投稿を削除できませんでした。時間をおいて再度お試しください';
 const DELETE_CONFIRM_TEXT = '削除する';
 
 type ActionSectionProps = {

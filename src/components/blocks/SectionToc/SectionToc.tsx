@@ -13,6 +13,8 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { useTwoPaneDetailScroller } from '@/components/blocks/TwoPaneLayout';
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
+import { host } from '@/components/elements/selection-indicator/styles';
 import { underlineLabel } from '@/styles/interaction';
 
 export type TocSection = {
@@ -226,11 +228,10 @@ export const SectionToc = ({
       className={
         appearance === 'surfaceLinks'
           ? styles.surfaceNav
-          : styles.nav({
-              orientation: hasRows ? 'vertical' : orientation,
-            })
+          : `${styles.nav({ orientation: hasRows ? 'vertical' : orientation })} ${hasRows ? host : ''}`
       }
     >
+      {hasRows && <SelectionIndicator />}
       {sections.map((section) => {
         const isActive = section.id === active;
         const detail = isProgress ? details?.[section.id] : undefined;

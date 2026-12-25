@@ -429,7 +429,7 @@ describe('シナリオの取得の失敗', () => {
       });
       const retry = await screen.findByRole('button', { name: '再試行' });
       await user.click(retry);
-      await waitFor(() => expect(retry).toHaveTextContent('読み込み中...'));
+      await waitFor(() => expect(retry).toHaveTextContent('再取得中...'));
       expect(retry).toHaveFocus();
       expect(cardNames()).toEqual(shownNames);
       response.resolve();

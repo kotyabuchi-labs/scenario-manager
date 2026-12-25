@@ -124,8 +124,12 @@
   statement: 初回の登録を終えていない人がプロフィール設定を開くと、別の URL へ移らずに登録のダイアログが開き、登録を終えると、登録した表示名とユーザーIDが入った編集の画面に変わる
 - id: profile.view.avatar-from-discord
   kind: behavior
-  status: active
+  status: retired
   statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、「Discord 側で変更してください」という案内が表示される
+- id: profile.view.avatar-discord-icon
+  kind: behavior
+  status: active
+  statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、「プロフィール画像には Discord のアイコンが表示されます。」という案内が表示される
 - id: profile.view.account
   kind: behavior
   status: active
@@ -365,8 +369,12 @@
   statement: 自己紹介を501文字以上にすると「自己紹介は500文字以内で入力してください」と表示され、文字数の表示がエラーの色になる
 - id: profile.input.user-name-taken
   kind: behavior
-  status: active
+  status: retired
   statement: ほかの利用者が使っているユーザーIDにして「更新する」を押すと、状態に「このユーザーIDは既に使用されています」と表示され、欄の入力は保たれ、直してもう一度更新できる。押す直前にほかの利用者が同じユーザーIDを取った場合も同じ表示になる
+- id: profile.input.user-name-taken-field
+  kind: behavior
+  status: active
+  statement: ほかの利用者が使っているユーザーIDにして「更新する」を押すと、ユーザーIDの欄の下に「このユーザーIDは既に使用されています」と表示されて欄へ移り、欄の入力は保たれ、直してもう一度更新できる。押す直前にほかの利用者が同じユーザーIDを取った場合も同じ表示になる
 - id: profile.update.failure
   kind: behavior
   status: active
@@ -421,6 +429,10 @@
   status: accepted
   decision: 今はプロフィール画像に Discord のアイコンを使い、アプリでは変えられない。画像のアップロードは後回し（planned）にする
   reason: 旧要件（2026-01）で、Discord から取得した画像をそのまま使い、アップロードは将来検討としていた（ユーザー確認 2026-12-19 で planned に残す）
+- id: profile.decision.avatar-note-short
+  status: accepted
+  decision: プロフィール画像の案内は「プロフィール画像には Discord のアイコンが表示されます。」の1文だけにする（`profile.view.avatar-from-discord` を `profile.view.avatar-discord-icon` に置き換える）
+  reason: 案内はこの1文で足りる（ユーザー指示 2026-12-23）
 - id: profile.decision.self-edit-only
   status: accepted
   decision: プロフィールを編集できるのは本人だけにする。運営（MODERATOR）もほかの人のプロフィールは編集できない
@@ -448,6 +460,12 @@
   reason: DB の英語のエラー文は利用者に意味が通じず、何も言わずにトップへ移ると何が起きたか分からない（ユーザー確認 2026-12-19）
   rejected:
     - DB のエラー文をそのまま出す・読み込みの失敗でトップへ移る（今の実装）: 利用者が原因も次の操作も分からない
+- id: profile.decision.error-under-field
+  status: accepted
+  decision: 原因の入力欄が分かる更新の失敗（ユーザーIDの重複）は、下の状態ではなく、その欄の下に表示して欄へフォーカスを移す。欄が無い失敗は状態に表示する
+  reason: どこを直せばよいかが一目で分かるようにする（ユーザー指摘 2026-12-23）
+  rejected:
+    - 状態にまとめて表示する: どの欄が原因かを文言から読み取る必要がある
 - id: profile.decision.signup-check-on-blur
   status: accepted
   decision: 初回の登録では、ユーザーIDの欄からフォーカスが外れたときに使えるかを確かめて表示する。入力のたびには確かめない。押したあとの重複の表示も残す

@@ -222,12 +222,12 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:00a990d839b9f0a122a623c01619b5685014b816397ab0becbb437c41eb268ed",
+            "target": "surface:f80de4501d8bbd49bfafe7353ab3d1b68ffa07d7f676c5e670d26d9c90e61449",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:03f6f38368e0d688b233393b6b5e399c268ec94072975bb7b0a50f766ec0bf83",
+            "target": "surface:d60bd3aa06815613302513e382e830a26d78c584a4338c14672b6bf4e0b51804",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -247,7 +247,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:767c2becb3b6c23be01ef2646af823368d9a3998aba40c8c75e40134a6ac528f",
+            "target": "surface:f0e4dfeb41234497923809efd26b0ad1bea2a8749deb97a21b5cf3a028c50af9",
             "aspect": "render",
             "layer": "storybook"
           },

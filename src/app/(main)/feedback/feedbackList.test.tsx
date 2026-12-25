@@ -533,7 +533,7 @@ describe('一覧の表示', () => {
 
   it(
     '取得に失敗すると再試行を出し、押すと取得し直す',
-    { meta: { criteria: ['feedback.error.list-fetch-failed'] } },
+    { meta: { criteria: ['feedback.error.list-fetch-failed-named'] } },
     async () => {
       let isDown = true;
       const { user } = await setupFeedback({
@@ -564,7 +564,8 @@ describe('利用者を確認できないとき', () => {
     async () => {
       const post = createPost(1, '届いた声');
       const failure = {
-        '/feedback': '一覧を取得できませんでした。もう一度お試しください。',
+        '/feedback':
+          'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
         [`/feedback/${post.feedbackId}`]:
           'フィードバックを取得できませんでした',
       };

@@ -194,7 +194,7 @@ export const Default: Story = {
 
 /**
  * 申請0件の空状態。
- * 「この状態の申請はありません」メッセージが表示される。
+ * 「承認待ちの申請はありません」メッセージが表示される。
  */
 export const Empty: Story = {
   name: '空',

@@ -503,16 +503,24 @@ PL（申請した卓の承認を待っている）:
   statement: カレンダー表示で移れる月は1900年1月から2100年12月までで、端の月では「前の月」または「次の月」のボタンが押せない
 - id: sessions.list.error.section-fetch
   kind: behavior
-  status: active
+  status: retired
   statement: 区画のセッションの取得に失敗すると、その区画に「一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示され、ほかの区画は表示されたままになる
+- id: sessions.list.error.section-fetch-named
+  kind: behavior
+  status: active
+  statement: 区画のセッションの取得に失敗すると、その区画に「セッションの一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示され、ほかの区画は表示されたままになる
 - id: sessions.list.error.section-retry
   kind: behavior
   status: active
   statement: 区画の取得に失敗したあと「再試行」を押し、取得に成功すると、その区画にセッションのカードが表示される
 - id: sessions.list.error.load-more
   kind: behavior
-  status: active
+  status: retired
   statement: 「もっと見る」の取得に失敗すると、表示済みのカードを残したまま、「一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示される
+- id: sessions.list.error.load-more-named
+  kind: behavior
+  status: active
+  statement: 「もっと見る」の取得に失敗すると、表示済みのカードを残したまま、「セッションの一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示される
 - id: sessions.list.error.calendar
   kind: behavior
   status: active

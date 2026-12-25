@@ -2,7 +2,6 @@
 
 import {
   ArrowSquareOut,
-  DiscordLogo,
   GameController,
   Link as LinkIcon,
   PencilSimple,
@@ -12,6 +11,7 @@ import {
 import { getLinkLabels } from './getLinkLabels';
 import * as styles from './styles';
 
+import { DiscordIcon } from '@/components/elements/DiscordIcon';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 
 import type { SessionLink } from '../../../interface';
@@ -28,7 +28,7 @@ type LinkItemProps = {
 const getLinkTypeIcon = (linkType: string) => {
   switch (linkType) {
     case 'DISCORD':
-      return <DiscordLogo size={20} weight="fill" />;
+      return <DiscordIcon size={22} aria-hidden />;
     case 'CCFOLIA':
       return <GameController size={20} weight="fill" />;
     default:

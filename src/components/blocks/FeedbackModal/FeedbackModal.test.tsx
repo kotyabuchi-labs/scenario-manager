@@ -541,7 +541,7 @@ describe('FeedbackModal', () => {
 
   it(
     'サーバーと通信できずに送れなかったときも、入力を残して知らせる',
-    { meta: { criteria: ['feedback.error.post-failed'] } },
+    { meta: { criteria: ['feedback.error.post-failed-named'] } },
     async () => {
       vi.mocked(createFeedbackAction).mockRejectedValueOnce(
         new TypeError('Failed to fetch'),
@@ -555,7 +555,7 @@ describe('FeedbackModal', () => {
       await user.click(dialog.getByRole('button', { name: '送信する' }));
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^送信に失敗しました。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを送信できませんでした。時間をおいてもう一度お試しください。$/,
       );
       expect(title).toHaveValue('届かない声');
       expect(
@@ -566,7 +566,7 @@ describe('FeedbackModal', () => {
 
   it(
     'サーバーと通信できずに編集を保存できなかったときも、入力を残して知らせる',
-    { meta: { criteria: ['feedback.error.edit-failed'] } },
+    { meta: { criteria: ['feedback.error.edit-failed-named'] } },
     async () => {
       vi.mocked(updateFeedbackAction).mockRejectedValueOnce(
         new TypeError('Failed to fetch'),
@@ -593,7 +593,7 @@ describe('FeedbackModal', () => {
       await user.click(dialog.getByRole('button', { name: '更新する' }));
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^更新に失敗しました。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを更新できませんでした。時間をおいてもう一度お試しください。$/,
       );
       expect(title).toHaveValue('元の題名を直す');
       expect(

@@ -54,7 +54,8 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
-const POST_FAILED = '送信に失敗しました。時間をおいてもう一度お試しください。';
+const POST_FAILED =
+  'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。';
 
 describe('feedbackFormSchema', () => {
   describe('有効な入力', () => {
@@ -559,7 +560,8 @@ describe('updateFeedbackAction（統合テスト）', () => {
       },
       {
         error: new Error('connection refused'),
-        message: '更新に失敗しました。時間をおいてもう一度お試しください。',
+        message:
+          'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
       },
     ];
     for (const { error, message } of cases) {
@@ -617,7 +619,8 @@ describe('障害で利用者を確認できないとき', () => {
     ).toEqual(
       err({
         reason: 'unavailable',
-        message: '更新に失敗しました。時間をおいてもう一度お試しください。',
+        message:
+          'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
       }),
     );
     expect(await checkRateLimitAction()).toEqual(

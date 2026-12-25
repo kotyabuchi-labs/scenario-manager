@@ -45,9 +45,7 @@ export const SessionSummaryCard = ({
             : `${formatSessionDateLong(schedule.date)}${formatSessionTime(schedule)}`}
         </p>
         <SeatMeter max={summary.maxParticipantCount} occupied={occupied} />
-        <p className={styles.summary_spectators}>
-          観戦者 {spectatorCount}人（席は使いません）
-        </p>
+        <p className={styles.summary_spectators}>観戦者 {spectatorCount}人</p>
       </section>
     </Card>
   );

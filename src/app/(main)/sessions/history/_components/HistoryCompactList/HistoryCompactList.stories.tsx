@@ -88,6 +88,38 @@ export const Filtered: Story = {
   },
 };
 
+// 最初の取得だけ失敗し、「再試行」で取得できる
+let hasFailed = false;
+
+export const RetrySucceeds: Story = {
+  name: '再試行で取得できる',
+  args: {
+    viewerId: 'history-compact-list-retry-story',
+    fetcher: async (input, init) => {
+      if (!hasFailed) {
+        hasFailed = true;
+        return new Response(null, { status: 500 });
+      }
+      return fetcher(input, init);
+    },
+  },
+};
+
+export const Paged: Story = {
+  name: '続きがある',
+  args: {
+    // 1件ずつ返し、「もっと見る」で2件目を読み込む
+    fetcher: async (input) => {
+      const { searchParams } = new URL(String(input), 'http://storybook.local');
+      const isFirst = (searchParams.get('offset') ?? '0') === '0';
+      return Response.json({
+        sessions: isFirst ? sessions.slice(0, 1) : sessions.slice(1),
+        totalCount: sessions.length,
+      });
+    },
+  },
+};
+
 export const Empty: Story = {
   name: '空',
   parameters: { listQuery: '?roles=spectator' },

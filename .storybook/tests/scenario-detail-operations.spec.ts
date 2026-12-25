@@ -175,20 +175,20 @@ test(
     const videos = section(page, 'プレイ動画');
     const spoilerVideo = videos.getByRole('listitem').first();
     const thumbnail = spoilerVideo.getByRole('link', {
-      name: /^動画リンクを開く/,
+      name: /^YouTube動画を開く/,
     });
     await expect(thumbnail).toHaveCount(0);
     await spoilerVideo.getByRole('button', { name: /^ネタバレ表示（/ }).click();
     await expect(thumbnail).toHaveAttribute(
       'href',
-      'https://example.com/videos/haruka',
+      'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     );
     await expect(thumbnail).toHaveAttribute('target', '_blank');
 
-    const title = spoilerVideo.getByRole('link', { name: /^動画リンク（/ });
+    const title = spoilerVideo.getByRole('link', { name: /^YouTube動画（/ });
     await expect(title).toHaveAttribute(
       'href',
-      'https://example.com/videos/haruka',
+      'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     );
     await expect(title).toHaveAttribute('target', '_blank');
     await expect(

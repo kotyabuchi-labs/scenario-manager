@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 import type { HistoryOverview } from '../../../interface';
@@ -11,6 +11,7 @@ type HistoryYearSummaryProps = {
   summary?: HistoryOverview['summary'];
   isLoading: boolean;
   isError: boolean;
+  isRetrying?: boolean;
   onRetry?: () => void;
 };
 
@@ -27,6 +28,7 @@ export const HistoryYearSummary = ({
   summary,
   isLoading,
   isError,
+  isRetrying = false,
   onRetry,
 }: HistoryYearSummaryProps) => {
   if (!isLoading && !isError && isNil(summary)) return null;
@@ -49,9 +51,7 @@ export const HistoryYearSummary = ({
         <div role="alert" className={styles.yearSummary_notice}>
           <p>今年のまとめを取得できませんでした</p>
           {onRetry ? (
-            <Button type="button" size="sm" onClick={onRetry}>
-              再試行
-            </Button>
+            <RetryButton onClick={onRetry} loading={isRetrying} />
           ) : null}
         </div>
       ) : !isNil(summary) ? (

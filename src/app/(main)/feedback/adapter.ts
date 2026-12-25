@@ -681,7 +681,11 @@ export const updateFeedback = async (
     return ok(undefined);
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('フィードバックの更新に失敗しました'),
+      e instanceof Error
+        ? e
+        : new Error(
+            'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
+          ),
     );
   }
 };

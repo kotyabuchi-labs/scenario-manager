@@ -2,6 +2,7 @@
 
 import { useId, useOptimistic, useState } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { updateBasicInfoAction } from '../../actions';
@@ -20,6 +21,7 @@ import { formatDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
+import type { ReactNode } from 'react';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 import type { SessionBasicInfoValues } from '../../schema';
 
@@ -85,12 +87,28 @@ export const BasicInfoSection = ({
   const keeperParticipant = session.participants.find(
     ({ userId }) => userId === keeper?.userId,
   );
-  const items = [
-    ['シナリオ', shownScenarioName],
+  const items: [string, ReactNode][] = [
+    [
+      'シナリオ',
+      isNil(optimisticInfo.scenarioId) ? (
+        shownScenarioName
+      ) : (
+        <Link
+          key="scenario"
+          href={`/scenarios/${optimisticInfo.scenarioId}`}
+          className={styles.detailScenarioLink}
+        >
+          {shownScenarioName}
+        </Link>
+      ),
+    ],
     // 選び直したシナリオのシステムは、保存が終わるまで分からない
     ...(isScenarioChanged
       ? []
-      : [['システム', session.scenario?.system?.name ?? '未設定']]),
+      : ([['システム', session.scenario?.system?.name ?? '未設定']] satisfies [
+          string,
+          ReactNode,
+        ][])),
     [
       '最大人数',
       optimisticInfo.maxParticipantCount === 0

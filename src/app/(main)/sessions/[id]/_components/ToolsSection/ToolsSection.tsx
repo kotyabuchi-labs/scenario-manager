@@ -23,6 +23,7 @@ import type { SessionLinkValues } from '../../schema';
 
 type ToolsSectionProps = {
   links: SessionLink[];
+  canViewLinks: boolean;
   userRole: UserRole;
   sessionId: string;
 };
@@ -51,6 +52,7 @@ const optimisticReducer = (
 
 export const ToolsSection = ({
   links,
+  canViewLinks,
   userRole,
   sessionId,
 }: ToolsSectionProps) => {
@@ -206,7 +208,11 @@ export const ToolsSection = ({
       </div>
 
       <div className={pageStyles.tools_list}>
-        {optimisticLinks.length === 0 ? (
+        {!canViewLinks ? (
+          <p className={pageStyles.emptyText}>
+            リンクは参加が確定した人にだけ表示されます
+          </p>
+        ) : optimisticLinks.length === 0 ? (
           <p className={pageStyles.emptyText}>リンクはまだ追加されていません</p>
         ) : (
           optimisticLinks.map((link) => (

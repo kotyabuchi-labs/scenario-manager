@@ -200,31 +200,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:1fe7c3ff2cfd5c6aa76356913e43c0d7671d69efdbe1f8b32b2c3c1ca1f1cc96",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "権限を確認できなかったときのStoryで「再試行」を押すと、ページを読み直す。",
-        "basis": [
-          "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.stories.tsx",
-          ".storybook/tests/session-applications.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "retry-1920",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:97051660786e3553ea075468719a4e5d55f8da4dbd66f0739ad1f6de82db55bf",
     "classification": "support",
     "requirements": [
@@ -460,6 +435,57 @@
         "basis": [
           "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
           ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e50399cb4ee8853881939cbcf5e80528129a07726aec4134ed2fffab942526f0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "権限を確認できなかったときのStoryで「再試行」を押すと、ページを読み直す。",
+        "basis": [
+          "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:08078da51542e2d324d400834ba87a16cbb8e77fb928361817d37989dac390ff",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請管理Story（既定）で左の列の状態を選び替えると、選んだ状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts",
+          "src/components/elements/radio-group/radio-group.tsx"
         ],
         "executions": [
           {

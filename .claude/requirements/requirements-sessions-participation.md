@@ -245,8 +245,12 @@
   statement: プレイヤーの席が上限まで埋まると、プレイヤーの申請の「承認する」が押せない状態になり、「プレイヤーの席が埋まっています」が添えて表示される。観戦者の申請は承認できる
 - id: sessions.participation.review.empty
   kind: behavior
-  status: active
+  status: retired
   statement: 選んだ状態に申請が無いときは「この状態の申請はありません」、検索に一致する申請が無いときは「検索条件に一致する申請はありません」が表示される
+- id: sessions.participation.review.empty-by-status
+  kind: behavior
+  status: active
+  statement: 選んだ状態に申請が無いときは状態に応じて「承認待ちの申請はありません」「承認済みの申請はありません」「申請はありません」、検索に一致する申請が無いときは「検索条件に一致する申請はありません」が表示される
 - id: sessions.participation.review.bulk-reject
   kind: behavior
   status: active

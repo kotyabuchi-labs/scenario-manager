@@ -58,6 +58,9 @@ const overview = {
   data: undefined,
   isLoading: false,
   isError: false,
+  isFetching: false,
+  isPlaceholderData: false,
+  errorUpdateCount: 0,
   refetch: vi.fn<HistoryListProps['overview']['refetch']>(),
 } satisfies HistoryListProps['overview'];
 

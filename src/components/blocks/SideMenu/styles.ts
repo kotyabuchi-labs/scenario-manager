@@ -29,6 +29,8 @@ export const panel = css({
   top: '0',
   bottom: '0',
   left: '0',
+  // 選択中の面（SelectionIndicator）を項目の背面に置く
+  isolation: 'isolate',
   display: 'flex',
   flexDirection: 'column',
   gap: '2.5',
@@ -143,6 +145,10 @@ export const item = cva({
         bg: 'bg.muted',
         color: 'text.title',
         fontWeight: 'semibold',
+        // 滑る面（SelectionIndicator）があるときは、項目側の面を出さない
+        '[data-indicator=ready] &': {
+          bg: 'transparent',
+        },
       },
       false: {
         color: 'text.body',

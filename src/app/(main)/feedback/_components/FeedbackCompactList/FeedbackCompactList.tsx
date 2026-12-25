@@ -19,7 +19,7 @@ import {
 } from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { Badge } from '@/components/elements/badge';
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { FeedbackWithUser } from '../../interface';
@@ -38,6 +38,7 @@ type FeedbackCompactListProps = {
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   onRetry?: () => void;
+  isRetrying?: boolean;
 };
 
 /** 詳細の横に、一覧と同じ検索結果を縮めて表示する。 */
@@ -52,6 +53,7 @@ export const FeedbackCompactList = ({
   isLoadingMore = false,
   onLoadMore,
   onRetry,
+  isRetrying = false,
 }: FeedbackCompactListProps) => {
   const titleId = useId();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -135,10 +137,10 @@ export const FeedbackCompactList = ({
       ) : null}
       {onRetry ? (
         <div role="alert" className={styles.notice}>
-          <p>一覧を取得できませんでした。もう一度お試しください。</p>
-          <Button type="button" size="sm" onClick={onRetry}>
-            再試行
-          </Button>
+          <p>
+            フィードバックの一覧を取得できませんでした。もう一度お試しください。
+          </p>
+          <RetryButton onClick={onRetry} loading={isRetrying} />
         </div>
       ) : null}
       {!isLoading && !onRetry && feedbacks.length === 0 ? (

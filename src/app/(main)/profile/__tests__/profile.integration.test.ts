@@ -326,7 +326,10 @@ describe.sequential('プロフィールの更新', () => {
           await asUser(fixture, 'creator-only', () =>
             updateProfile({ ...values, userName: taken }),
           ),
-        ).toEqual({ success: false, error: { message: TAKEN } });
+        ).toEqual({
+          success: false,
+          error: { message: TAKEN, field: 'userName' },
+        });
         const direct = await fixture.actors['creator-only'].client
           .from('users')
           .update({ user_name: taken })

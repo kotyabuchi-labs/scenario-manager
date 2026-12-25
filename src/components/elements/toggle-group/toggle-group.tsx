@@ -2,6 +2,8 @@
 
 import { ToggleGroup as ArkToggleGroup } from '@ark-ui/react/toggle-group';
 
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
+import { host } from '@/components/elements/selection-indicator/styles';
 import { toggleGroup } from '@/styled-system/recipes';
 
 import type { ControlSize } from '@/styles/recipes/input';
@@ -92,8 +94,11 @@ export const ToggleGroup = ({
       }}
       multiple={multiple}
       disabled={disabled}
-      className={className ? `${classes.root} ${className}` : classes.root}
+      className={`${classes.root} ${multiple ? '' : host} ${className ?? ''}`}
     >
+      {!multiple && (
+        <SelectionIndicator tone={variant === 'wrapped' ? 'raised' : 'white'} />
+      )}
       {items.map((item) => (
         <ArkToggleGroup.Item
           key={item.value}

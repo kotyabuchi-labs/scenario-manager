@@ -28,11 +28,15 @@ describe('updateProfile の失敗', () => {
     getUser.mockResolvedValue({ success: true, data: '01HUSER' });
   });
 
-  const expectFixedMessage = async (error: object, message: string) => {
+  const expectFixedMessage = async (
+    error: object,
+    message: string,
+    field?: 'userName',
+  ) => {
     save.mockResolvedValue({ data: null, error });
     expect(await updateProfile(INPUT)).toEqual({
       success: false,
-      error: { message },
+      error: field ? { message, field } : { message },
     });
   };
 
@@ -55,6 +59,7 @@ describe('updateProfile の失敗', () => {
     await expectFixedMessage(
       duplicate('users_user_name_unique'),
       'このユーザーIDは既に使用されています',
+      'userName',
     );
     await expectFixedMessage(
       duplicate('users_auth_user_id_unique'),

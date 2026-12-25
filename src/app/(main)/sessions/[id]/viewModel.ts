@@ -8,6 +8,7 @@ import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
 import { ParticipantStatuses, SessionVisibilities } from '@/db/enum';
 import { getPageViewerId } from '@/lib/pageViewerId';
+import { canViewSessionLinks } from '@/lib/sessionLinks';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
@@ -80,17 +81,27 @@ export const toSessionDetailView = (
         image: participant.user.image,
       },
     })),
-  links: session.links.map(
-    ({ linkId, linkType, url, label, sessionId, createdAt, updatedAt }) => ({
-      linkId,
-      linkType,
-      url,
-      label,
-      sessionId,
-      createdAt,
-      updatedAt,
-    }),
-  ),
+  links: canViewSessionLinks(userRole, session.participants, currentUserId)
+    ? session.links.map(
+        ({
+          linkId,
+          linkType,
+          url,
+          label,
+          sessionId,
+          createdAt,
+          updatedAt,
+        }) => ({
+          linkId,
+          linkType,
+          url,
+          label,
+          sessionId,
+          createdAt,
+          updatedAt,
+        }),
+      )
+    : [],
   keeper: session.keeper
     ? { userId: session.keeper.userId, userName: session.keeper.userName }
     : null,

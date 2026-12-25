@@ -1,6 +1,7 @@
 import { type ComponentProps, useState } from 'react';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import { waitForMockRetry } from '../../../../../.storybook/mocks/actionDelay';
 import { mockScenarioReviews } from '../../../../../.storybook/mocks/scenarioReviews';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
 import {
@@ -50,6 +51,12 @@ const ScenarioDetailPagePreview = ({
       ];
   const listProps = useScenarioListFixture(items, hasMoreList);
   const [isListFailed, setIsListFailed] = useState(Boolean(listFetchError));
+  const [isListRetrying, setIsListRetrying] = useState(false);
+  const handleListRetry = async () => {
+    setIsListRetrying(true);
+    await waitForMockRetry();
+    setIsListFailed(false);
+  };
 
   return (
     <ScenarioShell
@@ -64,7 +71,8 @@ const ScenarioDetailPagePreview = ({
                   ? { scenarios: [], totalCount: 0 }
                   : {}),
                 hasMore: false,
-                onRetry: () => setIsListFailed(false),
+                onRetry: handleListRetry,
+                isRetrying: isListRetrying,
               }
             : {})}
           systems={systems}
