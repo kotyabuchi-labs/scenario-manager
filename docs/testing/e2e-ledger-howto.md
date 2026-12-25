@@ -362,7 +362,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 ```
 
-書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や main の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
+書き出しの出力や失敗の証跡に出る `approvalRequest.entry` を、管理者に repo variable `E2E_LEDGER_REBASELINE_APPROVAL` の配列へ足してもらう。push や develop の取り込みでは、増えた集合が変わらない限り登録し直さなくてよい。承認の形と手順は [UI操作の抽出](e2e-surface.md) の「台帳の作り直し」。
 
 ## criteria とテストを結ぶ
 

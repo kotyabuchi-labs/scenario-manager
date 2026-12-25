@@ -28,7 +28,6 @@ export const gitRead = (
   args: string[],
   input?: string,
   maxBuffer = MAX_GIT_OUTPUT_BYTES,
-  options?: { rejectStderr: true },
 ) => {
   const env = { ...process.env };
   for (const key of Object.keys(env))
@@ -57,11 +56,7 @@ export const gitRead = (
       stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     },
   );
-  if (
-    result.error ||
-    result.status !== 0 ||
-    (options?.rejectStderr && result.stderr.length > 0)
-  )
+  if (result.error || result.status !== 0)
     throw new Error(`Gitの読み取りに失敗しました: ${args[0]}`);
   return result.stdout;
 };

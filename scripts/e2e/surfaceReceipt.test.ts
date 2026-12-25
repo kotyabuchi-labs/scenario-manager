@@ -58,7 +58,7 @@ const policy = {
   head,
   staticBase: { kind: 'comparison', sha: base },
   impactBase: 'c'.repeat(40),
-  execution: 'changed-plus-smoke',
+  execution: 'direct-plus-smoke',
 } as const satisfies GithubEventPolicy;
 const artifacts = {
   inventory: 'e2e/ledger/inventory.generated.json',
@@ -256,49 +256,6 @@ describe('移行済みbaseのCI静的証跡', () => {
       root,
       expect.arrayContaining(['diff', '-U0', base, head]),
     );
-  });
-
-  it('push-bootstrapでは一致する作り直し承認があっても診断を追加できない', () => {
-    save(base, fixture);
-    put(base, artifacts.baseline, baseline);
-    save(head, { ...fixture, pending: pendingWithDiagnostic });
-    // 証跡の比較対象に差がある場合も、push-bootstrapでは追加を拒否する。
-    const pushPolicy = {
-      ...policy,
-      event: 'push',
-      eventRef: 'refs/heads/main',
-      staticBase: {
-        kind: 'push-bootstrap',
-        before: '0'.repeat(40),
-        reason: 'ZERO_BEFORE',
-      },
-      impactBase: null,
-      execution: 'full-required',
-    } satisfies GithubEventPolicy;
-    const bootstrapApproval = JSON.stringify({
-      event: pushPolicy.event,
-      repository: pushPolicy.repository,
-      ref: pushPolicy.eventRef,
-      before: pushPolicy.staticBase.before,
-      head,
-      baselineDigest: report.baselineDigest,
-    });
-    expect(() =>
-      assertSurfaceReceipt({
-        ...input,
-        policy: pushPolicy,
-        report: {
-          ...report,
-          surfacePendingDigest: surfacePendingDigest(pendingWithDiagnostic),
-        },
-        bootstrapApproval,
-        ledgerRebaselineApproval: JSON.stringify([
-          {
-            digest: pendingAdditionsDigest({ core: [], surface: surfaceKeys }),
-          },
-        ]),
-      }),
-    ).toThrow(SurfacePendingSubsetError);
   });
 
   it.each([

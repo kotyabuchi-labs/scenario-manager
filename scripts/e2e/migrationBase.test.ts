@@ -10,7 +10,7 @@ afterEach(() => {
   for (const repo of repos.splice(0)) repo.cleanup();
 });
 
-/** main 側と衝突しないよう、別のファイルを変えるコミットを作る。 */
+/** develop 側と衝突しないよう、別のファイルを変えるコミットを作る。 */
 const commitOther = (
   { git, write }: ReturnType<typeof createGithubEventGit>,
   name: string,
@@ -21,16 +21,16 @@ const commitOther = (
   return git('rev-parse', 'HEAD');
 };
 
-/** main に別の PR が入ったあと、古い分岐点の PR をマージした履歴を作る。 */
+/** develop に別の PR が入ったあと、古い分岐点の PR をマージした履歴を作る。 */
 const createQueueHistory = () => {
   const repo = createGithubEventGit();
   repos.push(repo);
   const { git, commit } = repo;
   const forkPoint = commit('fork point');
-  const mainTip = commit('other PR merged');
+  const developTip = commit('other PR merged');
   git('checkout', '--quiet', '-b', 'feature', forkPoint);
   const prHead = commitOther(repo, 'PR change');
-  git('checkout', '--quiet', '--detach', mainTip);
+  git('checkout', '--quiet', '--detach', developTip);
   git(
     '-c',
     'core.hooksPath=',
@@ -42,11 +42,11 @@ const createQueueHistory = () => {
     prHead,
   );
   const merged = git('rev-parse', 'HEAD');
-  return { ...repo, forkPoint, mainTip, prHead, merged };
+  return { ...repo, forkPoint, developTip, prHead, merged };
 };
 
 const policyOf = (
-  event: 'push' | 'merge_group' | 'pull_request' | 'schedule',
+  event: 'merge_group' | 'pull_request' | 'workflow_dispatch',
   base: string,
   head: string,
 ) =>
@@ -54,35 +54,32 @@ const policyOf = (
     event,
     head,
     staticBase:
-      event === 'schedule'
+      event === 'workflow_dispatch'
         ? { kind: 'self', sha: head }
         : { kind: 'comparison', sha: base },
   }) as GithubEventPolicy;
 
 describe('移行記録を引く比較元', { timeout: 30_000 }, () => {
-  it.each([
-    'merge_group',
-    'push',
-  ] as const)('%sでPRをマージしたコミットはPRの分岐点で引く', (event) => {
-    const { root, forkPoint, mainTip, merged } = createQueueHistory();
+  it('キューでPRをマージしたコミットはPRの分岐点で引く', () => {
+    const { root, forkPoint, developTip, merged } = createQueueHistory();
     expect(
       resolveMigrationBase({
         root,
-        base: mainTip,
+        base: developTip,
         head: merged,
-        policy: policyOf(event, mainTip, merged),
+        policy: policyOf('merge_group', developTip, merged),
       }),
     ).toBe(forkPoint);
   });
 
-  it('mainを取り込み済みのPRのマージは比較元そのものになる', () => {
+  it('developを取り込み済みのPRのマージは比較元そのものになる', () => {
     const repo = createGithubEventGit();
     repos.push(repo);
     const { git, commit } = repo;
-    const mainTip = commit('main tip');
-    git('checkout', '--quiet', '-b', 'feature', mainTip);
+    const developTip = commit('develop tip');
+    git('checkout', '--quiet', '-b', 'feature', developTip);
     const prHead = commit('PR change');
-    git('checkout', '--quiet', '--detach', mainTip);
+    git('checkout', '--quiet', '--detach', developTip);
     git(
       '-c',
       'core.hooksPath=',
@@ -97,31 +94,11 @@ describe('移行記録を引く比較元', { timeout: 30_000 }, () => {
     expect(
       resolveMigrationBase({
         root: repo.root,
-        base: mainTip,
+        base: developTip,
         head: merged,
-        policy: policyOf('push', mainTip, merged),
+        policy: policyOf('merge_group', developTip, merged),
       }),
-    ).toBe(mainTip);
-  });
-
-  it('pushで第1親が比較元でないコミットは比較元のまま引く', () => {
-    const { root, forkPoint, merged, prHead } = createQueueHistory();
-    expect(
-      resolveMigrationBase({
-        root,
-        base: forkPoint,
-        head: merged,
-        policy: policyOf('push', forkPoint, merged),
-      }),
-    ).toBe(forkPoint);
-    expect(
-      resolveMigrationBase({
-        root,
-        base: forkPoint,
-        head: prHead,
-        policy: policyOf('push', forkPoint, prHead),
-      }),
-    ).toBe(forkPoint);
+    ).toBe(developTip);
   });
 
   it('キューの組がマージコミットでなければ、比較元に戻さず止める', () => {
@@ -136,15 +113,15 @@ describe('移行記録を引く比較元', { timeout: 30_000 }, () => {
     ).toThrow('マージキューの組');
   });
 
-  it('PR・定期実行・ローカルは比較元のまま引く', () => {
-    const { root, mainTip, merged } = createQueueHistory();
+  it('PR・全件・ローカルは比較元のまま引く', () => {
+    const { root, developTip, merged } = createQueueHistory();
     for (const policy of [
-      policyOf('pull_request', mainTip, merged),
-      policyOf('schedule', mainTip, merged),
+      policyOf('pull_request', developTip, merged),
+      policyOf('workflow_dispatch', developTip, merged),
       undefined,
     ])
       expect(
-        resolveMigrationBase({ root, base: mainTip, head: merged, policy }),
-      ).toBe(mainTip);
+        resolveMigrationBase({ root, base: developTip, head: merged, policy }),
+      ).toBe(developTip);
   });
 });
