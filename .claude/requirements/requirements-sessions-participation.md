@@ -68,7 +68,7 @@
 - id: sessions.participation.access.member-controls-manager-only
   kind: behavior
   status: planned
-  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、主催者にだけ表示される
+  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、作成者と GM のどちらにも表示され、ほかの利用者には表示されない
 - id: sessions.participation.access.private-fields-db
   kind: authorization
   status: active
