@@ -5,6 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { updateProfile } from '../actions';
+import { PolicyLinks } from './PolicyLinks';
 import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
 import { ProfileFormFooter } from './ProfileFormFooter';
@@ -13,7 +14,6 @@ import { PROFILE_SAVE_FAILED_MESSAGE } from './schema';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
-import { PolicyLinks } from '@/components/blocks/PolicyLinks';
 import { saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { ComponentProps } from 'react';

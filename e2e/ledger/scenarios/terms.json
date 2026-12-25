@@ -33,12 +33,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:9a77ae3a8ab89e2ec68c3a20346f6243f6adc9284bc7b52643c85e8dfb9fff39",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:9871771a998704b791b547bb5d90a75abcb47aaefb7dcbd55dcef2690cd76974",
+            "target": "surface:6fc2100140aeb18088825af790b3bf591c0cffd317aa4d84bb2da9849d21e7f1",
             "aspect": "render",
             "layer": "storybook"
           }

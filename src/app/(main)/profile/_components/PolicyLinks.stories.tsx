@@ -1,13 +1,10 @@
-import { fn } from 'storybook/test';
-
 import { PolicyLinks } from './PolicyLinks';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Blocks/PolicyLinks',
+  title: 'Pages/Profile/設定/Components/PolicyLinks',
   component: PolicyLinks,
-  args: { onNavigate: fn() },
 } satisfies Meta<typeof PolicyLinks>;
 
 export default meta;

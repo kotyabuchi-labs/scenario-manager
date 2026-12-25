@@ -90,23 +90,6 @@ for (const { variant, viewport, suffix } of devices) {
         await link.scrollIntoViewIfNeeded();
         await expect(link).toBeInViewport();
       });
-
-      await test.step('クイック操作のリンクは、低い画面でも送らずに見える', async () => {
-        await page.setViewportSize({ width: viewport.width, height: 560 });
-        await openStory(page, `pages-profile-設定--default${suffix}`);
-        await page
-          .getByRole('button', { name: 'メニューを開く', exact: true })
-          .filter({ visible: true })
-          .click();
-        const link = page
-          .getByRole('region', { name: 'クイック操作', exact: true })
-          .getByRole('link', { name: 'プライバシーポリシー', exact: true })
-          .filter({ visible: true });
-        await expect(link).toHaveAttribute('href', '/privacy');
-        await expect(link).toBeInViewport({ ratio: 1 });
-        await link.click();
-        await expect(link).toHaveCount(0);
-      });
     },
   );
 }

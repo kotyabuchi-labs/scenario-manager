@@ -69,8 +69,7 @@ export const speedDialFAB_menu = cva({
     zIndex: 'localOverlay',
     width: '72',
     maxW: '[calc(100vw - 32px)]',
-    // 低い画面でも末尾の項目まで見えるよう、ボタンの上から画面の上端 16px 手前まで使う
-    maxH: '[calc(100dvh - 112px)]',
+    maxH: '[60dvh]',
     overflowY: 'auto',
     bg: 'bg.card',
     borderWidth: 'hairline',
