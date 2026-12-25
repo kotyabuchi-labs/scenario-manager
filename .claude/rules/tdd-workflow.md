@@ -117,7 +117,6 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 | `src/db/types.ts`（生成物の形のまま） | 必ず |
 | `src/db/enum.ts`・`src/db/helpers.ts` | enum・行の型を使っているとき |
 | `scripts/e2e/environmentCatalogExpected.ts`（catalog の期待値） | 必ず。値の取り方は下 |
-| `scripts/e2e/environmentCatalog.test.ts` | テーブル・列・制約・ポリシー・関数・トリガーの件数が変わるとき（件数を直書きしている） |
 | `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
 | `e2e/fixtures/legacySessionResources.ts` と `scripts/e2e/legacySessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
 
@@ -130,11 +129,13 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 
 ### テストを足すときに直すもの
 
-件数や case を直書きしている照合の道具があり、テストを足すと思わぬ場所が落ちる。テストを足す Step の対象ファイルに、当たるものを計画の時点で書く。
+case の名前や件数を直書きしている照合の道具があり、テストを足すと思わぬ場所が落ちる。テストを足す Step の対象ファイルに、当たるものを計画の時点で書く。
 
 | 直すもの | 当たるとき |
 |---------|-----------|
-| `scripts/e2e/integrationExpectations.test.ts`（必要条件の数）・`scripts/e2e/testClassification.test.ts`（検証済みの DB テストの数）・`scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイルや case を足すとき |
+| `scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイル（`*.integration.test.ts`）を足すとき |
+| `scripts/e2e/integrationExpectations.ts` の `SCHEDULE_VARIANTS` | 日程の fixture で統合テストの case や variant を足すとき |
+| `scripts/e2e/applicationIntegrationPolicy.ts` の `APPLICATION_VARIANT_ACTORS` | 参加申請の fixture で統合テストの case や variant を足すとき |
 | `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` | 通知の fixture で統合テストの case を足すとき |
 | `scripts/e2e/scenarioSearchIntegrationPolicy.ts` の `SCENARIO_SEARCH_CASES` | シナリオ検索の fixture で統合テストの case を足すとき |
 | `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES` | 通知の受け手の isolated の case を足すとき |

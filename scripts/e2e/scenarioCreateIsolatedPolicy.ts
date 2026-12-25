@@ -18,6 +18,8 @@ export const SCENARIO_CREATE_CASES: Readonly<
   'scenario-create-thumbnail-removed': { scenarios: 1, tags: 0 },
   // 登録せずに一覧へ戻る（scenarios.new.form.cancel）
   'scenario-create-cancel': { scenarios: 0, tags: 0 },
+  // 空の一覧から登録ページ・読み込みページへ移る（登録はしない）
+  'scenario-create-entry': { scenarios: 0, tags: 0 },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

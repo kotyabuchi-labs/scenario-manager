@@ -6938,6 +6938,23 @@
     {
       "file": "e2e/isolated/scenario-create.spec.ts",
       "titlePath": [
+        "合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている\"],0]",
+      "profile": "isolated",
+      "fingerprint": "4994258fb3cf207491a85da66284acec60aa20bf470cba584570baf302b4f067",
+      "serialGroup": null,
+      "caseId": "scenario-create-entry",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
         "登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される"
       ],
       "project": "chromium",
@@ -7425,6 +7442,23 @@
       "fingerprint": "cc49b31305eb53c2545f28294b708f2d0d5c3a6292bd24394622003d8b76e7f2",
       "serialGroup": null,
       "caseId": "scenario-create-cancel",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている\"],0]",
+      "profile": "isolated",
+      "fingerprint": "4994258fb3cf207491a85da66284acec60aa20bf470cba584570baf302b4f067",
+      "serialGroup": null,
+      "caseId": "scenario-create-entry",
       "variant": "creator",
       "binding": "main"
     },
@@ -8327,6 +8361,23 @@
       "serialGroup": null,
       "caseId": "storybook-feedback-element-image-error",
       "variant": "moderator-image-error-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "be901f58cb9336c464a33788ce2478852fcaac106364bfd6efe3f2fcff9080da",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-guide-move-desktop",
+      "variant": "pick-1920",
       "binding": "main"
     },
     {
@@ -10501,7 +10552,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"シナリオ一覧の空・取得の失敗・未ログインの状態で、登録・再試行・ログインの案内を操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "5c20754eda93217245c1ff8f795b10af5658ca75c76fe17d7c6ed6536212c42f",
+      "fingerprint": "12da0cd4f47d8fa6a1f94d5dc73dc67cf5fa53bd909b81cc47b4d96acb851a33",
       "serialGroup": null,
       "caseId": "storybook-scenarios-browse-states",
       "variant": "states-1920",

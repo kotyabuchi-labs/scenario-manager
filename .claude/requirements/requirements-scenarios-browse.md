@@ -484,6 +484,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: behavior
   status: active
   statement: シナリオ一覧で自分のお気に入り状態の取得に失敗した場合、各カードのお気に入りを未登録として表示せず、状態を確認できなかったことと再試行の導線を表示する
+- id: scenarios.browse.error.category-viewer-unavailable
+  kind: constraint
+  status: active
+  statement: お気に入り・プレイ済み・未プレイの条件を付けた検索の API は、認証または利用者情報の取得に失敗すると、0件の結果ではなく503を返す
 ```
 
 ## 8. 非機能要件
@@ -574,6 +578,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
 ## 9. 決定事項
 
 ```decisions
+- id: scenarios.decision.browse-favorite-unknown-on-home
+  status: accepted
+  decision: ホームの新着シナリオでは、お気に入りの状態を確認できなかったとき、カードのお気に入りを出さないだけにし、知らせと再試行は出さない
+  reason: ホームの新着は一覧への入口で、お気に入りは補助の表示にとどまるため。未登録に見せないことは一覧と同じにする
 - id: scenarios.decision.browse-no-required-condition
   status: accepted
   decision: 検索に必須の条件を置かず、条件なしでも一覧を開ける
