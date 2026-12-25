@@ -109,7 +109,7 @@ export const SessionDetailContent = ({
       mobileToc={<BrowsePanelToc sections={sections} titleRef={titleRef} />}
       aside={
         <>
-          <SessionActionCard {...actionProps} confirmedCount={confirmedCount} />
+          <SessionActionCard {...actionProps} />
           <div className={styles.detailAsideContents}>
             <div>
               <h2 id={tocTitleId} className={styles.detailTocTitle}>

@@ -1,8 +1,13 @@
-/** セッション詳細で保存したあとの表示を確かめる isolated の case。参加申請の fixture を使う。 */
+/** セッション詳細と参加で保存したあとの表示を確かめる isolated の case。参加申請の fixture を使う。 */
 export const SESSION_DETAIL_VARIANT = 'detail';
 
 /** case ごとに、操作する立場と、別の画面で見る立場。両方の構成で流す。 */
-type SessionDetailCaseDefinition = { operator: string; observer?: string };
+type SessionDetailCaseDefinition = {
+  operator: string;
+  observer?: string;
+  /** 申請者の参加行ができる case か。 */
+  hasApplicant?: true;
+};
 
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。
 export const SESSION_DETAIL_CASES: Readonly<
@@ -27,6 +32,17 @@ export const SESSION_DETAIL_CASES: Readonly<
   },
   // 存在しないセッションを開く（sessions.detail.view.not-found）
   'session-detail-not-found': { operator: 'applicant' },
+  // 申請を承認したあとに、申請者が見る（sessions.participation.review.approve-persists）
+  'session-detail-approve-persist': {
+    operator: 'creator-only',
+    observer: 'applicant',
+    hasApplicant: true,
+  },
+  // 辞退したあとに、主催者が見る（sessions.participation.withdraw.persists）
+  'session-detail-withdraw-persist': {
+    operator: 'confirmed-player',
+    observer: 'creator-only',
+  },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

@@ -13,4 +13,16 @@ describe('RouteError', () => {
     await userEvent.click(screen.getByRole('button', { name: '再試行' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
+
+  it('再試行の結果を待つ間は、もう一度押しても onRetry を呼ばない', async () => {
+    const onRetry = vi.fn();
+    render(
+      <RouteError message="取得に失敗しました" onRetry={onRetry} pending />,
+    );
+
+    const retry = screen.getByRole('button', { name: /再取得中/ });
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(retry);
+    expect(onRetry).not.toHaveBeenCalled();
+  });
 });

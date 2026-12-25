@@ -20,6 +20,18 @@ export const DETAIL_ACTIONS = {
   cancel: `${ACTIONS}#cancelSessionAction`,
 } as const;
 
+const REVIEW_ACTIONS =
+  'action:src/app/(main)/sessions/[id]/applications/actions.ts';
+
+/** 参加申請とその承認の Action の、台帳の入口。 */
+export const PARTICIPATION_ACTIONS = {
+  apply: `${ACTIONS}#applyToSessionAction`,
+  cancel: `${ACTIONS}#cancelApplicationAction`,
+  withdraw: `${ACTIONS}#withdrawFromSessionAction`,
+  approve: `${REVIEW_ACTIONS}#approveApplicationAction`,
+  reject: `${REVIEW_ACTIONS}#rejectApplicationAction`,
+} as const;
+
 /** 名前で作ったセッションの行・参加者・リンクを、作成者の JWT で読み直す道具を返す。 */
 export const sessionReader = (
   { actors, search, journal }: ScenarioSearchIntegrationFixture,

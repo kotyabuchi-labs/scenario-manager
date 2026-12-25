@@ -1,0 +1,227 @@
+[
+  {
+    "target": "surface:afa704f598aef5e31a98b55d690e5ccd2816192cda979f858a55835b164aafa5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、申請者の名前のリンクは、その人のプロフィールのページにつながる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a10823b90060270ec5c061134be9a67279d3d1d87e369bd68956daa34b322849",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、並び替えで「古い順」を選ぶと、申請が申請日時の古い順に並び直す。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5ba28c654c9ded5b65f7057cb7e71afa1833ac277937da0b21b1ee73059e407d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、「承認する」を押すと、その人の申請を承認したことが表示される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fb6ce9f9f68176b085774def0d4a8d5097292278ad60a1a512e45db00806a9e2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、「拒否する」を押すと、その人の申請を拒否してよいかの確認が開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:19e1f31bb3f801e6fe81e6b95e4f84cc7a00cd251b4a1cc66da1463eed46c5b7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、拒否の確認を開いてEscを押すと、確認が閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bec8729f3063f1b830a4fe39ba53950468e269ab5cbd0b575a99bfc6911d6fd3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、拒否の確認をEscで閉じたあと、同じ申請の「拒否する」から確認をもう一度開ける。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7d789928d85eb65b128c56501720263d0ea50121ea3b8c2ef4e22fff772d6afb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、拒否の確認で「キャンセル」を押すと確認が閉じ、申請は残ったまま、拒否の知らせも出ない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7947da2ac2c2726b8c22a19a0ae455017ebd7adc6d4f6d2e94213afa11131b98",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、拒否の確認で「拒否する」を押すと確認が閉じ、その人の申請を拒否したことが表示される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e50399cb4ee8853881939cbcf5e80528129a07726aec4134ed2fffab942526f0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "権限を確認できなかったときのStoryで「再試行」を押すと、ページを読み直す。",
+        "basis": [
+          "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "retry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

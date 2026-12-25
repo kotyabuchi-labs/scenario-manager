@@ -1,0 +1,690 @@
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { approveApplicationAction, rejectApplicationAction } from '../actions';
+import { getApplicationSessionSummary, getApplications } from '../adapter';
+import ApplicationsPage from '../page';
+
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import {
+  applicant,
+  CREATOR_ID,
+  gm,
+  holdResponse,
+  player,
+} from '@/__tests__/helpers/sessionDetail';
+import SessionsErrorPage from '@/app/(main)/sessions/error';
+import { isSessionManager } from '@/app/(main)/sessions/participantAdapter';
+import { getPageViewerId } from '@/lib/pageViewerId';
+import { err, ok } from '@/types/result';
+
+import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type {
+  ApplicationSessionSummary,
+  ApplicationWithUser,
+} from '../interface';
+
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn(), refresh }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('../actions', () => ({
+  approveApplicationAction: vi.fn(),
+  rejectApplicationAction: vi.fn(),
+}));
+vi.mock('../adapter', () => ({
+  getApplications: vi.fn(),
+  getApplicationSessionSummary: vi.fn(),
+}));
+vi.mock('@/app/(main)/sessions/participantAdapter', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/app/(main)/sessions/participantAdapter')
+  >()),
+  isSessionManager: vi.fn(),
+}));
+vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
+
+vi.setConfig({ testTimeout: 15_000 });
+
+// 詳細へ戻る先を組み立てるため、モックの ID ではなく正しい形の ID を使う
+const id = '01JSXSXN000000000000000001';
+const FAILED = '保存に失敗しました';
+
+const summary: ApplicationSessionSummary = {
+  sessionName: '深淵の呼び声',
+  sessionPhase: 'RECRUITING',
+  scheduleDate: null,
+  maxParticipantCount: 4,
+  remainingSeatCount: 2,
+  scheduleTimeBlocks: [],
+};
+
+const createApplication = (
+  nickname: string,
+  userName: string,
+  appliedAt: string,
+  overrides: Partial<ApplicationWithUser> = {},
+): ApplicationWithUser => ({
+  sessionId: id,
+  userId: `id-${userName}`,
+  participantType: 'PLAYER',
+  participantStatus: 'PENDING',
+  applicationMessage: null,
+  appliedAt,
+  approvedAt: null,
+  ...overrides,
+  user: {
+    userId: `id-${userName}`,
+    userName,
+    nickname,
+    image: null,
+    bio: null,
+  },
+});
+
+// 申請日時の順・表示名の順・ユーザー名の順が、どれも互いに違うように並べる
+const kasumi = createApplication('かすみ', 'zoe', '2026-03-01T10:00:00Z', {
+  applicationMessage: '初めてですが参加したいです',
+});
+const aoi = createApplication('あおい', 'mint', '2026-03-02T13:03:00Z', {
+  participantType: 'SPECTATOR',
+});
+const sakura = createApplication('さくら', 'amber', '2026-03-03T10:00:00Z');
+const confirmed = createApplication(
+  'たくみ',
+  'takumi',
+  '2026-03-04T10:00:00Z',
+  { participantStatus: 'CONFIRMED' },
+);
+const watcher = createApplication('なぎさ', 'nagisa', '2026-02-28T10:00:00Z', {
+  participantType: 'SPECTATOR',
+  participantStatus: 'CONFIRMED',
+});
+const allApplications = [watcher, kasumi, aoi, sakura, confirmed];
+
+type OpenOptions = {
+  viewerId?: string | null;
+  applications?: ApplicationWithUser[];
+  overrides?: Partial<ApplicationSessionSummary>;
+  searchParams?: string;
+};
+
+/** 参加申請の管理画面を、DB からの取得だけを差し替えて開く。もう一度呼ぶと開き直す。 */
+const open = async ({
+  viewerId = CREATOR_ID,
+  applications = allApplications,
+  overrides = {},
+  searchParams = '',
+}: OpenOptions = {}) => {
+  cleanup();
+  vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
+  vi.mocked(getApplications).mockResolvedValue(ok(applications));
+  vi.mocked(getApplicationSessionSummary).mockResolvedValue(
+    ok({ ...summary, ...overrides }),
+  );
+  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+  const load = async () => (
+    <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
+      {await ApplicationsPage({ params: Promise.resolve({ id }) })}
+    </NuqsTestingAdapter>
+  );
+  const { rerender } = await renderRoute(load, SessionsErrorPage);
+  return {
+    onUrlUpdate,
+    /** 保存したあとにサーバーから届く、新しい一覧に替える。 */
+    refresh: async (
+      saved: ApplicationWithUser[],
+      remainingSeatCount = summary.remainingSeatCount,
+    ) => {
+      vi.mocked(getApplications).mockResolvedValue(ok(saved));
+      vi.mocked(getApplicationSessionSummary).mockResolvedValue(
+        ok({ ...summary, ...overrides, remainingSeatCount }),
+      );
+      const page = await load();
+      act(() => rerender(page));
+    },
+  };
+};
+
+const list = () => within(screen.getByRole('region', { name: '参加申請' }));
+const heading = () =>
+  screen.getByRole('heading', { level: 1, name: '参加申請' });
+const names = () =>
+  list()
+    .queryAllByRole('article')
+    .map((card: HTMLElement) =>
+      card.getAttribute('aria-label')?.replace('さんの申請', ''),
+    );
+const card = (name: string) =>
+  list().getByRole('article', { name: `${name}さんの申請` });
+const status = (label: string) =>
+  screen.getByRole('radio', { name: new RegExp(`^${label}`) });
+/** 絞り込みに出る件数 */
+const count = (label: string) =>
+  Number(status(label).closest('label')?.textContent?.match(/\d+/)?.[0]);
+const seat = () => screen.getByRole('meter', { name: 'プレイヤーの席' });
+const approveButton = (name: string) =>
+  screen.getByRole('button', { name: `${name}の申請を承認する` });
+const rejectButton = (name: string) =>
+  screen.getByRole('button', { name: `${name}の申請を拒否する` });
+const openReject = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) => {
+  await user.click(rejectButton(name));
+  const dialog = await screen.findByRole('alertdialog', {
+    name: `${name}さんの申請を拒否しますか？`,
+  });
+  return {
+    dialog,
+    press: (button: string) =>
+      user.click(within(dialog).getByRole('button', { name: button })),
+  };
+};
+
+beforeEach(() => {
+  mockVisibleClientRects();
+  vi.stubGlobal(
+    'ResizeObserver',
+    vi.fn(function ResizeObserver() {
+      return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+    }),
+  );
+  vi.mocked(isSessionManager).mockImplementation(async (_, userId) =>
+    [CREATOR_ID, gm.userId].includes(userId),
+  );
+  return () => {
+    vi.restoreAllMocks();
+    vi.resetAllMocks();
+    vi.unstubAllGlobals();
+  };
+});
+
+describe('参加申請の管理画面を開ける人', () => {
+  it(
+    '未ログインなら、申請を取得せずにログインの案内を出す',
+    {
+      meta: {
+        criteria: ['sessions.participation.access.applications-page-login'],
+      },
+    },
+    async () => {
+      await open({ viewerId: null });
+
+      expect(
+        screen.getByText('参加申請を管理するにはログインが必要です'),
+      ).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'ログイン / 新規登録' }),
+      ).toBeEnabled();
+      expect(getApplications).not.toHaveBeenCalled();
+      expect(screen.queryByRole('article')).toBeNull();
+    },
+  );
+
+  it(
+    '作成者でも GM でもない人は、申請を取得せずにセッションの詳細へ移る',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.access.applications-page-manager-only',
+        ],
+      },
+    },
+    async () => {
+      for (const viewerId of [
+        player.userId,
+        applicant.userId,
+        'id-無関係の人',
+      ]) {
+        await expect(open({ viewerId })).rejects.toMatchObject({
+          digest: expect.stringMatching(
+            new RegExp(`^NEXT_REDIRECT;[a-z]+;/sessions/${id};`),
+          ),
+        });
+      }
+      expect(getApplications).not.toHaveBeenCalled();
+
+      for (const viewerId of [CREATOR_ID, gm.userId]) {
+        await open({ viewerId });
+        expect(names()).not.toHaveLength(0);
+      }
+    },
+  );
+
+  it(
+    '主催者かを確認できなければ、詳細へ移さず、確認できなかったことと再試行を出す',
+    {
+      meta: {
+        criteria: ['sessions.participation.error.manager-check'],
+        commonEvidence: ['applications-permission-check-retry'],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(isSessionManager).mockRejectedValueOnce(
+        new Error('connection refused: db.internal'),
+      );
+      const page = await open();
+      refresh.mockImplementation(() => page.refresh(allApplications));
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /^権限を確認できませんでした。時間をおいて再度お試しください再試行$/,
+      );
+      expect(getApplications).not.toHaveBeenCalled();
+      expect(screen.queryByText(/申請はありません/)).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: '再試行' }));
+      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+    },
+  );
+
+  it(
+    '申請の一覧を取得できなければ、読み込めなかったことと再試行を出す',
+    { meta: { criteria: ['sessions.participation.error.applications-load'] } },
+    async () => {
+      vi.mocked(getPageViewerId).mockResolvedValue(CREATOR_ID);
+      vi.mocked(getApplications).mockResolvedValue(err(new Error('接続切れ')));
+      vi.mocked(getApplicationSessionSummary).mockResolvedValue(ok(summary));
+      await renderRoute(
+        () => ApplicationsPage({ params: Promise.resolve({ id }) }),
+        SessionsErrorPage,
+      );
+
+      expect(screen.getByRole('alert')).toHaveTextContent('取得に失敗しました');
+      expect(screen.getByRole('button', { name: '再試行' })).toBeEnabled();
+    },
+  );
+});
+
+describe('参加申請の一覧', () => {
+  it(
+    '承認待ちだけを新しい順に並べ、件数を出す',
+    { meta: { criteria: ['sessions.participation.review.default-view'] } },
+    async () => {
+      await open();
+
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(status('承認待ち')).toBeChecked();
+      expect(heading().parentElement).toHaveTextContent('3件');
+    },
+  );
+
+  it(
+    'カードに申請者へのリンク・申請日時・枠・一言メッセージを出す',
+    { meta: { criteria: ['sessions.participation.review.card'] } },
+    async () => {
+      await open();
+
+      const withMessage = within(card('かすみ'));
+      expect(withMessage.getByRole('link', { name: 'かすみ' })).toHaveAttribute(
+        'href',
+        `/users/${kasumi.userId}`,
+      );
+      expect(withMessage.getByText('3月1日 19:00')).toBeVisible();
+      expect(withMessage.getByText('PL')).toBeVisible();
+      expect(withMessage.getByRole('blockquote')).toHaveTextContent(
+        '初めてですが参加したいです',
+      );
+
+      const withoutMessage = within(card('あおい'));
+      expect(withoutMessage.getByText('3月2日 22:03')).toBeVisible();
+      expect(withoutMessage.getByText('観戦')).toBeVisible();
+      expect(withoutMessage.queryByRole('blockquote')).toBeNull();
+    },
+  );
+
+  it(
+    '状態で絞り込み、選んだ状態を URL に反映する',
+    { meta: { criteria: ['sessions.participation.review.filter-status'] } },
+    async () => {
+      const user = userEvent.setup();
+      const choices = [
+        {
+          label: 'すべて',
+          from: '',
+          url: 'all',
+          shown: ['たくみ', 'さくら', 'あおい', 'かすみ', 'なぎさ'],
+        },
+        {
+          label: '承認済み',
+          from: '',
+          url: 'confirmed',
+          shown: ['たくみ', 'なぎさ'],
+        },
+        // 既定の状態を選ぶと、URL から条件が消える
+        {
+          label: '承認待ち',
+          from: '?status=confirmed',
+          url: null,
+          shown: ['さくら', 'あおい', 'かすみ'],
+        },
+      ];
+      for (const { label, from, url, shown } of choices) {
+        const { onUrlUpdate } = await open({ searchParams: from });
+        await user.click(status(label));
+
+        expect(names()).toEqual(shown);
+        await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+        expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('status')).toBe(
+          url,
+        );
+      }
+    },
+  );
+
+  it(
+    'ユーザー名か表示名の一部で検索できる',
+    { meta: { criteria: ['sessions.participation.review.search-name'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      const search = screen.getByRole('searchbox', { name: '申請者名で検索' });
+
+      await user.type(search, 'くら');
+      expect(names()).toEqual(['さくら']);
+      await user.clear(search);
+      await user.type(search, 'int');
+      expect(names()).toEqual(['あおい']);
+    },
+  );
+
+  it(
+    '新しい順・古い順・名前順に並べ替える',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.sort-newest',
+          'sessions.participation.review.sort-oldest',
+          'sessions.participation.review.sort-name',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      const sort = within(screen.getByRole('radiogroup', { name: '並び替え' }));
+      const choose = (name: string) =>
+        user.click(sort.getByRole('radio', { name }));
+
+      await choose('古い順');
+      expect(names()).toEqual(['かすみ', 'あおい', 'さくら']);
+      await choose('新しい順');
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      await choose('名前順');
+      expect(names()).toEqual(['あおい', 'かすみ', 'さくら']);
+    },
+  );
+
+  it(
+    'プレイヤーの席の使用数と上限、承認済みの観戦者の人数を出す',
+    { meta: { criteria: ['sessions.participation.review.seat-meter'] } },
+    async () => {
+      await open({ overrides: { remainingSeatCount: 3 } });
+
+      expect(screen.getByText('1 / 4')).toBeVisible();
+      expect(seat()).toHaveAttribute('aria-valuetext', '4席中1席使用');
+      // 承認待ちの観戦者（あおい）は数えない
+      expect(screen.getByText(/^観戦者 1人/)).toBeVisible();
+    },
+  );
+
+  it(
+    '申請が無いときと、検索に一致しないときで、違う案内を出す',
+    { meta: { criteria: ['sessions.participation.review.empty-by-status'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open({ applications: [confirmed] });
+      expect(list().getByText('承認待ちの申請はありません')).toBeVisible();
+
+      await open();
+      await user.type(
+        screen.getByRole('searchbox', { name: '申請者名で検索' }),
+        'いない人',
+      );
+      expect(
+        list().getByText('検索条件に一致する申請はありません'),
+      ).toBeVisible();
+      expect(names()).toEqual([]);
+    },
+  );
+});
+
+describe('申請の承認と拒否', () => {
+  it(
+    '承認すると、応答を待たずに承認済みになり、件数と席が変わる',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.approve',
+          'sessions.participation.review.done-notice',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const page = await open({ searchParams: '?status=all' });
+      const { respond } = holdResponse(approveApplicationAction);
+      await user.click(approveButton('かすみ'));
+
+      expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        kasumi.userId,
+      );
+      expect(within(card('かすみ')).getByText('承認済み')).toBeVisible();
+      expect(count('承認待ち')).toBe(2);
+      expect(count('承認済み')).toBe(3);
+      expect(seat()).toHaveAttribute('aria-valuenow', '3');
+      expect(screen.queryByText('かすみさんの申請を承認しました')).toBeNull();
+
+      await page.refresh(
+        allApplications.map((application) =>
+          application === kasumi
+            ? { ...kasumi, participantStatus: 'CONFIRMED' }
+            : application,
+        ),
+        1,
+      );
+      await respond(ok(undefined));
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'かすみさんの申請を承認しました',
+      );
+      expect(heading()).toHaveFocus();
+      expect(within(card('かすみ')).getByText('承認済み')).toBeVisible();
+      expect(seat()).toHaveAttribute('aria-valuenow', '3');
+    },
+  );
+
+  it(
+    '拒否は確認を挟み、キャンセルすると申請を残す',
+    { meta: { criteria: ['sessions.participation.review.reject-confirm'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      const { dialog, press } = await openReject(user, 'かすみ');
+      await press('キャンセル');
+
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(rejectApplicationAction).not.toHaveBeenCalled();
+      expect(names()).toContain('かすみ');
+      expect(count('承認待ち')).toBe(3);
+    },
+  );
+
+  it(
+    '拒否すると、応答を待たずに一覧と件数から消える',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.reject',
+          'sessions.participation.review.done-notice',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const page = await open();
+      const { respond } = holdResponse(rejectApplicationAction);
+      const { press } = await openReject(user, 'かすみ');
+      await press('拒否する');
+
+      expect(rejectApplicationAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        kasumi.userId,
+      );
+      await waitFor(() => expect(names()).toEqual(['さくら', 'あおい']));
+      expect(count('承認待ち')).toBe(2);
+      expect(count('すべて')).toBe(4);
+
+      await page.refresh(
+        allApplications.filter((application) => application !== kasumi),
+      );
+      await respond(ok(undefined));
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'かすみさんの申請を拒否しました',
+      );
+      await waitFor(() => expect(heading()).toHaveFocus());
+      expect(names()).toEqual(['さくら', 'あおい']);
+    },
+  );
+
+  it(
+    '承認に失敗すると、承認待ち・件数・席が元に戻り、カードにエラーを出してフォーカスを移す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.error.review',
+          'sessions.participation.a11y.review-error-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      const { respond } = holdResponse(approveApplicationAction);
+      await user.click(approveButton('かすみ'));
+      expect(names()).toEqual(['さくら', 'あおい']);
+      await respond(err({ message: FAILED }));
+
+      expect(
+        await within(card('かすみ')).findByRole('alert'),
+      ).toHaveTextContent(FAILED);
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(approveButton('かすみ')).toBeEnabled();
+      expect(count('承認待ち')).toBe(3);
+      expect(seat()).toHaveAttribute('aria-valuenow', '2');
+      expect(card('かすみ')).toHaveFocus();
+      expect(card('かすみ')).toHaveAccessibleDescription(FAILED);
+    },
+  );
+
+  it(
+    '拒否に失敗すると、承認待ちと件数が元に戻り、カードにエラーを出してフォーカスを移す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.error.reject',
+          'sessions.participation.a11y.review-error-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      const { respond } = holdResponse(rejectApplicationAction);
+      const { press } = await openReject(user, 'かすみ');
+      await press('拒否する');
+      await waitFor(() => expect(names()).toEqual(['さくら', 'あおい']));
+      await respond(err({ message: FAILED }));
+
+      expect(
+        await within(card('かすみ')).findByRole('alert'),
+      ).toHaveTextContent(FAILED);
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(rejectButton('かすみ')).toBeEnabled();
+      expect(count('承認待ち')).toBe(3);
+      await waitFor(() => expect(card('かすみ')).toHaveFocus());
+    },
+  );
+
+  it(
+    '席が埋まるとプレイヤーだけ承認できず、理由を添えて伝える',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.seat-full',
+          'sessions.participation.a11y.seat-full-reason',
+          'sessions.participation.a11y.review-button-names',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(approveApplicationAction).mockResolvedValue(ok(undefined));
+      await open({ overrides: { remainingSeatCount: 0 } });
+
+      const blocked = approveButton('かすみ');
+      expect(
+        within(card('かすみ')).getByText('プレイヤーの席が埋まっています'),
+      ).toBeVisible();
+      expect(blocked).toHaveAttribute('aria-disabled', 'true');
+      expect(blocked).toHaveAccessibleDescription(
+        'プレイヤーの席が埋まっています',
+      );
+      blocked.focus();
+      expect(blocked).toHaveFocus();
+      await user.keyboard('{Enter}');
+      await user.click(blocked);
+      expect(approveApplicationAction).not.toHaveBeenCalled();
+
+      expect(rejectButton('かすみ')).toBeEnabled();
+      expect(
+        within(card('あおい')).queryByText('プレイヤーの席が埋まっています'),
+      ).toBeNull();
+      await user.click(approveButton('あおい'));
+      expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        aoi.userId,
+      );
+    },
+  );
+
+  it(
+    '承認と拒否は、完了と中止では出さず、進行中までは出す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.in-progress-shown',
+          'sessions.participation.review.ended-hidden',
+        ],
+      },
+    },
+    async () => {
+      for (const sessionPhase of [
+        'RECRUITING',
+        'PREPARATION',
+        'IN_PROGRESS',
+      ] as const) {
+        await open({ overrides: { sessionPhase } });
+        for (const name of names()) {
+          expect(approveButton(name ?? '')).toBeEnabled();
+          expect(rejectButton(name ?? '')).toBeEnabled();
+        }
+      }
+      for (const sessionPhase of ['COMPLETED', 'CANCELLED'] as const) {
+        await open({ overrides: { sessionPhase } });
+        expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+        expect(screen.queryByRole('button', { name: /承認|拒否/ })).toBeNull();
+      }
+    },
+  );
+});

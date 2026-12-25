@@ -11,10 +11,16 @@ type RouteErrorProps = {
   message: string;
   /** Next の error.tsx が受け取る retry（サーバーから取り直して描き直す） */
   onRetry: () => void;
+  /** 呼び出し側で再試行の結果を待っているか */
+  pending?: boolean;
 };
 
 /** ルートの error.tsx で、取得に失敗したことと再試行のボタンを面の中に出す。 */
-export const RouteError = ({ message, onRetry }: RouteErrorProps) => {
+export const RouteError = ({
+  message,
+  onRetry,
+  pending = false,
+}: RouteErrorProps) => {
   const [isRetrying, startTransition] = useTransition();
 
   return (
@@ -25,7 +31,7 @@ export const RouteError = ({ message, onRetry }: RouteErrorProps) => {
           variant="outline"
           status="secondary"
           onClick={() => startTransition(onRetry)}
-          loading={isRetrying}
+          loading={isRetrying || pending}
         />
       </div>
     </BrowsePanel>

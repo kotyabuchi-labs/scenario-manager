@@ -9,6 +9,7 @@ import {
   isSessionManager,
   withdrawFromSession,
 } from '../participantAdapter';
+import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
 import {
   completeSession,
   deleteSessionLink,
@@ -55,8 +56,6 @@ import type {
 } from './schema';
 
 const logger = getAppLogger(['app', 'sessions']);
-
-const TRANSITION_DENIED_MESSAGE = '今の状態ではこの操作はできません';
 
 type SessionPhaseValue = Database['public']['Enums']['session_phase'];
 
@@ -548,7 +547,7 @@ export const completeSessionAction = async (
     }
 
     if (!validatePhaseTransition(phaseResult.data, 'COMPLETED')) {
-      return err({ message: TRANSITION_DENIED_MESSAGE });
+      return err({ message: PHASE_DENIED_MESSAGE });
     }
 
     // セッション完了（adapter経由）
@@ -610,7 +609,7 @@ export const updateSessionPhaseAction = async (
     }
 
     if (!validatePhaseTransition(phaseResult.data, phase)) {
-      return err({ message: TRANSITION_DENIED_MESSAGE });
+      return err({ message: PHASE_DENIED_MESSAGE });
     }
 
     // 楽観的ロックによるフェーズ更新（adapter経由）

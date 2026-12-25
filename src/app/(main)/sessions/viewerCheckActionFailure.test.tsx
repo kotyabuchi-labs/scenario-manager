@@ -266,7 +266,11 @@ describe('利用者を確認できないときのセッションの操作', () =
       },
     } as const;
     const card = (
-      <ApplicationCard application={application} sessionId={sessionId} />
+      <ApplicationCard
+        application={application}
+        sessionId={sessionId}
+        canReview
+      />
     );
     const operations: Operation[] = [
       {
