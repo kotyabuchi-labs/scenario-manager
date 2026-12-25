@@ -255,48 +255,6 @@ export const dialog_scenarioCard_date = css({
 });
 
 // ========================================
-// 完了ダイアログ: チェックリスト
-// ========================================
-
-export const dialog_checklist = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-});
-
-export const dialog_checklist_label = css({
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.body',
-});
-
-export const dialog_checklist_items = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1.5',
-  listStyle: 'none',
-});
-
-export const dialog_checklist_item = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
-  fontSize: 'sm',
-  color: 'text.body',
-});
-
-export const dialog_checklist_check = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  p: '1',
-  borderRadius: 'md',
-  bg: 'primary.subtle',
-  color: 'text.success',
-  flexShrink: '0',
-});
-
-// ========================================
 // 完了ダイアログ: サクセス画面
 // ========================================
 

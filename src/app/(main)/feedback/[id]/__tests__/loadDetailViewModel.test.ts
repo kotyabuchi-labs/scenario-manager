@@ -5,7 +5,7 @@ import {
   mockFeedbackElement,
 } from '../../__mocks__/feedbackDetailMocks';
 import { getFeedbackById, getFeedbackModerationInfo } from '../../adapter';
-import { getFeedbackAuth } from '../../getFeedbackAuth';
+import { getFeedbackViewer } from '../../getFeedbackViewer';
 import { getFeedbackDetailViewModel } from '../loadDetailViewModel';
 
 import { err, ok } from '@/types/result';
@@ -14,7 +14,7 @@ vi.mock('../../adapter', () => ({
   getFeedbackById: vi.fn(),
   getFeedbackModerationInfo: vi.fn(),
 }));
-vi.mock('../../getFeedbackAuth', () => ({ getFeedbackAuth: vi.fn() }));
+vi.mock('../../getFeedbackViewer', () => ({ getFeedbackViewer: vi.fn() }));
 
 /** 運営だけが DB から読める項目。 */
 const MODERATION_INFO = {
@@ -30,16 +30,9 @@ const MODERATOR_ONLY = {
 } as const;
 
 const loadAs = async (userId: string, role: 'MEMBER' | 'MODERATOR') => {
-  vi.mocked(getFeedbackAuth).mockResolvedValue({
-    user: { id: 'auth-user' },
-    supabase: {
-      rpc: () => ({
-        select: () => ({
-          maybeSingle: async () => ({ data: { user_id: userId, role } }),
-        }),
-      }),
-    },
-  } as unknown as Awaited<ReturnType<typeof getFeedbackAuth>>);
+  vi.mocked(getFeedbackViewer).mockResolvedValue(
+    ok({ userId, isModerator: role === 'MODERATOR' }),
+  );
   const viewModel = await getFeedbackDetailViewModel(
     mockFeedbackDetail.feedbackId,
     Promise.resolve({}),

@@ -2,14 +2,12 @@ import { notFound } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { getFeedbackById, getFeedbackModerationInfo } from '../adapter';
-import { getFeedbackAuth } from '../getFeedbackAuth';
+import { getFeedbackViewer } from '../getFeedbackViewer';
 import {
   loadFeedbackSearchParams,
   serializeFeedbackSearchParams,
 } from '../searchParams';
 
-import { Roles } from '@/db/enum';
-import { selectCurrentUser } from '@/db/helpers';
 import { isValidUlid } from '@/lib/validateUlid';
 import { ok } from '@/types/result';
 
@@ -25,17 +23,18 @@ export const getFeedbackDetailViewModel = async (
 ) => {
   if (!isValidUlid(id)) notFound();
 
-  const { supabase, user: authUser } = await getFeedbackAuth();
-  if (isNil(authUser)) return null;
-
-  const { data: user, error: userError } = await selectCurrentUser(supabase)
-    .select('user_id, role')
-    .maybeSingle();
-  if (!isNil(userError)) throw userError;
-
-  const isModerator = user?.role === Roles.MODERATOR.value;
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success) {
+    if (viewer.error.reason === 'unauthenticated') return null;
+    if (viewer.error.reason === 'unavailable') {
+      throw new Error(viewer.error.message);
+    }
+  }
+  // 初回の登録を終えていない人は null
+  const user = viewer.success ? viewer.data : null;
+  const isModerator = user?.isModerator === true;
   const [result, moderationInfo, filters] = await Promise.all([
-    getFeedbackById(id, user?.user_id),
+    getFeedbackById(id, user?.userId),
     isModerator ? getFeedbackModerationInfo(id) : ok(null),
     loadFeedbackSearchParams(searchParams),
   ]);
@@ -64,7 +63,7 @@ export const getFeedbackDetailViewModel = async (
           appVersion: null,
           element: null,
         },
-    isAuthor: user?.user_id === feedback.userId,
+    isAuthor: user?.userId === feedback.userId,
     isLoggedIn: !isNil(user),
     isModerator,
     listQuery: serializeFeedbackSearchParams(filters),

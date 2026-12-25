@@ -241,7 +241,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 ### Step 4-3. 使わなくなったものを消す
 
 - [x] CI のイベント処理（下の1・2つ目。PR を分ける）
-- [ ] PandaCSS の証明（下の3つ目。履歴の再生 `surfaceMigrationObservation.ts` も使っているので、消せる範囲を確かめて別の PR にする）
+- [x] PandaCSS の証明（下の3つ目）。UI 台帳の v1 からの初期移行（旧 `surfaceMigrationObservation.ts` の再観測）も証明を使っていたが、移行は済んでいて、証明が成立しない今は流しても必ず止まるので、あわせて消した。移行の履歴の再生（`surfaceMigrationReplay.ts`）は残す
 
 - 対象ファイル: `test.yml` の `reuse` job と main 向けの条件、`scripts/e2e/mergeQueueReuse.ts` とテスト、main のキュー用の全件の分岐（`docs/testing/e2e-quality.md` の main のキューと `reuse` の説明、`test.yml` のコメントも）、`pull_request` の対象の main（リリースの PR は `Release gate` が確かめ、全件は同じ SHA で流してあるため）、`feat/ui-local-test-prerequisite` の指定
 - `scripts/e2e/githubEvent.ts`・`githubEventSchema.ts`・`migrationBase.ts` などの `push`・`schedule` の分岐と、push 専用の外部承認（`E2E_LEDGER_BOOTSTRAP_APPROVAL` のうち push の分）、`docs/testing/e2e-quality.md` のその説明を消す。全件は `workflow_dispatch` だけになったため
@@ -249,9 +249,9 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Review Checkpoint: Batch 4
 
-- [ ] `git grep -nE "origin/main|main (から|に|へ|を|との)|--base main"` の残りが、リリース・hotfix と過去の記録だけ。検索に出ない前提（本番 DB への適用、Issue を閉じる時期）は、上の表で1つずつ確かめる
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・actionlint が通過
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] `git grep -nE "origin/main|main (から|に|へ|を|との)|--base main"` の残りが、リリース・hotfix と過去の記録だけ。検索に出ない前提（本番 DB への適用、Issue を閉じる時期）は、上の表で1つずつ確かめる
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm test:e2e-tools`・actionlint が通過
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 5: 最初のリリースで通し確認
 

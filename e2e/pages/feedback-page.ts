@@ -9,8 +9,6 @@ import type { Locator, Page } from '@playwright/test';
  * フィードバック一覧ページのPage Object
  */
 export class FeedbackPage extends BasePage {
-  readonly heading: Locator;
-  readonly searchInput: Locator;
   readonly newPostButton: Locator;
   readonly postDialog: Locator;
   readonly categoryOptions: Locator;
@@ -25,13 +23,6 @@ export class FeedbackPage extends BasePage {
     const results = page.getByRole('region', {
       name: 'みんなのフィードバック',
       exact: true,
-    });
-    this.heading = results.getByRole('heading', {
-      level: 1,
-      name: 'みんなのフィードバック',
-    });
-    this.searchInput = results.getByRole('searchbox', {
-      name: 'フィードバックを検索',
     });
     this.newPostButton = page
       .getByRole('banner')

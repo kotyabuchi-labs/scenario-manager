@@ -17,7 +17,6 @@ import { githubEventPolicySchema } from './githubEventSchema';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
 import { IMPACT_RULES_PATH } from './loadImpactRules';
-import { type PandaProvenance, provePandaOutputs } from './pandaProvenance';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import { prepareChangedVerification } from './prepareChangedVerification';
 import {
@@ -42,7 +41,6 @@ vi.mock('./gitSnapshot', () => ({
   readSnapshotFile: vi.fn(),
 }));
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
-vi.mock('./pandaProvenance', () => ({ provePandaOutputs: vi.fn() }));
 vi.mock('./prepareVerification', () => ({
   prepareVerificationDetails: vi.fn(),
 }));
@@ -63,7 +61,6 @@ const prefix = 'test-results/quality/changed-fixture';
 const env = { ...process.env, CI: '', E2E_LEDGER_BOOTSTRAP_APPROVAL: '' };
 const readme = 'README.md';
 const generated = 'styled-system/css/index.mjs';
-const handwritten = 'src/ignored.ts';
 const artifacts = new Map<string, string>();
 const selection = impactFixture();
 const snapshot = snapshotFixture([
@@ -144,27 +141,6 @@ const configureRuntimeInputs = (inputs: InputFingerprint) => {
   vi.mocked(prepareVerificationDetails).mockResolvedValue(prepared);
   return prepared.integrationCollection;
 };
-const proof = (
-  status: PandaProvenance['status'],
-  inputs = fingerprint(),
-): PandaProvenance => ({
-  schemaVersion: 1,
-  status,
-  reason: status === 'proven' ? 'REPLAY_MATCHED' : 'OUTPUT_MISMATCH',
-  paths: [generated],
-  snapshotDigest: snapshot.digest,
-  inputDigest: inputs.digest,
-  generatorDigest: digest('generator'),
-  outputDigest: status === 'proven' ? digest('output') : null,
-  toolchain: {
-    panda: '1.8.1',
-    node: process.version,
-    platform: process.platform,
-    arch: process.arch,
-    installedLockDigest: digest('lock'),
-    cliDigest: digest('cli'),
-  },
-});
 const requiredKeys = selection.fullPlan.requirements
   .map(({ key }) => key)
   .sort();
@@ -225,7 +201,6 @@ beforeEach(() => {
   vi.mocked(readSnapshotFile).mockImplementation((_capture, _revision, path) =>
     path === IMPACT_RULES_PATH ? Buffer.from(selection.rawRules) : undefined,
   );
-  vi.mocked(provePandaOutputs).mockResolvedValue(proof('unproven'));
   vi.mocked(buildSnapshotInventories).mockReturnValue(selection.inventories);
 });
 
@@ -459,61 +434,33 @@ describe('変更選択の準備境界', () => {
     );
   });
 
-  it.each([
-    { status: 'proven', extra: false, mode: 'docs-only', ignored: [] },
-    {
-      status: 'proven',
-      extra: true,
-      mode: 'full-required',
-      ignored: [handwritten],
-    },
-    {
-      status: 'unproven',
-      extra: false,
-      mode: 'full-required',
-      ignored: [generated],
-    },
-  ] as const)('Pandaが$statusで別の未追跡入力=$extraの場合は$modeを選ぶ', async ({
-    status,
-    extra,
-    mode,
-    ignored,
-  }) => {
-    const paths = extra ? [handwritten, generated] : [generated];
+  it('版管理外の実入力があれば、文書だけの変更でも全必須へ戻る', async () => {
     const inputs = fingerprint([
       [readme, 'docs'],
-      ...paths.map((path): [string, string] => [path, 'ignored']),
+      [generated, 'ignored'],
     ]);
     configureRuntimeInputs(inputs);
     const capture = {
       snapshot: {
         ...snapshot,
-        reasons: [{ code: 'UNVERSIONED_RUNTIME_INPUT' as const, paths }],
+        reasons: [
+          { code: 'UNVERSIONED_RUNTIME_INPUT' as const, paths: [generated] },
+        ],
       },
     };
     vi.mocked(captureGitSnapshot).mockReturnValue(capture);
-    vi.mocked(provePandaOutputs).mockResolvedValue(proof(status, inputs));
     const result = await prepare();
-    expect(result.decision.mode).toBe(mode);
-    expect(vi.mocked(buildSnapshotInventories)).toHaveBeenCalledExactlyOnceWith(
-      capture,
-      status === 'proven' ? [generated] : [],
-    );
+    expectFull(result, 'UNVERSIONED_RUNTIME_INPUT');
     expect(
       result.decision.reasons
         .filter(({ code }) => code === 'UNVERSIONED_RUNTIME_INPUT')
         .flatMap(({ changedPaths }) => changedPaths),
-    ).toEqual(ignored);
-    expect(receipt('generated-inputs')).toEqual(proof(status, inputs));
-    expect(receipt('decision')).toEqual(result.decision);
-    if (mode === 'docs-only') expect(result.effective).toBeNull();
+    ).toEqual([generated]);
   });
 
-  it('強制全件ではPanda再生成を始めず、全必須の根拠を保存する', async () => {
+  it('強制全件では全必須の根拠を保存する', async () => {
     expectFull(await prepare(true), 'FORCED_FULL');
-    expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
     expect(vi.mocked(selectedPreparation)).not.toHaveBeenCalled();
-    expect(receipt('generated-inputs')).toBeNull();
     expect(vi.mocked(collectStaticState)).toHaveBeenCalledExactlyOnceWith(
       root,
       revisions,
@@ -636,12 +583,8 @@ describe('変更選択の準備境界', () => {
       expect(result.decision.mode).toBe(
         deferRunnerSelection ? 'direct' : 'docs-only',
       );
-      expect(vi.mocked(provePandaOutputs)).toHaveBeenCalledTimes(
-        deferRunnerSelection ? 0 : 1,
-      );
     } else {
       expectFull(result, 'FORCED_FULL');
-      expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
     }
   });
 
@@ -676,8 +619,6 @@ describe('変更選択の準備境界', () => {
     expect(planned.decision.mode).toBe('direct');
     // 直接関係するケースが無ければ、ここでは空のまま渡し、固定smokeは分割で足す。
     expect(planned.effective).toBeNull();
-    // 生成物の由来が証明できるかで選ぶケースが変わらないよう、証明を使わない。
-    expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
     const local = await prepareChangedVerification({ root, prefix, env });
     expect(local.decision.mode).toBe('docs-only');
   });
@@ -698,7 +639,6 @@ describe('変更選択の準備境界', () => {
       }),
       'FORCED_FULL',
     );
-    expect(vi.mocked(provePandaOutputs)).not.toHaveBeenCalled();
     expect(vi.mocked(buildSnapshotInventories)).not.toHaveBeenCalled();
   });
 
@@ -770,7 +710,7 @@ describe('変更選択の準備境界', () => {
     vi.mocked(captureInputs).mockResolvedValueOnce(
       fingerprint([
         [readme, 'docs'],
-        [handwritten, 'new file'],
+        ['src/ignored.ts', 'new file'],
       ]),
     );
     await expect(result.checkpoint('before-run')).rejects.toThrow(

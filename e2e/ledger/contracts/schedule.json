@@ -594,12 +594,13 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "確定操作後と再編集後、operatorの再読込と別のconfirmed-player（承認済みPLAYER）のブラウザcontextで、保存した同じ複数の確定枠をセッション詳細に表示する。 作成者がセッション一覧から詳細を開くと2ペインで表示し、再読込後も保つ。左の一覧で別の詳細へ移っても一覧取得APIを呼び直さず、詳細から一覧へ戻るとスクロール位置とカードのフォーカスを戻す。主催者が募集の詳細URLを開くとセッション詳細へ、終わっていないセッションを履歴の詳細URLで開くと通常の詳細へ移る。",
+        "expectation": "確定操作後と再編集後、operatorの再読込と別のconfirmed-player（承認済みPLAYER）のブラウザcontextで、保存した同じ複数の確定枠をセッション詳細に表示する。 作成者がセッション一覧から詳細を開くと2ペインで表示し、再読込後も保つ。左の一覧で別の詳細へ移っても一覧取得APIを呼び直さず、詳細から一覧へ戻るとスクロール位置とカードのフォーカスを戻す。主催者が募集の詳細URLを開くとセッション詳細へ、終わっていないセッションを履歴の詳細URLで開くと通常の詳細へ移る。存在しないセッションの ID を開くと、見つからないことを示すページを表示する。",
         "basis": [
           "docs/plans/session-availability-confirmation-redesign.md:789",
           "docs/plans/session-availability-confirmation-redesign.md:1245",
           "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化",
-          "e2e/auth/session-routing.desktop.spec.ts"
+          "e2e/auth/session-routing.desktop.spec.ts",
+          "e2e/isolated/session-detail.spec.ts"
         ],
         "executions": [
           {
@@ -723,6 +724,30 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
               }
             ]
           }

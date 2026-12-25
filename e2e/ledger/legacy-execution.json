@@ -12,11 +12,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-      "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
       "fingerprint": "4c84dcab0f4d08e2860e10236c5066ea39faf308e500d33143de74a8b011be9c",
       "disposition": "replacement",
@@ -77,26 +72,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-      "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-      "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-      "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-      "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"募集への入口が公開募集へ遷移する\"],0]",
       "fingerprint": "203a72235ccd608c1be4f49654dbd8f2707c9cedafd88dba3e3b9abf799cd2e0",
       "disposition": "registered",
@@ -115,11 +90,6 @@
         "variant": "entries-by-device",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-      "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
@@ -1894,16 +1864,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
-      "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
-      "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"投稿モーダルの必須欄を空で送ると検証メッセージが表示される\"],0]",
       "fingerprint": "bf2b404e8aa1a0cbb05d63fef79d02b8eda8fde9ce8e252079475c2e5d723d93",
       "disposition": "registered",
@@ -1949,11 +1909,6 @@
         "binding": "main",
         "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]"
       }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
-      "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
@@ -2108,16 +2063,6 @@
         "variant": "activity-tabs",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
-      "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
-      "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
@@ -2541,16 +2486,6 @@
       "disposition": "local"
     },
     {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
-      "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
-      "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
       "fingerprint": "694305d35f3b1e94f25abba2e2cfe93e8ddb8ed0ff741566cd1d91f24eea3a6e",
       "disposition": "replacement",
@@ -2575,11 +2510,6 @@
         "variant": "navigate",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
-      "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-detail-actions.desktop.spec.ts\",[\"シナリオ詳細 認証済みアクション（PC）\",\"プレイ済みを切り替えるとログインユーザーの押下状態が保存される\"],0]",
@@ -4350,11 +4280,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-      "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
       "fingerprint": "4c84dcab0f4d08e2860e10236c5066ea39faf308e500d33143de74a8b011be9c",
       "disposition": "replacement",
@@ -4415,26 +4340,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-      "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-      "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-      "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-      "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"募集への入口が公開募集へ遷移する\"],0]",
       "fingerprint": "203a72235ccd608c1be4f49654dbd8f2707c9cedafd88dba3e3b9abf799cd2e0",
       "disposition": "registered",
@@ -4453,11 +4358,6 @@
         "variant": "entries-by-device",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-      "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
@@ -5922,16 +5822,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
-      "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
-      "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"投稿モーダルの必須欄を空で送ると検証メッセージが表示される\"],0]",
       "fingerprint": "bf2b404e8aa1a0cbb05d63fef79d02b8eda8fde9ce8e252079475c2e5d723d93",
       "disposition": "registered",
@@ -5977,11 +5867,6 @@
         "binding": "main",
         "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
-      "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
@@ -6136,16 +6021,6 @@
         "variant": "activity-tabs",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
-      "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
-      "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
@@ -6559,16 +6434,6 @@
       "disposition": "local"
     },
     {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
-      "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
-      "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
       "fingerprint": "694305d35f3b1e94f25abba2e2cfe93e8ddb8ed0ff741566cd1d91f24eea3a6e",
       "disposition": "replacement",
@@ -6593,11 +6458,6 @@
         "variant": "navigate",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
-      "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-detail-actions.spec.ts\",[\"シナリオ詳細 認証済みアクション\",\"FABメニューを開くとメニュー項目が表示される\"],0]",

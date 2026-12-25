@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { updateProfile } from './actions';
 import ErrorPage from './error';
-import ProfilePage from './page';
+import ProfilePage, { metadata } from './page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
@@ -121,6 +121,10 @@ beforeEach(setUp);
 const forEachCase = createForEachCase({ setUp, tearDown: () => {} });
 
 describe('プロフィール設定を開く', () => {
+  it('タブの題名を「プロフィール設定」にする', () => {
+    expect(metadata.title).toBe('プロフィール設定');
+  });
+
   it(
     '未ログインなら、編集の画面の代わりにログインの案内を表示する',
     { meta: { criteria: ['profile.access.guest-login-required'] } },

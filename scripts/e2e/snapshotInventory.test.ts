@@ -9,7 +9,6 @@ import { buildSnapshotInventories } from './snapshotInventory';
 import { loadProductAndStorySources, loadSource } from './source';
 import { createStablePackageSystem } from './sourceSnapshotSystem';
 
-import { createHash } from 'node:crypto';
 import {
   mkdirSync,
   mkdtempSync,
@@ -52,7 +51,6 @@ const files = {
   'tsconfig.json': config(),
   'src/app/page.ts': 'export default function Page() { return null; }',
 };
-const generated = 'styled-system/generated.ts';
 const temp = realpathSync.native(tmpdir());
 const roots: string[] = [];
 const makeFixture = (
@@ -226,41 +224,6 @@ describe('固定snapshotの同一入力の再利用', () => {
     expect(buildInventory).toHaveBeenCalledTimes(2);
   });
 
-  it.each([
-    '',
-    'export const value = 1;',
-  ])('追跡bytes %j をoverlayより優先する', (tracked) => {
-    const overlay = 'export const value = 2;';
-    const input = {
-      ...files,
-      'src/app/page.ts':
-        "import { value } from '../../styled-system/generated'; export default function Page() { return value; }",
-    };
-    const { capture } = makeFixture(
-      {
-        base: { ...input, [generated]: tracked },
-        head: input,
-        index: input,
-        working: { ...input, [generated]: overlay },
-      },
-      [{ code: 'UNVERSIONED_RUNTIME_INPUT', paths: [generated] }],
-    );
-    const { base, head, index, working } = buildSnapshotInventories(capture, [
-      generated,
-    ]);
-    const sha = (text: string) =>
-      createHash('sha256').update(text).digest('hex');
-    expect(base.source.files).toContainEqual(
-      expect.objectContaining({ path: generated, hash: sha(tracked) }),
-    );
-    expect(head.source.files).toContainEqual(
-      expect.objectContaining({ path: generated, hash: sha(overlay) }),
-    );
-    expect(index).toBe(head);
-    expect(working).toBe(head);
-    expect(buildInventory).toHaveBeenCalledTimes(2);
-  });
-
   it('読めない宣言済みpathと空ファイルを区別し、欠落がある枠を再利用しない', () => {
     const empty = { ...files, 'src/ambient.d.ts': '' };
     const missing = { ...files, 'src/ambient.d.ts': undefined };
@@ -275,21 +238,6 @@ describe('固定snapshotの同一入力の再利用', () => {
     expect(index).not.toBe(head);
     expect(working).toBe(base);
     expect(buildInventory).toHaveBeenCalledTimes(3);
-  });
-
-  it('各revisionでoverlayとのpath衝突を拒否する', () => {
-    const overlay = { ...files, [generated]: 'export {};' };
-    const { capture } = makeFixture(
-      {
-        head: { ...files, 'styled-system/Generated.ts': 'export {};' },
-        working: overlay,
-      },
-      [{ code: 'UNVERSIONED_RUNTIME_INPUT', paths: [generated] }],
-    );
-    expect(() => buildSnapshotInventories(capture, [generated])).toThrow(
-      'Unicode正規化が衝突',
-    );
-    expect(buildInventory).toHaveBeenCalledTimes(1);
   });
 
   it('依存変更をsnapshot読込前に拒否する', () => {
