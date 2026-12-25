@@ -25,7 +25,8 @@ const broadRule = rule.extend({
 const feature = rule.extend({
   targets: z.array(text),
   caseIds: z.array(id),
-  legacyPaths: z.array(impactPathSchema).default([]),
+  // 比較元の impact-rules.json を parse できるように欄だけ残す（読み手は無い）。
+  legacyPaths: z.array(impactPathSchema).optional(),
 });
 
 export const impactRulesSchema = z

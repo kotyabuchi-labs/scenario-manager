@@ -69,7 +69,6 @@ export const runLedgerCheck = async (
     baselineDigest: baselineDigest(state.baseline),
     registrations: state.registrations,
     pendingItems: state.baseline.items.length,
-    legacyTests: state.legacy.tests.length,
     ...result,
   };
   saveReport(report);

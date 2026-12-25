@@ -3,8 +3,6 @@ import { isNil } from 'ramda';
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import {
   APP_SMOKE_CASE,
-  BOOTSTRAP_SMOKE_KEY_DIGEST,
-  BOOTSTRAP_SMOKE_REVISION,
   type CiSmokeReference,
   digestLegacySmokeKeys,
   LEGACY_SMOKE_FILE,
@@ -315,18 +313,10 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       throw new Error('静的比較元のlegacy smokeを取得できません。');
     fixedSmoke = fixedPrSmoke(input, reference);
     const keyDigest = digestLegacySmokeKeys(fixedSmoke.legacyKeys);
-    if (
-      reference.kind === 'static-base'
-        ? reference.revision !== eventPolicy.staticBase.sha
-        : !reference.isBootstrap ||
-          reference.revision !== BOOTSTRAP_SMOKE_REVISION ||
-          keyDigest !== BOOTSTRAP_SMOKE_KEY_DIGEST
-    )
+    if (reference.revision !== eventPolicy.staticBase.sha)
       throw new Error('PRの固定legacy smokeの比較元が一致しません。');
     smokeReference = {
-      kind: reference.kind,
       revision: reference.revision,
-      isBootstrap: reference.isBootstrap,
       keyDigest,
     };
     const effective = projectSelection({
@@ -337,15 +327,10 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       mandatoryCaseIds: fixedSmoke.requiredCaseIds,
     });
     if (isNil(effective)) throw new Error('CI実行計画が空です。');
-    if (input.runnerSelectionFallback && reference.isBootstrap)
-      throw new Error('全件CI計画にrunnerの追加fallbackは指定できません。');
-    plan =
-      reference.isBootstrap || input.runnerSelectionFallback
-        ? nonAppPlan(fullPlan)
-        : effective.plan;
+    plan = input.runnerSelectionFallback
+      ? nonAppPlan(fullPlan)
+      : effective.plan;
     projectionReasons = [...effective.reasons];
-    if (reference.isBootstrap)
-      projectionReasons.unshift(selectionReason('FORCED_FULL'));
     if (input.runnerSelectionFallback)
       projectionReasons.unshift(
         selectionReason('RUNNER_SELECTION_UNREPRESENTABLE'),

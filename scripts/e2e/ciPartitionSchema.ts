@@ -48,9 +48,7 @@ export const ciPartitionManifestSchema = z.strictObject({
   fixedSmoke: z.strictObject({ requiredCaseIds: keys, legacyKeys: keys }),
   smokeReference: z
     .strictObject({
-      kind: z.enum(['static-base', 'approved-bootstrap-origin']),
       revision: gitShaSchema,
-      isBootstrap: z.boolean(),
       keyDigest: selectionDigestSchema,
     })
     .nullable(),
