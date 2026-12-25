@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # クラウド（Claude Code on the web）のコンテナで、Docker を使う品質ゲートの段
-# （test:integration:local・test:e2e:legacy:local・quality:changed の専用 Supabase 段）を
+# （test:integration:local・test:e2e:shared-seed:local・quality:changed の専用 Supabase 段）を
 # 回せるように準備する。PC では使わない。
 #
 # クラウドで取れると確かめてある Google の Docker Hub ミラー（mirror.gcr.io）から取り、

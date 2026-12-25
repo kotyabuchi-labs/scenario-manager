@@ -20,7 +20,7 @@ import {
 import { isDeepStrictEqual } from 'node:util';
 
 import type { Ledger } from '../../e2e/ledger/schema';
-import type { CiSmokeReference } from './ciBootstrap';
+import type { CiSmokeReference } from './ciSmokeReference';
 import type { TestRegistrations } from './testRegistrations';
 
 type ShardArtifacts = {

@@ -117,7 +117,7 @@ jobs:
           scripts/e2e/sourceIndex.test.ts
           scripts/e2e/extractors/
           scripts/e2e/selection.test.ts
-          scripts/e2e/ciBootstrap.test.ts
+          scripts/e2e/ciSmokeReference.test.ts
           scripts/e2e/surfaceInventory.test.ts
           scripts/e2e/surfacePolicy.test.ts
           scripts/e2e/surfaceSelection.test.ts

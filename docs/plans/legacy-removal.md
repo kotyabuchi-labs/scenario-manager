@@ -158,7 +158,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 9: 共有 seed の fixture と Playwright 設定の改名
 
 ### Step 9-1. fixture と設定ファイル
-- [ ] 完了
+- [x] 完了
 - `e2e/fixtures/legacy*.ts` → `sharedSeed*.ts`、`playwright.shared-seed.config.ts`、`sharedSeedSetup.ts`、環境変数・owner の caseId・`test-results/shared-seed`、対応するテストと `tdd-workflow.md`
 
 ### Review Checkpoint: Batch 9（区切りでまとめる（区切り: Batch 11））
@@ -166,12 +166,12 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 10: runner と目録のモジュールの改名
 
 ### Step 10-1. runner
-- [ ] 完了
+- [x] 完了
 - `runLegacy` → `runSharedSeed`、`legacyProjectRun`・`legacySelection`・`legacyResults`・`legacySourceGuard` → `sharedSeed*`、`package.json` のコマンド、ログの接頭辞
 
 ### Step 10-2. 目録（ファイル数が多ければ別の PR）
-- [ ] 完了
-- `legacy.ts` の残り（列挙と key）→ `testRegistrations.ts`、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
+- [x] 完了
+- `legacy.ts` の残り（列挙と key）→ `testRegistrationDiscovery.ts`（保存した目録の形を持つ `testRegistrations.ts` とは、Playwright の列挙から作る処理で責務が違うので分けた）、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
 - `ciBootstrap.ts` → `ciSmokeReference.ts`（Batch 6 で bootstrap の処理が無くなり、固定 smoke の照合だけが残った）
 
 ### Review Checkpoint: Batch 10（区切りでまとめる（区切り: Batch 11））

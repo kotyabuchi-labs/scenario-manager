@@ -215,10 +215,10 @@ test.describe('シナリオ検索', () => {
         pageSize + scenarios.length,
       );
 
-      const { legacyContextFromEnvironment } = await import(
-        '../fixtures/legacyContext'
+      const { sharedSeedContextFromEnvironment } = await import(
+        '../fixtures/sharedSeedContext'
       );
-      if (legacyContextFromEnvironment()) {
+      if (sharedSeedContextFromEnvironment()) {
         expect(totalCount).toBe(21);
         expect(scenarios).toHaveLength(1);
         await expect(scenariosPage.scenarioCards).toHaveCount(21);

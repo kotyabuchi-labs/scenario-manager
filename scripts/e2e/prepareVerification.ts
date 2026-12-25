@@ -86,7 +86,7 @@ export const prepareVerificationDetails = async (
     discover({
       root,
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     }),
     shared?.collection.isolated ??
       discover({

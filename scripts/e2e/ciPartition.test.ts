@@ -1,12 +1,12 @@
 import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
-import { APP_SMOKE_CASE } from './ciBootstrap';
 import {
   createCiPartitionManifest,
   isEmptyPlan,
   validateCiPartitionManifest,
 } from './ciPartition';
+import { APP_SMOKE_CASE } from './ciSmokeReference';
 import {
   ciPartitionFixture,
   directGapFixture,
@@ -14,7 +14,7 @@ import {
   mergeQueueFixture,
 } from './fixtures/ciPartition';
 import { githubEventPolicySchema } from './githubEventSchema';
-import { legacyKey } from './legacy';
+import { registrationKey } from './testRegistrationDiscovery';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 describe('CIの有効計画とowner分割', () => {
@@ -232,7 +232,7 @@ describe('CI固定smokeの完全性', () => {
     if (row === undefined || smoke === undefined)
       throw new Error('fixture不足');
     row.titlePath = ['別の既存test'];
-    row.key = legacyKey(row.profile, row);
+    row.key = registrationKey(row.profile, row);
     smoke.test.titlePath = row.titlePath;
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
@@ -313,6 +313,6 @@ describe('CI固定smokeの完全性', () => {
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
     );
-    expect(() => createCiPartitionManifest(input)).toThrow(/legacy smoke/u);
+    expect(() => createCiPartitionManifest(input)).toThrow(/app smoke/u);
   });
 });
