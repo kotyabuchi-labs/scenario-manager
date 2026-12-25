@@ -1,0 +1,81 @@
+[
+  {
+    "target": "rpc:get_feedback_moderation_info",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "運営が呼ぶと、指定した投稿の運営メモ・送ったときのページのURL・ブラウザの情報が1件返る。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
+          "supabase/migrations/20261224220000_get_feedback_moderation_info.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿者とほかの利用者が呼ぶと0件が返り、一覧と詳細の取得は成功して、応答に運営だけが読む値を含まない。未ログインで呼ぶと42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
+          "supabase/migrations/20261224220000_get_feedback_moderation_info.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

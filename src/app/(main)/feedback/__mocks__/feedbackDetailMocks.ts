@@ -4,6 +4,7 @@ import type {
   CommentWithUser,
   FeedbackDetail,
   FeedbackElementDetail,
+  FeedbackModerationInfo,
   MergedFeedback,
 } from '../interface';
 
@@ -58,8 +59,16 @@ export const mockMergedFeedbacks: MergedFeedback[] = [
   },
 ];
 
+/** 運営以外に渡るときの、運営だけが読む項目。 */
+export const hiddenModerationInfo: FeedbackModerationInfo = {
+  adminNote: null,
+  pageUrl: null,
+  browserInfo: null,
+};
+
 export const mockFeedbackDetail: FeedbackDetail = {
   ...exampleFeedback,
+  ...hiddenModerationInfo,
   description:
     '夜間に使用する際、画面が明るすぎて目が疲れます。\n\nセッション中は通話アプリと並べて開いたまま使うので、暗い配色があると助かります。OSの設定に合わせて自動で切り替わると嬉しいです。',
   updatedAt: '2026-11-25T10:00:00Z',
@@ -97,6 +106,7 @@ export const mockFeedbackContext = {
 
 export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
   ...feedbackWithScreenshot,
+  ...hiddenModerationInfo,
   comments: [],
   mergedFeedbacks: [],
   statusHistory: [],

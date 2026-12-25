@@ -25,6 +25,7 @@ const SECTION_LABELS = new Map([
   ['users', 'ユーザー'],
   ['profile', '設定'],
   ['about', 'サービスについて'],
+  ['privacy', 'プライバシーポリシー'],
 ]);
 
 /**

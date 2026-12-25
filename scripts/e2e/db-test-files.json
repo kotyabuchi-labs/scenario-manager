@@ -79,6 +79,10 @@
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、運営メモと送ったときの情報を運営だけに返す関数と、投稿の一覧・詳細の取得を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
       "reason": "投票の Action を利用者JWTで呼び、票と票数の保存・拒否・削除の連鎖を専用DBで検証する。"
     },
