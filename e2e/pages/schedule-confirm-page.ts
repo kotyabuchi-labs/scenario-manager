@@ -99,6 +99,25 @@ export class ScheduleConfirmPage extends BasePage {
       .getByRole('listitem');
   }
 
+  /**
+   * 今月を開いているカレンダーを、指定した日時の月（日本時間）まで送る。
+   * 選択中の日程もおすすめも無いときは今月を開くので、来月の日は月を送らないと内容が出ない。
+   */
+  async advanceCalendarFromThisMonth(iso: string) {
+    const monthIndex = (value: string) => {
+      const local = toScheduleInput(value);
+      return Number(local.slice(0, 4)) * 12 + Number(local.slice(5, 7));
+    };
+    await this.waitForReady();
+    const steps = monthIndex(iso) - monthIndex(new Date().toISOString());
+    for (let count = 0; count < steps; count += 1) {
+      await this.page
+        .getByRole('region', { name: '日程候補カレンダー', exact: true })
+        .getByRole('button', { name: '次の月', exact: true })
+        .click();
+    }
+  }
+
   /** 日程確定ページに遷移 */
   async goto(sessionId: string) {
     await this.navigate(`/sessions/${sessionId}/schedule/confirm`);

@@ -63,6 +63,7 @@ test(
           /スケジュールの提出 2 \/ 3人（[^、]+さんが未提出）/,
         ),
       ).toBeVisible();
+      await confirm.advanceCalendarFromThisMonth(timeBlock.startAt);
       await expect(calendarDay).toHaveAccessibleName(/必須参加者1\/2人/);
       await confirm.expectRecommendations([]);
     });
