@@ -172,7 +172,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 
 ### 5.4 利用規約と削除の要請
 
-読み込んだ情報の権利者が掲載に気づいて対応を求められるようにする（計画 scenario-auto-import（6a40b053） の「利用規約・通報機能」）。利用規約のページそのものは、ランディング・about の文書が正本。表紙の画像の権利の確認は [requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.submit.image-rights-confirm`。
+読み込んだ情報の権利者が掲載に気づいて対応を求められるようにする（計画 scenario-auto-import（6a40b053） の「利用規約・通報機能」）。利用規約のページと、権利者からの掲載の削除の求めは [requirements-terms.md](requirements-terms.md) が正本。表紙の画像の権利の確認は [requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.submit.image-rights-confirm`。
 
 ```criteria
 - id: scenarios.import.rights.copyright-note

@@ -17,7 +17,7 @@ describe('AboutContent', () => {
     ).toEqual([
       'できること',
       'ご意見・不具合の報告',
-      'プライバシー',
+      '利用規約とプライバシー',
       '権利表記',
     ]);
   });
@@ -66,6 +66,18 @@ describe('AboutContent', () => {
     },
   );
 
+  it(
+    '「利用規約を見る」から利用規約へ移動できる',
+    { meta: { criteria: ['terms.entry.about'] } },
+    () => {
+      render(<AboutContent years="2026" />);
+
+      expect(
+        screen.getByRole('link', { name: '利用規約を見る' }),
+      ).toHaveAttribute('href', '/terms');
+    },
+  );
+
   it.each([
     '2026',
     '2026-2027',
@@ -85,7 +97,7 @@ describe('AboutContent', () => {
     for (const [name, id] of [
       ['できること', 'sec-what'],
       ['ご意見・不具合の報告', 'sec-contact'],
-      ['プライバシー', 'sec-privacy'],
+      ['利用規約とプライバシー', 'sec-policies'],
       ['権利表記', 'sec-copyright'],
     ] as const) {
       expect(toc.getByRole('link', { name })).toHaveAttribute('href', `#${id}`);

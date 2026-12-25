@@ -5,7 +5,7 @@ import {
   ABOUT_FEATURES,
   ABOUT_FEEDBACK,
   ABOUT_INTRO,
-  ABOUT_PRIVACY,
+  ABOUT_POLICIES,
   ABOUT_RIGHTS_NOTE,
   ABOUT_SECTIONS,
   ABOUT_TOC,
@@ -21,7 +21,7 @@ type AboutContentProps = {
 };
 
 export const AboutContent = ({ years }: AboutContentProps) => {
-  const { features, contact, privacy, copyright } = ABOUT_SECTIONS;
+  const { features, contact, policies, copyright } = ABOUT_SECTIONS;
 
   return (
     <div className={documentPage.document_panel}>
@@ -80,26 +80,36 @@ export const AboutContent = ({ years }: AboutContentProps) => {
           </section>
 
           <section
-            id={privacy.id}
-            aria-labelledby={`${privacy.id}-title`}
+            id={policies.id}
+            aria-labelledby={`${policies.id}-title`}
             className={documentPage.document_section}
           >
             <h2
-              id={`${privacy.id}-title`}
+              id={`${policies.id}-title`}
               className={documentPage.document_sectionTitle}
             >
-              {privacy.label}
+              {policies.label}
             </h2>
             <div className={styles.about_contact}>
-              <p>{ABOUT_PRIVACY}</p>
-              <LinkButton
-                href="/privacy"
-                variant="subtle"
-                status="secondary"
-                size="sm"
-              >
-                プライバシーポリシーを見る
-              </LinkButton>
+              <p>{ABOUT_POLICIES}</p>
+              <div className={styles.about_policyLinks}>
+                <LinkButton
+                  href="/terms"
+                  variant="subtle"
+                  status="secondary"
+                  size="sm"
+                >
+                  利用規約を見る
+                </LinkButton>
+                <LinkButton
+                  href="/privacy"
+                  variant="subtle"
+                  status="secondary"
+                  size="sm"
+                >
+                  プライバシーポリシーを見る
+                </LinkButton>
+              </div>
             </div>
           </section>
 
