@@ -143,8 +143,7 @@ pnpm storybook      # http://localhost:6006
 | [Visual Diff](.github/workflows/pr-visual-diff.yml) | PR | 見た目が変わりうる Story を取り込み先と撮り比べ、PR の Artifacts に出す（マージの条件にはしない） |
 | [Code Duplication Check](.github/workflows/duplicates.yml) | PR | 似たコードを検出して PR にコメントする（失敗にはしない） |
 | [Deploy to Cloudflare Pages](.github/workflows/deploy-cloudflare.yml) | main への push | OpenNext でビルドして Cloudflare にデプロイし、主な画面が開くか確かめる |
-| [Full Test Kick](.github/workflows/full-test-kick.yml) | develop への push・1時間おき | 変更があれば、6時間に1回 develop の全件テストを起動する |
-| [Full Test Report](.github/workflows/full-test-report.yml) | develop の全件テストの終了 | 落ちたら Issue にまとめ、通ったら閉じる |
+| [Full Test Kick](.github/workflows/full-test-kick.yml) | develop への push・1時間おき | 変更があれば、6時間に1回 develop の全件テストを起動する（結果は Test の最後の job が Issue に知らせる） |
 | [Release Gate](.github/workflows/release-gate.yml) | `release/`・`hotfix/` から main への PR | 全件テストの証拠、main とのマージ結果、本番用のビルドを確かめる |
 
 Discord Bot は自動ではデプロイしません。[Deploy Discord Bot](.github/workflows/deploy-discord-bot.yml) を Actions の画面から main で実行します（手元の `pnpm bot:deploy` と同じ）。

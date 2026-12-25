@@ -1228,6 +1228,22 @@
       "legacy": []
     },
     {
+      "base": "0465dd1e77eb5f58c81053e06435d9bf5969ba12",
+      "policy": [
+        {
+          "deltaId": "0c2d4b869527729740ab1f6e07e1054b4646e9af51406bd725086759c6f14be7",
+          "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
+          "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        },
+        {
+          "deltaId": "b54ee52f35e52f3c5d4879889f727f9f455d532844041c27901fcae16621e6b9",
+          "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
+          "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
       "policy": [
         {
@@ -1337,7 +1353,7 @@
       "legacy": []
     },
     {
-      "base": "8d4ec47e1f9757e24f0668f88319b2e836fa1d8c",
+      "base": "3ee5367ad9831d9d310c8c0ece110b0c8a488599",
       "policy": [
         {
           "deltaId": "08852af3eef78eb31338dd296e4f7a2f251bbfb2abb8b949c79c6f8a8b0d4a6b",

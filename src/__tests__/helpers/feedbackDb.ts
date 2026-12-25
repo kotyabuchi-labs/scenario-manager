@@ -282,6 +282,20 @@ const writeRows = async (
   throw new Error(`想定していない要求です: ${request.method} ${table}`);
 };
 
+/** 運営だけに、関数から返す列 */
+const MODERATION_COLUMNS = ['admin_note', 'page_url', 'browser_info'];
+
+const readModerationInfo = (feedbackId: string | null) =>
+  state.viewer?.role === 'MODERATOR'
+    ? state.tables.feedbacks
+        .filter(({ feedback_id }) => feedback_id === feedbackId)
+        .map((post) =>
+          Object.fromEntries(
+            MODERATION_COLUMNS.map((column) => [column, post[column] ?? null]),
+          ),
+        )
+    : [];
+
 const respondWithRows = (request: Request, rows: Row[]) => {
   if (request.headers.get('accept')?.includes('vnd.pgrst.object')) {
     return rows.length === 1
@@ -313,6 +327,12 @@ const answer = async (request: Request): Promise<Response> => {
   if (name === 'rpc/create_feedback') {
     await createPost(request);
     return new Response(null, { status: 204 });
+  }
+  if (name === 'rpc/get_feedback_moderation_info') {
+    return respondWithRows(
+      request,
+      readModerationInfo(searchParams.get('p_feedback_id')),
+    );
   }
   if (!isTableName(name)) {
     throw new Error(`想定していない要求です: ${request.method} ${name}`);

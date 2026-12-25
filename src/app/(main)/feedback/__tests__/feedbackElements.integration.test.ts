@@ -9,7 +9,10 @@ import {
   readOwnPosts,
 } from '@/__tests__/helpers/feedbackPosts';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
-import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import {
+  createIntegrationAdminClient,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
@@ -255,7 +258,7 @@ describe.sequential('要素の読み書きの利用者JWT境界', () => {
             post(feedbackId),
           );
           expect(error?.code).toBe(PERMISSION_DENIED);
-          const { data } = await client
+          const { data } = await createIntegrationAdminClient()
             .from('feedbacks')
             .select('feedback_id')
             .eq('feedback_id', feedbackId);

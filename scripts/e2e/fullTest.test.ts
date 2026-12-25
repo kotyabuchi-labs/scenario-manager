@@ -215,8 +215,9 @@ describe('全件テストの結果の知らせ方', () => {
           {
             id: 3,
             head_sha: 'bad',
-            status: 'completed',
-            conclusion,
+            // 知らせる job が動いている間、その run はまだ終わっていない。
+            status: 'in_progress',
+            conclusion: null,
             created_at: '2026-12-24T06:00:00Z',
             html_url: 'https://example.com/runs/3',
           },
@@ -228,9 +229,10 @@ describe('全件テストの結果の知らせ方', () => {
       context: {
         repo: { owner: 'owner', repo: 'repo' },
         serverUrl: 'https://github.com',
-        payload: { workflow_run: { id: 3 } },
+        runId: 3,
       },
       core: { notice: vi.fn() },
+      conclusion,
     });
     return api;
   };

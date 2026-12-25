@@ -5,6 +5,7 @@ import {
   ABOUT_FEATURES,
   ABOUT_FEEDBACK,
   ABOUT_INTRO,
+  ABOUT_PRIVACY,
   ABOUT_RIGHTS_NOTE,
   ABOUT_SECTIONS,
   ABOUT_TOC,
@@ -13,34 +14,35 @@ import * as styles from './styles';
 
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { LinkButton } from '@/components/elements/link-button';
+import * as documentPage from '@/styles/documentPage';
 
 type AboutContentProps = {
   years: string;
 };
 
 export const AboutContent = ({ years }: AboutContentProps) => {
-  const { features, contact, copyright } = ABOUT_SECTIONS;
+  const { features, contact, privacy, copyright } = ABOUT_SECTIONS;
 
   return (
-    <div className={styles.about_panel}>
+    <div className={documentPage.document_panel}>
       <div className={styles.about_frame}>
         <article className={styles.about_article}>
-          <header className={styles.about_header}>
+          <header className={documentPage.document_header}>
             <span className={styles.about_logo} aria-hidden="true">
               <BookOpen />
             </span>
-            <h1 className={styles.about_title}>シナプレ管理くん</h1>
-            <p className={styles.about_intro}>{ABOUT_INTRO}</p>
+            <h1 className={documentPage.document_title}>シナプレ管理くん</h1>
+            <p className={documentPage.document_intro}>{ABOUT_INTRO}</p>
           </header>
 
           <section
             id={features.id}
             aria-labelledby={`${features.id}-title`}
-            className={styles.about_section}
+            className={documentPage.document_section}
           >
             <h2
               id={`${features.id}-title`}
-              className={styles.about_sectionTitle}
+              className={documentPage.document_sectionTitle}
             >
               {features.label}
             </h2>
@@ -56,11 +58,11 @@ export const AboutContent = ({ years }: AboutContentProps) => {
           <section
             id={contact.id}
             aria-labelledby={`${contact.id}-title`}
-            className={styles.about_section}
+            className={documentPage.document_section}
           >
             <h2
               id={`${contact.id}-title`}
-              className={styles.about_sectionTitle}
+              className={documentPage.document_sectionTitle}
             >
               {contact.label}
             </h2>
@@ -78,13 +80,37 @@ export const AboutContent = ({ years }: AboutContentProps) => {
           </section>
 
           <section
+            id={privacy.id}
+            aria-labelledby={`${privacy.id}-title`}
+            className={documentPage.document_section}
+          >
+            <h2
+              id={`${privacy.id}-title`}
+              className={documentPage.document_sectionTitle}
+            >
+              {privacy.label}
+            </h2>
+            <div className={styles.about_contact}>
+              <p>{ABOUT_PRIVACY}</p>
+              <LinkButton
+                href="/privacy"
+                variant="subtle"
+                status="secondary"
+                size="sm"
+              >
+                プライバシーポリシーを見る
+              </LinkButton>
+            </div>
+          </section>
+
+          <section
             id={copyright.id}
             aria-labelledby={`${copyright.id}-title`}
-            className={styles.about_section}
+            className={documentPage.document_section}
           >
             <h2
               id={`${copyright.id}-title`}
-              className={styles.about_sectionTitle}
+              className={documentPage.document_sectionTitle}
             >
               {copyright.label}
             </h2>

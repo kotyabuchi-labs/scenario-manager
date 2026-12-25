@@ -98,6 +98,7 @@ describe('DesktopHeader', () => {
     ['/feedback/example', 'フィードバック'],
     ['/users/u_1', 'ユーザー'],
     ['/about', 'サービスについて'],
+    ['/privacy', 'プライバシーポリシー'],
     ['/profile', '設定'],
     ['/sessions/example/schedule/availability', 'セッション'],
     ['/sessions/example/schedule/confirm', 'セッション'],
