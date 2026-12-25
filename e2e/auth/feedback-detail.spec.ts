@@ -175,36 +175,4 @@ test.describe('フィードバック一覧の投票', () => {
       await expect(card.getByRole('button', { name: /投票/ })).toBeVisible();
     },
   );
-
-  test('一覧で投票→取り消ししてもカウントが負にならない', async ({ page }) => {
-    const voteButton = listPage.getVoteButton(0);
-    const voteCount = listPage.getVoteCount(0);
-
-    const initialCount = Number.parseInt(
-      (await voteCount.textContent()) ?? '0',
-      10,
-    );
-
-    // 投票or取り消し
-    await voteButton.click();
-
-    // 少し待ってから確認
-    await page.waitForTimeout(500);
-
-    const afterCount = Number.parseInt(
-      (await voteCount.textContent()) ?? '0',
-      10,
-    );
-    expect(afterCount).toBeGreaterThanOrEqual(0);
-
-    // 元に戻す
-    await voteButton.click();
-    await page.waitForTimeout(500);
-
-    const restoredCount = Number.parseInt(
-      (await voteCount.textContent()) ?? '0',
-      10,
-    );
-    expect(restoredCount).toBe(initialCount);
-  });
 });

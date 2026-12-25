@@ -2,6 +2,22 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "base": "5da028773433600b4832d03470a8679761762004",
+      "policy": [
+        {
+          "deltaId": "89b6eddac746497bfee8d5cb2e60017204499c7257d6f347d2e0e0a5361e9a8e",
+          "reason": "未ログインの理由の文言を、ほかの保存と同じ「ログインが必要です」にそろえた。拒否して保存しないことの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-auth-viewer.md の 7"
+        },
+        {
+          "deltaId": "a00d80eaac9b139d0e90f8cac70494f80b67e98ccd7876ed68fd8eec77c4cf81",
+          "reason": "消したページが無いことを確かめるテストは足さない規約なので、テストと結ぶ約束をやめた。404 になる動きは変えていない",
+          "reference": ".claude/requirements/requirements-auth.md の auth.decision.removed-routes"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "5e895cea0714d4d0c9b8c1544206c4ca0c9f6674",
       "policy": [
         {
@@ -1694,20 +1710,21 @@
       ]
     },
     {
-      "base": "0f6f935d2d2f50745e43bd6cf281c7454becb0b9",
-      "policy": [
+      "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
         {
-          "deltaId": "89b6eddac746497bfee8d5cb2e60017204499c7257d6f347d2e0e0a5361e9a8e",
-          "reason": "未ログインの理由の文言を、ほかの保存と同じ「ログインが必要です」にそろえた。拒否して保存しないことの確かめは変えていない",
-          "reference": ".claude/requirements/requirements-auth-viewer.md の 7"
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
+          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
+          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
         },
         {
-          "deltaId": "a00d80eaac9b139d0e90f8cac70494f80b67e98ccd7876ed68fd8eec77c4cf81",
-          "reason": "消したページが無いことを確かめるテストは足さない規約なので、テストと結ぶ約束をやめた。404 になる動きは変えていない",
-          "reference": ".claude/requirements/requirements-auth.md の auth.decision.removed-routes"
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
+          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
+          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
         }
-      ],
-      "legacy": []
+      ]
     }
   ]
 }

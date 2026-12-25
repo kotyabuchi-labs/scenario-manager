@@ -131,16 +131,26 @@ test.describe('セッションライフサイクル', () => {
   });
 
   test.describe('スケジュール提出', () => {
-    test('スケジュールを追加して保存できる', async ({ page }) => {
-      availabilityPage = new AvailabilityPage(page);
-      await availabilityPage.goto(sessionId);
+    test(
+      'スケジュールを追加して保存できる',
+      {
+        tag: [
+          '@case:legacy-session-confirm-recommendation',
+          '@variant:submit-availability',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        availabilityPage = new AvailabilityPage(page);
+        await availabilityPage.goto(sessionId);
 
-      const start = getNextWeekDateTimeLocal(0, 14, 0);
-      const end = getNextWeekDateTimeLocal(0, 16, 0);
-      await availabilityPage.addTimeBlock(start, end);
-      await availabilityPage.save();
-      await expect(availabilityPage.successMessage).toBeVisible();
-    });
+        const start = getNextWeekDateTimeLocal(0, 14, 0);
+        const end = getNextWeekDateTimeLocal(0, 16, 0);
+        await availabilityPage.addTimeBlock(start, end);
+        await availabilityPage.save();
+        await expect(availabilityPage.successMessage).toBeVisible();
+      },
+    );
   });
 
   test.describe('募集締切（RECRUITING → PREPARATION）', () => {
