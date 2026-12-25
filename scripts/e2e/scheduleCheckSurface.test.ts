@@ -1,3 +1,4 @@
+import { uniq } from 'ramda';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { discover } from './discover';
@@ -244,7 +245,8 @@ export default function FeedbackPage() { return <VoteButton /> }`,
         layers: ['browser'],
         expectation: '操作結果を照合する',
         basis: ['docs/fixture.md'],
-        executions: detailCases.flatMap(({ executions }) => executions),
+        // 立場の同じ case が複数あるので、重なる実行条件は1つにする
+        executions: uniq(detailCases.flatMap(({ executions }) => executions)),
       },
     ],
     notApplicable: [],

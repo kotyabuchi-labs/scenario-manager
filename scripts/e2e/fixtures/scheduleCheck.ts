@@ -19,6 +19,7 @@ import { createScheduleExpectations } from '../scheduleCheckExpectations';
 import {
   SESSION_DETAIL_CASES,
   SESSION_DETAIL_VARIANT,
+  sessionDetailCase,
 } from '../sessionDetailIsolatedPolicy';
 import { fixture as environment } from './environment/ownership';
 
@@ -596,7 +597,9 @@ export const scheduleEvidenceFixture = () => {
                 status: 'removed',
               },
               // ログインが切れた申請と詳細の case では、申請者（actors[1]）の行ができない
-              ...(isSignedOut(entry.variant) || isDetail(entry.variant)
+              ...(isSignedOut(entry.variant) ||
+              (isDetail(entry.variant) &&
+                sessionDetailCase(entry.caseId)?.hasApplicant !== true)
                 ? [0, 2]
                 : [0, 1, 2]
               ).map((position) => ({

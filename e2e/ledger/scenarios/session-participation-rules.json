@@ -1,0 +1,478 @@
+[
+  {
+    "scenarioId": "session-participation-rules",
+    "title": "参加の申請・承認・拒否・辞退の規則",
+    "cases": [
+      {
+        "caseId": "session-participation-others-denied",
+        "title": "他人の名義の申請・他人の申請の取り消し・他人の辞退は、直接書き込んでも変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.participation.access.apply-self-only",
+          "sessions.participation.access.cancel-own-only",
+          "sessions.participation.access.withdraw-own-only"
+        ]
+      },
+      {
+        "caseId": "session-apply-not-recruiting",
+        "title": "募集中でないセッションには申請できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.participation.rule.apply-recruiting-only"]
+      },
+      {
+        "caseId": "session-apply-once",
+        "title": "同じ人の参加は1件までで、辞退した人の申請は、同じ1件が申請中に戻る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.participation.rule.one-per-user",
+          "sessions.participation.apply.reapply-after-withdraw"
+        ]
+      },
+      {
+        "caseId": "session-close-keeps-pending",
+        "title": "募集を締め切っても、承認待ちの申請は申請中のまま残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.participation.rule.pending-kept-on-close"]
+      },
+      {
+        "caseId": "session-withdraw-phase",
+        "title": "申請中か確定の参加者は、完了・中止でなければどの状態のセッションでも辞退できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.participation.rule.withdraw-not-ended",
+          "sessions.participation.rule.withdraw-ended-rejected"
+        ]
+      },
+      {
+        "caseId": "session-review-phase",
+        "title": "主催者は募集中・準備中・進行中の申請を承認・拒否でき、拒否した申請は残らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.participation.rule.review-phase",
+          "sessions.participation.rule.reject-not-recorded",
+          "sessions.participation.rule.reject-allows-reapply"
+        ]
+      },
+      {
+        "caseId": "session-review-ended",
+        "title": "完了・中止のセッションの申請は、承認も拒否もできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.participation.rule.review-phase-ended-rejected"]
+      },
+      {
+        "caseId": "session-reject-denied",
+        "title": "主催者でない人は申請を拒否できず、申請は残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.participation.access.reject-manager-only"]
+      },
+      {
+        "caseId": "session-reject-invalid",
+        "title": "形の正しくない ID の拒否は受け付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ]
+      },
+      {
+        "caseId": "session-self-confirm-denied",
+        "title": "申請者は、自分の申請を直接書き換えても確定にできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.participation.access.self-confirm-rejected"]
+      },
+      {
+        "caseId": "session-review-seats",
+        "title": "プレイヤーの確定は残りの席までで、同時に承認しても上限を超えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.participation.rule.seat-limit",
+          "sessions.participation.rule.seat-concurrent",
+          "sessions.participation.rule.seat-only-player"
+        ]
+      },
+      {
+        "caseId": "session-review-unlimited",
+        "title": "参加上限が無いセッションでは、確定した人数にかかわらずプレイヤーを承認できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.participation.rule.seat-unlimited"]
+      }
+    ]
+  }
+]
