@@ -240,7 +240,7 @@ const seedFixture = async (root: string) => {
   );
   await write(
     root,
-    'playwright.legacy-local.config.ts',
+    'playwright.shared-seed.config.ts',
     `export default { testDir: './specs' };`,
   );
   await write(root, 'specs/main.spec.ts', APP_SPEC);
@@ -352,16 +352,11 @@ const createFixture = async () => {
   const { before, base } = seed;
   // 収集済みの値は相対位置と台帳データだけを持つ。ケースの変更は独立させる。
   const state = structuredClone(seed.state);
-  const check = (
-    current: StaticState = state,
-    revision = base,
-    approval?: string,
-  ) =>
+  const check = (current: StaticState = state, revision = base) =>
     checkStaticState({
       root,
       state: current,
       revisions: { base: revision, head: base },
-      ...(approval ? { bootstrapApproval: approval } : {}),
     });
   return { root, before, base, state, check };
 };
@@ -617,7 +612,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
-  it('実登録からbootstrapした台帳をreadonlyで検査し二度目のbootstrapは拒否する', async () => {
+  it('実登録から作った台帳を、保存物を書き換えずに検査する', async () => {
     const { root, base, state, check } = await createFixture();
     const before = Object.values(ARTIFACTS).map((file) =>
       readArtifact(root, file),
@@ -829,52 +824,20 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
-  it('初回schema未導入でも承認なし・別head・別digestは通さない', async () => {
-    const { root, before, base, state, check } = await createFixture();
-    await expect(check(state, before)).rejects.toThrow('外部承認');
-    const approval = {
-      base: before,
-      head: base,
-      digest: baselineDigest(state.baseline),
-    };
-    expect(
-      (await check(state, before, JSON.stringify(approval))).isBootstrap,
-    ).toBe(true);
-    const eventPath = join(root, 'test-results/event.json');
-    await json(root, 'test-results/event.json', {
-      number: 1,
-      pull_request: {
-        base: {
-          sha: before,
-          ref: 'develop',
-          repo: { full_name: 'owner/repository' },
-        },
-        head: { sha: base },
-      },
-    });
-    vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    expect(
-      await runLedgerCheck([], root, {
-        ...process.env,
-        CI: 'true',
-        GITHUB_EVENT_NAME: 'pull_request',
-        GITHUB_EVENT_PATH: eventPath,
-        GITHUB_SHA: base,
-        GITHUB_REF: 'refs/pull/1/merge',
-        GITHUB_REPOSITORY: 'owner/repository',
-        E2E_LEDGER_BOOTSTRAP_APPROVAL: JSON.stringify(approval),
-      }),
-    ).toBe(true);
-    await expect(
-      check(state, before, JSON.stringify({ ...approval, head: before })),
-    ).rejects.toThrow('一致');
-    await expect(
-      check(
-        state,
-        before,
-        JSON.stringify({ ...approval, digest: '0'.repeat(64) }),
-      ),
-    ).rejects.toThrow('一致');
+  it('比較元に台帳の保存物が無ければ止める', async () => {
+    const { before, state, check } = await createFixture();
+    await expect(check(state, before)).rejects.toThrow(
+      `台帳の保存物がありません: ${ARTIFACTS.baseline}, ${ARTIFACTS.registrations}`,
+    );
+  });
+
+  it('比較元に登録目録だけが無くても止める', async () => {
+    const { root, state, check } = await createFixture();
+    await rm(join(root, ARTIFACTS.registrations));
+    const revision = commit(root);
+    await expect(check(state, revision)).rejects.toThrow(
+      `台帳の保存物がありません: ${ARTIFACTS.registrations}。`,
+    );
   });
 
   it('移行理由の別baseへの追加や既存履歴の削除を拒否する', async () => {
@@ -899,10 +862,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       git(second.root, 'rev-parse', 'HEAD', 'HEAD^').split(/\r?\n/),
     ).toEqual([seed.base, seed.before]);
-    // 目録（ARTIFACTS.inventory）は過去のコミットにだけあり、保存しない。
-    for (const file of Object.values(ARTIFACTS).filter(
-      (path) => path !== ARTIFACTS.inventory,
-    )) {
+    for (const file of Object.values(ARTIFACTS)) {
       expect(await readFile(join(second.root, file))).toEqual(
         await readFile(join(seed.root, file)),
       );

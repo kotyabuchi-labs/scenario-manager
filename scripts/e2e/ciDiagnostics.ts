@@ -8,7 +8,6 @@ import {
   approvalFailureReasonSchema,
   approvalRequestSchema,
 } from './ledgerRebaseline';
-import { surfaceReplayDiagnosticSchema } from './surfaceReplayFailure';
 import { verificationTestKey } from './verificationPlan';
 import {
   verificationAttemptSchema,
@@ -216,17 +215,12 @@ export const createCiFailure = (input: {
   progress: CiProgressUpdate;
   env: NodeJS.ProcessEnv;
   interrupted: boolean;
-  surfaceReplay?: unknown;
   failedCheck?: unknown;
   ledgerApproval?: unknown;
   ledgerApprovalReason?: unknown;
 }) => {
   const { job, env, interrupted } = input;
   const progress = advanceCiProgress({ phase: 'context' }, input.progress);
-  const surfaceReplay =
-    job === 'plan' && progress.phase === 'static-ledger'
-      ? surfaceReplayDiagnosticSchema.safeParse(input.surfaceReplay)
-      : undefined;
   const failedCheck = ciFailedCheckSchema.safeParse(input.failedCheck);
   const ledgerApproval = approvalRequestSchema.safeParse(input.ledgerApproval);
   const ledgerApprovalReason = approvalFailureReasonSchema.safeParse(
@@ -255,7 +249,6 @@ export const createCiFailure = (input: {
     code,
     message,
     ...progress,
-    ...(surfaceReplay?.success ? { surfaceReplay: surfaceReplay.data } : {}),
     ...(failedCheck.success ? { failedCheck: failedCheck.data } : {}),
     ...(ledgerApproval.success ? { ledgerApproval: ledgerApproval.data } : {}),
     ...(ledgerApproval.success && ledgerApprovalReason.success

@@ -58,3 +58,10 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
     }),
   });
 }
+
+// ログインし直したあとの画面は、テストでは描画し直して表す。ページを読み直していないので、
+// どの入力も読み直す前に残したものとして扱わせる（src/lib/formDraft.ts）
+Object.defineProperty(performance, 'timeOrigin', {
+  configurable: true,
+  get: () => Number.POSITIVE_INFINITY,
+});

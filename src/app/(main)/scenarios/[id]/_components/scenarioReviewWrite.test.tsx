@@ -622,6 +622,7 @@ describe('レビューの投稿', () => {
       meta: {
         criteria: [
           'common.login-expired.prompt',
+          'common.login-expired.focus',
           'common.login-expired.restore',
         ],
       },
@@ -638,6 +639,10 @@ describe('レビューの投稿', () => {
         ),
       ).toBeVisible();
       expect(comments()).toEqual(['人の感想']);
+      await user.keyboard('{Escape}');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: '投稿する' })).toHaveFocus(),
+      );
       unmount();
 
       // レビューを読み込めずフォームを出せない間は、残した入力を使わずに置いておく。

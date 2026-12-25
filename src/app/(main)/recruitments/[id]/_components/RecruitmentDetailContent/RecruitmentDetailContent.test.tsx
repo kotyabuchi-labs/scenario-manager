@@ -14,6 +14,7 @@ import { err, ok, type Result } from '@/types/result';
 import type { ActionFailure } from '@/lib/actionFailure';
 import type { RecruitmentDetailContentProps } from './RecruitmentDetailContent';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => recruitmentDetailPath,

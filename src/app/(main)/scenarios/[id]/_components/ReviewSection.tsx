@@ -88,6 +88,7 @@ export const ReviewSection = ({
     loadMore,
     retry,
   } = useScenarioReviews(scenarioId, firstPage);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const {
     canWrite,
     isPending,
@@ -103,6 +104,7 @@ export const ReviewSection = ({
     closeDialog,
     backToForm,
   } = useOwnReview({
+    submitRef,
     scenarioId,
     isLoaded: !isNil(firstPage),
     currentUserId,
@@ -373,6 +375,7 @@ export const ReviewSection = ({
         initialValues={form.values}
         onSubmit={(values) => submit(values)}
         error={error}
+        submitRef={submitRef}
         onExitComplete={() => handleFormClosed()}
       />
       <PlayedConfirmDialog

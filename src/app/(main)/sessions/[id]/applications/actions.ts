@@ -18,6 +18,7 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Enums } from '@/db/types';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { BulkRejectValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions']);
@@ -114,7 +115,7 @@ export const rejectApplicationAction = async (
 export const rejectAllApplicationsAction = async (
   sessionId: string,
   input: BulkRejectValues,
-): Promise<Result<number, ActionFailure>> => {
+): Promise<Result<number, SaveFailure>> => {
   const failureMessage = '申請の一括拒否に失敗しました';
   if (!isValidUlid(sessionId)) {
     return err({ message: '無効なセッションIDです' });

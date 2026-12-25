@@ -1,4 +1,10 @@
-import { useEffect, useEffectEvent, useState, useTransition } from 'react';
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useState,
+  useTransition,
+} from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
@@ -39,6 +45,8 @@ import type { ReviewWithUser } from '../interface';
 import type { ReviewChange } from '../reviewChange';
 
 type OwnReviewOptions = {
+  /** フォームの送信のボタン */
+  submitRef: RefObject<HTMLButtonElement | null>;
   scenarioId: string;
   /** レビューの一覧を読み込めたか。読み込めなかったときはフォームを出せない */
   isLoaded: boolean;
@@ -85,6 +93,7 @@ const settle = async (
 
 /** 自分のレビューの投稿・編集・削除。押した直後に表示へ反映し、失敗したら元に戻す。 */
 export const useOwnReview = ({
+  submitRef,
   scenarioId,
   isLoaded,
   currentUserId,
@@ -112,10 +121,17 @@ export const useOwnReview = ({
   });
   /** この画面で投稿か削除をしたあとの、投稿済みか */
   const [savedHasOwn, setSavedHasOwn] = useState<boolean | null>(null);
-  const { draft, keepDraftForLogin, removeDraft } = useFormDraft({
+  const openForm = (next: ReviewDraft) => {
+    setForm(({ formKey }) => ({ ...next, formKey: formKey + 1 }));
+    setError(null);
+    setDialog({ type: 'form' });
+  };
+
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: `review-${scenarioId}`,
     parse: parseReviewDraft,
     canRestore: isLoaded,
+    onRestore: openForm,
   });
 
   // 開き直したフォームの上に重なるように、ダイアログの状態を反映したあとに案内を開く。
@@ -126,7 +142,7 @@ export const useOwnReview = ({
         openAuthPrompt({ message: 'レビューを書くにはログインが必要です。' });
         break;
       case 'save':
-        keepDraftForLogin(REVIEW_SAVE_FAILED_SUMMARY, request.draft);
+        keepDraftForLogin(REVIEW_SAVE_FAILED_SUMMARY, request.draft, submitRef);
         break;
       case 'delete':
         openAuthPrompt(
@@ -140,18 +156,6 @@ export const useOwnReview = ({
   useEffect(() => {
     if (!isNil(loginRequest)) openLogin(loginRequest);
   }, [loginRequest]);
-
-  const openForm = (next: ReviewDraft) => {
-    setForm(({ formKey }) => ({ ...next, formKey: formKey + 1 }));
-    setError(null);
-    setDialog({ type: 'form' });
-  };
-
-  const [openedDraft, setOpenedDraft] = useState<ReviewDraft>();
-  if (!isNil(draft) && draft !== openedDraft) {
-    setOpenedDraft(draft);
-    openForm(draft);
-  }
 
   const hasReview = isNil(pendingChange)
     ? reviews.some(({ userId }) => userId === currentUserId) ||

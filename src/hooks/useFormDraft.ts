@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { isNil } from 'ramda';
 
 import { useSystemMessageActions } from './useSystemMessage';
@@ -9,6 +9,8 @@ import {
 } from '@/components/blocks/AuthPrompt';
 import { useAuth } from '@/context';
 import { removeFormDraft, saveFormDraft, takeFormDraft } from '@/lib/formDraft';
+
+import type { RefObject } from 'react';
 
 const RESTORED_MESSAGE = 'ログインの前に入力していた内容を戻しました';
 
@@ -21,23 +23,23 @@ type FormDraftOptions<T> = {
   canRestore?: boolean;
   /** 戻せなかった入力があれば、もう一度してもらうことを続けて知らせる */
   getNote?: (draft: T) => string | undefined;
+  /** 残した入力をフォームに戻す。画面を開いた直後に1度だけ呼ぶ */
+  onRestore: (draft: T) => void;
 };
 
 /**
  * ログインが切れて保存できなかった入力を、ログインし直したあとの画面に戻す。
- * draft は画面を開いた直後に1度だけ現れるので、現れたらフォームの中身を入れ替える。
- * parse と getNote は部品の外に置き、毎回同じものを渡す。
  */
 export const useFormDraft = <T>({
   name,
   parse,
   canRestore = true,
   getNote,
+  onRestore,
 }: FormDraftOptions<T>) => {
   const userId = useAuth().user?.userId;
   const { addMessage } = useSystemMessageActions();
   const openAuthPrompt = useAuthPrompt();
-  const [draft, setDraft] = useState<T>();
   // ログインが切れると userId は無くなるので、入力していた人を覚えておく
   const ownerId = useRef<string>(undefined);
 
@@ -47,24 +49,35 @@ export const useFormDraft = <T>({
     ownerId.current = userId;
     const saved = parse(takeFormDraft(name, userId));
     if (isNil(saved)) return;
-    setDraft(saved);
+    onRestore(saved);
     const note = getNote?.(saved);
     addMessage(
       'info',
       isNil(note) ? RESTORED_MESSAGE : `${RESTORED_MESSAGE}。${note}`,
     );
-  }, [name, userId, parse, canRestore, getNote, addMessage]);
+  }, [name, userId, parse, canRestore, getNote, onRestore, addMessage]);
 
-  /** 入力を残して、ログインの案内を開く。summary には「〇〇できませんでした」を渡す */
+  /**
+   * 入力を残して、ログインの案内を開く。summary には「〇〇できませんでした」を渡す。
+   * 押したボタンが保存中に外れる・押せなくなる画面では、案内を閉じたあとのフォーカスの戻り先も渡す。
+   * ブラウザーの設定などで残せなければ false を返す。
+   */
   const keepDraftForLogin = useCallback(
-    (summary: string, value: T) => {
+    (
+      summary: string,
+      value: T,
+      finalFocusRef?: RefObject<HTMLElement | null>,
+    ) => {
       const isInputKept =
         !isNil(ownerId.current) && saveFormDraft(name, ownerId.current, value);
-      openAuthPrompt(createLoginExpiredRequest(summary, { isInputKept }));
+      openAuthPrompt(
+        createLoginExpiredRequest(summary, { isInputKept, finalFocusRef }),
+      );
+      return isInputKept;
     },
     [name, openAuthPrompt],
   );
   const removeDraft = useCallback(() => removeFormDraft(name), [name]);
 
-  return { draft, keepDraftForLogin, removeDraft };
+  return { keepDraftForLogin, removeDraft };
 };

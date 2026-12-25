@@ -85,40 +85,36 @@ export const sourceManifestSchema = z
   })
   .strict();
 
-export const inventoryV1Schema = z
-  .object({
-    schemaVersion: z.literal(1),
-    extractorVersion: z.literal('1'),
-    source: sourceManifestSchema,
-    nodes: z.array(inventoryNodeSchema),
-    edges: z.array(inventoryEdgeSchema),
-    diagnostics: z.array(inventoryDiagnosticSchema),
-  })
-  .strict()
-  .superRefine((inventory, context) => {
-    const ids = new Set<string>();
-    inventory.nodes.forEach((node, index) => {
-      if (ids.has(node.id))
+/** node ID の重複と、edge の参照先の欠落を報告する。 */
+const addGraphIssues = (
+  inventory: {
+    nodes: { id: string }[];
+    edges: { from: string; to: string }[];
+  },
+  context: z.RefinementCtx,
+) => {
+  const ids = new Set<string>();
+  inventory.nodes.forEach((node, index) => {
+    if (ids.has(node.id))
+      context.addIssue({
+        code: 'custom',
+        path: ['nodes', index, 'id'],
+        message: `node IDが重複しています: ${node.id}`,
+      });
+    ids.add(node.id);
+  });
+  inventory.edges.forEach((edge, index) => {
+    for (const endpoint of ['from', 'to'] as const) {
+      if (!ids.has(edge[endpoint]))
         context.addIssue({
           code: 'custom',
-          path: ['nodes', index, 'id'],
-          message: `node IDが重複しています: ${node.id}`,
+          path: ['edges', index, endpoint],
+          message: `edgeの参照先が存在しません: ${edge[endpoint]}`,
         });
-      ids.add(node.id);
-    });
-    inventory.edges.forEach((edge, index) => {
-      for (const endpoint of ['from', 'to'] as const) {
-        if (!ids.has(edge[endpoint]))
-          context.addIssue({
-            code: 'custom',
-            path: ['edges', index, endpoint],
-            message: `edgeの参照先が存在しません: ${edge[endpoint]}`,
-          });
-      }
-    });
+    }
   });
+};
 
-/** v1の正本は履歴照合用に保持し、空の観測を補って移行済みにしない。 */
 export const inventorySchema = z
   .object({
     schemaVersion: z.literal(2),
@@ -131,21 +127,7 @@ export const inventorySchema = z
   })
   .strict()
   .superRefine((inventory, context) => {
-    const result = inventoryV1Schema.safeParse({
-      schemaVersion: 1,
-      extractorVersion: '1',
-      source: inventory.source,
-      nodes: inventory.nodes,
-      edges: inventory.edges,
-      diagnostics: inventory.diagnostics,
-    });
-    if (!result.success)
-      for (const issue of result.error.issues)
-        context.addIssue({
-          code: 'custom',
-          path: issue.path,
-          message: issue.message,
-        });
+    addGraphIssues(inventory, context);
     for (const issue of validateSurfaceReferences(inventory))
       context.addIssue({ code: 'custom', ...issue });
   });

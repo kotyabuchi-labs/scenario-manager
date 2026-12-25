@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  createCiPartitionManifest,
-  digestCiPartitionManifest,
-} from './ciPartition';
+import { createCiPartitionManifest } from './ciPartition';
 import { aggregateCiPartition } from './ciPartitionAggregate';
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { mergeQueueFixture } from './fixtures/ciPartition';
@@ -14,26 +11,6 @@ import {
 import { verificationReportSchema } from './verificationSchema';
 
 describe('CIの分割結果の集約', () => {
-  it('履歴移行の証跡が変われば古いshardの成功を再利用しない', () => {
-    const input = ciPartitionArtifactsFixture();
-    const surfaceMigrationHistoryDigest = 'd'.repeat(64);
-    const manifest = { ...input.manifest, surfaceMigrationHistoryDigest };
-    const updated = { ...input, manifest, surfaceMigrationHistoryDigest };
-    expect(() => aggregateCiPartition(updated)).toThrow(
-      /由来またはverification ID/u,
-    );
-    const digest = digestCiPartitionManifest(manifest);
-    for (const shard of Object.values(updated.shards))
-      shard.envelope.manifestDigest = digest;
-    expect(aggregateCiPartition(updated).status).toBe('passed');
-    expect(() =>
-      aggregateCiPartition({
-        ...updated,
-        surfaceMigrationHistoryDigest: 'e'.repeat(64),
-      }),
-    ).toThrow('分割と一致しません');
-  });
-
   it('別の検証IDと作業rootを持つ両shardの証拠を照合する', () => {
     const input = ciPartitionArtifactsFixture();
     expect(aggregateCiPartition(input)).toMatchObject({
@@ -192,7 +169,7 @@ describe('CIの分割結果の集約', () => {
     expect(() => aggregateCiPartition(input)).toThrow(/計画/u);
   });
 
-  it('成功の要約が残っていてもlegacy smokeのskipは再検査で拒否する', () => {
+  it('成功の要約が残っていてもapp smoke のskipは再検査で拒否する', () => {
     const input = ciPartitionArtifactsFixture();
     const stage =
       input.shards['legacy-desktop'].verification.receipt.execution?.stages[0];

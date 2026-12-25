@@ -10,9 +10,17 @@ import * as styles from './styles';
 
 import { getParticipantTypeOptions } from '@/app/(main)/sessions/[id]/_components/participantTypeOptions';
 import {
+  APPLICATION_FAILED_MESSAGE,
+  APPLICATION_NOT_SENT_SUMMARY,
+} from '@/app/(main)/sessions/[id]/messages';
+import {
   type ParticipationRequestValues,
   participationRequestSchema,
 } from '@/app/(main)/sessions/[id]/schema';
+import {
+  applicationDraftName,
+  parseParticipationDraft,
+} from '@/app/(main)/sessions/[id]/sessionFormDrafts';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt/authPromptContext';
 import { Button } from '@/components/elements/button/button';
@@ -25,11 +33,13 @@ import {
   ParticipantTypes,
   SessionPhases,
 } from '@/db/enum';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { ReactNode } from 'react';
 import type { CancelApplicationDialogProps } from '@/app/(main)/sessions/[id]/_components/CancelApplicationDialog';
 import type { Enums } from '@/db/types';
-import type { ActionFailure } from '@/lib/actionFailure';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { Result } from '@/types/result';
 
 export type RecruitmentApplyCardProps = {
@@ -40,7 +50,7 @@ export type RecruitmentApplyCardProps = {
   participantStatus: Enums<'participant_status'> | null | undefined;
   onApply: (
     values: ParticipationRequestValues,
-  ) => Promise<Result<void, ActionFailure>>;
+  ) => Promise<Result<void, SaveFailure>>;
   onCancel: CancelApplicationDialogProps['onCancel'];
   /** カードと同じ承認待ちの状態を使って、周囲の本文も描画する。 */
   renderLayout?: (card: ReactNode, isPending: boolean) => ReactNode;
@@ -49,7 +59,6 @@ export type RecruitmentApplyCardProps = {
 type FocusTarget = 'pendingHeading' | 'formHeading' | 'message';
 
 const PENDING_STATUS = ParticipantStatuses.PENDING.value;
-const APPLY_ERROR = '参加申請に失敗しました';
 const MESSAGE_MAX_LENGTH =
   participationRequestSchema.shape.applicationMessage.unwrap().maxLength ??
   undefined;
@@ -68,6 +77,7 @@ export const RecruitmentApplyCard = ({
   const headingId = useId();
   const messageId = useId();
   const openAuthPrompt = useAuthPrompt();
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const nextFocus = useRef<FocusTarget | null>(null);
   const [isApplying, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -107,6 +117,12 @@ export const RecruitmentApplyCard = ({
       applicationMessage: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: applicationDraftName(sessionId),
+    parse: parseParticipationDraft,
+    onRestore: (draft) => reset(draft, { keepDefaultValues: true }),
+  });
+
   const options = getParticipantTypeOptions(hasKeeper);
   const participantType = watch('participantType');
   const selectedType =
@@ -141,23 +157,32 @@ export const RecruitmentApplyCard = ({
     startTransition(async () => {
       setOptimisticStatus(PENDING_STATUS);
       try {
-        const result = await onApply({
-          ...values,
-          participantType: selectedType.value,
-        });
+        const application = { ...values, participantType: selectedType.value };
+        const result = await onApply(application);
 
+        if (!result.success && isLoginExpired(result.error)) {
+          // 案内のダイアログにフォーカスを渡す
+          nextFocus.current = null;
+          keepDraftForLogin(
+            APPLICATION_NOT_SENT_SUMMARY,
+            application,
+            submitButtonRef,
+          );
+          return;
+        }
         if (!result.success) {
           handleApplyError(result.error.message);
           return;
         }
 
+        removeDraft();
         startTransition(() => {
           setApplication((current) => ({ ...current, status: PENDING_STATUS }));
           reset();
         });
         markSessionListsDirty();
       } catch {
-        handleApplyError(APPLY_ERROR);
+        handleApplyError(APPLICATION_FAILED_MESSAGE);
       }
     });
   };
@@ -259,7 +284,12 @@ export const RecruitmentApplyCard = ({
             />
             <FieldError error={errors.applicationMessage} />
           </div>
-          <Button type="submit" size="md" disabled={isSubmitting || isApplying}>
+          <Button
+            ref={submitButtonRef}
+            type="submit"
+            size="md"
+            disabled={isSubmitting || isApplying}
+          >
             {`${selectedType.label}として申請する`}
           </Button>
         </form>

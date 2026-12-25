@@ -16,6 +16,7 @@ const meta = {
     initialValues: { rating: null, openComment: null, spoilerComment: null },
     onSubmit: fn(),
     error: null,
+    submitRef: { current: null },
     onExitComplete: fn(),
   },
 } satisfies Meta<typeof ReviewFormDialog>;

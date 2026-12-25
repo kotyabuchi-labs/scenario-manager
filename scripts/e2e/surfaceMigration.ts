@@ -118,7 +118,7 @@ export const checkSurfacePending = ({
   allowDiagnostics?: boolean;
   // updateの追加拒否では、rebaselineを案内する。
   isUpdate?: boolean;
-  isSiteChanged?: (target: string) => boolean;
+  isSiteChanged: (target: string) => boolean;
 }) => {
   assertSurfaceMigrationUnchanged(base.migration, head.migration);
   const added = findAddedPending(base.pending, current);
@@ -127,8 +127,7 @@ export const checkSurfacePending = ({
   const rejected = normalizePending(current).items.filter((item) => {
     const isAdded = addedKeys.has(surfacePendingKey(item));
     if (item.category === 'deficiency') {
-      // 初期移行の履歴検査では従来の集合制約を維持する。
-      if (!isNil(isSiteChanged) && isSiteChanged(item.deficiency.target)) {
+      if (isSiteChanged(item.deficiency.target)) {
         reasons.set(
           item,
           isAdded
@@ -138,16 +137,15 @@ export const checkSurfacePending = ({
         return true;
       }
       if (isAdded && allowDiagnostics !== true) {
-        if (!isNil(isSiteChanged))
-          reasons.set(
-            item,
-            isUpdate
-              ? 'UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE'
-              : 'UI_SURFACE_DEFICIENCY_UNAPPROVED',
-          );
+        reasons.set(
+          item,
+          isUpdate
+            ? 'UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE'
+            : 'UI_SURFACE_DEFICIENCY_UNAPPROVED',
+        );
         return true;
       }
-      return isAdded && isNil(isSiteChanged);
+      return false;
     }
     return isAdded && allowDiagnostics !== true;
   });

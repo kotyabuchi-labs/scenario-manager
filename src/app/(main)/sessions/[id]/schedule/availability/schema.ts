@@ -11,6 +11,10 @@ export const saveAvailabilityTimeBlocksSchema = z.object({
   lastSavedAt: lastSavedAtSchema,
 });
 
+/** ログインし直したあとに、提出の画面へ戻す時間帯と、見ていた最後の保存日時 */
+export const parseAvailabilityDraft = (value: unknown) =>
+  saveAvailabilityTimeBlocksSchema.safeParse(value).data;
+
 export type SaveAvailabilityTimeBlocksValues = z.infer<
   typeof saveAvailabilityTimeBlocksSchema
 >;

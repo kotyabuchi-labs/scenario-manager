@@ -101,7 +101,6 @@ const selectionFixture = () => {
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
       commonCoverage: emptyCommonCoverage(),
-      isBootstrap: false,
       baselineDigest: 'a'.repeat(64),
       registrations: 3,
       pendingItems: 0,

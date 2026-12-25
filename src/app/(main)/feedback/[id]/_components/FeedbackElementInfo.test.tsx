@@ -16,6 +16,7 @@ import { AdminSection } from './AdminSection';
 
 import type { FeedbackElementDetail } from '../../interface';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateStatusAction: vi.fn() }));
 
 const IMAGE_ALT = '選ばれた要素の見た目';

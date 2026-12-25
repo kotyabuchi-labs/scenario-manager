@@ -84,7 +84,6 @@ beforeEach(() => {
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
     commonCoverage: emptyCommonCoverage(),
-    isBootstrap: false,
   });
 });
 
@@ -107,7 +106,6 @@ describe('単独の静的台帳CLI', () => {
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
       commonCoverage: emptyCommonCoverage(),
-      isBootstrap: false,
     };
 
     await expect(check()).resolves.toBe(true);

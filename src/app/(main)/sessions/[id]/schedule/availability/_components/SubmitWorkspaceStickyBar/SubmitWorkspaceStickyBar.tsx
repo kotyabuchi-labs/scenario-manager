@@ -18,6 +18,7 @@ export const SubmitWorkspaceStickyBar = ({
   timeBlocks,
   primaryActionLabel,
   onPrimaryAction,
+  primaryActionRef,
   primaryDisabled,
   cancelHref,
   statusText,
@@ -32,6 +33,7 @@ export const SubmitWorkspaceStickyBar = ({
     <WorkspaceStickyBar
       primaryActionLabel={primaryActionLabel}
       onPrimaryAction={onPrimaryAction}
+      primaryActionRef={primaryActionRef}
       primaryDisabled={primaryDisabled}
       cancelHref={cancelHref}
       statusText={statusText}

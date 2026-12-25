@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { type RefObject, useId } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
@@ -28,6 +28,8 @@ type ReviewFormDialogProps = {
   onSubmit: (values: ReviewFormValues) => void;
   /** 保存できなかった理由 */
   error: string | null;
+  /** 送信のボタン。ログインの案内を閉じたあとのフォーカスの戻り先に使う */
+  submitRef: RefObject<HTMLButtonElement | null>;
   /** 閉じ終わったとき */
   onExitComplete: () => void;
 };
@@ -41,6 +43,7 @@ export const ReviewFormDialog = ({
   initialValues,
   onSubmit,
   error,
+  submitRef,
   onExitComplete,
 }: ReviewFormDialogProps) => {
   const formId = useId();
@@ -77,7 +80,13 @@ export const ReviewFormDialog = ({
       footer={
         <>
           <ModalDismissButton onClick={onClose}>キャンセル</ModalDismissButton>
-          <Button type="submit" form={formId} status="primary" size="md">
+          <Button
+            ref={submitRef}
+            type="submit"
+            form={formId}
+            status="primary"
+            size="md"
+          >
             {isEditing ? '保存する' : '投稿する'}
           </Button>
         </>

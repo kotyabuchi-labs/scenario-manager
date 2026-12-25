@@ -31,6 +31,8 @@ type LinkFormDialogProps = {
   onOpenChange: (details: { open: boolean }) => void;
   /** 編集対象のリンク（新規追加時は undefined） */
   editingLink?: SessionLink | undefined;
+  /** ログインし直したあとに戻す入力。あれば、リンクの今の値の代わりに入れる */
+  draft?: SessionLinkValues | undefined;
   /** フォームデータの送信（親で Action を実行する） */
   onSubmit: (data: SessionLinkValues) => void;
   /** 送信中の状態 */
@@ -43,6 +45,7 @@ export const LinkFormDialog = ({
   open,
   onOpenChange,
   editingLink,
+  draft,
   onSubmit,
   isPending,
   serverError,
@@ -71,7 +74,9 @@ export const LinkFormDialog = ({
   /** open / editingLink 変更時にフォームをリセット */
   useEffect(() => {
     if (open) {
-      if (isEditing) {
+      if (!isNil(draft)) {
+        reset({ ...draft, label: draft.label ?? '' });
+      } else if (isEditing) {
         reset({
           linkId: editingLink.linkId,
           linkType: editingLink.linkType,
@@ -86,7 +91,7 @@ export const LinkFormDialog = ({
         });
       }
     }
-  }, [open, editingLink, isEditing, reset]);
+  }, [open, editingLink, isEditing, draft, reset]);
 
   const handleClose = () => {
     onOpenChange({ open: false });

@@ -752,6 +752,16 @@
       ]
     },
     {
+      "base": "a73574427d4d3259b407b5bab7488f7938f2e6bc",
+      "policy": [
+        {
+          "deltaId": "783cbee9ac3d59e7a15f354d0c59eab54189d96ad31987435bd9362274d229b0",
+          "reason": "ログインが切れて参加申請を送れなかったときの表示を、ダイアログの中の文から、ログインの案内と入力の復元に変えた（#241）",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        }
+      ]
+    },
+    {
       "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
       "policy": [
         {
@@ -1757,7 +1767,7 @@
       ]
     },
     {
-      "base": "94a1a572467ec0c8c7ebe93d27d9f363f9fc429d",
+      "base": "84c526ec9f0bd6cb2f44a8b93526b77e7e566add",
       "policy": [
         {
           "deltaId": "c75d165e89378e617a35893dd2d5c1621a6bb6f2abe5ba8d8be763a6e2b05f42",
