@@ -46,6 +46,7 @@ import type {
   ReviewWithUser,
   ScenarioDetail,
   SessionWithKeeper,
+  VideoLinkWithSession,
 } from '../interface';
 
 const { useAuth, getUser, signInWithOAuth } = vi.hoisted(() => ({
@@ -90,6 +91,7 @@ type OpenOptions = {
   playedCount?: number;
   sessions?: SessionWithKeeper[];
   reviews?: ReviewWithUser[];
+  videos?: VideoLinkWithSession[];
 };
 
 /** DB の読み取りだけを差し替えて、詳細の画面を組み立てる。 */
@@ -101,6 +103,7 @@ const buildDetail = ({
   playedCount = 0,
   sessions = [],
   reviews = [reviewFixture],
+  videos = [videoFixture],
 }: OpenOptions = {}) => {
   const viewer = isLoggedIn ? { userId: 'viewer' } : null;
   useAuth.mockReturnValue({
@@ -117,9 +120,7 @@ const buildDetail = ({
     ok({ reviews, totalCount: reviews.length }),
   );
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
-  vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(
-    ok([videoFixture]),
-  );
+  vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(ok(videos));
   vi.mocked(adapter.getScenarioPlayedCount).mockResolvedValue(ok(playedCount));
   vi.mocked(adapter.getUserScenarioPreference).mockResolvedValue(
     ok({
@@ -294,6 +295,25 @@ describe('詳細の表示', () => {
         expect(within(card).getByText(openComment ?? '')).toBeVisible();
       }
     },
+  );
+
+  it(
+    '表示できる動画が無いと、ログインやプレイ済みかどうかによらず、まだ無いことだけを出す',
+    { meta: { criteria: ['scenarios.video.list.empty'] } },
+    () =>
+      forEachCase(
+        [
+          { isLoggedIn: false },
+          { isLoggedIn: true },
+          { isLoggedIn: true, isPlayed: true },
+        ],
+        async (viewer) => {
+          await openDetail({ ...viewer, videos: [] });
+          const videos = section('プレイ動画');
+          expect(videos.getByText('まだプレイ動画がありません')).toBeVisible();
+          expect(videos.queryByRole('button')).toBeNull();
+        },
+      ),
   );
 
   it(

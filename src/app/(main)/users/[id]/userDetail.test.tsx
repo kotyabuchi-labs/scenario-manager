@@ -802,29 +802,35 @@ describe('遊んだセッション', () => {
     },
   );
 
-  // users.a11y.role-filter は結ばない。約束は「矢印キーで選べ」で、今は Enter も要る
-  it('役割の切り替えは、名前の付いた単一選択のグループで、矢印キーで移り Enter で選べる', async () => {
-    const user = await openPage({
-      history: [
-        playRow('GMの卓', '2026-11-03T03:00:00', 'KEEPER'),
-        playRow('PLの卓', '2026-11-02T03:00:00', 'PLAYER'),
-      ],
-    });
+  it(
+    '役割の切り替えは、名前の付いた単一選択のグループで、矢印キーだけで選べる',
+    { meta: { criteria: ['users.a11y.role-filter'] } },
+    async () => {
+      const user = await openPage({
+        history: [
+          playRow('GMの卓', '2026-11-03T03:00:00', 'KEEPER'),
+          playRow('PLの卓', '2026-11-02T03:00:00', 'PLAYER'),
+        ],
+      });
 
-    role('すべて').focus();
-    for (const [name, title] of [
-      ['GM', 'GMの卓'],
-      ['PL', 'PLの卓'],
-    ] as const) {
-      await user.keyboard('{ArrowRight}');
-      await waitFor(() => expect(role(name)).toHaveFocus());
-      await user.keyboard('{Enter}');
-      expect(roleGroup().getAllByRole('radio', { checked: true })).toEqual([
-        role(name),
-      ]);
-      expect(historyTitles()).toEqual([title]);
-    }
-  });
+      role('すべて').focus();
+      for (const [key, name, titles] of [
+        ['ArrowRight', 'GM', ['GMの卓']],
+        ['ArrowRight', 'PL', ['PLの卓']],
+        ['ArrowLeft', 'GM', ['GMの卓']],
+        ['ArrowLeft', 'すべて', ['GMの卓', 'PLの卓']],
+      ] as const) {
+        await user.keyboard(`{${key}}`);
+        await waitFor(() => expect(role(name)).toHaveFocus());
+        await waitFor(() =>
+          expect(roleGroup().getAllByRole('radio', { checked: true })).toEqual([
+            role(name),
+          ]),
+        );
+        expect(historyTitles()).toEqual(titles);
+      }
+    },
+  );
 
   it(
     '選んでいる役割の記録が無ければ、まだ無いことを表示する',

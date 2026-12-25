@@ -60,7 +60,7 @@
 - ユーザー詳細の「レビュー」の節（プロフィールの文書）。カードの部品は共通で、見出しだけが違う
 - 終わったセッションの画面からレビューへの導線（セッションの完了ダイアログ・履歴の文書）
 - セッションの完了後にレビューの投稿を促す通知。作らない（セッション詳細の文書の決定 `sessions.detail.decision.detail-no-complete-notification`）。導線は上の完了ダイアログと履歴で持つ
-- 利用者を削除したときのレビューの扱い（## 10）
+- 利用者が退会する操作（Issue #328）。退会したあとのレビューの見せ方は 5 の `scenarios.review.list.withdrawn-user`
 
 ## 4. 利用者の流れ
 
@@ -109,6 +109,10 @@
   kind: behavior
   status: active
   statement: レビューが0件のシナリオでは、レビューがまだ無いことと「レビューを書く」が表示される
+- id: scenarios.review.list.withdrawn-user
+  kind: behavior
+  status: planned
+  statement: レビューを書いた人が退会したあとにシナリオの詳細を開くと、そのレビューは残り、投稿者の名前の代わりに「退会した利用者」と表示される
 - id: scenarios.review.list.first-page
   kind: behavior
   status: active
@@ -445,6 +449,12 @@
   rejected:
     - レビューも一緒に削除する: 感想が失われる
     - レビューがあるセッションは削除させない（以前の DB の制約）: セッションの削除がレビューに妨げられる
+- id: scenarios.decision.review-withdrawn-user-keeps
+  status: accepted
+  decision: レビューを書いた利用者が退会しても、レビューは残し、投稿者の名前の代わりに「退会した利用者」と表示する
+  reason: 感想はシナリオに対するもので、書いた人がいなくなっても読み手には役に立つため。フィードバックの扱い（feedback.decision.withdrawn-user-keeps-posts）ともそろう（2026-12-25 のユーザーの判断）
+  rejected:
+    - レビューも一緒に消す: シナリオの評価が、書いた人の退会で変わってしまう
 - id: scenarios.decision.review-shared-card
   status: accepted
   decision: レビューのカードはユーザー詳細と共通の部品にし、違いは見出し（シナリオ詳細では投稿者、ユーザー詳細ではシナリオ）だけにする。役割は、紐づいたセッションの GM なら GM、それ以外は PL とする
@@ -473,6 +483,4 @@
 
 ## 10. 未決定事項
 
-| 項目 | 選択肢 | 決める時期 |
-|------|-------|-----------|
-| 利用者を削除したときのレビュー（今は DB の制約で、レビューを書いた利用者は削除できない） | レビューも消す／投稿者を「退会した利用者」にして残す | アカウントを削除する機能を作るとき |
+なし。

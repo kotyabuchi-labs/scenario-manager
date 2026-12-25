@@ -30,6 +30,7 @@ export const FeedbackCard = <T extends string>({
     <article className={styles.card_container} data-testid="feedback-card">
       <VoteButton
         feedbackId={feedback.feedbackId}
+        status={feedback.status}
         initialHasVoted={feedback.hasVoted}
         initialVoteCount={feedback.voteCount}
       />

@@ -46,6 +46,13 @@
     ]
   },
   {
+    "target": "surface:096f820749eeaf298216a177ec84dfe56a5689d77409d58b0c27b14def9e9858",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/PlayHistorySection.tsx"
+    }
+  },
+  {
     "target": "surface:0978c02476a75bb884291fe072d715ed111d3675beaa3e1cff3e68ad08769332",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",

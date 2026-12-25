@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   deploy:
-    # マージキューの CI を通ったコミットだけを出す
+    # 全件テストと Release Gate を通ったコミットだけを出す
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 

@@ -1,6 +1,6 @@
 name: Visual Diff
 
-# PR の変更で見た目が変わりうる Storybook の Story を、main との分岐点と head で撮り比べ、
+# PR の変更で見た目が変わりうる Storybook の Story を、取り込み先との分岐点と head で撮り比べ、
 # PR の Artifacts タブに「Visual Diff」として公開する。情報を出すだけで、マージの条件にはしない。
 #
 # 同じ PR で繰り返し動くときは、次の順でやらなくてよい作業を省く（計画 pr-artifacts（69db8e70） の「同じ PR で繰り返し動くときのコスト」）。
@@ -10,7 +10,7 @@ name: Visual Diff
 # GitHub の Actions のキャッシュは PR ごとに分かれるので、ほかの PR とは共有しない。
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.12.0'
-      - name: 比較元（main との分岐点）
+      - name: 比較元（取り込み先との分岐点）
         id: base
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}

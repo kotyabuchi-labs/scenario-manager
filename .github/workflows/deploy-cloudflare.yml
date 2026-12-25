@@ -1,6 +1,6 @@
 name: Deploy to Cloudflare Pages
 
-# main にはマージキューの CI（test.yml の merge_group）を通ったコミットだけが入る
+# main には Release Gate（release-gate.yml）を通ったコミットだけが入る
 # （ルールセット「Main E2E verification gate」に bypass は無い）。
 on:
   push:
@@ -10,6 +10,8 @@ on:
 
 jobs:
   deploy:
+    # 手動の起動は既定のブランチ（develop）が選ばれているので、本番に出してよい main だけに絞る
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

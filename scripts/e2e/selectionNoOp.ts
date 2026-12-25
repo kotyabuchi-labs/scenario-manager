@@ -28,7 +28,6 @@ export const assertNoOpDecision = (input: {
   rules: LoadedImpactRules;
   fullPlan: VerificationPlan;
   legacy: LegacyManifest;
-  provenUnversionedPaths?: readonly string[];
 }) => {
   const { snapshot, endSnapshot, graph, rules, fullPlan, legacy } = input;
   const decision = selectionDecisionSchema.parse(input.decision);
@@ -57,15 +56,8 @@ export const assertNoOpDecision = (input: {
   )
     throw new Error('0件選択のsnapshot・plan・選択状態が不正です。');
 
-  const proven = new Set(input.provenUnversionedPaths);
-  for (const reason of snapshot.reasons) {
-    if (
-      reason.code !== 'UNVERSIONED_RUNTIME_INPUT' ||
-      reason.paths.some((path) => !proven.delete(path))
-    )
-      throw new Error('0件選択には比較できない実入力があります。');
-  }
-  if (proven.size > 0) throw new Error('0件選択の実入力由来が一致しません。');
+  if (snapshot.reasons.length > 0)
+    throw new Error('0件選択には比較できない実入力があります。');
 
   const paths = new Set<string>();
   for (const change of snapshot.changedPaths) {

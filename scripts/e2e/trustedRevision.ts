@@ -54,7 +54,7 @@ export const resolveRevisions = async ({
     const eventPolicy = resolveGithubEventPolicy({ root, event });
     const { head, staticBase } = eventPolicy;
     return {
-      base: staticBase.kind === 'push-bootstrap' ? head : staticBase.sha,
+      base: staticBase.sha,
       head,
       mode: 'ci' as const,
       eventPolicy,

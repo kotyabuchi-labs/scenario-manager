@@ -596,5 +596,107 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:d62439015a93a357a005b1bc4c61943efde4d3d4acedda851ecb6f2c2c695731",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、投票の状態を取得できなかった詳細は、押せない票数だけを出し、「投票の状態を取得できませんでした。時間をおいてもう一度お試しください。」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx",
+          "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c65f37b66b19cba25fd17f0a1b0fad2b94f34ed89acc8f93fd284a617136dbaf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、統合された投稿を取得できなかった詳細は、統合された投稿の区画に、「統合された投稿を取得できませんでした。時間をおいてもう一度お試しください。」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx",
+          "src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c48f99a39c41ea8dde4043ed0bc4508e52ea895bd5264120d7129d137ec25dd3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、コメントを取得できなかった詳細は、コメントの節に、0件とは出さず、「コメントを取得できませんでした。時間をおいてもう一度お試しください。」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx",
+          "src/app/(main)/feedback/[id]/_components/CommentSection.tsx",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

@@ -9,6 +9,8 @@ A reviewer spends most of their time picturing what the author already saw: the 
 
 Prepare the description, show it to the user, and wait for their go-ahead before opening or editing the pull request, unless they've told you otherwise. After Codex creates a PR, complete section 6 before handing it over.
 
+Open the pull request against `develop`, the default branch. Only `release/` and `hotfix/` branches target `main`.
+
 ## 1. Say who did what
 
 When an AI agent wrote the change, start the description with one line that tells the reviewer how much a human is behind it. Ask the user for their handle. Use `gh api user -q .login` only after confirming that the signed-in GitHub account is theirs, not a bot or a shared account.

@@ -2,6 +2,8 @@ import { AuthSessionMissingError } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { vi } from 'vitest';
 
+import { isVotingOpen } from '@/app/(main)/feedback/helpers';
+
 import type {
   FeedbackDetail,
   FeedbackWithUser,
@@ -62,8 +64,8 @@ export const seedFeedbackDb = ({
           ? [{ feedback_id: feedbackId, user_id: viewer.userId }]
           : [],
       ),
-      feedback_comments: posts.flatMap(({ comments = [] }) =>
-        comments.map((comment) => toSnakeKeys(comment) as Row),
+      feedback_comments: posts.flatMap(({ comments }) =>
+        (comments ?? []).map((comment) => toSnakeKeys(comment) as Row),
       ),
     },
     ...(isNil(respond) ? {} : { respond }),
@@ -73,6 +75,12 @@ export const seedFeedbackDb = ({
 /** 画面を開いたまま、ログインの期限だけが切れた状態にする */
 export const expireSession = () => {
   state = { ...state, viewer: null };
+};
+
+/** 画面を開いたまま、すべての投稿の状態だけが変わった状態にする */
+export const changePostStatus = (status: FeedbackDetail['status']) => {
+  const { tables } = state;
+  tables.feedbacks = tables.feedbacks.map((post) => ({ ...post, status }));
 };
 
 /** 件数だけの照会（行を求めない `.limit(0)`）か */
@@ -250,6 +258,15 @@ const deleteRows = (table: TableName, matched: Row[]) => {
   return matched;
 };
 
+/** 対応が終わった投稿への投票と取り消しは、本物の DB のトリガーが拒否する */
+const isVoteClosed = (table: TableName, targets: Row[]) =>
+  table === 'feedback_votes' &&
+  state.tables.feedbacks.some(
+    ({ feedback_id, status }) =>
+      !isVotingOpen(status as FeedbackDetail['status']) &&
+      targets.some((vote) => vote.feedback_id === feedback_id),
+  );
+
 /** 書き込み。票数・コメント数・状態の履歴は、本物の DB のトリガーと同じく書き込みに合わせて変える。 */
 const writeRows = async (
   request: Request,
@@ -264,6 +281,20 @@ const writeRows = async (
   }
   throw new Error(`想定していない要求です: ${request.method} ${table}`);
 };
+
+/** 運営だけに、関数から返す列 */
+const MODERATION_COLUMNS = ['admin_note', 'page_url', 'browser_info'];
+
+const readModerationInfo = (feedbackId: string | null) =>
+  state.viewer?.role === 'MODERATOR'
+    ? state.tables.feedbacks
+        .filter(({ feedback_id }) => feedback_id === feedbackId)
+        .map((post) =>
+          Object.fromEntries(
+            MODERATION_COLUMNS.map((column) => [column, post[column] ?? null]),
+          ),
+        )
+    : [];
 
 const respondWithRows = (request: Request, rows: Row[]) => {
   if (request.headers.get('accept')?.includes('vnd.pgrst.object')) {
@@ -297,11 +328,27 @@ const answer = async (request: Request): Promise<Response> => {
     await createPost(request);
     return new Response(null, { status: 204 });
   }
+  if (name === 'rpc/get_feedback_moderation_info') {
+    return respondWithRows(
+      request,
+      readModerationInfo(searchParams.get('p_feedback_id')),
+    );
+  }
   if (!isTableName(name)) {
     throw new Error(`想定していない要求です: ${request.method} ${name}`);
   }
   const matched = selectRows(tables[name], searchParams);
   if (request.method !== 'GET') {
+    const targets =
+      request.method === 'POST'
+        ? [(await request.clone().json()) as Row]
+        : matched;
+    if (isVoteClosed(name, targets)) {
+      return Response.json(
+        { code: '42501', message: 'この投稿への投票は終了しました' },
+        { status: 403 },
+      );
+    }
     return respondWithRows(request, await writeRows(request, name, matched));
   }
   const historyOrder = searchParams.get('status_history.order');

@@ -51,7 +51,7 @@ const entryPath = (value: string) => {
   return { header: value.slice(0, tab).split(' '), path };
 };
 
-export const assertGitFilePaths = (files: Iterable<string>) => {
+const assertGitFilePaths = (files: Iterable<string>) => {
   const paths = [...files];
   const leaves = new Set(paths);
   if (leaves.size !== paths.length)

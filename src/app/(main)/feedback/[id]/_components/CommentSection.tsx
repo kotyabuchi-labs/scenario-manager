@@ -3,11 +3,13 @@
 import { useId, useOptimistic, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { isNil } from 'ramda';
 
 import { createCommentAction } from '../../actions';
 import { COMMENT_FAILED_MESSAGE } from '../../messages';
 import { type CommentFormValues, commentFormSchema } from '../schema';
 import * as styles from './commentStyles';
+import { DetailLoadError } from './DetailLoadError';
 
 import { browseDetailSectionTitle } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
@@ -24,7 +26,8 @@ import type { CommentWithUser } from '../../interface';
 
 type CommentSectionProps = {
   feedbackId: string;
-  comments: CommentWithUser[];
+  /** 取得できなかったときは null */
+  comments: CommentWithUser[] | null;
   isLoggedIn: boolean;
 };
 
@@ -38,7 +41,8 @@ export const CommentSection = ({
   const isModerator = user?.role === Roles.MODERATOR.value;
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const sortedComments = comments.toSorted(
+  const hasLoadError = isNil(comments);
+  const sortedComments = (comments ?? []).toSorted(
     (first, second) =>
       Date.parse(first.createdAt) - Date.parse(second.createdAt),
   );
@@ -100,13 +104,18 @@ export const CommentSection = ({
         <h2 id={headingId} className={browseDetailSectionTitle}>
           コメント
         </h2>
-        <Badge size="sm" variant="muted">
-          {displayedComments.length}件
-        </Badge>
+        {hasLoadError ? null : (
+          <Badge size="sm" variant="muted">
+            {displayedComments.length}件
+          </Badge>
+        )}
       </div>
 
+      {hasLoadError ? <DetailLoadError subject="コメント" /> : null}
       {displayedComments.length === 0 ? (
-        <p className={styles.commentSection_help}>まだコメントはありません</p>
+        hasLoadError ? null : (
+          <p className={styles.commentSection_help}>まだコメントはありません</p>
+        )
       ) : (
         <ol className={styles.commentList}>
           {displayedComments.map((comment) => (

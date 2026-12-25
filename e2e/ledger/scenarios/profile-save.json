@@ -208,6 +208,41 @@
         ]
       },
       {
+        "caseId": "signup-atomic",
+        "title": "登録するとプロフィールとDM通知の回答が両方残り、失敗するとどちらも作られない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "auth.signup.atomic-registration",
+          "auth.dm.save-accept",
+          "auth.dm.save-decline"
+        ]
+      },
+      {
         "caseId": "signup-own-account",
         "title": "DB を直接呼んでも、他人の Discord のアカウント ID や、一般以外の権限を持つ利用者は作れない",
         "status": "implemented",

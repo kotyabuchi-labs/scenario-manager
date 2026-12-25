@@ -8,6 +8,7 @@ import { css, cva } from '@/styled-system/css';
  * - list: 幅いっぱいの行を縦に並べる一覧（丸の印なし。絞り込みの分類など）。
  *   選択中はカードの面だけで示し（境界線なし）、ホバーは白を重ねて名前に下線を出す（モック scenario-list.mock.html の .cat を元にした）
  * - card: 選択肢の名前と説明を縦に並べる選択カード
+ * - segment: 1つの帯の中に並べる切り替え（丸の印なし）
  */
 
 export const radioGroup_root = css({
@@ -25,6 +26,12 @@ export const radioGroup_items = cva({
       chip: { flexWrap: 'wrap', gap: '3' },
       list: { flexDirection: 'column', gap: '1' },
       card: { flexDirection: 'column', gap: '2' },
+      segment: {
+        gap: '1',
+        p: '1',
+        borderRadius: 'segment.sm',
+        bg: 'bg.muted',
+      },
     },
     orientation: {
       horizontal: {},
@@ -138,6 +145,23 @@ export const radioGroup_item = cva({
           _hover: { bg: 'bg.cardHover', borderColor: 'primary.text' },
         },
       },
+      segment: {
+        justifyContent: 'center',
+        h: 'control.sm',
+        px: '3.5',
+        borderRadius: 'control.sm',
+        whiteSpace: 'nowrap',
+        fontSize: 'xs',
+        fontWeight: 'semibold',
+        color: 'text.secondary',
+        _hover: { bg: 'bg.sunken', color: 'text.body' },
+        _checked: {
+          bg: 'white',
+          boxShadow: 'sm',
+          color: 'text.body',
+          _hover: { bg: 'white' },
+        },
+      },
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -183,6 +207,7 @@ export const radioGroup_itemControl = cva({
       // 一覧では丸の印を出さない（選択は行の面で示す）。本物のラジオは隠し入力に残る
       list: { display: 'none' },
       card: { gridRow: 'span 2', w: '4.5', h: '4.5' },
+      segment: { display: 'none' },
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -197,6 +222,7 @@ export const radioGroup_itemText = cva({
       chip: {},
       list: { flexGrow: '1' },
       card: { gridColumn: '2', fontSize: 'md', fontWeight: 'semibold' },
+      segment: {},
     },
   },
   defaultVariants: { variant: 'chip' },

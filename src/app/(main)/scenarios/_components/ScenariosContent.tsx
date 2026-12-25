@@ -47,6 +47,7 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
   const selectedScenarioId = SCENARIO_DETAIL_PATH.exec(pathname)?.[1];
   const [sort, setSort] = useQueryState('sort', {
     ...searchParamsParsers.sort,
+    history: 'push',
     shallow: true,
     scroll: false,
   });
