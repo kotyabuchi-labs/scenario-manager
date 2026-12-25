@@ -132,7 +132,7 @@ export const verifyResults = (input: {
       report.reporterErrorCount !== 0 ||
       !report.reporterCompleted ||
       report.version !==
-        (report.runner === 'playwright' ? '1.57.0' : '3.2.4') ||
+        (report.runner === 'playwright' ? '1.57.0' : '4.1.12') ||
       (report.profile === 'integration') !== (report.runner === 'vitest')
     )
       add('RUN_NOT_CLEAN_PASS', subject);

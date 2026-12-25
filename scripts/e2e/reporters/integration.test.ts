@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { integrationReportSchema } from '../integrationSchema';
+import { resolvePackageEntry } from '../packageEntry';
 
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -47,9 +47,7 @@ describe('suite', () => {
 });
 `,
     );
-    const cli = createRequire(join(root, 'package.json')).resolve(
-      'vitest/vitest.mjs',
-    );
+    const cli = resolvePackageEntry(root, 'vitest/vitest.mjs');
     let failed = false;
     try {
       await promisify(execFile)(

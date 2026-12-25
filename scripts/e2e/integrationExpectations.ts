@@ -137,7 +137,6 @@ export const createIntegrationExpectations = (
   if (
     collection.config !== 'vitest.integration.collect.config.ts' ||
     runner.pool !== 'threads' ||
-    runner.fileParallelism ||
     runner.maxWorkers !== 1 ||
     !runner.includeTaskLocation ||
     discovery.profile !== 'integration' ||

@@ -30,7 +30,6 @@ export default defineConfig({
     reporters: ['default', './scripts/e2e/reporters/integration.ts'],
     pool: 'forks',
     maxWorkers: 1,
-    minWorkers: 1,
     fileParallelism: false,
     includeTaskLocation: true,
     retry: 0,

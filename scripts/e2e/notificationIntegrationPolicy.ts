@@ -467,7 +467,7 @@ export const NOTIFICATION_CASES: Readonly<
     statusHistory: false,
   },
   // 投稿の読み取りの範囲。状態を変えてから読むので、履歴ができる。
-  'feedback-moderation-info-guest-deny': {
+  'feedback-reads-guest-deny': {
     operators: { anonymous: 'anonymous' },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
