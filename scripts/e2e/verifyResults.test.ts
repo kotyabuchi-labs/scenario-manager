@@ -367,7 +367,7 @@ describe('標準runner結果と境界判定のAND', () => {
       ...base.report,
       profile: 'integration',
       runner: 'vitest',
-      version: '3.2.4',
+      version: '4.1.12',
       tests: [test],
       vitest: {
         unhandledErrorCount: 0,

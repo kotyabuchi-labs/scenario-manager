@@ -7,11 +7,9 @@ import { afterEach, beforeAll, vi } from 'vitest';
 import * as projectAnnotations from './preview';
 
 // ResizeObserver mock for jsdom
-const ResizeObserverMock = vi.fn(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+const ResizeObserverMock = vi.fn(function ResizeObserver() {
+  return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+});
 vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 
 // scrollTo mock for jsdom (Ark UIのzag-jsが使用)

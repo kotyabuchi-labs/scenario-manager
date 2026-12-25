@@ -32,7 +32,7 @@ export const integrationOptionsSchema = z.strictObject({
 });
 export const integrationRunnerSchema = z.strictObject({
   name: z.literal('vitest'),
-  version: z.literal('3.2.4'),
+  version: z.literal('4.1.12'),
   project: z.literal('integration'),
   pool: z.enum([
     'forks',
@@ -42,7 +42,6 @@ export const integrationRunnerSchema = z.strictObject({
     'typescript',
     'browser',
   ]),
-  fileParallelism: z.boolean(),
   maxWorkers: z.number().int().positive(),
   includeTaskLocation: z.boolean(),
 });
@@ -149,17 +148,13 @@ type IntegrationModuleResult = z.infer<typeof integrationModuleResultSchema>;
 type IntegrationReport = z.infer<typeof integrationReportSchema>;
 type IntegrationExpectation = z.infer<typeof integrationExpectationSchema>;
 // 公開vitestはrunnerの型を再exportするため、実体の宣言元へ追加する。
-// Vitest 3.2.4はruntimeでoptions.metaを転送するが、TestOptionsには宣言がない。
 declare module '@vitest/runner' {
-  interface TestOptions {
-    // 統合テストは case への結び付き、unit・component のテストは criteria の ID と、共通要件の台帳から参照する証拠の ID を書く
-    meta?:
-      | { ledger: IntegrationClaim }
-      | { criteria: string[]; commonEvidence?: string[] }
-      | { commonEvidence: string[] };
-  }
   interface TaskMeta {
+    // 統合テストの case への結び付き
     ledger?: IntegrationClaim;
+    // unit・component のテストが確かめる criteria の ID と、共通要件の台帳から参照する証拠の ID
+    criteria?: string[];
+    commonEvidence?: string[];
     integration?: IntegrationAttemptMeta;
   }
 }

@@ -4,7 +4,6 @@ export default {
     name: 'integration',
     pool: 'threads',
     maxWorkers: 1,
-    minWorkers: 1,
     fileParallelism: false,
     // 収集はtestの中身を流さず登録だけを読むので、fileごとにworkerを作り直さない。
     // 作り直すとActionの依存をfileの数だけ読み直し、file数に比例して打ち切りの時間に近づく。

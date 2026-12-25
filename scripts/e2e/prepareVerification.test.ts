@@ -124,10 +124,9 @@ describe('verification準備の失敗境界', () => {
       schemaVersion: 1 as const,
       runner: {
         name: 'vitest' as const,
-        version: '3.2.4' as const,
+        version: '4.1.12' as const,
         project: 'integration' as const,
         pool: 'threads' as const,
-        fileParallelism: false as const,
         maxWorkers: 1 as const,
         includeTaskLocation: true as const,
       },

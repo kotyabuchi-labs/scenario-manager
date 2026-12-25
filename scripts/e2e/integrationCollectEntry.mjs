@@ -1,8 +1,7 @@
 // installed toolingだけを準備してから、coordinatorとcollect worker双方を封鎖する。
 
-import childProcess from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire, syncBuiltinESMExports } from 'node:module';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,11 +11,6 @@ const request = JSON.parse(
   fs.readFileSync(path.join(directory, 'request.json'), 'utf8'),
 );
 const tools = path.dirname(fileURLToPath(import.meta.url));
-// Tinypoolのimport時CPU probeは不要。shellを実行せずos.cpusのfallbackを使わせる。
-childProcess.execSync = () => {
-  throw new Error('collect bootstrapではshellを起動しません');
-};
-syncBuiltinESMExports();
 const { createVitest, version } = await import('vitest/node');
 const viteRequire = createRequire(require.resolve('vite/package.json'));
 const esbuild = viteRequire('esbuild');
@@ -40,14 +34,7 @@ try {
       root: request.root,
       config: false,
       include: request.files,
-      poolOptions: {
-        threads: {
-          execArgv: [
-            '--require',
-            path.join(tools, 'integrationCollectWorker.cjs'),
-          ],
-        },
-      },
+      execArgv: ['--require', path.join(tools, 'integrationCollectWorker.cjs')],
     },
     {
       cacheDir: path.join(directory, 'cache'),
@@ -108,7 +95,6 @@ try {
         version,
         project: context.config.name,
         pool: context.config.pool,
-        fileParallelism: context.config.fileParallelism,
         maxWorkers: context.config.maxWorkers,
         includeTaskLocation: context.config.includeTaskLocation,
       },

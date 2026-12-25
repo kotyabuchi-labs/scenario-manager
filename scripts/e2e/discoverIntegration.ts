@@ -69,10 +69,9 @@ export const discoverIntegration = async ({
       schemaVersion: 1,
       runner: {
         name: 'vitest',
-        version: '3.2.4',
+        version: '4.1.12',
         project: 'integration',
         pool: 'threads',
-        fileParallelism: false,
         maxWorkers: 1,
         includeTaskLocation: true,
       },
@@ -165,7 +164,6 @@ export const discoverIntegration = async ({
   const collected = { ...parsed, tests: orderByFile(parsed.tests) };
   if (
     collected.runner.pool !== 'threads' ||
-    collected.runner.fileParallelism !== false ||
     collected.runner.maxWorkers !== 1 ||
     collected.runner.includeTaskLocation !== true
   )
