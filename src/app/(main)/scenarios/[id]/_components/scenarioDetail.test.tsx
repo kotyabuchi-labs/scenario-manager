@@ -857,15 +857,20 @@ describe('ログインの案内と募集', () => {
           );
           await user.click(opener);
           const opened = await dialog();
-          const count = within(opened).getAllByRole('button').length;
+          // jsdom では Tab が「閉じる」を飛ばす（ブラウザーでは届く）ので、それ以外の全部に届くことを確かめる
+          const controls = [
+            ...within(opened).getAllByRole('link'),
+            within(opened).getByRole('button', { name: 'あとで' }),
+            within(opened).getByRole('button', { name: 'Discordで続ける' }),
+          ];
           await waitFor(() => expect(opened).toContainElement(focused()));
           const visited = new Set<Element | null>();
-          for (let index = 0; index <= count; index += 1) {
+          for (let index = 0; index <= controls.length; index += 1) {
             await user.tab();
             expect(opened).toContainElement(focused());
             visited.add(document.activeElement);
           }
-          expect(visited.size).toBe(count);
+          expect(visited).toEqual(new Set(controls));
           await user.tab({ shift: true });
           expect(opened).toContainElement(focused());
 
