@@ -69,7 +69,8 @@ export const CompleteSessionDialog = ({
   }, [open, isComplete]);
 
   const handleClose = () => {
-    if (!isPending) onOpenChange({ open: false });
+    // 完了の保存は、詳細の取り直しが終わるまで処理中のままになる。完了を表示したあとは待たずに閉じる。
+    if (isComplete || !isPending) onOpenChange({ open: false });
   };
 
   const handleExitComplete = () => {
