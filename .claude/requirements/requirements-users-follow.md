@@ -1,7 +1,7 @@
 # フォロー 要件定義書
 
 - 状態: 検討中
-- 画面モック: なし（これから作る）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （DialogsFollow・UserDetail・RecruitMain）
 - 関連する計画: なし
 
 ## 1. 目的
