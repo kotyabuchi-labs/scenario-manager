@@ -32,20 +32,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
         "aspect": "contract",
         "layer": null,

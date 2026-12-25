@@ -4,8 +4,6 @@ import { getScenarioById, searchScenarios } from '../../scenarios/adapter';
 import { createSession } from './adapter';
 import { SESSION_CREATE_FAILED_MESSAGE, sessionFormSchema } from './schema';
 import {
-  MEMBER_SEARCH_FAILED,
-  MEMBER_SEARCH_FAILED_MESSAGE,
   SCENARIO_SEARCH_FAILED,
   SCENARIO_SEARCH_FAILED_MESSAGE,
   SMART_FILTER_FAILED_MESSAGE,
@@ -16,26 +14,16 @@ import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { saveFailureMessage } from '@/lib/saveFailureMessage';
-import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ScenarioWithRelations } from '@/app/(main)/scenarios/interface';
-import type { Database } from '@/db/types';
 import type { ActionFailure } from '@/lib/actionFailure';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ScenarioSummary } from './interface';
 import type { SessionFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions']);
-
-type UserRow = Database['public']['Tables']['users']['Row'];
-
-/** ユーザー検索結果の型 */
-export type UserSummary = Pick<
-  UserRow,
-  'user_id' | 'user_name' | 'nickname' | 'image'
->;
 
 type CreateSessionActionResult = {
   gameSessionId: string;
@@ -74,46 +62,6 @@ export const createSessionAction = async (
   revalidateSession(createResult.data.gameSessionId);
 
   return ok({ gameSessionId: createResult.data.gameSessionId });
-};
-
-/**
- * ユーザーを名前で検索するServer Action
- *
- * セキュリティ:
- * - 認証必須
- * - 2文字未満のクエリは空配列を即座に返す（ユーザー列挙攻撃の防止）
- * - 上限10件
- */
-export const searchUsersAction = async (
-  query: string,
-): Promise<Result<UserSummary[], ActionFailure>> => {
-  const viewer = await getCurrentUserId();
-  if (!viewer.success) {
-    return err({
-      message: saveFailureMessage(MEMBER_SEARCH_FAILED, viewer.error),
-    });
-  }
-
-  if (query.length < 2) {
-    return ok([]);
-  }
-
-  const supabase = await createClient();
-  const { operator, pattern } = containsFilter(query);
-  const filter = `${operator}.${quoteFilterValue(pattern)}`;
-
-  const { data, error } = await supabase
-    .from('users')
-    .select('user_id, user_name, nickname, image')
-    .or(`user_name.${filter},nickname.${filter}`)
-    .limit(10);
-
-  if (error) {
-    logger.error`招待する利用者を検索できませんでした: ${error}`;
-    return err({ message: MEMBER_SEARCH_FAILED_MESSAGE });
-  }
-
-  return ok(data);
 };
 
 const toScenarioSummary = (

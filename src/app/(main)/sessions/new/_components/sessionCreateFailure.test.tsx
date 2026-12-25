@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { mockUserSummaries } from '../../memberSearch/__mocks__/userSummaries';
 import {
   filledSessionValues,
   mockSystems,
-  mockUserSummaries,
 } from '../__mocks__/sessionFormMocks';
 import { createSession } from '../adapter';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';

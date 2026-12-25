@@ -26,7 +26,7 @@ import { SessionSubmitBar } from './SessionSubmitBar';
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { ScrollArea } from '@/components/elements/scroll-area';
 
-import type { UserSummary } from '../actions';
+import type { UserSummary } from '../../memberSearch/actions';
 import type { ScenarioSummary, SystemSummary } from '../interface';
 import type { SessionDraft } from '../sessionDraft';
 

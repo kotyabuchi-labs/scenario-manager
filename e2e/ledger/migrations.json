@@ -1643,6 +1643,31 @@
           "deltaId": "fd69aaea8df02c80fd39dac9c66f1e42a431152aa3f37bb39a4428d0053a6be3",
           "reason": "準備中から募集中に戻す操作（募集の再開）を足したので、変えられるフェーズの約束を sessions.detail.rule.phase-transitions-reopen に置き換えた。確かめていた2件の case は新しい約束に付け替えた",
           "reference": ".claude/requirements/requirements-sessions-detail.md#sessions.decision.detail-reopen"
+        },
+        {
+          "deltaId": "0f3f61501c08ba5530c7a8f49b095ce48a59d1d093b1b1f77877ee2801211b76",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "41968b3eac603708b1b25d4d43579bdf3eed43f90ade1234d2c0e19c85afed7a",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "7f29fa0387f0e32dbce98abef527bb0bb6b785222877da59da9b1177a833f468",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "dc6249dfd0eeff876188a973e83d8a871b9ca0aa89d1fd874c60d2e81ed8e2a6",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "ec3d0b78140e83b37253d2a2ed8cf2c729c9adb1eb22400a47a1435457eb041f",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       ]
     },

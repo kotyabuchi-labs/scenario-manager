@@ -362,14 +362,6 @@
       "common.error.safe-response",
       "common.error.visibility-unknown"
     ],
-    "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction": [
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.read-result",
-      "common.error.safe-response",
-      "common.error.visibility-unknown"
-    ],
     "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction": [
       "common.error.auth-distinction",
       "common.error.authorization-unknown",

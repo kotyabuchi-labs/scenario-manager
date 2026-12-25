@@ -6,19 +6,17 @@ import {
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
 import ErrorPage from '../error';
+import { searchUsersAction } from '../memberSearch/actions';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../memberSearch/messages';
 import { filledSessionValues, mockSystems } from './__mocks__/sessionFormMocks';
 import { scenarioFixture } from './_components/ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 import {
   createSessionAction,
   searchScenariosForSessionAction,
-  searchUsersAction,
 } from './actions';
 import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
-import {
-  MEMBER_SEARCH_FAILED_MESSAGE,
-  SCENARIO_SEARCH_FAILED_MESSAGE,
-} from './searchFailedMessages';
+import { SCENARIO_SEARCH_FAILED_MESSAGE } from './searchFailedMessages';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { clearFormDrafts, saveFormDraft } from '@/lib/formDraft';

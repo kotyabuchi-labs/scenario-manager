@@ -1565,7 +1565,7 @@
     }
   },
   {
-    "target": "surface:6811a78a14f5c61b1b7164a2f3a7589a435165c0b329166e83d5f1c5f254b144",
+    "target": "surface:6af4dd3e3da4ab6358a16f63c884527d6ccf2925afb4f69c8da75bc94afb8f0b",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -1613,14 +1613,14 @@
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -1655,7 +1655,7 @@
         "id": "common.error.refresh-preserve",
         "notApplicable": {
           "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -1676,7 +1676,7 @@
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {

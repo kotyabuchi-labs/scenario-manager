@@ -4,7 +4,7 @@ import { sessionFormSchema } from './schema';
 
 import { HandoutTypes } from '@/db/enum';
 
-import type { UserSummary } from './actions';
+import type { UserSummary } from '../memberSearch/actions';
 import type { ScenarioSummary } from './interface';
 
 const scenarioSchema = z.object({

@@ -1,27 +1,18 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { MagnifyingGlassIcon, SpinnerGapIcon } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { searchUsersAction } from '../../actions';
-import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../searchFailedMessages';
-import { SearchFailure } from '../SearchFailure';
+import { SearchFailure } from '../../../_components/SearchFailure';
+import { useMemberSearch } from '../../../memberSearch/useMemberSearch';
 import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
-import { err } from '@/types/result';
 
-import type { UserSummary } from '../../actions';
+import type { UserSummary } from '../../../memberSearch/actions';
 
 type MemberSearchInputProps = {
   /** ユーザー選択時のコールバック */
@@ -30,110 +21,40 @@ type MemberSearchInputProps = {
   excludeUserIds: string[];
 };
 
-const DEBOUNCE_MS = 300;
-const MIN_QUERY_LENGTH = 2;
-
 export const MemberSearchInput = ({
   onSelect,
   excludeUserIds,
 }: MemberSearchInputProps) => {
   const inputId = useId();
   const listboxId = useId();
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<UserSummary[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [failureMessage, setFailureMessage] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  // 待っている間に入力が変わったら、前の語の結果や失敗を出さない
-  const latestQueryRef = useRef('');
-  const shouldFocusInputRef = useRef(false);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  // 候補を選ぶか入力を消して欄が空になったら、待っている検索を取り消し、あとから候補や失敗を出さない
-  useEffect(() => {
-    if (query !== '') return;
-    latestQueryRef.current = '';
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setFailureMessage(null);
-  }, [query]);
-
-  const search = useCallback(
-    (value: string) => {
-      setFailureMessage(null);
-      startTransition(async () => {
-        let result: Awaited<ReturnType<typeof searchUsersAction>>;
-        try {
-          result = await searchUsersAction(value);
-        } catch {
-          result = err({ message: MEMBER_SEARCH_FAILED_MESSAGE });
-        }
-        if (latestQueryRef.current !== value) return;
-
-        const users = result.success
-          ? result.data.filter((u) => !excludeUserIds.includes(u.user_id))
-          : [];
-        setResults(users);
-        setIsOpen(users.length > 0);
-        setActiveIndex(-1);
-        setFailureMessage(result.success ? null : result.error.message);
-      });
-    },
-    [excludeUserIds],
+  const {
+    inputRef,
+    query,
+    results: found,
+    failureMessage,
+    isPending,
+    changeQuery,
+    clear,
+    retry,
+  } = useMemberSearch();
+  const [shownResults, setShownResults] = useState(found);
+  // 検索し直すたびに、閉じていた候補を開き、選んでいた位置を戻す
+  if (shownResults !== found) {
+    setShownResults(found);
+    setIsOpen(true);
+    setActiveIndex(-1);
+  }
+  const results = found.filter(
+    ({ user_id }) => !excludeUserIds.includes(user_id),
   );
-
-  const handleSearch = useCallback(
-    (value: string) => {
-      latestQueryRef.current = value;
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-
-      if (value.length < MIN_QUERY_LENGTH) {
-        setResults([]);
-        setIsOpen(false);
-        setActiveIndex(-1);
-        setFailureMessage(null);
-        return;
-      }
-
-      timerRef.current = setTimeout(() => search(value), DEBOUNCE_MS);
-    },
-    [search],
-  );
-
-  const handleRetry = () => {
-    shouldFocusInputRef.current = true;
-    search(query);
-  };
-
-  // 押した「再試行」は検索の間に消えるので、結果を選べる入力欄へフォーカスを戻す
-  useEffect(() => {
-    if (!isNil(failureMessage) || !shouldFocusInputRef.current) return;
-    shouldFocusInputRef.current = false;
-    inputRef.current?.focus();
-  }, [failureMessage]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setQuery(value);
-    handleSearch(value);
-  };
+  const isExpanded = isOpen && results.length > 0;
 
   const handleSelect = (user: UserSummary) => {
     onSelect(user);
-    setQuery('');
-    setResults([]);
-    setIsOpen(false);
-    setActiveIndex(-1);
+    clear();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -195,15 +116,15 @@ export const MemberSearchInput = ({
             size="form"
             focusStyle="field"
             value={query}
-            onChange={handleInputChange}
+            onChange={(e) => changeQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="ユーザー名で検索"
-            aria-expanded={isOpen}
+            aria-expanded={isExpanded}
             role="combobox"
-            aria-controls={isOpen ? listboxId : undefined}
+            aria-controls={isExpanded ? listboxId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={
-              isOpen && activeUserId
+              isExpanded && activeUserId
                 ? `${listboxId}-${activeUserId}`
                 : undefined
             }
@@ -221,7 +142,7 @@ export const MemberSearchInput = ({
           />
         </div>
 
-        {isOpen && results.length > 0 && (
+        {isExpanded && (
           <div
             id={listboxId}
             role="listbox"
@@ -265,7 +186,7 @@ export const MemberSearchInput = ({
           </div>
         )}
         {isNil(failureMessage) ? null : (
-          <SearchFailure message={failureMessage} onRetry={handleRetry} />
+          <SearchFailure message={failureMessage} onRetry={retry} />
         )}
       </div>
     </FormField>

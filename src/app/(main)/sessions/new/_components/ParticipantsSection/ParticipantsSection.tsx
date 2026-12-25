@@ -16,7 +16,7 @@ import {
 } from '@/components/elements/radio-group';
 import { ParticipantTypes } from '@/db/enum';
 
-import type { UserSummary } from '../../actions';
+import type { UserSummary } from '../../../memberSearch/actions';
 import type { SessionFormInput } from '../../schema';
 
 type ParticipantsSectionProps = {

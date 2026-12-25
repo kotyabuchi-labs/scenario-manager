@@ -12,8 +12,8 @@ import { ok } from '@/types/result';
 
 vi.mock('../actions', () => ({
   searchScenariosForSessionAction: vi.fn(),
-  searchUsersAction: vi.fn(),
 }));
+vi.mock('../../memberSearch/actions');
 
 const { Default, Filled, WithErrors, Submitting } = composeStories(stories);
 

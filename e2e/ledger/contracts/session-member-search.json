@@ -1,0 +1,59 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/memberSearch/actions.ts#searchUsersAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "ユーザーIDか表示名の一部を2文字以上受け取ると、一致する利用者だけを、ID・ユーザーID・表示名・画像で返す。1文字のときは利用者を返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          ".claude/requirements/requirements-sessions-new.md",
+          "src/app/(main)/sessions/memberSearch/__tests__/searchUsers.integration.test.ts",
+          "src/app/(main)/sessions/memberSearch/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインの呼び出しは、ログインが要る理由を付けた失敗を返し、利用者を返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          ".claude/requirements/requirements-sessions-new.md",
+          "src/app/(main)/sessions/memberSearch/__tests__/searchUsers.integration.test.ts",
+          "src/app/(main)/sessions/memberSearch/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

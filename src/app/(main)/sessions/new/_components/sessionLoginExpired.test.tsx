@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { mockUserSummaries } from '../../memberSearch/__mocks__/userSummaries';
+import { searchUsersAction } from '../../memberSearch/actions';
 import {
   filledSessionValues,
   mockSystems,
-  mockUserSummaries,
 } from '../__mocks__/sessionFormMocks';
-import { createSessionAction, searchUsersAction } from '../actions';
+import { createSessionAction } from '../actions';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './SessionFormContainer';
 
@@ -23,6 +24,7 @@ const { push, useAuth } = vi.hoisted(() => ({
   useAuth: vi.fn(),
 }));
 vi.mock('../actions');
+vi.mock('../../memberSearch/actions');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));

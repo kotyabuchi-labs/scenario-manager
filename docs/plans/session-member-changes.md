@@ -20,7 +20,7 @@
 | 前に抜けた人を加えたとき | 辞退済みから確定に戻るときも、参加者に追加された通知を作る | 初めて加えたときと同じ知らせが要る |
 | メッセージの列 | `notifications.rejection_reason` を `organizer_message` に改名し、一括拒否・外す・再調整で共用する。CHECK は種類の一覧で許す | 同じ意味の列を増やさない。改名前の列はまだ本番に出ていない（次のリリースの予定）。この PR より先に develop が本番に出たら、改名をやめ、列の追加と古い列の削除を2回のリリースに分ける（マージの前に確かめる） |
 | 募集の再開 | 既存の `updateSessionPhaseAction` の遷移に「準備中 → 募集中」を足す。残りの席は変えない | 楽観ロックと権限の確認が既にある |
-| 利用者の検索 | 作成画面の `MemberSearchInput` を `src/components/blocks/` へ移し、候補ごとの状態（参加中・申請中）を受け取れるようにする。`searchUsersAction` も共有の場所へ移す | 2つ目の画面で使うため（`react-rules.md`）。作り直さない |
+| 利用者の検索 | 検索の Action とフック（`useMemberSearch`）を `sessions/memberSearch/` へ、失敗の表示を `sessions/_components/SearchFailure/` へ移し、作成と詳細で共有する | どちらもセッションの画面なので `blocks/` には出さない。候補の見せ方は画面ごとに違うので、部品は分ける |
 | 入力の保存 | 外す・加えるダイアログは `useFormDraft` につなぐ | ログイン切れの約束（requirements-common-login-expired.md） |
 
 ## 前提条件
@@ -111,15 +111,16 @@
 
 ### Step 5-1. 利用者の検索を共有する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）。作成画面の振る舞いは変えず、既存のテストが通ることを確かめる
-- 対象ファイル: `src/components/blocks/MemberSearchInput/`（移動）・`sessions/new/_components/ParticipantsSection/`・`src/app/(main)/sessions/searchUsers*.ts`（移動）・`.storybook/preview.ts`
+- 対象ファイル: `sessions/memberSearch/`（Action・待ち合わせと失敗の状態を持つフック・文言）・`sessions/_components/SearchFailure/`（移動）・`sessions/new/_components/ParticipantsSection/`・`.storybook/preview.ts`
+- 共有するのは検索の処理だけにする。モックでは、作成画面は選ぶたびに一覧へ足す候補の浮き出し、追加のダイアログは選んだまま残る候補の一覧で、見た目と操作が違うため、入力欄の部品は分ける
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 作成画面の既存のテスト・軽い検査。区切りでまとめる（区切り: Batch 6）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] 作成画面の既存のテスト・軽い検査。区切りでまとめる（区切り: Batch 6）
+- [x] コミット（`/review-diff` は、この検索を使う Batch 6 とまとめて行う）
 
 ## Batch 6: 参加者を直接加える
 
