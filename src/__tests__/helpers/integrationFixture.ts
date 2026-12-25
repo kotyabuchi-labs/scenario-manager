@@ -57,6 +57,18 @@ export const createIntegrationAdminClient = () => {
   );
 };
 
+/** DB の定期処理が呼ぶ関数を、時刻を待たずに動かす。いつ動かすかは environmentCatalog が確かめる。 */
+export const runScheduledFunction = async (
+  name: 'purge_expired_notifications' | 'start_due_sessions',
+) => {
+  const { manifest, serviceRoleKey } = readIntegrationConnection();
+  // 内部の関数なので生成した型には無い
+  const { error } = await createClient(manifest.apiUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  }).rpc(name);
+  expect(error).toBeNull();
+};
+
 /**
  * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
  * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。

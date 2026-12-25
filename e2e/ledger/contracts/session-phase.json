@@ -137,8 +137,9 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。画面を開いたあとにほかの主催者が更新していると、読み取った更新日時での変更を拒否する。",
+        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。画面を開いたあとにほかの主催者が更新していると、読み取った更新日時での変更を拒否する。募集中・準備中・進行中・完了・中止のすべての組み合わせを試し、募集中から準備中、準備中から進行中、進行中から完了、完了と中止を除くフェーズから中止だけを受け付け、それ以外は行を保つ。",
         "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
           "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/actions.ts:530",
           "src/app/(main)/sessions/[id]/adapter.ts:287"
@@ -177,6 +178,18 @@
               {
                 "role": "operator",
                 "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }

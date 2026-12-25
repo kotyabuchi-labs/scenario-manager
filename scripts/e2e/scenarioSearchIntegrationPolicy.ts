@@ -150,6 +150,8 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   },
   'session-detail-seats': { 'creator-only': 'creator-only' },
   'session-detail-scenario-phase': { 'creator-only': 'creator-only' },
+  'session-phase-transitions': { 'creator-only': 'creator-only' },
+  'session-phase-auto-start': { 'creator-only': 'creator-only' },
   'session-detail-stale': { 'keeper-only': 'keeper-only' },
   'session-cancel-ended': { 'creator-only': 'creator-only' },
   'session-detail-invalid-input': { 'creator-only': 'creator-only' },

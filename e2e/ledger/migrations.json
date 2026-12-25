@@ -587,6 +587,21 @@
       ]
     },
     {
+      "base": "0821100892d3a013a201702803d6e8b914ab8269",
+      "policy": [
+        {
+          "deltaId": "180b2880c53a2487a72e5e1a3545c3048bd587db20045f691d948333e33c8aa5",
+          "reason": "受け付けるフェーズの組み合わせを全通り確かめる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "481b71fd20a0615decf85d510ec038d398972a720f541e807a55a50dd439efc0",
+          "reason": "開始時刻を過ぎて進行中になったセッションを完了にできる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224211000_start_due_sessions.sql"
+        }
+      ]
+    },
+    {
       "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
       "policy": [
         {
