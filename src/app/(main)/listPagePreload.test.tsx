@@ -11,9 +11,7 @@ import { ok } from '@/types/result';
 
 vi.mock('@/lib/currentUser', () => ({
   getCurrentUserId: async () => ok('viewer'),
-}));
-vi.mock('@/app/(main)/feedback/getFeedbackAuth', () => ({
-  getFeedbackAuth: async () => ({ user: { userId: 'viewer' }, role: null }),
+  getCurrentViewer: async () => ok({ userId: 'viewer', role: 'MEMBER' }),
 }));
 
 const PAGES = [

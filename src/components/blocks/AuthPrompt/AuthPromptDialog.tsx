@@ -5,6 +5,7 @@ import { SignIn } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { PrivacyPolicyNote } from '@/components/blocks/PrivacyPolicyNote';
 import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 
@@ -55,6 +56,7 @@ export const AuthPromptDialog = ({
       <p className={styles.note}>
         Discordアカウントで続けられます。初めての方は認証後にプロフィールを登録できます。
       </p>
+      <PrivacyPolicyNote />
     </Modal>
   );
 };

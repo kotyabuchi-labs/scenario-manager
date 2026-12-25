@@ -124,6 +124,33 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'keeper-only': 'keeper-only',
     'confirmed-player': 'confirmed-player',
   },
+  'session-detail-manage-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-detail-sheet-own': { 'confirmed-player': 'confirmed-player' },
+  'session-detail-sheet-denied': {
+    pending: 'outsider',
+    withdrawn: 'outsider',
+    outsider: 'outsider',
+    'creator-only': 'creator-only',
+  },
+  'session-detail-sheet-apply': { outsider: 'outsider' },
+  'session-detail-save': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-detail-complete': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-detail-seats': { 'creator-only': 'creator-only' },
+  'session-detail-scenario-phase': { 'creator-only': 'creator-only' },
+  'session-detail-stale': { 'keeper-only': 'keeper-only' },
+  'session-cancel-ended': { 'creator-only': 'creator-only' },
+  'session-detail-invalid-input': { 'creator-only': 'creator-only' },
+  'session-detail-sheet-invalid': { 'confirmed-player': 'confirmed-player' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

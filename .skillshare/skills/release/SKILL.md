@@ -30,7 +30,7 @@ gh run list --workflow test.yml --event workflow_dispatch --branch develop --sta
 | 含まれる PR | `git log --merges --format='%s%n%b' origin/main..<SHA>` の `Merge pull request #…` |
 | main だけにある変更 | `git merge-tree --write-tree origin/main <SHA>` の結果が `git rev-parse '<SHA>^{tree}'` と同じか。違う・コンフリクトするなら hotfix の戻し忘れなので、main を develop に取り込む PR（「hotfix を出す」の5）を入れて全件を通すまで止まる |
 | マイグレーション | `git diff --name-status origin/main <SHA> -- supabase/migrations`。本番に適用済みかは `npx supabase migration list` で確かめる |
-| Discord Bot | `git diff --stat origin/main <SHA> -- src/workers/discord-bot` に差分があれば `pnpm bot:deploy` が要る。Bot が import する `src/` の変更も見る |
+| Discord Bot | `git diff --stat origin/main <SHA> -- src/workers/discord-bot` に差分があれば Bot のデプロイが要る。Bot が import する `src/` の変更も見る |
 | CI の変更 | `git diff --stat origin/main <SHA> -- .github`。`Release gate` は PR 側の内容で動くので、検査を弱める変更が無いかを読む |
 | 環境変数・secrets | `git diff origin/main <SHA> -- wrangler.jsonc .github/workflows/deploy-cloudflare.yml` と、`git diff origin/main <SHA> -- src` で増えた `process.env.` |
 
@@ -62,10 +62,11 @@ job `Release gate` が通るのを待つ。リリースのブランチにはコ�
 1. マイグレーションの適用。`supabase link` 済みで変更の無い作業ツリーを `git switch --detach <SHA>` で出すコミットに合わせる（develop のまま適用すると、まだ出さないものまで入る）。`npx supabase db push --dry-run` の一覧が承認されたものと同じことを確かめ、`npx supabase db push` で適用する。`/supabase-migrate` は型の作り直しまで行うので使わない
 2. main へのマージ（Merge commit）。**直前に必ず `Release gate` を流し直し、通ってからマージする。** main が進んでも検査は自動では流れず、前の成功が残る
 3. `Deploy to Cloudflare Pages` の run が終わるのを待つ。主な画面が開くことは、この run の最後に確かめる
-4. Bot のデプロイ（`pnpm bot:deploy` はユーザーの手元の権限が要る）
+4. Bot のデプロイ。main で Deploy Discord Bot を手動で起動する（`gh workflow run deploy-discord-bot.yml --ref main`）。Bot が使う DB の変更を先に適用しておく
 
 ## Step 5. 出したあと
 
+- マイグレーションを適用したら、同じ作業ツリーで `/supabase-migrate` の Step 4・5 を流し、手で書いた型と違わないか比べる。違いは develop への PR で直し、比べた作業ツリーの変更は捨てる。
 - 変わった画面を本番の URL で開いて確かめる。書き込みはしない。
 - 出した PR、適用したマイグレーション、残っている手作業を報告する。
 - おかしければ、すぐユーザーに伝える。画面だけの問題なら、デプロイの run の要約に控えた版へ `wrangler rollback <Version ID>` で戻せる。DB は戻らないので、直す変更を出す。
@@ -74,7 +75,7 @@ job `Release gate` が通るのを待つ。リリースのブランチにはコ�
 
 develop の次の全件とリリースを待てない、本番の不具合だけに使う。
 
-1. `origin/main` から `hotfix/<名前>` を切り、再現テストと最小の修正を入れる（`/fix-bug`）
+1. `origin/main` から `hotfix/<名前>` を切り、再現テストと最小の修正を入れる（`/fix-bug`）。台帳の比較元は `git merge-base origin/main HEAD`。push 前の検査は飛ばされるので、`pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を手で流す
 2. push して `gh workflow run test.yml --ref hotfix/<名前>` で全件を流す
 3. main に PR を作る。Step 2 の確認と Step 3 の本文は同じ（`<SHA>` は hotfix の先端）
 4. 全件が通ったら `Release gate` を流し直し、Step 4・5 と同じく承認を取って出す

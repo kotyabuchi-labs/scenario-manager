@@ -42,6 +42,19 @@ test(
     const memo = confirm.getByRole('textbox', { name: /GMメモ/ });
     const done = page.getByRole('dialog', { name: '完了', exact: true });
 
+    await test.step('横の案内には、完了の操作を出さない', async () => {
+      const aside = page.getByRole('complementary', {
+        name: 'セッションの案内',
+        exact: true,
+      });
+      await expect(
+        aside.getByRole('heading', { name: '目次', exact: true }),
+      ).toBeVisible();
+      await expect(
+        aside.getByRole('button', { name: 'セッションを完了にする' }),
+      ).toHaveCount(0);
+    });
+
     await test.step('メモを入れてEscで閉じると、開き直したときにメモが消えている', async () => {
       await open();
       await expect(confirm).toBeVisible();
@@ -430,6 +443,23 @@ for (const target of [
     dialog: (page: Page) =>
       page.getByRole('alertdialog', { name: '参加申請を取り消しますか？' }),
     confirm: '申請を取り消す',
+  },
+  {
+    title: 'リンクの削除の確認',
+    caseId: 'storybook-session-detail-delete-link-error',
+    variant: 'delete-link-failed-1920',
+    story: 'pages-sessions-詳細--delete-link-failed',
+    name: 'リンクの削除に失敗',
+    open: async (page: Page) => {
+      await page
+        .getByRole('region', { name: '会場・ツール', exact: true })
+        .getByRole('button', { name: /を削除$/ })
+        .first()
+        .click();
+    },
+    dialog: (page: Page) =>
+      page.getByRole('alertdialog', { name: /を削除しますか？$/ }),
+    confirm: '削除する',
   },
 ] as const) {
   test(

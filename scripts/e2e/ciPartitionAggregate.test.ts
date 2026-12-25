@@ -6,7 +6,7 @@ import {
 } from './ciPartition';
 import { aggregateCiPartition } from './ciPartitionAggregate';
 import { ciShardIdSchema } from './ciPartitionSchema';
-import { developQueueFixture } from './fixtures/ciPartition';
+import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciPartitionArtifactsFixture,
   ciPartitionSkippedLegacyFixture,
@@ -88,7 +88,7 @@ describe('CIの分割結果の集約', () => {
   });
 
   it('developのキューは全shardのskipだけを受け入れ、1つでも動いていれば拒否する', () => {
-    const input = developQueueFixture();
+    const input = mergeQueueFixture();
     const { manifest } = createCiPartitionManifest(input);
     const run = {
       ...input,
@@ -165,7 +165,7 @@ describe('CIの分割結果の集約', () => {
   ] as const)('現在のworkflowと異なる%sを拒否する', (field) => {
     const input = ciPartitionArtifactsFixture();
     if (field === 'attempt') input.workflow.attempt++;
-    else input.eventPolicy.head = '9'.repeat(40);
+    else input.eventPolicy.repository = 'example/other';
     expect(() => aggregateCiPartition(input)).toThrow(
       /workflow attemptまたはイベント/u,
     );

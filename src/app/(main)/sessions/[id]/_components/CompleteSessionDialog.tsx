@@ -34,12 +34,6 @@ type CompleteSessionDialogProps = {
   onOpenChange: (details: { open: boolean }) => void;
 };
 
-const CHECKLIST_ITEMS = [
-  '参加者のステータスを更新',
-  '経験点の配布を実行',
-  'セッションログをアーカイブ',
-] as const;
-
 /** GMメモとともにセッションを完了し、結果を同じダイアログに表示する。 */
 export const CompleteSessionDialog = ({
   sessionId,
@@ -201,20 +195,6 @@ export const CompleteSessionDialog = ({
               {scheduleLabel}
             </span>
           </div>
-        </div>
-
-        <div className={styles.dialog_checklist}>
-          <span className={styles.dialog_checklist_label}>完了時の処理</span>
-          <ul className={styles.dialog_checklist_items}>
-            {CHECKLIST_ITEMS.map((item) => (
-              <li key={item} className={styles.dialog_checklist_item}>
-                <span className={styles.dialog_checklist_check} aria-hidden>
-                  <Check size={14} weight="bold" />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className={styles.dialog_field}>

@@ -1,0 +1,988 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateBasicInfoAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "作成者と GM が名前・募集文・上限・初心者歓迎・公開範囲・シナリオを変えると、次のリクエストで読んだ詳細に出て、詳細と一覧を再検証する。上限を変えると残りの席は「上限 − 確定したプレイヤーの数」になり、GM・観戦者・申請中は席を使わない。ブラウザーでは、作成者が保存して再読み込みしても、変えた値が表示される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql",
+          "e2e/isolated/session-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者と GM は成功する。未ログインはログインを求め、参加していない利用者と確定した参加者は権限なしで拒否する。拒否したときはセッション・参加者・リンクの行を保ち、再検証を要求しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "確定したプレイヤーの数より少ない上限、募集中・準備中のほかでのシナリオの変更、画面を開いたあとにほかで更新されたときの保存を理由別に拒否し、行を保つ。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateMemoAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "作成者と GM がメモを保存すると、次のリクエストで主催者が読んだ詳細に出て、詳細と一覧を再検証する。ブラウザーでは、作成者が保存して再読み込みしても、保存した文が表示される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "e2e/isolated/session-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者と GM は成功する。未ログインはログインを求め、参加していない利用者と確定した参加者は権限なしで拒否する。拒否したときはセッション・参加者・リンクの行を保ち、再検証を要求しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "2001文字のメモを拒否し、行を保つ。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#upsertLinkAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "作成者と GM がリンクを足す・変えると、参加者が次のリクエストで読んだ詳細に変えたあとのリンクが出て、詳細と一覧を再検証する。ブラウザーでは、作成者が追加・変更したリンクが、参加者の開き直した詳細に出る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "e2e/isolated/session-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者と GM は成功する。未ログインはログインを求め、参加していない利用者と確定した参加者は権限なしで拒否する。拒否したときはセッション・参加者・リンクの行を保ち、再検証を要求しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "http・https のほかの URL を拒否し、行を保つ。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#deleteLinkAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "作成者と GM がリンクを消すと、参加者が次のリクエストで読んだ詳細から消え、詳細と一覧を再検証する。ブラウザーでは、作成者が削除したリンクが、参加者の開き直した詳細から消える。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "e2e/isolated/session-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者と GM は成功する。未ログインはログインを求め、参加していない利用者と確定した参加者は権限なしで拒否する。拒否したときはセッション・参加者・リンクの行を保ち、再検証を要求しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "受け取るのはリンクとセッションの ID だけで、形を確かめる入力が無い。ほかのセッションのリンクの ID は、セッションの ID との組で行が見つからず何も消えない。",
+        "reference": "action:src/app/(main)/sessions/[id]/actions.ts#deleteLinkAction"
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateCharacterSheetAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "確定した参加者が URL を保存すると、本人の行にだけ入る。ブラウザーでは、主催者が開いた詳細のその参加者のカードに、キャラシへのリンクが出る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224150000_restrict_character_sheet_url_to_owner.sql",
+          "e2e/isolated/session-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "書けるのは確定した参加者本人だけ。申請中・辞退した・参加していない利用者と、参加していない主催者は拒否する。Action を通さない書き込みでも、URL を付けた申請でも、行は変わらない。参加の行の付け替えは、主催者でも拒否する。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224150000_restrict_character_sheet_url_to_owner.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "pending",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "withdrawn",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "http・https のほかの URL を拒否し、行を保つ。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224150000_restrict_character_sheet_url_to_owner.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "作成者と GM が進行中のセッションを1000文字の完了メモを付けて完了にすると、COMPLETED になり、完了日時と完了メモが残る。参加者とリンクの行は変わらず、詳細と一覧を再検証する。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者と GM は成功する。未ログインはログインを求め、参加していない利用者と確定した参加者は権限なしで拒否する。拒否したときはセッション・参加者・リンクの行を保ち、再検証を要求しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "1001文字の完了メモと、画面を開いたあとにほかで更新されたときの完了を拒否し、行を保つ。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/adapter.ts",
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

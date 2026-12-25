@@ -4,6 +4,7 @@ import { ErrorBoundary } from 'next/dist/client/components/error-boundary';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import FeedbackDetailError from './feedback/[id]/error';
 import NotificationsError from './notifications/error';
 import ProfileError from './profile/error';
 import RecruitmentsError from './recruitments/error';
@@ -39,6 +40,7 @@ describe('画面を取得できなかったときの「再試行」', () => {
     ['募集', RecruitmentsError as ErrorComponent],
     ['セッション', SessionsError as ErrorComponent],
     ['プロフィール設定', ProfileError as ErrorComponent],
+    ['フィードバック詳細', FeedbackDetailError as ErrorComponent],
     ['公開プロフィール', UserError as ErrorComponent],
     ['シナリオの詳細', ScenarioError as ErrorComponent],
   ])('%sの画面は、サーバーから取り直す', async (_, errorComponent) => {

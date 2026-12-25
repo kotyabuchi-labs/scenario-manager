@@ -93,8 +93,6 @@ const selectionFixture = () => {
     rules,
     decision,
     effective: null,
-    proof: null,
-    provenUnversionedPaths: [],
     staticReport: {
       ...surfaceLedgerFixture().receipt,
       ...revisions,
@@ -152,7 +150,7 @@ describe('CI planner', () => {
       head: setup.context.eventPolicy.head,
       activeShards: ['storybook'],
       selection: {
-        mode: 'docs-only',
+        mode: 'direct',
         requiredCount: 1,
         coverageStatus: 'no-known-gaps',
         coverageGapCodes: [],
@@ -195,34 +193,27 @@ describe('CI planner', () => {
     ]);
   });
 
-  it('固定smoke追加後の表現不能を、元の差分判断を保持して全件へ拡大する', async () => {
+  it('固定smoke追加後の表現不能を、元の差分判断を保持してapp以外の全件へ拡大する', async () => {
     const prepare = vi.spyOn(selectionPreparation, 'selectedPreparation');
     prepare.mockImplementationOnce(() => {
       throw new PlaywrightSelectionRepresentationError();
     });
     try {
-      // 全件へ戻した計画ではlegacy-localも流す。
       await expect(
         planCiVerification(root, env, signal),
       ).resolves.toMatchObject({
         status: 'passed',
-        activeShards: [
-          'isolated',
-          'storybook',
-          'legacy-desktop',
-          'legacy-mobile',
-        ],
+        activeShards: ['isolated', 'storybook'],
       });
       const manifest = ciPartitionManifestSchema.parse(
         vi.mocked(writeCiArtifact).mock.calls[0]?.[2],
       );
       expect(manifest.runnerSelectionFallback).toBe(true);
       expect(manifest.changeDecision).toEqual(setup.selection.decision);
-      expect(manifest.effectivePlanDigest).toBe(manifest.fullPlanDigest);
       expect(manifest.projectionReasons).toContainEqual(
         expect.objectContaining({ code: 'RUNNER_SELECTION_UNREPRESENTABLE' }),
       );
-      // 全件へのfallbackでも非appは各profileの無絞りrunnerとして照合する。
+      // fallbackした非appは各profileの無絞りrunnerとして照合する。
       const results = prepare.mock.results
         .slice(1)
         .flatMap(({ value }) => value?.runnerSelections ?? []);
@@ -257,26 +248,6 @@ describe('CI planner', () => {
       },
     });
     await expect(planCiVerification(root, env, signal)).rejects.toThrow('由来');
-    expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
-  });
-
-  it('0件の理由が固定差分を説明できなければsmokeで埋めず失敗する', async () => {
-    vi.mocked(prepareChangedVerification).mockResolvedValueOnce({
-      ...setup.selection,
-      decision: {
-        ...setup.selection.decision,
-        reasons: [
-          {
-            code: 'NO_CHANGES',
-            changedPaths: [],
-            viaNodes: [],
-            ruleIds: [],
-            caseIds: [],
-          },
-        ],
-      },
-    });
-    await expect(planCiVerification(root, env, signal)).rejects.toThrow('0件');
     expect(vi.mocked(writeCiArtifact)).not.toHaveBeenCalled();
   });
 });

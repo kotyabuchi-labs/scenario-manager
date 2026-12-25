@@ -177,6 +177,30 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "利用者の行が無い本人が登録すると、入れたプロフィールとDM通知の回答（受け取る・受け取らない）・回答日時が両方残る。使われているユーザーIDでの登録と、DBを直接呼んだ回答の無い登録（23502）は失敗し、利用者の行は作られない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

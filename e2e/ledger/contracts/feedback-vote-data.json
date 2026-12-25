@@ -45,11 +45,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "ログイン中の利用者は投票でき、ほかの利用者の票は変わらない。未ログインでは「ログインが必要です」で拒否し、票と投稿を保持して再検証を呼ばない。",
+        "expectation": "ログイン中の利用者は投票でき、ほかの利用者の票は変わらない。未ログインでは「ログインが必要です」で拒否し、票と投稿を保持して再検証を呼ばない。完了・対応しない・重複の投稿には投票も取り消しもできず、「この投稿への投票は終了しました」を返して票を変えず、再検証を呼ばない。",
         "basis": [
           ".claude/requirements/requirements-feedback-vote.md",
           "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
-          "supabase/migrations/0028_enable_rls_on_public_tables.sql"
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "supabase/migrations/20261224210000_guard_feedback_votes.sql"
         ],
         "executions": [
           {
@@ -73,6 +74,18 @@
               {
                 "role": "operator",
                 "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }
@@ -105,12 +118,13 @@
       {
         "aspect": "rls",
         "layers": ["integration"],
-        "expectation": "Action が書く feedback_votes は、利用者JWTで表を直接呼んでも、ほかの利用者の票を作ると 42501 で拒否され、消す操作は0件になり、票と票数は変わらない。投票した投稿の票数とコメント数は、一般の利用者・投稿者・運営の誰が直接書き換えても 42501 で拒否され、変わらない。",
+        "expectation": "Action が書く feedback_votes は、利用者JWTで表を直接呼んでも、ほかの利用者の票を作ると 42501 で拒否され、消す操作は0件になり、票と票数は変わらない。投票した投稿の票数とコメント数は、一般の利用者・投稿者・運営の誰が直接書き換えても 42501 で拒否され、変わらない。完了・対応しない・重複の投稿では、本人の票の追加も削除も 42501 で拒否される。",
         "basis": [
           ".claude/requirements/requirements-feedback-vote.md",
           "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
           "supabase/migrations/0028_enable_rls_on_public_tables.sql",
-          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql",
+          "supabase/migrations/20261224210000_guard_feedback_votes.sql"
         ],
         "executions": [
           {
@@ -146,6 +160,18 @@
               {
                 "role": "operator",
                 "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }

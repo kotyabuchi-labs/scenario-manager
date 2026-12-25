@@ -216,7 +216,7 @@ describe('差分影響選択', () => {
   });
 });
 
-describe('develop向けのPRの直接関係だけの選択', () => {
+describe('PRのCIの直接関係だけの選択', () => {
   const direct = (input: ReturnType<typeof impactFixture>, path: string) =>
     selectImpacts({
       ...input,
@@ -545,17 +545,8 @@ describe('0件選択の別証拠', () => {
       paths: ['src/styled-system/css/index.mjs'],
     });
     expect(selectImpacts(input).mode).toBe('full-required');
-    const provenUnversionedPaths = ['src/styled-system/css/index.mjs'];
-    const decision = selectImpacts({ ...input, provenUnversionedPaths });
+    const decision = choose(changed('README.md')).decision;
     expect(decision.mode).toBe('docs-only');
-    expect(() =>
-      assertNoOpDecision({
-        ...input,
-        decision,
-        endSnapshot: input.snapshot,
-        provenUnversionedPaths,
-      }),
-    ).not.toThrow();
     expect(() =>
       assertNoOpDecision({ ...input, decision, endSnapshot: input.snapshot }),
     ).toThrow(/実入力/u);

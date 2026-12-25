@@ -71,6 +71,14 @@ const sections = [
 ] as const;
 
 describe('HomeDashboard', () => {
+  it('利用者の名前で挨拶する', () => {
+    renderHome({});
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'ようこそ、たろうさん' }),
+    ).toBeVisible();
+  });
+
   it(
     '1つの区画だけ取得に失敗しても、その区画だけが失敗と再試行に変わり、ほかの区画は表示する',
     { meta: { commonEvidence: ['home-section-failures'] } },

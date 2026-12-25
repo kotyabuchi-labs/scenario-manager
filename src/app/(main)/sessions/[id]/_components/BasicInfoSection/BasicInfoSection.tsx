@@ -2,6 +2,7 @@
 
 import { useId, useOptimistic, useState } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { updateBasicInfoAction } from '../../actions';
 import * as styles from '../../styles';
@@ -23,7 +24,7 @@ type BasicInfoSectionProps = {
   showEditButton?: boolean;
   systems?: ScenarioSystem[];
   sectionPrefix?: string;
-  onOptimisticNameChange?: (name: string) => void;
+  onOptimisticUpdate?: (info: SessionBasicInfoValues) => void;
 };
 
 export const BasicInfoSection = ({
@@ -32,9 +33,11 @@ export const BasicInfoSection = ({
   showEditButton = false,
   systems = [],
   sectionPrefix,
-  onOptimisticNameChange,
+  onOptimisticUpdate,
 }: BasicInfoSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  /** 保存の間だけ true。フォームの transition が終わると戻る */
+  const [isSaving, setIsSaving] = useOptimistic(false);
   const titleId = useId();
   const descriptionTitleId = useId();
   const initialInfo: SessionBasicInfoValues = {
@@ -46,6 +49,10 @@ export const BasicInfoSection = ({
     scenarioId: session.scenario?.scenarioId ?? null,
   };
   const [optimisticInfo, setOptimisticInfo] = useOptimistic(initialInfo);
+  const scenarioName = session.scenario?.name ?? '未設定';
+  const [shownScenarioName, setShownScenarioName] = useOptimistic(scenarioName);
+  const isScenarioChanged =
+    optimisticInfo.scenarioId !== initialInfo.scenarioId;
   const canEditScenario =
     showEditButton &&
     (session.sessionPhase === 'RECRUITING' ||
@@ -55,8 +62,11 @@ export const BasicInfoSection = ({
     ({ userId }) => userId === keeper?.userId,
   );
   const items = [
-    ['シナリオ', session.scenario?.name ?? '未設定'],
-    ['システム', session.scenario?.system?.name ?? '未設定'],
+    ['シナリオ', shownScenarioName],
+    // 選び直したシナリオのシステムは、保存が終わるまで分からない
+    ...(isScenarioChanged
+      ? []
+      : [['システム', session.scenario?.system?.name ?? '未設定']]),
     [
       '最大人数',
       optimisticInfo.maxParticipantCount === 0
@@ -110,14 +120,17 @@ export const BasicInfoSection = ({
             onUpdate={onUpdate}
             onSaved={() => setIsEditing(false)}
             onCancel={() => setIsEditing(false)}
-            onOptimisticUpdate={(values) => {
+            onOptimisticUpdate={(values, name) => {
+              setIsSaving(true);
               setOptimisticInfo(values);
-              onOptimisticNameChange?.(values.sessionName);
+              setShownScenarioName(isNil(values.scenarioId) ? '未設定' : name);
+              onOptimisticUpdate?.(values);
             }}
             scenario={session.scenario}
             systems={canEditScenario ? systems : undefined}
           />
-        ) : (
+        ) : null}
+        {(!isEditing || isSaving) && (
           <dl className={styles.info_details}>
             {items.map(([label, value]) => (
               <div key={label} className={styles.info_detailItem}>

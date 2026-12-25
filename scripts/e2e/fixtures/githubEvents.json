@@ -10,35 +10,12 @@
       "pull_request": {
         "base": {
           "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "ref": "main",
+          "ref": "develop",
           "repo": { "full_name": "example/project" }
         },
         "head": { "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
       }
     }
-  },
-  "push": {
-    "context": {
-      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "ref": "refs/heads/develop",
-      "repository": "example/project"
-    },
-    "payload": {
-      "before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "after": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "ref": "refs/heads/develop",
-      "created": false,
-      "deleted": false,
-      "repository": { "full_name": "example/project" }
-    }
-  },
-  "schedule": {
-    "context": {
-      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "ref": "refs/heads/main",
-      "repository": "example/project"
-    },
-    "payload": { "schedule": "30 18 * * 0" }
   },
   "workflow_dispatch": {
     "context": {
@@ -51,15 +28,15 @@
   "merge_group": {
     "context": {
       "sha": "cccccccccccccccccccccccccccccccccccccccc",
-      "ref": "refs/heads/gh-readonly-queue/main/pr-42-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ref": "refs/heads/gh-readonly-queue/develop/pr-42-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "repository": "example/project"
     },
     "payload": {
       "merge_group": {
         "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
-        "head_ref": "refs/heads/gh-readonly-queue/main/pr-42-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "head_ref": "refs/heads/gh-readonly-queue/develop/pr-42-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "base_ref": "refs/heads/main"
+        "base_ref": "refs/heads/develop"
       },
       "repository": { "full_name": "example/project" }
     }

@@ -103,14 +103,17 @@ type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
 export const selectCurrentUser = (supabase: DbClientLike) =>
   supabase.rpc('get_current_user', undefined, { get: true });
 
-/** ログイン中の本人の、アプリ内部の user_id（ULID）を解決する。未登録なら null。 */
-export const resolveCurrentAppUserId = async (
+/** ログイン中の本人の、アプリ内部の user_id（ULID）と役割。 */
+export type CurrentAppUser = Pick<UserRow, 'userId' | 'role'>;
+
+/** ログイン中の本人の、アプリ内部の利用者を解決する。未登録なら null。 */
+export const resolveCurrentAppUser = async (
   supabase: DbClientLike,
-): Promise<Result<string | null>> => {
+): Promise<Result<CurrentAppUser | null>> => {
   const { data, error } = await selectCurrentUser(supabase)
-    .select('user_id')
+    .select('user_id, role')
     .maybeSingle();
 
   if (!isNil(error)) return err(new Error(error.message));
-  return ok(data?.user_id ?? null);
+  return ok(isNil(data) ? null : { userId: data.user_id, role: data.role });
 };

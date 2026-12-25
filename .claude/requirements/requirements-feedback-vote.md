@@ -203,10 +203,14 @@
   kind: behavior
   status: active
   statement: ログインの期限が切れたまま投票ボタンを押して失敗すると、トーストで「ログインが必要です」と表示される
+- id: feedback.vote.error.toast-closed
+  kind: behavior
+  status: active
+  statement: 画面を開いたあとに状態が完了・対応しない・重複に変わった投稿で投票ボタンを押すと、票数が押す前の値に戻り、トーストで「この投稿への投票は終了しました」と表示され、投票ボタンが押せない票数に変わる
 - id: feedback.vote.error.toast-other
   kind: behavior
   status: active
-  statement: ログイン以外の理由（DB や通信の失敗）で投票の操作が失敗すると、トーストで「投票できませんでした。時間をおいてもう一度お試しください。」と表示される
+  statement: ログインと投票の終了以外の理由（DB や通信の失敗）で投票の操作が失敗すると、トーストで「投票できませんでした。時間をおいてもう一度お試しください。」と表示される
 ```
 
 ## 8. 非機能要件

@@ -1,6 +1,6 @@
 # Claude API のキー不要接続（Workload Identity Federation）を確かめる
 #
-# Actions の画面から手動で実行する（main で実行すること。WIF のルールは main の実行だけを通す）。
+# Actions の画面から手動で実行する（develop で実行すること。WIF のルールは develop の実行だけを通す）。
 # 実行するたびに、Claude へ短いメッセージを1回送る（課金される）。
 # Console のウィザードが出したテスト用ワークフローを元に、ID をリポジトリの Variables から読むようにしたもの。
 name: Anthropic WIF Check

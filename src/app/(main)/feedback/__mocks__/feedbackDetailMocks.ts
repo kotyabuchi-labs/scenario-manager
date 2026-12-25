@@ -4,6 +4,8 @@ import type {
   CommentWithUser,
   FeedbackDetail,
   FeedbackElementDetail,
+  FeedbackModerationInfo,
+  MergedFeedback,
 } from '../interface';
 
 export const mockComments: CommentWithUser[] = [
@@ -45,10 +47,28 @@ export const mockDuplicateFeedback = {
   title: '夜に画面がまぶしい',
   status: 'DUPLICATE',
   createdAt: '2026-11-20T12:00:00Z',
-} satisfies FeedbackDetail['mergedFeedbacks'][number];
+} satisfies MergedFeedback;
+
+export const mockMergedFeedbacks: MergedFeedback[] = [
+  mockDuplicateFeedback,
+  {
+    feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
+    title: '夜間に使える暗いテーマがほしい',
+    status: 'DUPLICATE',
+    createdAt: '2026-11-23T12:00:00Z',
+  },
+];
+
+/** 運営以外に渡るときの、運営だけが読む項目。 */
+export const hiddenModerationInfo: FeedbackModerationInfo = {
+  adminNote: null,
+  pageUrl: null,
+  browserInfo: null,
+};
 
 export const mockFeedbackDetail: FeedbackDetail = {
   ...exampleFeedback,
+  ...hiddenModerationInfo,
   description:
     '夜間に使用する際、画面が明るすぎて目が疲れます。\n\nセッション中は通話アプリと並べて開いたまま使うので、暗い配色があると助かります。OSの設定に合わせて自動で切り替わると嬉しいです。',
   updatedAt: '2026-11-25T10:00:00Z',
@@ -60,15 +80,7 @@ export const mockFeedbackDetail: FeedbackDetail = {
     { status: 'PLANNED', changedAt: '2026-11-25T10:00:00Z' },
   ],
   element: null,
-  mergedFeedbacks: [
-    mockDuplicateFeedback,
-    {
-      feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
-      title: '夜間に使える暗いテーマがほしい',
-      status: 'DUPLICATE',
-      createdAt: '2026-11-23T12:00:00Z',
-    },
-  ],
+  mergedFeedbacks: mockMergedFeedbacks,
 };
 
 /** 運営だけに渡る、投稿に添えられた画面の要素。 */
@@ -94,6 +106,7 @@ export const mockFeedbackContext = {
 
 export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
   ...feedbackWithScreenshot,
+  ...hiddenModerationInfo,
   comments: [],
   mergedFeedbacks: [],
   statusHistory: [],

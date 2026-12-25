@@ -78,6 +78,19 @@ const setup = () => {
   };
 };
 
+/** 旧testのまま残っている行の状態ごとの、実行台帳の項目。 */
+const UNTAGGED_STATES = {
+  local: {},
+  'existing-skip': {
+    reason: '既存の状態',
+    expectedAnnotation: { type: 'skip', description: '既存の状態' },
+  },
+  'existing-fixme': {
+    reason: '既存の状態',
+    expectedAnnotation: { type: 'fixme' },
+  },
+} as const;
+
 const codes = (issues: { code: string }[]) => issues.map(({ code }) => code);
 
 const validate = (
@@ -93,7 +106,7 @@ const validate = (
     }).issues,
   );
 
-describe('機能の削除で外した app の実行先の記録', () => {
+describe('退役させた app の旧testの記録', () => {
   it('記録どおりに外した registered と replacement の行を、実行台帳の比較で認める', () => {
     const input = setup();
     const result = checkAppRetireMigrations(input);
@@ -130,11 +143,61 @@ describe('機能の削除で外した app の実行先の記録', () => {
     expect(result.retired.size).toBe(0);
   });
 
-  it('local の行は、この記録では外せない', () => {
+  it.each(
+    Object.keys(UNTAGGED_STATES) as (keyof typeof UNTAGGED_STATES)[],
+  )('別のテストが確かめている %s の行も、記録どおりなら外せる', (disposition) => {
     const input = setup();
+    input.baseExecution = legacyExecutionSchema.parse({
+      schemaVersion: 1,
+      entries: [
+        {
+          key: input.keptKey,
+          fingerprint: OLD,
+          disposition,
+          ...UNTAGGED_STATES[disposition],
+        },
+        ...input.baseExecution.entries.slice(1),
+      ],
+    });
+    input.current.tests = [];
+    input.execution.entries = [];
+    input.migrations = [
+      { key: input.keptKey, fingerprint: OLD, reason: '別のテストで確かめる' },
+    ];
+    const result = checkAppRetireMigrations(input);
+    expect(result.issues).toEqual([]);
+    expect([...result.retired]).toEqual([input.keptKey]);
+  });
+
+  it('deferred-live の行は、この記録では外せない', () => {
+    const input = setup();
+    input.baseExecution = legacyExecutionSchema.parse({
+      schemaVersion: 1,
+      entries: [
+        {
+          key: input.keptKey,
+          fingerprint: OLD,
+          disposition: 'deferred-live',
+          reason: '外部サイトに依存する',
+        },
+        ...input.baseExecution.entries.slice(1),
+      ],
+    });
+    input.current.tests = [];
     input.execution.entries = [];
     input.migrations = [
       { key: input.keptKey, fingerprint: OLD, reason: '機能を削除した' },
+    ];
+    const result = checkAppRetireMigrations(input);
+    expect(codes(result.issues)).toEqual(['UNUSED_APP_RETIRE_MIGRATION']);
+    expect(result.retired.size).toBe(0);
+  });
+
+  it('旧testがまだ残っている行の記録は使わない', () => {
+    const input = setup();
+    input.execution.entries = [];
+    input.migrations = [
+      { key: input.keptKey, fingerprint: OLD, reason: '別のテストで確かめる' },
     ];
     const result = checkAppRetireMigrations(input);
     expect(codes(result.issues)).toEqual(['UNUSED_APP_RETIRE_MIGRATION']);

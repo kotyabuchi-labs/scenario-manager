@@ -15,7 +15,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { toggleVoteAction } from '../actions';
 import { feedbackListKey } from '../feedbackQueries';
-import { VOTE_FAILED_MESSAGE } from '../messages';
+import { VOTE_CLOSED_MESSAGE, VOTE_FAILED_MESSAGE } from '../messages';
 import { useVoteToggle } from './useVoteToggle';
 
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -23,6 +23,8 @@ import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 import type { PropsWithChildren } from 'react';
 
+const refresh = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('../actions', () => ({ toggleVoteAction: vi.fn() }));
 beforeEach(() => vi.resetAllMocks());
 it('送信中の同時操作を抑止し、完了後は再送できる', async () => {
@@ -146,5 +148,38 @@ it('通信が途切れても画面を保ち、押す前の値に戻して知ら�
   fireEvent.click(button);
   await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
   view.unmount();
+  client.clear();
+});
+
+it('投票が終わっていて断られたときだけ、一覧と詳細を取り直す', async () => {
+  const client = new QueryClient();
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { result, unmount } = renderHook(
+    () => useVoteToggle('feedback-1', false, 0),
+    { wrapper },
+  );
+
+  vi.mocked(toggleVoteAction).mockResolvedValueOnce({
+    success: false,
+    error: { message: VOTE_FAILED_MESSAGE },
+  });
+  await act(async () => result.current.toggle());
+  expect(toggleVoteAction).toHaveBeenCalledTimes(1);
+  expect(invalidate).not.toHaveBeenCalled();
+  expect(refresh).not.toHaveBeenCalled();
+
+  vi.mocked(toggleVoteAction).mockResolvedValueOnce({
+    success: false,
+    error: { message: VOTE_CLOSED_MESSAGE },
+  });
+  await act(async () => result.current.toggle());
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: feedbackListKey }),
+  );
+  expect(refresh).toHaveBeenCalledTimes(1);
+  unmount();
   client.clear();
 });

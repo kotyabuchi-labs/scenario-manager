@@ -11,29 +11,6 @@ test.describe('グローバルナビゲーション', () => {
       .getByRole('link', { name, exact: true })
       .filter({ visible: true });
 
-  test('ヘッダーロゴがリンクとして存在する', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    // ロゴはnav外にあるため、「シナプレ管理くん」リンクで特定
-    const logo = page.getByRole('link', { name: 'シナプレ管理くん' });
-    await expect(logo).toBeVisible();
-    await expect(logo).toHaveAttribute('href', '/home');
-  });
-
-  test('「シナリオ」ナビリンクが /scenarios に遷移する', async ({ page }) => {
-    await page.goto('/sessions');
-    await page.waitForLoadState('domcontentloaded');
-    await navLink(page, 'シナリオ').click();
-    await expect(page).toHaveURL(/\/scenarios/);
-  });
-
-  test('「セッション」ナビリンクが /sessions に遷移する', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    await navLink(page, 'セッション').click();
-    await expect(page).toHaveURL(/\/sessions/);
-  });
-
   test(
     '募集への入口が公開募集へ遷移する',
     {
@@ -107,19 +84,4 @@ test.describe('グローバルナビゲーション', () => {
       }
     },
   );
-
-  test('未認証時にログインボタンが表示される', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByRole('button', { name: 'ログイン' })).toBeVisible();
-  });
-
-  test('アクティブなナビリンクが aria-current を持つ', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(navLink(page, 'シナリオ')).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-  });
 });

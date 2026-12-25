@@ -62,6 +62,11 @@ describe('BottomNav', () => {
           .map((link) => link.getAttribute('aria-label')),
       ).toEqual(['ホーム', 'シナリオ', 'セッション', '募集']);
       expect(
+        within(nav)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual(['/home', '/scenarios', '/sessions', '/recruitments']);
+      expect(
         within(nav).getByRole('link', { name: 'シナリオ' }),
       ).toHaveAttribute('aria-current', 'page');
 

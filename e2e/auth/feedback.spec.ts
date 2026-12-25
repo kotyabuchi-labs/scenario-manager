@@ -14,14 +14,6 @@ test.describe('フィードバック一覧', () => {
     await feedbackPage.goto();
   });
 
-  test('ページヘッダーが表示される', async () => {
-    await expect(feedbackPage.heading).toBeVisible();
-  });
-
-  test('検索入力が表示される', async () => {
-    await expect(feedbackPage.searchInput).toBeVisible();
-  });
-
   test(
     'フィードバック投稿の入口が表示される',
     {
@@ -138,10 +130,6 @@ test.describe('フィードバック一覧', () => {
       await expect(attach).toBeVisible();
     },
   );
-
-  test('フィードバック件数が表示される', async () => {
-    await expect(feedbackPage.resultCount).toBeVisible();
-  });
 
   test(
     'フィードバックカードが表示される',
