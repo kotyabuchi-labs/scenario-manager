@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { isNil } from 'ramda';
 
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../playerLimits';
 import {
   hoursToMinutes,
   MAX_PLAYTIME_HOURS,
@@ -16,9 +17,6 @@ import { FormField } from '@/components/elements/form-field';
 import { NumberInput } from '@/components/elements/number-input';
 
 import type { ComponentProps } from 'react';
-
-const MIN_PLAYERS = 1;
-const MAX_PLAYERS = 20;
 
 type RangeError = ComponentProps<typeof FieldError>['error'];
 

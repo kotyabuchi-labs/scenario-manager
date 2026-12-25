@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_HOUR = 60;
 
 export const MIN_PLAYTIME_HOURS = 1;
 export const MAX_PLAYTIME_HOURS = 48;

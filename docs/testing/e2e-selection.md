@@ -49,7 +49,7 @@ PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広�
 
 `full-required` は**登録済み必須ケース全件**を意味する。Batch 11 の実行集合は必須55登録、追加 legacy312登録であり、app の必須18登録は legacy-local330登録の内数である。55と330をそのまま足さない。
 
-未移行の deferred-live18登録、旧 integration テスト11ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
+未移行の deferred-live18登録、旧 integration テスト9ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
 
 結果の `status` は実行ゲートの合否、`coverageStatus` と `coverageGapCodes` は変更に対する実行証拠の不足を示す。成功でも `insufficient` があり得る。新しい不足を baseline に追加して通すことは M1 が別途拒否する。CLI はこの区別、0件の有無、shadow の有無、未移行 DB テストが実行対象外であることを出力する。
 

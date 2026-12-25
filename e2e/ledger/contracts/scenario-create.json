@@ -10,7 +10,8 @@
         "basis": [
           "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
           "src/app/(main)/scenarios/new/actions.ts",
-          "src/app/(main)/scenarios/adapter.ts"
+          "src/app/(main)/scenarios/adapter.ts",
+          "supabase/migrations/20261225040000_create_scenario.sql"
         ],
         "executions": [
           {
@@ -53,11 +54,12 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由で拒否して行を増やさない。名前が同じでもシステムが違えば登録する。",
+        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由で拒否して行を増やさない。名前が同じでもシステムが違えば登録する。 直近1時間に登録したシナリオが5件あれば「しばらく時間をおいてから再度お試しください」で拒否し、作れなかった操作と1時間より前の登録は数えない。運営は5件あっても登録できる。",
         "basis": [
           "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
           "src/app/(main)/scenarios/new/actions.ts",
-          "src/app/(main)/scenarios/scenarioCreationCheck.ts"
+          "src/app/(main)/scenarios/scenarioCreationCheck.ts",
+          "supabase/migrations/20261225040000_create_scenario.sql"
         ],
         "executions": [
           {
@@ -77,11 +79,12 @@
       {
         "aspect": "rls",
         "layers": ["integration"],
-        "expectation": "Actionが書く scenarios と scenario_tags は、ほかの利用者のJWTと匿名で表を直接呼んでも、他人や登録者なしのシナリオの追加と、他人のシナリオへのタグの追加を 42501 で拒否し、行は変わらない。",
+        "expectation": "Actionが書く scenarios と scenario_tags は、ほかの利用者のJWTと匿名で表を直接呼んでも、他人や登録者なしのシナリオの追加と、他人のシナリオへのタグの追加を 42501 で拒否し、行は変わらない。 登録者本人が表に直接足しても、直近1時間に5件あれば PT429 で拒否する。",
         "basis": [
           ".claude/requirements/requirements-scenarios-new.md",
           "supabase/migrations/0028_enable_rls_on_public_tables.sql",
-          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts"
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
+          "supabase/migrations/20261225040000_create_scenario.sql"
         ],
         "executions": [
           {
@@ -93,6 +96,18 @@
               {
                 "role": "operator",
                 "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }
@@ -169,6 +184,110 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:create_scenario",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が呼ぶと、渡した値のシナリオが呼んだ本人のものとして1件、渡したタグの紐付けがそれぞれ1件保存される。書かなかった任意の値は空になる。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-new.md",
+          "supabase/migrations/20261225040000_create_scenario.sql",
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "存在しないタグが混ざると、先に入れたシナリオの行と、存在するタグの紐付けも残らない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-new.md",
+          "supabase/migrations/20261225040000_create_scenario.sql",
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインは42501で拒否し、シナリオの行を増やさない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-new.md",
+          "supabase/migrations/20261225040000_create_scenario.sql",
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "RPCは呼んだ利用者の権限で scenarios と scenario_tags に書くので、表のポリシーがそのまま効く。ほかの利用者のJWTと匿名で表を直接呼んでも、他人や登録者なしのシナリオの追加と、他人のシナリオへのタグの追加を 42501 で拒否する。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-new.md",
+          "supabase/migrations/20261225040000_create_scenario.sql",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }

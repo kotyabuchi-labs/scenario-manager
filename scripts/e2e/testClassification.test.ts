@@ -244,10 +244,10 @@ describe('getTestProjects', () => {
     expect(() => getTestProjects(root)).toThrow();
   });
 
-  it('基準リポジトリの旧DB10件、検証済みDBの全ファイルとpureの例外を分類できる', () => {
+  it('基準リポジトリの旧DB9件、検証済みDBの全ファイルとpureの例外を分類できる', () => {
     const root = fileURLToPath(new URL('../..', import.meta.url));
     const projects = getTestProjects(root);
-    expect(projects.integration).toHaveLength(10);
+    expect(projects.integration).toHaveLength(9);
     // 名前で統合テストと分かるファイルは、検証済みDBにだけ分類する。mock境界などへ移して流さなくすることを防ぐ
     expect(projects['integration-verified']).toEqual(
       Object.values(projects)

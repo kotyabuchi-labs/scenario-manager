@@ -1,10 +1,11 @@
-import { expect, mocked, waitFor, within } from 'storybook/test';
+import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
 import { SCENARIO_CREATE_FAILED_MESSAGE } from '../createFailedMessage';
 import { ScenarioForm } from './_components/ScenarioForm';
 import { createScenarioAction } from './actions';
+import ErrorPage from './error';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { HandoutTypes } from '@/db/enum';
@@ -129,6 +130,19 @@ export const Failed: Story = {
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
   },
+};
+
+export const LoadFailed: Story = {
+  name: '読み込み失敗',
+  render: () => (
+    <ErrorPage error={new Error('データの取得に失敗しました')} retry={fn()} />
+  ),
+};
+
+export const MobileLoadFailed: Story = {
+  ...LoadFailed,
+  name: '読み込み失敗（スマホ）',
+  globals: mobile,
 };
 
 export const Guest: Story = {
