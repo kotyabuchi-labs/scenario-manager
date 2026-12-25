@@ -134,7 +134,6 @@ export const ScenarioFormSkeleton = ({ label }: ScenarioFormSkeletonProps) => {
             <div className={creationLayout.creationPreview}>
               <Skeleton width={120} height={20} withA11y={false} />
               <ScenarioCardSkeleton />
-              <Skeleton width="72%" withA11y={false} />
             </div>
           </div>
         </div>
