@@ -1,0 +1,331 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "fixable",
+            "expectation": "権限が無いことと、ほかのシナリオとの重なりを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "scenario-edit-reasons"
+              },
+              {
+                "unit": "scenario-edit-precondition-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "tag-failed",
+            "expectation": "タグの保存に失敗すると、シナリオの項目も元のタグも変わらない",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "scenario-edit-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unconfirmed",
+            "expectation": "利用者か登録者を確認できなければ、保存の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "scenario-edit-viewer"
+              },
+              {
+                "unit": "scenario-edit-precondition-failure"
+              },
+              {
+                "case": "scenario-edit-denied",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": [
+          {
+            "id": "image-in-use",
+            "expectation": "使われているか確かめられない画像と、ほかのシナリオが使っている画像は、後片付けで消さない",
+            "evidence": [
+              {
+                "unit": "scenario-image-cleanup-unknown"
+              },
+              {
+                "case": "scenario-edit-images",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "今のシナリオか重複の確認に失敗すると、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-edit-precondition-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "今のシナリオか重複を確かめられなければ保存せず、重なりがあれば行を変えない",
+            "evidence": [
+              {
+                "unit": "scenario-edit-precondition-failure"
+              },
+              {
+                "case": "scenario-edit-duplicate",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "同じ内容でもう一度保存しても、シナリオもタグの紐付けも増えない",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "scenario-edit-precondition-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存の関数が失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "存在しないシナリオを編集すると、成功ではなく失敗を返す",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:update_scenario",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/scenarios/[id]/edit/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "tag-violation",
+            "expectation": "存在しないタグが混ざると、シナリオのUPDATEのあとで失敗し、シナリオも元のタグの紐付けも元に戻る",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225080000_update_scenario.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しと、登録者でも運営でもない人の呼び出しを42501で拒否し、行を変えない",
+            "evidence": [
+              {
+                "case": "scenario-edit-denied",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "1つのトランザクションでシナリオとタグを置き換え、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225080000_update_scenario.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が原因をログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-edit-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "シナリオの有無と登録者を、行を押さえてから確かめ、無ければP0002で失敗して行を作らない",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "同じ内容でもう一度呼んでも、タグの紐付けは増えない",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "scenario-edit-write-failure"
+              },
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "tag-violation",
+            "expectation": "タグを保存できなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "存在しないシナリオのIDでは、成功ではなくP0002のエラーを返す",
+            "evidence": [
+              {
+                "case": "scenario-edit-atomic",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

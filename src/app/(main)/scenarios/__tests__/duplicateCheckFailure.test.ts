@@ -27,9 +27,7 @@ it('重複を確かめる問い合わせに失敗したら、重複なしとせ�
   expect(
     await checkScenarioNameDuplicate({ name: '灯台', scenarioSystemId: 's' }),
   ).toEqual(failed);
-  expect(
-    await checkDistributeUrlDuplicate({
-      distributeUrl: 'https://booth.pm/items/1',
-    }),
-  ).toEqual(failed);
+  expect(await checkDistributeUrlDuplicate('https://booth.pm/items/1')).toEqual(
+    failed,
+  );
 });

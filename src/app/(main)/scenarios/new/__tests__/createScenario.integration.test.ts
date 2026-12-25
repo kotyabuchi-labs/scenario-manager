@@ -1,8 +1,6 @@
-import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
-import { describe, expect, test, vi } from 'vitest';
-import { z } from 'zod';
+import { describe, expect, test } from 'vitest';
 
 import {
   type ScenarioSeed,
@@ -10,22 +8,22 @@ import {
 } from '../../../../../../e2e/fixtures/scenarioSearch';
 import { createScenarioAction } from '../actions';
 
+import { storedObjects } from '@/__tests__/helpers/integrationBucket';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
   createIntegrationAdminClient,
   withScenarioSearchIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
-import { POST } from '@/app/api/upload/route';
+import {
+  PNG_SIGNATURE,
+  readScenarios,
+  uploadCover,
+  uploadImage,
+} from '@/__tests__/helpers/integrationScenario';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { ScenarioFormValues } from '../_components/schema';
-
-// 画像の保存先（Cloudflare R2）は手元に無いので、保存の呼び出しだけを受ける。
-const { put } = vi.hoisted(() => ({ put: vi.fn() }));
-vi.mock('@opennextjs/cloudflare', () => ({
-  getCloudflareContext: () => ({ env: { SCENARIO_IMAGES: { put } } }),
-}));
 
 const CREATE =
   'action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction';
@@ -48,18 +46,6 @@ const REQUIRED_ONLY: ScenarioFormValues = {
   scenarioImageUrl: undefined,
   distributeUrl: undefined,
   tagIds: [],
-};
-
-/** 作られていないことまで見るため、RLS を通さずに全件を登録順に読む。 */
-const readScenarios = async () => {
-  const { data, error } = await createIntegrationAdminClient()
-    .from('scenarios')
-    .select('*, scenario_tags(tag_id)')
-    .order('scenario_id')
-    .order('tag_id', { referencedTable: 'scenario_tags' });
-  if (!isNil(error) || isNil(data))
-    throw new Error('シナリオの行を読み取れませんでした');
-  return data;
 };
 
 /** 処理を実行し、増えたシナリオを返す。途中で失敗しても消せるよう、増えた行は必ず記録する。 */
@@ -140,26 +126,6 @@ const setMinutesAgo = async (ids: readonly string[], minutes: number) => {
     })
     .in('scenario_id', ids);
   if (!isNil(error)) throw new Error('登録日時をそろえられませんでした');
-};
-
-const PNG_SIGNATURE = new Uint8Array([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-]);
-const IMAGE = new File([PNG_SIGNATURE], 'cover.png', { type: 'image/png' });
-
-/** 利用者の cookie で、画像のアップロードの Route Handler を呼ぶ。 */
-const upload = (
-  { actors, journal }: ScenarioSearchIntegrationFixture,
-  actor: 'anonymous' | 'creator-only',
-  file = IMAGE,
-) => {
-  const body = new FormData();
-  body.append('file', file);
-  return withIntegrationRequest(actors[actor], journal.ownerTag, () =>
-    POST(
-      new NextRequest('http://127.0.0.1/api/upload', { method: 'POST', body }),
-    ),
-  );
 };
 
 describe.sequential('シナリオの登録', () => {
@@ -454,16 +420,15 @@ describe.sequential('シナリオの登録', () => {
           expect(direct.created).toEqual([]);
           completeIntegrationCheck(evidence, CREATE_RPC, 'authorization');
 
-          put.mockClear();
-          const rejected = await upload(fixture, 'anonymous');
+          const rejected = await uploadImage(fixture, 'anonymous');
           expect(rejected.status).toBe(401);
           expect(await rejected.json()).toEqual({
             error: 'ログインが必要です',
           });
-          expect(put).not.toHaveBeenCalled();
+          expect(storedObjects()).toEqual([]);
           // 同じ画像は、ログインしていれば保存される。
-          expect((await upload(fixture, 'creator-only')).status).toBe(200);
-          expect(put).toHaveBeenCalledTimes(1);
+          expect((await uploadImage(fixture, 'creator-only')).status).toBe(200);
+          expect(storedObjects()).toHaveLength(1);
           completeIntegrationCheck(evidence, UPLOAD, 'authorization');
         },
       );
@@ -487,22 +452,15 @@ describe.sequential('シナリオの登録', () => {
         [{ role: 'operator', actor: 'creator-only' }],
         [REGISTERED],
         async (fixture, evidence) => {
-          put.mockClear();
-          const saved = await upload(fixture, 'creator-only');
-          expect(saved.status).toBe(200);
-          const { url, key } = z
-            .object({ url: z.url(), key: z.string() })
-            .parse(await saved.json());
+          const { url, key } = await uploadCover(fixture, 'creator-only');
           expect(key).toMatch(/^scenarios\/.+\.png$/);
           expect(new URL(url).pathname).toBe(`/${key}`);
-          expect(put).toHaveBeenCalledExactlyOnceWith(
-            key,
-            await IMAGE.arrayBuffer(),
-            { httpMetadata: { contentType: 'image/png' } },
-          );
+          const saved = [
+            { key, body: PNG_SIGNATURE, contentType: 'image/png' },
+          ];
+          expect(storedObjects()).toEqual(saved);
           completeIntegrationCheck(evidence, UPLOAD, 'persist');
 
-          put.mockClear();
           for (const file of [
             new File(['<svg/>'], 'cover.svg', { type: 'image/svg+xml' }),
             new File(['plain text'], 'cover.png', { type: 'image/png' }),
@@ -514,10 +472,10 @@ describe.sequential('シナリオの登録', () => {
               },
             ),
           ])
-            expect((await upload(fixture, 'creator-only', file)).status).toBe(
-              400,
-            );
-          expect(put).not.toHaveBeenCalled();
+            expect(
+              (await uploadImage(fixture, 'creator-only', file)).status,
+            ).toBe(400);
+          expect(storedObjects()).toEqual(saved);
           completeIntegrationCheck(evidence, UPLOAD, 'validation');
         },
       );
@@ -542,26 +500,32 @@ describe.sequential('シナリオの登録', () => {
         [REGISTERED],
         async (fixture, evidence) => {
           const { name, distribute_url: distributeUrl } = REGISTERED;
+          const [registered] = fixture.search.nameById.keys();
           const sameName = await register(fixture, 'creator-only', { name });
           expect(sameName).toEqual({
             result: {
               success: false,
               error: {
                 message: '同じシステムに同名のシナリオが既に登録されています',
+                duplicate: { field: 'name', scenarioId: registered },
               },
             },
             created: [],
           });
-          const sameUrl = await register(fixture, 'creator-only', {
-            distributeUrl,
-          });
-          expect(sameUrl).toEqual({
-            result: {
-              success: false,
-              error: { message: 'この配布URLのシナリオは既に登録されています' },
-            },
-            created: [],
-          });
+          // 末尾の / の有無だけが違うURLも、同じ配布URLとして扱う。
+          for (const url of [distributeUrl, `${distributeUrl}/`])
+            expect(
+              await register(fixture, 'creator-only', { distributeUrl: url }),
+            ).toEqual({
+              result: {
+                success: false,
+                error: {
+                  message: 'この配布URLのシナリオは既に登録されています',
+                  duplicate: { field: 'distributeUrl', scenarioId: registered },
+                },
+              },
+              created: [],
+            });
 
           // 名前が同じでも、システムが違えば登録できる。
           const otherSystem = await register(fixture, 'creator-only', {
@@ -571,6 +535,57 @@ describe.sequential('シナリオの登録', () => {
           });
           expect(otherSystem.result.success).toBe(true);
           expect(otherSystem.created).toHaveLength(1);
+          completeIntegrationCheck(evidence, CREATE, 'validation');
+        },
+      );
+    },
+  );
+
+  test(
+    '登録に失敗すると、そのためにアップロードした画像だけを消す',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-create-unused-upload',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        [REGISTERED],
+        async (fixture, evidence) => {
+          const used = await uploadCover(fixture, 'creator-only');
+          const saved = await register(fixture, 'creator-only', {
+            scenarioImageUrl: used.url,
+          });
+          expect(saved.result.success).toBe(true);
+
+          // 入力の誤り・重複・DB の失敗のどれでも消す。
+          for (const values of [
+            { name: ' ' },
+            { name: REGISTERED.name },
+            { name: '別のシナリオ', tagIds: [ulid()] },
+          ]) {
+            const { url } = await uploadCover(fixture, 'creator-only');
+            expect(storedObjects()).toHaveLength(2);
+            const failed = await register(fixture, 'creator-only', {
+              ...values,
+              scenarioImageUrl: url,
+            });
+            expect(failed.result.success).toBe(false);
+            expect(storedObjects().map(({ key }) => key)).toEqual([used.key]);
+          }
+
+          // 失敗した登録が、ほかのシナリオの画像を指していても消さない。
+          await register(fixture, 'creator-only', {
+            name: ' ',
+            scenarioImageUrl: used.url,
+          });
+          expect(storedObjects().map(({ key }) => key)).toEqual([used.key]);
           completeIntegrationCheck(evidence, CREATE, 'validation');
         },
       );

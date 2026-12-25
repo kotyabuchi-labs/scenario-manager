@@ -82,12 +82,8 @@ const setUp = () => {
   signInWithOAuth.mockResolvedValue({ data: { url: null }, error: null });
   vi.mocked(adapter.getAllSystems).mockResolvedValue(ok(systems));
   vi.mocked(adapter.getAllTags).mockResolvedValue(ok(tags));
-  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
-    ok({ isDuplicate: false }),
-  );
-  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
-    ok({ isDuplicate: false }),
-  );
+  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(ok(null));
+  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(ok(null));
   vi.mocked(adapter.createScenario).mockResolvedValue(
     ok({ scenarioId: SCENARIO_ID }),
   );

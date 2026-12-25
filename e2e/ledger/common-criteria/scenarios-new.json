@@ -20,10 +20,21 @@
       },
       {
         "id": "common.error.destructive-compensation",
-        "notApplicable": {
-          "reason": "シナリオとタグ紐付けの挿入。通常業務の書き込み/削除は行うが失敗後の補償削除は行わない。DBトランザクション/書込み整合性はatomic-operation等で検証し、今後補償処理を導入する場合は再分類する",
-          "reference": "src/app/(main)/scenarios/adapter.ts"
-        }
+        "conditions": [
+          {
+            "id": "image-in-use",
+            "expectation": "使われているか確かめられない画像と、ほかのシナリオが使っている画像は、後片付けで消さない",
+            "evidence": [
+              {
+                "unit": "scenario-image-cleanup-unknown"
+              },
+              {
+                "case": "scenario-create-unused-upload",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.diagnostic-log",

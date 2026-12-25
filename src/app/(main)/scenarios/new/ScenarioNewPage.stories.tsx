@@ -5,7 +5,7 @@ import {
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
-import { SCENARIO_CREATE_FAILED_MESSAGE } from '../createFailedMessage';
+import { SCENARIO_CREATE_FAILED_MESSAGE } from '../saveFailedMessages';
 import { ScenarioForm } from './_components/ScenarioForm';
 import { createScenarioAction } from './actions';
 import ErrorPage from './error';
