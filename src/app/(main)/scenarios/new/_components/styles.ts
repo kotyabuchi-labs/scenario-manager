@@ -1,4 +1,5 @@
 import { creationLayout } from '@/components/blocks/CreationLayout';
+import { policyNoteStyles } from '@/components/blocks/PolicyNote';
 import { css, cx } from '@/styled-system/css';
 
 export const basicMain = css({
@@ -34,6 +35,15 @@ export const submitBar = cx(
   creationLayout.creationSubmitBar,
   // 1列ではプレビューのあとに登録操作を表示する。
   css({ order: 1 }),
+);
+
+export const termsNote = cx(
+  policyNoteStyles.note,
+  css({
+    flexGrow: '1',
+    flexBasis: 'full',
+    '@container two-pane-shell (min-width: 1072px)': { flexBasis: '0' },
+  }),
 );
 
 export const skeletonHandoutOptions = css({

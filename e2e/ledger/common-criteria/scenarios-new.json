@@ -144,6 +144,13 @@
     }
   },
   {
+    "target": "surface:39eb614603615e44340b0f457c8547121514201b5ab3347294d4c2504581f74a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/new/_components/ScenarioTermsNote.tsx"
+    }
+  },
+  {
     "target": "surface:480f216a387ef28852fae4a1067585bb5cbb6bd21a5e6096236cb9b5122b29f9",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",

@@ -52,6 +52,32 @@
     "notApplicable": []
   },
   {
+    "target": "surface:39eb614603615e44340b0f457c8547121514201b5ab3347294d4c2504581f74a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで送信バーの注意書きの「利用規約」のリンクの行き先が利用規約（/terms）で、新しいタブで開く指定になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioTermsNote.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
     "classification": "support",
     "requirements": [

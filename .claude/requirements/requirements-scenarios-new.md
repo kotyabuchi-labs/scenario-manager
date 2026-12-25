@@ -215,11 +215,15 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 「登録する」を押してから応答が返るまで、ボタンは「登録中...」になって押せず、シナリオは1件しか作られない
 - id: scenarios.new.submit.image-rights-confirm
   kind: behavior
-  status: planned
+  status: retired
   statement: 表紙の画像を選んだときは「この画像の利用権限を持っています」にチェックを入れないと登録できず、入れずに「登録する」を押すとその欄の下に理由が表示され、シナリオは作られない
+- id: scenarios.new.submit.terms-note
+  kind: behavior
+  status: active
+  statement: シナリオの登録の画面を開くと、「登録する」のそばに、登録すると利用規約に同意したものとみなされることと、画像は自分で作成したものか権利者がWebサイトへの掲載を許可しているものを利用することが表示され、「利用規約」は、入力した内容を残したまま新しいタブで利用規約のページを開く
 ```
 
-表紙の画像の権利の確認は、利用規約のページと一緒に作る（`scenarios.decision.new-image-rights-later`）。
+画像の権利は、チェックの欄ではなく登録の前の注意書きで伝える（`scenarios.decision.new-terms-note`）。
 
 ## 6. 業務ルールと不変条件
 
@@ -431,9 +435,17 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   rejected:
     - 選択肢が1つのダイアログを残す: 押す回数が増えるだけになる
 - id: scenarios.decision.new-image-rights-later
-  status: accepted
+  status: superseded
+  supersededBy: scenarios.decision.new-terms-note
   decision: 表紙の画像の権利の確認は、決まっているが後で作る（planned）
   reason: 確認の根拠になる利用規約のページと一緒に出すため（GitHub の Issue（#25）。2026-12-19 ユーザー判断）
+- id: scenarios.decision.new-terms-note
+  status: accepted
+  decision: 画像の利用権限をチェックの欄で確かめず、「登録する」のそばの注意書きで、利用規約への同意と使ってよい画像を示す。画像を選んでいなくても常に出す
+  reason: 登録の手順を増やさずに、守ることを押す前に伝えられるため。シナリオに付いてくる素材も、権利者がWebサイトへの掲載を許可していれば使える（2026-12-25 ユーザー判断）
+  rejected:
+    - 画像を選んだときだけ「この画像の利用権限を持っています」にチェックさせる: 手順が増える
+    - 画像の代わりに表紙を自動で作る: AI で生成した画像と受け取られると、TRPG の利用者に嫌う人がいる（2026-12-25 ユーザー判断）
 - id: scenarios.decision.new-wording
   status: superseded
   supersededBy: scenarios.decision.import-withdrawn
