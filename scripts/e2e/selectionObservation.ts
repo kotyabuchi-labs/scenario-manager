@@ -62,7 +62,7 @@ const confirmedAssertion = (test: VerificationTestResult) => {
 const storybookAssertionKeys = (stage: VerificationStageResult) => {
   const report = verificationReportSchema.safeParse(stage.report);
   const { counts, issues } = stage.evidence.result;
-  const { requiredKeys, extraKeys } = stage;
+  const { requiredKeys } = stage;
   if (
     !report.success ||
     report.data.profile !== 'storybook' ||
@@ -78,7 +78,6 @@ const storybookAssertionKeys = (stage: VerificationStageResult) => {
     !stage.processCleanup.exited ||
     stage.processCleanup.errorCount !== 0 ||
     !isNil(stage.cleanup) ||
-    extraKeys.length !== 0 ||
     !isDeepStrictEqual(
       [...stage.evidence.checkedKeys].sort(),
       [...requiredKeys].sort(),

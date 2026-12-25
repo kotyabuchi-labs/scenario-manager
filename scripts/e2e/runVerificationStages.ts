@@ -61,7 +61,7 @@ export const runVerificationStages = async (input: {
     })),
   ];
   const selectedDefinitions = definitions.filter((definition) =>
-    [...prepared.plan.requirements, ...prepared.plan.allowedExtraTests].some(
+    prepared.plan.requirements.some(
       (entry) =>
         entry.profile === definition.profile &&
         (!('project' in definition) ||
@@ -83,31 +83,23 @@ export const runVerificationStages = async (input: {
     (definition) => {
       const context = { ...input.context, stageId: definition.id };
       prepareVerificationStage(root, context);
-      const matches = (
-        entry:
-          | Preparation['plan']['requirements'][number]
-          | Preparation['plan']['allowedExtraTests'][number],
-      ) =>
+      const matches = (entry: Preparation['plan']['requirements'][number]) =>
         entry.profile === definition.profile &&
         (!('project' in definition) ||
           entry.test.project === definition.project);
       const requiredKeys = prepared.plan.requirements
         .filter(matches)
         .map(({ key }) => key);
-      const extraKeys = prepared.plan.allowedExtraTests
-        .filter(matches)
-        .map(({ key }) => key);
       return {
         context,
         requiredKeys,
-        extraKeys,
         report: null,
         exitCode: null,
         signal: null,
         evidence: {
           kind: definition.kind,
           context,
-          checkedKeys: [...requiredKeys, ...extraKeys],
+          checkedKeys: requiredKeys,
           result: { issues: [{ code: 'STAGE_NOT_RUN' }], counts: {} },
         },
         cleanup: null,

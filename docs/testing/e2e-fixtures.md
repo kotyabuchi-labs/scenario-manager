@@ -37,8 +37,6 @@ build出力は`.next-e2e/build-<buildId>`、Nextが更新するtsconfigは`test-
 
 Next 16.5.1を検査し、子envはallowlistとlocal URL/anon keyで構成する。既存.envの値を取り込まないことは同版の@next/envで回帰検証する。service roleはNextへ渡さない。readinessは起動前port検査に加え、`x-scenario-e2e-build-id`の一致を要求する。失敗・中断でもtestと所有serverの終了を確認してからDBの後始末へ進む。
 
-## 既存suiteの移行台帳
+## 共有 seed の app suite
 
-旧25 specの348登録は`legacy-execution.json`でexact key / fingerprintを保持する。初期分類はlocal 319、既存mobile条件skip 9、既存fixme 2、deferred-live 18。setup 1と既にcase登録済みStorybook 8はこの集合に混ぜない。
-
-外部依存は環境変数を空にするだけでは止まらない。deferredや既存skipをpassに数えず、データ不足・認証不足・前段失敗による新しいskipは失敗として扱う。local互換runnerと合成seedを接続済みで、上記の実診断から最終受入を進める。
+app の test は、すべて case に tag で結び、`legacy-tests.generated.json` の登録として exact key / fingerprint を持つ。runner は登録をそのまま選び、選んだ登録がすべて素の成功で終わったかを照合する。skip・fixme・データ不足・認証不足・前段失敗による skip は、成功に数えず失敗として扱う。外部依存は環境変数を空にするだけでは止まらないので、外部に依存する test は app suite に置かない。

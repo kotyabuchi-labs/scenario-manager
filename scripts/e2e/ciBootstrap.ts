@@ -92,14 +92,6 @@ export const legacySmokeKeys = (legacy: LegacyManifest) => {
   return keys;
 };
 
-/** 固定fileの smoke が旧testのままか、app smoke の case に結んだかを返す。 */
-export const legacySmokeMode = (legacy: LegacyManifest): LegacySmokeMode => {
-  legacySmokeKeys(legacy);
-  const { mode } = legacySmokeRows(legacy);
-  if (isNil(mode)) throw new Error('固定legacy smokeの区分を決められません。');
-  return mode;
-};
-
 export const digestLegacySmokeKeys = (keys: readonly string[]) =>
   createHash('sha256')
     .update(`${JSON.stringify(keys)}\n`)

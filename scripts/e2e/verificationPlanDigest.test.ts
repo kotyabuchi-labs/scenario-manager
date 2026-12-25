@@ -23,7 +23,6 @@ describe('保存planとselection digestの共有規則', () => {
   it('objectのfield挿入順に依存せず、同じschema順で保存する', () => {
     const { plan } = verificationFixture();
     const reordered = {
-      allowedExtraTests: plan.allowedExtraTests,
       requirements: plan.requirements,
       schemaVersion: plan.schemaVersion,
     };

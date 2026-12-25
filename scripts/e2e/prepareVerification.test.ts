@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { ledgerSchema } from '../../e2e/ledger/schema';
 import { readCiFailedCheck } from './ciCheckFailure';
 import { discoverySchema } from './discoverySchema';
 import { inventoryFixture } from './fixtures/selection';
 import { buildInventory } from './inventory';
-import { legacyKey } from './legacy';
 import {
   prepareVerification,
   prepareVerificationDetails,
@@ -23,8 +21,6 @@ const mocks = vi.hoisted(() => ({
   schedule: vi.fn(),
   integrationExpected: vi.fn(),
   read: vi.fn(),
-  legacy: vi.fn(),
-  selection: vi.fn(),
   plan: vi.fn(),
 }));
 vi.mock('./fingerprint', () => ({
@@ -51,13 +47,6 @@ vi.mock('./integrationExpectations', () => ({
   createIntegrationExpectations: mocks.integrationExpected,
 }));
 vi.mock('./ledgerArtifacts', () => ({ readArtifact: mocks.read }));
-vi.mock('./legacySelection', () => ({
-  createLegacySelection: mocks.selection,
-}));
-vi.mock('./legacy', async (original) => ({
-  ...(await original<typeof import('./legacy')>()),
-  buildLegacy: mocks.legacy,
-}));
 vi.mock('./verificationPlan', async (original) => ({
   ...(await original<typeof import('./verificationPlan')>()),
   createVerificationPlan: mocks.plan,
@@ -80,7 +69,7 @@ const fixture = () => {
     executionGroups: [],
     exceptions: [],
   });
-  const plan = { schemaVersion: 1, requirements: [], allowedExtraTests: [] };
+  const plan = { schemaVersion: 1, requirements: [] };
   const empty = (profile: string) =>
     discoverySchema.parse({
       schemaVersion: 1,
@@ -102,20 +91,16 @@ const fixture = () => {
   mocks.schedule.mockReturnValue([]);
   mocks.integrationExpected.mockReturnValue([]);
   mocks.read.mockImplementation((_root: string, path: string) =>
-    JSON.stringify(
-      path.endsWith('legacy-execution.json')
-        ? { schemaVersion: 1, entries: [] }
-        : {
-            schemaVersion: 1,
-            tests: [],
-            registered: [],
-            setups: [],
-            groups: [],
-          },
-    ),
+    path.endsWith('legacy-tests.generated.json')
+      ? JSON.stringify({
+          schemaVersion: 1,
+          tests: [],
+          registered: [],
+          setups: [],
+          groups: [],
+        })
+      : undefined,
   );
-  mocks.legacy.mockResolvedValue({});
-  mocks.selection.mockReturnValue({ entries: [] });
   mocks.plan.mockReturnValue(plan);
   return { ledger, plan, inputs };
 };
@@ -214,87 +199,6 @@ describe('verification準備の失敗境界', () => {
     expect(mocks.integration).toHaveBeenCalledOnce();
   });
 
-  it('legacy全4projectの選択を明示extraへ保持し、実discoveryと対応させる', async () => {
-    fixture();
-    const tests = legacyProjectSchema.options.map((project) => ({
-      testId: `legacy-${project}`,
-      file: 'e2e/old.spec.ts',
-      titlePath: ['old', project],
-      line: 1,
-      column: 1,
-      project,
-      repeatEachIndex: 0,
-      expectedStatus: 'passed',
-      annotations: [],
-      tags: [],
-      isSetup: false,
-    }));
-    const entries = tests.map((test) => ({
-      key: legacyKey('app', test),
-      fingerprint: 'a'.repeat(64),
-      disposition: 'local',
-    }));
-    mocks.discover.mockImplementation(
-      async ({ profile }: { profile: string }) =>
-        discoverySchema.parse({
-          schemaVersion: 1,
-          profile,
-          errors: [],
-          projects:
-            profile === 'app'
-              ? legacyProjectSchema.options.map((name) => ({
-                  name,
-                  testDir: 'e2e',
-                  dependencies: [],
-                  repeatEach: 1,
-                }))
-              : [],
-          tests: profile === 'app' ? tests : [],
-        }),
-    );
-    mocks.read.mockImplementation((_root: string, path: string) =>
-      JSON.stringify(
-        path.endsWith('legacy-execution.json')
-          ? { schemaVersion: 1, entries }
-          : {
-              schemaVersion: 1,
-              tests: [],
-              registered: [],
-              setups: [],
-              groups: [],
-            },
-      ),
-    );
-    mocks.selection.mockImplementation(({ project }: { project: string }) => ({
-      entries: entries.filter(
-        (_entry, index) => tests[index]?.project === project,
-      ),
-    }));
-    await prepareVerification('fixture-root');
-    expect(mocks.selection.mock.calls.map(([input]) => input.project)).toEqual(
-      legacyProjectSchema.options,
-    );
-    const selected = mocks.plan.mock.calls[0]?.[0]?.allowedExtraTests;
-    expect(selected).toEqual(
-      tests.map((test, index) => ({
-        profile: 'app',
-        runtime: 'next-production',
-        test,
-        legacy: entries[index],
-      })),
-    );
-    expect(mocks.schedule).toHaveBeenCalledOnce();
-    expect(mocks.integrationExpected).toHaveBeenCalledOnce();
-  });
-
-  it('選択済みlegacyの登録欠落をextra削減として受け入れない', async () => {
-    fixture();
-    mocks.selection.mockReturnValue({ entries: [{ key: 'missing' }] });
-    await expect(prepareVerification('fixture-root')).rejects.toThrow(
-      '実行集合の対応',
-    );
-    expect(mocks.plan).not.toHaveBeenCalled();
-  });
   it('先行collectorが失敗しても残る全collectorの終了までrejectしない', async () => {
     fixture();
     const pending = gate();
@@ -356,7 +260,7 @@ describe('verification準備の失敗境界', () => {
     expect(finished).toBe(false);
     pending.release();
     expect(await running).toEqual(new Error('ledger failed'));
-    expect(mocks.selection).not.toHaveBeenCalled();
+    expect(mocks.plan).not.toHaveBeenCalled();
   });
 
   it('全列挙・選択後の入力変化は固定planがあっても拒否する', async () => {

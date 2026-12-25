@@ -151,6 +151,23 @@ const createFixtureRoot = async () => {
   return mkdtemp(resolve('test-results/static-gate-'));
 };
 
+// app の test は case の tag で結ぶ（tag が無いと UNTAGGED_APP_TEST）。
+const APP_SPEC = [
+  "import { test } from '@playwright/test';",
+  "test('first', { tag: ['@case:app-main', '@variant:first', '@binding:main'] }, () => { throw new Error('must not execute'); });",
+  "test('second', { tag: ['@case:app-main', '@variant:second', '@binding:main'] }, () => {});",
+].join('\n');
+// app の case を使わない検査は、tag を外して app の台帳から独立させる。
+const UNTAGGED_APP_SPEC = `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });\ntest('second', () => {});`;
+
+const APP_EXECUTIONS = ['first', 'second'].map((variant) => ({
+  profile: 'app',
+  project: '',
+  runtime: 'next-production',
+  variant,
+  actorBindings: [{ role: 'visitor', actor: 'anonymous' }],
+}));
+
 const seedFixture = async (root: string) => {
   await write(root, '.gitignore', 'test-results/\n');
   await json(root, 'package.json', { type: 'module' });
@@ -180,11 +197,7 @@ const seedFixture = async (root: string) => {
     'playwright.legacy-local.config.ts',
     `export default { testDir: './specs' };`,
   );
-  await write(
-    root,
-    'specs/main.spec.ts',
-    `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });\ntest('second', () => {});`,
-  );
+  await write(root, 'specs/main.spec.ts', APP_SPEC);
   await write(
     root,
     '.storybook/playwright.config.ts',
@@ -205,15 +218,59 @@ const seedFixture = async (root: string) => {
     'isolated-specs/main.spec.ts',
     `import { test } from '@playwright/test'; test('isolated', () => { throw new Error('must not execute'); });`,
   );
-  for (const file of [
-    'profiles',
-    'fixtures',
-    'execution-groups',
-    'exceptions',
-    'contracts/home',
-    'scenarios/home',
-  ])
+  for (const file of ['execution-groups', 'exceptions'])
     await json(root, `e2e/ledger/${file}.json`, []);
+  await json(root, 'e2e/ledger/profiles.json', [
+    {
+      id: 'app',
+      layer: 'browser',
+      executions: [{ project: '', runtime: 'next-production' }],
+    },
+  ]);
+  await json(root, 'e2e/ledger/fixtures.json', [
+    { id: 'app-seed', actors: ['anonymous'] },
+  ]);
+  await json(root, 'e2e/ledger/contracts/home.json', [
+    {
+      target: 'page:src/app/page.tsx',
+      classification: 'read',
+      requirements: [
+        {
+          aspect: 'render',
+          layers: ['browser'],
+          expectation: 'トップを開くと表示する。',
+          basis: ['specs/main.spec.ts'],
+          executions: APP_EXECUTIONS,
+        },
+      ],
+      notApplicable: [],
+    },
+  ]);
+  await json(root, 'e2e/ledger/scenarios/home.json', [
+    {
+      scenarioId: 'app-main',
+      title: 'トップ',
+      cases: [
+        {
+          caseId: 'app-main',
+          title: 'トップを表示する',
+          status: 'implemented',
+          layer: 'browser',
+          fixture: 'app-seed',
+          roles: ['visitor'],
+          checks: [
+            {
+              target: 'page:src/app/page.tsx',
+              aspect: 'render',
+              layer: 'browser',
+            },
+          ],
+          executions: APP_EXECUTIONS,
+          testBindings: ['main'],
+        },
+      ],
+    },
+  ]);
   git(root, 'init', '--quiet', '--template=');
   const before = commit(root);
   // このfixtureの旧core成果物を作る。廃止済みv1 writerやUI初期化は実行しない。
@@ -308,6 +365,7 @@ afterEach(async () => {
 describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }, () => {
   it('integrationのclaimを同じ台帳へ接続し、claim削除を拒否する', async () => {
     const { root } = await createFixture();
+    await write(root, 'specs/main.spec.ts', UNTAGGED_APP_SPEC);
     const target = 'page:src/app/page.tsx';
     const execution = {
       profile: 'integration',
@@ -418,6 +476,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
 
   it('isolatedのimplemented登録を検査しタグ欠落で未実装扱いへ戻せない', async () => {
     const { root } = await createFixture();
+    await write(root, 'specs/main.spec.ts', UNTAGGED_APP_SPEC);
     const target = 'page:src/app/page.tsx';
     const execution = {
       profile: 'isolated',
@@ -503,11 +562,13 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const before = Object.values(ARTIFACTS).map((file) =>
       readArtifact(root, file),
     );
-    expect(state.legacy.tests).toHaveLength(4);
+    expect(state.legacy.tests).toHaveLength(2);
+    expect(state.legacy.registered).toHaveLength(2);
     expect(
       state.legacy.tests.some((entry) => entry.profile === 'isolated'),
     ).toBe(true);
-    expect(state.baseline.items).toHaveLength(1);
+    // 唯一のページは app の case が契約を満たすので、不足は無い。
+    expect(state.baseline.items).toEqual([]);
     const result = await check();
     expect(result.issues).toEqual([]);
     expect(result.criteriaCoverage).toEqual(emptyCriteriaCoverage());
@@ -596,57 +657,76 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
-  it('tag の無い app の test は、実行台帳に行があっても無くても止める', async () => {
-    const { root, state, check } = await createFixture();
-    const untagged = state.legacy.tests.filter(
+  it('tag の無い app の test を止める', async () => {
+    const { root, check } = await createFixture();
+    await write(
+      root,
+      'specs/main.spec.ts',
+      `${APP_SPEC}\ntest('third', () => {});`,
+    );
+    const current = await collectStaticState(root);
+    save(root, current);
+    const untagged = current.legacy.tests.filter(
       ({ profile }) => profile === 'app',
     );
-    await json(root, 'e2e/ledger/legacy-execution.json', {
-      schemaVersion: 1,
-      entries: untagged.map(({ key, fingerprint }) => ({
-        key,
-        fingerprint,
-        disposition: 'local',
-      })),
-    });
+    expect(untagged.map(({ titlePath }) => titlePath)).toEqual([['third']]);
     expect(
-      (await check(state)).issues.map(({ code, subject }) => ({
+      (await check(current)).issues.map(({ code, subject }) => ({
         code,
         subject,
       })),
     ).toEqual(
       untagged.map(({ key }) => ({ code: 'UNTAGGED_APP_TEST', subject: key })),
     );
+  });
+
+  it.each([
+    'skip',
+    'fixme',
+  ] as const)('app の test に %s を付けると止める', async (type) => {
+    const { root, check } = await createFixture();
     await write(
       root,
       'specs/main.spec.ts',
-      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });\ntest('second', () => {});\ntest('third', () => {});`,
+      APP_SPEC.replace("test('second'", `test.${type}('second'`),
     );
     const current = await collectStaticState(root);
     save(root, current);
-    const added = current.legacy.tests.find(
-      ({ titlePath }) => titlePath.at(-1) === 'third',
+    const skipped = current.legacy.registered.find(
+      ({ titlePath }) => titlePath.at(-1) === 'second',
     );
-    expect((await check(current)).issues).toContainEqual(
-      expect.objectContaining({
-        code: 'EXECUTION_MISSING',
-        subject: added?.key,
-      }),
-    );
+    expect(
+      (await check(current)).issues.map(({ code, subject }) => ({
+        code,
+        subject,
+      })),
+    ).toContainEqual({ code: 'SKIPPED_APP_TEST', subject: skipped?.key });
   });
 
-  it('比較元にある実行台帳を消すと止める', async () => {
+  it('app の test を別の variant に結び直すと、契約の差分として移行記録を求める', async () => {
     const { root, check } = await createFixture();
-    await json(root, 'e2e/ledger/legacy-execution.json', {
-      schemaVersion: 1,
-      entries: [],
-    });
-    const revision = commit(root);
-    const codes = async () =>
-      (await check(undefined, revision)).issues.map(({ code }) => code);
-    expect(await codes()).not.toContain('MISSING_LEGACY_EXECUTION');
-    await rm(join(root, 'e2e/ledger/legacy-execution.json'));
-    expect(await codes()).toContain('MISSING_LEGACY_EXECUTION');
+    const executions = ['first', 'third'].map((variant) => ({
+      ...APP_EXECUTIONS[0],
+      variant,
+    }));
+    await write(
+      root,
+      'specs/main.spec.ts',
+      APP_SPEC.replace('@variant:second', '@variant:third'),
+    );
+    const ledger = (file: string) =>
+      JSON.parse(readArtifact(root, file) ?? '[]');
+    const contracts = ledger('e2e/ledger/contracts/home.json');
+    contracts[0].requirements[0].executions = executions;
+    await json(root, 'e2e/ledger/contracts/home.json', contracts);
+    const scenarios = ledger('e2e/ledger/scenarios/home.json');
+    scenarios[0].cases[0].executions = executions;
+    await json(root, 'e2e/ledger/scenarios/home.json', scenarios);
+    const current = await collectStaticState(root);
+    save(root, current);
+    expect((await check(current)).issues.map(({ code }) => code)).toContain(
+      'MISSING_POLICY_MIGRATION',
+    );
   });
 
   it('行の移動だけなら台帳を更新しなくても通り、base不在は失敗する', async () => {
@@ -667,7 +747,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     await write(
       root,
       'specs/main.spec.ts',
-      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('changed body'); });\ntest('second', () => {});`,
+      APP_SPEC.replace('must not execute', 'changed body'),
     );
     const { issues } = await check(await collectStaticState(root));
     expect(issues).toContainEqual(
@@ -742,35 +822,6 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     ).toContain('REMOVED_MIGRATION_HISTORY');
   });
 
-  it('比較元の移行記録にある旧テストの3欄は、消しても履歴の削除と扱わない', async () => {
-    const { root, before, check } = await createFixture();
-    await json(root, ARTIFACTS.migrations, {
-      schemaVersion: 1,
-      entries: [
-        {
-          base: before,
-          policy: [],
-          legacy: [],
-          appRetire: [
-            { key: 'retired', fingerprint: 'a'.repeat(64), reason: '退役' },
-          ],
-        },
-      ],
-    });
-    const revision = commit(root);
-    await json(root, ARTIFACTS.migrations, {
-      schemaVersion: 1,
-      entries: [{ base: before, policy: [] }],
-    });
-    expect(
-      (await check(undefined, revision)).issues.map((issue) => issue.code),
-    ).not.toContain('REMOVED_MIGRATION_HISTORY');
-    await json(root, ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
-    expect(
-      (await check(undefined, revision)).issues.map((issue) => issue.code),
-    ).toContain('REMOVED_MIGRATION_HISTORY');
-  });
-
   it('初期成果物とGit履歴を複製し、ケース間で変更を共有しない', async () => {
     const first = await createFixture();
     const second = await createFixture();
@@ -794,7 +845,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(await readFile(join(second.root, file))).toEqual(
       await readFile(join(seed.root, file)),
     );
-    expect(second.state.legacy.tests).toHaveLength(4);
-    expect(seed.state.legacy.tests).toHaveLength(4);
+    expect(second.state.legacy.tests).toHaveLength(2);
+    expect(seed.state.legacy.tests).toHaveLength(2);
   });
 });

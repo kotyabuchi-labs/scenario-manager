@@ -137,7 +137,6 @@ export const compareSelectionShadow = (input: {
   const projected = {
     schemaVersion: 1 as const,
     requirements: partialRows,
-    allowedExtraTests: partialRunsApp ? plan.allowedExtraTests : [],
   };
   if (
     fullKeys.size !== full.requiredKeys.length ||

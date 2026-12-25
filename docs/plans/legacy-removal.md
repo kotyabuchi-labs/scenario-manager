@@ -72,7 +72,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 3: 履歴の検査・延期・退役と、移行記録の3欄を消す
 
 ### Step 3-1. checkLegacy を消す
-- [x] 完了
+- [x] 完了（PR #358）
 - `legacy.ts` から `checkLegacy`・`legacyMigrationSchema` を消し、staticGate で比較元の目録の中身を読む処理を消す（比較元の目録の有無は、初回導入の判定に使うので Batch 8 まで残す）。tag の無い app の test は、実行台帳に行が無ければ `EXECUTION_MISSING`、`registered`・`replacement` 以外の行で通そうとすると `UNTAGGED_APP_TEST` で止まる。実行台帳に頼らずに止める形は、実行台帳を消す Batch 5 で fixture の app の test に tag を付けるのと一緒に行う
 
 ### Step 3-2. deferredLive と appRetire を消す
@@ -89,11 +89,12 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 4: legacy extras（allowedExtraTests）を消す
 
 ### Step 4-1. 検証計画・結果・receipt から extras を外す
-- [ ] 完了
+- [x] 完了
 - `verificationSchema.ts`・`verificationPlan.ts`・`verifyResults.ts`・`verificationReceipt.ts`・`verificationRun.ts`・`runVerificationStages.ts`・`prepareVerification.ts`・`runChangedVerification.ts`・`selectionShadow.ts`・`ciDiagnostics.ts`
 
 ### Step 4-2. CI の分割から extras を外す
-- [ ] 完了
+- [x] 完了
+- 固定 smoke の local の分岐（extras で流していた）も、ここで `fixedAppSmokeCase` だけにした。`ciBootstrap.ts` の `legacySmokeMode` も消した（local の区分そのものは Batch 6）
 - `ciPartition.ts`・`ciShardArtifacts.ts`・`projectSelection.ts`（`legacyExtraKeys`）、fixtures とテスト
 
 ### Review Checkpoint: Batch 4（区切りでまとめる（区切り: Batch 6））
@@ -101,11 +102,11 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 5: legacy-execution.json を消す
 
 ### Step 5-1. テストの過去 fixture を合成の fixture に置き換える
-- [ ] 完了
+- [x] 完了
 - `fixtures/legacyRevision.ts`（過去コミットを読む）を消し、legacySelection・legacyResults・runLegacy・legacySourceGuard のテストを合成の目録にする
 
 ### Step 5-2. runner が目録の登録と結果を照合する
-- [ ] 完了
+- [x] 完了
 - 結果の key を目録の登録 key にし、照合は「選んだ登録が全部 passed」だけにする
 - 消す: `legacyExecution.ts`・`legacyExecutionSchema.ts`（とテスト）、`legacyReplacement.test.ts`、`legacyGuestMigration.test.ts`、`e2e/ledger/legacy-execution.json`、Batch 3 の一時の関数
 - tag の無い app の test を、実行台帳に頼らず `UNTAGGED_APP_TEST` で止め、staticGate.test の fixture の app の test に tag を付ける

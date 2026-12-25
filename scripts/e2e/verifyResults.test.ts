@@ -18,7 +18,7 @@ const synchronize = (value: Fixture) => {
 };
 
 describe('標準runner結果と境界判定のAND', () => {
-  it('全binding/repeat/setupと明示skipを照合し入力を変更しない', () => {
+  it('全binding/repeat/setupを照合し入力を変更しない', () => {
     const value = verificationFixture();
     synchronize(value);
     const before = structuredClone(value.input);
@@ -27,7 +27,6 @@ describe('標準runner結果と境界判定のAND', () => {
       counts: {
         business: 4,
         support: 1,
-        extras: 2,
         required: 5,
         passed: 5,
         stages: 1,
@@ -35,30 +34,37 @@ describe('標準runner結果と境界判定のAND', () => {
     });
     expect(value.input).toEqual(before);
   });
-  it('skipのattemptに期待条件がなければ失敗する', () => {
+  it('計画に無い test の結果は、skip でも未知の結果として止める', () => {
     const value = verificationFixture();
-    const result = value.report.tests.find(
+    const untagged = value.discovery.tests.find(
       ({ testId }) => testId === 'old-skip',
     );
-    const attempt = result?.results[0];
-    if (!attempt) throw new Error('fixture不足');
-    attempt.annotations = [{ type: 'fixme', description: '既存条件' }];
+    if (!untagged) throw new Error('fixture不足');
+    value.report.tests.push({
+      testId: untagged.testId,
+      file: untagged.file,
+      titlePath: untagged.titlePath,
+      line: untagged.line,
+      column: untagged.column,
+      project: untagged.project,
+      repeatEachIndex: untagged.repeatEachIndex,
+      expectedStatus: untagged.expectedStatus,
+      annotations: untagged.annotations,
+      outcome: 'skipped',
+      results: [
+        {
+          retry: 0,
+          status: 'skipped',
+          errorCount: 0,
+          annotations: untagged.annotations,
+        },
+      ],
+    });
     synchronize(value);
-    expect(verifyResults(value.input).issues.map(({ code }) => code)).toContain(
-      'LEGACY_EXTRA_RESULT_FAILED',
-    );
-  });
-
-  it('既存skipと併記された実行状態に無関係な注釈を許容する', () => {
-    const value = verificationFixture();
-    const result = value.report.tests.find(
-      ({ testId }) => testId === 'old-skip',
-    );
-    const attempt = result?.results[0];
-    if (!result || !attempt) throw new Error('fixture不足');
-    attempt.annotations = [...attempt.annotations, { type: 'issue' }];
-    synchronize(value);
-    expect(verifyResults(value.input).issues).toEqual([]);
+    expect(verifyResults(value.input).issues).toContainEqual({
+      code: 'UNKNOWN_RESULT',
+      subject: verificationTestKey('app', untagged),
+    });
   });
 
   const faults: [string, string, (value: Fixture) => void][] = [
@@ -313,7 +319,6 @@ describe('標準runner結果と境界判定のAND', () => {
     value.input.plan = {
       schemaVersion: 1,
       requirements: [],
-      allowedExtraTests: [],
     };
     value.input.stages = [];
     expect(verifyResults(value.input).issues).toContainEqual({
@@ -382,13 +387,11 @@ describe('標準runner結果と境界判定のAND', () => {
       plan: {
         schemaVersion: 1 as const,
         requirements: [requirement],
-        allowedExtraTests: [],
       },
       stages: [
         {
           ...base.stage,
           requiredKeys: [requirement.key],
-          extraKeys: [],
           report,
           evidence: {
             ...base.stage.evidence,

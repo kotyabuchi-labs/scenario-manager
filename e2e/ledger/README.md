@@ -29,7 +29,7 @@ updateで更新するファイル
 - `criteria-pending/*.json` は、満たすテストがない active の criteria の不足基準です。要件定義書ごとに分かれます。
 - `common-criteria-pending.json` は、共通要件の入口ごとの不足基準です。判定と証拠は `common-criteria/*.json` に手で書きます（[書き方](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
-app の test を変えたら、`pnpm e2e:ledger:update` で目録を更新し、`legacy-execution.json` の行を合わせます。目録だけを書き出す場合は`pnpm e2e:inventory`も使用できます。
+app の test を変えたら、`pnpm e2e:ledger:update` で目録を更新します。目録だけを書き出す場合は`pnpm e2e:inventory`も使用できます。
 
 ## 初回bootstrapのレビュー
 
