@@ -285,12 +285,20 @@ GM をやりたい利用者:
 ```criteria
 - id: scenarios.detail.error.favorite-reverts
   kind: behavior
-  status: active
+  status: retired
   statement: お気に入りの保存に失敗すると、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「お気に入りを保存できませんでした」と表示され、もう一度押せる
-- id: scenarios.detail.error.played-reverts
+- id: scenarios.detail.error.favorite-failure-reverts
   kind: behavior
   status: active
+  statement: お気に入りの保存に、ログインが切れていたこと以外の理由で失敗すると、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「お気に入りを保存できませんでした」と表示され、もう一度押せる
+- id: scenarios.detail.error.played-reverts
+  kind: behavior
+  status: retired
   statement: プレイ済みの保存に失敗すると、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「プレイ済みを保存できませんでした」と表示され、もう一度押せる
+- id: scenarios.detail.error.played-failure-reverts
+  kind: behavior
+  status: active
+  statement: プレイ済みの保存に、ログインが切れていたこと以外の理由で失敗すると、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「プレイ済みを保存できませんでした」と表示され、もう一度押せる
 - id: scenarios.detail.error.load-failed
   kind: behavior
   status: active
@@ -309,8 +317,12 @@ GM をやりたい利用者:
   statement: プレイ済みの人数の読み込みに失敗すると、プレイ済みの人数は「0人」ではなく「—」と表示される
 - id: scenarios.detail.error.preference-reason
   kind: behavior
-  status: active
+  status: retired
   statement: お気に入りまたはプレイ済みの保存が、ログインが切れていたか利用者を確認できなかったために失敗すると、画面上部のメッセージで、保存できなかったことに続けてその理由（requirements-auth-viewer.md の 7 の文言）が表示される
+- id: scenarios.detail.error.preference-unconfirmed
+  kind: behavior
+  status: active
+  statement: お気に入りまたはプレイ済みの保存が、利用者を確認できなかったために失敗すると、画面上部のメッセージで、保存できなかったことに続けてその理由（requirements-auth-viewer.md の 7 の文言）が表示される
 ```
 
 ## 8. 非機能要件
@@ -405,7 +417,7 @@ GM をやりたい利用者:
     - 失敗を0件・未選択として表示する（以前の実装）: 誤解と誤った保存を招く
 - id: scenarios.decision.detail-preference-error-system-message
   status: accepted
-  decision: お気に入りとプレイ済みの保存に失敗したら、押す前の状態に戻し、画面上部のシステムメッセージで知らせる
+  decision: お気に入りとプレイ済みの保存に失敗したら、押す前の状態に戻し、画面上部のシステムメッセージで知らせる。ログインが切れていたときは、代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
   reason: 同じ「詳細の操作の保存に失敗した」を同じ形で見せるため。一覧のカードにはボタンの近くに文を置く余地が無い
   rejected:
     - プレイ済みだけボタンの下に文を出す: 同じ意味の失敗が2つの形になる

@@ -27,19 +27,14 @@ beforeEach(() => {
 
 it(
   'キャラシの登録を促せなかったら、促せなかったことに続けて理由を出す',
-  { meta: { criteria: ['notifications.remind.error-reason'] } },
+  {
+    meta: {
+      criteria: ['notifications.remind.error-permission-or-unconfirmed'],
+    },
+  },
   async () => {
     const failures = [
       { prepare: () => {}, reason: 'この操作を行う権限がありません' },
-      {
-        prepare: () =>
-          vi
-            .mocked(getCurrentUserId)
-            .mockResolvedValueOnce(
-              err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-            ),
-        reason: 'ログインが必要です',
-      },
       {
         prepare: () =>
           vi

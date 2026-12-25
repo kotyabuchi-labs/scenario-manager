@@ -4,8 +4,6 @@ import { Roles } from '@/db/enum';
 import { type CurrentUserFailure, getCurrentViewer } from '@/lib/currentUser';
 import { ok, type Result } from '@/types/result';
 
-import type { ActionFailure } from '@/lib/actionFailure';
-
 type FeedbackViewer = { userId: string; isModerator: boolean };
 
 /**
@@ -21,10 +19,11 @@ export const getFeedbackViewer = cache(
   },
 );
 
-/** ログインや登録で直せる理由はその文言を、障害はその操作の固定の文言を返す */
+/** ログインや登録で直せる理由はその文言を、障害はその操作の固定の文言を返す。画面が案内を選べるよう、理由も残す */
 export const toViewerFailure = (
   { reason, message }: CurrentUserFailure,
   fallback: string,
-): ActionFailure => ({
+): CurrentUserFailure => ({
+  reason,
   message: reason === 'unavailable' ? fallback : message,
 });

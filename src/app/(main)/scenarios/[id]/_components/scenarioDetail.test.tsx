@@ -709,8 +709,8 @@ describe('お気に入りとプレイ済み', () => {
     {
       meta: {
         criteria: [
-          'scenarios.detail.error.favorite-reverts',
-          'scenarios.detail.error.played-reverts',
+          'scenarios.detail.error.favorite-failure-reverts',
+          'scenarios.detail.error.played-failure-reverts',
           'scenarios.detail.a11y.error-announced',
         ],
       },

@@ -22,6 +22,7 @@ import {
   upsertSessionLink,
 } from './adapter';
 import {
+  CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
   cancelApplicationSchema,
   cancelSessionSchema,
   characterSheetSchema,
@@ -38,7 +39,7 @@ import { ParticipantStatuses } from '@/db/enum';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { saveFailureMessage } from '@/lib/saveFailureMessage';
+import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
@@ -336,17 +337,21 @@ export const updateCharacterSheetAction = async (
  */
 export const requestCharacterSheetsAction = async (
   sessionId: string,
-): Promise<Result<{ status: CharacterSheetRequestStatus }, ActionFailure>> => {
-  const failureMessage = 'キャラシの登録を促せませんでした';
+): Promise<Result<{ status: CharacterSheetRequestStatus }, SaveFailure>> => {
   if (!isValidUlid(sessionId)) {
-    return err({ message: `${failureMessage}。無効なセッションIDです` });
+    return err({
+      message: `${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}。無効なセッションIDです`,
+    });
   }
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) {
       return err({
         ...viewer.error,
-        message: saveFailureMessage(failureMessage, viewer.error),
+        message: saveFailureMessage(
+          CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
+          viewer.error,
+        ),
       });
     }
     const userId = viewer.data;
@@ -355,19 +360,21 @@ export const requestCharacterSheetsAction = async (
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
       return err({
-        message: `${failureMessage}。この操作を行う権限がありません`,
+        message: `${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}。この操作を行う権限がありません`,
       });
     }
 
     const result = await requestCharacterSheets(sessionId);
     if (!result.success) {
       logger.error`キャラシの依頼エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(
+        toActionFailure(result.error, CHARACTER_SHEET_REQUEST_FAILED_MESSAGE),
+      );
     }
     return ok({ status: result.data });
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}: ${e}`;
+    return err({ message: CHARACTER_SHEET_REQUEST_FAILED_MESSAGE });
   }
 };
 

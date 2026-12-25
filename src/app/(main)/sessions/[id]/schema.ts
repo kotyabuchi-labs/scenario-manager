@@ -54,6 +54,9 @@ export const characterSheetRequestStatusSchema = z.enum([
   'NO_PENDING_PLAYERS',
 ]);
 
+export const CHARACTER_SHEET_REQUEST_FAILED_MESSAGE =
+  'キャラシの登録を促せませんでした';
+
 export type CharacterSheetRequestStatus = z.infer<
   typeof characterSheetRequestStatusSchema
 >;

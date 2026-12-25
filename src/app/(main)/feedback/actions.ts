@@ -18,11 +18,13 @@ import { getFeedbackViewer, toViewerFailure } from './getFeedbackViewer';
 import { COMMENT_LIMIT_MESSAGE } from './limits';
 import { COMMENT_FAILED_MESSAGE, VOTE_FAILED_MESSAGE } from './messages';
 
-import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
+
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 
 const logger = getAppLogger(['app', 'feedback']);
 
@@ -31,7 +33,7 @@ const logger = getAppLogger(['app', 'feedback']);
  */
 export const toggleVoteAction = async (
   feedbackId: string,
-): Promise<Result<{ hasVoted: boolean }, ActionFailure>> => {
+): Promise<Result<{ hasVoted: boolean }, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
     return err({ message: '無効なフィードバックIDです' });
   }
@@ -59,7 +61,7 @@ export const toggleVoteAction = async (
 export const createCommentAction = async (
   feedbackId: string,
   content: string,
-): Promise<Result<{ commentId: string }, ActionFailure>> => {
+): Promise<Result<{ commentId: string }, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
     return err({ message: '無効なフィードバックIDです' });
   }

@@ -1,7 +1,10 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { characterSheetRequestStatusSchema } from './schema';
+import {
+  CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
+  characterSheetRequestStatusSchema,
+} from './schema';
 
 import {
   ParticipantStatuses,
@@ -699,7 +702,7 @@ export const requestCharacterSheets = async (
     if (error) {
       // RPC の英語のメッセージは画面に出さず、ログにだけ残す
       logger.error`キャラシの依頼RPCエラー: ${error.message}`;
-      return err(userFacingError('キャラシの登録を促せませんでした'));
+      return err(userFacingError(CHARACTER_SHEET_REQUEST_FAILED_MESSAGE));
     }
     const parsed = characterSheetRequestStatusSchema.safeParse(data);
     if (!parsed.success) {
@@ -709,6 +712,6 @@ export const requestCharacterSheets = async (
     return ok(parsed.data);
   } catch (e) {
     logger.error`requestCharacterSheets 予期しないエラー: ${e}`;
-    return err(userFacingError('キャラシの登録を促せませんでした'));
+    return err(userFacingError(CHARACTER_SHEET_REQUEST_FAILED_MESSAGE));
   }
 };
