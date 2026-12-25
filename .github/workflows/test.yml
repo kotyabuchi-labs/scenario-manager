@@ -434,3 +434,32 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - *rerun-guidance
+
+  # develop の全件が落ちたら Issue にまとめ、通ったら閉じる。
+  # workflow_run で別の workflow にはしない。GITHUB_TOKEN で起動した全件が終わっても、workflow_run は動かないため。
+  full-test-report:
+    name: Full test report
+    needs: e2e-aggregate
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' }}
+    # 知らせる処理の失敗で、全件が通った証拠（run の成功）を失わないようにする。
+    continue-on-error: true
+    concurrency:
+      group: full-test-report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        env:
+          FULL_TEST_RESULT: ${{ needs.e2e-aggregate.result }}
+        with:
+          script: |
+            const { report } = require('./.github/scripts/full-test/report.cjs')
+            await report({ github, context, core, conclusion: process.env.FULL_TEST_RESULT })

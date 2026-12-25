@@ -197,9 +197,9 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Review Checkpoint: Batch 3
 
-- [ ] PR を1件 develop のキューに通し、軽い検査だけで入ること、本番へのデプロイが動かないこと
-- [ ] 1回目の定期の全件が自動で始まること
-- [ ] その全件が終わったとき Full Test Report が動くこと（`GITHUB_TOKEN` で起動した run の終了で `workflow_run` が動くかは、公式の説明に明記が無い）。動かなければ `test.yml` の最後の job から呼ぶ
+- [x] PR を develop のキューに通し、軽い検査だけで入ること（PR 322・326・324・314・330、約3分）、本番へのデプロイが動かないこと
+- [x] 1回目の定期の全件が自動で始まること（2026-12-25 09:24 JST に `0465dd1e` で始まり、約16分ですべて成功）
+- [x] その全件が終わったとき Full Test Report が動くこと → 動かなかった（`GITHUB_TOKEN` で起動した run の終了では `workflow_run` が動かない）。`test.yml` の最後の job から呼ぶ形に変えた
 
 問題があれば、既定のブランチと main のルールセットを元の値に戻し、PR の base を main に戻す。
 
@@ -284,7 +284,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 | ファイル | 用途 |
 |---------|------|
 | `.github/workflows/full-test-kick.yml` | 全件を流す時期かを判定して起動する |
-| `.github/workflows/full-test-report.yml` | 全件の失敗を Issue にする |
+| `.github/workflows/test.yml` の `full-test-report` | 全件の失敗を Issue にする |
 | `.github/workflows/release-gate.yml` | main に出してよいかの検査 |
 | `.github/scripts/full-test/` | 6時間・変更ありの判定と、失敗の Issue |
 | `.github/scripts/release/` | 全件の証拠とマージ結果の照合 |
