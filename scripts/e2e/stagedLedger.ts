@@ -23,6 +23,7 @@ const EXCLUDED_FILES = new Set([
   'schema.ts',
   'impact-rules.json',
   'legacy-tests.generated.json',
+  'test-registrations.generated.json',
   'migrations.json',
   'pending-baseline.json',
   'common-criteria-pending.json',

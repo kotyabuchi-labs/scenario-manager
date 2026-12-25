@@ -975,53 +975,69 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "準備中で自分が管理するセッションの日程確定画面で、おすすめ候補を選んで確定した後に成功表示が出る。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "recommendation",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "recommendation",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "submit-availability",
+            "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "submit-availability",
+            "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

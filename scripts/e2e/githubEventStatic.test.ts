@@ -36,6 +36,7 @@ import {
   buildSurfacePendingDiagnostic,
   SurfacePendingSubsetError,
 } from './surfacePendingDiagnostic';
+import { toTestRegistrations } from './testRegistrations';
 import * as trustedRevision from './trustedRevision';
 
 import type { CommonTarget } from '../../e2e/ledger/schema';
@@ -94,6 +95,7 @@ const createFixture = () => {
     }))
       json(`e2e/ledger/${name}`, value);
     json(ARTIFACTS.legacy, state.legacy);
+    json(ARTIFACTS.registrations, toTestRegistrations(state.legacy));
     json(ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
     if (withBaseline) json(ARTIFACTS.baseline, state.baseline);
   };
