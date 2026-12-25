@@ -466,6 +466,28 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: true, officialComment: false },
     statusHistory: false,
   },
+  // 投稿の読み取りの範囲。状態を変えてから読むので、履歴ができる。
+  'feedback-moderation-info-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: true },
+    statusHistory: true,
+  },
+  'feedback-moderation-info-private': {
+    operators: { 'creator-only': 'creator-only', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: true },
+    statusHistory: true,
+  },
+  'feedback-moderation-info-read': {
+    operators: { moderator: 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: true },
+    statusHistory: true,
+  },
   'feedback-vote-closed': {
     operators: { applicant: 'applicant', outsider: 'outsider' },
     session: 'created',

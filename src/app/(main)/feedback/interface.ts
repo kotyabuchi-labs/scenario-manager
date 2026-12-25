@@ -5,8 +5,14 @@ import type { CamelCaseKeys } from '@/lib/supabase/transform';
 // ユーザー情報（一覧・詳細で表示する最小限のフィールド）
 type FeedbackUser = Pick<UserRow, 'userId' | 'nickname' | 'image'>;
 
+/** 運営だけが読む項目。DB も運営だけに返す。 */
+type FeedbackModerationInfo = Pick<
+  FeedbackRow,
+  'adminNote' | 'pageUrl' | 'browserInfo'
+>;
+
 // 一覧カード用
-type FeedbackWithUser = FeedbackRow & {
+type FeedbackWithUser = Omit<FeedbackRow, keyof FeedbackModerationInfo> & {
   user: FeedbackUser;
   commentCount: number;
   hasVoted: boolean;
@@ -35,8 +41,11 @@ type FeedbackStatusHistory = CamelCaseKeys<
   Pick<Tables<'feedback_status_history'>, 'status' | 'changed_at'>
 >;
 
-// 詳細用
-type FeedbackDetail = Omit<FeedbackRow, 'screenshotUrl'> & {
+/** 詳細のうち、ログイン中の利用者ならだれでも DB から読める部分。 */
+type FeedbackPublicDetail = Omit<
+  FeedbackRow,
+  'screenshotUrl' | keyof FeedbackModerationInfo
+> & {
   /** 添付を取得するための認証付きURL。添付がない場合は null。 */
   screenshotUrl: string | null;
   user: FeedbackUser;
@@ -50,6 +59,9 @@ type FeedbackDetail = Omit<FeedbackRow, 'screenshotUrl'> & {
   /** 運営以外に渡すとき、添えられていないときは null。 */
   element: FeedbackElementDetail | null;
 };
+
+/** 詳細用。運営だけが読む項目は、運営以外に渡すときは null。 */
+type FeedbackDetail = FeedbackPublicDetail & FeedbackModerationInfo;
 
 // 検索結果
 type FeedbackSearchResult = {
@@ -84,7 +96,9 @@ export type {
   FeedbackWithUser,
   CommentWithUser,
   FeedbackDetail,
+  FeedbackPublicDetail,
   FeedbackElementDetail,
+  FeedbackModerationInfo,
   MergedFeedback,
   FeedbackSearchResult,
   FeedbackSearchResponse,

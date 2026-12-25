@@ -1236,6 +1236,14 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      get_feedback_moderation_info: {
+        Args: { p_feedback_id: string };
+        Returns: {
+          admin_note: string;
+          browser_info: string;
+          page_url: string;
+        }[];
+      };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
       record_current_user_login: { Args: never; Returns: undefined };

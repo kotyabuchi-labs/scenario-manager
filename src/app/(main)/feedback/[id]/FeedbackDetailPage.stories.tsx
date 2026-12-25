@@ -1,6 +1,7 @@
 import { RetryRecovers } from '../../../../../.storybook/components/RetryRecovers';
 import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
+  hiddenModerationInfo,
   mockComments,
   mockDuplicateFeedback,
   mockFeedbackContext,
@@ -78,6 +79,7 @@ export const AsAuthor: Story = {
     isAuthor: true,
     feedback: {
       ...authorFeedback,
+      ...hiddenModerationInfo,
       comments: mockComments.slice(0, 1).map((comment) => ({
         ...comment,
         feedbackId: authorFeedback.feedbackId,

@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { imageFile } from './imageFile';
+import { createIntegrationAdminClient } from './integrationFixture';
 import { withIntegrationRequest } from './integrationRequest';
 
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
@@ -8,17 +9,15 @@ import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions'
 import type { NotificationActors } from '../../../e2e/fixtures/actors';
 import type { NotificationIntegrationFixture } from './integrationFixture';
 
-/** その利用者が投稿したフィードバックを、本人のJWTで読む。 */
+/** その利用者が投稿したフィードバックを読む。運営だけが読む列も確かめるので、列の権限を通さない。 */
 export const readOwnPosts = async ({
-  client,
   identity,
 }: NotificationActors['creator-only']) => {
-  const { data, error } = await client
+  const { data, error } = await createIntegrationAdminClient()
     .from('feedbacks')
     .select('*')
     .eq('user_id', identity.appUserId);
-  if (!isNil(error) || isNil(data))
-    throw new Error('利用者JWTによる投稿の観測に失敗しました');
+  if (!isNil(error) || isNil(data)) throw new Error('投稿の観測に失敗しました');
   return data;
 };
 
