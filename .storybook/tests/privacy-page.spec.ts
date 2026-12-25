@@ -44,7 +44,7 @@ for (const { variant, viewport, suffix } of devices) {
           }),
         ).toBeVisible();
         const collected = main.getByRole('region', {
-          name: '集める情報',
+          name: '取得する情報',
           exact: true,
         });
         await expect(collected.getByRole('listitem').first()).toBeVisible();
@@ -54,7 +54,7 @@ for (const { variant, viewport, suffix } of devices) {
           .toBeLessThanOrEqual(viewport.width);
 
         const mail = main
-          .getByRole('region', { name: 'お問い合わせ', exact: true })
+          .getByRole('region', { name: 'お問い合わせ窓口', exact: true })
           .getByRole('link');
         await expect(mail).toHaveAttribute('href', /^mailto:[^@\s]+@[^@\s]+$/);
         await mail.scrollIntoViewIfNeeded();

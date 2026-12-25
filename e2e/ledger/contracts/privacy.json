@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "プライバシーポリシーをPCとスマホで開くと、未ログインでもログインの案内を出さずに見出しと「集める情報」の項目が表示され、横にはみ出さない。",
+        "expectation": "プライバシーポリシーをPCとスマホで開くと、未ログインでもログインの案内を出さずに見出しと「取得する情報」の項目が表示され、横にはみ出さない。",
         "basis": [
           ".claude/requirements/requirements-privacy.md",
           ".storybook/tests/privacy-page.spec.ts",
@@ -39,7 +39,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "プライバシーポリシーの「お問い合わせ」のメールアドレスがPCとスマホで表示され、その宛先でメールを書き始めるリンクになっている。",
+        "expectation": "プライバシーポリシーの「お問い合わせ窓口」のメールアドレスがPCとスマホで表示され、その宛先でメールを書き始めるリンクになっている。",
         "basis": [
           ".claude/requirements/requirements-privacy.md",
           ".storybook/tests/privacy-page.spec.ts",

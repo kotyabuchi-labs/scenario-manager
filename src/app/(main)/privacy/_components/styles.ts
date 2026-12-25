@@ -9,7 +9,7 @@ export const privacy_article = css({
   color: 'text.body',
 });
 
-export const privacy_revisedOn = css({
+export const privacy_enactedOn = css({
   color: 'text.secondary',
   fontSize: 'sm',
 });

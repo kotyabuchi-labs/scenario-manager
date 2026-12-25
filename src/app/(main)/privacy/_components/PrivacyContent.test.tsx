@@ -8,7 +8,7 @@ const getSection = (name: string) =>
 
 describe('PrivacyContent', () => {
   it(
-    '9つの節を決まった順に表示する',
+    '11の節を決まった順に表示する',
     { meta: { criteria: ['privacy.content.sections'] } },
     () => {
       render(<PrivacyContent />);
@@ -21,15 +21,17 @@ describe('PrivacyContent', () => {
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
       ).toEqual([
-        '集める情報',
-        '使いみち',
-        'ほかの人に見える情報',
-        '利用している外部のサービス',
-        'ブラウザーに保存する情報',
-        '保存する期間',
-        '確認・修正・削除',
-        'ポリシーの変更',
-        'お問い合わせ',
+        '取得する情報',
+        '利用目的',
+        '他の利用者に表示される情報',
+        '第三者への提供',
+        '外部サービスの利用と外国における取扱い',
+        'Cookie等の利用',
+        '保存期間',
+        '安全管理措置',
+        '開示、訂正、削除等のご請求',
+        '本ポリシーの変更',
+        'お問い合わせ窓口',
       ]);
     },
   );
@@ -40,12 +42,14 @@ describe('PrivacyContent', () => {
     () => {
       render(<PrivacyContent />);
 
-      const collected = getSection('集める情報');
+      const collected = getSection('取得する情報');
       expect(
-        collected.getByText(/Discord でログインしたとき.*メールアドレス/),
+        collected.getByText(/Discordから提供を受ける情報.*メールアドレス/),
       ).toBeVisible();
       expect(
-        collected.getByText(/メールアドレスは.*アプリの機能では使っていません/),
+        collected.getByText(
+          /メールアドレスは.*本サービスの機能では利用していません/,
+        ),
       ).toBeVisible();
     },
   );
@@ -56,13 +60,13 @@ describe('PrivacyContent', () => {
     () => {
       render(<PrivacyContent />);
 
-      const rights = getSection('確認・修正・削除');
+      const rights = getSection('開示、訂正、削除等のご請求');
       expect(
-        rights.getByText(/アカウントの削除.*お問い合わせ先/),
+        rights.getByText(/アカウントの削除.*お問い合わせ窓口/),
       ).toBeVisible();
       expect(
         rights.getByText(
-          /レビューとフィードバックは.*「退会した利用者」に変えて残します/,
+          /レビューおよびフィードバックは.*「退会した利用者」に変更/,
         ),
       ).toBeVisible();
     },
@@ -74,7 +78,7 @@ describe('PrivacyContent', () => {
     () => {
       render(<PrivacyContent />);
 
-      const link = getSection('お問い合わせ').getByRole('link');
+      const link = getSection('お問い合わせ窓口').getByRole('link');
       expect(link).toHaveTextContent(/^[^@\s]+@[^@\s]+\.[^@\s]+$/);
       expect(link).toHaveAttribute('href', `mailto:${link.textContent}`);
     },

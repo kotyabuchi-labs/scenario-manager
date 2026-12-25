@@ -1,7 +1,7 @@
 import {
   PRIVACY_CONTACT,
+  PRIVACY_ENACTED_ON,
   PRIVACY_INTRO,
-  PRIVACY_REVISED_ON,
   PRIVACY_SECTIONS,
 } from './content';
 import { PrivacySection } from './PrivacySection';
@@ -15,15 +15,17 @@ export const PrivacyContent = () => (
       <header className={documentPage.document_header}>
         <h1 className={documentPage.document_title}>プライバシーポリシー</h1>
         <p className={documentPage.document_intro}>{PRIVACY_INTRO}</p>
-        <p className={styles.privacy_revisedOn}>改定日：{PRIVACY_REVISED_ON}</p>
+        <p className={styles.privacy_enactedOn}>制定日：{PRIVACY_ENACTED_ON}</p>
       </header>
 
       <PrivacySection section={PRIVACY_SECTIONS.collected} />
       <PrivacySection section={PRIVACY_SECTIONS.purpose} />
       <PrivacySection section={PRIVACY_SECTIONS.visibility} />
+      <PrivacySection section={PRIVACY_SECTIONS.provision} />
       <PrivacySection section={PRIVACY_SECTIONS.services} />
       <PrivacySection section={PRIVACY_SECTIONS.browser} />
       <PrivacySection section={PRIVACY_SECTIONS.retention} />
+      <PrivacySection section={PRIVACY_SECTIONS.security} />
       <PrivacySection section={PRIVACY_SECTIONS.rights} />
       <PrivacySection section={PRIVACY_SECTIONS.changes} />
 

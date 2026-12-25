@@ -1,7 +1,7 @@
 # プライバシーポリシー 要件定義書
 
 - 状態: 確定
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92（専用のボードは無い。骨組みは「サービスについて」のボードにそろえる）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92（ボード「プライバシーポリシー」。入口は「サービスについて」と「ランディング」）
 - 関連する計画: なし
 
 ## 1. 目的
@@ -40,25 +40,25 @@
 
 ### 5.1 書いてあること
 
-本文の正本は `src/app/(main)/privacy/_components/content.ts`。集める情報や使う外部のサービスが変わる変更では、同じ変更の中で本文と改定日を直す。
+本文の正本は `src/app/(main)/privacy/_components/content.ts`。集める情報や使う外部のサービスが変わる変更では、同じ変更の中で本文と日付を直す。
 
 ```criteria
 - id: privacy.content.sections
   kind: behavior
   status: active
-  statement: プライバシーポリシーを開くと、「集める情報」「使いみち」「ほかの人に見える情報」「利用している外部のサービス」「ブラウザーに保存する情報」「保存する期間」「確認・修正・削除」「ポリシーの変更」「お問い合わせ」の節がこの順に表示される
+  statement: プライバシーポリシーを開くと、「取得する情報」「利用目的」「他の利用者に表示される情報」「第三者への提供」「外部サービスの利用と外国における取扱い」「Cookie等の利用」「保存期間」「安全管理措置」「開示、訂正、削除等のご請求」「本ポリシーの変更」「お問い合わせ窓口」の節がこの順に表示される
 - id: privacy.content.email-unused
   kind: behavior
   status: active
-  statement: 「集める情報」の節に、Discord のログインでメールアドレスを受け取ることと、それをアプリの機能では使っていないことが表示される
+  statement: 「取得する情報」の節に、Discord のログインでメールアドレスを受け取ることと、それをアプリの機能では使っていないことが表示される
 - id: privacy.content.withdrawal
   kind: behavior
   status: active
-  statement: 「確認・修正・削除」の節に、アカウントの削除は問い合わせ先で受け付けることと、レビューとフィードバックは名前を「退会した利用者」に変えて残すことが表示される
+  statement: 「開示、訂正、削除等のご請求」の節に、アカウントの削除は問い合わせ窓口で受け付けることと、レビューとフィードバックは名前を「退会した利用者」に変えて残すことが表示される
 - id: privacy.content.contact-mail
   kind: behavior
   status: active
-  statement: 「お問い合わせ」の節に問い合わせ先のメールアドレスが表示され、押すとその宛先でメールを書き始められる
+  statement: 「お問い合わせ窓口」の節に問い合わせ先のメールアドレスが表示され、押すとその宛先でメールを書き始められる
 ```
 
 ### 5.2 導線
@@ -104,6 +104,18 @@
   status: accepted
   decision: メールアドレスは、受け取っているがアプリの機能では使っていないと書く
   reason: Discord のログインの仕組みが既定で求めるため、受け取らない形にできると確かめられていない（2026-12-25 のユーザーの判断）
+- id: privacy.decision.formal-wording
+  status: accepted
+  decision: プライバシーポリシーの本文だけは、ほかの画面の短い言い切りにそろえず、「本サービス」「運営者」を使う改まった言葉使いで書く
+  reason: 利用者への約束を示す文書であり、ほかのサービスのプライバシーポリシーと同じ書き方のほうが正確に伝わるため（2026-12-25 のユーザーの指摘）
+- id: privacy.decision.screen-scope
+  status: accepted
+  decision: ほかの利用者に見える範囲は、画面と Discord で表示される範囲として書く
+  reason: 実装で確かめられる事実だけを約束するため
+- id: privacy.decision.no-cookie-banner
+  status: accepted
+  decision: Cookie の同意の画面は置かず、使う目的と外部への送信をプライバシーポリシーで示す
+  reason: Cookie とブラウザーの保存領域はログインと表示の設定だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
 - id: privacy.decision.path
   status: accepted
   decision: 置き場所は /privacy にする
@@ -112,4 +124,6 @@
 
 ## 10. 未決定事項
 
-なし。
+| 項目 | 選択肢 | 決める時期 |
+|------|-------|-----------|
+| 運営者の氏名と住所の示し方（今の本文は、請求に応じて回答する） | 請求に応じて回答する／氏名をページに載せる | PR 329 をマージする前 |
