@@ -1,10 +1,12 @@
 'use client';
 
-import { useId, useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useRef, useState, useTransition } from 'react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
+import { isNil } from 'ramda';
 
 import { findLastSavedAt } from '../../../scheduleConflict';
+import { parseAvailabilityDraft } from '../../schema';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
 import { buildSubmitCalendarDays, calendarLegendItems } from '../calendarDays';
@@ -14,6 +16,7 @@ import { SubmitTimeBlocksPanel } from '../SubmitTimeBlocksPanel';
 import { SubmitWorkspaceLayout } from '../SubmitWorkspaceLayout';
 import { SubmitWorkspaceStickyBar } from '../SubmitWorkspaceStickyBar';
 import { sectionStack } from '../styles';
+import { useTimeBlocksDraft } from '../useTimeBlocksDraft';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
@@ -26,10 +29,10 @@ import {
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
 import { jst } from '@/lib/jst';
+import { isLoginExpired, type SaveFailure } from '@/lib/saveFailureMessage';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
-import type { ActionFailure } from '@/lib/actionFailure';
 import type { LastSavedAt } from '../../../scheduleConflict';
 import type {
   AvailabilityTimeBlockInput,
@@ -37,6 +40,8 @@ import type {
   AvailabilityWorkspaceData,
 } from '../../interface';
 import type { WorkspaceHeading } from '../workspaceLayoutProps';
+
+const SAVE_FAILED_SUMMARY = 'スケジュールを保存できませんでした';
 
 type SubmitAvailabilityWorkspaceProps = {
   heading?: WorkspaceHeading | undefined;
@@ -47,8 +52,8 @@ type SubmitAvailabilityWorkspaceProps = {
         timeBlocks: AvailabilityTimeBlockInput[],
         lastSavedAt: LastSavedAt,
       ) =>
-        | Promise<Result<AvailabilityTimeBlockRow[], ActionFailure>>
-        | Result<AvailabilityTimeBlockRow[], ActionFailure>)
+        | Promise<Result<AvailabilityTimeBlockRow[], SaveFailure>>
+        | Result<AvailabilityTimeBlockRow[], SaveFailure>)
     | undefined;
 };
 
@@ -106,6 +111,26 @@ export const SubmitAvailabilityWorkspace = ({
   const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
   const [isPending, startTransition] = useTransition();
 
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const { isKept, isRestored, keepTimeBlocks, removeTimeBlocks } =
+    useTimeBlocksDraft({
+      name: `session-availability:${workspaceData.sessionId}`,
+      summary: SAVE_FAILED_SUMMARY,
+      changedNote:
+        '保存済みのスケジュールはその間に変わっています。確かめてから保存してください',
+      timeBlocks: draftTimeBlocks,
+      lastSavedAt: savedSchedule.submittedAt,
+      parse: parseAvailabilityDraft,
+      onRestore: (timeBlocks) => {
+        setDraftTimeBlocks(timeBlocks);
+        const [first] = timeBlocks;
+        if (!isNil(first)) setSelectedDate(new Date(first.startAt));
+      },
+    });
+  // 保存に失敗すると変更が残るので、応答を待つ間も離れる前に確かめる
+  const hasUnkeptChange =
+    !isSameTimeBlocks(draftTimeBlocks, savedSchedule.timeBlocks) && !isKept;
+
   const isDirty = !isSameTimeBlocks(draftTimeBlocks, optimisticTimeBlocks);
   const submittedStatus = savedSchedule.submittedAt
     ? `${format(savedSchedule.submittedAt, 'M月d日', jst)}に提出済み`
@@ -119,7 +144,7 @@ export const SubmitAvailabilityWorkspace = ({
       : undefined;
   const errorText =
     saveFeedback?.success === false
-      ? `スケジュールを保存できませんでした。${saveFeedback.error}`
+      ? `${SAVE_FAILED_SUMMARY}。${saveFeedback.error}`
       : undefined;
 
   const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { ...jst, locale: ja })}に追加`;
@@ -170,10 +195,15 @@ export const SubmitAvailabilityWorkspace = ({
           draftTimeBlocks,
           savedSchedule.submittedAt,
         );
+        if (!result.success && isLoginExpired(result.error)) {
+          keepTimeBlocks(saveButtonRef);
+          return;
+        }
         if (!result.success) {
           setSaveFeedback(err(result.error.message));
           return;
         }
+        removeTimeBlocks();
         setSavedSchedule({
           timeBlocks: draftTimeBlocks,
           submittedAt: findLastSavedAt(result.data),
@@ -190,16 +220,15 @@ export const SubmitAvailabilityWorkspace = ({
 
   return (
     <>
-      {/* 保存に失敗すると変更が残るので、応答を待つ間も離れる前に確かめる */}
-      <LeaveGuard
-        isDirty={!isSameTimeBlocks(draftTimeBlocks, savedSchedule.timeBlocks)}
-      />
+      <LeaveGuard isDirty={hasUnkeptChange} />
       <SubmitWorkspaceLayout
         heading={heading}
         mobileSidebarOpen={mobileSidebarOpen}
         onMobileSidebarOpenChange={setMobileSidebarOpen}
         calendarSection={
           <BaseAvailabilityCalendar
+            // 戻した時間帯の月から表示し直す
+            key={isRestored ? 'restored' : 'initial'}
             selectedDate={selectedDate}
             onSelectDate={(date) => {
               if (date) setSelectedDate(date);
@@ -257,6 +286,7 @@ export const SubmitAvailabilityWorkspace = ({
             timeBlocks={draftTimeBlocks}
             primaryActionLabel={isPending ? '保存中...' : '提出を保存'}
             onPrimaryAction={handleSave}
+            primaryActionRef={saveButtonRef}
             primaryDisabled={isPending || !isDirty || !onSaveTimeBlocks}
             cancelHref={cancelHref}
             statusText={statusText}

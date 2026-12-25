@@ -7,6 +7,7 @@ import { ParticipationRequestDialog } from './ParticipationRequestDialog';
 
 import { err } from '@/types/result';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../actions', () => ({
   applyToSessionAction: vi.fn(),
 }));

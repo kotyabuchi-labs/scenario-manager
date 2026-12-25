@@ -13,6 +13,7 @@ import { isNil } from 'ramda';
 
 import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
+import { parseCompleteSessionDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
@@ -20,6 +21,8 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { SessionDetailView } from '../../interface';
@@ -63,6 +66,14 @@ export const CompleteSessionDialog = ({
       note: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-complete:${sessionId}`,
+    parse: parseCompleteSessionDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
 
   useEffect(() => {
     if (open && isComplete) closeButtonRef.current?.focus();
@@ -90,11 +101,16 @@ export const CompleteSessionDialog = ({
         data,
       );
 
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('セッションを完了にできませんでした', data);
+        return;
+      }
       if (!result.success) {
         setServerError(result.error.message);
         return;
       }
 
+      removeDraft();
       markSessionListsDirty();
       setIsComplete(true);
     });

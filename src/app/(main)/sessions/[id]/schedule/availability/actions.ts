@@ -13,11 +13,12 @@ import {
 import { saveAvailabilityTimeBlocksSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
-import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { AvailabilityTimeBlockRow } from './interface';
 import type { SaveAvailabilityTimeBlocksValues } from './schema';
 
@@ -26,7 +27,7 @@ const logger = getAppLogger(['app', 'sessions', 'availability']);
 export const saveAvailabilityTimeBlocksAction = async (
   sessionId: string,
   data: SaveAvailabilityTimeBlocksValues,
-): Promise<Result<AvailabilityTimeBlockRow[], ActionFailure>> => {
+): Promise<Result<AvailabilityTimeBlockRow[], SaveFailure>> => {
   const failureMessage = '時間を置いて再試行してください';
   try {
     const viewer = await getCurrentUserId();

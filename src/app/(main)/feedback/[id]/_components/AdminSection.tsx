@@ -7,6 +7,7 @@ import { LockSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateStatusAction } from '../../actions';
+import { ADMIN_SAVE_FAILED_MESSAGE } from '../../messages';
 import { ADMIN_NOTE_MAX_LENGTH, adminSectionSchema } from '../schema';
 import { FeedbackContextInfo } from './FeedbackContextInfo';
 import { FeedbackElementInfo } from './FeedbackElementInfo';
@@ -19,6 +20,8 @@ import { FormField } from '@/components/elements/form-field/form-field';
 import { Textarea } from '@/components/elements/textarea/textarea';
 import { ToggleGroup } from '@/components/elements/toggle-group';
 import { FeedbackPriorities, FeedbackStatuses } from '@/db/enum';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { FeedbackDetail } from '../../interface';
 import type { AdminSectionFormValues } from '../schema';
@@ -31,7 +34,7 @@ const statusItems = Object.values(FeedbackStatuses).map(({ value, label }) => ({
 
 const SAVE_RESULT_MESSAGES = {
   success: '保存しました',
-  error: '保存に失敗しました',
+  error: ADMIN_SAVE_FAILED_MESSAGE,
 };
 
 const UNSET_PRIORITY = 'unset';
@@ -44,6 +47,9 @@ const priorityItems = [
     label,
   })),
 ];
+
+const parseAdminDraft = (value: unknown) =>
+  adminSectionSchema.safeParse(value).data;
 
 type AdminSectionProps = {
   feedback: Pick<
@@ -87,6 +93,12 @@ export const AdminSection = ({
     },
   });
 
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `feedback-admin:${feedback.feedbackId}`,
+    parse: parseAdminDraft,
+    onRestore: (draft) => reset(draft, { keepDefaultValues: true }),
+  });
+
   const handleSave = handleSubmit((values) => {
     if (isSavingRef.current || isPending) return;
 
@@ -102,6 +114,11 @@ export const AdminSection = ({
           values.priority,
           values.adminNote,
         );
+        if (!result.success && isLoginExpired(result.error)) {
+          keepDraftForLogin('管理者設定を保存できませんでした', values);
+          isSavingRef.current = false;
+          return;
+        }
         didSave = result.success;
       } catch {
         didSave = false;
@@ -109,6 +126,7 @@ export const AdminSection = ({
       startTransition(() => {
         if (didSave) {
           reset(values, { keepValues: true });
+          removeDraft();
         } else {
           reset();
         }

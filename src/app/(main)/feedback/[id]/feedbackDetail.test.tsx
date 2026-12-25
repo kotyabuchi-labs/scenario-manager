@@ -1139,6 +1139,45 @@ describe('コメント', () => {
   );
 
   it(
+    'ログインが切れていたら案内を開き、ログインし直すと書いた内容が戻って送れる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const { user, reload } = await openDetail();
+      const logInAgain = expireSession();
+      await user.type(commentInput(), '切れる前のコメント');
+      await user.click(sendComment());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、コメントを送れませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() =>
+        expect(commentInput()).toHaveValue('切れる前のコメント'),
+      );
+      expect(region('コメント').queryByRole('alert')).toBeNull();
+
+      logInAgain();
+      await reload();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(commentInput()).toHaveValue('切れる前のコメント');
+      await user.click(sendComment());
+      await waitFor(() => expect(comments()).toEqual(['切れる前のコメント']));
+      await reload();
+      expect(commentInput()).toHaveValue('');
+    },
+  );
+
+  it(
     '運営が送ると「運営チーム」のコメントになる',
     { meta: { criteria: ['feedback.comment.moderator-is-official'] } },
     async () => {
@@ -1315,6 +1354,49 @@ describe('自分の投稿の編集', () => {
       isDown = false;
       // 保存中の表示が終わるのを待つ
       await user.click(await dialog.findByRole('button', { name: '更新する' }));
+      expect(
+        await dialog.findByText('フィードバックを更新しました。'),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開き、ログインし直すと直した内容の入ったダイアログが開く',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const { user, reload, title, save } = await openEdit();
+      const logInAgain = expireSession();
+      await user.type(title, 'を直す');
+      await user.click(save);
+
+      const prompt = await screen.findByText(
+        'ログインが切れたため、フィードバックを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      expect(prompt).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(prompt).not.toBeInTheDocument());
+      expect(title).toBeVisible();
+      expect(title).toHaveValue('開いた声を直す');
+
+      logInAgain();
+      await reload();
+      const dialog = within(
+        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+      );
+      expect(dialog.getByRole('textbox', { name: /タイトル/ })).toHaveValue(
+        '開いた声を直す',
+      );
+      expect(dialog.getByRole('textbox', { name: /詳細/ })).toHaveValue(
+        '元の本文',
+      );
+      await user.click(dialog.getByRole('button', { name: '更新する' }));
       expect(
         await dialog.findByText('フィードバックを更新しました。'),
       ).toBeVisible();
@@ -1590,6 +1672,46 @@ describe('運営の管理者設定', () => {
         await region('管理者設定').findByText('保存に失敗しました'),
       ).toBeVisible();
       await waitFor(() => expectShown('新規', '低', '前のメモ'));
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開き、ログインし直すと変えた内容が戻って保存できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const { user, reload } = await openDetail(before, { viewer: MODERATOR });
+      const logInAgain = expireSession();
+      await user.click(choice('ステータスを変更', '対応中'));
+      await user.click(choice('優先度', '高'));
+      await user.type(note(), 'の続き');
+      await user.click(saveButton());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、管理者設定を保存できませんでした。入力した内容は残っています。',
+      );
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(note()).toHaveValue('前のメモの続き');
+      // 詳細の表示は、保存できていないので保存前に戻る
+      expect(currentStep()).toHaveTextContent('新規');
+
+      logInAgain();
+      await reload();
+      await waitFor(() => expect(note()).toHaveValue('前のメモの続き'));
+      expect(choice('ステータスを変更', '対応中')).toBeChecked();
+      await user.click(saveButton());
+      expect(
+        await region('管理者設定').findByText('保存しました'),
+      ).toBeVisible();
+      await reload();
+      expectShown('対応中', '高', '前のメモの続き');
     },
   );
 });

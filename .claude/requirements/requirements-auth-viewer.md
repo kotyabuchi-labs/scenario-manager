@@ -121,8 +121,8 @@
     - 未ログインの人と同じ表示にする: 関係者に限定公開のセッションが見つからないと伝えることにもなる
 - id: auth.decision.viewer-reason-after-failure
   status: accepted
-  decision: お気に入り・プレイ済み・通知の既読・プロフィール・Discord DM通知の設定の保存に失敗し、理由が利用者の確認にあるときは、「〇〇できませんでした」に続けて理由を出す。お気に入り・プレイ済み・通知の既読でログインが切れていたときは、理由の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
-  reason: ログインが切れているときに原因が分からず、同じ操作を繰り返すことになるため。スケジュールの保存と日程の確定の失敗の表示と同じ形にそろえる
+  decision: お気に入り・プレイ済み・通知の既読・プロフィール・Discord DM通知の設定の保存に失敗し、理由が利用者の確認にあるときは、「〇〇できませんでした」に続けて理由を出す。お気に入り・プレイ済み・通知の既読・プロフィールでログインが切れていたときは、理由の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
+  reason: ログインが切れているときに原因が分からず、同じ操作を繰り返すことになるため。スケジュールの保存と日程の確定で利用者を確認できなかったときの表示と同じ形にそろえる
 ```
 
 ## 10. 未決定事項

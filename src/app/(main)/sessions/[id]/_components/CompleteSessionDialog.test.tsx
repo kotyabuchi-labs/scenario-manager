@@ -7,6 +7,7 @@ import { CompleteSessionDialog } from './CompleteSessionDialog';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../actions', () => ({
   completeSessionAction: vi.fn(async () => ({ success: true, data: null })),
 }));

@@ -171,6 +171,15 @@ export const SessionActions = ({
     });
   };
 
+  /** ダイアログの開閉。ログインし直して入力を戻すときは、ダイアログの側から開く */
+  const changeDialog = (
+    dialog: NonNullable<typeof openDialog>,
+    open: boolean,
+  ) => {
+    if (open && dialog === 'withdraw') setIsKeeperWithdraw(isConfirmedKeeper);
+    setOpenDialog(open ? dialog : null);
+  };
+
   const handleActionSelect = (action: SessionActionDescriptor) => {
     if (action.type === 'link' && action.href) {
       router.push(resolveActionHref(action.href));
@@ -182,8 +191,7 @@ export const SessionActions = ({
       return;
     }
     if (action.dialog) {
-      if (action.dialog === 'withdraw') setIsKeeperWithdraw(isConfirmedKeeper);
-      setOpenDialog(action.dialog);
+      changeDialog(action.dialog, true);
     }
   };
 
@@ -319,13 +327,13 @@ export const SessionActions = ({
         }
         scheduleLabel={getScheduleLabel(session)}
         open={openDialog === 'participate'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('participate', open)}
       />
       <WithdrawDialog
         sessionId={session.gameSessionId}
         isKeeper={isKeeperWithdraw}
         open={openDialog === 'withdraw'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('withdraw', open)}
       />
       <CancelApplicationDialog
         sessionId={session.gameSessionId}
@@ -337,7 +345,7 @@ export const SessionActions = ({
         sessionId={session.gameSessionId}
         sessionName={session.sessionName}
         open={openDialog === 'cancelSession'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('cancelSession', open)}
       />
       <CompleteSessionDialog
         sessionId={session.gameSessionId}
@@ -354,7 +362,7 @@ export const SessionActions = ({
             : '日程未定'
         }
         open={openDialog === 'complete'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('complete', open)}
       />
     </>
   );

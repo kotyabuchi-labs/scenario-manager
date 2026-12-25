@@ -1,9 +1,17 @@
 'use client';
 
-import { useId, useMemo, useOptimistic, useState, useTransition } from 'react';
+import {
+  useId,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { isSameDay } from 'date-fns';
 import { isNil } from 'ramda';
 
+import { parseConfirmScheduleDraft } from '../../../confirm/schema';
 import { findLastSavedAt } from '../../../scheduleConflict';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
@@ -14,6 +22,7 @@ import { buildConfirmCalendarDays, calendarLegendItems } from '../calendarDays';
 import { DayTimeline } from '../DayTimeline';
 import { LeaveGuard } from '../LeaveGuard';
 import { sectionStack } from '../styles';
+import { useTimeBlocksDraft } from '../useTimeBlocksDraft';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
@@ -27,6 +36,7 @@ import {
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
 import { jst } from '@/lib/jst';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
@@ -44,6 +54,8 @@ import type { WorkspaceHeading } from '../workspaceLayoutProps';
 type ConfirmScheduleTimeBlocksResult = Awaited<
   ReturnType<typeof confirmScheduleTimeBlocksAction>
 >;
+
+const CONFIRM_FAILED_SUMMARY = '日程を確定できませんでした';
 
 type ConfirmAvailabilityWorkspaceProps = {
   heading?: WorkspaceHeading | undefined;
@@ -141,6 +153,23 @@ export const ConfirmAvailabilityWorkspace = ({
     useState<RecommendationError>();
   const [isPending, startTransition] = useTransition();
 
+  const confirmButtonRef = useRef<HTMLButtonElement>(null);
+  const { isKept, isRestored, keepTimeBlocks, removeTimeBlocks } =
+    useTimeBlocksDraft({
+      name: `session-schedule:${workspaceData.sessionId}`,
+      summary: CONFIRM_FAILED_SUMMARY,
+      changedNote:
+        '確定日程はその間に変わっています。確かめてから確定してください',
+      timeBlocks: selectedTimeBlocks,
+      lastSavedAt,
+      parse: parseConfirmScheduleDraft,
+      onRestore: (timeBlocks) => {
+        setSelectedTimeBlocks(normalizeTimeBlocks(timeBlocks));
+        const [first] = timeBlocks;
+        if (!isNil(first)) setSelectedDate(new Date(first.startAt));
+      },
+    });
+
   const isDirty = !isSameTimeBlocks(selectedTimeBlocks, savedTimeBlocks);
   const days = buildConfirmCalendarDays(workspaceData, selectedTimeBlocks);
   const { myAvailabilityTimeBlocks, otherUserAvailabilityTimeBlocks } =
@@ -211,10 +240,15 @@ export const ConfirmAvailabilityWorkspace = ({
           selectedTimeBlocks,
           lastSavedAt,
         );
+        if (!result.success && isLoginExpired(result.error)) {
+          keepTimeBlocks(confirmButtonRef);
+          return;
+        }
         if (!result.success) {
           setConfirmFeedback(err(result.error.message));
           return;
         }
+        removeTimeBlocks();
         setLastSavedAt(findLastSavedAt(result.data));
       } catch {
         setConfirmFeedback(err('再度お試しください。'));
@@ -236,13 +270,15 @@ export const ConfirmAvailabilityWorkspace = ({
 
   return (
     <>
-      <LeaveGuard isDirty={isDirty} />
+      <LeaveGuard isDirty={isDirty && !isKept} />
       <ConfirmWorkspaceLayout
         heading={heading}
         mobileSidebarOpen={mobileSidebarOpen}
         onMobileSidebarOpenChange={setMobileSidebarOpen}
         calendarSection={
           <BaseAvailabilityCalendar
+            // 戻した日程の月から表示し直す
+            key={isRestored ? 'restored' : 'initial'}
             selectedDate={selectedDate}
             onSelectDate={(date) => {
               if (!isNil(date)) {
@@ -305,12 +341,13 @@ export const ConfirmAvailabilityWorkspace = ({
             minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
             primaryActionLabel={isPending ? '確定中...' : '日程を確定'}
             onPrimaryAction={handleConfirm}
+            primaryActionRef={confirmButtonRef}
             primaryDisabled={isPending || selectedTimeBlocks.length === 0}
             cancelHref={cancelHref}
             statusText={feedback?.success ? feedback.data : undefined}
             errorText={
               feedback?.success === false
-                ? `日程を確定できませんでした。${feedback.error}`
+                ? `${CONFIRM_FAILED_SUMMARY}。${feedback.error}`
                 : undefined
             }
             sidebarToggleLabel={`おすすめ (${selectedDateRecommendationCount})`}
