@@ -84,6 +84,14 @@ describe('middleware の回数の制限', () => {
     },
   );
 
+  it(
+    'シナリオのレビューの API は、回数の上限に達した接続元に 429 を返し、先の処理に進まない',
+    { meta: { commonEvidence: ['scenario-reviews-rate-limited'] } },
+    async () => {
+      await expectLimited('/api/scenarios/01KFVSER000000000000000001/reviews');
+    },
+  );
+
   it('画像の拡張子で終わる URL も、画面と同じように回数を数える', async () => {
     await expectLimited('/feedback/example.png');
   });

@@ -24,7 +24,6 @@ type ReviewCardHeader =
       kind: 'author';
       user: Pick<UserRow, 'userId' | 'nickname' | 'image'>;
       role: ReviewRole;
-      onToggleHidden?: () => void;
     }
   | {
       kind: 'scenario';
@@ -39,6 +38,9 @@ type ReviewCardProps = {
     'rating' | 'openComment' | 'spoilerComment' | 'createdAt'
   >;
   isHidden?: boolean;
+  /** 閲覧している本人の投稿か。本人の投稿には、非表示・再表示のボタンを出さない */
+  isOwn?: boolean;
+  onToggleHidden?: () => void;
 };
 
 const REVIEW_ROLE_LABELS = {
@@ -51,6 +53,8 @@ export const ReviewCard = ({
   header,
   review: { rating, openComment, spoilerComment, createdAt },
   isHidden = false,
+  isOwn = false,
+  onToggleHidden,
 }: ReviewCardProps) => {
   const [isRevealed, setIsRevealed] = useState(false);
   const spoilerRef = useRef<HTMLParagraphElement>(null);
@@ -67,7 +71,16 @@ export const ReviewCard = ({
 
   return (
     <Card asChild className={styles.reviewCard} padding="none">
-      <article>
+      <article
+        tabIndex={-1}
+        {...(header.kind === 'author'
+          ? {
+              'aria-label': isHidden
+                ? '非表示中のレビュー'
+                : `${header.user.nickname}さんのレビュー`,
+            }
+          : {})}
+      >
         <div className={styles.reviewCard_header}>
           {header.kind === 'author' ? (
             <div className={styles.reviewCard_author}>
@@ -95,7 +108,7 @@ export const ReviewCard = ({
                   <span className={styles.reviewCard_meta}>{postedDate}</span>
                 </>
               ) : null}
-              {header.onToggleHidden ? (
+              {!isOwn && onToggleHidden ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -103,7 +116,7 @@ export const ReviewCard = ({
                   size="xs"
                   className={`group ${styles.reviewCard_actionText}`}
                   aria-label={`${header.user.nickname}さんのレビューを${isHidden ? '再表示' : '非表示'}`}
-                  onClick={header.onToggleHidden}
+                  onClick={onToggleHidden}
                 >
                   <span className={underlineLabel}>
                     {isHidden ? '再表示' : '非表示'}

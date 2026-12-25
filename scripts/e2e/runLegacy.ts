@@ -14,6 +14,7 @@ import {
 } from './legacySelection';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 import { writeProgressStderr } from './progressStderr';
+import { TEST_REGISTRATIONS_PATH } from './testRegistrations';
 import { createVerificationAppBuildScope } from './verificationAppBuild';
 
 import { existsSync, rmSync } from 'node:fs';
@@ -179,10 +180,10 @@ export const runLegacy = async (
       throw new Error('既存runの環境変数を引き継いだ起動はできません。');
     const read = (file: string): unknown => {
       const content = readArtifact(worktreeRoot, file);
-      if (isNil(content)) throw new Error('旧suiteの登録目録がありません。');
+      if (isNil(content)) throw new Error('test の登録目録がありません。');
       return JSON.parse(content);
     };
-    const legacy = read('e2e/ledger/legacy-tests.generated.json');
+    const legacy = read(TEST_REGISTRATIONS_PATH);
     state.phase = 'discovery';
     const sources = captureLegacySources(worktreeRoot, legacy);
     controller.signal.throwIfAborted();

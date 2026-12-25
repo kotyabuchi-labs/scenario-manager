@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { mockScenarioReviews } from '../../../../../../../.storybook/mocks/scenarioReviews';
 import { ScenarioDetailPanel } from './ScenarioDetailPanel';
 import {
   detailStoryArgs,
@@ -45,6 +46,7 @@ const meta = {
   ],
   globals: { viewport: { value: 'panelWide', isRotated: false } },
   args: detailStoryArgs,
+  beforeEach: () => mockScenarioReviews(detailStoryArgs.reviewPage.reviews),
 } satisfies Meta<typeof ScenarioDetailPanel>;
 
 export default meta;

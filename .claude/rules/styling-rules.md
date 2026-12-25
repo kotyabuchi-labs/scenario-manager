@@ -88,6 +88,19 @@ PandaCSS はコンポーネント側の `css()`・`cva()`・`sva()` をビルド
 - クラス名の文字列だけを確かめるテストでは、この不具合を拾えない。共有のスタイルを足したら、`pnpm exec panda cssgen --outfile <一時ファイル>` の出力に該当クラスの規則があるかを確かめる。
 - 2026-11 に Input・Textarea などが `@/styles/control` の値を `cva()` に渡し、検索欄の高さが 0 になって E2E が落ちた。
 
+## フォーカスの枠（必須）
+
+**フォーカスの枠（輪郭・線・地の変化）は、キーボードで操作しているときだけ出す。明確な理由が無い限り `_focusVisible` を使い、`_focus` は使わない。** モックの CSS も同じ（`:focus-visible`）。
+
+| 書きたいこと | 書き方 | 使わない |
+|---|---|---|
+| 要素自身のフォーカス | `_focusVisible` | `_focus`、`:focus` |
+| 中の要素のフォーカスで外枠を変える | `_focusVisibleWithin`（生の CSS は `:has(:focus-visible)`） | `_focusWithin`、`:focus-within` |
+
+- 文字の入力欄は、`_focusVisible` でもクリックで枠が出る。ブラウザの仕様で、どこに入力されるかを示すため（`src/styles/preset.ts` の `textEntrySelector`）。これを理由に `_focus` を使わない。
+- 例外は、見た目の枠ではなく「フォーカスがあるか」の判定に使うとき（例: 文字を入力している間は下のナビを隠す）。`// biome-ignore lint/plugin: 理由` を付ける。
+- `src/` は Biome のプラグイン（`biome-plugins/no-focus-condition.grit`）、モックは `gen.mjs` と `audit.mjs` が検出する。
+
 ## トークンの活用
 
 - **トークンの確認にはPandaCSS MCPツールを使用する**（ファイル直読みより優先）
@@ -165,7 +178,7 @@ MCPツールはPandaCSSが設定を解析済みの構造化データとして返
 
 | border を使う（最適な場面） | border を使わない |
 |------|------|
-| フォーカスリング（`borders.focusRing`） | カードの輪郭（面の明るさの差で見分ける） |
+| フォーカスリング（`borders.focusRing`。`_focusVisible` で出す） | カードの輪郭（面の明るさの差で見分ける） |
 | 入力欄のアフォーダンスが必要な箇所 | 浮かせたい面（メニュー/ダイアログ。影で表す） |
 | 高密度な表・リスト行の区切り（影だと重い） | チップ/タグの外形 |
 | 同一 elevation の面どうしの境界 | ホバーの表現（地の色を変える。持ち上げない） |
@@ -179,7 +192,7 @@ border は必ず既存トークン（`border.{default,subtle,focus,error}` / `bo
 - チップ: `chip` レシピ（`src/styles/recipes/chip.ts`）を使う。地は `bg.subtle`、選択中は `bg.selectedStrong`
 - オーバーレイ: `bg: 'overlay.light'` または `'overlay.dark'`
 - 区切り線: `border-top`ではなく`<hr>`要素を使用
-- 入力フィールド: `input` レシピを使う。地は `bg.subtle`、通常の輪郭は透明な線で、フォーカス時に `focusRing` を出す
+- 入力フィールド: `input` レシピを使う。地は `bg.subtle`、通常の輪郭は透明な線で、`_focusVisible` で `focusRing` を出す
 
 **重要**: 新しい色・影・サイズを追加する場合は、必ず`src/styles/semanticTokens.ts`にトークンとして定義し、コンポーネントではトークン名を参照すること。コンポーネント側のスタイルに生の色値（`rgba(...)`, `oklch(...)`等）を直接書かない。
 

@@ -201,7 +201,11 @@ beforeEach(() => {
   state = makeState();
   for (const files of [ARTIFACT_FILES, HEAD_FILES, BASE_FILES, SAVED]) {
     files.clear();
-    if (files !== SAVED) files.set(ARTIFACTS.legacy, JSON.stringify(LEGACY));
+    if (files !== SAVED)
+      files.set(
+        ARTIFACTS.registrations,
+        JSON.stringify({ schemaVersion: 1, tests: [], groups: [] }),
+      );
   }
   for (const files of [ARTIFACT_FILES, HEAD_FILES, BASE_FILES])
     files.set(ARTIFACTS.baseline, serializeBaseline(CORE_BASELINE));

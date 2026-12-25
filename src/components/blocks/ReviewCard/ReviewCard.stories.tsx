@@ -21,7 +21,7 @@ export const Scenario: Story = {
   name: 'シナリオ詳細',
   args: {
     ...reviewByAuthor,
-    header: { ...reviewByAuthor.header, onToggleHidden: fn() },
+    onToggleHidden: fn(),
   },
 };
 

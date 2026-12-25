@@ -1625,6 +1625,136 @@
           "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
         }
       ]
+    },
+    {
+      "base": "652ef55a10fff16031747f8aef2e234d151d461b",
+      "policy": [
+        {
+          "deltaId": "0394dda8df42f0868494c16e4f83382bfb59744104db309abfe45d675e4a4335",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "057e288826425c3c04f429d042f9855cb2d8ac55b741ef8b274b1c46619cead8",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "118176b6014d9ad7d107226abd12575f31904d4c64053505676127cd69391d42",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "13b700b35b578f265fdfbd3b36113e7197dfc6cb3add17e1df0d3fb14ffe4b23",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "15418ac09ca1885644cf400b7d40bc9a7536b7186fc1ffd1ef0cebec9b920128",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "18015f0182563b68096aa898fdf2961286bd957a5ae9a7e4f8a7163185555a3b",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey-cancelled"
+        },
+        {
+          "deltaId": "23605fbbd3ffe09269e3f8d943a92b4a4abe046091f59ecf88dccaf364cc79cf",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "2b91a124996b45988f6fe39cc297c9e56d030d7e2e31855a2945745c2a13bb13",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "2bb4a013b671657baadff3975320853a3cc798de7d3c7aaa3fc26e3e1f00654f",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "2e081ce9b8245c04913f175a2eb4b851b567e2abbafb8ed8e6f56cd0bed99c5d",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "3865344bc1f6e403661a245421032d4b00be3323089e6e2bdf87326a57174258",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "549f028a2e7e1ffd919a3c91561c8a64acd36bc7757294b97f1a439a5cee5d96",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey-cancelled"
+        },
+        {
+          "deltaId": "5cb8ae8f722fdffa648256b6950d792bb8960b7c1797dc48f7297b9fa7d64085",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "670e029062d5ce51e491d6cc96dc807c4444cf9e78bd1e745772c957259ec5df",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "701329ea3e2498bb09d82c2098b697e90617f4c29d10c16d83a265d5dcad362f",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "7e601a17638cb0a3a1c833d37a1a1211a5a214e6a2c5b01366e700a0267432b0",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "b4b73dc7af20db0245b5eef0ce7a40f9130325fb7eb85b6fc36408b5e66d90ab",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "b93ee0ce890a9da9b4f17453336c50a9518f81479eaeebbcce819792f076385a",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "b955dbdbf34eb8238054f543121394c3dffb3ab985d385b7b2730619e547ff6c",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "d0c7a157d3682138088712bf01e762c5137369508bafdd58e456a6de23d9983a",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "d4c2042a9d6972c2618205627fb6f1a9022bbb0aa44d5b70f12db78a96e76d80",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "d5e281d0d5cbdabbf1d1d3b140bca70926d39a19cee59c4fa2f43d07d8234f1c",
+          "reason": "旧 session-lifecycle.spec の access・calendar の実行を外した。見出し・戻るリンク・日程確定カレンダーの表示は ConfirmAvailabilityWorkspace の部品テストと Story が確かめ、同じ要件のほかの実行（申請管理の初期値・募集中の移動）は残る",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.test.tsx"
+        },
+        {
+          "deltaId": "dd69b1b36c28fc54375cfa18d9a80c98bfadc1eb16cba354f484105ca9b84748",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "ee14c2b7b2d8dbb97b5b83652e61b8be8b636147e0364cf8d7a05de5ae38a8d1",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "f20c705ced48db9dd846d2619da9bd0a07310ab907858e2ddfc2c04e0394aace",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        }
+      ]
     }
   ]
 }

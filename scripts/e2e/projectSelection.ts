@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { type LegacyManifest, legacyKey } from './legacy';
+import { legacyKey } from './legacy';
 import {
   type SelectionDecision,
   type SelectionReason,
@@ -14,13 +14,14 @@ import {
 } from './verificationSchema';
 
 import type { Ledger } from '../../e2e/ledger/schema';
+import type { TestRegistrations } from './testRegistrations';
 
 /** 全体列挙で検証済みの登録だけを使い、実行単位で必要な閉包を作る。 */
 export const projectSelection = (input: {
   decision: SelectionDecision;
   fullPlan: VerificationPlan;
   ledger: Ledger;
-  legacy: LegacyManifest;
+  legacy: TestRegistrations;
   mandatoryCaseIds?: readonly string[];
 }) => {
   const { fullPlan, ledger, legacy, mandatoryCaseIds = [] } = input;

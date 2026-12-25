@@ -239,6 +239,12 @@ export const reviewSection_title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const reviewSection_note = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
 });
 
 export const reviewSection_controls = css({
@@ -263,11 +269,21 @@ export const reviewSection_list = css({
   gap: '3.5',
 });
 
+export const reviewSection_errorText = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1',
+  fontSize: 'sm',
+  color: 'text.error',
+});
+
 // ========================================
 // もっと見るボタン
 // ========================================
 export const loadMore = css({
   display: 'flex',
-  justifyContent: 'center',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '3',
   mt: '5',
 });

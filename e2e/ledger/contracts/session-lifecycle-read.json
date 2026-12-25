@@ -7,29 +7,69 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "作成者自身の募集中セッションの詳細で「募集を締め切る」ボタンが表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "visible",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "visible",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -46,53 +86,37 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "作成者が所有する募集中セッションで操作メニューを開くと、セッションを取り消す項目とスケジュールを提出する項目が表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "visible",
+            "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "visible",
+            "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "recruiting-links",
-            "actorBindings": [
+              },
               {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "recruiting-links",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -109,59 +133,8 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "募集を締め切った作成者自身のセッションの日程確定ページに、見出しと元のセッション詳細へのリンク、日程確定カレンダーが表示される。 作成者が申請管理を開くと、作成者が承認済みの参加者として表示され、絞り込みの初期値は「承認待ち」になる。募集中のセッションの日程確定ページを開くと、セッションの詳細へ移る。",
-        "basis": [
-          "e2e/auth/session-lifecycle.spec.ts",
-          "e2e/auth/session-subpages.spec.ts"
-        ],
+        "basis": ["e2e/auth/session-subpages.spec.ts"],
         "executions": [
-          {
-            "profile": "app",
-            "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "access",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "access",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "calendar",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "calendar",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
           {
             "profile": "app",
             "project": "chromium-auth",
@@ -247,77 +220,69 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "作成者が所有するセッションの進行状況で、募集時に募集中、募集を締め切った後に準備中が現在の段階として表示され、確認の言葉を入力して取り消した後にキャンセルの案内が表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "recruiting",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "recruiting",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "preparation",
-            "actorBindings": [
+              },
               {
-                "role": "operator",
-                "actor": "creator-only"
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "preparation",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
             "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
             "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -334,29 +299,69 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "作成者が所有する募集中セッションの参加者欄に申請管理へのリンクが表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "recruiting-links",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "recruiting-links",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -373,29 +378,37 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "作成者が所有する募集中のセッションで募集終了の確認を押すと、成功通知と現在の段階が準備中であることが表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
-            "variant": "preparation",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
-            "variant": "preparation",
+            "variant": "complete",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -412,29 +425,37 @@
         "aspect": "render",
         "layers": ["browser"],
         "expectation": "作成者が所有するセッションの取消確認フォームで確認の言葉を入力して送信すると、セッションを取り消したことが進行状況に表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "basis": ["e2e/isolated/session-journey.spec.ts"],
         "executions": [
           {
-            "profile": "app",
-            "project": "chromium-auth",
+            "profile": "isolated",
+            "project": "chromium",
             "runtime": "next-production",
             "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           },
           {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
+            "profile": "isolated",
+            "project": "mobile-chrome",
             "runtime": "next-production",
             "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",
                 "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

@@ -5,7 +5,7 @@
 .seg:hover{background:rgba(255,255,255,.7)}
 .seg[aria-pressed="true"],.seg[aria-checked="true"]{background:#ffffff;box-shadow:0 1px 3px rgba(74,89,78,.16)}
 .field{background:#f0f3f1;border:1px solid transparent;transition:border-color 140ms ease,background-color 140ms ease}
-.field:focus-within{border-color:#26593b;background:#ffffff}
+.field:has(:focus-visible){border-color:#26593b;background:#ffffff}
 .field textarea{border:0;background:transparent;outline:0;resize:none}
 @@BODY
   <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
