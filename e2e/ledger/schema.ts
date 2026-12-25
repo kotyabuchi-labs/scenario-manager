@@ -100,6 +100,8 @@ export const caseSchema = z.strictObject({
   executions: z.array(executionSchema).min(1),
   testBindings: z.array(id).min(1),
   executionGroup: id.optional(),
+  /** full-only は長い通しの case。develop 向けの PR では、spec 自体を変えたときと全件に広がったときだけ流す。 */
+  selection: z.literal('full-only').optional(),
   satisfies: z.array(z.string().regex(CRITERIA_ID)).optional(),
 });
 export const scenarioSchema = z.strictObject({

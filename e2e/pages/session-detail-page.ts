@@ -121,6 +121,36 @@ export class SessionDetailPage extends BasePage {
       .click();
   }
 
+  /** 理由と確認の言葉を入れて、セッションを取り消す */
+  async cancelSession(reason: string) {
+    await this.clickCancelSessionButton();
+    const dialog = this.cancelSessionDialog;
+    await dialog.getByRole('textbox', { name: /^取り消し理由/ }).fill(reason);
+    await dialog
+      .getByRole('textbox', {
+        name: '確認のため「取り消す」と入力してください',
+        exact: true,
+      })
+      .fill('取り消す');
+    await dialog
+      .getByRole('button', { name: 'セッションを取り消す', exact: true })
+      .click();
+    await expect(dialog).toBeHidden();
+  }
+
+  /** 確認のダイアログで、募集を締め切る */
+  async closeRecruiting() {
+    await this.phaseSection
+      .getByRole('button', { name: '募集を締め切る', exact: true })
+      .click();
+    const dialog = this.page.getByRole('alertdialog', {
+      name: '募集を締め切りますか？',
+      exact: true,
+    });
+    await dialog.getByRole('button', { name: '締め切る', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
     await this.phaseSection

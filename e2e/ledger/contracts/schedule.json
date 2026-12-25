@@ -100,7 +100,7 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "inline Action経由のUI保存からexport Actionを通り、複数枠の確定と再編集による全置換が永続化される。再読込と別参加者の表示で同じ枠を確認し、session_phaseは変えない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。通知のfixtureでは、準備中の卓で作成者が日程を確定したとき、および確定済みの日程を組み直したときに、確定した参加者（作成者本人を除く）それぞれに日程が確定した通知（DATE_CONFIRMED）が1件ずつでき、申請中の人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。 確定した時間帯のうち最も早い開始を開催日時にし、確定日時を記録する。",
+        "expectation": "inline Action経由のUI保存からexport Actionを通り、複数枠の確定と再編集による全置換が永続化される。再読込と別参加者の表示で同じ枠を確認し、session_phaseは変えない。 専用integrationでもcreator-only/keeper-onlyの利用者JWTをNext cookie境界から実認証し、Action正常保存と利用者の再取得、再検証要求を確認する。service-roleを実行主体には使わない。通知のfixtureでは、準備中の卓で作成者が日程を確定したとき、および確定済みの日程を組み直したときに、確定した参加者（作成者本人を除く）それぞれに日程が確定した通知（DATE_CONFIRMED）が1件ずつでき、申請中の人とほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。 確定した時間帯のうち最も早い開始を開催日時にし、確定日時を記録する。通しの流れでは、GMが確定した日程を別の日時に変えると、プレイヤーの通知に新しい日時が出ることを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.date-confirmed",
           ".claude/requirements/requirements-sessions-schedule.md",
@@ -219,6 +219,38 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

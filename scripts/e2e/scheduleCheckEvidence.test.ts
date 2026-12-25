@@ -697,6 +697,98 @@ describe('フィードバック投票のisolated実行証跡', () => {
     });
   });
 
+  describe('通しの流れの case', () => {
+    const journalOf = (caseId = 'session-journey') => {
+      const { input, data } = fixture();
+      const target = data.find(({ entry }) => entry.caseId === caseId);
+      if (target === undefined) throw new Error('fixture不足');
+      return { input, target };
+    };
+
+    it.each([
+      ['シナリオ', ['scenarios']],
+      ['セッションと参加者', ['game_sessions', 'session_participants']],
+      ['参加者', ['session_participants']],
+    ])('%s の行が無い証跡を拒否する', (_label, kinds) => {
+      const { input, target } = journalOf();
+      target.journal.resources = target.journal.resources.filter(
+        ({ resource }) => !kinds.includes(resource.kind),
+      );
+      expect(codes(input)).toContain('SESSION_JOURNEY_RESOURCES_MISMATCH');
+    });
+
+    it('参加者がGMだけの証跡を拒否する', () => {
+      const { input, target } = journalOf();
+      const player = at(target.actors, 1).appUserId;
+      target.journal.resources = target.journal.resources.filter(
+        ({ resource }) =>
+          resource.kind !== 'session_participants' ||
+          resource.userId !== player,
+      );
+      expect(codes(input)).toEqual(['SESSION_JOURNEY_RESOURCES_MISMATCH']);
+    });
+
+    it('未登録から始めた人のお気に入りが無い証跡を拒否する', () => {
+      const { input, target } = journalOf('session-journey-newcomer');
+      target.journal.resources = target.journal.resources.filter(
+        ({ resource }) => resource.kind !== 'user_scenario_preferences',
+      );
+      expect(codes(input)).toEqual(['SESSION_JOURNEY_RESOURCES_MISMATCH']);
+    });
+
+    it('ほかの人のお気に入りしか無い証跡を拒否する', () => {
+      const { input, target } = journalOf('session-journey-newcomer');
+      for (const { resource } of target.journal.resources)
+        if (resource.kind === 'user_scenario_preferences')
+          resource.userId = at(target.actors, 0).appUserId;
+      expect(codes(input)).toEqual(['SESSION_JOURNEY_RESOURCES_MISMATCH']);
+    });
+
+    it('画面から登録した利用者が、別のログインの人の証跡を拒否する', () => {
+      const { input, target } = journalOf('session-journey-newcomer');
+      const original = at(target.actors, 1);
+      for (const { resource } of target.journal.resources)
+        if (
+          resource.kind === 'users' &&
+          resource.authUserId === original.authUserId &&
+          resource.id !== original.appUserId
+        )
+          resource.authUserId = at(target.actors, 0).authUserId;
+      expect(codes(input)).toEqual(['SESSION_JOURNEY_RESOURCES_MISMATCH']);
+    });
+
+    it('消した元の利用者で申請した証跡を拒否する', () => {
+      const { input, target } = journalOf('session-journey-newcomer');
+      const original = at(target.actors, 1);
+      for (const { resource } of target.journal.resources)
+        if (
+          resource.kind === 'session_participants' &&
+          resource.userId !== at(target.actors, 0).appUserId
+        )
+          resource.userId = original.appUserId;
+      expect(codes(input)).toEqual(['SESSION_JOURNEY_RESOURCES_MISMATCH']);
+    });
+
+    it.each([
+      'session-journey',
+      'session-journey-cancelled',
+      'session-journey-newcomer',
+    ])('%s の片方の端末の登録が欠けていれば拒否する', (id) => {
+      const { ledger, discovery } = fixture();
+      const item = ledger.scenarios
+        .flatMap(({ cases }) => cases)
+        .find(({ caseId }) => caseId === id);
+      item?.executions.pop();
+      discovery.tests = discovery.tests.filter(
+        ({ tags, project }) =>
+          !tags.includes(`@case:${id}`) || project !== 'mobile-chrome',
+      );
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+        '通しの流れ',
+      );
+    });
+  });
+
   describe('セッション詳細の case', () => {
     const DETAIL_CASE = 'session-detail-close-recruiting-persist';
 

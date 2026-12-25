@@ -188,6 +188,21 @@ export class ScheduleConfirmPage extends BasePage {
       await expect(this.endInput).not.toHaveValue(end);
   }
 
+  /** 提出されたスケジュールから出たおすすめの、いちばん上の候補を選ぶ。 */
+  async selectFirstRecommendation() {
+    // 画面が出る前は候補のシートがある画面幅かを見分けられず、hydration の前に押した候補は選ばれない。
+    await expect(this.confirmButton).toBeVisible();
+    await this.waitForReady();
+    await this.withCandidates(() =>
+      this.page
+        .getByRole('button')
+        .filter({ hasText: /必須参加者 \d+\/\d+/ })
+        .filter({ visible: true })
+        .first()
+        .click(),
+    );
+  }
+
   /** 指定された位置の枠を削除し、候補数の更新を待つ。 */
   private async removeCandidate(index: number) {
     const count = await this.candidateRows.count();

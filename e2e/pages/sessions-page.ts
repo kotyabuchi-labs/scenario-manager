@@ -15,6 +15,8 @@ export class SessionsPage extends BasePage {
   // 公開募集のコンテンツ
   readonly recruitmentCards: Locator;
   readonly recruitmentApplyHeading: Locator;
+  readonly recruitmentPendingHeading: Locator;
+  private readonly cancelApplicationButton: Locator;
   readonly resultCount: Locator;
   readonly sortGroup: Locator;
   readonly emptyMessage: Locator;
@@ -45,6 +47,15 @@ export class SessionsPage extends BasePage {
     this.recruitmentApplyHeading = this.detailPane.getByRole('heading', {
       level: 2,
       name: '参加を申請する',
+      exact: true,
+    });
+    this.recruitmentPendingHeading = this.detailPane.getByRole('heading', {
+      level: 2,
+      name: '参加申請の承認をお待ちください',
+      exact: true,
+    });
+    this.cancelApplicationButton = this.detailPane.getByRole('button', {
+      name: '申請を取り消す',
       exact: true,
     });
     this.resultCount = this.listPane
@@ -158,5 +169,31 @@ export class SessionsPage extends BasePage {
         .click();
       await this.filterSheet.waitFor({ state: 'hidden' });
     }
+  }
+
+  /** 開いている募集に、メッセージを添えてプレイヤーとして申請する */
+  async applyAsPlayer(message: string) {
+    await this.detailPane
+      .getByRole('textbox', { name: /^GMへのメッセージ/ })
+      .fill(message);
+    await this.detailPane
+      .getByRole('button', { name: 'プレイヤーとして申請する', exact: true })
+      .click();
+    await expect(this.recruitmentPendingHeading).toBeVisible();
+    // 見出しは保存を待たずに出る。取り消せるようになったら、申請が保存されている。
+    await expect(this.cancelApplicationButton).toBeEnabled();
+  }
+
+  /** 開いている募集の、承認待ちの申請を確認のダイアログから取り消す */
+  async cancelApplication() {
+    await this.cancelApplicationButton.click();
+    const dialog = this.page.getByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
+      exact: true,
+    });
+    await dialog
+      .getByRole('button', { name: '申請を取り消す', exact: true })
+      .click();
+    await expect(dialog).toBeHidden();
   }
 }

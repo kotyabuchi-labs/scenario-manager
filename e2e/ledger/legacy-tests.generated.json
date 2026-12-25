@@ -6039,7 +6039,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される\"],0]",
       "profile": "isolated",
-      "fingerprint": "46ac54873f73d049dc520fce27d19016fbe286e4e175283d66de83005ee3f11b",
+      "fingerprint": "130e9ad79713f712f8b131a2691b1638a22f7476a58cf23b161fead83972ac59",
       "serialGroup": null,
       "caseId": "scenario-create-persists",
       "variant": "creator",
@@ -6226,7 +6226,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
       "profile": "isolated",
-      "fingerprint": "90fe673518f776563443602689f0ddf6f81581fe2111ed3eae7211c2631a8c38",
+      "fingerprint": "cadc640841a767440d35ee8f888ee8a4ea59a4953d60a81e79a86f84bf3ecb14",
       "serialGroup": null,
       "caseId": "session-detail-close-recruiting-persist",
       "variant": "detail",
@@ -6349,6 +6349,57 @@
       "serialGroup": null,
       "caseId": "session-history-detail-ongoing-redirect",
       "variant": "confirmed-player",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ce642c4cb1995a66b29e74416c91ccdd99e526cf202281609718108b361b0ce7",
+      "serialGroup": null,
+      "caseId": "session-journey",
+      "variant": "complete",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ca0907d4794805d019fbf61df292d63e91a2c1e37b0feb1bf6c269571710c9b6",
+      "serialGroup": null,
+      "caseId": "session-journey-newcomer",
+      "variant": "newcomer",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "申請の取り消し・日程の変更・中止が、相手の画面と通知に届く"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
+      "profile": "isolated",
+      "fingerprint": "29ed4781d9df1500ba217e62453dbf085182032e93be1a652e789198742505a2",
+      "serialGroup": null,
+      "caseId": "session-journey-cancelled",
+      "variant": "cancelled",
       "binding": "main"
     },
     {
@@ -6549,7 +6600,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される\"],0]",
       "profile": "isolated",
-      "fingerprint": "46ac54873f73d049dc520fce27d19016fbe286e4e175283d66de83005ee3f11b",
+      "fingerprint": "130e9ad79713f712f8b131a2691b1638a22f7476a58cf23b161fead83972ac59",
       "serialGroup": null,
       "caseId": "scenario-create-persists",
       "variant": "creator",
@@ -6719,7 +6770,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
       "profile": "isolated",
-      "fingerprint": "90fe673518f776563443602689f0ddf6f81581fe2111ed3eae7211c2631a8c38",
+      "fingerprint": "cadc640841a767440d35ee8f888ee8a4ea59a4953d60a81e79a86f84bf3ecb14",
       "serialGroup": null,
       "caseId": "session-detail-close-recruiting-persist",
       "variant": "detail",
@@ -6842,6 +6893,57 @@
       "serialGroup": null,
       "caseId": "session-history-detail-ongoing-redirect",
       "variant": "confirmed-player",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ce642c4cb1995a66b29e74416c91ccdd99e526cf202281609718108b361b0ce7",
+      "serialGroup": null,
+      "caseId": "session-journey",
+      "variant": "complete",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ca0907d4794805d019fbf61df292d63e91a2c1e37b0feb1bf6c269571710c9b6",
+      "serialGroup": null,
+      "caseId": "session-journey-newcomer",
+      "variant": "newcomer",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "申請の取り消し・日程の変更・中止が、相手の画面と通知に届く"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
+      "profile": "isolated",
+      "fingerprint": "29ed4781d9df1500ba217e62453dbf085182032e93be1a652e789198742505a2",
+      "serialGroup": null,
+      "caseId": "session-journey-cancelled",
+      "variant": "cancelled",
       "binding": "main"
     },
     {

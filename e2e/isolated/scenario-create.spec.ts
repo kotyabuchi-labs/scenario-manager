@@ -80,12 +80,7 @@ test(
     const detailPath = new URL(page.url()).pathname;
 
     await test.step('画面の中の移動で一覧を開くと、登録したシナリオがある', async () => {
-      await page
-        .getByRole('navigation')
-        .getByRole('link', { name: 'シナリオ', exact: true })
-        .filter({ visible: true })
-        .click();
-      await expect(page).toHaveURL((url) => url.pathname === '/scenarios');
+      await list.openFromMenu();
       const card = list.scenarioCards.filter({ hasText: name });
       await expect(card).toBeVisible();
       await expect(card).toHaveAttribute('href', new RegExp(`^${detailPath}`));

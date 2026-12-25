@@ -193,15 +193,7 @@ test(
     await expect(currentPhase).toContainText('募集中');
     await expect(other.participateButton).toBeVisible();
 
-    await creator.phaseSection
-      .getByRole('button', { name: '募集を締め切る', exact: true })
-      .click();
-    const dialog = creatorPage.getByRole('alertdialog', {
-      name: '募集を締め切りますか？',
-      exact: true,
-    });
-    await dialog.getByRole('button', { name: '締め切る', exact: true }).click();
-    await expect(dialog).toBeHidden();
+    await creator.closeRecruiting();
 
     await creatorPage.reload();
     await expect(currentPhase).toContainText('準備中');

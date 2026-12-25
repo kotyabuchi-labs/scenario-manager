@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 import { legacyFilterTagName } from '../fixtures/fixtureSchema';
 import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
 import { BasePage } from './base-page';
@@ -76,6 +78,18 @@ export class ScenariosPage extends BasePage {
 
   async goto(query = '') {
     await this.navigate(`/scenarios${query}`);
+  }
+
+  /** 開いている画面から、メニューのリンクで一覧へ移る */
+  async openFromMenu() {
+    await this.page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'シナリオ', exact: true })
+      .filter({ visible: true })
+      .click();
+    await expect(this.page).toHaveURL(
+      ({ pathname }) => pathname === '/scenarios',
+    );
   }
 
   /** 観測開始後に発生した検索 API リクエストの件数を取得する。 */

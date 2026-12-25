@@ -213,6 +213,7 @@ describe('台帳policyの変更検出', () => {
       { fixture: 'other' },
       { layer: 'storybook' as const },
       { executionGroup: 'partial' },
+      { selection: 'full-only' as const },
     ]) {
       Object.assign(item, change);
       expect(kinds(base, head)).toContain('CASE_CONTEXT_CHANGED');
