@@ -121,6 +121,18 @@
             ]
           },
           {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
             "profile": "isolated",
             "project": "chromium",
             "runtime": "next-production",
@@ -224,6 +236,18 @@
                 "actor": "confirmed-player"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
           }
         ]
       },
@@ -246,6 +270,30 @@
               {
                 "role": "operator",
                 "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
               }
             ]
           }
@@ -432,6 +480,38 @@
         ],
         "executions": [
           {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
             "profile": "integration",
             "project": "integration",
             "runtime": "vitest-node",
@@ -464,6 +544,18 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
               }
             ]
           },
@@ -570,6 +662,18 @@
                 "actor": "confirmed-player"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
           }
         ]
       },
@@ -606,6 +710,18 @@
                 "actor": "creator-only"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
           }
         ]
       }
@@ -618,7 +734,7 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
+        "layers": ["browser", "integration"],
         "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。辞退後の提出済みスケジュールの削除はbest-effortで、fixtureに提出が無いため観測しない。Action境界の観測とする。通知のfixtureでは、確定した参加者の辞退でセッションの作成者と作成者でないGMに辞退の通知（PARTICIPANT_WITHDRAWN）が1件ずつでき、GMの辞退では作成者にだけできてGM本人にはできず、承認前の申請者の辞退ではどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。作成者でないGMが辞退すると、セッションのkeeper_idが空になり、辞退した人はGMの枠の申請を承認できず、作成者は承認できることを確認する。確定したGMの行が消えたときもkeeper_idが空になる。辞退の前に、GM本人のJWTではセッションの作成者とGMの列を変えられないことを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.no-notice-on-application-withdrawal",
@@ -630,6 +746,38 @@
           "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
         ],
         "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
           {
             "profile": "integration",
             "project": "integration",
@@ -767,6 +915,18 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "reason-too-long",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
             "actorBindings": [
               {
                 "role": "operator",

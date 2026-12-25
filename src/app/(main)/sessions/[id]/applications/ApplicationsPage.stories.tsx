@@ -139,6 +139,12 @@ export const SeatsFull: Story = {
   args: { summary: { ...summary, remainingSeatCount: 0 } },
 };
 
+/** 完了したセッション。承認待ちが残っていても、承認・拒否はできない。 */
+export const Ended: Story = {
+  name: '完了',
+  args: { summary: { ...summary, sessionPhase: 'COMPLETED' } },
+};
+
 /** 申請がまだ無い。 */
 export const Empty: Story = { name: '空', args: { applications: [] } };
 

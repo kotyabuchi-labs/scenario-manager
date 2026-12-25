@@ -341,11 +341,12 @@ const checkFixture = (
       resource.kind === 'session_participants' ? [resource] : [],
     );
     // ログインが切れた申請と、申請をしない詳細の case では、申請者の参加行ができていないことを確かめる
+    const detail = sessionDetailCase(expected.caseId);
     const participantRoles = [
       'creator-only',
       'confirmed-player',
       ...(expected.caseId === APPLICATION_SIGNED_OUT_CASE ||
-      !isNil(sessionDetailCase(expected.caseId))
+      (!isNil(detail) && detail.hasApplicant !== true)
         ? []
         : ['applicant']),
     ];

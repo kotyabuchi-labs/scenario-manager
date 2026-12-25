@@ -121,6 +121,15 @@ export const actions_controls = css({
   gap: '1.5',
 });
 
+export const actions_loadError = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1',
+  m: '0',
+  color: 'text.secondary',
+  fontSize: 'xs',
+});
+
 export const stats = css({
   display: 'grid',
   gridTemplateColumns:

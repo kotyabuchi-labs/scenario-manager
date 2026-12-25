@@ -2,8 +2,10 @@
 
 import { DiceFive } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { isUpcomingSession } from '../relatedSessions';
+import { SectionLoadError } from './SectionLoadError';
 import { SessionRow } from './SessionRow';
 import * as styles from './styles';
 
@@ -16,7 +18,8 @@ import type { SessionWithKeeper } from '../interface';
 type SessionSectionProps = {
   headingId: string;
   scenarioId: string;
-  sessions: SessionWithKeeper[];
+  /** 読み込めなかったときは null */
+  sessions: SessionWithKeeper[] | null;
   isLoggedIn?: boolean;
   now: Date;
 };
@@ -30,6 +33,9 @@ export const SessionSection = ({
   now,
 }: SessionSectionProps) => {
   const openAuthPrompt = useAuthPrompt();
+
+  if (isNil(sessions))
+    return <SectionLoadError headingId={headingId} title="関連セッション" />;
 
   return (
     <div className={styles.section}>

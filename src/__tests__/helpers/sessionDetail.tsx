@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { act, cleanup, screen, within } from '@testing-library/react';
 import { isNil } from 'ramda';
 import { onTestFinished, vi } from 'vitest';
@@ -15,6 +16,7 @@ import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { ok, type Result } from '@/types/result';
 
+import type { ComponentType, PropsWithChildren } from 'react';
 import type {
   ParticipantWithUser,
   SessionDetail,
@@ -88,6 +90,8 @@ type OpenSessionDetailOptions = {
   viewerId?: string | null;
   /** 開いた利用者がスケジュールを提出済みか */
   hasSubmitted?: boolean;
+  /** ログインの案内など、アプリの外枠が置く部品で画面を包む */
+  Wrapper?: ComponentType<PropsWithChildren>;
 };
 
 /**
@@ -99,6 +103,7 @@ export const openSessionDetail = async ({
   result = ok(session),
   viewerId = null,
   hasSubmitted = false,
+  Wrapper = Fragment,
 }: OpenSessionDetailOptions = {}) => {
   cleanup();
   vi.mocked(getSessionDetail).mockResolvedValue(result);
@@ -107,7 +112,9 @@ export const openSessionDetail = async ({
   vi.mocked(hasUserAvailabilitySubmission).mockResolvedValue(ok(hasSubmitted));
   const load = async () => (
     <JotaiProvider>
-      {await SessionDetailRoute({ id: session.gameSessionId })}
+      <Wrapper>
+        {await SessionDetailRoute({ id: session.gameSessionId })}
+      </Wrapper>
       <SystemMessage />
     </JotaiProvider>
   );

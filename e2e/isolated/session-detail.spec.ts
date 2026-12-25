@@ -1,6 +1,7 @@
 import { ulid } from 'ulid';
 
 import { expect, applicationTest as test } from '../fixtures/test';
+import { ApplicationsPage } from '../pages/applications-page';
 import { SessionDetailPage } from '../pages/session-detail-page';
 
 test(
@@ -217,5 +218,110 @@ test(
     await page.goto(`/sessions/${ulid()}`);
     await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
     await expect(detail.basicInfoSection).toHaveCount(0);
+  },
+);
+
+test(
+  '観戦の申請は主催者の承認待ちに出て、承認すると、申請者が開いた詳細の参加者に出る',
+  {
+    tag: [
+      '@case:session-detail-approve-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, fixtureJournal, asActor }) => {
+    const { sessionId, applicantId } = applicationFixture;
+    const participant = {
+      kind: 'session_participants',
+      sessionId,
+      userId: applicantId,
+    } as const;
+    const message = `観戦したいです ${sessionId}`;
+    const applicantPage = await (await asActor('applicant')).newPage();
+    const creatorPage = await (await asActor('creator-only')).newPage();
+    const applicant = new SessionDetailPage(applicantPage);
+    const applications = new ApplicationsPage(creatorPage);
+    const ownCard = applicant.participantsSection.getByRole('listitem').filter({
+      has: applicantPage.getByText('E2E applicant', { exact: true }),
+    });
+    await applicant.goto(sessionId);
+    await expect(applicant.participantsSection).toBeVisible();
+    await expect(ownCard).toHaveCount(0);
+
+    await applicant.participateButton.click();
+    const dialog = applicant.participationDialog;
+    await dialog.getByText('観戦者として参加', { exact: true }).click();
+    await dialog.getByLabel('一言メッセージ').fill(message);
+    // 途中で失敗しても、申請者の行を後始末できるように先に予約する。
+    await fixtureJournal.reserve(participant);
+    await dialog.getByRole('button', { name: '申請を送る' }).click();
+    await expect(dialog).toBeHidden();
+
+    await applications.goto(sessionId);
+    await expect(applications.statusOption('承認待ち')).toBeChecked();
+    const card = creatorPage.getByRole('article', {
+      name: 'E2E applicantさんの申請',
+      exact: true,
+    });
+    await expect(card.getByText('観戦', { exact: true })).toBeVisible();
+    await expect(card.getByText(message, { exact: true })).toBeVisible();
+    await fixtureJournal.record(participant);
+    await card
+      .getByRole('button', {
+        name: 'E2E applicantの申請を承認する',
+        exact: true,
+      })
+      .click();
+    await expect(
+      creatorPage.getByText('E2E applicantさんの申請を承認しました', {
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    await applicant.goto(sessionId);
+    await expect(ownCard).toHaveCount(1);
+    await expect(ownCard).toBeVisible();
+  },
+);
+
+test(
+  '辞退した参加者は、主催者が開いた詳細の参加者に出ない',
+  {
+    tag: [
+      '@case:session-detail-withdraw-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId } = applicationFixture;
+    const playerPage = await (await asActor('confirmed-player')).newPage();
+    const creatorPage = await (await asActor('creator-only')).newPage();
+    const player = new SessionDetailPage(playerPage);
+    const creator = new SessionDetailPage(creatorPage);
+    const card = creator.participantsSection.getByRole('listitem').filter({
+      has: creatorPage.getByText('E2E confirmed-player', { exact: true }),
+    });
+    await creator.goto(sessionId);
+    await expect(card).toHaveCount(1);
+
+    await player.goto(sessionId);
+    await playerPage
+      .getByRole('button', { name: '辞退する', exact: true })
+      .click();
+    const dialog = player.withdrawDialog;
+    await dialog
+      .getByRole('textbox', { name: /辞退の理由/ })
+      .fill('都合が悪くなったため');
+    await dialog.getByRole('button', { name: '辞退する', exact: true }).click();
+    await expect(dialog).toBeHidden();
+
+    await creator.goto(sessionId);
+    await expect(creator.participantsSection).toBeVisible();
+    await expect(
+      creator.participantsSection.getByRole('listitem').first(),
+    ).toBeVisible();
+    await expect(card).toHaveCount(0);
   },
 );

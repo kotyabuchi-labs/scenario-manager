@@ -106,6 +106,10 @@
     "actors": []
   },
   {
+    "id": "session-applications-stories",
+    "actors": []
+  },
+  {
     "id": "session-detail-operation-stories",
     "actors": []
   },
