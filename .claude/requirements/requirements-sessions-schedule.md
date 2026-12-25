@@ -352,7 +352,7 @@
 - id: sessions.schedule.reschedule.start
   kind: behavior
   status: planned
-  statement: 主催者が、確定済みの日程について理由（任意）を添えて再調整を始めると、セッションは日程の調整中に戻り、確定した参加者が提出画面を開けるようになる
+  statement: 主催者が、確定済みの日程について参加者へのメッセージ（任意）を添えて再調整を始めると、セッションは日程の調整中に戻り、確定した参加者が提出画面を開けるようになる
 - id: sessions.schedule.reschedule.keep-submissions
   kind: behavior
   status: planned
@@ -368,11 +368,11 @@
 - id: sessions.schedule.reschedule.confirm
   kind: behavior
   status: planned
-  statement: 「日程を調整し直す」を押すと、確定した日程だけが取り消され、参加者が提出したスケジュールは残ることと、参加者に通知が届くことと、任意の理由の欄を示す確認が開き、「キャンセル」を押すと日程は確定のまま残る
+  statement: 「日程を調整し直す」を押すと、取り消す日程と、任意の「参加者へのメッセージ」の欄と、参加者に通知が届くことと、提出済みのスケジュールは残ることを示す確認が開き、「キャンセル」を押すと日程は確定のまま残る
 - id: sessions.schedule.reschedule.played-choice
   kind: behavior
   status: planned
-  statement: 開始時刻を過ぎた日程があるセッションで「日程を調整し直す」の確認を開くと、開始時刻を過ぎた日程が並び、遊んだ日程として残すものを選べる。開いた時点ではどれも選ばれていない
+  statement: 開始時刻を過ぎた日程があるセッションで「日程を調整し直す」の確認を開くと、「実際に遊んだ日」に開始時刻を過ぎた日程が並び、残すものを選べる。開いた時点ではどれも選ばれておらず、選ばなかった日程は取り消されることが表示される
 - id: sessions.schedule.reschedule.played-preselected
   kind: behavior
   status: planned
@@ -454,7 +454,7 @@
 | 時間帯の日時 | タイムゾーン付きの日時の形式 | エラーを返し、保存しない |
 | 時間帯の開始と終了 | 開始が終了より前、どちらも30分単位。新しく加える時間帯は、開始が今より後 | エラーを返し、保存しない |
 | 1人のスケジュール | 100件まで、時間帯どうしが重ならない（端が接するのは可） | エラーを返し、保存しない |
-| 再調整の理由 | 任意、200文字まで | 「理由は200文字以内で入力してください」。再調整を始めない |
+| 再調整のメッセージ | 任意、200文字まで | 「メッセージは200文字以内で入力してください」。再調整を始めない |
 | 確定する日程 | 1件以上20件まで、時間帯どうしが重ならない（端が接するのは可） | エラーを返し、確定しない |
 
 ```criteria
@@ -497,7 +497,7 @@
 - id: sessions.schedule.validation.reschedule-reason-max
   kind: constraint
   status: planned
-  statement: 再調整の理由は任意で200文字まで。201文字以上の理由を送ると、サーバーが受け付けず、日程は確定のまま残る
+  statement: 再調整のメッセージは任意で200文字まで。201文字以上のメッセージを送ると、サーバーが受け付けず、日程は確定のまま残る
 ```
 
 失敗の表示は、利用者が対処できる理由（入力の誤り・権限・フェーズ）はその文言を、DB の読み書きの失敗は固定の文言を出す（`sessions.decision.schedule-error-message`）。
@@ -526,7 +526,7 @@
 - id: sessions.schedule.error.reschedule-failed
   kind: behavior
   status: planned
-  statement: 再調整の開始に失敗すると、確認は開いたまま、理由と選んだ日程を保ってエラーを表示し、日程は確定のまま表示される
+  statement: 再調整の開始に失敗すると、確認は開いたまま、メッセージと選んだ日程を保ってエラーを表示し、日程は確定のまま表示される
 - id: sessions.schedule.error.conflict
   kind: behavior
   status: active
@@ -690,7 +690,7 @@
     - 過ぎた日程を自動で残す: 流れた当日の日程が、遊んだ日として履歴に残る
 - id: sessions.decision.schedule-reschedule-reason
   status: accepted
-  decision: 再調整の理由は任意で、参加者への通知の2行目に出す
+  decision: 再調整のメッセージは任意で、参加者への通知の2行目に出す
   reason: 2026-12-25 にユーザーが決めた。通知を開くだけで事情が分かる
 - id: sessions.decision.schedule-error-message
   status: accepted

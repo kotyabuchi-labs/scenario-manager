@@ -96,7 +96,7 @@
 - id: users.follow.list.remove-follower
   kind: behavior
   status: planned
-  statement: フォロワーの一覧で「外す」を押して確認すると、その人が一覧から消え、再読み込みしても戻らない
+  statement: フォロワーの一覧で、その人のメニューの「フォロワーから外す」を押して確認すると、その人が一覧から消え、再読み込みしても戻らない
 ```
 
 ### 5.3 フォロー中の主催者の募集

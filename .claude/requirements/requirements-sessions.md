@@ -98,6 +98,10 @@
   kind: authorization
   status: planned
   statement: ログイン済みの利用者は、URL を知っている人だけのセッションの ID を指定して参加を申請できる
+- id: sessions.invite.not-organizer-denied
+  kind: authorization
+  status: planned
+  statement: 作成者でも GM でもない利用者が、招待を送る操作を実行すると「この操作を行う権限がありません」のエラーになり、通知は届かない
 - id: sessions.access.link-only-page
   kind: behavior
   status: planned
@@ -118,6 +122,7 @@
 
 - セッションの公開範囲（全体公開・フォロワーのみ・URL を知っている人だけ）ごとの、読み出せる利用者
 - 公開範囲を選ぶ入力
+- URL を知っている人だけの募集への、アプリの中での招待
 
 ### 範囲外
 
@@ -139,7 +144,7 @@
 - id: sessions.visibility.choices
   kind: behavior
   status: planned
-  statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、それぞれに誰が見られるかの説明が付く
+  statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、「フォロワーのみ」を選ぶと GM のフォロワーだけが見られること、「URLを知っている人だけ」を選ぶと募集の一覧や検索に出ないことが、保存や作成のボタンの近くか見え方の欄に表示される
 - id: sessions.visibility.default
   kind: behavior
   status: planned
@@ -158,9 +163,51 @@
   statement: 主催者が URL を知っている人だけの募集中のセッションの詳細を開くと、募集の URL をコピーするボタンが表示され、押すと募集の詳細の URL がクリップボードに入り、コピーしたことが表示される
 ```
 
+### 5.2 アプリの中で招待を送る
+
+招待は、募集の詳細を開ける通知を届けるだけで、参加は確定しない。受け取った人は、URL を受け取った人と同じく参加を申請する。申請を待たずに確定させるときは「参加者を追加」（`sessions.participation.add.*`）を使う。
+
+```criteria
+- id: sessions.invite.entry
+  kind: behavior
+  status: planned
+  statement: URL を知っている人だけの募集中のセッションの詳細では、主催者に「招待を送る」が表示される
+- id: sessions.invite.following-first
+  kind: behavior
+  status: planned
+  statement: 「招待を送る」のダイアログを開くと、検索する前は自分がフォローしている人が候補に並ぶ
+- id: sessions.invite.search
+  kind: behavior
+  status: planned
+  statement: 「招待を送る」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
+- id: sessions.invite.status
+  kind: behavior
+  status: planned
+  statement: 「招待を送る」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」、招待を送った利用者には「招待済み」が添えられ、どれも選べない
+- id: sessions.invite.done
+  kind: behavior
+  status: planned
+  statement: 候補から1人以上を選んで送り、成功すると、ダイアログが閉じ、招待を送った人数が表示される
+```
+
 ## 6. 業務ルールと不変条件
 
-閲覧の権限は ## 2 の criteria が正本。DB の行の状態についての約束は、この文書には無い。
+閲覧の権限は ## 2 の criteria が正本。
+
+```criteria
+- id: sessions.invite.not-participation
+  kind: invariant
+  status: planned
+  statement: 主催者が招待を送っても、招待された利用者の参加は申請中にも確定にもならない（通知は `notifications.create.session-invited`）
+- id: sessions.invite.once
+  kind: invariant
+  status: planned
+  statement: 同じセッションの招待の通知は、同じ利用者に1回しか届かない
+- id: sessions.invite.recruiting-link-only
+  kind: invariant
+  status: planned
+  statement: URL を知っている人だけの募集中のセッションでなければ、招待はサーバーが受け付けず、通知は届かない
+```
 
 ## 7. 入力の検証とエラー時の振る舞い
 
@@ -168,7 +215,7 @@
 
 限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
 
-入力は無い。見られないセッションの表示は `sessions.access.followers-only-not-found`。
+見られないセッションの表示は `sessions.access.followers-only-not-found`。
 
 ```criteria
 - id: sessions.access.viewer-check-error
@@ -179,6 +226,10 @@
   kind: behavior
   status: active
   statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.invite.error
+  kind: behavior
+  status: planned
+  statement: 招待を送る操作に失敗すると、ダイアログは開いたまま、選んだ利用者を保ってエラーが表示される
 ```
 
 ## 8. 非機能要件
@@ -208,6 +259,16 @@
   reason: 募集の主催として画面に出る人と、フォローする相手をそろえる。GM が代わると見られる人も代わる
   rejected:
     - 作成者と GM の両方のフォロワー: 誰に見えるかを主催者が見通しにくい
+- id: sessions.decision.invite-notice-only
+  status: accepted
+  decision: URL を知っている人だけの募集では、URL のコピーに加えて、アプリの中で利用者を選んで招待を送れる。招待は通知を届けるだけで、受け取った人は参加を申請し、主催者が承認する
+  reason: 2026-12-25 にユーザーが、アプリの中でも招待を送りたいと決めた。URL を受け取った人と同じ流れにすると、席と枠の決め方が1つで済む。承認を挟まずに確定させる手段は「参加者を追加」にある
+  rejected:
+    - 招待した人は承認なしで参加できる: 招待が席の数より多いときの扱いと、承諾待ちの状態が増える
+- id: sessions.decision.invite-link-only-scope
+  status: accepted
+  decision: 招待を送れるのは、URL を知っている人だけの募集中のセッションだけにする。同じ人には1つのセッションにつき1回だけ送れる
+  reason: 全体公開とフォロワーのみの募集は一覧から見つけられる。何度も送れると、望まない人に通知が届き続ける
 - id: sessions.decision.access-link-only-by-id
   status: accepted
   decision: URL を知っている人だけのセッションは、ID を指定した読み出しだけを DB で許し、条件での一覧の読み出しには返さない
