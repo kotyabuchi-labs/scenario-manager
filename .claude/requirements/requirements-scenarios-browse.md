@@ -616,6 +616,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   status: accepted
   decision: 左の絞り込みでできる指定は、すべて検索欄に `キー:値` の文字でも書けるようにする。値の書き方は GitHub の検索に合わせる（複数はカンマ、空白を含む名前は引用符、範囲は 2-4・2-・-4）
   reason: キーボードだけで条件を組み立てたい利用者と、条件を文字で共有したい利用者のため
+- id: scenarios.decision.browse-keyword-words
+  status: accepted
+  decision: シナリオ名を探す言葉は空白で区切り、それぞれを含むものに絞る。引用符で囲んだ言葉も、空白があれば語ごとに分けて探す
+  reason: 名前をうろ覚えでも見つけられるようにするため。語ごとに分けても、囲んだ並びを含むシナリオは必ず結果に残る
+  rejected:
+    - 引用符で囲んだ言葉は並びのまま探す: URL の `q` と検索の関数に語の区切りを別に持たせる作り直しが要り、並びで絞りたい場面はまだ無い
 - id: scenarios.decision.browse-keyword-replaces
   status: accepted
   decision: 検索欄と左の絞り込みは双方向に同期し、正は URL にする。検索欄で Enter を押すと、書いた内容で条件全体を置き換える
