@@ -1554,6 +1554,32 @@
       ]
     },
     {
+      "base": "07144954a31275a071bfa03e67af93578dd365a9",
+      "policy": [
+        {
+          "deltaId": "08852af3eef78eb31338dd296e4f7a2f251bbfb2abb8b949c79c6f8a8b0d4a6b",
+          "reason": "検索の関数を作り直したので、根拠を最新の定義に替えた。期待は変えていない。",
+          "reference": "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "0c22962bf9f6b64fa653dd36426096e25762e75b27abd987a7e7548e8aee0e28",
+          "reason": "空白で区切った言葉をすべて名前に含むものに絞る期待を書き足した。今ある条件と並び順の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "43f8e9a0a61c34c0951b71bfb4fa27ddfbb78d69f8dc74ea1e8fc5ae83ac1373",
+          "reason": "評価の範囲と、セッションを削除してもレビューが残る期待を書き足した。今ある拒否と削除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225010000_guard_scenario_reviews.sql"
+        },
+        {
+          "deltaId": "91a3d944ac21bd2588188f91f038df2c2d0bb9bf5d9937ba64609c3f10b2b18f",
+          "reason": "プレイ動画も、紐づいたセッションを読める人にだけ返る期待を書き足した。関連セッションの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225020000_restrict_video_links_to_visible_sessions.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "359653bdfff3fba36d7fad9c355424fb502b4476",
       "policy": [],
       "legacy": [],
