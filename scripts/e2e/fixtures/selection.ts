@@ -234,7 +234,7 @@ export const impactFixture = () => {
   const appBusiness = existing.plan.requirements.filter(
     ({ profile, kind }) => profile === 'app' && kind === 'business',
   );
-  const legacy: TestRegistrations = {
+  const registrations: TestRegistrations = {
     schemaVersion: 1,
     tests: [],
     groups: [
@@ -257,7 +257,7 @@ export const impactFixture = () => {
     rules,
     inventories,
     graph: mergeImpactGraphs(inventories),
-    legacy,
+    registrations,
     baseline,
     rawRules,
   };

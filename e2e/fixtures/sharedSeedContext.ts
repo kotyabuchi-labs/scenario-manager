@@ -90,7 +90,7 @@ export const readSharedSeedContext = (
   return { connection, context };
 };
 
-/** 旧helperが専用runnerから起動された場合だけ所有設定を取得する。 */
+/** 共有 seed の helper が専用runnerから起動された場合だけ所有設定を取得する。 */
 export const sharedSeedContextFromEnvironment = () => {
   const file = process.env.SCENARIO_E2E_SHARED_SEED_CONTEXT;
   if (isNil(file)) {

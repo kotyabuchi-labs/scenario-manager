@@ -139,7 +139,7 @@ const mockSelection = (
     reasons: [],
     coverageGaps: [],
     coverageStatus: 'no-known-gaps',
-    legacyPolicy: 'omit',
+    sharedSeedPolicy: 'omit',
   };
   const noOp = mode === 'docs-only';
   const fallback = mode === 'full-required';
@@ -211,7 +211,7 @@ const mockSelection = (
         execution: null,
         verification: { counts, issues: [] },
         failure: null,
-        legacyLocalRequested: false,
+        sharedSeedRequested: false,
         integrationLegacyExecuted: false,
       },
     };

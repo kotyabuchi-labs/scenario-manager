@@ -75,7 +75,7 @@ export const validateVerificationArtifacts = (input: {
         digest !== inputsStart.digest ||
         Object.values(checkpointChanges).some((paths) => paths.length > 0),
     ) ||
-    receipt.legacyLocalRequested !==
+    receipt.sharedSeedRequested !==
       plan.requirements.some(({ profile }) => profile === 'app') ||
     (receipt.mode === 'partial' && isNil(receipt.selection))
   )

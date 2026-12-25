@@ -239,7 +239,7 @@ describe('PRのCIの直接関係だけの選択', () => {
     expect(decision).toMatchObject({
       mode: 'direct',
       requestedRequiredKeys: [],
-      legacyPolicy: 'omit',
+      sharedSeedPolicy: 'omit',
       coverageStatus: 'insufficient',
     });
     expect(decision.coverageGaps).toContainEqual(
@@ -291,7 +291,7 @@ describe('PRのCIの直接関係だけの選択', () => {
     expect(app).toMatchObject({
       requestedRequiredKeys: [],
       caseIds: [],
-      legacyPolicy: 'omit',
+      sharedSeedPolicy: 'omit',
     });
     const appCases = input.fullPlan.requirements.flatMap(
       ({ profile, claim }) =>
@@ -456,17 +456,17 @@ describe('実行単位への拡張', () => {
     );
   });
 
-  it('legacy-localで、選んだsuiteの途中だけを許さない', () => {
+  it('共有 seed を流すとき、選んだsuiteの途中だけを許さない', () => {
     const input = choose(changed('e2e/old.spec.ts'));
     expect(input.decision.coverageStatus).toBe('insufficient');
-    expect(input.decision.legacyPolicy).toBe('legacy-local');
+    expect(input.decision.sharedSeedPolicy).toBe('run');
     expect(input.effective?.reasons).toContainEqual(
       expect.objectContaining({
-        code: 'LEGACY_SERIAL_SUITE',
+        code: 'SERIAL_SUITE',
         ruleIds: ['old-suite'],
       }),
     );
-    input.legacy.groups[0]?.testKeys.push('unselected-member');
+    input.registrations.groups[0]?.testKeys.push('unselected-member');
     expect(() => projectSelection(input)).toThrow(/suite全体/u);
   });
 
@@ -475,7 +475,7 @@ describe('実行単位への拡張', () => {
     expect(input.decision.mode).toBe('partial');
     expect(input.decision.reasons).toContainEqual(
       expect.objectContaining({
-        code: 'LEGACY_SERIAL_SUITE',
+        code: 'SERIAL_SUITE',
         ruleIds: ['old-suite'],
         changedPaths: ['e2e/sample.spec.ts'],
       }),

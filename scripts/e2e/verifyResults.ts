@@ -42,7 +42,7 @@ const cleanPass = (result: VerificationTestResult) =>
       !control(attempt.annotations),
   );
 
-/** 標準runner結果と既存fixture/legacy adapterの実判定をANDする。本文の意味・証拠の改ざん不能性は主張しない。 */
+/** 標準runner結果と既存fixture/共有 seed の adapterの実判定をANDする。本文の意味・証拠の改ざん不能性は主張しない。 */
 export const verifyResults = (input: {
   plan: VerificationPlan;
   verificationId: VerificationContext['verificationId'];
@@ -138,7 +138,7 @@ export const verifyResults = (input: {
       add('RUN_NOT_CLEAN_PASS', subject);
     const kind =
       report.profile === 'app'
-        ? 'legacy'
+        ? 'shared-seed'
         : report.profile === 'isolated'
           ? 'schedule'
           : report.profile === 'integration'
@@ -148,7 +148,7 @@ export const verifyResults = (input: {
               : null;
     if (
       stage.evidence.kind !== kind ||
-      (kind === 'legacy' &&
+      (kind === 'shared-seed' &&
         (stage.evidence.result.resultsChecked !== true ||
           (stage.evidence.result.counts.total ?? 0) < keys.length))
     )

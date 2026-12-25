@@ -144,7 +144,7 @@ export const collectStaticState = async (
       inventory.diagnostics,
     ),
   });
-  const legacy = await discoverTestRegistrations(root, reports);
+  const discovered = await discoverTestRegistrations(root, reports);
   const commonState: CommonSources = {
     registrations: bindings.registrations,
     targets: readCommonTargets(root),
@@ -164,7 +164,7 @@ export const collectStaticState = async (
     criteriaState: { requirements, testLinks, caseLinks },
     commonState,
     baseline,
-    legacy,
+    discovered,
     registrations: bindings.registrations.length,
     surfacePending: buildSurfacePending(inventory, [
       ...validation.deficiencies,
@@ -214,7 +214,7 @@ export const checkStaticState = async ({
   const issues: LedgerIssue[] = [];
   if (
     readArtifact(root, ARTIFACTS.registrations) !==
-    serialize(toTestRegistrations(state.legacy))
+    serialize(toTestRegistrations(state.discovered))
   )
     issues.push({
       code: 'STALE_ARTIFACT',
@@ -385,14 +385,14 @@ export const checkStaticState = async ({
     );
   // tag の無い test は登録目録に載らず、case にも結ばれないので、差分選択からも全件の照合からも外れる。
   issues.push(
-    ...state.legacy.tests.map(({ key }) => ({
+    ...state.discovered.tests.map(({ key }) => ({
       code: 'UNTAGGED_TEST',
       subject: key,
       message:
         'test には case の tag が必要です（docs/testing/e2e-ledger-howto.md の手順1）。',
     })),
     // 共有 seed の app suite は全件を素の成功で照合するので、実行を省く印を付けた登録は流せない。
-    ...state.legacy.registered
+    ...state.discovered.registered
       .filter(
         ({ profile, expectedStatus, annotations }) =>
           profile === 'app' &&

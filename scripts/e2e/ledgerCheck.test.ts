@@ -66,12 +66,12 @@ beforeEach(() => {
     inventory: fixture.inventories.working,
     ledger: fixture.ledger,
     baseline: fixture.baseline,
-    legacy: {
+    discovered: {
       schemaVersion: 1,
       tests: [],
-      registered: fixture.legacy.tests,
+      registered: fixture.registrations.tests,
       setups: [],
-      groups: fixture.legacy.groups,
+      groups: fixture.registrations.groups,
     },
     registrations: 1,
     surfacePending: surface.pending,

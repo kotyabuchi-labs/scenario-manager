@@ -17,7 +17,7 @@ const sourcePath = z
       file
         .split('/')
         .every((part) => part !== '' && part !== '.' && part !== '..'),
-    '旧app specの相対pathが不正です。',
+    '共有 seed の spec の相対pathが不正です。',
   );
 const snapshotSchema = z.strictObject({
   root: z.string().min(1),
@@ -34,7 +34,7 @@ const snapshotSchema = z.strictObject({
       if (new Set(paths).size !== paths.length)
         context.addIssue({
           code: 'custom',
-          message: '旧spec集合が重複しています。',
+          message: '共有 seed の spec 集合が重複しています。',
         });
     }),
 });
@@ -44,20 +44,20 @@ const readSourceHash = (root: string, file: string): string => {
   const target = resolve(root, sourcePath.parse(file));
   const path = relative(root, target);
   if (!path || isAbsolute(path) || path === '..' || path.startsWith(`..${sep}`))
-    throw new Error('旧specはworktree内に限定してください。');
+    throw new Error('共有 seed の spec はworktree内に限定してください。');
   // ファイルだけでなく途中directoryのsymlink/junctionも拒否する。
   for (let current = target; current !== root; current = dirname(current)) {
     const stat = lstatSync(current);
     if (stat.isSymbolicLink() || realpathSync(current) !== current)
-      throw new Error('旧specのphysical pathが不正です。');
+      throw new Error('共有 seed の spec のphysical pathが不正です。');
     if (current === target && !stat.isFile())
-      throw new Error('旧specの実体がファイルではありません。');
+      throw new Error('共有 seed の spec の実体がファイルではありません。');
   }
   // UTF-8復号を挟まず、実行対象ファイルの全bytesを検査する。
   return createHash('sha256').update(readFileSync(target)).digest('hex');
 };
 
-/** 旧app登録のspec全体を実読し、discoveryと実行の間の差替え検査に使う。 */
+/** app 登録のspec全体を実読し、discoveryと実行の間の差替え検査に使う。 */
 export const captureSharedSeedSources = (
   root: string,
   input: unknown,
@@ -91,10 +91,12 @@ export const assertSharedSeedSources = (
   const snapshot = snapshotSchema.parse(input);
   const physicalRoot = realpathSync(root);
   if (physicalRoot !== snapshot.root)
-    throw new Error('旧spec snapshotのworktreeが一致しません。');
+    throw new Error('共有 seed の spec snapshotのworktreeが一致しません。');
   for (const entry of snapshot.files)
     if (readSourceHash(physicalRoot, entry.file) !== entry.sha256)
-      throw new Error(`旧specの内容が実行中に変更されました: ${entry.file}`);
+      throw new Error(
+        `共有 seed の spec の内容が実行中に変更されました: ${entry.file}`,
+      );
 };
 
 export type { SharedSeedSourceSnapshot };

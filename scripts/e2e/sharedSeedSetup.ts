@@ -10,7 +10,7 @@ import { ISOLATED_BASE_URL } from '../../e2e/isolatedRuntime';
 
 import type { FullConfig } from '@playwright/test';
 
-/** PlaywrightのglobalSetup入口。検査が通るまで旧testのbodyを実行しない。 */
+/** PlaywrightのglobalSetup入口。検査が通るまで共有 seed の test のbodyを実行しない。 */
 export default async function sharedSeedSetup(config: FullConfig) {
   const local = sharedSeedContextFromEnvironment();
   if (isNil(local))

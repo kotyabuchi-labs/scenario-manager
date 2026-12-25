@@ -17,7 +17,7 @@ const input = () => ({
   project: 'chromium',
 });
 
-describe('旧testのexact選択', () => {
+describe('共有 seed の test のexact選択', () => {
   it.each([
     'missing',
     'fingerprint',

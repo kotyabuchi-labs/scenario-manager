@@ -123,7 +123,7 @@ it('実CLIは既存failureを上書きせず今回の安全な診断をstdoutに
   const root = mkdtempSync(join(temp, 'e2e-ci-cli-'));
   try {
     const cwd = join(root, 'workspace');
-    const folder = join(cwd, 'test-results', 'ci', 'legacy-desktop');
+    const folder = join(cwd, 'test-results', 'ci', 'shared-seed-desktop');
     mkdirSync(folder, { recursive: true });
     const previous =
       '{"status":"failed","workflow":{"runId":"123456","attempt":1}}';
@@ -131,11 +131,11 @@ it('実CLIは既存failureを上書きせず今回の安全な診断をstdoutに
     writeFileSync(file, previous);
     const output = join(root, 'step-output');
     writeFileSync(output, '');
-    const result = launchCi(cwd, output, ['shard', 'legacy-desktop']);
+    const result = launchCi(cwd, output, ['shard', 'shared-seed-desktop']);
     expect(result.error).toBeUndefined();
     expect(result.status, result.stderr).toBe(1);
     expect(JSON.parse(result.stdout)).toMatchObject({
-      job: 'legacy-desktop',
+      job: 'shared-seed-desktop',
       status: 'failed',
       phase: 'context',
       code: 'CI_CONTEXT_INVALID',
@@ -215,7 +215,7 @@ it.each([
     phase: 'plan',
     workflow: { runId: '123456', attempt: 2 },
     head: 'a'.repeat(40),
-    activeShards: ['storybook', 'legacy-desktop', 'legacy-mobile'],
+    activeShards: ['storybook', 'shared-seed-desktop', 'shared-seed-mobile'],
     selection: null,
   } satisfies Awaited<ReturnType<typeof planCiVerification>>;
   vi.mocked(planCiVerification).mockImplementationOnce(
@@ -335,7 +335,7 @@ it('静的検査から渡る失敗を、非公開の内容を除いてCIの公�
 it.each([
   true,
   false,
-])('plannerの成功時はlegacy-localを流すか(%s)をstep出力に書く', async (legacyLocal) => {
+])('plannerの成功時は共有 seed E2E を流すか(%s)をstep出力に書く', async (runsSharedSeedShards) => {
   const temp = realpathSync(tmpdir());
   const root = mkdtempSync(join(temp, 'e2e-ci-cli-'));
   try {
@@ -346,8 +346,8 @@ it.each([
       phase: 'plan',
       workflow: { runId: '123456', attempt: 2 },
       head: 'b'.repeat(40),
-      activeShards: legacyLocal
-        ? ['storybook', 'legacy-desktop', 'legacy-mobile']
+      activeShards: runsSharedSeedShards
+        ? ['storybook', 'shared-seed-desktop', 'shared-seed-mobile']
         : ['storybook'],
       selection: null,
     });
@@ -359,12 +359,12 @@ it.each([
       }),
     ).resolves.toMatchObject({
       status: 'passed',
-      activeShards: legacyLocal
-        ? ['storybook', 'legacy-desktop', 'legacy-mobile']
+      activeShards: runsSharedSeedShards
+        ? ['storybook', 'shared-seed-desktop', 'shared-seed-mobile']
         : ['storybook'],
     });
     expect(readFileSync(output, 'utf8')).toBe(
-      `integration=false\nisolated=false\nstorybook=true\nlegacy_desktop=${legacyLocal}\nlegacy_mobile=${legacyLocal}\n`,
+      `integration=false\nisolated=false\nstorybook=true\nshared_seed_desktop=${runsSharedSeedShards}\nshared_seed_mobile=${runsSharedSeedShards}\n`,
     );
   } finally {
     removeOwnedRoot(root, temp);

@@ -282,7 +282,7 @@ it('環境の起動の失敗を専用のコードで示し、許可外の値を�
   const receipt = { phase: 'receipt', verificationId, issueCount: 204 };
   const report = (update: unknown, interrupted = false) =>
     createCiFailure({
-      job: 'legacy-mobile',
+      job: 'shared-seed-mobile',
       progress: advanceCiProgress(previous, update),
       env: process.env,
       interrupted,

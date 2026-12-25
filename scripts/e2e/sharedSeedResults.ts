@@ -148,7 +148,7 @@ const checkProject = (
 
 /**
  * 公式JSON reportの一project分だけを検査する。fingerprintはreportに存在しないため、
- * 現在のguard付きdiscoveryと旧台帳の一致を確認してから付与する。
+ * 現在のguard付きdiscoveryと登録目録の一致を確認してから付与する。
  */
 export const parseSharedSeedProjectResults = (
   input: SharedSeedSelectionInput & { report: unknown },

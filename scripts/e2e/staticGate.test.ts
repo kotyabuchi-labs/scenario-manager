@@ -364,7 +364,7 @@ const save = (root: string, state: StaticState) => {
   writeArtifact(
     root,
     ARTIFACTS.registrations,
-    `${JSON.stringify(toTestRegistrations(state.legacy), null, 2)}\n`,
+    `${JSON.stringify(toTestRegistrations(state.discovered), null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
   writeArtifact(
@@ -496,7 +496,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const state = await collectStaticState(root);
     expect(state.registrations).toBe(1);
     expect(state.baseline.items).toEqual([]);
-    expect(state.legacy.registered).toEqual([]);
+    expect(state.discovered.registered).toEqual([]);
     expect(state.criteriaState).toMatchObject({
       requirements: {
         entries: [{ id: CRITERIA_ID_FIXTURE, status: 'active' }],
@@ -596,7 +596,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const state = await collectStaticState(root);
     expect(state.registrations).toBe(1);
     expect(state.baseline.items).toHaveLength(0);
-    expect(state.legacy.registered).toEqual([
+    expect(state.discovered.registered).toEqual([
       expect.objectContaining({
         profile: 'isolated',
         caseId: 'isolated-render',
@@ -617,9 +617,9 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const before = Object.values(ARTIFACTS).map((file) =>
       readArtifact(root, file),
     );
-    expect(state.legacy.tests).toHaveLength(0);
+    expect(state.discovered.tests).toHaveLength(0);
     expect(
-      state.legacy.registered.map(({ profile }) => profile).sort(),
+      state.discovered.registered.map(({ profile }) => profile).sort(),
     ).toEqual(['app', 'app', 'isolated', 'storybook']);
     // 唯一のページは app の case が契約を満たすので、不足は無い。
     expect(state.baseline.items).toEqual([]);
@@ -725,7 +725,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
     const current = await collectStaticState(root);
     save(root, current);
-    const untagged = current.legacy.tests;
+    const untagged = current.discovered.tests;
     expect(
       untagged.map(({ profile, titlePath }) => [profile, titlePath]),
     ).toEqual([
@@ -754,7 +754,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
     const current = await collectStaticState(root);
     save(root, current);
-    const skipped = current.legacy.registered.find(
+    const skipped = current.discovered.registered.find(
       ({ titlePath }) => titlePath.at(-1) === 'second',
     );
     expect(
@@ -808,7 +808,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     await expect(check(state, 'f'.repeat(40))).rejects.toThrow();
   });
 
-  it('旧testの本文だけを変えて目録を更新しなければ陳腐化として失敗する', async () => {
+  it('tag 付き test の本文だけを変えて目録を更新しなければ陳腐化として失敗する', async () => {
     const { root, check } = await createFixture();
     await write(
       root,
@@ -871,12 +871,12 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const file = 'src/app/page.tsx';
     await write(first.root, file, '// 片方のコピーだけ変更');
     expect(commit(first.root)).not.toBe(second.base);
-    first.state.legacy.registered.length = 0;
+    first.state.discovered.registered.length = 0;
     expect(git(second.root, 'rev-parse', 'HEAD')).toBe(second.base);
     expect(await readFile(join(second.root, file))).toEqual(
       await readFile(join(seed.root, file)),
     );
-    expect(second.state.legacy.registered).toHaveLength(4);
-    expect(seed.state.legacy.registered).toHaveLength(4);
+    expect(second.state.discovered.registered).toHaveLength(4);
+    expect(seed.state.discovered.registered).toHaveLength(4);
   });
 });
