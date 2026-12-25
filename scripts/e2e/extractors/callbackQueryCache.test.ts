@@ -15,7 +15,14 @@ export declare class QueryClient {
   invalidateQueries(filters?: { queryKey?: readonly unknown[] }): Promise<void>;
   fetchQuery(options: unknown): Promise<unknown>;
 }
-export declare const environmentManager: { isServer(): boolean };`,
+export declare const environmentManager: { isServer(): boolean };
+type QueryResult = {
+  refetch(options?: { cancelRefetch?: boolean } | (() => unknown)): Promise<unknown>;
+  fetchNextPage(options?: { cancelRefetch?: boolean }): Promise<unknown>;
+  promise(): Promise<unknown>;
+};
+export declare const useQuery: (options: unknown) => QueryResult;
+export declare const useInfiniteQuery: (options: unknown) => QueryResult;`,
 };
 
 const resolutionOf = (source: string, extra: Record<string, string> = {}) => {
@@ -68,6 +75,62 @@ const observed = [handler];`,
         'src/fake-query.ts': `export class QueryClient {
   invalidateQueries() { return Promise.resolve(); }
 }`,
+      },
+    );
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('hookが返す取り直しと続きの取得を、到達先のない処理として通す', () => {
+    const resolution = resolutionOf(`
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { save } from './actions';
+const { fetchNextPage, refetch: reload } = useInfiniteQuery({});
+const { refetch } = useQuery({});
+const handler = async () => {
+  await save();
+  void fetchNextPage({ cancelRefetch: false });
+  void reload({ cancelRefetch: false });
+  void refetch();
+};
+const observed = [handler];`);
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it.each([
+    [
+      '取得をやり直す関数ではないもの',
+      'const { promise } = useQuery({});',
+      'promise()',
+    ],
+    [
+      '関数を渡した取り直し',
+      'const { refetch } = useQuery({});',
+      'refetch(later)',
+    ],
+    [
+      '既定値で置き換わりうる取り直し',
+      'const { refetch = later } = useQuery({});',
+      'refetch()',
+    ],
+  ])('hookの戻り値でも、%sは確定しない', (_, binding, call) => {
+    const resolution = resolutionOf(`
+import { useQuery } from '@tanstack/react-query';
+declare const later: () => Promise<unknown>;
+${binding}
+const handler = () => { void ${call}; };
+const observed = [handler];`);
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('同じ名前の自前のhookは、パッケージのhookとして扱わない', () => {
+    const resolution = resolutionOf(
+      `
+import { useQuery } from './fake-query';
+const { refetch } = useQuery();
+const handler = () => { void refetch(); };
+const observed = [handler];`,
+      {
+        'src/fake-query.ts': `export declare const useQuery: () => { refetch(): Promise<void> };`,
       },
     );
     expect(resolution).toMatchObject({ kind: 'unresolved' });

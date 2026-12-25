@@ -21,6 +21,7 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 
 - 確かめなくてよい呼び出し: 標準 lib の計算だけの型（`Math`・`URL`・`Date`・`Array` など。宣言が標準 lib にあるものだけ）、`useState`・`useOptimistic`・`setX` にその場の関数を渡す呼び出し、`preventDefault`・`stopPropagation`、`next/navigation` の `unstable_rethrow`（redirect の合図を投げ直すだけ）、`useRef` の DOM 要素の `focus`・`blur`、react-hook-form の `register('名前')` が渡す `onChange`（`register` に第2引数を渡したときは、独自の処理を足せるので未解決のまま）、jotai の書き込み atom のセッター（`atom(null, その場の関数)` で、相手が primitive atom のとき）。同じ名前を自作の型に置いても許さない。
 - nuqs の `useQueryState`・`useQueryStates` のセッターはローカルの状態として扱う。`shallow: false` でも同じで、URL の検索パラメーターを変えて同じページの Server Component を描き直すだけで、pathname も Action も変わらない。
+- TanStack Query の `useQuery`・`useInfiniteQuery` の戻り値から分割代入した `refetch`・`fetchNextPage` は、画面に出している取得をやり直す・続けるだけなので、`invalidateQueries` と同じく到達先を持たないものとして扱う。戻り値を変数に置いて `query.refetch()` と呼ぶ形は未解決のまま。
 - `error.tsx`・`global-error.tsx` の `retry`（`reset` はサーバーから取り直さないので扱わない）、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
 - 同じプロジェクトのフックの戻り値（return が1つの object literal で、spread・計算キーが無いもの）、`useCallback`・`useEffectEvent` に渡したその場の関数。
 - 同じファイルの export しない補助関数の引数の呼び出し。参照がすべてそのファイルの直接の呼び出しで、引数が書き換えられないときだけ。UI は呼び出しごとに、その呼び出しが渡したその場の関数だけをたどる（全呼び出し元の和集合にはしない）。core は全呼び出し元がその場の関数を渡すときだけ診断を出さず、引数に渡した関数参照への辺は残す。

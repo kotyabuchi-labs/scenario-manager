@@ -1,0 +1,64 @@
+[
+  {
+    "target": "api:src/app/api/scenarios/[id]/reviews/route.ts#GET",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "未ログインで高評価順・低評価順を指定すると、評価の無いレビューを最後に、評価が同じものは投稿の新しい順に返す。最後に表示したレビューの並びの値を渡すと、評価や投稿の日時が同じレビューがあっても、どの並び順でもその次からを重なりも抜けもなく返す。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
+          "src/app/api/scenarios/[id]/reviews/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/api/scenarios/[id]/reviews/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "未ログインで並び順と続きの位置を指定したGETに、HTTP 200とCache-Control: private, no-storeで、そのシナリオのレビューを返す。条件が正しくないときの400と、取得に失敗したときの503は、routeの単体テストで確かめる。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-review.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
+          "src/app/api/scenarios/[id]/reviews/route.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

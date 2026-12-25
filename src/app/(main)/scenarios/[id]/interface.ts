@@ -59,43 +59,25 @@ type UserPreference = {
   hadScenario: boolean;
 };
 
-// レビューソートオプション
-type ReviewSortOption = 'newest' | 'rating_high' | 'rating_low';
+/** 一度に読み込むレビューの件数 */
+const REVIEW_PAGE_SIZE = 10;
 
-// レビューフィルタオプション
-type ReviewFilterOption = 'all' | 'with_rating' | 'hidden';
+// レビューの並び順
+const REVIEW_SORT_OPTIONS = ['newest', 'rating_high', 'rating_low'] as const;
+type ReviewSortOption = (typeof REVIEW_SORT_OPTIONS)[number];
 
-// ページデータ
-type ScenarioDetailPageData = {
-  scenario: ScenarioDetail;
+/** 続きの読み込みで「ここまで表示した」ことを伝える、最後のレビューの並びの値 */
+type ReviewCursor = Pick<UserReview, 'userReviewId' | 'createdAt' | 'rating'>;
+
+/** レビューの一覧の1ページ */
+type ReviewPage = {
   reviews: ReviewWithUser[];
-  sessions: SessionWithKeeper[];
-  videoLinks: VideoLinkWithSession[];
-  userPreference: UserPreference | null;
+  /** 件数だけを取得できなかったときは null */
+  totalCount: number | null;
+  hasMore: boolean;
 };
 
-// コンポーネントProps
-type ReviewListProps = {
-  reviews: ReviewWithUser[];
-  currentUserId?: string;
-  hiddenReviewIds: string[];
-  showHiddenReviews: boolean;
-  sortOption: ReviewSortOption;
-  onSortChange: (sort: ReviewSortOption) => void;
-  onToggleHidden: () => void;
-  onHideReview: (reviewId: string) => void;
-  onShowReview: (reviewId: string) => void;
-};
-
-type SessionCardProps = {
-  session: SessionWithKeeper;
-};
-
-type VideoCardProps = {
-  video: VideoLinkWithSession;
-  showSpoiler: boolean;
-};
-
+export { REVIEW_PAGE_SIZE, REVIEW_SORT_OPTIONS };
 export type {
   Scenario,
   ScenarioSystem,
@@ -110,9 +92,6 @@ export type {
   ScenarioDetail,
   UserPreference,
   ReviewSortOption,
-  ReviewFilterOption,
-  ScenarioDetailPageData,
-  ReviewListProps,
-  SessionCardProps,
-  VideoCardProps,
+  ReviewCursor,
+  ReviewPage,
 };

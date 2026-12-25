@@ -1,7 +1,9 @@
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
+import { mockScenarioReviews } from '../../../../../../.storybook/mocks/scenarioReviews';
+import { REVIEW_PAGE_SIZE } from '../interface';
 import { ReviewSection } from './ReviewSection';
-import { reviewFixtures } from './ScenarioDetailPanel/fixtures';
+import { reviewFixtures, reviewPageOf } from './ScenarioDetailPanel/fixtures';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -21,11 +23,11 @@ const meta = {
   },
   args: {
     headingId: 'review-section-story-heading',
-    reviews: reviewFixtures,
-    totalCount: reviewFixtures.length,
+    firstPage: reviewPageOf(reviewFixtures),
     scenarioId: 'review-section-story',
     isPlayed: true,
   },
+  beforeEach: () => mockScenarioReviews(reviewFixtures),
   render: (args, { id }) => {
     const headingId = `${args.headingId}-${id}`;
     return (
@@ -43,26 +45,25 @@ export const Default: Story = { name: '既定' };
 
 export const EmptyNotPlayed: Story = {
   name: 'レビューなし（未プレイ）',
-  args: { reviews: [], totalCount: 0, isPlayed: false },
+  args: { firstPage: reviewPageOf([]), isPlayed: false },
 };
 
 export const EmptyPlayed: Story = {
   name: 'レビューなし（プレイ済み）',
-  args: { reviews: [], totalCount: 0 },
+  args: { firstPage: reviewPageOf([]) },
 };
 
 export const WithoutRole: Story = {
   name: '役割なし',
   args: {
-    reviews: [{ ...review, sessionId: null, role: null }],
-    totalCount: 1,
+    firstPage: reviewPageOf([{ ...review, sessionId: null, role: null }]),
   },
 };
 
 export const LongComment: Story = {
   name: '長文',
   args: {
-    reviews: [
+    firstPage: reviewPageOf([
       {
         ...review,
         user: { ...review.user, image: null },
@@ -72,16 +73,14 @@ export const LongComment: Story = {
           '次に遊ぶときは、今回あまり訪れなかった場所もじっくり探索してみたいです。準備に時間をかけたくない日にも、配布資料を順に確認すれば始めやすいと思います。',
         ].join('\n\n'),
       },
-    ],
-    totalCount: 1,
+    ]),
   },
 };
 
 export const Hidden: Story = {
   name: '非表示中',
   args: {
-    reviews: [review],
-    totalCount: 1,
+    firstPage: reviewPageOf([review]),
     scenarioId: hiddenScenarioId,
   },
   beforeEach: () => {
@@ -108,10 +107,67 @@ export const WithOwnReview: Story = {
 
 export const NoRatings: Story = {
   name: '評価なし',
-  args: { reviews: [{ ...review, rating: null }], totalCount: 1 },
+  args: { firstPage: reviewPageOf([{ ...review, rating: null }]) },
+};
+
+/** 「もっと見る」で読み切れる、2ページ分のレビュー */
+const manyReviews = Array.from({ length: 18 }, (_, index) => ({
+  ...review,
+  userReviewId: `many-${String(index).padStart(2, '0')}`,
+  rating: index % 6 === 5 ? null : 5 - (index % 5),
+  openComment: `${index + 1}件目の感想です。`,
+  createdAt: new Date(Date.UTC(2026, 5, 30 - index)).toISOString(),
+}));
+const firstPage = reviewPageOf(manyReviews.slice(0, REVIEW_PAGE_SIZE), {
+  totalCount: manyReviews.length,
+  hasMore: true,
+});
+
+const clickLoadMore: Story['play'] = async ({ canvasElement }) => {
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: 'もっと見る' }),
+  );
+};
+
+const selectHighestFirst: Story['play'] = async ({ canvasElement }) => {
+  await userEvent.click(
+    within(canvasElement).getByRole('combobox', { name: 'コメントの並び順' }),
+  );
+  await userEvent.click(
+    await screen.findByRole('option', { name: '高評価順' }),
+  );
 };
 
 export const WithLoadMore: Story = {
   name: 'もっと見る',
-  args: { totalCount: 18 },
+  args: { firstPage },
+  beforeEach: () => mockScenarioReviews(manyReviews),
+};
+
+export const LoadingMore: Story = {
+  name: '続きを読み込み中',
+  args: { firstPage },
+  beforeEach: () => mockScenarioReviews(manyReviews, { mode: 'pending' }),
+  play: clickLoadMore,
+};
+
+/** 「もう一度読み込む」を押すと、続きを読み込める。 */
+export const LoadMoreFailed: Story = {
+  name: '続きの読み込みに失敗',
+  args: { firstPage },
+  beforeEach: () => mockScenarioReviews(manyReviews, { mode: 'failedOnce' }),
+  play: clickLoadMore,
+};
+
+export const Sorting: Story = {
+  name: '並び替え中',
+  args: { firstPage },
+  beforeEach: () => mockScenarioReviews(manyReviews, { mode: 'pending' }),
+  play: selectHighestFirst,
+};
+
+export const CountUnavailable: Story = {
+  name: '件数の取得に失敗',
+  args: { firstPage: { ...firstPage, totalCount: null } },
+  beforeEach: () => mockScenarioReviews(manyReviews),
 };
