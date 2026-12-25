@@ -22,6 +22,7 @@ import {
   createScenarioDraft,
   getScenarioDraftNote,
   parseScenarioDraft,
+  type ScenarioDraft,
   toFormInput,
 } from './scenarioDraft';
 import { CREATE_FORM_TEXTS, EDIT_FORM_TEXTS } from './scenarioFormTexts';
@@ -65,10 +66,12 @@ export const ScenarioForm = ({
   const [isPending, startTransition] = useTransition();
   const [duplicate, setDuplicate] = useState<ScenarioDuplicate>();
   const { addMessage, clearOperation } = useSystemMessageActions();
-  const { draft, keepDraftForLogin, removeDraft } = useFormDraft({
+  const [draft, setDraft] = useState<ScenarioDraft>();
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: operation,
     parse: parseScenarioDraft,
     getNote: getScenarioDraftNote,
+    onRestore: (restored) => setDraft(restored),
   });
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 

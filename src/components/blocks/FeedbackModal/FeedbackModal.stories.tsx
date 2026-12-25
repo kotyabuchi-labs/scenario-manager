@@ -9,6 +9,7 @@ import {
 } from './actions';
 import { FeedbackModal } from './FeedbackModal';
 
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { Button } from '@/components/elements/button/button';
 import { FeedbackCategories } from '@/db/enum';
 import { err, ok } from '@/types/result';
@@ -195,6 +196,39 @@ export const LimitReachedOnSubmit: Story = {
       '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
     );
   },
+};
+
+export const LoginExpired: Story = {
+  name: '送るときにログインが切れていた',
+  decorators: [
+    (Story) => (
+      <AuthPromptProvider>
+        <Story />
+      </AuthPromptProvider>
+    ),
+  ],
+  beforeEach: () => {
+    mocked(createFeedbackAction).mockResolvedValueOnce(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+  },
+  play: async (context) => {
+    await submitFeedback(context);
+    const prompt = await getDialog(
+      context.canvasElement,
+      'ログイン / 新規登録',
+    );
+    await waitFor(() => expect(prompt).toBeVisible());
+    await expect(prompt).toHaveTextContent(
+      'ログインが切れたため、フィードバックを送れませんでした。',
+    );
+  },
+};
+
+export const LoginExpiredMobile: Story = {
+  ...LoginExpired,
+  name: '送るときにログインが切れていた（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
 export const Complete: Story = {

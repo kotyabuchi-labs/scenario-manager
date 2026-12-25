@@ -13,7 +13,6 @@ import {
   readRevisionFile,
   readRevisionLedger,
   resolveRevisions,
-  verifyBootstrapApproval,
 } from './trustedRevision';
 
 import { execFileSync } from 'node:child_process';
@@ -308,39 +307,4 @@ describe('Git objectからの比較元読込', () => {
       cause: expect.any(SyntaxError),
     });
   }, 15_000);
-});
-
-describe('bootstrapの外部承認', () => {
-  const approved = {
-    base: 'a'.repeat(40),
-    head: 'b'.repeat(40),
-    digest: 'c'.repeat(64),
-  };
-  it('正確なbase/head/digestだけを承認する', () => {
-    expect(() =>
-      verifyBootstrapApproval(approved, JSON.stringify(approved)),
-    ).not.toThrow();
-  });
-  it.each([
-    'base',
-    'head',
-    'digest',
-  ] as const)('%s変更後の古い承認を拒否する', (field) => {
-    expect(() =>
-      verifyBootstrapApproval(
-        { ...approved, [field]: 'd'.repeat(field === 'digest' ? 64 : 40) },
-        JSON.stringify(approved),
-      ),
-    ).toThrow('一致');
-  });
-  it.each([
-    undefined,
-    '',
-    'true',
-    '{',
-    JSON.stringify({ bootstrap: true }),
-    JSON.stringify({ ...approved, bootstrap: true }),
-  ])('欠落・不正・flagだけの承認を拒否する: %s', (raw) => {
-    expect(() => verifyBootstrapApproval(approved, raw)).toThrow();
-  });
 });

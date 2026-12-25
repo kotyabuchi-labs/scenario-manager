@@ -1,3 +1,4 @@
+import { simulatePageReload } from '@storybook-mocks/pageReload';
 import { expect, mocked, screen, waitFor, within } from 'storybook/test';
 
 import {
@@ -206,6 +207,7 @@ export const MobileLoginExpired: Story = {
 export const Restored: Story = {
   name: 'ログインし直して入力が戻った',
   beforeEach: () => {
+    simulatePageReload();
     saveFormDraft('scenario-create', pageStoryUser.userId, {
       values: { ...filledValues, scenarioImageUrl: undefined },
       hadImage: true,

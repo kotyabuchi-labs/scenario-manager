@@ -49,7 +49,7 @@ export const SaveFailed: Story = {
   name: '保存失敗',
   beforeEach: () => {
     mocked(updateStatusAction).mockResolvedValue(
-      err(new Error('保存に失敗しました')),
+      err({ message: '保存に失敗しました' }),
     );
   },
   play: async ({ canvas, userEvent }) => {

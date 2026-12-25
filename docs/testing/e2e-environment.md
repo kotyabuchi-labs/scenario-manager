@@ -54,12 +54,12 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 
 ## クラウドのコンテナで回す
 
-Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:legacy:local` などの Docker を使う段を回せる。PC では使わない。
+Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:shared-seed:local` などの Docker を使う段を回せる。PC では使わない。
 
 - スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `ghcr.io/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
 - ほかに、dockerd の起動、Supabase CLI の `~/.local/bin` への導入、Playwright が期待する版の名前でコンテナ同梱の Chromium を `~/.cache/ms-playwright` にリンクする（runner は `PLAYWRIGHT_BROWSERS_PATH` を子プロセスへ渡さないため）。
 - Node は CI と同じ 24.12.0 を nodejs.org から取り、`PATH` の先頭に置く。
-- 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:legacy:local --project chromium` が成功した。
+- 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:shared-seed:local --project chromium` が成功した。
 
 ## 証跡と秘密値
 

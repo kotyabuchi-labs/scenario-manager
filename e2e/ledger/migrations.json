@@ -752,6 +752,16 @@
       ]
     },
     {
+      "base": "a73574427d4d3259b407b5bab7488f7938f2e6bc",
+      "policy": [
+        {
+          "deltaId": "783cbee9ac3d59e7a15f354d0c59eab54189d96ad31987435bd9362274d229b0",
+          "reason": "ログインが切れて参加申請を送れなかったときの表示を、ダイアログの中の文から、ログインの案内と入力の復元に変えた（#241）",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        }
+      ]
+    },
+    {
       "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
       "policy": [
         {
@@ -1753,31 +1763,6 @@
           "deltaId": "f20c705ced48db9dd846d2619da9bd0a07310ab907858e2ddfc2c04e0394aace",
           "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
           "reference": "e2e/ledger/scenarios/session-journey.json"
-        }
-      ]
-    },
-    {
-      "base": "94a1a572467ec0c8c7ebe93d27d9f363f9fc429d",
-      "policy": [
-        {
-          "deltaId": "7393e94853bef5fe8d67cee11d6422bc3e0057b11b09bf3ec7e06290e23962f9",
-          "reason": "未ログインの確認を登録のActionの中に移したので、根拠のファイルを差し替えた。期待の文章は変えていない。",
-          "reference": "src/app/(main)/scenarios/new/actions.ts"
-        },
-        {
-          "deltaId": "86f20e51e7d68dce02a0783d5c03e0bb592f50e7669fa987c07c9f2235e7851c",
-          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
-          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
-        },
-        {
-          "deltaId": "cd19646cd9596f21ace04fd4980c6d1ae972a0216d884a5186c9dd42c1f6211c",
-          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
-          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
-        },
-        {
-          "deltaId": "eb7619878910fdf7f7b0d83ef8ac16ce9a1eb23d38ee18ccfa13489f41448e09",
-          "reason": "重複の拒否に既にあるシナリオのIDを返すことと末尾の / を区別しないこと、失敗した登録の画像を消すことの期待を書き足し、根拠のファイル名の変更に合わせた。今までの期待はそのまま残し、確かめる範囲を狭めていない。",
-          "reference": "e2e/ledger/scenarios/scenario-create.json"
         }
       ]
     }

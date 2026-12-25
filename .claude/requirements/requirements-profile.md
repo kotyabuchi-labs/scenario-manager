@@ -370,7 +370,7 @@
 - id: profile.update.failure
   kind: behavior
   status: active
-  statement: ユーザーIDの重複以外の理由で更新に失敗すると、状態に「プロフィールの更新に失敗しました」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
+  statement: ユーザーIDの重複とログインが切れていたこと以外の理由で更新に失敗すると、状態に「プロフィールの更新に失敗しました」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
 - id: profile.dm.save-failure
   kind: behavior
   status: active

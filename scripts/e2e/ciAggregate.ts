@@ -70,7 +70,6 @@ export const aggregateCiVerification = async (
     readCiArtifact(root, 'plan/static.json'),
     manifest,
     {
-      bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
       inventory,

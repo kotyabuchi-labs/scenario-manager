@@ -1,11 +1,9 @@
 import { isNil } from 'ramda';
-import { z } from 'zod';
 
 import { parseGithubEvent, resolveGithubEventPolicy } from './githubEvent';
 import {
   assertGitCommit,
   gitObjectFormat,
-  gitShaSchema,
   readGitBlobs,
   resolveGitCommit,
 } from './gitObjects';
@@ -17,12 +15,6 @@ import { readFile } from 'node:fs/promises';
 
 import type { GithubEventPolicy } from './githubEventSchema';
 import type { GitObjectFormat } from './gitObjects';
-
-const approvalSchema = z.strictObject({
-  base: gitShaSchema,
-  head: gitShaSchema,
-  digest: z.string().regex(/^[a-f0-9]{64}$/),
-});
 
 type ResolvedRevisions =
   | { base: string; head: string; mode: 'local' }
@@ -219,21 +211,4 @@ export const readRevisionLedger = async (root: string, revision: string) => {
     contracts: readCollection(contracts),
     scenarios: readCollection(scenarios),
   });
-};
-
-/** PR内flagではなく管理者が別途承認した、現在のbase/head/内容digestへ限定する。 */
-export const verifyBootstrapApproval = (
-  input: z.input<typeof approvalSchema>,
-  raw: string | undefined,
-) => {
-  if (isNil(raw) || !raw.trim())
-    throw new Error('初回baselineの外部承認が必要です');
-  const expected = approvalSchema.parse(input);
-  const approved = approvalSchema.parse(JSON.parse(raw));
-  if (
-    expected.base !== approved.base ||
-    expected.head !== approved.head ||
-    expected.digest !== approved.digest
-  )
-    throw new Error('初回baselineの承認とbase/head/digestが一致しません');
 };

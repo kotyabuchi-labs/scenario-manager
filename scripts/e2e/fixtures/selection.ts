@@ -1,6 +1,6 @@
 import { type Inventories, mergeImpactGraphs } from '../impactGraph';
-import { legacyKey } from '../legacy';
 import { loadImpactRules } from '../loadImpactRules';
+import { registrationKey } from '../testRegistrationDiscovery';
 import { verificationFixture } from './verification';
 
 import type { Ledger } from '../../../e2e/ledger/schema';
@@ -244,7 +244,7 @@ export const impactFixture = () => {
         file: 'e2e/sample.spec.ts',
         project: 'desktop',
         reason: '直列',
-        testKeys: appBusiness.map(({ test }) => legacyKey('app', test)),
+        testKeys: appBusiness.map(({ test }) => registrationKey('app', test)),
       },
     ],
   };

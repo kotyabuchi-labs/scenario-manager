@@ -15,7 +15,7 @@ test(
   async ({ page }) => {
     const list = new FeedbackPage(page);
     await list.goto();
-    const card = list.getCardLinkForLegacySeed();
+    const card = list.getCardLinkForSharedSeed();
     await expect(card).toBeVisible();
     const title = (await card.innerText()).trim();
     await card.click();

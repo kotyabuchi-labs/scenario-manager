@@ -6,11 +6,15 @@ import type { AuthPromptRequest } from './authPromptContext';
  */
 export const createLoginExpiredRequest = (
   summary: string,
-  { isInputKept }: { isInputKept: boolean },
+  {
+    isInputKept,
+    finalFocusRef,
+  }: { isInputKept: boolean } & Pick<AuthPromptRequest, 'finalFocusRef'>,
 ): AuthPromptRequest => {
   const kept = isInputKept ? '入力した内容は残っています。' : '';
   return {
     message: `ログインが切れたため、${summary}。${kept}ログインしてから、もう一度お試しください。`,
     isLoginExpired: true,
+    finalFocusRef,
   };
 };

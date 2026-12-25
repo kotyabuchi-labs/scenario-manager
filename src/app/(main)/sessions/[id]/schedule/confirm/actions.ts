@@ -11,11 +11,12 @@ import { replaceConfirmedScheduleTimeBlocks } from './adapter';
 import { confirmScheduleTimeBlocksSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
-import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ConfirmedScheduleTimeBlockRow } from '../availability/interface';
 import type { ConfirmScheduleTimeBlocksValues } from './schema';
 
@@ -24,7 +25,7 @@ const logger = getAppLogger(['app', 'sessions']);
 export const confirmScheduleTimeBlocksAction = async (
   sessionId: string,
   data: ConfirmScheduleTimeBlocksValues,
-): Promise<Result<ConfirmedScheduleTimeBlockRow[], ActionFailure>> => {
+): Promise<Result<ConfirmedScheduleTimeBlockRow[], SaveFailure>> => {
   const failureMessage =
     '日程を保存できませんでした。時間を置いて再試行してください';
   try {

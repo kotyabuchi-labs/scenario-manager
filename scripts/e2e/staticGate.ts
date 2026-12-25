@@ -1,7 +1,6 @@
 import { isNil } from 'ramda';
 
 import {
-  baselineDigest,
   baselineSchema,
   buildPendingItems,
   checkBaseline,
@@ -33,8 +32,6 @@ import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { migrationsSchema } from './ledgerMigrationSchema';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
-import { buildLegacy } from './legacy';
-import { SKIPPING_ANNOTATIONS } from './legacyResults';
 import {
   findUnknownImpactReferences,
   IMPACT_RULES_PATH,
@@ -42,31 +39,26 @@ import {
 import { resolveMigrationBase } from './migrationBase';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
+import { SKIPPING_ANNOTATIONS } from './sharedSeedResults';
 import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState } from './surfaceGate';
 import { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
-import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { withSurfaceNodes } from './surfaceProjection';
+import { discoverTestRegistrations } from './testRegistrationDiscovery';
 import {
   TEST_REGISTRATIONS_PATH,
   toTestRegistrations,
 } from './testRegistrations';
-import {
-  readRevisionFile,
-  readRevisionLedger,
-  verifyBootstrapApproval,
-} from './trustedRevision';
+import { readRevisionFile, readRevisionLedger } from './trustedRevision';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
 import type { CommonSources } from './commonCriteria';
 import type { StaticCollection } from './prepareVerification';
 
 export const ARTIFACTS = {
-  // コミットしていた頃の目録の場所。UI初期移行の観測元（過去のコミット）を読むときだけ使う。
-  inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
   registrations: TEST_REGISTRATIONS_PATH,
   migrations: 'e2e/ledger/migrations.json',
@@ -98,7 +90,7 @@ export const collectStaticState = async (
     discover({
       root,
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     }),
     discover({
       root,
@@ -152,7 +144,7 @@ export const collectStaticState = async (
       inventory.diagnostics,
     ),
   });
-  const legacy = await buildLegacy(root, reports);
+  const legacy = await discoverTestRegistrations(root, reports);
   const commonState: CommonSources = {
     registrations: bindings.registrations,
     targets: readCommonTargets(root),
@@ -196,18 +188,12 @@ export const checkStaticState = async ({
   root,
   state,
   revisions,
-  bootstrapApproval,
   ledgerRebaselineApproval,
-  directory,
-  signal,
 }: {
   root: string;
   state: StaticState;
   revisions: { base: string; head: string; eventPolicy?: GithubEventPolicy };
-  bootstrapApproval?: string;
   ledgerRebaselineApproval?: string | undefined;
-  directory?: string;
-  signal?: AbortSignal;
 }) => {
   const policy = isNil(revisions.eventPolicy)
     ? undefined
@@ -266,94 +252,37 @@ export const checkStaticState = async ({
     ),
   );
   const baseText = readRevisionFile(root, revisions.base, ARTIFACTS.baseline);
-  if (isNil(baseText) && staticBase?.kind === 'self')
-    throw new Error('固定HEADに保存済みbaselineがありません');
-  const isBootstrap = isNil(baseText);
-  const eventLedger = await readRevisionLedger(root, revisions.base);
-  const eventMigrationText = readRevisionFile(
+  const baseLedger = await readRevisionLedger(root, revisions.base);
+  const baseMigrationText = readRevisionFile(
     root,
     revisions.base,
     ARTIFACTS.migrations,
   );
-  const eventRegistrationsText = readRevisionFile(
-    root,
-    revisions.base,
-    ARTIFACTS.registrations,
-  );
-  if (
-    policy?.event === 'pull_request' &&
-    isBootstrap !== isNil(eventRegistrationsText)
-  )
-    throw new Error('PRの比較元にはbaselineと登録目録の両方が必要です');
-  if (!isBootstrap && isNil(eventRegistrationsText))
-    throw new Error('baseの登録目録が欠落しています');
-
-  // キューの組の head は前もって分からないので、PR 用の初回承認（base・head を書く）を使えない。
-  if (policy?.event === 'merge_group' && isBootstrap)
+  const missingBase = [
+    ...(isNil(baseText) ? [ARTIFACTS.baseline] : []),
+    ...(isNil(readRevisionFile(root, revisions.base, ARTIFACTS.registrations))
+      ? [ARTIFACTS.registrations]
+      : []),
+    ...(isNil(baseLedger) ? ['e2e/ledger の契約台帳'] : []),
+  ];
+  // 前の2条件は missingBase に含まれる。型を絞るためだけに並べる。
+  if (isNil(baseText) || isNil(baseLedger) || missingBase.length > 0)
     throw new Error(
-      'マージキューの比較元にbaselineがありません。初回導入はキューを通さずに行ってください',
+      `比較元（${revisions.base}）に台帳の保存物がありません: ${missingBase.join(', ')}。比較元には台帳を含むコミット（例: origin/develop との merge-base）を指定してください`,
     );
-  if (isNil(baseText)) {
-    // PRとローカル初回導入にも、固定した比較元・HEAD・baselineの承認が必要。
-    verifyBootstrapApproval(
-      {
-        base: revisions.base,
-        head: revisions.head,
-        digest: baselineDigest(head),
-      },
-      bootstrapApproval,
-    );
-    issues.push(
-      ...checkBaseline({ base: head, head, current: state.baseline.items }),
-    );
-  } else {
-    if (isNil(eventLedger)) throw new Error('baseの契約台帳が欠落しています');
-    issues.push(
-      ...checkBaseline({
-        base: baselineSchema.parse(parseArtifact(baseText, ARTIFACTS.baseline)),
-        head,
-        current: state.baseline.items,
-      }),
-    );
-  }
+  issues.push(
+    ...checkBaseline({
+      base: baselineSchema.parse(parseArtifact(baseText, ARTIFACTS.baseline)),
+      head,
+      current: state.baseline.items,
+    }),
+  );
   let surface: Awaited<ReturnType<typeof checkSurfaceState>>;
   try {
-    surface = await checkSurfaceState({
-      root,
-      state,
-      revisions,
-      artifacts: ARTIFACTS,
-      ...(bootstrapApproval ? { bootstrapApproval } : {}),
-      ...(isNil(directory) ? {} : { directory }),
-      ...(isNil(signal) ? {} : { signal }),
-    });
-    if (isBootstrap && surface.addedDiagnostics.length)
-      throw new SurfacePendingSubsetError(surface.addedDiagnostics);
+    surface = await checkSurfaceState({ root, state, revisions });
   } catch (error) {
     // UI側の例外で、先に見つけたcore側の不一致を記録から落とさない。
     throw issues.length ? new StaticCoreIssuesError(issues, error) : error;
-  }
-
-  const historyBase = surface.receipt.surfaceMigrationHistory?.introductionSha;
-  let baseLedger = eventLedger;
-  let baseMigrationText = eventMigrationText;
-  if (!isNil(historyBase)) {
-    // 公開比較元にある実行義務は、固定導入の履歴で上書きしない。
-    if (
-      !isBootstrap ||
-      !isNil(eventLedger) ||
-      !isNil(eventMigrationText) ||
-      !isNil(eventRegistrationsText)
-    )
-      throw new Error('履歴再生の比較元に一部のcore台帳が存在します');
-    baseLedger = await readRevisionLedger(root, historyBase);
-    baseMigrationText = readRevisionFile(
-      root,
-      historyBase,
-      ARTIFACTS.migrations,
-    );
-    if (isNil(baseLedger) || isNil(baseMigrationText))
-      throw new Error('固定導入の履歴に契約台帳・移行記録が必要です');
   }
 
   const previousMigrations = isNil(baseMigrationText)
@@ -408,9 +337,8 @@ export const checkStaticState = async ({
     (entry) =>
       entry.base === migrationBase && !previousEntries.has(serialize(entry)),
   );
-  // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
   const policyDeltas = [
-    ...(isNil(baseLedger) ? [] : comparePolicy(baseLedger, state.ledger)),
+    ...comparePolicy(baseLedger, state.ledger),
     ...criteriaCoverage.downgraded.map(({ delta }) => delta),
     ...commonCoverage.narrowed,
   ].sort((left, right) => left.id.localeCompare(right.id));
@@ -478,32 +406,27 @@ export const checkStaticState = async ({
           'app の test に skip・fixme・失敗を期待する印は付けられません。直すか、test を消して契約・case の実行条件を外してください。',
       })),
   );
-  if (!isBootstrap) {
-    const core = issues
-      .filter(isNewSourceDiagnostic)
-      .map(({ subject }) => subject);
-    try {
-      verifyLedgerRebaselineApproval(
-        { core, surface: surface.addedDiagnostics.map(surfacePendingKey) },
-        ledgerRebaselineApproval,
-        surface.addedDiagnostics,
-      );
-    } catch (error) {
-      throw issues.length > core.length
-        ? new StaticCoreIssuesError(issues, error)
-        : error;
-    }
+  const core = issues
+    .filter(isNewSourceDiagnostic)
+    .map(({ subject }) => subject);
+  try {
+    verifyLedgerRebaselineApproval(
+      { core, surface: surface.addedDiagnostics.map(surfacePendingKey) },
+      ledgerRebaselineApproval,
+      surface.addedDiagnostics,
+    );
+  } catch (error) {
+    throw issues.length > core.length
+      ? new StaticCoreIssuesError(issues, error)
+      : error;
   }
   state.surfaceChanges?.assertUnchanged();
   return {
     ...surface.receipt,
-    issues: isBootstrap
-      ? issues
-      : issues.filter((issue) => !isNewSourceDiagnostic(issue)),
+    issues: issues.filter((issue) => !isNewSourceDiagnostic(issue)),
     policyDeltas,
     criteriaCoverage,
     commonCoverage,
-    isBootstrap,
   };
 };
 

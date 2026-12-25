@@ -320,7 +320,7 @@
       },
       {
         "caseId": "session-application-signed-out",
-        "title": "ログインが切れてから申請を送ると、理由がダイアログに出て、申請は作られない",
+        "title": "ログインが切れてから申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る",
         "status": "implemented",
         "layer": "browser",
         "fixture": "session-application",

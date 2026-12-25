@@ -6,12 +6,13 @@ import * as styles from './styles';
 import { Button } from '@/components/elements/button/button';
 
 import type { Route } from 'next';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 type WorkspaceStickyBarProps = {
   summary: ReactNode;
   primaryActionLabel: string;
   onPrimaryAction?: (() => void) | undefined;
+  primaryActionRef?: Ref<HTMLButtonElement> | undefined;
   primaryDisabled?: boolean | undefined;
   cancelHref?: Route<string> | undefined;
   statusText?: string | undefined;
@@ -25,6 +26,7 @@ export const WorkspaceStickyBar = ({
   summary,
   primaryActionLabel,
   onPrimaryAction,
+  primaryActionRef,
   primaryDisabled = false,
   cancelHref,
   statusText,
@@ -74,6 +76,7 @@ export const WorkspaceStickyBar = ({
           ) : null}
 
           <Button
+            ref={primaryActionRef}
             type="button"
             status="primary"
             onClick={onPrimaryAction}

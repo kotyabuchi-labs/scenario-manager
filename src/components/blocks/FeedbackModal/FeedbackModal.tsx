@@ -35,8 +35,18 @@ import {
 } from './actions';
 import { ElementField } from './ElementField';
 import { ElementPicker } from './elementPicker/ElementPicker';
+import {
+  createFeedbackDraft,
+  getFeedbackDraftNote,
+  parseFeedbackDraft,
+} from './feedbackDraft';
 import { toFeedbackFormData } from './feedbackFormData';
-import { EDIT_FAILED_MESSAGE, POST_FAILED_MESSAGE } from './messages';
+import {
+  EDIT_FAILED_MESSAGE,
+  EDIT_FAILED_SUMMARY,
+  POST_FAILED_MESSAGE,
+  POST_FAILED_SUMMARY,
+} from './messages';
 import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
@@ -49,6 +59,8 @@ import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { ReactNode } from 'react';
 import type { DescribedElement } from './elementPicker/describeElement';
@@ -193,6 +205,16 @@ export const FeedbackModal = ({
     });
   }, [editCategory, editTitle, editDescription, reset]);
 
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: isEditMode ? `feedback-edit:${editTarget.feedbackId}` : 'feedback',
+    parse: parseFeedbackDraft,
+    getNote: getFeedbackDraftNote,
+    onRestore: ({ values }) => {
+      reset(values, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
+
   const category = watch('category');
   const screenshot = watch('screenshot');
   const element = watch('element');
@@ -228,6 +250,13 @@ export const FeedbackModal = ({
               data.element ?? null,
             );
 
+        if (!result.success && isLoginExpired(result.error)) {
+          keepDraftForLogin(
+            isEditMode ? EDIT_FAILED_SUMMARY : POST_FAILED_SUMMARY,
+            createFeedbackDraft(data),
+          );
+          return;
+        }
         if (!result.success) {
           setServerError(result.error.message);
           return;
@@ -237,6 +266,7 @@ export const FeedbackModal = ({
         return;
       }
 
+      removeDraft();
       setIsSubmitted(true);
       onSuccess?.();
     });

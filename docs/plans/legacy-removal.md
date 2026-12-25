@@ -147,17 +147,18 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 - `surfaceReceipt.ts`・`surfaceMigrationOrigin.ts` の旧目録の parse と、v1 成果物の一覧の旧目録も外した
 
 ### Step 8-2. PR の初回導入の承認を消す（別の PR）
-- [ ] 完了
+- [x] 完了
 - `staticGate.ts` の `bootstrapApproval`、`ledgerCheck.ts`・`ciPlan.ts`・`ciShard.ts`・`ciAggregate.ts`・`prepareChangedVerification.ts` と `test.yml` の `E2E_LEDGER_BOOTSTRAP_APPROVAL`。Batch 6 で CI の固定 smoke が比較元の目録を必須にしたので、CI では使い道が無い
 - 承認が無くなると、UI 初期移行の固定祖先へ戻る経路（`surfaceMigrationOrigin.ts`・`surfaceGate.ts` の `checkHistoricalMigration`・`surfaceReceipt.ts` の初期移行の照合）も通れなくなるので、同じ PR で消す。8-1 と合わせると30ファイルを超えるため PR を分けた
 - `impactRulesSchema.ts` の `legacyPaths` の欄もここで消す
+- 実際に消したもの: 履歴の再生（`surfaceMigrationReplay`・`surfaceMigrationReplayProcess`・`surfaceReplayFailure`・`surfaceMigrationHistory`・`surfaceHistoryCheck`）、CI の Linux の「固定履歴の再生」の段と成果物、静的証拠の `isBootstrap`、manifest の `surfaceMigrationHistoryDigest`、CI の失敗の公開診断の `surfaceReplay`。比較元に台帳の保存物（baseline・登録目録・契約台帳）か UI 不足と移行記録が無ければ、どのイベントでも止める
 
 ### Review Checkpoint: Batch 8（区切り。比較元は Batch 7 の開始時）
 
 ## Batch 9: 共有 seed の fixture と Playwright 設定の改名
 
 ### Step 9-1. fixture と設定ファイル
-- [ ] 完了
+- [x] 完了
 - `e2e/fixtures/legacy*.ts` → `sharedSeed*.ts`、`playwright.shared-seed.config.ts`、`sharedSeedSetup.ts`、環境変数・owner の caseId・`test-results/shared-seed`、対応するテストと `tdd-workflow.md`
 
 ### Review Checkpoint: Batch 9（区切りでまとめる（区切り: Batch 11））
@@ -165,12 +166,12 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 10: runner と目録のモジュールの改名
 
 ### Step 10-1. runner
-- [ ] 完了
+- [x] 完了
 - `runLegacy` → `runSharedSeed`、`legacyProjectRun`・`legacySelection`・`legacyResults`・`legacySourceGuard` → `sharedSeed*`、`package.json` のコマンド、ログの接頭辞
 
 ### Step 10-2. 目録（ファイル数が多ければ別の PR）
-- [ ] 完了
-- `legacy.ts` の残り（列挙と key）→ `testRegistrations.ts`、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
+- [x] 完了
+- `legacy.ts` の残り（列挙と key）→ `testRegistrationDiscovery.ts`（保存した目録の形を持つ `testRegistrations.ts` とは、Playwright の列挙から作る処理で責務が違うので分けた）、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
 - `ciBootstrap.ts` → `ciSmokeReference.ts`（Batch 6 で bootstrap の処理が無くなり、固定 smoke の照合だけが残った）
 
 ### Review Checkpoint: Batch 10（区切りでまとめる（区切り: Batch 11））

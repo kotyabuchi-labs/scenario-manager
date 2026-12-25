@@ -1,14 +1,13 @@
 import { isNil } from 'ramda';
 
-import { readCiSmokeReference } from './ciBootstrap';
 import { createCiCheckError } from './ciCheckFailure';
 import { ciWorkflowSchema } from './ciPartitionSchema';
+import { readCiSmokeReference } from './ciSmokeReference';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
 import {
   assertCiStaticReport,
   type CiStaticBinding,
   type CiStaticReportOptions,
-  digestCiSurfaceHistory,
 } from './ciStaticReport';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
@@ -40,18 +39,8 @@ export const readCiLedgers = async (
   binding: CiStaticBinding,
   options: CiStaticReportOptions,
 ) => {
-  const staticReport = assertCiStaticReport(
-    root,
-    rawStaticReport,
-    policy,
-    binding,
-    options,
-  );
-  const historyDigest = digestCiSurfaceHistory(staticReport);
+  assertCiStaticReport(root, rawStaticReport, policy, binding, options);
   return {
-    ...(isNil(historyDigest)
-      ? {}
-      : { surfaceMigrationHistoryDigest: historyDigest }),
     ledger: await loadLedger(root),
     legacy: testRegistrationsSchema.parse(
       parseArtifact(

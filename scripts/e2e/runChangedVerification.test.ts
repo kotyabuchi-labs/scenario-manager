@@ -159,7 +159,6 @@ const prepare = (path: string, forceFull = false) => {
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
       commonCoverage: emptyCommonCoverage(),
-      isBootstrap: false,
       baselineDigest: 'e'.repeat(64),
       registrations: 55,
       pendingItems: 0,

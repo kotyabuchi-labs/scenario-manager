@@ -14,8 +14,16 @@ const value = { title: '深海卓' };
 const HOUR = 60 * 60 * 1000;
 const take = (userId = 'viewer') => takeFormDraft('session', userId);
 
+/** いまの時刻に、ページを読み込み直したことにする */
+const openPage = () =>
+  vi.spyOn(performance, 'timeOrigin', 'get').mockReturnValue(Date.now());
+
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-25T00:00:00Z') });
+  // 特に断らなければ、残したあとにページを読み直したことにする
+  vi.spyOn(performance, 'timeOrigin', 'get').mockReturnValue(
+    Number.POSITIVE_INFINITY,
+  );
   window.localStorage.clear();
   window.history.replaceState(null, '', '/sessions/new?scenarioId=1');
 });
@@ -33,6 +41,16 @@ describe('書きかけの入力の保存', () => {
     expect(take()).toEqual(value);
     expect(take()).toBeUndefined();
     expect(window.localStorage).toHaveLength(0);
+  });
+
+  it('残したあとにページを読み直すまでは渡さず、ブラウザーに残しておく', () => {
+    openPage();
+    saveFormDraft('session', 'viewer', value);
+    expect(take()).toBeUndefined();
+    vi.advanceTimersByTime(HOUR);
+    openPage();
+    expect(take()).toEqual(value);
+    expect(take()).toBeUndefined();
   });
 
   it('ほかの利用者とほかのフォームには渡さない', () => {

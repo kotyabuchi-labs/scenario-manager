@@ -27,10 +27,22 @@ import {
   toUtc,
   WITHDRAWN,
 } from '@/__tests__/helpers/schedulePages';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { canLeave } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
+import type { PropsWithChildren } from 'react';
+
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: 'id-あき' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => router,
@@ -99,6 +111,7 @@ const addTimeBlock = async (start: string, end: string) => {
 };
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   return () => {
@@ -476,6 +489,79 @@ describe('日程の確定画面の操作', () => {
         ).toBe('選択中の日程と時間が重複しています');
         expect(selected()).toEqual(before);
       }
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開き、確認なしで離れられ、ログインし直すと選んだ日程が戻って確定できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+          'common.login-expired.leave',
+        ],
+      },
+    },
+    async () => {
+      confirmAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const user = userEvent.setup();
+      await open({ Wrapper: AuthPromptProvider });
+      await addTimeBlock('12-12T13:00', '12-12T16:00');
+      const added = selected();
+      expect(added).toHaveLength(1);
+      expect(closeTab()).toBe(false);
+      await user.click(confirmButton());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、日程を確定できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      // ログインの画面へ移るのを、保存していない変更の確認で止めない
+      expect(closeTab()).toBe(true);
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(selected()).toEqual(added));
+      await waitFor(() => expect(confirmButton()).toHaveFocus());
+
+      await open({ Wrapper: AuthPromptProvider });
+      await waitFor(() => expect(selected()).toEqual(added));
+      expect(closeTab()).toBe(false);
+      confirmAction.mockResolvedValueOnce(ok([CONFIRMED_ROW]));
+      await user.click(confirmButton());
+      await screen.findByText('確定日程を保存しました。');
+      const [first, second] = confirmAction.mock.calls;
+      expect(second).toEqual(first);
+    },
+  );
+
+  it(
+    'その間に確定日程が変わっていたら、選んだ日程を戻すときに確かめるよう伝える',
+    { meta: { criteria: ['common.login-expired.changed-note'] } },
+    async () => {
+      confirmAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const Wrapper = ({ children }: PropsWithChildren) => (
+        <AuthPromptProvider>
+          {children}
+          <SystemMessage />
+        </AuthPromptProvider>
+      );
+      await open({ Wrapper });
+      await addTimeBlock('12-12T13:00', '12-12T16:00');
+      const added = selected();
+      await userEvent.click(confirmButton());
+      await screen.findByRole('dialog');
+
+      await open({ Wrapper, confirmed: [['12-13T19:00', '12-13T20:00']] });
+
+      expect(
+        await screen.findByText(
+          'ログインの前に入力していた内容を戻しました。確定日程はその間に変わっています。確かめてから確定してください',
+        ),
+      ).toBeInTheDocument();
+      expect(selected()).toEqual(added);
     },
   );
 
