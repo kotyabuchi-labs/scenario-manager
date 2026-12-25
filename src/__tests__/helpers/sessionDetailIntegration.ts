@@ -31,6 +31,7 @@ export const PARTICIPATION_ACTIONS = {
   withdraw: `${ACTIONS}#withdrawFromSessionAction`,
   approve: `${REVIEW_ACTIONS}#approveApplicationAction`,
   reject: `${REVIEW_ACTIONS}#rejectApplicationAction`,
+  rejectAll: `${REVIEW_ACTIONS}#rejectAllApplicationsAction`,
 } as const;
 
 /** 名前で作ったセッションの行・参加者・リンクを、RLS と列の権限を通さずに読み直す道具を返す。 */

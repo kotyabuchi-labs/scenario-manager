@@ -148,6 +148,10 @@ export const approval_emptyTitle = css({
   color: 'text.title',
 });
 
+export const approval_bulkReject = css({
+  justifySelf: 'end',
+});
+
 /** 承認・拒否のあとに一覧の下へ出すお知らせ（空のときは隠し、読み上げの場所だけ残す） */
 export const approval_notice = css({
   justifySelf: 'center',

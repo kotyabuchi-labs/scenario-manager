@@ -27,6 +27,7 @@ type Tone = 'info' | 'success' | 'neutral';
 const TYPE_TONE = {
   APPLICATION_RECEIVED: 'info',
   APPLICATION_APPROVED: 'success',
+  APPLICATION_REJECTED: 'neutral',
   PARTICIPANT_ADDED: 'success',
   KEEPER_REPLACED: 'neutral',
   PARTICIPANT_WITHDRAWN: 'neutral',
@@ -72,7 +73,12 @@ export const NotificationRow = ({
           {view.title}
         </strong>
         {!isNil(view.detail) && (
-          <span data-part="detail" className={styles.notificationRow_detail}>
+          <span
+            data-part="detail"
+            className={styles.notificationRow_detail({
+              full: notification.type === 'APPLICATION_REJECTED',
+            })}
+          >
             {view.detail}
           </span>
         )}
