@@ -52,7 +52,7 @@ UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration
 
 保存先は `surface-pending.json` / `surface-migration.json`（抽出した目録はコミットしない）。あわせて登録済みtestの本文fingerprintを `legacy-tests.generated.json` へ同期する。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。無条件のv2初期化経路はない。
 
-初回公開のevent baseに台帳がない場合は、既存M1の外部bootstrap承認に加え、固定v1祖先がHEADの祖先であることを確認する。承認値を移行ファイルに書いて代用できない。この初回取り込みでは固定祖先を保持する必要がある。通常v2の比較やschedule/dispatchから初期化経路へ戻ることはできない。
+初回公開のevent baseに台帳がない場合は、既存M1の外部bootstrap承認に加え、固定v1祖先がHEADの祖先であることを確認する。承認値を移行ファイルに書いて代用できない。この初回取り込みでは固定祖先を保持する必要がある。通常v2の比較やdispatchから初期化経路へ戻ることはできない。
 
 ## 導入後の変更
 

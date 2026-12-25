@@ -9,12 +9,12 @@ import {
 } from './ciPartition';
 import {
   ciPartitionFixture,
-  developQueueFixture,
-  directFixture,
+  directGapFixture,
+  fullRunFixture,
+  mergeQueueFixture,
 } from './fixtures/ciPartition';
 import { githubEventPolicySchema } from './githubEventSchema';
 import { legacyKey } from './legacy';
-import { selectionReason } from './selectionSchema';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 describe('CIの有効計画とowner分割', () => {
@@ -82,23 +82,6 @@ describe('CIの有効計画とowner分割', () => {
     });
   });
 
-  it('PRでも変更選択がlegacyを要すれば全app登録と全legacy extrasを流す', () => {
-    const input = ciPartitionFixture();
-    input.changeDecision.mode = 'partial';
-    input.changeDecision.requestedRequiredKeys = [input.storyRow.key];
-    input.changeDecision.legacyPolicy = 'legacy-local';
-    input.changeDecision.reasons = [selectionReason('UNKNOWN_CHANGE')];
-    const { manifest, plans } = createCiPartitionManifest(input);
-    expect(plans['legacy-desktop'].requirements).toEqual([input.appRow]);
-    expect([
-      ...plans['legacy-desktop'].allowedExtraTests,
-      ...plans['legacy-mobile'].allowedExtraTests,
-    ]).toEqual(input.fullPlan.allowedExtraTests);
-    expect(manifest.projectionReasons.map(({ code }) => code)).toContain(
-      'LEGACY_REGRESSION_EXECUTION',
-    );
-  });
-
   it('保存manifestで空のlegacy-localに登録を足しても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
@@ -108,85 +91,38 @@ describe('CIの有効計画とowner分割', () => {
     );
   });
 
-  it('runner fallbackは元の判断を保持し、再射影で全件集合を保証する', () => {
+  it('runner fallbackを外した保存manifestは、再射影で拒否する', () => {
     const input = ciPartitionFixture();
-    const { manifest, plans } = createCiPartitionManifest({
+    const { manifest } = createCiPartitionManifest({
       ...input,
       runnerSelectionFallback: true,
     });
     expect(manifest.changeDecision).toEqual(input.changeDecision);
-    expect(manifest.effectivePlanDigest).toBe(manifest.fullPlanDigest);
-    expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
-    expect(validateCiPartitionManifest({ ...input, manifest })).toEqual({
-      manifest,
-      plans,
-    });
     const { runnerSelectionFallback: _fallback, ...withoutFallback } = manifest;
     expect(() =>
       validateCiPartitionManifest({ ...input, manifest: withoutFallback }),
     ).toThrow('分割と一致しません');
   });
 
-  it('appだけの変更でも非appの固定登録を保持し、shardをまたぐgroupを閉じる', () => {
+  it('PRの選択をたどった先にappの登録があれば拒否する', () => {
     const input = ciPartitionFixture();
     const appCase = input.appRow.claim?.caseId;
     const isolatedCase = input.isolatedRow.claim?.caseId;
     if (appCase === undefined || isolatedCase === undefined)
       throw new Error('fixture不足');
-    input.changeDecision.mode = 'partial';
-    input.changeDecision.requestedRequiredKeys = [input.appRow.key];
-    input.changeDecision.caseIds = [appCase];
-    input.changeDecision.reasons = [
-      selectionReason('TEST_FILE', { caseIds: [appCase] }),
-    ];
+    input.changeDecision.requestedRequiredKeys = [input.isolatedRow.key];
+    input.changeDecision.caseIds = [isolatedCase];
     input.ledger.executionGroups.push({
       id: 'cross-profile',
       caseIds: [appCase, isolatedCase],
       dependsOn: [],
     });
-    const { manifest, plans } = createCiPartitionManifest(input);
-    expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
-    expect(plans['legacy-desktop'].requirements).toEqual([input.appRow]);
-    expect([
-      ...plans['legacy-desktop'].allowedExtraTests,
-      ...plans['legacy-mobile'].allowedExtraTests,
-    ]).toEqual(input.fullPlan.allowedExtraTests);
-    expect(manifest.changeDecision?.requestedRequiredKeys).toEqual([
-      input.appRow.key,
-    ]);
-    expect(manifest.projectionReasons).toContainEqual(
-      expect.objectContaining({
-        code: 'EXECUTION_GROUP',
-        ruleIds: ['cross-profile'],
-      }),
-    );
+    expect(() => createCiPartitionManifest(input)).toThrow(/appの登録/u);
   });
 
-  it.each([
-    'push',
-    'schedule',
-    'workflow_dispatch',
-  ] as const)('%sでは分割の和が全登録・全legacy extrasと一致する', (event) => {
-    const input = ciPartitionFixture();
-    const { head } = input.eventPolicy;
-    const eventPolicy = githubEventPolicySchema.parse({
-      ...input.eventPolicy,
-      event,
-      eventRef: 'refs/heads/main',
-      staticBase:
-        event === 'push'
-          ? input.eventPolicy.staticBase
-          : { kind: 'self', sha: head },
-      impactBase: null,
-      execution: 'full-required',
-    });
-    const { manifest, plans } = createCiPartitionManifest({
-      ...input,
-      eventPolicy,
-      changeDecision: null,
-    });
+  it('全件では分割の和が全登録・全legacy extrasと一致する', () => {
+    const input = fullRunFixture();
+    const { manifest, plans } = createCiPartitionManifest(input);
     expect(manifest.effectivePlanDigest).toBe(
       digestVerificationPlan(input.fullPlan),
     );
@@ -206,8 +142,8 @@ describe('CIの有効計画とowner分割', () => {
     ]).toEqual(input.fullPlan.allowedExtraTests);
   });
 
-  it('developのキューではshardをすべて空にし、app登録と移行目録の照合は残す', () => {
-    const input = developQueueFixture();
+  it('キューではshardをすべて空にし、app登録と移行目録の照合は残す', () => {
+    const input = mergeQueueFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(Object.values(plans).every(isEmptyPlan)).toBe(true);
     // 全件を流していないことが、証跡のdigestの違いで分かる。
@@ -231,8 +167,8 @@ describe('CIの有効計画とowner分割', () => {
     expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
   });
 
-  it('develop向けのPRは選んだケースと固定smokeだけを流し、appを流さない', () => {
-    const input = directFixture();
+  it('PRは選んだケースと固定smokeだけを流し、appを流さない', () => {
+    const input = directGapFixture();
     input.changeDecision.requestedRequiredKeys = [input.isolatedRow.key];
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
@@ -248,8 +184,8 @@ describe('CIの有効計画とowner分割', () => {
     });
   });
 
-  it('develop向けのPRのrunner fallbackは、app以外の全件に広げる', () => {
-    const input = directFixture();
+  it('PRのrunner fallbackは、app以外の全件に広げる', () => {
+    const input = directGapFixture();
     const { manifest, plans } = createCiPartitionManifest({
       ...input,
       runnerSelectionFallback: true,
@@ -263,15 +199,10 @@ describe('CIの有効計画とowner分割', () => {
     );
   });
 
-  it('直接関係だけの選択はdevelop向けのPRに限り、main向けでは受け付けない', () => {
-    const direct = directFixture();
-    const main = ciPartitionFixture();
-    expect(() =>
-      createCiPartitionManifest({ ...direct, eventPolicy: main.eventPolicy }),
-    ).toThrow(/実行方針/u);
-    expect(() =>
-      createCiPartitionManifest({ ...main, eventPolicy: direct.eventPolicy }),
-    ).toThrow(/実行方針/u);
+  it('PRでは直接関係だけの選択以外を受け付けない', () => {
+    const input = ciPartitionFixture();
+    input.changeDecision.mode = 'docs-only';
+    expect(() => createCiPartitionManifest(input)).toThrow(/実行方針/u);
   });
 
   it('app必須のreplacementが移行目録から消えた場合は失敗する', () => {
@@ -281,11 +212,8 @@ describe('CIの有効計画とowner分割', () => {
   });
 
   it('runner依存のownerが異なる場合は必要登録を落とさず失敗する', () => {
-    const input = ciPartitionFixture();
+    const input = fullRunFixture();
     input.storyRow.dependencies.push(input.appRow.key);
-    input.changeDecision.fullPlanDigest = digestVerificationPlan(
-      input.fullPlan,
-    );
     expect(() => createCiPartitionManifest(input)).toThrow(/runner依存/u);
   });
 
@@ -358,7 +286,7 @@ describe('CI固定smokeの完全性', () => {
       .filter(({ claim }) => claim?.caseId === APP_SMOKE_CASE)
       .map(({ key }) => key);
     expect(smokeKeys).toHaveLength(14);
-    // PRの差分が docs だけなら app smoke は流さず、mainへのpush等の全件で流す
+    // PRの差分が docs だけなら app smoke は流さず、6時間ごとの全件で流す
     expect(manifest.fixedSmoke.requiredCaseIds).toEqual([
       'scenario-search-reset',
     ]);
@@ -368,8 +296,9 @@ describe('CI固定smokeの完全性', () => {
     );
     const eventPolicy = githubEventPolicySchema.parse({
       ...input.eventPolicy,
-      event: 'push',
-      eventRef: 'refs/heads/main',
+      event: 'workflow_dispatch',
+      eventRef: 'refs/heads/develop',
+      staticBase: { kind: 'self', sha: input.eventPolicy.head },
       impactBase: null,
       execution: 'full-required',
     });

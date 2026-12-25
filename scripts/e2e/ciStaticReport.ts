@@ -32,9 +32,6 @@ const reportSchema = z.object({
   eventPolicy: githubEventPolicySchema,
   issues: z.array(z.unknown()).length(0),
   isBootstrap: z.boolean(),
-  historicalComparison: z
-    .enum(['unavailable', 'baseline-not-introduced'])
-    .optional(),
   baselineDigest: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
@@ -66,26 +63,15 @@ export const assertCiStaticReport = (
   const baseline = baselineSchema.parse(
     parseArtifact(readArtifact(root, ARTIFACTS.baseline), ARTIFACTS.baseline),
   );
-  const base =
-    policy.staticBase.kind === 'push-bootstrap'
-      ? policy.head
-      : policy.staticBase.sha;
-  const missingBase = isNil(readRevisionFile(root, base, ARTIFACTS.baseline));
-  const isPushBootstrap = policy.staticBase.kind === 'push-bootstrap';
-  const isBootstrap = isPushBootstrap || missingBase;
-  const historicalComparison = isPushBootstrap
-    ? 'unavailable'
-    : policy.event === 'push' && missingBase
-      ? 'baseline-not-introduced'
-      : undefined;
+  const base = policy.staticBase.sha;
+  const isBootstrap = isNil(readRevisionFile(root, base, ARTIFACTS.baseline));
   if (
     !isDeepStrictEqual(report.eventPolicy, policy) ||
     report.head !== policy.head ||
     report.base !== base ||
     report.baselineDigest !== baselineDigest(baseline) ||
     report.isBootstrap !== isBootstrap ||
-    report.historicalComparison !== historicalComparison ||
-    (policy.staticBase.kind !== 'comparison' && missingBase)
+    (policy.staticBase.kind !== 'comparison' && isBootstrap)
   )
     throw new Error(
       'CI静的検査の由来が現在のイベント・baselineと一致しません。',
