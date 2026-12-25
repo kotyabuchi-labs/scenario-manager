@@ -66,12 +66,6 @@ export const legacyManifestSchema = z
       keys.add(entry.key);
     }
   });
-export const legacyMigrationSchema = z.strictObject({
-  from: text,
-  to: text,
-  reason: text,
-});
-
 /** 内部test IDとsource位置を除く、runner登録の恒久identity。 */
 export const legacyKey = (
   profile: string,
@@ -182,103 +176,5 @@ export const buildLegacy = async (
   return legacyManifestSchema.parse(manifest);
 };
 
-/** 信頼するbaseとの比較でlegacy除外の増加・変更・説明のない削除を検出する。 */
-export const checkLegacy = (
-  baseInput: LegacyManifest,
-  currentInput: LegacyManifest,
-  migrationInput: LegacyMigration[] = [],
-) => {
-  const base = legacyManifestSchema.parse(baseInput);
-  const current = legacyManifestSchema.parse(currentInput);
-  const migrations = z.array(legacyMigrationSchema).parse(migrationInput);
-  const issues: { code: string; key: string; message: string }[] = [];
-  const old = new Map(base.tests.map((entry) => [entry.key, entry]));
-  const now = new Map(current.tests.map((entry) => [entry.key, entry]));
-  const registered = new Map(
-    current.registered.map((entry) => [entry.key, entry]),
-  );
-  const fromKeys = new Set<string>();
-  const toKeys = new Set<string>();
-  const moved = new Map<string, LegacyMigration>();
-  for (const migration of migrations) {
-    if (fromKeys.has(migration.from) || toKeys.has(migration.to)) {
-      issues.push({
-        code: 'DUPLICATE_LEGACY_MIGRATION',
-        key: migration.from,
-        message: '移行元・先はそれぞれ一意に指定してください',
-      });
-      continue;
-    }
-    fromKeys.add(migration.from);
-    toKeys.add(migration.to);
-    if (
-      !old.has(migration.from) ||
-      now.has(migration.from) ||
-      old.has(migration.to) ||
-      (!now.has(migration.to) && !registered.has(migration.to))
-    ) {
-      issues.push({
-        code: 'UNUSED_LEGACY_MIGRATION',
-        key: migration.from,
-        message: '移行元または移行先に対応する変更がありません',
-      });
-      continue;
-    }
-    moved.set(migration.to, migration);
-  }
-  const metadata = (entry: LegacyManifest['tests'][number]) =>
-    JSON.stringify([
-      entry.fingerprint,
-      entry.expectedStatus,
-      entry.annotations.map((item) => JSON.stringify(item)).sort(),
-    ]);
-  for (const entry of current.tests) {
-    const migration = moved.get(entry.key);
-    const previous =
-      old.get(entry.key) ??
-      (!isNil(migration) ? old.get(migration.from) : undefined);
-    if (isNil(previous))
-      issues.push({
-        code: 'NEW_LEGACY',
-        key: entry.key,
-        message: '新しいtestにはcase/variant IDが必要です',
-      });
-    else if (
-      metadata(previous) !== metadata(entry) ||
-      (!isNil(migration) &&
-        (previous.profile !== entry.profile ||
-          previous.project !== entry.project ||
-          previous.repeatEachIndex !== entry.repeatEachIndex))
-    )
-      issues.push({
-        code: 'CHANGED_LEGACY',
-        key: entry.key,
-        message:
-          '本文・suite context・実行状態を変更したtestにはcase IDが必要です',
-      });
-  }
-  for (const entry of base.tests) {
-    if (
-      !now.has(entry.key) &&
-      !registered.has(entry.key) &&
-      ![...moved.values()].some((migration) => migration.from === entry.key)
-    ) {
-      issues.push({
-        code: 'REMOVED_LEGACY',
-        key: entry.key,
-        message: '旧testの削除にはcase移行または理由付き移動記録が必要です',
-      });
-    }
-  }
-  return issues.sort((a, b) =>
-    JSON.stringify(a) < JSON.stringify(b)
-      ? -1
-      : JSON.stringify(a) > JSON.stringify(b)
-        ? 1
-        : 0,
-  );
-};
-
 type LegacyManifest = z.infer<typeof legacyManifestSchema>;
-type LegacyMigration = z.infer<typeof legacyMigrationSchema>;
-export type { LegacyManifest, LegacyMigration };
+export type { LegacyManifest };

@@ -62,7 +62,7 @@ const fixture = () => {
   ];
   const result = results[0];
   if (isNil(result)) throw new Error('fixture不足');
-  const baselineExecution = legacyExecutionSchema.parse({
+  const localExecution = legacyExecutionSchema.parse({
     schemaVersion: 1,
     entries: [
       {
@@ -76,7 +76,7 @@ const fixture = () => {
     legacy,
     execution,
     results,
-    baselineExecution,
+    localExecution,
     entry,
     target,
     result,
@@ -105,15 +105,10 @@ describe('旧app登録のreplacement契約', () => {
     }
   });
 
-  it('置換行欠落と未対応の登録済みappを拒否する', () => {
+  it('置換行が無い登録済みappを拒否する', () => {
     const input = fixture();
     input.execution.entries = [];
-    expect(codes(input)).toEqual(
-      expect.arrayContaining([
-        'REGISTERED_APP_UNMAPPED',
-        'REMOVED_EXECUTION_ENTRY',
-      ]),
-    );
+    expect(codes(input)).toContain('REGISTERED_APP_UNMAPPED');
   });
 
   it.each([
@@ -222,21 +217,6 @@ describe('旧app登録のreplacement契約', () => {
     );
   });
 
-  it('一度固定したorigin、targetと旧fingerprintの基準変更を拒否する', () => {
-    for (const field of ['origin', 'replacement', 'fingerprint']) {
-      const input = fixture();
-      const baselineExecution = structuredClone(input.execution);
-      if (field === 'origin') input.entry.origin.revision = 'd'.repeat(40);
-      if (field === 'replacement') input.entry.replacement.binding = 'fake';
-      if (field === 'fingerprint') input.entry.fingerprint = 'd'.repeat(64);
-      expect(codes({ ...input, baselineExecution })).toContain(
-        field === 'fingerprint'
-          ? 'BASELINE_FINGERPRINT_CHANGED'
-          : 'REPLACEMENT_BASELINE_CHANGED',
-      );
-    }
-  });
-
   it('移動した登録の結果を旧key・旧fingerprintと現在fingerprintで照合する', () => {
     const input = fixture();
     input.target.file = 'e2e/sample.desktop.spec.ts';
@@ -310,7 +290,7 @@ describe('旧app登録のreplacement契約', () => {
     const input = fixture();
     input.legacy.tests = [input.entry.origin.registration];
     input.legacy.registered = [];
-    input.execution = input.baselineExecution;
+    input.execution = input.localExecution;
     expect(codes(input)).toContain('RESULT_ORIGIN_FINGERPRINT_MISMATCH');
   });
 });

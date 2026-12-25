@@ -14,8 +14,7 @@
           "reason": "消したページが無いことを確かめるテストは足さない規約なので、テストと結ぶ約束をやめた。404 になる動きは変えていない",
           "reference": ".claude/requirements/requirements-auth.md の auth.decision.removed-routes"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "5e895cea0714d4d0c9b8c1544206c4ca0c9f6674",
@@ -50,8 +49,7 @@
           "reason": "初回登録の第2手順をスキップしてもDM通知の確認を経て登録するため、スキップで完了する旧条件を取り下げる。追加情報の任意性は profile.signup.skip-to-notification で維持する。",
           "reference": ".claude/requirements/requirements-profile.md#profile.decision.signup-three-steps"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "01e24d8075ac05ca10f2e881159d7a5998598b71",
@@ -61,8 +59,7 @@
           "reason": "既存のGM操作表示の保証を維持したまま、旧日程遷移テストをcase ID付きへ移行して通常クリック後の到達URLも確認する。実画面の導線が/schedule/availabilityであることを確認したため、旧/schedule期待を修正し、保存・認可の保証は追加しない。",
           "reference": "e2e/ledger/scenarios/legacy-compatibility.json#legacy-session-schedule-navigation"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "3f23906ef12bfe7f6cf33d2bad1830f7973b39df",
@@ -77,8 +74,7 @@
           "reason": "既存のUI確定・再編集・別参加者表示を維持し、正常Actionを直接呼ぶintegrationでも実保存・利用者JWTでの再取得・再検証要求を確認する。browser必要4条件は削減せず、実Next cookie認証の正例を独立して追加する。",
           "reference": "e2e/ledger/scenarios/schedule.json#schedule-action-allow"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
@@ -147,499 +143,6 @@
           "deltaId": "ccd472df6d61d4a4ac2cf8b8ddf26fb0e503dd80a195427f7a43746d1c429f91",
           "reason": "認証済みの作成画面から実ブラウザーで詳細へ遷移してタイトルを照合する既存要件を保持し、Storybookのモックで1920pxと390pxの見出し表示を追加検証する。 刷新で旧E2Eを case へ移した際、セッションフローの参加者表示・戻るリンク・アクセシビリティの確認をこの要件の実行条件と期待に加えた。",
           "reference": "e2e/ledger/scenarios/responsive-page-stories.json#storybook-session-detail-shell"
-        }
-      ],
-      "legacy": [
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示では絞り込みとカード一覧がそれぞれスクロールし、続きのある端をぼかす\"],0]",
-          "reason": "単独一覧の余白とスクロール面が刷新され、絞り込みと一覧が別々にスクロールする。カードの先頭・途中・末尾と全表示時のぼかしを照合する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左にコンパクトな一覧、右に詳細の2ペインで開き、閉じると一覧へ戻る\"],0]",
-          "reason": "左のコンパクト一覧を280〜330px、右に詳細とする現行の2ペインを検査する。通常クリック後の見出しフォーカス、独立スクロール、一覧への戻りを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-          "reason": "動きを抑える設定、1360px、公開ゲストの操作とアニメーションなしの検査を維持する。PC専用実行ファイルへ移す。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-          "reason": "900pxで詳細だけが表示され、目次が開閉できる。刷新版の狭幅には詳細専用の戻るボタンがなく、通常のブラウザー履歴で検索一覧へ戻りURLと表示を確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧のコンテナ幅1072pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない\"],0]",
-          "reason": "刷新版の一覧コンテナ幅1072pxでの表示切替と、サイドメニューが重なって展開してもペインの幅と表示が保たれることを検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面の直URLとリロードではフォーカス移動なしで2ペインを表示する\"],0]",
-          "reason": "広い画面の直リンクと再読み込みでは刷新版の一覧と詳細を共に表示する。選択行と目次の導線が表示され、クリック時の強制フォーカスが発生しないことを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"左の一覧に戻るリンクは検索条件を保つ\"],0]",
-          "reason": "検索条件は詳細URLに直接継承する。リンク経由と直接表示・再読み込みの両方で、実リンクのhrefと戻り先の一覧URL・ソートを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-          "reason": "1360pxの公開ゲストの履歴、ソート、両ペインの検査を維持し、PC専用実行ファイルへ移す。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-          "reason": "詳細表示中はコンパクト一覧が選択行を保つ。閉じた後は旧条件と同じく正確な検索URL、追加読込した40件、スクロール位置、発火リンクへのフォーカス復帰を検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる\"],0]",
-          "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる\"],0]",
-          "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる\"],0]",
-          "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる\"],0]",
-          "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"状態の絞り込みに3つの選択肢がある\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"状態の絞り込みに3つの選択肢がある\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みを切り替えると URL に反映される\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みを切り替えると URL に反映される\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]",
-          "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]",
-          "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
-          "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
-          "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-          "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-          "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-          "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-          "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-          "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-          "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"作業面に見出しとセッション詳細への戻るリンクが表示される\"],0]",
-          "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"作業面に見出しとセッション詳細への戻るリンクが表示される\"],0]",
-          "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログイン中のユーザー導線が表示される\"],0]",
-          "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログイン中のユーザー導線が表示される\"],0]",
-          "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /scenarios/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /scenarios/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /scenarios/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /scenarios/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /sessions/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /sessions/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /sessions/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /sessions/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧upcoming URLから/sessionsへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧upcoming URLから/sessionsへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧history URLから/sessions/historyへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧history URLから/sessions/historyへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集カードまたは空メッセージが表示される\"],0]",
-          "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集カードまたは空メッセージが表示される\"],0]",
-          "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]",
-          "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]",
-          "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「参加予定のセッション」セクションが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「予定されているセッション」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「参加予定のセッション」セクションが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「予定されているセッション」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着シナリオ」セクションが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着おすすめシナリオ」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着シナリオ」セクションが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着おすすめシナリオ」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
-          "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
-          "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
-          "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
-          "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が自動参加者として表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が承認済みの参加者として表示される\"],0]",
-          "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が自動参加者として表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が承認済みの参加者として表示される\"],0]",
-          "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みは初期状態で「承認待ち」\"],0]",
-          "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みは初期状態で「承認待ち」\"],0]",
-          "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからプロフィール設定に遷移する\"],0]",
-          "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからプロフィール設定に遷移する\"],0]",
-          "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人セッション一覧に参加予定と日程調整が表示される\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人セッション一覧に参加予定と日程調整が表示される\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧に履歴への導線がある\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧に履歴への導線がある\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加履歴」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"履歴へ移動して個人一覧に戻れる\"],0]",
-          "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加履歴」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"履歴へ移動して個人一覧に戻れる\"],0]",
-          "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"個人セッションのログイン案内を開閉できる\"],0]",
-          "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"個人セッションのログイン案内を開閉できる\"],0]",
-          "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"1360pxの2ペインとスマホでは目次ボタンから開く\"],0]",
-          "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"1360pxの2ペインとスマホでは目次ボタンから開く\"],0]",
-          "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"閉じる・戻るで一覧に戻る\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る\"],0]",
-          "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"閉じる・戻るで一覧に戻る\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る\"],0]",
-          "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッション一覧ページが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集一覧ページが表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッション一覧ページが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集一覧ページが表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"デフォルトで「公開卓を探す」タブがアクティブ\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"公開卓のタブを置かず、募集の一覧をそのまま表示する\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"デフォルトで「公開卓を探す」タブがアクティブ\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"公開卓のタブを置かず、募集の一覧をそのまま表示する\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"検索結果の件数が表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"検索結果の件数が表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"ソートを変更するとURLに反映される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"並び替えを変更するとURLに反映される\"],0]",
-          "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"ソートを変更するとURLに反映される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"並び替えを変更するとURLに反映される\"],0]",
-          "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
-          "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
-          "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。"
-        }
-      ],
-      "deferredLive": [
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-          "from": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
-          "to": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-          "from": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
-          "to": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-          "reason": "刷新で段階が変わったときに URL の段階の見出しへフォーカスを移すようにしたため、その確認を足した。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-          "from": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
-          "to": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
-          "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
-          "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-          "from": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
-          "to": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-          "from": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
-          "to": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-          "reason": "刷新で段階が変わったときに URL の段階の見出しへフォーカスを移すようにしたため、その確認を足した。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-          "from": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
-          "to": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
-          "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
-          "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
         }
       ]
     },
@@ -726,59 +229,6 @@
           "reason": "セッションの旧タブURLを転送する互換の機能を削除したため、期待の文と根拠から旧URLの説明と削除した e2e/sessions/tabs.spec.ts を外す",
           "reference": "src/app/(main)/sessions/routeState.ts"
         }
-      ],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "fingerprint": "654a693ab7ff59727fe8aae503cec25df380114ee4b5c796027fba0b88756ec5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "1ca693e52db7ace320a2129adcee531d094807dc74ba9bc3da3632149d7c90b5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "21a5064c8eca206f5be4e1ad4f69a490d2de225fd5ab82706de61c34f95f0afd",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
-          "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "fingerprint": "654a693ab7ff59727fe8aae503cec25df380114ee4b5c796027fba0b88756ec5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "1ca693e52db7ace320a2129adcee531d094807dc74ba9bc3da3632149d7c90b5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "21a5064c8eca206f5be4e1ad4f69a490d2de225fd5ab82706de61c34f95f0afd",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
-          "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
-        }
       ]
     },
     {
@@ -819,8 +269,7 @@
           "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
           "reference": "e2e/ledger/contracts/notifications-remind.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "3ee5367ad9831d9d310c8c0ece110b0c8a488599",
@@ -850,8 +299,7 @@
           "reason": "新しい契約で、validation を適用外とした。受け取るのは ID だけで、形を確かめる入力が無い。今ある契約は減らしていない。",
           "reference": "src/app/(main)/sessions/[id]/actions.ts"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
@@ -861,8 +309,7 @@
           "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
@@ -922,8 +369,7 @@
           "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
           "reference": "e2e/ledger/contracts/route-error-screens.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "aeedcb80f755b6ab6f51d96bc838eccfee7010b8",
@@ -1103,8 +549,7 @@
           "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
           "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
@@ -1129,8 +574,7 @@
           "reason": "検索の失敗を、再試行できる一時的な障害（search-retry）と、条件の見直しが要る誤り（search-invalid）に分け、それぞれにテストを結び付けた",
           "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.keyword-limit"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "a197a10094400fc7d59907670512f1d00ea68ed8",
@@ -1140,8 +584,7 @@
           "reason": "検索 API の返す結果の契約に、隔離DBの統合テストで確かめる条件・除外・並び順・分類の期待を書き足した。所有タグの絞り込みと「もっと見る」の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/scenario-search-api.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
@@ -1176,8 +619,7 @@
           "reason": "認証済みの詳細の契約に、お気に入りとプレイ済みを付ける・外す両方向の保存、人数の増減、作成リンクの移動先の期待を書き足した。ほかの期待はそのまま残している。",
           "reference": "e2e/ledger/scenarios/redesign-auth-scenario-actions.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "b230e108196566595240dc7165bd79d350112ac2",
@@ -1192,8 +634,7 @@
           "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "acbf483b3647aa3da8f3fc75e8293caeb515bf9c",
@@ -1208,8 +649,7 @@
           "reason": "新しい関数の契約で、atomicity を適用外とした。書き込みは1文だけで、途中まで保存された状態にならない。今ある契約は減らしていない。",
           "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "92f666483eb529ef1ef91c2790c82c9955df3f76",
@@ -1224,8 +664,7 @@
           "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
           "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
@@ -1235,8 +674,7 @@
           "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
           "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
@@ -1271,8 +709,7 @@
           "reason": "投稿の削除の権限の契約に、DB を直接呼んだときの拒否の期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-delete.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "0465dd1e77eb5f58c81053e06435d9bf5969ba12",
@@ -1287,8 +724,7 @@
           "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
           "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
@@ -1313,8 +749,7 @@
           "reason": "投稿の削除の権限の契約に、受付中でない投稿の削除を DB でも断ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-delete.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "1849aae65f7debb94b8d95ebf4ad064b329ee1a9",
@@ -1324,8 +759,7 @@
           "reason": "投票ボタンの描画の契約に、押せる範囲の大きさの期待と、それを測る実行を書き足した。今ある期待と実行はそのまま残し、確かめる範囲を狭めていない。",
           "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "d1146046525521b79a9d69e362608954a7f39c7c",
@@ -1340,8 +774,7 @@
           "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
           "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
@@ -1396,100 +829,11 @@
           "reason": "辞退の通知を GM にも作り、GM の辞退で主催者を空にするようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
-      "policy": [],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
-          "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-          "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
-          "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-          "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
-          "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
-          "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-          "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
-          "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-          "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
-          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
-        }
-      ]
+      "policy": []
     },
     {
       "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
@@ -1499,75 +843,11 @@
           "reason": "PC の幅でも案内を上へ移せるようにしたので、その期待を足した。390px の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": ".claude/requirements/requirements-feedback-element.md"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "91839179bc9f77e47aa14374d81e644af0731e51",
-      "policy": [],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-          "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-          "reason": "authFlow.test.tsx の「未ログインの人がログインの要る操作を選ぶと、その場でログインの案内を出す」が、サイドメニュー・ヘッダー・スマホの下のナビの3つのホームを押してログインの案内が開き、URL が /scenarios のままであることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-          "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、シナリオのリンクの href を確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-          "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、セッションのリンクの href を確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-          "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-          "reason": "PC は SideMenu.test.tsx の「現在パスのリンクに aria-current=page が付く」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」が、/scenarios でシナリオのリンクだけに aria-current=page が付くことを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-          "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-          "reason": "PC は SideMenu.test.tsx の「ブランドタイルがホームへのリンクで、名前はサービス名になる」、スマホのヘッダーは GlobalHeader.test.tsx の「ロゴがホームへのリンクになっている」が、ロゴの名前と /home への href を確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-          "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-          "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-          "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-          "reason": "authFlow.test.tsx の「未ログインの人がログインの要る操作を選ぶと、その場でログインの案内を出す」が、サイドメニュー・ヘッダー・スマホの下のナビの3つのホームを押してログインの案内が開き、URL が /scenarios のままであることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-          "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、シナリオのリンクの href を確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-          "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、セッションのリンクの href を確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-          "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-          "reason": "PC は SideMenu.test.tsx の「現在パスのリンクに aria-current=page が付く」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」が、/scenarios でシナリオのリンクだけに aria-current=page が付くことを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-          "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-          "reason": "PC は SideMenu.test.tsx の「ブランドタイルがホームへのリンクで、名前はサービス名になる」、スマホのヘッダーは GlobalHeader.test.tsx の「ロゴがホームへのリンクになっている」が、ロゴの名前と /home への href を確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-          "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-          "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
-        }
-      ]
+      "policy": []
     },
     {
       "base": "07144954a31275a071bfa03e67af93578dd365a9",
@@ -1592,95 +872,11 @@
           "reason": "プレイ動画も、紐づいたセッションを読める人にだけ返る期待を書き足した。関連セッションの期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "supabase/migrations/20261225020000_restrict_video_links_to_visible_sessions.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "359653bdfff3fba36d7fad9c355424fb502b4476",
-      "policy": [],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
-          "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
-          "reason": "feedbackList.test.tsx の「検索欄の右に条件に合う件数を出し、変わると読み上げる」が、条件に合う件数（41件）が表示されることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
-          "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
-          "reason": "FeedbackBrowse.test.tsx の「詳細の横では取得済みの一覧を縮め、開いている投稿を選択中にする」が、一覧の表示で見出し「みんなのフィードバック」が出ることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
-          "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
-          "reason": "feedbackList.test.tsx の「検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ」が、名前「フィードバックを検索」の検索欄に入力して絞り込めることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
-          "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
-          "reason": "HomeDashboard.test.tsx の「利用者の名前で挨拶する」（この PR で足した）が、見出し「ようこそ、〇〇さん」を確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
-          "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
-          "reason": "homePage.test.tsx の「タブの題名を「ホーム」にする」（この PR で足した）が、ページの題名を確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
-          "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
-          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、3つの欄が出ていることを値まで含めて確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
-          "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
-          "reason": "profilePage.test.tsx の「タブの題名を「プロフィール設定」にする」（この PR で足した）が、ページの題名を確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
-          "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
-          "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
-          "reason": "feedbackList.test.tsx の「検索欄の右に条件に合う件数を出し、変わると読み上げる」が、条件に合う件数（41件）が表示されることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
-          "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
-          "reason": "FeedbackBrowse.test.tsx の「詳細の横では取得済みの一覧を縮め、開いている投稿を選択中にする」が、一覧の表示で見出し「みんなのフィードバック」が出ることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
-          "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
-          "reason": "feedbackList.test.tsx の「検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ」が、名前「フィードバックを検索」の検索欄に入力して絞り込めることを確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
-          "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
-          "reason": "HomeDashboard.test.tsx の「利用者の名前で挨拶する」（この PR で足した）が、見出し「ようこそ、〇〇さん」を確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
-          "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
-          "reason": "homePage.test.tsx の「タブの題名を「ホーム」にする」（この PR で足した）が、ページの題名を確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
-          "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
-          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、3つの欄が出ていることを値まで含めて確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
-          "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
-          "reason": "profilePage.test.tsx の「タブの題名を「プロフィール設定」にする」（この PR で足した）が、ページの題名を確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
-          "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-          "reason": "profilePage.test.tsx の「欄に、保存されている表示名・ユーザーID・自己紹介が入っている」が、保存済みの値が欄に入っていることを確かめている"
-        }
-      ]
+      "policy": []
     },
     {
       "base": "0f6f935d2d2f50745e43bd6cf281c7454becb0b9",
@@ -1690,37 +886,11 @@
           "reason": "シナリオの詳細の読み込みに失敗したときの文言を、要件どおり「シナリオを読み込めませんでした」に直したので、期待する文言を合わせた。",
           "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
         }
-      ],
-      "legacy": [],
-      "appRetire": [],
-      "deferredLive": []
+      ]
     },
     {
       "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
-      "policy": [],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
-        }
-      ]
+      "policy": []
     },
     {
       "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",
@@ -2210,313 +1380,11 @@
           "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
           "reference": ".claude/requirements/requirements-scenarios-import.md"
         }
-      ],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
-          "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）。シナリオの一覧から登録の画面へ進めることは、同じファイルの「シナリオの一覧から登録の画面へ進める」が確かめている"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
-          "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
-          "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
-          "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
-          "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
-          "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
-          "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
-          "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
-          "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
-          "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
-          "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）。シナリオの一覧から登録の画面へ進めることは、同じファイルの「シナリオの一覧から登録の画面へ進める」が確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
-          "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
-          "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
-          "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
-          "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
-          "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
-          "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
-          "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
-          "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
-          "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        }
-      ],
-      "deferredLive": [
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-          "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
-          "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
-          "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-          "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
-          "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-          "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
-          "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-          "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
-          "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
-          "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-          "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
-          "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-          "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
-          "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
-          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
-        }
       ]
     },
     {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
-      "policy": [],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
-        }
-      ]
+      "policy": []
     }
   ]
 }
