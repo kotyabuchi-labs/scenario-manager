@@ -471,7 +471,7 @@
 - id: sessions.detail.rule.phase-transitions-reopen
   kind: invariant
   status: planned
-  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたときに限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整による進行中から準備中だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
+  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたときに限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整（`sessions.schedule.rule.reschedule-phase`）だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
 - id: sessions.detail.rule.reopen-keeps
   kind: invariant
   status: planned

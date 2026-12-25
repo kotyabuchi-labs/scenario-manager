@@ -202,7 +202,7 @@
 - id: sessions.invite.once
   kind: invariant
   status: planned
-  statement: 同じセッションの招待の通知は、同じ利用者に1回しか届かない
+  statement: 招待された通知が残っている間に同じ利用者をもう一度招待しても、招待の通知は増えない
 - id: sessions.invite.recruiting-link-only
   kind: invariant
   status: planned

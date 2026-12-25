@@ -361,6 +361,14 @@
   kind: behavior
   status: planned
   statement: 再調整中に主催者が確定画面を開くと、参加者が出し直したスケジュールからおすすめ候補が作り直され、主催者は日程を確定し直せる
+- id: sessions.schedule.reschedule.reminder-missing
+  kind: behavior
+  status: planned
+  statement: 再調整中のセッションの確定した参加者のうち、提出した時間帯がすべて過ぎている人には、スケジュールが未提出の人と同じ催促の Discord の DM が届く
+- id: sessions.schedule.reschedule.reminder-ready
+  kind: behavior
+  status: planned
+  statement: 再調整中のセッションの GM に、全員のスケジュールが揃ったことを知らせる Discord の DM が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
 - id: sessions.schedule.reschedule.entry
   kind: behavior
   status: planned
