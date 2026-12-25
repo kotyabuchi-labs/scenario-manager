@@ -361,7 +361,7 @@
 - id: sessions.detail.phase.reopen-full-note
   kind: behavior
   status: planned
-  statement: プレイヤーの席が埋まっているセッションで「募集を再開する」の確認を開くと、プレイヤーの席が埋まっていて、参加上限数を増やすか欠員が出るまでプレイヤーを承認できないことが表示される
+  statement: プレイヤーの席が埋まっているセッションで「募集を再開する」の確認を開くと、プレイヤーの席が埋まっていて、新しく迎えるには参加上限数を増やす必要があることが表示される
 - id: sessions.detail.phase.reopen-persists
   kind: behavior
   status: planned

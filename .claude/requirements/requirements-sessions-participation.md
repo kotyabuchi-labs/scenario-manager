@@ -343,7 +343,7 @@
 - id: sessions.participation.remove.confirm
   kind: behavior
   status: planned
-  statement: 「参加者から外す」を押すと「〜さんを参加者から外しますか？」と任意の「〜さんへのメッセージ」の欄と、本人に通知が届くことを示す確認が開き、フォーカスは「キャンセル」にあり、「キャンセル」を押すとその人は参加者の欄に残る
+  statement: 「参加者から外す」を押すと、任意の「〜さんへのメッセージ」の欄と、メッセージが無くても本人に通知されることを示す「〜さんを参加者から外す」のダイアログが開き、フォーカスはメッセージの欄にあり、「キャンセル」を押すとその人は参加者の欄に残る
 - id: sessions.participation.remove.done
   kind: behavior
   status: planned

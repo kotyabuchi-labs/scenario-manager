@@ -364,19 +364,23 @@
 - id: sessions.schedule.reschedule.entry
   kind: behavior
   status: planned
-  statement: 日程が確定済みの、募集中・準備中・進行中のセッションの詳細では、主催者に「日程を調整し直す」が表示される
+  statement: 日程が確定済みの、募集中・準備中・進行中のセッションの詳細では、主催者に「日程を再調整する」が表示される
 - id: sessions.schedule.reschedule.confirm
   kind: behavior
   status: planned
-  statement: 「日程を調整し直す」を押すと、取り消す日程と、任意の「参加者へのメッセージ」の欄と、参加者に通知が届くことと、提出済みのスケジュールは残ることを示す確認が開き、「キャンセル」を押すと日程は確定のまま残る
+  statement: 「日程を再調整する」を押すと、取り消す日程と、任意の「参加者へのメッセージ」の欄と、提出済みのスケジュールを残したまま参加者に見直しを依頼することを示す「日程の再調整」のダイアログが開き、「キャンセル」を押すと日程は確定のまま残る
 - id: sessions.schedule.reschedule.played-choice
   kind: behavior
   status: planned
-  statement: 開始時刻を過ぎた日程があるセッションで「日程を調整し直す」の確認を開くと、「実際に遊んだ日」に開始時刻を過ぎた日程が並び、残すものを選べる。開いた時点ではどれも選ばれておらず、選ばなかった日程は取り消されることが表示される
+  statement: 開始時刻を過ぎた日程があるセッションで「日程の再調整」のダイアログを開くと、「実際に遊んだ日」に開始時刻を過ぎた日程が並び、残すものを選べる。開いた時点ではどれも選ばれておらず、選ばなかった日程は取り消されることが表示される
 - id: sessions.schedule.reschedule.played-preselected
   kind: behavior
   status: planned
   statement: 遊んだ日程を残して再調整を始めたあとに確定画面を開くと、残した日程が「選択中の日程」に選ばれている
+- id: sessions.schedule.reschedule.review-guide
+  kind: behavior
+  status: planned
+  statement: 再調整中にスケジュールの提出画面を開くと、日程の再調整中であることと、参加できる日時に変更があれば直して保存することを伝える案内が見出しの横に表示される
 - id: sessions.schedule.reschedule.future-hint
   kind: behavior
   status: planned
