@@ -112,6 +112,10 @@
   status: accepted
   decision: ほかの利用者に見える範囲は、画面と Discord で表示される範囲として書く
   reason: 実装で確かめられる事実だけを約束するため
+- id: privacy.decision.published-items
+  status: accepted
+  decision: 本文に載せる項目は、個人情報保護法第32条第1項の公表事項（氏名と住所、利用目的、請求の手続、安全管理措置、苦情の申出先）を満たす形にする
+  reason: 個人情報保護委員会のガイドライン通則編（2026年6月改正）3-8-1 と照らした（2026-12-25）。2026年7月公布の改正法が施行されるまでに、16歳未満の利用者の扱いを見直す
 - id: privacy.decision.no-cookie-banner
   status: accepted
   decision: Cookie の同意の画面は置かず、使う目的と外部への送信をプライバシーポリシーで示す
