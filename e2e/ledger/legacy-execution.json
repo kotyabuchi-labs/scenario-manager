@@ -12,11 +12,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-      "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
       "fingerprint": "4c84dcab0f4d08e2860e10236c5066ea39faf308e500d33143de74a8b011be9c",
       "disposition": "replacement",
@@ -77,26 +72,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-      "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-      "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-      "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-      "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"募集への入口が公開募集へ遷移する\"],0]",
       "fingerprint": "203a72235ccd608c1be4f49654dbd8f2707c9cedafd88dba3e3b9abf799cd2e0",
       "disposition": "registered",
@@ -115,11 +90,6 @@
         "variant": "entries-by-device",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-      "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
@@ -4350,11 +4320,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-      "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
       "fingerprint": "4c84dcab0f4d08e2860e10236c5066ea39faf308e500d33143de74a8b011be9c",
       "disposition": "replacement",
@@ -4415,26 +4380,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-      "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-      "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-      "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-      "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"募集への入口が公開募集へ遷移する\"],0]",
       "fingerprint": "203a72235ccd608c1be4f49654dbd8f2707c9cedafd88dba3e3b9abf799cd2e0",
       "disposition": "registered",
@@ -4453,11 +4398,6 @@
         "variant": "entries-by-device",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-      "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-      "disposition": "local"
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",

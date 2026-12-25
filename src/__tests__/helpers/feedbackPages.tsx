@@ -201,7 +201,7 @@ export const setupFeedback = async ({
   };
 };
 
-const listPane = () =>
+export const listPane = () =>
   within(screen.getByRole('region', { name: 'フィードバック一覧' }));
 
 /** 一覧に出ているカード */

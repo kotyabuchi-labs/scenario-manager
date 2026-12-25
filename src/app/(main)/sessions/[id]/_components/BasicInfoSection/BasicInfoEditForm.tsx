@@ -11,6 +11,7 @@ import {
   sessionBasicInfoSchema,
 } from '../../schema';
 import * as styles from '../../styles';
+import { useFocusOnSaveError } from '../useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
@@ -33,7 +34,10 @@ type BasicInfoEditFormProps = {
   onUpdate: typeof updateBasicInfoAction;
   onSaved: () => void;
   onCancel: () => void;
-  onOptimisticUpdate: (data: SessionBasicInfoValues) => void;
+  onOptimisticUpdate: (
+    data: SessionBasicInfoValues,
+    scenarioName: string,
+  ) => void;
   /** 現在のシナリオ情報 */
   scenario?: SessionDetailView['scenario'];
   /** シナリオ変更可能な場合にシステム一覧を渡す */
@@ -53,6 +57,7 @@ export const BasicInfoEditForm = ({
 }: BasicInfoEditFormProps) => {
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
+  const saveButtonRef = useFocusOnSaveError(isPending, serverError);
   const [isScenarioModalOpen, setIsScenarioModalOpen] = useState(false);
   /** 表示用のシナリオ名（RHF外で管理。名前はフォーム値ではない） */
   const [displayScenarioName, setDisplayScenarioName] = useState(
@@ -98,7 +103,7 @@ export const BasicInfoEditForm = ({
     setServerError(null);
 
     startTransition(async () => {
-      onOptimisticUpdate(data);
+      onOptimisticUpdate(data, displayScenarioName);
       try {
         const result = await onUpdate(sessionId, expectedUpdatedAt, data);
         if (result.success) {
@@ -115,7 +120,9 @@ export const BasicInfoEditForm = ({
   };
 
   return (
+    // 保存中は、親が変えた値を表示する。シナリオ名などの状態を失わないよう、外さずに隠す
     <form
+      hidden={isPending}
       onSubmit={handleSubmit(onSubmit)}
       className={styles.basicInfoEdit_form}
     >
@@ -229,7 +236,6 @@ export const BasicInfoEditForm = ({
           <SessionVisibilitySwitch
             value={field.value}
             onChange={field.onChange}
-            disabled={isPending}
           />
         )}
       />
@@ -246,18 +252,11 @@ export const BasicInfoEditForm = ({
           variant="ghost"
           status="secondary"
           size="md"
-          disabled={isPending}
           onClick={handleCancel}
         >
           キャンセル
         </Button>
-        <Button
-          type="submit"
-          variant="solid"
-          size="md"
-          loading={isPending}
-          loadingText="保存中..."
-        >
+        <Button ref={saveButtonRef} type="submit" variant="solid" size="md">
           保存
         </Button>
       </div>

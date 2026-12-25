@@ -20,7 +20,11 @@ import contentMeta, {
   Preparation as PreparationContent,
 } from './_components/SessionDetailContent.stories';
 import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
-import { cancelApplicationAction, updateSessionPhaseAction } from './actions';
+import {
+  cancelApplicationAction,
+  deleteLinkAction,
+  updateSessionPhaseAction,
+} from './actions';
 
 import { err } from '@/types/result';
 
@@ -145,6 +149,15 @@ export const CloseRecruitingFailed: Story = {
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
       err({ message: '募集の締め切りに失敗しました' }),
+    );
+  },
+};
+/** リンクの削除が失敗する主催者。閉じて開き直すとエラーが消える。 */
+export const DeleteLinkFailed: Story = {
+  name: 'リンクの削除に失敗',
+  beforeEach: () => {
+    mocked(deleteLinkAction).mockResolvedValueOnce(
+      err({ message: 'リンクの削除に失敗しました' }),
     );
   },
 };
