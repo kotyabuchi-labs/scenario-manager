@@ -1580,6 +1580,51 @@
     {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
       "policy": []
+    },
+    {
+      "base": "7d0397df75c87ddd7400ac6019ed63cf7a691e43",
+      "policy": [
+        {
+          "deltaId": "6f87142999292a40bd4269ad9c46c5b89ba20c8dc28146bb7535825bbec65b07",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "7cfb52817e75f1d756dc67b3e9c1b5879e9cfa915909ede1c1207090b93cf3d0",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。残りの理由は notifications.read.error-unconfirmed で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "80c05d06045a4e136367a4f89afe76b1f4e965a903ddd16818cdb2c1f468a473",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。残りの理由は scenarios.detail.error.preference-unconfirmed で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "9ecd8ce1a298b8800a4bb08c3b05908c7ffa727e3be7d96105e34a824bc3fe14",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。残りの理由は notifications.remind.error-permission-or-unconfirmed で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "06a74aaf33a333ceb0a27611c4e27bfdea2c3c5c3b3c9d209dd585c9681dda9a",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は scenarios.detail.error.favorite-failure-reverts で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "91de06b815c1dd90bf7d342c9a9517cfc705bdbd042373853157dab9c118f915",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は scenarios.detail.error.played-failure-reverts で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "d6012e15dbed2c1090837dbb92f79933c7b6821b698458e20b6333eb8ddb6fbd",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は notifications.read.failure-message で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "43c2c8a0a9484a2cf40bae0884321b04c269f5539eeca7e860941cc352897b81",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は notifications.remind.failure-message で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        }
+      ]
     }
   ]
 }

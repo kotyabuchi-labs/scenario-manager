@@ -19,12 +19,13 @@ import {
   toViewerFailure,
 } from '@/app/(main)/feedback/getFeedbackViewer';
 import { POST_LIMIT_MESSAGE } from '@/app/(main)/feedback/limits';
-import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { FeedbackElement, FeedbackFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'feedback']);
@@ -35,7 +36,7 @@ const logger = getAppLogger(['app', 'feedback']);
 export const createFeedbackAction = async (
   formData: FormData,
   element: FeedbackElement | null,
-): Promise<Result<CreateFeedbackResult, ActionFailure>> => {
+): Promise<Result<CreateFeedbackResult, SaveFailure>> => {
   const viewer = await getFeedbackViewer();
   if (!viewer.success) {
     return err(toViewerFailure(viewer.error, POST_FAILED_MESSAGE));
@@ -92,7 +93,7 @@ export const createFeedbackAction = async (
 export const updateFeedbackAction = async (
   feedbackId: string,
   input: FeedbackFormValues,
-): Promise<Result<void, ActionFailure>> => {
+): Promise<Result<void, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
     return err({ message: '無効なフィードバックIDです' });
   }

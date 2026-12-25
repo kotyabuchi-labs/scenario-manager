@@ -270,26 +270,18 @@ describe('すべて既読にする', () => {
 
   it(
     '利用者を確認できずに失敗すると、既読にできなかったことに続けて理由を出す',
-    { meta: { criteria: ['notifications.read.error-reason'] } },
+    { meta: { criteria: ['notifications.read.error-unconfirmed'] } },
     async () => {
-      const expired = 'ログインが必要です';
-      const unavailable = '時間をおいて再度お試しください';
-      vi.mocked(markAllNotificationsReadAction)
-        .mockResolvedValueOnce(
-          err({ reason: 'unauthenticated', message: expired }),
-        )
-        .mockResolvedValueOnce(
-          err({ reason: 'unavailable', message: unavailable }),
-        );
+      const reason = '時間をおいて再度お試しください';
+      vi.mocked(markAllNotificationsReadAction).mockResolvedValueOnce(
+        err({ reason: 'unavailable', message: reason }),
+      );
       const user = renderAt('?view=all');
-      for (const reason of [expired, unavailable]) {
-        await user.click(markAll());
-        expect(
-          await screen.findByText(`通知を既読にできませんでした。${reason}`),
-        ).toBeInTheDocument();
-        // 未読に戻ってから、もう一度押す
-        expect(await screen.findByText('未読 2件')).toBeInTheDocument();
-      }
+      await user.click(markAll());
+      expect(
+        await screen.findByText(`通知を既読にできませんでした。${reason}`),
+      ).toBeInTheDocument();
+      expect(await screen.findByText('未読 2件')).toBeInTheDocument();
     },
   );
 });

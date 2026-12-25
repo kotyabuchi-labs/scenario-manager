@@ -6,13 +6,22 @@ import { useRouter } from 'next/navigation';
 
 import { toggleVoteAction } from '../actions';
 import { feedbackListKey } from '../feedbackQueries';
-import { VOTE_CLOSED_MESSAGE, VOTE_FAILED_MESSAGE } from '../messages';
+import {
+  VOTE_CLOSED_MESSAGE,
+  VOTE_FAILED_MESSAGE,
+  VOTE_FAILED_SUMMARY,
+} from '../messages';
 
+import {
+  createLoginExpiredRequest,
+  useAuthPrompt,
+} from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 /**
  * 投票の楽観的更新ロジックを共通化するhook。
- * 失敗したら押す前の値に戻し、画面の上部で理由を知らせる。
+ * 失敗したら押す前の値に戻し、画面の上部で理由を知らせる。ログインが切れていたら、ログインの案内を開く。
  * 開いている間に投票が終わっていたら、一覧と詳細を取り直して押せない票数に変える。
  */
 export const useVoteToggle = (
@@ -24,6 +33,7 @@ export const useVoteToggle = (
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
+  const openAuthPrompt = useAuthPrompt();
   const operation = `vote:${feedbackId}`;
   const pendingRef = useRef(false);
   const [optimistic, setOptimistic] = useOptimistic(
@@ -44,6 +54,14 @@ export const useVoteToggle = (
       try {
         setOptimistic('toggle');
         const result = await toggleVoteAction(feedbackId);
+        if (!result.success && isLoginExpired(result.error)) {
+          openAuthPrompt(
+            createLoginExpiredRequest(VOTE_FAILED_SUMMARY, {
+              isInputKept: false,
+            }),
+          );
+          return;
+        }
         if (!result.success) {
           addMessage('danger', result.error.message, operation);
           if (result.error.message !== VOTE_CLOSED_MESSAGE) return;
