@@ -10,6 +10,7 @@ import { err, ok } from '@/types/result';
 
 import type { SessionLink } from '../../../interface';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({
   deleteLinkAction: vi.fn(),
   upsertLinkAction: vi.fn(),

@@ -31,6 +31,7 @@ import { err, ok } from '@/types/result';
 import type { SessionLink } from '../../interface';
 import type { ScenarioSummary } from '../../new/interface';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => `/sessions/${mockSession.gameSessionId}`,

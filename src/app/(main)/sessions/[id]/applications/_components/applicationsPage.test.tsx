@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -22,10 +23,12 @@ import {
 } from '@/__tests__/helpers/sessionDetail';
 import SessionsErrorPage from '@/app/(main)/sessions/error';
 import { isSessionManager } from '@/app/(main)/sessions/participantAdapter';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { err, ok } from '@/types/result';
 
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { ComponentType, PropsWithChildren } from 'react';
 import type {
   ApplicationSessionSummary,
   ApplicationWithUser,
@@ -38,6 +41,14 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn(), refresh }),
   useSearchParams: () => new URLSearchParams(),
 }));
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: 'id-主催者' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('../actions', () => ({
   approveApplicationAction: vi.fn(),
   rejectApplicationAction: vi.fn(),
@@ -135,6 +146,8 @@ type OpenOptions = {
   applications?: ApplicationWithUser[];
   overrides?: Partial<ApplicationSessionSummary>;
   searchParams?: string;
+  /** ログインの案内など、アプリの外枠が置く部品で画面を包む */
+  Wrapper?: ComponentType<PropsWithChildren>;
 };
 
 /** 参加申請の管理画面を、DB からの取得だけを差し替えて開く。もう一度呼ぶと開き直す。 */
@@ -143,6 +156,7 @@ const open = async ({
   applications = allApplications,
   overrides = {},
   searchParams = '',
+  Wrapper = Fragment,
 }: OpenOptions = {}) => {
   cleanup();
   vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
@@ -153,7 +167,9 @@ const open = async ({
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   const load = async () => (
     <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
-      {await ApplicationsPage({ params: Promise.resolve({ id }) })}
+      <Wrapper>
+        {await ApplicationsPage({ params: Promise.resolve({ id }) })}
+      </Wrapper>
     </NuqsTestingAdapter>
   );
   const { rerender } = await renderRoute(load, SessionsErrorPage);
@@ -962,6 +978,54 @@ describe('承認待ちの申請の一括拒否', () => {
       );
       await waitFor(() => expect(heading()).toHaveFocus());
       expect(count('承認待ち')).toBe(0);
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開いて申請を戻し、ログインし直すと理由が戻って拒否できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+          'common.login-expired.focus',
+        ],
+      },
+    },
+    async () => {
+      window.localStorage.clear();
+      vi.mocked(rejectAllApplicationsAction)
+        .mockResolvedValueOnce(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        )
+        .mockResolvedValueOnce(ok(3));
+      const user = userEvent.setup();
+      const options = { overrides: PREPARATION, Wrapper: AuthPromptProvider };
+      await open(options);
+      const { reason, press } = await openBulk(user);
+      await user.type(reason, '満席のため');
+      await press('すべて拒否する');
+
+      expect(
+        await screen.findByText(
+          'ログインが切れたため、承認待ちの申請を拒否できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+        ),
+      ).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(bulkButton()).toHaveFocus());
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(screen.queryByRole('alert')).toBeNull();
+
+      await open(options);
+      const dialog = within(await screen.findByRole('alertdialog'));
+      expect(dialog.getByRole('textbox')).toHaveValue('満席のため');
+      await user.click(dialog.getByRole('button', { name: 'すべて拒否する' }));
+      await waitFor(() =>
+        expect(rejectAllApplicationsAction).toHaveBeenCalledTimes(2),
+      );
+      expect(rejectAllApplicationsAction).toHaveBeenLastCalledWith(id, {
+        reason: '満席のため',
+      });
     },
   );
 

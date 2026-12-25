@@ -53,7 +53,7 @@ main・developへのpushと定期実行（schedule）では流さない。マー
 
 欠落・不正なイベント、shallow history、HEAD不一致、複数merge-baseは失敗する。破損・非commit・Git実行失敗を不存在扱いしない。
 
-merge_groupで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
+merge_groupで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。比較元に台帳の保存物（baseline・登録目録・契約台帳）が無ければ、どのイベントでも失敗する（初回導入の承認の経路は無い）。
 
 PRの固定smokeは、静的比較元（イベントのbase）の目録にある app smoke の case の登録と照合し、キーのdigestをmanifestに残す。比較元にbaselineか目録の片方でも無いPRは失敗する。
 

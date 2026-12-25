@@ -157,7 +157,7 @@ test.describe('フィードバック一覧', () => {
     },
     async ({ page }) => {
       await expect(feedbackPage.resultCount).toBeVisible();
-      const card = feedbackPage.getCardLinkForLegacySeed();
+      const card = feedbackPage.getCardLinkForSharedSeed();
       await expect(card).toBeVisible();
       await expect(card).toHaveAttribute(
         'href',

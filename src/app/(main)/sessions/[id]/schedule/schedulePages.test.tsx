@@ -23,6 +23,7 @@ import {
 import { err, ok } from '@/types/result';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/',

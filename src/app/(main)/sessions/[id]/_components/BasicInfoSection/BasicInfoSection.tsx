@@ -6,12 +6,17 @@ import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { updateBasicInfoAction } from '../../actions';
+import {
+  type BasicInfoDraft,
+  parseBasicInfoDraft,
+} from '../../sessionFormDrafts';
 import * as styles from '../../styles';
 import { BasicInfoEditForm } from './BasicInfoEditForm';
 
 import { FOLLOWERS_ONLY_LABEL } from '@/components/blocks/SessionVisibilitySwitch';
 import { Button } from '@/components/elements/button/button';
 import { ParticipantTypes, SessionVisibilities } from '@/db/enum';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
@@ -19,6 +24,9 @@ import { underlineLabel } from '@/styles/interaction';
 import type { ReactNode } from 'react';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 import type { SessionBasicInfoValues } from '../../schema';
+
+const CHANGED_NOTE =
+  '基本情報はその間に変わっています。確かめてから保存してください';
 
 type BasicInfoSectionProps = {
   session: SessionDetailView;
@@ -38,6 +46,22 @@ export const BasicInfoSection = ({
   onOptimisticUpdate,
 }: BasicInfoSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState<BasicInfoDraft>();
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-basic-info:${session.gameSessionId}`,
+    parse: parseBasicInfoDraft,
+    getNote: ({ updatedAt }) =>
+      updatedAt === session.updatedAt ? undefined : CHANGED_NOTE,
+    onRestore: (restored) => {
+      setDraft(restored);
+      setIsEditing(true);
+    },
+  });
+  /** 編集を閉じる。戻した入力は、次に開いたときには使わない */
+  const closeEditing = () => {
+    setIsEditing(false);
+    setDraft(undefined);
+  };
   /** 保存の間だけ true。フォームの transition が終わると戻る */
   const [isSaving, setIsSaving] = useOptimistic(false);
   const titleId = useId();
@@ -136,8 +160,19 @@ export const BasicInfoSection = ({
             initialValues={optimisticInfo}
             expectedUpdatedAt={session.updatedAt}
             onUpdate={onUpdate}
-            onSaved={() => setIsEditing(false)}
-            onCancel={() => setIsEditing(false)}
+            draft={draft}
+            onLoginExpired={(expired, finalFocusRef) =>
+              keepDraftForLogin(
+                '基本情報を保存できませんでした',
+                expired,
+                finalFocusRef,
+              )
+            }
+            onSaved={() => {
+              removeDraft();
+              closeEditing();
+            }}
+            onCancel={closeEditing}
             onOptimisticUpdate={(values, name) => {
               setIsSaving(true);
               setOptimisticInfo(values);

@@ -428,6 +428,8 @@
 | 辞退の理由 | 必須（空白だけは不可）、200文字まで | 「辞退理由を入力してください」「辞退理由は200文字以内で入力してください」 |
 | 一括拒否の理由 | 任意、200文字まで | 「拒否の理由は200文字以内で入力してください」 |
 
+フォームの送信でログインが切れていたときは、入力を残してログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。ほかの失敗は次のとおり。
+
 | 操作 | 失敗したときの画面 |
 |------|-------------------|
 | 参加申請 | ダイアログを開いたまま、選んだ枠と入力を保ってエラーを出す |
@@ -460,7 +462,7 @@
 - id: sessions.participation.error.apply
   kind: behavior
   status: active
-  statement: 参加申請が失敗すると、ダイアログは開いたまま、選んだ枠と一言メッセージを保ってエラーを表示する
+  statement: 参加申請がログインが切れていたこと以外の理由で失敗すると、ダイアログは開いたまま、選んだ枠と一言メッセージを保ってエラーを表示する
 - id: sessions.participation.error.cancel
   kind: behavior
   status: active
@@ -476,11 +478,11 @@
 - id: sessions.participation.error.bulk-reject
   kind: behavior
   status: active
-  statement: 一括拒否が失敗すると、拒否しようとした申請がすべて承認待ちの表示で一覧に戻り、承認待ちの件数も元に戻り、エラーが表示される
+  statement: 一括拒否がログインが切れていたこと以外の理由で失敗すると、拒否しようとした申請がすべて承認待ちの表示で一覧に戻り、承認待ちの件数も元に戻り、エラーが表示される
 - id: sessions.participation.error.withdraw
   kind: behavior
   status: active
-  statement: 辞退が失敗すると、ダイアログは開いたまま、入力した理由を保ってエラーを表示する
+  statement: 辞退がログインが切れていたこと以外の理由で失敗すると、ダイアログは開いたまま、入力した理由を保ってエラーを表示する
 - id: sessions.participation.error.viewer-check
   kind: behavior
   status: active

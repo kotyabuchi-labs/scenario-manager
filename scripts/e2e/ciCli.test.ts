@@ -7,7 +7,6 @@ import {
   verifyLedgerRebaselineApproval,
 } from './ledgerRebaseline';
 import { recordStaticLedgerFailure } from './staticLedgerFailure';
-import { createSurfaceReplayDiagnosticError } from './surfaceReplayFailure';
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -50,7 +49,7 @@ const launchCi = (cwd: string, output: string, args: string[]) => {
     GITHUB_OUTPUT: output,
     GITHUB_RUN_ID: '123456',
     GITHUB_RUN_ATTEMPT: '2',
-    E2E_LEDGER_BOOTSTRAP_APPROVAL: 'fixture-private-token',
+    E2E_LEDGER_REBASELINE_APPROVAL: 'fixture-private-token',
   });
   return spawnSync(process.execPath, ['--import', tsx, entry, ...args], {
     cwd,
@@ -272,23 +271,13 @@ it.each([
   }
 });
 
-it.each([
-  'typed',
-  'unrecognized',
-] as const)('静的検査から渡る%sな失敗をCIの公開証跡へ変換する', async (kind) => {
+it('静的検査から渡る失敗を、非公開の内容を除いてCIの公開証跡へ変換する', async () => {
   const temp = realpathSync(tmpdir());
   const root = mkdtempSync(join(temp, 'e2e-ci-cli-'));
   const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-  const diagnostic = {
-    step: 'panda',
-    processFailure: 'descendants-remained',
-  } as const;
-  const knownError = createSurfaceReplayDiagnosticError(diagnostic);
-  knownError.message = 'private-replay-message';
-  const unknownError = Object.assign(
-    new Error('private-error', { cause: knownError }),
-    { surfaceReplay: diagnostic },
-  );
+  const error = new Error('private-error', {
+    cause: new Error('private-cause'),
+  });
   const artifactPath = 'test-results/verification/fixture/static.json';
   vi.mocked(planCiVerification).mockImplementationOnce(
     async (cwd, _env, _signal, onProgress) => {
@@ -296,7 +285,7 @@ it.each([
       throw recordStaticLedgerFailure({
         root: cwd,
         artifactPath,
-        error: kind === 'typed' ? knownError : unknownError,
+        error,
       });
     },
   );
@@ -315,9 +304,6 @@ it.each([
       code: 'CI_STATIC_LEDGER_FAILED',
       workflow: { runId: '123456', attempt: 2 },
     });
-    if (kind === 'typed')
-      expect(report).toHaveProperty('surfaceReplay', diagnostic);
-    else expect(report).not.toHaveProperty('surfaceReplay');
     expect(JSON.stringify(report)).not.toContain('private-');
     expect(
       JSON.parse(

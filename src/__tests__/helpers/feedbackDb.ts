@@ -84,7 +84,12 @@ export const seedFeedbackDb = ({
 
 /** 画面を開いたまま、ログインの期限だけが切れた状態にする */
 export const expireSession = () => {
+  const { viewer } = state;
   state = { ...state, viewer: null };
+  /** 同じ人がログインし直した状態に戻す */
+  return () => {
+    state = { ...state, viewer };
+  };
 };
 
 /** 画面を開いたまま、すべての投稿の状態だけが変わった状態にする */

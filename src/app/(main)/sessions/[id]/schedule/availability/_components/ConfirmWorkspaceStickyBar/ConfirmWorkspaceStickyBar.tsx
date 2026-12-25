@@ -33,6 +33,7 @@ export const ConfirmWorkspaceStickyBar = ({
   minPlaytimeMinutes,
   primaryActionLabel,
   onPrimaryAction,
+  primaryActionRef,
   primaryDisabled,
   cancelHref,
   statusText,
@@ -55,6 +56,7 @@ export const ConfirmWorkspaceStickyBar = ({
     <WorkspaceStickyBar
       primaryActionLabel={primaryActionLabel}
       onPrimaryAction={onPrimaryAction}
+      primaryActionRef={primaryActionRef}
       primaryDisabled={primaryDisabled}
       cancelHref={cancelHref}
       statusText={statusText}

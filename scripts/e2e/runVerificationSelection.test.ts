@@ -26,7 +26,7 @@ vi.mock('./runStorybookVerification', () => ({
   runStorybookVerification: mocks.storybook,
 }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
-vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
+vi.mock('./runSharedSeed', () => ({ runSharedSeed: mocks.legacy }));
 
 const roots: string[] = [];
 
@@ -34,7 +34,7 @@ const roots: string[] = [];
  * ビルドがすぐ終わったものとしてStorybookをlegacyと並行に始めさせ、legacyはStorybookの終わりを待つ。
  * legacyは、そのときに中断を受けていれば失敗を返す。
  */
-const runLegacyBesideStorybook = () => {
+const runSharedSeedBesideStorybook = () => {
   const create = verificationAppBuild.createVerificationAppBuild;
   vi.spyOn(
     verificationAppBuild,
@@ -211,7 +211,7 @@ describe('選択したstageだけを実行する', () => {
         };
       },
     );
-    runLegacyBesideStorybook();
+    runSharedSeedBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure,
@@ -249,7 +249,7 @@ describe('選択したstageだけを実行する', () => {
         return { status: 'failed', processCleanup: { exited, errorCount } };
       },
     );
-    runLegacyBesideStorybook();
+    runSharedSeedBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure: true,

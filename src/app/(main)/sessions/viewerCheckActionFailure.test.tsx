@@ -41,6 +41,7 @@ import type { SessionLink } from './interface';
 const REASON = '利用者を確認できませんでした。時間をおいて再度お試しください';
 
 // 部品と本物の Action をつなぎ、利用者の確認だけを障害にする
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock(
   '@/lib/currentUser',
   () => import('@/__tests__/helpers/unavailableViewer'),

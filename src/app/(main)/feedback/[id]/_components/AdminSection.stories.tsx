@@ -49,7 +49,7 @@ export const SaveFailed: Story = {
   name: '保存失敗',
   beforeEach: () => {
     mocked(updateStatusAction).mockResolvedValue(
-      err(new Error('管理者設定を保存できませんでした')),
+      err({ message: '管理者設定を保存できませんでした' }),
     );
   },
   play: async ({ canvas, userEvent }) => {

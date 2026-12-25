@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { BASIC_INFO_FAILED_MESSAGE } from '../../messages';
 import {
   type SessionBasicInfoValues,
   sessionBasicInfoSchema,
@@ -22,16 +23,26 @@ import { Input } from '@/components/elements/input';
 import { NumberInput } from '@/components/elements/number-input';
 import { Switch } from '@/components/elements/switch';
 import { Textarea } from '@/components/elements/textarea/textarea';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
+import type { RefObject } from 'react';
 import type { ScenarioSummary } from '@/app/(main)/sessions/new/interface';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 import type { updateBasicInfoAction } from '../../actions';
+import type { BasicInfoDraft } from '../../sessionFormDrafts';
 
 type BasicInfoEditFormProps = {
   sessionId: string;
   initialValues: SessionBasicInfoValues;
   expectedUpdatedAt: string;
   onUpdate: typeof updateBasicInfoAction;
+  /** ログインし直したあとに戻す入力 */
+  draft?: BasicInfoDraft | undefined;
+  /** ログインが切れていて保存できなかったときに、入力と、案内を閉じたあとのフォーカスの戻り先を渡す */
+  onLoginExpired: (
+    draft: BasicInfoDraft,
+    finalFocusRef: RefObject<HTMLElement | null>,
+  ) => void;
   onSaved: () => void;
   onCancel: () => void;
   onOptimisticUpdate: (
@@ -49,6 +60,8 @@ export const BasicInfoEditForm = ({
   initialValues,
   expectedUpdatedAt,
   onUpdate,
+  draft,
+  onLoginExpired,
   onSaved,
   onCancel,
   onOptimisticUpdate,
@@ -61,7 +74,7 @@ export const BasicInfoEditForm = ({
   const [isScenarioModalOpen, setIsScenarioModalOpen] = useState(false);
   /** 表示用のシナリオ名（RHF外で管理。名前はフォーム値ではない） */
   const [displayScenarioName, setDisplayScenarioName] = useState(
-    scenario?.name ?? 'シナリオ未設定',
+    draft?.scenarioName ?? scenario?.name ?? 'シナリオ未設定',
   );
 
   const canEditScenario = !isNil(systems);
@@ -76,7 +89,7 @@ export const BasicInfoEditForm = ({
     resetField,
   } = useForm<SessionBasicInfoValues>({
     resolver: zodResolver(sessionBasicInfoSchema),
-    defaultValues: initialValues,
+    defaultValues: draft?.values ?? initialValues,
   });
 
   const watchedScenarioId = watch('scenarioId');
@@ -111,11 +124,22 @@ export const BasicInfoEditForm = ({
           onSaved();
           return;
         }
+        if (isLoginExpired(result.error)) {
+          onLoginExpired(
+            {
+              values: data,
+              scenarioName: displayScenarioName,
+              updatedAt: expectedUpdatedAt,
+            },
+            saveButtonRef,
+          );
+          return;
+        }
         setServerError(result.error.message);
       } catch {
-        setServerError('基本情報の更新に失敗しました');
+        setServerError(BASIC_INFO_FAILED_MESSAGE);
       }
-      resetField('visibility');
+      resetField('visibility', { defaultValue: initialValues.visibility });
     });
   };
 

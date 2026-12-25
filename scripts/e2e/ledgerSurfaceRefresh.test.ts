@@ -292,7 +292,8 @@ describe('通常更新の保存境界', () => {
     expect(SAVED.get(INVENTORY_OUTPUT)).toBe(
       serializeInventory(state.inventory),
     );
-    expect(SAVED.has(ARTIFACTS.inventory)).toBe(false);
+    // 目録はコミットしていた頃の場所に書かない。
+    expect(SAVED.has('e2e/ledger/inventory.generated.json')).toBe(false);
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
   });
 

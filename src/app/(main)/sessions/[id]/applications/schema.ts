@@ -14,5 +14,9 @@ export const bulkRejectSchema = z.object({
     ),
 });
 
+/** ログインし直したあとに、一括拒否の確認へ戻す理由 */
+export const parseBulkRejectDraft = (value: unknown) =>
+  bulkRejectSchema.safeParse(value).data;
+
 /** 一括拒否フォームの値型 */
 export type BulkRejectValues = z.infer<typeof bulkRejectSchema>;

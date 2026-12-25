@@ -25,6 +25,7 @@ import { FeedbackElementKinds } from '@/lib/feedbackElement';
 import { resizeImageKeepAspect } from '@/lib/image';
 import { err, ok } from '@/types/result';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('./actions', () => ({
   checkRateLimitAction: vi.fn(),
   createFeedbackAction: vi.fn(),

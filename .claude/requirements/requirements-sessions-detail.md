@@ -510,6 +510,8 @@
 | 取り消しの理由 | 任意、500文字まで | 「取り消し理由は500文字以内で入力してください」 |
 | 完了メモ | 任意、1000文字まで | 「完了メモは1000文字以内で入力してください」 |
 
+フォームの送信でログインが切れていたときは、入力を残してログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。ほかの失敗は次のとおり。
+
 | 操作 | 失敗したときの画面 |
 |------|-------------------|
 | 基本情報の保存 | 表示を元に戻し、編集の欄にエラーを出す |
@@ -554,23 +556,23 @@
 - id: sessions.detail.error.info-reverts
   kind: behavior
   status: active
-  statement: 基本情報の保存が失敗すると、表示は保存前の値に戻り、エラーが表示される
+  statement: 基本情報の保存がログインが切れていたこと以外の理由で失敗すると、表示は保存前の値に戻り、エラーが表示される
 - id: sessions.detail.error.memo-keeps-input
   kind: behavior
   status: active
-  statement: GMメモの保存が失敗すると、入力欄は開いたまま書いた文を保ち、エラーが表示される
+  statement: GMメモの保存がログインが切れていたこと以外の理由で失敗すると、入力欄は開いたまま書いた文を保ち、エラーが表示される
 - id: sessions.detail.error.sheet-keeps-input
   kind: behavior
   status: active
-  statement: キャラシの URL の保存が失敗すると、入力欄は開いたまま入れた URL を保ち、エラーが表示される
+  statement: キャラシの URL の保存がログインが切れていたこと以外の理由で失敗すると、入力欄は開いたまま入れた URL を保ち、エラーが表示される
 - id: sessions.detail.error.link-add-keeps-input
   kind: behavior
   status: active
-  statement: リンクの追加が失敗すると、ダイアログは開いたまま入力を保ってエラーを表示し、欄に仮に加えたリンクは消える
+  statement: リンクの追加がログインが切れていたこと以外の理由で失敗すると、ダイアログは開いたまま入力を保ってエラーを表示し、欄に仮に加えたリンクは消える
 - id: sessions.detail.error.link-edit-keeps-input
   kind: behavior
   status: active
-  statement: リンクの編集が失敗すると、ダイアログは開いたまま入力を保ってエラーを表示し、欄のリンクは編集前の表示に戻る
+  statement: リンクの編集がログインが切れていたこと以外の理由で失敗すると、ダイアログは開いたまま入力を保ってエラーを表示し、欄のリンクは編集前の表示に戻る
 - id: sessions.detail.error.link-delete-restores
   kind: behavior
   status: active
@@ -586,7 +588,7 @@
 - id: sessions.detail.error.dialogs
   kind: behavior
   status: active
-  statement: 募集の締め切り・セッションの取り消し・完了が失敗すると、ダイアログは開いたままエラーを表示する
+  statement: 募集の締め切り、またはログインが切れていたこと以外の理由でセッションの取り消し・完了が失敗すると、ダイアログは開いたままエラーを表示する
 - id: sessions.detail.error.viewer-reason
   kind: behavior
   status: active

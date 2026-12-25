@@ -8,6 +8,7 @@ import { BasicInfoSection } from './BasicInfoSection';
 
 import { err, ok } from '@/types/result';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateBasicInfoAction: vi.fn() }));
 vi.mock('@/app/(main)/sessions/listQueries', () => ({
   markSessionListsDirty: vi.fn(),
