@@ -793,6 +793,71 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     });
   });
 
+  it('local の旧testの削除を、比較元と同じ指紋の退役の記録があるときだけ認める', async () => {
+    const { root, state, check } = await createFixture();
+    const executionOf = ({ legacy }: StaticState) => ({
+      schemaVersion: 1,
+      entries: legacy.tests.map(({ key, fingerprint }) => ({
+        key,
+        fingerprint,
+        disposition: 'local',
+      })),
+    });
+    const retired = state.legacy.tests.find(
+      ({ titlePath }) => titlePath.at(-1) === 'second',
+    );
+    expect(retired).toBeDefined();
+    if (isNil(retired)) return;
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(state));
+    const revision = commit(root);
+
+    // 同じことを別のテストが確かめる想定で、旧testを1件消す
+    await write(
+      root,
+      'specs/main.spec.ts',
+      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });`,
+    );
+    const after = await collectStaticState(root);
+    save(root, after);
+    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(after));
+    const codes = async () =>
+      (await check(after, revision)).issues.map(({ code, subject }) => ({
+        code,
+        subject,
+      }));
+    expect(await codes()).toEqual(
+      expect.arrayContaining([
+        { code: 'REMOVED_LEGACY', subject: retired.key },
+        { code: 'REMOVED_EXECUTION_ENTRY', subject: retired.key },
+      ]),
+    );
+
+    await json(root, ARTIFACTS.migrations, {
+      schemaVersion: 1,
+      entries: [
+        {
+          base: revision,
+          policy: [],
+          legacy: [],
+          appRetire: [
+            {
+              key: retired.key,
+              fingerprint: retired.fingerprint,
+              reason: '別のテストで確かめる',
+            },
+          ],
+        },
+      ],
+    });
+    const issues = await codes();
+    for (const code of [
+      'REMOVED_LEGACY',
+      'REMOVED_EXECUTION_ENTRY',
+      'UNUSED_APP_RETIRE_MIGRATION',
+    ])
+      expect(issues).not.toContainEqual({ code, subject: retired.key });
+  });
+
   it('初期成果物とGit履歴を複製し、ケース間で変更を共有しない', async () => {
     const first = await createFixture();
     const second = await createFixture();
