@@ -24,13 +24,18 @@ import type {
   ScheduleMember,
 } from '../../interface';
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 const myId = 'player-self';
 const sessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
-const submittedAt = new Date(2026, 10, 26, 12).toISOString();
+const submittedAt = new Date('2026-11-26T12:00+09:00').toISOString();
 
 const makeBlock = (start: string, end: string) => ({
-  startAt: new Date(start).toISOString(),
-  endAt: new Date(end).toISOString(),
+  startAt: new Date(`${start}+09:00`).toISOString(),
+  endAt: new Date(`${end}+09:00`).toISOString(),
 });
 const myBlock = makeBlock('2026-12-12T13:00', '2026-12-12T16:00');
 const addedBlock = makeBlock('2026-12-12T19:30', '2026-12-12T22:00');
@@ -93,6 +98,7 @@ const workspaceData: AvailabilityWorkspaceData = {
     makeOtherRow(makeBlock('2026-12-13T18:00', '2026-12-13T21:00'), player),
     makeOtherRow(makeBlock('2026-12-12T23:00', '2026-12-13T01:00'), spectator),
   ],
+  withdrawnMembers: [],
   confirmedScheduleTimeBlocks: [],
 };
 
@@ -122,7 +128,7 @@ const savedRows = (
 describe('SubmitAvailabilityWorkspace', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 11, 10, 12));
+    vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   });
 
   afterEach(() => {
@@ -399,10 +405,10 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(editor).toHaveAttribute('aria-busy', 'false');
     expect(ownSchedule).toHaveAttribute('aria-busy', 'false');
 
-    expect(onSaveTimeBlocks).toHaveBeenCalledExactlyOnceWith([
-      myBlock,
-      addedBlock,
-    ]);
+    expect(onSaveTimeBlocks).toHaveBeenCalledExactlyOnceWith(
+      [myBlock, addedBlock],
+      workspaceData.myLastSubmittedAt,
+    );
     expect(
       await within(getBar()).findByText('スケジュールを保存しました。'),
     ).toBeVisible();
@@ -609,7 +615,7 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(await bar.findByText('スケジュールを保存しました。')).toBeVisible();
     expect(bar.queryByRole('alert')).not.toBeInTheDocument();
     expect(onSaveTimeBlocks).toHaveBeenCalledTimes(2);
-    expect(onSaveTimeBlocks).toHaveBeenNthCalledWith(1, [myBlock, addedBlock]);
-    expect(onSaveTimeBlocks).toHaveBeenNthCalledWith(2, [myBlock, addedBlock]);
+    const saved = [[myBlock, addedBlock], workspaceData.myLastSubmittedAt];
+    expect(onSaveTimeBlocks.mock.calls).toEqual([saved, saved]);
   });
 });

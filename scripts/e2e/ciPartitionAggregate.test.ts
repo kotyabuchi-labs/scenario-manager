@@ -6,7 +6,7 @@ import {
 } from './ciPartition';
 import { aggregateCiPartition } from './ciPartitionAggregate';
 import { ciShardIdSchema } from './ciPartitionSchema';
-import { developQueueFixture } from './fixtures/ciPartition';
+import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciPartitionArtifactsFixture,
   ciPartitionSkippedLegacyFixture,
@@ -42,24 +42,9 @@ describe('CIの分割結果の集約', () => {
       effectivePlanDigest: input.manifest.effectivePlanDigest,
       integrationLegacyExecuted: false,
       shards: [
-        {
-          id: 'storybook',
-          verificationId: '111111111111',
-          business: 1,
-          extras: 0,
-        },
-        {
-          id: 'legacy-desktop',
-          verificationId: '222222222222',
-          business: 1,
-          extras: 7,
-        },
-        {
-          id: 'legacy-mobile',
-          verificationId: '333333333333',
-          business: 0,
-          extras: 7,
-        },
+        { id: 'storybook', verificationId: '111111111111', business: 1 },
+        { id: 'legacy-desktop', verificationId: '222222222222', business: 8 },
+        { id: 'legacy-mobile', verificationId: '333333333333', business: 7 },
       ],
     });
   });
@@ -88,7 +73,7 @@ describe('CIの分割結果の集約', () => {
   });
 
   it('developのキューは全shardのskipだけを受け入れ、1つでも動いていれば拒否する', () => {
-    const input = developQueueFixture();
+    const input = mergeQueueFixture();
     const { manifest } = createCiPartitionManifest(input);
     const run = {
       ...input,
@@ -165,7 +150,7 @@ describe('CIの分割結果の集約', () => {
   ] as const)('現在のworkflowと異なる%sを拒否する', (field) => {
     const input = ciPartitionArtifactsFixture();
     if (field === 'attempt') input.workflow.attempt++;
-    else input.eventPolicy.head = '9'.repeat(40);
+    else input.eventPolicy.repository = 'example/other';
     expect(() => aggregateCiPartition(input)).toThrow(
       /workflow attemptまたはイベント/u,
     );
@@ -200,7 +185,7 @@ describe('CIの分割結果の集約', () => {
     );
   });
 
-  it('legacy側の必須業務登録をextrasとして代用できない', () => {
+  it('legacy側の必須業務登録が欠けた計画を拒否する', () => {
     const input = ciPartitionArtifactsFixture();
     const artifacts = input.shards['legacy-desktop'].verification;
     artifacts.plan.requirements.splice(0, 1);

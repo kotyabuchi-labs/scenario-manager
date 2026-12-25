@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ReviewSection } from './ReviewSection';
 import { reviewFixture } from './ScenarioDetailPanel/fixtures';
@@ -70,6 +70,7 @@ const showHidden = () =>
   screen.getByRole('checkbox', { name: '非表示コメントを表示' });
 
 beforeEach(() => window.localStorage.clear());
+afterEach(() => vi.useRealTimers());
 
 describe('レビューの一覧', () => {
   it(
@@ -91,6 +92,46 @@ describe('レビューの一覧', () => {
       expect(count).toHaveTextContent(/^18件$/);
       // 目で見る人には数字だけが見え、「件」は読み上げのためにある。
       expect(screen.getByText('件').closest('[aria-hidden]')).toBeNull();
+    },
+  );
+
+  it(
+    'カードに、投稿者のアイコンと詳細へのリンク、星の数、投稿した日付、公開コメントを出す',
+    { meta: { criteria: ['scenarios.review.list.card'] } },
+    () => {
+      vi.useFakeTimers({
+        now: new Date('2026-12-10T03:00:00Z'),
+        toFake: ['Date'],
+      });
+      const full = createReview('あおい', {
+        rating: 4,
+        // 日本時間では翌日になる時刻
+        createdAt: '2026-06-02T15:00:00Z',
+      });
+      const minimal = createReview('いつき', {
+        rating: null,
+        openComment: null,
+        createdAt: '2025-01-02T03:00:00Z',
+      });
+      open({ reviews: [full, minimal] });
+
+      for (const [{ user }, date] of [
+        [full, '6月3日'],
+        [minimal, '2025年1月2日'],
+      ] as const) {
+        const card = cardOf(user.nickname);
+        expect(card.getByRole('link', { name: user.nickname })).toHaveAttribute(
+          'href',
+          `/users/${user.userId}`,
+        );
+        expect(card.getByText(user.nickname.slice(0, 1))).toBeVisible();
+        expect(card.getByText(date)).toBeVisible();
+      }
+      expect(cardOf('あおい').getByRole('img')).toHaveAccessibleName(
+        '評価 4 / 5',
+      );
+      expect(cardOf('あおい').getByText('あおいの公開コメント')).toBeVisible();
+      expect(cardOf('いつき').queryByRole('img')).toBeNull();
     },
   );
 

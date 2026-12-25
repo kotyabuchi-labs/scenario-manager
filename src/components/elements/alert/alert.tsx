@@ -17,6 +17,14 @@ import type { ComponentProps } from 'react';
 export type AlertVariant = 'soft' | 'subtle' | 'outline';
 export type AlertStatus = 'info' | 'success' | 'warning' | 'danger';
 
+/** 印の名前。色と形だけで種類を伝えない。 */
+const STATUS_LABELS = {
+  info: 'お知らせ',
+  success: '成功',
+  warning: '注意',
+  danger: 'エラー',
+} as const satisfies Record<AlertStatus, string>;
+
 type Props = {
   title?: string;
   description?: string;
@@ -26,6 +34,7 @@ type Props = {
   onActionClick?: () => void;
 } & ComponentProps<typeof ark.div>;
 
+/** 知らせの面。読み上げの領域は持たないので、あとから出すときは使う側が aria-live の中に置く。 */
 export const Alert = ({
   variant = 'soft',
   status = 'info',
@@ -40,8 +49,6 @@ export const Alert = ({
 
   return (
     <ark.div
-      role="alert"
-      aria-live="polite"
       onClick={(e) => {
         onClick?.(e);
       }}
@@ -50,7 +57,7 @@ export const Alert = ({
     >
       <ark.svg
         role="img"
-        aria-label={`${status} icon`}
+        aria-label={STATUS_LABELS[status]}
         className={recipe.icon}
         asChild
       >
@@ -62,32 +69,21 @@ export const Alert = ({
           .exhaustive()}
       </ark.svg>
       <ark.div className={recipe.content}>
-        {title && (
-          <ark.h5 className={recipe.title} aria-label={title}>
-            {title}
-          </ark.h5>
-        )}
+        {title && <ark.h5 className={recipe.title}>{title}</ark.h5>}
         {description && (
-          <ark.div className={recipe.description} aria-label={description}>
-            {description}
-          </ark.div>
+          <ark.div className={recipe.description}>{description}</ark.div>
         )}
       </ark.div>
       {onActionClick && (
         <ark.button
           className={recipe.actionButton}
-          aria-label="alert action"
+          aria-label="閉じる"
           onClick={(e) => {
             e.stopPropagation();
             onActionClick?.();
           }}
         >
-          <ark.svg
-            role="img"
-            aria-label="Close icon"
-            className={recipe.icon}
-            asChild
-          >
+          <ark.svg aria-hidden="true" className={recipe.icon} asChild>
             {subIcon || <X size="20" />}
           </ark.svg>
         </ark.button>

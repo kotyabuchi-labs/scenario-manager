@@ -1,3 +1,4 @@
+import { uniq } from 'ramda';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { discover } from './discover';
@@ -86,6 +87,10 @@ export async function cancelApplicationAction() {}`,
     'src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx',
     'export function FeedbackElementInfo() { return <section>選ばれた要素</section> }',
   );
+  fixture.write(
+    'src/app/(main)/sessions/(browse)/[id]/page.tsx',
+    'export default function SessionDetailPage() { return <main>詳細</main> }',
+  );
   const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
   fixture.write(
     votePage,
@@ -160,6 +165,12 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     aspect: 'render',
     layer: 'browser',
   }));
+  // 提出の case は、確定の case と同じ対象を別の実行条件で確かめる
+  const submit = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'schedule-submit-persist');
+  if (!submit) throw new Error('スケジュールの提出のfixtureがありません');
+  submit.checks = confirm.checks;
   value.ledger.profiles = [
     {
       id: 'isolated',
@@ -203,7 +214,10 @@ export default function FeedbackPage() { return <VoteButton /> }`,
           layers: ['browser'],
           expectation: '操作結果を照合する',
           basis: ['docs/fixture.md'],
-          executions: item.executions,
+          executions:
+            item === confirm
+              ? [...item.executions, ...submit.executions]
+              : item.executions,
         },
       ],
       notApplicable: [],
@@ -225,6 +239,27 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     basis: ['docs/fixture.md'],
     executions: signedOut.executions,
   });
+  // 詳細の case は、同じページの契約に、それぞれの立場の実行条件を並べる
+  const detailCases = value.ledger.scenarios
+    .filter(({ scenarioId }) => scenarioId === 'session-detail-persist')
+    .flatMap(({ cases }) => cases);
+  const detailTarget = detailCases[0]?.checks[0]?.target;
+  if (!detailTarget) throw new Error('セッション詳細のfixtureがありません');
+  value.ledger.contracts.push({
+    target: detailTarget,
+    classification: 'support',
+    requirements: [
+      {
+        aspect: 'render',
+        layers: ['browser'],
+        expectation: '操作結果を照合する',
+        basis: ['docs/fixture.md'],
+        // 立場の同じ case が複数あるので、重なる実行条件は1つにする
+        executions: uniq(detailCases.flatMap(({ executions }) => executions)),
+      },
+    ],
+    notApplicable: [],
+  });
   const ledger = value.ledger;
   for (const [name, contents] of Object.entries({
     'profiles.json': ledger.profiles,
@@ -235,7 +270,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(9);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(10);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(
@@ -255,7 +290,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   ).toHaveLength(3);
   expect(
     rawIssues.filter(({ code }) => code === 'UNEXPECTED_CHECK'),
-  ).toHaveLength(10);
+  ).toHaveLength(14);
   vi.mocked(discover).mockResolvedValue(value.discovery);
   const build = inventoryModule.buildInventory;
   vi.spyOn(inventoryModule, 'buildInventory').mockImplementation((...args) =>

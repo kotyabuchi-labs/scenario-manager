@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
 import {
   DISCORD_DM_SAVE_FAILED_MESSAGE,
@@ -15,7 +14,6 @@ import { saveDiscordDmPreference, updateUserProfile } from './adapter';
 import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
@@ -54,14 +52,9 @@ export const updateProfile = async (
 /** Discord DM通知を受け取るかを、ログイン中の本人の設定として保存する。 */
 export const updateDiscordDmPreference = async (
   enabled: boolean,
-): Promise<Result<void, { message: string }>> => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-  if (isNil(authUser)) {
-    return err({ message: '認証されていません' });
-  }
+): Promise<Result<void, SaveFailure>> => {
+  const user = await getCurrentUserId();
+  if (!user.success) return user;
 
   const parsed = discordDmEnabledSchema.safeParse(enabled);
   if (!parsed.success) {

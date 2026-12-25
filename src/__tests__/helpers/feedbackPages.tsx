@@ -1,5 +1,6 @@
 import { configure, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { unstable_rethrow } from 'next/navigation';
 import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
 import { vi } from 'vitest';
@@ -16,6 +17,7 @@ import {
   feedbackViewerId,
 } from '@/app/(main)/feedback/__mocks__/feedbackMocks';
 import { FeedbackShell } from '@/app/(main)/feedback/_components/FeedbackShell';
+import FeedbackDetailError from '@/app/(main)/feedback/[id]/error';
 import FeedbackDetailPage from '@/app/(main)/feedback/[id]/page';
 import { FeedbackBrowseRoute } from '@/app/(main)/feedback/FeedbackBrowseRoute';
 import { GET as searchFeedbackApi } from '@/app/api/feedback/search/route';
@@ -107,6 +109,12 @@ export const setupFeedback = async ({
           searchParams: Promise.resolve(
             Object.fromEntries(new URLSearchParams(search)),
           ),
+        }).catch((error: unknown) => {
+          // 「見つからない」などの Next.js の合図は、error.tsx には届かない
+          unstable_rethrow(error);
+          return (
+            <FeedbackDetailError error={error} retry={() => void refresh()} />
+          );
         });
     return <FeedbackShell list={list}>{detail}</FeedbackShell>;
   };
@@ -155,6 +163,7 @@ export const setupFeedback = async ({
   };
   let followed: Promise<void> | undefined;
   handleNavigation({
+    refresh: () => refresh(),
     push: (href) => {
       window.history.pushState(null, '', href);
       void refresh();
@@ -192,7 +201,7 @@ export const setupFeedback = async ({
   };
 };
 
-const listPane = () =>
+export const listPane = () =>
   within(screen.getByRole('region', { name: 'フィードバック一覧' }));
 
 /** 一覧に出ているカード */

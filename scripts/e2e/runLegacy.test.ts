@@ -5,11 +5,10 @@ import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
 import { runLocalCommand } from './environmentCommands';
 import { appFixture } from './fixtures/isolatedApp';
-import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
+import { createLegacyManifestFixture } from './fixtures/legacyManifest';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
 import { buildLegacy, legacyManifestSchema } from './legacy';
-import { verifyLegacyOrigins } from './legacyOrigin';
 import { runLegacyProject } from './legacyProjectRun';
 import { aggregateLegacyResults } from './legacyResults';
 import {
@@ -37,11 +36,10 @@ import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import type { LegacyExecutionResult } from './legacyExecutionSchema';
+import type { LegacyResult } from './legacyResults';
 
 vi.mock('./discover', () => ({ discover: vi.fn() }));
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
-vi.mock('./legacyOrigin', () => ({ verifyLegacyOrigins: vi.fn() }));
 vi.mock('./legacySourceGuard', () => ({
   captureLegacySources: vi.fn(),
   assertLegacySources: vi.fn(),
@@ -70,7 +68,7 @@ vi.mock('./ledgerArtifacts', async (original) => {
   const actual = await original<typeof import('./ledgerArtifacts')>();
   return { ...actual, writeArtifact: vi.fn(actual.writeArtifact) };
 });
-const { legacy, execution } = readLegacyRevisionFixture();
+const legacy = createLegacyManifestFixture();
 const roots: string[] = [];
 const gate = () => {
   let release = () => {};
@@ -87,10 +85,6 @@ const setup = async () => {
   writeFileSync(
     join(directory, 'legacy-tests.generated.json'),
     JSON.stringify(legacy),
-  );
-  writeFileSync(
-    join(directory, 'legacy-execution.json'),
-    JSON.stringify(execution),
   );
   const currentLegacy = legacyManifestSchema.parse({
     ...structuredClone(legacy),
@@ -191,38 +185,18 @@ const setup = async () => {
         started.release();
         await pending.promise;
       }
-      const dispositions = new Map(
-        execution.entries.map((entry) => [entry.key, entry]),
-      );
-      const results: LegacyExecutionResult[] = [
+      const results: LegacyResult[] = [
         ...currentLegacy.tests,
         ...currentLegacy.registered,
       ]
-        .filter(
-          (entry) =>
-            entry.project === input.project &&
-            dispositions.get(entry.key)?.disposition !== 'deferred-live',
-        )
-        .map((entry) => {
-          const destination = dispositions.get(entry.key);
-          if (!destination) throw new Error('実行先がありません。');
-          const shouldSkip =
-            destination.disposition === 'existing-skip' ||
-            destination.disposition === 'existing-fixme';
-          return {
-            key: entry.key,
-            fingerprint: entry.fingerprint,
-            ...(destination.disposition === 'replacement'
-              ? { originFingerprint: destination.fingerprint }
-              : {}),
-            status: shouldSkip ? 'skipped' : 'passed',
-            expectedStatus: shouldSkip ? 'skipped' : 'passed',
-            annotations:
-              'expectedAnnotation' in destination
-                ? [destination.expectedAnnotation]
-                : entry.annotations,
-          };
-        });
+        .filter((entry) => entry.project === input.project)
+        .map((entry) => ({
+          key: entry.key,
+          fingerprint: entry.fingerprint,
+          status: 'passed',
+          expectedStatus: 'passed',
+          annotations: entry.annotations,
+        }));
       events.push(`closed:${input.project}`);
       return {
         project: input.project,
@@ -255,7 +229,6 @@ const setup = async () => {
 };
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(verifyLegacyOrigins).mockResolvedValue(undefined);
   vi.mocked(runLocalCommand).mockResolvedValue('');
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   vi.spyOn(process, 'once');
@@ -362,29 +335,24 @@ describe('legacy実行CLIの引数', () => {
 });
 
 describe('legacy実行の集約と中断', () => {
-  it('origin証明の失敗を保存し、列挙やprojectを起動しない', async () => {
+  it('列挙の失敗を保存し、projectを起動しない', async () => {
     const value = await setup();
-    vi.mocked(verifyLegacyOrigins).mockRejectedValue(
-      new Error('private-origin-error'),
-    );
+    value.control.discoveryFailure = true;
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(verifyLegacyOrigins).toHaveBeenCalledWith(
-      await realpath(value.root),
-      execution,
-    );
-    expect(discover).not.toHaveBeenCalled();
     expect(runLegacyProject).not.toHaveBeenCalled();
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'failed',
-      phase: 'origin-proof',
+      phase: 'discovery',
     });
     expect(JSON.stringify(value.receipt())).not.toContain(
-      'private-origin-error',
+      'private-discovery-error',
     );
     // 公開receiptに出さない原因は、非公開のログで追える
-    expect(value.written(LEGACY_FAILURE_LOG)).toContain('private-origin-error');
+    expect(value.written(LEGACY_FAILURE_LOG)).toContain(
+      'private-discovery-error',
+    );
   });
   it('成功した実行は、前回の失敗のログを残さない', async () => {
     const value = await setup();
@@ -440,7 +408,7 @@ describe('legacy実行の集約と中断', () => {
     );
   });
 
-  it('guard列挙と全348登録を照合してから4projectを順に実行し330件を集約する', async () => {
+  it('guard列挙と全登録を照合してから4projectを順に実行し10件を集約する', async () => {
     const value = await setup();
     value.control.shouldBuildApp = true;
     const appBuild = createVerificationAppBuild(await realpath(value.root));
@@ -464,7 +432,7 @@ describe('legacy実行の集約と中断', () => {
     expect(existsSync(appBuild.distDirectory)).toBe(true);
     await appBuild.dispose();
     expect(result.status).toBe('passed');
-    expect(result.results).toHaveLength(330);
+    expect(result.results).toHaveLength(10);
     expect(result.projects.map((project) => project.runId)).toEqual([
       'run-1',
       'run-2',
@@ -733,11 +701,11 @@ describe('legacy実行の集約と中断', () => {
     if (fault === 'discover') value.control.discoveryFailure = true;
     if (fault === 'build') value.control.buildFailure = true;
     if (fault === 'fingerprint') {
-      const first = value.currentLegacy.tests[0];
+      const first = value.currentLegacy.registered[0];
       if (!first) throw new Error('台帳が空です。');
       first.fingerprint = '0'.repeat(64);
     }
-    if (fault === 'missing') value.currentLegacy.tests.pop();
+    if (fault === 'missing') value.currentLegacy.registered.pop();
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
     expect(runLegacyProject).not.toHaveBeenCalled();

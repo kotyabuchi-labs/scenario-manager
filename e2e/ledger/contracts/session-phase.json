@@ -5,14 +5,15 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "募集中の所有卓で作成者が読み取った更新日時を添えて準備中に変えると、セッションの状態がPREPARATIONになる。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。通知のfixtureでは、GMが状態の変更で中止にしたときも、確定した参加者と申請中の人（GM本人を除く）それぞれに中止の通知（SESSION_CANCELLED）が1件ずつでき、ほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。",
+        "layers": ["browser", "integration"],
+        "expectation": "募集中の所有卓で作成者が読み取った更新日時を添えて準備中に変えると、セッションの状態がPREPARATIONになる。主催者の新規リクエストからの再取得、参加者行の保持、詳細と一覧の再検証を確認する。Action境界の観測とする。通知のfixtureでは、GMが状態の変更で中止にしたときも、確定した参加者と申請中の人（GM本人を除く）それぞれに中止の通知（SESSION_CANCELLED）が1件ずつでき、ほかの利用者にはできないことを、各利用者のJWTで通知を読み直して確認する。ブラウザーでは、募集を締め切ったあとに再読み込みしても準備中のままで、ほかの利用者には「参加申請」のボタンが出ない。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.session-cancelled",
           "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
           "docs/plans/notifications.md#step-14-2-中止の通知",
           "src/app/(main)/sessions/[id]/actions.ts:530",
-          "src/app/(main)/sessions/[id]/adapter.ts:287"
+          "src/app/(main)/sessions/[id]/adapter.ts:287",
+          "e2e/isolated/session-detail.spec.ts"
         ],
         "executions": [
           {
@@ -36,6 +37,38 @@
               {
                 "role": "operator",
                 "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -104,8 +137,9 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。",
+        "expectation": "許された遷移に無い募集中から完了への変更と、古い更新日時を添えた変更（楽観的ロックの競合）を理由別に拒否し、セッションと参加行を保持して再検証を要求しない。画面を開いたあとにほかの主催者が更新していると、読み取った更新日時での変更を拒否する。募集中・準備中・進行中・完了・中止のすべての組み合わせを試し、募集中から準備中、準備中から進行中、進行中から完了、完了と中止を除くフェーズから中止だけを受け付け、それ以外は行を保つ。",
         "basis": [
+          ".claude/requirements/requirements-sessions-detail.md",
           "docs/plans/notifications.md#step-13-1-updatesessionphaseaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/actions.ts:530",
           "src/app/(main)/sessions/[id]/adapter.ts:287"
@@ -128,6 +162,30 @@
             "project": "integration",
             "runtime": "vitest-node",
             "variant": "stale-updated-at",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
             "actorBindings": [
               {
                 "role": "operator",

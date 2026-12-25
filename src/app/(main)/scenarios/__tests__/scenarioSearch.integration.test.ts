@@ -143,6 +143,52 @@ describe.sequential('シナリオ検索 API の結果', () => {
   );
 
   test(
+    '空白で区切った言葉は、順番や間の文字によらず、すべてをシナリオ名に含むものに絞る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-search-words',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const seeds: ScenarioSeed[] = [
+        { name: '霧に沈む館' },
+        { name: '館と Mist と霧' },
+        { name: '霧の町' },
+        { name: '館の100%の夜' },
+      ];
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'anonymous' }],
+        seeds,
+        async (fixture, evidence) => {
+          const find = (text: string) =>
+            searchByText(fixture, 'anonymous', text);
+          const both = ['霧に沈む館', '館と Mist と霧'];
+          expectFound(await find('霧 館'), both);
+          expectFound(await find('館 霧'), both);
+          expectFound(await find('  霧　　館  '), both);
+          expectFound(await find('霧 館 mist'), ['館と Mist と霧']);
+          expectFound(await find('霧 塔'), []);
+          // 除外の言葉と組み合わせても、残りの言葉をすべて含むものに絞る。
+          expectFound(await find('霧 -mist 館'), ['霧に沈む館']);
+          // 記号は、語ごとに分けてもその文字として探す。
+          expectFound(await find('館 %'), ['館の100%の夜']);
+          // 全角の空白が URL に直接書かれていても、語の区切りとして扱う。
+          expectFound(
+            await searchBy(fixture, 'anonymous', { q: '霧　館' }),
+            both,
+          );
+          completeIntegrationCheck(evidence, SEARCH, 'response');
+        },
+      );
+    },
+  );
+
+  test(
     'システムはどれか、タグはすべてに当てはまるものに絞り、除いたタグを持つものは外す',
     {
       meta: {
@@ -271,6 +317,20 @@ describe.sequential('シナリオ検索 API の結果', () => {
           { name: '下限だけ', min_player: 4, min_playtime: 240 },
           { name: '上限だけ', max_player: 4, max_playtime: 240 },
           { name: '登録なし' },
+          {
+            name: '大人数で長時間',
+            min_player: 25,
+            max_player: 30,
+            min_playtime: 15_000,
+            max_playtime: 18_000,
+          },
+          {
+            name: '9人で30分',
+            min_player: 9,
+            max_player: 9,
+            min_playtime: 20,
+            max_playtime: 30,
+          },
         ],
         async (fixture, evidence) => {
           // 人数（人）と時間（時間）に同じ数の範囲を登録しているので、結果も同じになる。
@@ -296,6 +356,39 @@ describe.sequential('シナリオ検索 API の結果', () => {
               expected,
             );
           }
+          // 片側だけの指定は、指定しなかった側を制限なしとして扱う。
+          for (const [text, expected] of [
+            [
+              'players:3-',
+              [
+                '両端あり',
+                '下限だけ',
+                '上限だけ',
+                '登録なし',
+                '大人数で長時間',
+                '9人で30分',
+              ],
+            ],
+            ['players:-4', ['両端あり', '下限だけ', '上限だけ', '登録なし']],
+            [
+              'time:3-',
+              [
+                '両端あり',
+                '下限だけ',
+                '上限だけ',
+                '登録なし',
+                '大人数で長時間',
+              ],
+            ],
+            [
+              'time:-4',
+              ['両端あり', '下限だけ', '上限だけ', '登録なし', '9人で30分'],
+            ],
+          ] as const)
+            expectFound(
+              await searchByText(fixture, 'anonymous', text),
+              expected,
+            );
           completeIntegrationCheck(evidence, SEARCH, 'response');
         },
       );

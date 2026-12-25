@@ -45,7 +45,7 @@ describe('approveApplicationActionのIDの検証', () => {
     ['申請者', SESSION_ID, 'not-a-ulid', '無効な利用者IDです'],
   ])('形の正しくない%sのIDを、認証と更新の前に拒否する', async (_, sessionId, applicantId, message) => {
     await expect(
-      approveApplicationAction(sessionId, applicantId),
+      approveApplicationAction(sessionId, applicantId, 'PLAYER'),
     ).resolves.toMatchObject({ success: false, error: { message } });
     expect(dependencies.getCurrentUserId).not.toHaveBeenCalled();
     expect(dependencies.approveApplication).not.toHaveBeenCalled();
@@ -53,11 +53,12 @@ describe('approveApplicationActionのIDの検証', () => {
 
   it('正しいIDなら承認に進む', async () => {
     await expect(
-      approveApplicationAction(SESSION_ID, APPLICANT_ID),
+      approveApplicationAction(SESSION_ID, APPLICANT_ID, 'PLAYER'),
     ).resolves.toMatchObject({ success: true });
     expect(dependencies.approveApplication).toHaveBeenCalledWith(
       SESSION_ID,
       APPLICANT_ID,
+      'PLAYER',
       '01J00000000000000000000009',
     );
   });

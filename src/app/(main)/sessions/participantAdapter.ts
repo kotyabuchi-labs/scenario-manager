@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { isEndedPhase, PHASE_DENIED_MESSAGE } from './sessionPhase';
+
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
@@ -7,11 +9,13 @@ import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SessionParticipantRow } from '@/db/helpers';
+import type { Enums } from '@/db/types';
 
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * セッションの管理者（KeeperまたはCreator）かどうかを確認する
+ * セッションの管理者（KeeperまたはCreator）かどうかを確認する。
+ * 確認できなかったときは、権限が無い（false）と区別できるように例外を投げる
  */
 export const isSessionManager = async (
   sessionId: string,
@@ -26,7 +30,7 @@ export const isSessionManager = async (
 
   if (error) {
     logger.error`isSessionManager DBエラー: ${error.message}`;
-    return false;
+    throw new Error('セッションの管理者かどうかを確認できませんでした');
   }
 
   return session?.keeper_id === userId || session?.created_by_id === userId;
@@ -69,6 +73,8 @@ export const PARTICIPANT_ERROR_MESSAGES = {
   SESSION_NOT_FOUND: 'セッションが見つかりません',
   NO_PERMISSION: 'この操作を行う権限がありません',
   ALREADY_PROCESSED: 'この申請は既に処理済みです',
+  ROLE_CHANGED:
+    '申請の枠が変わっています。画面を読み込み直して確かめてください',
   CANNOT_WITHDRAW: 'このセッションからは辞退できません',
   NOT_PARTICIPANT: 'このセッションに参加していません',
   USE_WITHDRAW: '承認済みの申請は取り消せません。辞退してください',
@@ -179,12 +185,35 @@ export const applyToSession = async (
   }
 };
 
+/** 承認・拒否を受け付けるセッションか確かめ、承認に要る席の情報を返す。 */
+const getReviewableSession = async (sessionId: string) => {
+  const supabase = await createDbClient();
+  const { data: session, error } = await supabase
+    .from('game_sessions')
+    .select('session_phase, max_participant_count, remaining_seat_count')
+    .eq('game_session_id', sessionId)
+    .maybeSingle();
+
+  if (!isNil(error)) {
+    logger.error`申請を受け付けるセッションの取得エラー: ${error.message}`;
+    return err(new Error(error.message));
+  }
+  if (isNil(session)) {
+    return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
+  }
+  if (isEndedPhase(session.session_phase)) {
+    return err(userFacingError(PHASE_DENIED_MESSAGE));
+  }
+  return ok(session);
+};
+
 /**
- * 参加申請を承認する
+ * 参加申請を承認する。participantType は、主催者が画面で見ていた申請の枠。
  */
 export const approveApplication = async (
   sessionId: string,
   applicantUserId: string,
+  participantType: Enums<'participant_type'>,
   gmUserId: string,
 ): Promise<Result<ParticipantResult>> => {
   try {
@@ -195,6 +224,9 @@ export const approveApplication = async (
     if (!isGM) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
+
+    const session = await getReviewableSession(sessionId);
+    if (!session.success) return session;
 
     // 参加申請の存在確認
     const { data: participant } = await supabase
@@ -224,37 +256,40 @@ export const approveApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
-    // PLAYER 承認時は残りPL募集席を確認（観戦は対象外）
-    if (participant.participant_type === 'PLAYER') {
-      const { data: sessionCapacity, error: capacityError } = await supabase
-        .from('game_sessions')
-        .select('remaining_seat_count')
-        .eq('game_session_id', sessionId)
-        .maybeSingle();
-
-      if (capacityError) {
-        logger.error`残りPL募集席取得エラー: ${capacityError.message}`;
-        return err(new Error(capacityError.message));
-      }
-
-      if (isNil(sessionCapacity) || sessionCapacity.remaining_seat_count <= 0) {
-        return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
-      }
+    // 主催者が見ていた枠と違う枠では、確かめずに承認したことになるので受け付けない
+    if (participant.participant_type !== participantType) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ROLE_CHANGED));
     }
 
-    // 承認処理
-    const { error: updateError } = await supabase
+    // 上限のあるセッションでは、プレイヤーの承認に残りの席が要る（上限 0 は制限なし）
+    if (
+      participant.participant_type === 'PLAYER' &&
+      session.data.max_participant_count > 0 &&
+      session.data.remaining_seat_count <= 0
+    ) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
+    }
+
+    // 承認処理（上の確認のあとに本人が辞退した・ほかの主催者が処理した申請は変えない）
+    const { data: approved, error: updateError } = await supabase
       .from('session_participants')
       .update({
         participant_status: ParticipantStatuses.CONFIRMED.value,
         approved_at: new Date().toISOString(),
       })
       .eq('session_id', sessionId)
-      .eq('user_id', applicantUserId);
+      .eq('user_id', applicantUserId)
+      .eq('participant_type', participantType)
+      .eq('participant_status', ParticipantStatuses.PENDING.value)
+      .select('user_id')
+      .maybeSingle();
 
     if (updateError) {
       logger.error`参加申請承認エラー: ${updateError.message}`;
       return err(new Error(updateError.message));
+    }
+    if (isNil(approved)) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     return ok({
@@ -286,6 +321,9 @@ export const rejectApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
 
+    const session = await getReviewableSession(sessionId);
+    if (!session.success) return session;
+
     // 参加申請の存在確認
     const { data: participant } = await supabase
       .from('session_participants')
@@ -307,16 +345,22 @@ export const rejectApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
     }
 
-    // 参加者レコードを削除
-    const { error: deleteError } = await supabase
+    // 申請中の行だけを削除する（辞退の記録と、ほかの主催者が承認した参加者は残す）
+    const { data: rejected, error: deleteError } = await supabase
       .from('session_participants')
       .delete()
       .eq('session_id', sessionId)
-      .eq('user_id', applicantUserId);
+      .eq('user_id', applicantUserId)
+      .eq('participant_status', ParticipantStatuses.PENDING.value)
+      .select('user_id')
+      .maybeSingle();
 
     if (deleteError) {
       logger.error`参加申請拒否エラー: ${deleteError.message}`;
       return err(new Error(deleteError.message));
+    }
+    if (isNil(rejected)) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     return ok(undefined);
@@ -348,10 +392,7 @@ export const withdrawFromSession = async (
     }
 
     // 完了済みセッションからは辞退できない
-    if (
-      session.session_phase === SessionPhases.COMPLETED.value ||
-      session.session_phase === SessionPhases.CANCELLED.value
-    ) {
+    if (isEndedPhase(session.session_phase)) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.CANNOT_WITHDRAW));
     }
 
@@ -387,17 +428,6 @@ export const withdrawFromSession = async (
     if (withdrawError) {
       logger.error`辞退処理エラー: ${withdrawError.message}`;
       return err(new Error(withdrawError.message));
-    }
-
-    // 提出済みスケジュールを削除（best-effort: 辞退処理自体は上記で完了済み）
-    const { error: deleteAvailabilityError } = await supabase
-      .from('session_availability_time_blocks')
-      .delete()
-      .eq('session_id', sessionId)
-      .eq('user_id', userId);
-
-    if (deleteAvailabilityError) {
-      logger.warn`辞退後のスケジュール削除でエラー（best-effort）: ${deleteAvailabilityError.message}`;
     }
 
     logger.info`ユーザー ${userId} がセッション ${sessionId} から辞退`;

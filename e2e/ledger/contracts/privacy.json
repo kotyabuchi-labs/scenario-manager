@@ -1,0 +1,134 @@
+[
+  {
+    "target": "page:src/app/(main)/privacy/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プライバシーポリシーをPCとスマホで開くと、未ログインでもログインの案内を出さずに見出しと「取得する情報」の項目が表示され、横にはみ出さない。",
+        "basis": [
+          ".claude/requirements/requirements-privacy.md",
+          ".storybook/tests/privacy-page.spec.ts",
+          "src/app/(main)/privacy/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0c4a01ff4784f2f25263e0b4e66cc99caaf006f18195002bb9191a7c06671462",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プライバシーポリシーの「お問い合わせ窓口」のメールアドレスがPCとスマホで表示され、その宛先でメールを書き始めるリンクになっている。",
+        "basis": [
+          ".claude/requirements/requirements-privacy.md",
+          ".storybook/tests/privacy-page.spec.ts",
+          "src/components/blocks/PolicyDocument/PolicyDocument.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:aaf21e27525b1cd4f5449e4a376dbc8673fb6cfa45fdccedba43552fba6f99ff",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「サービスについて」の「プライバシーポリシーを見る」がPCとスマホで表示され、リンク先がプライバシーポリシーのページである。",
+        "basis": [
+          ".claude/requirements/requirements-privacy.md",
+          ".storybook/tests/privacy-page.spec.ts",
+          "src/app/(main)/about/_components/AboutContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b043ee4619f6f7357043bfa87976d93c83a727a01035c02f94496efc565b6d61",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "トップのフッターの「プライバシーポリシー」がPCとスマホで表示され、リンク先がプライバシーポリシーのページである。",
+        "basis": [
+          ".claude/requirements/requirements-privacy.md",
+          ".storybook/tests/privacy-page.spec.ts",
+          "src/app/_components/landing/LandingFooter.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

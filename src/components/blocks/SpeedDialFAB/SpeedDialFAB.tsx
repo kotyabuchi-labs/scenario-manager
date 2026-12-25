@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DotsThree, X } from '@phosphor-icons/react/ssr';
 
 import { FeedbackModal } from '../FeedbackModal';
-import { ScenarioRegisterDialog } from '../ScenarioRegisterDialog';
 import { SpeedDialPanel } from './SpeedDialPanel';
 import { shareCurrentPage } from './share';
 import * as styles from './styles';
@@ -19,7 +18,6 @@ type SpeedDialFABProps = {
 export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const { isOpen, close, toggle } = useSpeedDial();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -44,6 +42,12 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
     close();
   };
 
+  // 離れる前の確認を取りやめたときに戻れるよう、閉じて隠れる項目からフォーカスを移しておく
+  const handleLeave = () => {
+    toggleRef.current?.focus();
+    handleActionClose();
+  };
+
   const handleFeedbackOpen = () => {
     handleActionClose();
     setIsFeedbackOpen(true);
@@ -51,15 +55,6 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
 
   const handleFeedbackOpenChange = (details: { open: boolean }) => {
     setIsFeedbackOpen(details.open);
-  };
-
-  const handleScenarioRegister = () => {
-    handleActionClose();
-    setIsScenarioRegisterOpen(true);
-  };
-
-  const handleScenarioRegisterOpenChange = (details: { open: boolean }) => {
-    setIsScenarioRegisterOpen(details.open);
   };
 
   const handleShare = useCallback(async () => {
@@ -95,9 +90,8 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
       >
         <SpeedDialPanel
           isAuthenticated={isAuthenticated}
-          onClose={handleActionClose}
+          onClose={handleLeave}
           onFeedbackOpen={handleFeedbackOpen}
-          onScenarioRegister={handleScenarioRegister}
           onShare={handleShare}
         />
       </section>
@@ -117,10 +111,6 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
       <FeedbackModal
         open={isFeedbackOpen}
         onOpenChange={handleFeedbackOpenChange}
-      />
-      <ScenarioRegisterDialog
-        open={isScenarioRegisterOpen}
-        onOpenChange={handleScenarioRegisterOpenChange}
       />
     </div>
   );

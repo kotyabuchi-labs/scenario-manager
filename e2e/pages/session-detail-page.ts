@@ -148,6 +148,19 @@ export class SessionDetailPage extends BasePage {
     await this.moreActionsButton.click();
   }
 
+  /** 欄の編集を保存し、サーバーが受け付けて編集が閉じるまで待つ */
+  async saveSection(section: Locator) {
+    const save = section.getByRole('button', { name: '保存', exact: true });
+    const response = this.page.waitForResponse(
+      (candidate) =>
+        candidate.request().method() === 'POST' &&
+        candidate.url() === this.page.url(),
+    );
+    await save.click();
+    expect((await response).ok()).toBe(true);
+    await expect(save).toHaveCount(0);
+  }
+
   /** 現在のフェーズテキストを取得 */
   async getPhaseText() {
     return this.phaseSection.textContent();

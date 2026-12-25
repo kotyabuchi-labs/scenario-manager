@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { updateProfile } from '../actions';
+import { updateDiscordDmPreference, updateProfile } from '../actions';
 import { getProfileViewModel } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -200,6 +200,47 @@ describe.sequential('プロフィールの更新', () => {
           .eq('user_id', appUserId(fixture, 'creator-only'));
 
         expect(await readUsers()).toEqual(before);
+        completeIntegrationCheck(evidence, UPDATE, 'authorization');
+      });
+    },
+  );
+
+  test(
+    '初回の登録を終えていない人の呼び出しは、登録を促すエラーで拒否され、どの利用者の行も変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-update-unregistered-deny',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        await withoutUserRow(fixture, 'outsider', async () => {
+          const before = await readUsers();
+
+          for (const save of [
+            () =>
+              updateProfile({
+                userName: uniqueUserName(),
+                nickname: '名前',
+                bio: '',
+              }),
+            () => updateDiscordDmPreference(true),
+          ]) {
+            expect(await save()).toEqual({
+              success: false,
+              error: {
+                reason: 'unregistered',
+                message:
+                  'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+              },
+            });
+            expect(await readUsers()).toEqual(before);
+          }
+        });
         completeIntegrationCheck(evidence, UPDATE, 'authorization');
       });
     },
@@ -459,6 +500,67 @@ describe.sequential('初回の登録', () => {
         });
         completeIntegrationCheck(evidence, REGISTER, 'persist');
         completeIntegrationCheck(evidence, REGISTER, 'validation');
+      });
+    },
+  );
+
+  test(
+    '登録するとプロフィールとDM通知の回答が両方残り、失敗するとどちらも作られない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-atomic',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const { client } = fixture.actors.outsider;
+        for (const discordDmEnabled of [true, false]) {
+          await withoutUserRow(fixture, 'outsider', async () => {
+            const before = await readUsers();
+            const [other] = before;
+            if (isNil(other)) throw new Error('ほかの利用者がいません');
+            const values = {
+              ...input(),
+              favoriteScenarios: '悪霊の家',
+              discordDmEnabled,
+            };
+
+            // 使われているユーザーIDでは、回答だけが残ることもない
+            expect(
+              await registerUser({ ...values, userName: other.user_name }),
+            ).toEqual({ success: false, field: 'userName', error: TAKEN });
+            // 回答の無い登録では、プロフィールだけが残ることもない
+            const unanswered = await client.rpc('register_current_user', {
+              p_user_id: ulid(),
+              p_user_name: values.userName,
+              p_nickname: values.nickname,
+              // @ts-expect-error 受信設定の列は NULL を受け付けない
+              p_dm_enabled: null,
+            });
+            expect(unanswered.error?.code).toBe('23502');
+            expect(await readUsers()).toEqual(before);
+
+            const result = await registerUser(values);
+            if (!result.success) throw new Error(result.error);
+            expect(
+              (await readUsers()).find(
+                ({ user_id }) => user_id === result.userId,
+              ),
+            ).toMatchObject({
+              user_name: values.userName,
+              nickname: values.nickname,
+              bio: values.bio,
+              favorite_scenarios: values.favoriteScenarios,
+              discord_dm_enabled: discordDmEnabled,
+              discord_dm_answered_at: expect.any(String),
+            });
+          });
+        }
+        completeIntegrationCheck(evidence, REGISTER, 'atomicity');
       });
     },
   );

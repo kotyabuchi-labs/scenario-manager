@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import HomePage from './page';
+import HomePage, { metadata } from './page';
 import { getHomeViewModel } from './viewModel';
 
 vi.mock('next/navigation', () => ({
@@ -10,6 +10,10 @@ vi.mock('next/navigation', () => ({
 vi.mock('./viewModel', () => ({ getHomeViewModel: vi.fn() }));
 
 describe('HomePage', () => {
+  it('タブの題名を「ホーム」にする', () => {
+    expect(metadata.title).toBe('ホーム');
+  });
+
   it(
     '利用者情報を取得できなかったときは、その旨と再試行を出し、ログインの案内を出さない',
     {

@@ -106,6 +106,10 @@
     "actors": []
   },
   {
+    "id": "session-applications-stories",
+    "actors": []
+  },
+  {
     "id": "session-detail-operation-stories",
     "actors": []
   },
@@ -144,5 +148,13 @@
   {
     "id": "feedback-element",
     "actors": ["creator-only", "outsider", "moderator"]
+  },
+  {
+    "id": "user-detail-stories",
+    "actors": []
+  },
+  {
+    "id": "session-schedule-stories",
+    "actors": []
   }
 ]

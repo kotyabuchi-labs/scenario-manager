@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "base": "5da028773433600b4832d03470a8679761762004",
+      "policy": [
+        {
+          "deltaId": "89b6eddac746497bfee8d5cb2e60017204499c7257d6f347d2e0e0a5361e9a8e",
+          "reason": "未ログインの理由の文言を、ほかの保存と同じ「ログインが必要です」にそろえた。拒否して保存しないことの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-auth-viewer.md の 7"
+        },
+        {
+          "deltaId": "a00d80eaac9b139d0e90f8cac70494f80b67e98ccd7876ed68fd8eec77c4cf81",
+          "reason": "消したページが無いことを確かめるテストは足さない規約なので、テストと結ぶ約束をやめた。404 になる動きは変えていない",
+          "reference": ".claude/requirements/requirements-auth.md の auth.decision.removed-routes"
+        }
+      ]
+    },
+    {
       "base": "5e895cea0714d4d0c9b8c1544206c4ca0c9f6674",
       "policy": [
         {
@@ -34,8 +49,7 @@
           "reason": "初回登録の第2手順をスキップしてもDM通知の確認を経て登録するため、スキップで完了する旧条件を取り下げる。追加情報の任意性は profile.signup.skip-to-notification で維持する。",
           "reference": ".claude/requirements/requirements-profile.md#profile.decision.signup-three-steps"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "01e24d8075ac05ca10f2e881159d7a5998598b71",
@@ -45,8 +59,7 @@
           "reason": "既存のGM操作表示の保証を維持したまま、旧日程遷移テストをcase ID付きへ移行して通常クリック後の到達URLも確認する。実画面の導線が/schedule/availabilityであることを確認したため、旧/schedule期待を修正し、保存・認可の保証は追加しない。",
           "reference": "e2e/ledger/scenarios/legacy-compatibility.json#legacy-session-schedule-navigation"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "3f23906ef12bfe7f6cf33d2bad1830f7973b39df",
@@ -61,8 +74,7 @@
           "reason": "既存のUI確定・再編集・別参加者表示を維持し、正常Actionを直接呼ぶintegrationでも実保存・利用者JWTでの再取得・再検証要求を確認する。browser必要4条件は削減せず、実Next cookie認証の正例を独立して追加する。",
           "reference": "e2e/ledger/scenarios/schedule.json#schedule-action-allow"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
@@ -131,499 +143,6 @@
           "deltaId": "ccd472df6d61d4a4ac2cf8b8ddf26fb0e503dd80a195427f7a43746d1c429f91",
           "reason": "認証済みの作成画面から実ブラウザーで詳細へ遷移してタイトルを照合する既存要件を保持し、Storybookのモックで1920pxと390pxの見出し表示を追加検証する。 刷新で旧E2Eを case へ移した際、セッションフローの参加者表示・戻るリンク・アクセシビリティの確認をこの要件の実行条件と期待に加えた。",
           "reference": "e2e/ledger/scenarios/responsive-page-stories.json#storybook-session-detail-shell"
-        }
-      ],
-      "legacy": [
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示では絞り込みとカード一覧がそれぞれスクロールし、続きのある端をぼかす\"],0]",
-          "reason": "単独一覧の余白とスクロール面が刷新され、絞り込みと一覧が別々にスクロールする。カードの先頭・途中・末尾と全表示時のぼかしを照合する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左にコンパクトな一覧、右に詳細の2ペインで開き、閉じると一覧へ戻る\"],0]",
-          "reason": "左のコンパクト一覧を280〜330px、右に詳細とする現行の2ペインを検査する。通常クリック後の見出しフォーカス、独立スクロール、一覧への戻りを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-          "reason": "動きを抑える設定、1360px、公開ゲストの操作とアニメーションなしの検査を維持する。PC専用実行ファイルへ移す。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-          "reason": "900pxで詳細だけが表示され、目次が開閉できる。刷新版の狭幅には詳細専用の戻るボタンがなく、通常のブラウザー履歴で検索一覧へ戻りURLと表示を確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧のコンテナ幅1072pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない\"],0]",
-          "reason": "刷新版の一覧コンテナ幅1072pxでの表示切替と、サイドメニューが重なって展開してもペインの幅と表示が保たれることを検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面の直URLとリロードではフォーカス移動なしで2ペインを表示する\"],0]",
-          "reason": "広い画面の直リンクと再読み込みでは刷新版の一覧と詳細を共に表示する。選択行と目次の導線が表示され、クリック時の強制フォーカスが発生しないことを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"左の一覧に戻るリンクは検索条件を保つ\"],0]",
-          "reason": "検索条件は詳細URLに直接継承する。リンク経由と直接表示・再読み込みの両方で、実リンクのhrefと戻り先の一覧URL・ソートを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-          "reason": "1360pxの公開ゲストの履歴、ソート、両ペインの検査を維持し、PC専用実行ファイルへ移す。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-          "reason": "詳細表示中はコンパクト一覧が選択行を保つ。閉じた後は旧条件と同じく正確な検索URL、追加読込した40件、スクロール位置、発火リンクへのフォーカス復帰を検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる\"],0]",
-          "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる\"],0]",
-          "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる\"],0]",
-          "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる\"],0]",
-          "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"状態の絞り込みに3つの選択肢がある\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"状態の絞り込みに3つの選択肢がある\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みを切り替えると URL に反映される\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みを切り替えると URL に反映される\"],0]",
-          "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]",
-          "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]",
-          "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
-          "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
-          "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-          "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-          "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-          "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-          "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-          "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-          "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"作業面に見出しとセッション詳細への戻るリンクが表示される\"],0]",
-          "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"作業面に見出しとセッション詳細への戻るリンクが表示される\"],0]",
-          "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログイン中のユーザー導線が表示される\"],0]",
-          "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログイン中のユーザー導線が表示される\"],0]",
-          "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /profile からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /scenarios/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /scenarios/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /scenarios/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /scenarios/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /sessions/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /sessions/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"認証リダイレクト\",\"未認証ユーザーは /sessions/new からトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /sessions/new を開くとログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]",
-          "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧upcoming URLから/sessionsへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧upcoming URLから/sessionsへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧history URLから/sessions/historyへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧history URLから/sessions/historyへ移行し未認証案内を表示する\"],0]",
-          "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集カードまたは空メッセージが表示される\"],0]",
-          "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集カードまたは空メッセージが表示される\"],0]",
-          "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]",
-          "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]",
-          "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「参加予定のセッション」セクションが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「予定されているセッション」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「参加予定のセッション」セクションが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「予定されているセッション」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着シナリオ」セクションが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着おすすめシナリオ」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着シナリオ」セクションが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着おすすめシナリオ」セクションが表示される\"],0]",
-          "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
-          "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
-          "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
-          "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
-          "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が自動参加者として表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が承認済みの参加者として表示される\"],0]",
-          "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が自動参加者として表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が承認済みの参加者として表示される\"],0]",
-          "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みは初期状態で「承認待ち」\"],0]",
-          "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みは初期状態で「承認待ち」\"],0]",
-          "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからプロフィール設定に遷移する\"],0]",
-          "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからプロフィール設定に遷移する\"],0]",
-          "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人セッション一覧に参加予定と日程調整が表示される\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人セッション一覧に参加予定と日程調整が表示される\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧に履歴への導線がある\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧に履歴への導線がある\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加履歴」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"履歴へ移動して個人一覧に戻れる\"],0]",
-          "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加履歴」タブ切替でコンテンツが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"履歴へ移動して個人一覧に戻れる\"],0]",
-          "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"個人セッションのログイン案内を開閉できる\"],0]",
-          "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"個人セッションのログイン案内を開閉できる\"],0]",
-          "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"1360pxの2ペインとスマホでは目次ボタンから開く\"],0]",
-          "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"1360pxの2ペインとスマホでは目次ボタンから開く\"],0]",
-          "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"閉じる・戻るで一覧に戻る\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る\"],0]",
-          "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"閉じる・戻るで一覧に戻る\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る\"],0]",
-          "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッション一覧ページが表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集一覧ページが表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッション一覧ページが表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集一覧ページが表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"デフォルトで「公開卓を探す」タブがアクティブ\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"公開卓のタブを置かず、募集の一覧をそのまま表示する\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"デフォルトで「公開卓を探す」タブがアクティブ\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"公開卓のタブを置かず、募集の一覧をそのまま表示する\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"検索結果の件数が表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"検索結果の件数が表示される\"],0]",
-          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"ソートを変更するとURLに反映される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"並び替えを変更するとURLに反映される\"],0]",
-          "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"ソートを変更するとURLに反映される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"並び替えを変更するとURLに反映される\"],0]",
-          "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
-          "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
-          "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
-        },
-        {
-          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
-          "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。"
-        },
-        {
-          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
-          "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。"
-        }
-      ],
-      "deferredLive": [
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-          "from": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
-          "to": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-          "from": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
-          "to": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-          "reason": "刷新で段階が変わったときに URL の段階の見出しへフォーカスを移すようにしたため、その確認を足した。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-          "from": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
-          "to": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
-          "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
-          "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-          "from": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
-          "to": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-          "from": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
-          "to": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-          "reason": "刷新で段階が変わったときに URL の段階の見出しへフォーカスを移すようにしたため、その確認を足した。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "rebaseline",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-          "from": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
-          "to": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
-        },
-        {
-          "kind": "retire",
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
-          "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
-          "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
         }
       ]
     },
@@ -710,59 +229,6 @@
           "reason": "セッションの旧タブURLを転送する互換の機能を削除したため、期待の文と根拠から旧URLの説明と削除した e2e/sessions/tabs.spec.ts を外す",
           "reference": "src/app/(main)/sessions/routeState.ts"
         }
-      ],
-      "legacy": [],
-      "appRetire": [
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "fingerprint": "654a693ab7ff59727fe8aae503cec25df380114ee4b5c796027fba0b88756ec5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "1ca693e52db7ace320a2129adcee531d094807dc74ba9bc3da3632149d7c90b5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "21a5064c8eca206f5be4e1ad4f69a490d2de225fd5ab82706de61c34f95f0afd",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
-          "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
-          "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
-          "fingerprint": "654a693ab7ff59727fe8aae503cec25df380114ee4b5c796027fba0b88756ec5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加予定」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "1ca693e52db7ace320a2129adcee531d094807dc74ba9bc3da3632149d7c90b5",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"未認証時「参加履歴」タブでLoginPromptが表示される\"],0]",
-          "fingerprint": "21a5064c8eca206f5be4e1ad4f69a490d2de225fd5ab82706de61c34f95f0afd",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。置き換え先の旧URLのtestも削除した"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"旧履歴URLからフィルターを保持して履歴へ移行する\"],0]",
-          "fingerprint": "130cd13e374f4b872c0dc91b392b49a401f8965fd5c2207b83ddd3249fda222d",
-          "reason": "セッションの旧タブURL（/sessions?tab=public・upcoming・history）を新しいURLへ転送する互換の機能を、開発の原則（後方互換を残さない）に沿って削除したため。旧履歴URLの転送を確かめるtestを削除した"
-        }
       ]
     },
     {
@@ -803,8 +269,72 @@
           "reason": "キャラシの依頼の RPC は SECURITY DEFINER で、行の読み書きの範囲は RLS ではなく関数の中の権限の確認（GM・作成者だけ）で守る。その拒否は同じ契約の authorization で確かめる。利用者が通知を直接作れないことは通知の表の RLS と権限で別に確かめている",
           "reference": "e2e/ledger/contracts/notifications-remind.json"
         }
-      ],
-      "legacy": []
+      ]
+    },
+    {
+      "base": "3ee5367ad9831d9d310c8c0ece110b0c8a488599",
+      "policy": [
+        {
+          "deltaId": "0edbad00063a79c175fc434b578f54d46d921ee8b48c21aef0ffef4a19c0a9a3",
+          "reason": "完了・中止したセッションの取り消しを拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "546036141bd60df2aadf18eaa7eb7cdf8fa61a9ac4ac960dd0f782d19685d97f",
+          "reason": "画面を開いたあとにほかの主催者が更新したときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        },
+        {
+          "deltaId": "7790022f63dddc71ce5debffc67dfd1e60558841b39938a2ef30868e9a8672a9",
+          "reason": "存在しないセッションを開いたときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "876fe6445560181375edea9a20e38b4033a2eeea60c6d1f755d17a13a9a5bad8",
+          "reason": "募集を締め切ったあとの再読み込みと、ほかの利用者から見た表示の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "8cce14e7b8b83250c5870d90b1a6c4622451220d420cccf5914ee73ef00dbb97",
+          "reason": "新しい契約で、validation を適用外とした。受け取るのは ID だけで、形を確かめる入力が無い。今ある契約は減らしていない。",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      ]
+    },
+    {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "1141be913717f9ca4244971fc32278d9c59ade2e5e532a030eff9377b6b642ca",
+          "reason": "日程の書き込みを RPC に限り、RPC 自身が権限と状態を確かめるようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        },
+        {
+          "deltaId": "51c7e5adcc131c86f2e0fb8f0ec94b5c1ad2d9c31e44dddf63b9b283cd2d9c89",
+          "reason": "開催日時と確定日時の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "8c4434e031e3c20dd2900a62a720cd6d1ea9634261f4a7e4196c7e60a8588494",
+          "reason": "辞退したあとも提出済みのスケジュールを残すようにしたので、観測しないとしていた部分を、残ることの期待に替えた。ほかの期待は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "d3c8d92513bb22c2c32fc59c4e21a783a4d8d6e972b17fde3722475ccc0df665",
+          "reason": "RPC も状態を確かめるようになったので、保証しないという但し書きを外し、参加者と状態ごとの拒否の期待を足した。確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        },
+        {
+          "deltaId": "dd7d4af79c9fb4bc73018c0191f13b583662b726c0405de8f899222704c1f143",
+          "reason": "時間帯の形の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/sessions/[id]/schedule/timeBlockSchema.ts"
+        },
+        {
+          "deltaId": "e17cd24de4a312582b0a21e489091e139ae80725b8e751796909df6fb4507243",
+          "reason": "時間帯の形が正しくないときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        }
+      ]
     },
     {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
@@ -814,8 +344,7 @@
           "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
@@ -875,8 +404,7 @@
           "reason": "エラー画面の「再試行」を、境界の状態を戻すだけの reset から、サーバーから取り直す retry に替えた。押すと渡した関数が1回呼ばれることの確認は同じで、条件は減らしていない",
           "reference": "e2e/ledger/contracts/route-error-screens.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "aeedcb80f755b6ab6f51d96bc838eccfee7010b8",
@@ -1056,8 +584,47 @@
           "reason": "条件の入力欄を一覧とダイアログで共有する部品（RecruitmentFilterFields）に分けたので、操作の ID が変わった。確認の内容は変えず、新しい ID に移した",
           "reference": "e2e/ledger/contracts/recruitment-list-operation-stories.json"
         }
-      ],
-      "legacy": []
+      ]
+    },
+    {
+      "base": "fa1642abbd2e1a019aca065bf9852648f25b8c3a",
+      "policy": [
+        {
+          "deltaId": "2004b43dce4eeeae787cab8c661f71ab38bfbdaf70bf9c0d4f069863cf47f24e",
+          "reason": "画面で見ていた枠から変わった申請の承認を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/sessions/participantAdapter.ts"
+        },
+        {
+          "deltaId": "82560ed10948220964fbf5ed7e4447a1c828813390bfd64a6153b58c22befa67",
+          "reason": "入れ替わったあとの前の GM の承認と、申請者による枠の変更を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        },
+        {
+          "deltaId": "eb41ee0b26dabe1ee8f6545d9bd1c7741ebb1a946363a352dc5a66d2bb254373",
+          "reason": "入れ替わったあとの前の GM の拒否の操作を拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        },
+        {
+          "deltaId": "edc9ef40690f0c2de9063c95bfac1d08cf4b86e014a2a01711d496c8ff790d3e",
+          "reason": "GM の枠の申請を承認すると GM が決まる・入れ替わる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        }
+      ]
+    },
+    {
+      "base": "0821100892d3a013a201702803d6e8b914ab8269",
+      "policy": [
+        {
+          "deltaId": "180b2880c53a2487a72e5e1a3545c3048bd587db20045f691d948333e33c8aa5",
+          "reason": "受け付けるフェーズの組み合わせを全通り確かめる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "481b71fd20a0615decf85d510ec038d398972a720f541e807a55a50dd439efc0",
+          "reason": "開始時刻を過ぎて進行中になったセッションを完了にできる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224211000_start_due_sessions.sql"
+        }
+      ]
     },
     {
       "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
@@ -1082,8 +649,7 @@
           "reason": "検索の失敗を、再試行できる一時的な障害（search-retry）と、条件の見直しが要る誤り（search-invalid）に分け、それぞれにテストを結び付けた",
           "reference": ".claude/requirements/requirements-recruitments.md#recruitments.decision.keyword-limit"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "a197a10094400fc7d59907670512f1d00ea68ed8",
@@ -1093,8 +659,7 @@
           "reason": "検索 API の返す結果の契約に、隔離DBの統合テストで確かめる条件・除外・並び順・分類の期待を書き足した。所有タグの絞り込みと「もっと見る」の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/scenario-search-api.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
@@ -1129,8 +694,7 @@
           "reason": "認証済みの詳細の契約に、お気に入りとプレイ済みを付ける・外す両方向の保存、人数の増減、作成リンクの移動先の期待を書き足した。ほかの期待はそのまま残している。",
           "reference": "e2e/ledger/scenarios/redesign-auth-scenario-actions.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "b230e108196566595240dc7165bd79d350112ac2",
@@ -1145,8 +709,7 @@
           "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "acbf483b3647aa3da8f3fc75e8293caeb515bf9c",
@@ -1161,8 +724,7 @@
           "reason": "新しい関数の契約で、atomicity を適用外とした。書き込みは1文だけで、途中まで保存された状態にならない。今ある契約は減らしていない。",
           "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "92f666483eb529ef1ef91c2790c82c9955df3f76",
@@ -1177,8 +739,7 @@
           "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
           "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
@@ -1188,8 +749,7 @@
           "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
           "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
@@ -1224,8 +784,22 @@
           "reason": "投稿の削除の権限の契約に、DB を直接呼んだときの拒否の期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-delete.json"
         }
-      ],
-      "legacy": []
+      ]
+    },
+    {
+      "base": "0465dd1e77eb5f58c81053e06435d9bf5969ba12",
+      "policy": [
+        {
+          "deltaId": "0c2d4b869527729740ab1f6e07e1054b4646e9af51406bd725086759c6f14be7",
+          "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
+          "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        },
+        {
+          "deltaId": "b54ee52f35e52f3c5d4879889f727f9f455d532844041c27901fcae16621e6b9",
+          "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
+          "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        }
+      ]
     },
     {
       "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
@@ -1250,8 +824,7 @@
           "reason": "投稿の削除の権限の契約に、受付中でない投稿の削除を DB でも断ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/feedback-delete.json"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "1849aae65f7debb94b8d95ebf4ad064b329ee1a9",
@@ -1261,8 +834,22 @@
           "reason": "投票ボタンの描画の契約に、押せる範囲の大きさの期待と、それを測る実行を書き足した。今ある期待と実行はそのまま残し、確かめる範囲を狭めていない。",
           "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
         }
-      ],
-      "legacy": []
+      ]
+    },
+    {
+      "base": "d1146046525521b79a9d69e362608954a7f39c7c",
+      "policy": [
+        {
+          "deltaId": "9d4d51320d9f2f96f17b7b97aee0fb07db00f16c25b6388352e11dbdd865551e",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
+        },
+        {
+          "deltaId": "f7bfbaf3d695f03de858633bc80fdb703900b1a7f84176306125c9c69e9ce98f",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
+        }
+      ]
     },
     {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
@@ -1317,8 +904,612 @@
           "reason": "辞退の通知を GM にも作り、GM の辞退で主催者を空にするようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
         }
-      ],
-      "legacy": []
+      ]
+    },
+    {
+      "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
+      "policy": []
+    },
+    {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "0c3be2605ef14f72e17dfb20b08fdc9acb0fb446fd80b5d4c21c23e2a763ded4",
+          "reason": "「サービスについて」に利用規約のリンクを並べて足したため、プライバシーポリシーのリンクの surface の ID が変わった。契約は新しい ID に付け替え、PC とスマホで表示とリンク先を確かめる期待は同じ。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        },
+        {
+          "deltaId": "2b079935be218d1b1c16ec21dedbd18c6ff8cd233fd728d3e3a5c4732451c4fe",
+          "reason": "メールのリンクを、利用規約と共用する部品（PolicyDocument）に移したため surface の ID が変わった。契約は新しい ID に付け替え、期待と確かめ方は同じ。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        },
+        {
+          "deltaId": "2fd176c05b5ab2daf772c82d26a09b0b18e9c2c1e27bd932840efd26b8e8d8db",
+          "reason": "「サービスについて」に同じ形のリンクを足したため、フィードバックのリンクの surface の ID が変わった。契約は新しい ID に付け替え、期待と確かめ方は同じ。",
+          "reference": ".claude/requirements/requirements-terms.md"
+        },
+        {
+          "deltaId": "8bc78ac634eee62261a286b622e9bc198fed6d3ad9c65b45274d897fad522867",
+          "reason": "フィードバックのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
+          "reference": ".claude/requirements/requirements-terms.md"
+        },
+        {
+          "deltaId": "c8d6cb662c2b87f3c45102689426474c206718a519f2c598e081b5e31931dfdd",
+          "reason": "プライバシーポリシーへのリンクとメールのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        }
+      ]
+    },
+    {
+      "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
+      "policy": [
+        {
+          "deltaId": "90fd9dd3ca8a94244506245862d70a6e2a953112a2b2a90318d89a863324bd7a",
+          "reason": "PC の幅でも案内を上へ移せるようにしたので、その期待を足した。390px の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-feedback-element.md"
+        }
+      ]
+    },
+    {
+      "base": "91839179bc9f77e47aa14374d81e644af0731e51",
+      "policy": []
+    },
+    {
+      "base": "07144954a31275a071bfa03e67af93578dd365a9",
+      "policy": [
+        {
+          "deltaId": "08852af3eef78eb31338dd296e4f7a2f251bbfb2abb8b949c79c6f8a8b0d4a6b",
+          "reason": "検索の関数を作り直したので、根拠を最新の定義に替えた。期待は変えていない。",
+          "reference": "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "0c22962bf9f6b64fa653dd36426096e25762e75b27abd987a7e7548e8aee0e28",
+          "reason": "空白で区切った言葉をすべて名前に含むものに絞る期待を書き足した。今ある条件と並び順の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225030000_search_scenarios_all_words.sql"
+        },
+        {
+          "deltaId": "43f8e9a0a61c34c0951b71bfb4fa27ddfbb78d69f8dc74ea1e8fc5ae83ac1373",
+          "reason": "評価の範囲と、セッションを削除してもレビューが残る期待を書き足した。今ある拒否と削除の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225010000_guard_scenario_reviews.sql"
+        },
+        {
+          "deltaId": "91a3d944ac21bd2588188f91f038df2c2d0bb9bf5d9937ba64609c3f10b2b18f",
+          "reason": "プレイ動画も、紐づいたセッションを読める人にだけ返る期待を書き足した。関連セッションの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225020000_restrict_video_links_to_visible_sessions.sql"
+        }
+      ]
+    },
+    {
+      "base": "359653bdfff3fba36d7fad9c355424fb502b4476",
+      "policy": []
+    },
+    {
+      "base": "0f6f935d2d2f50745e43bd6cf281c7454becb0b9",
+      "policy": [
+        {
+          "deltaId": "1e9a8fa74a46bb928e1013b98954a8a7b2a44fb6f2efcf0197ee9c44b789a293",
+          "reason": "シナリオの詳細の読み込みに失敗したときの文言を、要件どおり「シナリオを読み込めませんでした」に直したので、期待する文言を合わせた。",
+          "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
+        }
+      ]
+    },
+    {
+      "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
+      "policy": []
+    },
+    {
+      "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",
+      "policy": [
+        {
+          "deltaId": "0023a89f54262910c18789979b07637182bac0fa030e80cf8d3a277b8a63cd87",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "036a341d99acbd6a2895f5976147401cf372723106af41f281327ab83e0f0085",
+          "reason": "登録の画面の読み込みの案内をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "0588b2534b0316c9786e392a88151dbfd59890aa73e7b760b92c9c41df2c2246",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "05fbfc58a68c37e5f022a0e4bcf3cf35afea8dd8a8734b1eac6cd512a3708f87",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "092c52ae510ebba4e9a351042a575133885c8565a39342e4aa86671dc9ab9d33",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "097d8f34d5e1b0f84239401143f81c45b1711c99b3c97f4da6d960c3aca8ffdf",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0a6ac4f1cb738ebcf2a5b9c5efe665627b18c983669d8a6aa1c4d4b2b53490d1",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0be7aad3b3459d2bbda8ada215979669b53ff0662fed68592156060babb0cd5a",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0f25a1da180edaa29ed432de25fff95ed34fa2ab0ffcc1d2e24d72f0a8d663aa",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0fdb65df155a589391a3308a4660575879f1eb0708a8b1b03ced75565d858c2e",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "1070ce067bd43572b72aa64f1f79a21e2deb38585493c723c6f2f985b57c3e82",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "1698ae247e26e843cb1d91205c7783596942f286bb5ed76579fe10380bd5e355",
+          "reason": "登録の入口を登録の画面への直接の移動に替えたので、case を auth-scenario-create-route に置き換えた。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "16c89c7f1c11a84cc02d804b4c10821e94c99d31d3059853567e0cac73503605",
+          "reason": "登録の画面の読み込みの案内をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "181aa71e833bff24bbff061bb2bc55c3e9305ce9f3a35074aec09b5cc29d9c52",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "1ae4370767290c7e70a3bb34757c1280ad4b20e08aebd373b027a96cf2c6f38a",
+          "reason": "読み込みの案内をやめたので、案内の出し分けではなく、入力した文字が欄に入ることを確かめる期待に替えた。",
+          "reference": ".storybook/tests/scenario-new-form.spec.ts"
+        },
+        {
+          "deltaId": "1d1ea3c9a8d0f7bf4e6bb64d8dd152a3e01a0083e9823b0cd84ee324d7a3c300",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "22a3377dbefba179e37ae48804fba3e2a87fcdc7392bb8b76ae933b612221800",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "24cc6219bb1a3baf6cae72e60768a1751886c1c1b46867152ff2ffa99c0aea97",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "24fca6c4c88cb11a2b9404c217dcc58b122d650e91377d29f4cb8236da4e65f9",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2845d000c6a743bc1c5552a80bab5db980b72dd19e77837c1d32fde558f9e677",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "28b0fe5b397a46f859b02494fb943a056014e3edcc9f7212537118e62f738bb0",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2a958b8613daaaf10fdb8dd11fefb84bd615390c8582043166e42dc297d3e64c",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2bbbed876ef10ce7b4c67b1d4a2c6d9f42e27f78e32cbf050671a50e25e082e7",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2c446a73ab7620291a82a2905978cc7c26cbd0491e3fbdfa6e13621e88e4d2ad",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2c5e50b5c98f9a84bb471964d85f66bde66f8268b0564adef6d132b26b4b9512",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "3673648310cfc4a0800410ea96c4e73ff16bfd18af989e9d96c619358435e95d",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "380cc6e0e2c4958b8c1a91d693fc8f3e14f6f14b118c9c858f8dd0923468fca6",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "38ca4da8234aa6fc521dbc1f28738d5ea4ecf25b457d0fcd4a9669c579e4d1e4",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "3d632e3feac4c5b2f4d116dce79c49f71b4f6f844b566b17398bf5bdce601673",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "3e52389254de5ce22d7569fc5916653195cb4a96c214d74e9081b1e67f2b4915",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "422e63697039d495c456f4cc0817a98478060df1a2163674d3b5370e0706b32f",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "448363c850ae49e81f7ab418fa9537dd821d872f1a4bb8875a5ccc031037fa82",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "45d4e083c9171690bd897910b34da68f3c520f55733fd6aff102604df148a938",
+          "reason": "読み込みのページを削除したので、そのページの表示の約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-auth-viewer.md"
+        },
+        {
+          "deltaId": "4ccc00a657be7c961a638b722f6d2e27a19b19b1f2185dad4b3833a700e98bfb",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "5178942159ed6bbeb1cb739af4c1d04453704ac7b22e98ec5438dc28c1361184",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "54098bc10ab3c064232b9b01aef11a91d3034160564474130b0984ce1e7aab7b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "544d374fc72fad41e29b58cd723f28b530c42d8082b57042e42cf55473e244d6",
+          "reason": "0件の一覧の登録方法のダイアログをやめたので、ダイアログの確認を、登録の画面へのリンクの確認に置き換えた。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        },
+        {
+          "deltaId": "5ad87f5c0141e4cf797262ebdec6a342bde97c0797b7982662fbff2289c71ec2",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "5b2520c326e73e24c9812487fec44dae457e13e08b8973df05ef5043a4a4501b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "5e7d325906986257b0d656a12b08007e5f02ed8f208480ec8ef0e0c7e8341e38",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "5faf106aaf664f4d4b539343cfa4b79a8cd0ba0e73dbdb21e2ad20c0c7853667",
+          "reason": "登録の画面の読み込みの案内をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "604733b47e7afbdcdd324489867852e3412da0302d89406a72838a1dd9865eea",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "6221b20111a4a6347baead194c7a66035d0fdc594e6f574cc8232917a910a35d",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "705cb93a60c5185564433db75ed71908216646440e079f9939ce33e3bbe943e3",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7114bae5a41601b9187d49b394e0087c917bc2791ca1a6fdad1fde50674418bc",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7289dca1cafaa133e6213fee465b8951164ce083c406f2a405a18f5d2b5d6c92",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "73be9cb5ac6ceb72c4e113099c8cac9979f1e618f09e06b28f917db2fcc7317d",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7a7284aa97bd5ef339c3fd87a0d5234316ba8864c6a6c953cc68cd0e685c58bf",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7bd4566428a05003f51d6a2229e2dff05607a717cd5e6a20fe79abcf80008041",
+          "reason": "登録の入口を、ダイアログ経由の手動入力から登録の画面への直接の移動に替えた。外枠から登録の画面へ進めることは scenario-create-link の実行で引き続き確かめる。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "7df8983be6b146c7e5fc28cce4e0cf1d03e59acf19063dcd71b738cc8cd03671",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7f0e5911f3838e6912cd0b99925bb206c76756136416a874b21865f54ff256b4",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "8862ea9259fada25f96dab4518a8390903d686250695756863de796ff17406d5",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "89467678611bae07a1231aba2135d4dc6e90fafaae56f564cc8f1aea8d0fcc36",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "8b2c3f37b68687a5990e69aff40aa11c1afbd8112511e366dd588af520c133e8",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "92f393f1eef3d4d592e1c4aab7d08f5ca0ee554b078981597581890713fedbc7",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "976f60a27863a86a0f79b7452f86c32654bcfa866d4395c5657c086b56cb4bf2",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "986054281b40ff000a7bb5c8ea9f5455e80769d560ce18c0082ee581b24e9b53",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "98735e7869e3ece59ce53daaf8e9cd046518100352e4c2bd9ca8a97ad874e2b7",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "a5ca5983816863c896dd6c3ef5899b716e601fda2f44987bdbef6028c5ec702e",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "a688c6319545f16942d40866cd1af4b0c7aad7d622b629032a44b3b670c086b8",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ae7a740ceca5dd498f2b2e01a405c8c0fb3b8f49138a39d51361825ae6ce4c62",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "b033b5f4289589bb9716756ba7f9b3d2963800ab242a7231854b7d544370a5d0",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.browse.list.empty-register-to-form。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "b448ccc88c008877e61bc74bcba46cb6e99c0bf0e43600f9f629ae18e03aaef2",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "b76140791019d050d6879ba554c6e4f66f908cac63efd553e65d88d8908200fb",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ba1039b4b91a44cd1a9a44b0f975a761d0747ecc9f820608f37119700a344c6e",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bb9f68db05dbf65915494d46feb6d9ae68791baf933a4a2b2b47803d320daab7",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bc3d2e129cf2a44f28a313da37f81eba4dc44f45058fbcbcddc8ed795a6256fd",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bcf9002f2431ab506f638d39682cbf8ddefa7c8ab721a5b9725131592b260b94",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bd768f9898e2921d59b2c35d2a169cac2b596118f7f8f2bf09927167cd6f7186",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bf43ce993cff8458faf3727dc18dd658f91fe384124e7b6f5d3fc13ee6682927",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "c212f45e4f31ab930e29dfc3f9a8af1a95b812336b4cfa53613bee0948cb5ea6",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "c575802409b506961c95f1c2fd41bd36eabe7f8aeb32f9f257b51e5f13e9144b",
+          "reason": "登録の入口を登録の画面への直接の移動に替えたので、case を auth-scenario-create-route に置き換えた。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "c6f494d0bcaf7165045c4f0753e7197ba7e017ff73768a468431949971469704",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ccf6d27d28a281cc320d18f3277e23f54881a6fdf88a323f77a4e58c846c9c92",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "cd92adb12a8a44697867e49ab00e732e053013580d490292024701d997dcece7",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "cd9be0b2096f32ea356cc13a639f666997db3a516e3e7a8c89934b09c227e23b",
+          "reason": "登録の画面の読み込みの案内を削除したので、案内の確認を外した。配布URLの入力は引き続き確かめる。",
+          "reference": ".storybook/tests/scenario-new-form.spec.ts"
+        },
+        {
+          "deltaId": "cea761500a146d29b5ff28b3e862484c1a3c3b84a1dc727318c353c9aa394c7c",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "d2cc2c773de37290d1470e3aafc39aaef49f3daa1c579911f68cdc9b35106a4b",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "d660bd5d4a505214e2fbeff31620b80193b65228e88fd58cbdcbc968eae1eb3b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "d96a19e8b6594ce0ea41ee99f00b24eeaec74b1febad32c9d9d025f7b5cbc476",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "da1f2df63191850c9b69db2bd15754bbd8ed8774a99f0086db8fa1c5a09728da",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "da68f103b249470f1eaff9498ae9ab2e1be43e3d2a7e7933c228fe7e37b9dfc4",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "daad8f86573cd2b0ee4f95616fd792e916f947be4e1f93ca0285f7783a72b075",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "db8dbfa01218b21a68d9b1e6f0bec43d405a572291a94884ed0738ab1aadbc8a",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ddcf0849186292dcc72cd151971f206f81f770fdb645d1604f0b1c80e386ba7a",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "df271129beac52dbcd585df8d61cfcbc9bc5bc515c47c29ae22a69edfacce53f",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e262184c6097a82c1f2fa5f513ff06325270f3c33e2e4680d197d86a0d106404",
+          "reason": "登録の入口を、ダイアログ経由の手動入力から登録の画面への直接の移動に替えた。外枠から登録の画面へ進めることは scenario-create-link の実行で引き続き確かめる。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "e5c048da933d46cc7e1e604b517833168aa54be5fbcee4f219dd162fd49a5735",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e6d70dfd35dfa47f8f040019d18e6c48fcf9e501c445841683f07bcac94bd265",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e7764d5571382c1271228e7b31103822e8e7b51afa99e5a0352be1f8bda8f66f",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ee88f8f3cd434a8952e05b62ae78e65dc60f0144b01ab9107753b90661dddbe6",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "efed378ed8f7c94177c90b35932266f521861d70f59d57ff25b0c9c2dc564c43",
+          "reason": "登録の画面の読み込みの案内を削除したので、案内の確認を外した。配布URLの入力は引き続き確かめる。",
+          "reference": ".storybook/tests/scenario-new-form.spec.ts"
+        },
+        {
+          "deltaId": "f0d19b14b9d707c0f28cb0abe7149ddb38316bc7f5d1bb3c3a7eb95e93cb6c04",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "f2dafac3b53f35e6b53d5b2276eb0bf9185dd2d88c83b766be605dc4add552bb",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "f45b3298e361dd79554322d011c9021d628338985ad4171250a2f784c5790222",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "f8723132cce1e0d5e892f349181e990b6f6f6a93ca56ba33e6b1cf6a08522e65",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "fb53d726ddaba8d12b5eeee4b57c2556d14b9f3d2bae36245bf81f72c04f8d4f",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        }
+      ]
+    },
+    {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "02bb769e6a9f967ca241fe30916104965cde2aa7822ea7589bbcc1ffc30fc48b",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "28856f3d7cfde1b00fa58cbd1569e5484154a5565df4c3329e32b7422968dfd3",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "cbb0fa9885527027ddfa0221a7e2210c5a3e0aad048a720158651383e137ffa5",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        }
+      ]
+    },
+    {
+      "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+      "policy": []
     }
   ]
 }

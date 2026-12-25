@@ -226,6 +226,61 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
     },
   );
 
+  for (const variant of ['applicant', 'outsider'] as const) {
+    test(
+      `${variant}は、対応が終わった投稿に、DB を直接呼んでも投票も取り消しもできない`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'feedback-vote-closed',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withNotificationIntegrationFixture(
+          context,
+          [{ role: 'operator', actor: variant }],
+          async (fixture, evidence) => {
+            const feedbackId = feedbackIdOf(fixture);
+            const { client, identity } = fixture.actors[variant];
+            const vote = {
+              feedback_id: feedbackId,
+              user_id: identity.appUserId,
+            };
+            const votes = () => client.from('feedback_votes');
+
+            for (const status of ['DONE', 'WONT_FIX', 'DUPLICATE'] as const) {
+              const closed = await createIntegrationAdminClient()
+                .from('feedbacks')
+                .update({ status })
+                .eq('feedback_id', feedbackId);
+              expect(closed.error).toBeNull();
+              const before = await readFeedbackRows(feedbackId);
+
+              // outsider の票だけが先に入っている
+              const { error } = await (variant === 'outsider'
+                ? votes().delete().match(vote)
+                : votes().insert(vote));
+              expect(error?.code).toBe('42501');
+              expect(await toggle(fixture, variant, feedbackId)).toEqual({
+                success: false,
+                error: { message: 'この投稿への投票は終了しました' },
+              });
+
+              expect(await readFeedbackRows(feedbackId)).toEqual(before);
+            }
+            expect(revalidatePath).not.toHaveBeenCalled();
+            completeIntegrationCheck(evidence, TARGET, 'authorization');
+            completeIntegrationCheck(evidence, TARGET, 'rls');
+          },
+          VOTED,
+        );
+      },
+    );
+  }
+
   test(
     '同じ利用者は、どの経路からも同じ投稿に2票目を入れられない',
     {
@@ -292,8 +347,15 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
             true,
           );
           expect((await readVotes(feedbackId)).count).toBe(2);
+          // 投票が終わった投稿の票も、残さずに消える
+          const admin = createIntegrationAdminClient();
+          const closed = await admin
+            .from('feedbacks')
+            .update({ status: 'DONE' })
+            .eq('feedback_id', feedbackId);
+          expect(closed.error).toBeNull();
 
-          const { error } = await createIntegrationAdminClient()
+          const { error } = await admin
             .from('users')
             .delete()
             .eq('user_id', applicantId);

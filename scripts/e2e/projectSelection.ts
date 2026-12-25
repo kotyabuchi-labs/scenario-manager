@@ -21,9 +21,9 @@ export const projectSelection = (input: {
   fullPlan: VerificationPlan;
   ledger: Ledger;
   legacy: LegacyManifest;
-  additions?: { mandatoryCaseIds: readonly string[]; runLegacyLocal: boolean };
+  mandatoryCaseIds?: readonly string[];
 }) => {
-  const { fullPlan, ledger, legacy, additions } = input;
+  const { fullPlan, ledger, legacy, mandatoryCaseIds = [] } = input;
   const decision = selectionDecisionSchema.parse(input.decision);
   const requested = new Set(decision.requestedRequiredKeys);
   const byKey = new Map(fullPlan.requirements.map((row) => [row.key, row]));
@@ -47,15 +47,14 @@ export const projectSelection = (input: {
       )
     )
       throw new Error('0件選択の根拠が不正です。');
-    if (!additions?.runLegacyLocal && !additions?.mandatoryCaseIds.length)
-      return null;
+    return null;
   }
 
   // 直接関係するケースが無い PR は、固定 smoke を足すまで流すものが無い。
   if (
     decision.mode === 'direct' &&
     requested.size === 0 &&
-    !additions?.mandatoryCaseIds.length
+    mandatoryCaseIds.length === 0
   )
     return null;
 
@@ -108,14 +107,12 @@ export const projectSelection = (input: {
     for (const dependency of group.dependsOn) addGroup(dependency);
   };
 
-  const mandatoryCaseIds = additions?.mandatoryCaseIds ?? [];
   for (const caseId of mandatoryCaseIds) addCase(caseId);
   if (mandatoryCaseIds.length > 0)
     reasons.push(
       selectionReason('CI_FIXED_SMOKE', { caseIds: [...mandatoryCaseIds] }),
     );
-  if (decision.legacyPolicy === 'legacy-local' || additions?.runLegacyLocal)
-    addLegacy();
+  if (decision.legacyPolicy === 'legacy-local') addLegacy();
   // runner拡張で増えた登録もgroup/依存/fileの起点になる。
   for (const key of selected) {
     const row = byKey.get(key);
@@ -161,12 +158,10 @@ export const projectSelection = (input: {
     throw new Error('直接関係だけの選択にappの登録は指定できません。');
   if (!requirements.some(({ kind }) => kind === 'business'))
     throw new Error('実行対象の業務登録がありません。');
-  const allowedExtraTests = runsLegacy ? fullPlan.allowedExtraTests : [];
   if (runsLegacy) {
-    const keys = new Set([
-      ...appRows.map(({ profile, test }) => legacyKey(profile, test)),
-      ...allowedExtraTests.map(({ legacy }) => legacy.key),
-    ]);
+    const keys = new Set(
+      appRows.map(({ profile, test }) => legacyKey(profile, test)),
+    );
     for (const group of legacy.groups) {
       if (!group.testKeys.some((key) => keys.has(key))) continue;
       if (group.testKeys.some((key) => !keys.has(key)))
@@ -181,7 +176,6 @@ export const projectSelection = (input: {
   const plan = verificationPlanSchema.parse({
     schemaVersion: 1,
     requirements,
-    allowedExtraTests,
   });
   return {
     plan,
@@ -191,7 +185,6 @@ export const projectSelection = (input: {
       .filter(({ kind }) => kind !== 'business')
       .map(({ key }) => key)
       .sort(),
-    legacyExtraKeys: allowedExtraTests.map(({ key }) => key).sort(),
     reasons,
     selectionDigest: digestVerificationPlan(plan),
   };

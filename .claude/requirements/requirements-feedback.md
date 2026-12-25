@@ -578,6 +578,10 @@
   kind: behavior
   status: active
   statement: 一覧の取得に失敗すると「一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
+- id: feedback.error.viewer-unavailable
+  kind: behavior
+  status: active
+  statement: 認証または利用者情報の取得に失敗した利用者が一覧か詳細を開くと、ログインの案内は出ず、取得できなかった旨と「再試行」が表示され、「再試行」を押すと取得し直す
 - id: feedback.error.duplicate-post
   kind: behavior
   status: planned

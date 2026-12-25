@@ -219,6 +219,48 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "storybook-feedback-detail-parts-load-error",
+        "title": "取得できなかった投票の状態・統合元・コメントを、それぞれの「再試行」で取り直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d62439015a93a357a005b1bc4c61943efde4d3d4acedda851ecb6f2c2c695731",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c65f37b66b19cba25fd17f0a1b0fad2b94f34ed89acc8f93fd284a617136dbaf",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c48f99a39c41ea8dde4043ed0bc4508e52ea895bd5264120d7129d137ec25dd3",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
         "caseId": "storybook-feedback-merged-links",
         "title": "統合された投稿は、それぞれの詳細へのリンクになる",
         "status": "implemented",

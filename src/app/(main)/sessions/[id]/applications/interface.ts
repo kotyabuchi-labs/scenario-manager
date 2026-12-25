@@ -32,6 +32,10 @@ type ApplicationSessionSummary = CamelCaseKeys<
     | 'remaining_seat_count'
   >
 > & {
+  /** 今の GM。GM の枠の申請を承認すると入れ替わる */
+  keeper: CamelCaseKeys<
+    Pick<Tables<'users'>, 'user_id' | 'user_name' | 'nickname'>
+  > | null;
   scheduleTimeBlocks: CamelCaseKeys<
     Pick<Tables<'game_schedule_time_blocks'>, 'start_at' | 'end_at'>
   >[];

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { isNil } from 'ramda';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +9,10 @@ import {
   updateStatusAction,
 } from '../actions';
 
-import { expireSession } from '@/__tests__/helpers/feedbackDb';
+import {
+  changePostStatus,
+  expireSession,
+} from '@/__tests__/helpers/feedbackDb';
 import {
   card,
   cardTitles,
@@ -21,7 +24,7 @@ import {
 } from '@/__tests__/helpers/feedbackPages';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 
-import type { FeedbackDetail } from '../interface';
+import type { CommentWithUser, FeedbackDetail } from '../interface';
 
 // 投稿は、画像を保存先から消せたときだけ消える
 vi.mock('@opennextjs/cloudflare', () => ({
@@ -55,7 +58,7 @@ vi.mock(
 vi.setConfig({ testTimeout: 15_000 });
 
 type Status = FeedbackDetail['status'];
-type Comment = FeedbackDetail['comments'][number];
+type Comment = CommentWithUser;
 
 const mine = {
   userId: feedbackViewerId,
@@ -468,6 +471,169 @@ describe('閲覧者ごとの違い', () => {
   );
 });
 
+describe('取得の失敗', () => {
+  /** `isTarget` に当たる読み取りを、`recover` を呼ぶまで失敗させる */
+  const failReads = (isTarget: (url: URL) => boolean) => {
+    let isDown = true;
+    return {
+      recover: () => {
+        isDown = false;
+      },
+      respond: (request: Request) =>
+        isDown && request.method === 'GET' && isTarget(new URL(request.url))
+          ? Response.json({ message: 'down' }, { status: 500 })
+          : undefined,
+    };
+  };
+  const failTable = (table: string) =>
+    failReads(({ pathname }) => pathname.endsWith(`/${table}`));
+  const failureOf = (subject: string) =>
+    `${subject}を取得できませんでした。時間をおいてもう一度お試しください。`;
+
+  it(
+    '本体か閲覧者を読み込めなければ、存在しない扱いにせず、再試行で取り直せる',
+    {
+      meta: {
+        criteria: ['feedback.error.detail-load'],
+        commonEvidence: [
+          'feedback-detail-load-failure',
+          'feedback-detail-load-failure-retry-button',
+        ],
+      },
+    },
+    async () => {
+      const isDetail = ({ pathname, searchParams }: URL) =>
+        pathname.endsWith('/feedbacks') && searchParams.has('feedback_id');
+      const isViewer = ({ pathname }: URL) =>
+        pathname.endsWith('/rpc/get_current_user');
+      await forEachCase([isDetail, isViewer], async (isTarget) => {
+        const { recover, respond } = failReads(isTarget);
+        const { user } = await openDetail({}, { respond });
+        const failure = 'フィードバックを取得できませんでした';
+        expect(detailPane().getByText(failure)).toBeVisible();
+        const retry = detailPane().getByRole('button', { name: '再試行' });
+
+        await user.click(retry);
+        expect(await detailPane().findByText(failure)).toBeVisible();
+
+        recover();
+        await user.click(retry);
+        expect(
+          await detailPane().findByRole('heading', { name: '開いた声' }),
+        ).toBeVisible();
+        expect(detailPane().queryByText(failure)).not.toBeInTheDocument();
+      });
+    },
+  );
+
+  it(
+    'コメントだけを取得できなければ、0件とは出さずにコメントの節で取り直せる',
+    {
+      meta: {
+        criteria: ['feedback.error.comments-load'],
+        commonEvidence: [
+          'feedback-detail-comments-failure',
+          'feedback-detail-comments-failure-retry-button',
+        ],
+      },
+    },
+    async () => {
+      const { recover, respond } = failTable('feedback_comments');
+      const { user } = await openDetail(
+        { comments: [createComment(1, '賛成です')] },
+        { respond },
+      );
+      const section = region('コメント');
+      const failure = failureOf('コメント');
+      expect(section.getByText(failure)).toBeVisible();
+      expect(section.queryByText('まだコメントはありません')).toBeNull();
+      expect(section.queryByText(/^\d+件$/)).toBeNull();
+      expect(header().getByRole('heading', { name: '開いた声' })).toBeVisible();
+
+      recover();
+      await user.click(section.getByRole('button', { name: '再試行' }));
+
+      await waitFor(() => expect(comments()).toEqual(['賛成です']));
+      expect(section.getByText('1件')).toBeVisible();
+      expect(section.queryByText(failure)).toBeNull();
+    },
+  );
+
+  it(
+    '自分の投票の状態を取得できなければ、押せない票数だけを出し、取り直すとボタンに戻る',
+    {
+      meta: {
+        criteria: ['feedback.error.vote-state-load'],
+        commonEvidence: [
+          'feedback-detail-vote-state-failure',
+          'feedback-detail-vote-state-failure-retry-button',
+        ],
+      },
+    },
+    async () => {
+      const { recover, respond } = failTable('feedback_votes');
+      const { user } = await openDetail(
+        { hasVoted: true, voteCount: 12 },
+        { respond },
+      );
+      const failure = failureOf('投票の状態');
+      expect(detailPane().getByText(failure)).toBeVisible();
+      expect(header().queryByRole('button')).toBeNull();
+      expect(header().getByText('12')).toBeVisible();
+
+      recover();
+      await user.click(detailPane().getByRole('button', { name: '再試行' }));
+
+      await waitFor(() =>
+        expect(voteButton()).toHaveAttribute('aria-pressed', 'true'),
+      );
+      expect(detailPane().queryByText(failure)).toBeNull();
+    },
+  );
+
+  it(
+    '統合された投稿を取得できなければ、その区画に失敗を出し、取り直すと並べる',
+    {
+      meta: {
+        criteria: ['feedback.error.merged-load'],
+        commonEvidence: [
+          'feedback-detail-merged-failure',
+          'feedback-detail-merged-failure-retry-button',
+        ],
+      },
+    },
+    async () => {
+      const post = createPost(1, '開いた声');
+      const { recover, respond } = failReads(
+        ({ pathname, searchParams }) =>
+          pathname.endsWith('/feedbacks') && searchParams.has('merged_into_id'),
+      );
+      const { user } = await setupFeedback({
+        url: hrefOf(post),
+        posts: [
+          post,
+          createPost(2, '同じ声', {
+            status: 'DUPLICATE',
+            mergedIntoId: post.feedbackId,
+          }),
+        ],
+        respond,
+      });
+      const section = region('統合された投稿');
+      const failure = failureOf('統合された投稿');
+      expect(section.getByText(failure)).toBeVisible();
+
+      recover();
+      await user.click(section.getByRole('button', { name: '再試行' }));
+
+      expect(
+        await region('統合された投稿').findByRole('link', { name: '同じ声' }),
+      ).toBeVisible();
+      expect(section.queryByText(failure)).toBeNull();
+    },
+  );
+});
+
 describe('投票', () => {
   it(
     '対応が終わっていない投稿では、一覧と詳細の両方に票数と投票済みかを示すボタンを出す',
@@ -507,6 +673,39 @@ describe('投票', () => {
           expectVote(
             card('開いた声').getByRole('button', { name: '投票する' }),
           );
+        },
+      );
+    },
+  );
+
+  it(
+    '完了・対応しない・重複の投稿では、一覧でも詳細でもボタンの代わりに票数だけを出す',
+    { meta: { criteria: ['feedback.vote.display.closed-count-only'] } },
+    async () => {
+      const statuses = ['DONE', 'WONT_FIX', 'DUPLICATE'] as const;
+      await forEachCase(
+        statuses.flatMap((status) =>
+          [true, false].map((hasVoted) => ({ status, hasVoted })),
+        ),
+        async (vote) => {
+          const post = createPost(1, '開いた声', { ...vote, voteCount: 12 });
+          const expectCountOnly = (place: ReturnType<typeof within>) => {
+            expect(place.getByText('12').parentElement).toHaveTextContent(
+              /^12票$/,
+            );
+            expect(place.queryByRole('button')).not.toBeInTheDocument();
+          };
+
+          await setupFeedback({ url: hrefOf(post), posts: [post] });
+          expectCountOnly(header());
+          cleanup();
+
+          await setupFeedback({
+            url: `/feedback?statuses=${vote.status}`,
+            posts: [post],
+          });
+          await waitFor(() => expect(cardTitles()).toHaveLength(1));
+          expectCountOnly(card('開いた声'));
         },
       );
     },
@@ -567,6 +766,26 @@ describe('投票', () => {
       expect(window.location.pathname).toBe('/feedback');
     },
   );
+
+  it('一覧のカードで投票して取り消すと、票数が1増えてから元に戻る', async () => {
+    const { user } = await setupFeedback({
+      posts: [createPost(1, '一覧の声', { voteCount: 2 })],
+    });
+    await waitFor(() => expect(cardTitles()).toHaveLength(1));
+    const vote = () =>
+      card('一覧の声').getByRole('button', { name: '投票する' });
+    expect(vote()).toHaveTextContent(/^2$/);
+
+    await user.click(vote());
+    await waitFor(() => expect(vote()).toHaveAttribute('aria-pressed', 'true'));
+    expect(vote()).toHaveTextContent(/^3$/);
+
+    await user.click(vote());
+    await waitFor(() =>
+      expect(vote()).toHaveAttribute('aria-pressed', 'false'),
+    );
+    expect(vote()).toHaveTextContent(/^2$/);
+  });
 
   it(
     '押すと応答を待たずに票数と選択が変わり、応答までは押し直しても送らず、フォーカスも残る',
@@ -695,6 +914,29 @@ describe('投票の失敗', () => {
           expect(await screen.findByText(failed)).toBeVisible();
         },
       );
+    },
+  );
+});
+
+describe('開いている間に対応が終わった投稿への投票', () => {
+  it(
+    '投票も取り消しもできず、投票が終わったと知らせて、元の票数だけの表示に変わる',
+    { meta: { criteria: ['feedback.vote.error.toast-closed'] } },
+    async () => {
+      await forEachCase([false, true], async (hasVoted) => {
+        const { user } = await openDetail({ hasVoted, voteCount: 3 });
+        changePostStatus('DONE');
+        const button = voteButton();
+
+        await user.click(button);
+
+        expect(
+          await screen.findByText('この投稿への投票は終了しました'),
+        ).toBeVisible();
+        await waitFor(() => expect(button).not.toBeInTheDocument());
+        expect(header().getByText('完了')).toBeVisible();
+        expect(header().getByText('3')).toBeVisible();
+      });
     },
   );
 });

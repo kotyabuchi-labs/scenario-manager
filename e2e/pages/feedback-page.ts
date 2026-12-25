@@ -9,8 +9,6 @@ import type { Locator, Page } from '@playwright/test';
  * フィードバック一覧ページのPage Object
  */
 export class FeedbackPage extends BasePage {
-  readonly heading: Locator;
-  readonly searchInput: Locator;
   readonly newPostButton: Locator;
   readonly postDialog: Locator;
   readonly categoryOptions: Locator;
@@ -25,13 +23,6 @@ export class FeedbackPage extends BasePage {
     const results = page.getByRole('region', {
       name: 'みんなのフィードバック',
       exact: true,
-    });
-    this.heading = results.getByRole('heading', {
-      level: 1,
-      name: 'みんなのフィードバック',
-    });
-    this.searchInput = results.getByRole('searchbox', {
-      name: 'フィードバックを検索',
     });
     this.newPostButton = page
       .getByRole('banner')
@@ -67,18 +58,6 @@ export class FeedbackPage extends BasePage {
     await (await this.openQuickActions())
       .getByRole('button', { name: 'フィードバック', exact: true })
       .click();
-  }
-
-  /** 最初のフィードバックカードの投票ボタンを取得 */
-  getVoteButton(cardIndex = 0) {
-    return this.feedbackCards
-      .nth(cardIndex)
-      .getByRole('button', { name: /投票/ });
-  }
-
-  /** フィードバックカードの投票数（投票ボタン内の読み上げ領域）を取得 */
-  getVoteCount(cardIndex = 0) {
-    return this.getVoteButton(cardIndex).locator('[aria-live="polite"]');
   }
 
   /** フィードバックカードのタイトルリンクを取得 */

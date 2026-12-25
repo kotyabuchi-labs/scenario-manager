@@ -14,14 +14,6 @@ test.describe('ホームダッシュボード', () => {
     await homePage.goto();
   });
 
-  test('ページが表示される', async ({ page }) => {
-    await expect(page).toHaveTitle(/ホーム/);
-  });
-
-  test('ウェルカムメッセージが表示される', async () => {
-    await expect(homePage.welcomeMessage).toBeVisible();
-  });
-
   test(
     '「予定されているセッション」セクションが表示される',
     {
@@ -126,12 +118,16 @@ test.describe('ホームダッシュボード', () => {
     },
   );
 
-  test('アクセシビリティ違反がない', async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules(['color-contrast'])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'アクセシビリティ違反がない',
+    { tag: ['@case:redesign-home-sections', '@variant:a11y', '@binding:main'] },
+    async ({ page }) => {
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules(['color-contrast'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });

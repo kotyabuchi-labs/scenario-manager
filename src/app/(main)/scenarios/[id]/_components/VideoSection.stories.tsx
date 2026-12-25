@@ -102,7 +102,6 @@ export const Default: Story = {
   name: '既定',
   args: {
     videos: mockVideos,
-    isPlayed: true,
   },
 };
 
@@ -113,7 +112,6 @@ export const NoSpoilers: Story = {
   name: 'ネタバレなし',
   args: {
     videos: mockVideos.filter((v) => !v.spoiler),
-    isPlayed: true,
   },
 };
 
@@ -124,30 +122,15 @@ export const SingleVideo: Story = {
   name: '動画1件',
   args: {
     videos: mockVideos.slice(0, 1),
-    isPlayed: true,
   },
 };
 
 /**
- * 動画がない状態（プレイ済み）
+ * 動画がない状態
  */
-export const EmptyPlayed: Story = {
-  name: '空・プレイ済み',
-  args: {
-    videos: [],
-    isPlayed: true,
-  },
-};
-
-/**
- * 動画がない状態（未プレイ）
- */
-export const EmptyNotPlayed: Story = {
-  name: '空・未プレイ',
-  args: {
-    videos: [],
-    isPlayed: false,
-  },
+export const Empty: Story = {
+  name: '空',
+  args: { videos: [] },
 };
 
 /**
@@ -183,6 +166,5 @@ export const ManyVideos: Story = {
         user: { userId: 'user-6', nickname: 'ごろう' },
       },
     ],
-    isPlayed: true,
   },
 };

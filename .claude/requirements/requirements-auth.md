@@ -121,7 +121,7 @@
   statement: 登録済みの利用者がDiscord認証に成功して戻ると、プロフィール登録のダイアログが表示されない
 - id: auth.return.removed-routes
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン状態に関係なく、廃止した /login と /signup のURLを直接開くと404の画面が表示される
 ```
 
@@ -133,7 +133,7 @@
 - id: auth.signup.open
   kind: behavior
   status: active
-  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く
+  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーと利用規約のページを除く。[requirements-privacy.md](requirements-privacy.md) と [requirements-terms.md](requirements-terms.md) の 5.2）
 - id: auth.signup.finish
   kind: behavior
   status: active
@@ -359,7 +359,7 @@
 - id: auth.decision.removed-routes
   status: accepted
   decision: /login と /signup は廃止したままにし、直接開くと404を表示する
-  reason: 認証の入口が他の画面に揃っているため、専用ルートは不要と決めた（ユーザー確認 2026-12-20）
+  reason: 認証の入口が他の画面に揃っているため、専用ルートは不要と決めた（ユーザー確認 2026-12-20）。消したページが無いことを確かめるテストは足さない規約なので、テストと結ぶ約束（auth.return.removed-routes）は廃止にした（2026-12-25）
   rejected:
     - 旧URLから認証やホームに転送する: 旧URLの互換性は維持しない
 - id: auth.decision.dm-explicit-opt-in

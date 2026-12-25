@@ -3,9 +3,13 @@ import { loadLedger } from '../ledger';
 
 import { resolve } from 'node:path';
 
+// 台帳の読み込みと検証は重いので1回だけ行い、書き換えるテストには写しを渡す
+let loadedLedger: ReturnType<typeof loadLedger> | undefined;
+
 /** 承認済みの実台帳から、DB不要の登録照合fixtureだけを作る。 */
 export const integrationLedgerFixture = async () => {
-  const ledger = await loadLedger(resolve('.'));
+  loadedLedger ??= loadLedger(resolve('.'));
+  const ledger = structuredClone(await loadedLedger);
   const cases = ledger.scenarios
     .flatMap(({ cases }) => cases)
     .filter((item) => item.layer === 'integration');

@@ -74,7 +74,7 @@ export const getApplicationSessionSummary = async (
       supabase
         .from('game_sessions')
         .select(
-          'session_name, session_phase, schedule_date, max_participant_count, remaining_seat_count',
+          'session_name, session_phase, schedule_date, max_participant_count, remaining_seat_count, keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name, nickname)',
         )
         .eq('game_session_id', sessionId)
         .maybeSingle(),
@@ -104,6 +104,13 @@ export const getApplicationSessionSummary = async (
       scheduleDate: data.schedule_date,
       maxParticipantCount: data.max_participant_count,
       remainingSeatCount: data.remaining_seat_count,
+      keeper: isNil(data.keeper)
+        ? null
+        : {
+            userId: data.keeper.user_id,
+            userName: data.keeper.user_name,
+            nickname: data.keeper.nickname,
+          },
       scheduleTimeBlocks: (scheduleTimeBlocks ?? []).map((block) => ({
         startAt: block.start_at,
         endAt: block.end_at,

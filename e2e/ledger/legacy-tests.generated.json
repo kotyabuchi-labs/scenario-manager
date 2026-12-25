@@ -1,1382 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": [
-    {
-      "file": "e2e/guest-prompt.spec.ts",
-      "titlePath": [
-        "未ログイン操作の認証案内",
-        "ホームを押すと空白ページへ移動せず認証案内を表示する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "「シナリオ」ナビリンクが /scenarios に遷移する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "「セッション」ナビリンクが /sessions に遷移する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "アクティブなナビリンクが aria-current を持つ"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-      "profile": "app",
-      "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "ヘッダーロゴがリンクとして存在する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-      "profile": "app",
-      "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "未認証時にログインボタンが表示される"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック一覧の投票",
-        "一覧で投票→取り消ししてもカウントが負にならない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-      "profile": "app",
-      "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票→取り消しで元の数に戻る"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-      "profile": "app",
-      "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票するとaria-pressedが切り替わる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-      "profile": "app",
-      "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票後にページリロードしても状態が保持される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "skipped",
-      "annotations": [
-        {
-          "type": "fixme"
-        }
-      ],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-      "profile": "app",
-      "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票数が負にならない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-      "profile": "app",
-      "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "フィードバック件数が表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "ページヘッダーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "検索入力が表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "ウェルカムメッセージが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "ページが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "URL入力フィールドが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "不正なURL形式の場合、ブラウザバリデーションが発火する"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
-      "profile": "app",
-      "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "手動入力リンクが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "手動入力リンクをクリックすると /scenarios/new に遷移する"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "空URLを送信するとエラーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "Booth URL解析後にフォームが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "TALTO URL解析後にフォームが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "TALTO解析後にプレイ人数・時間が表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "戻るボタンでURL入力ステップに戻れる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-      "profile": "app",
-      "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "登録済みURLを送信するとエラーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "クエリなしでアクセスすると通常のURL入力フローが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "対応外ドメインのURLクエリでエラーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "有効なBooth URLクエリで自動解析→フォーム表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "無効なURLクエリで自動解析→エラーバナー + URL入力済み"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
-      "profile": "app",
-      "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "フォームフィールドが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "プロフィール設定ページが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "現在のプロフィール情報がプリセットされている"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
-      "profile": "app",
-      "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "空の状態ではバナーは表示されない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
-      "profile": "app",
-      "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "セッション名が空で送信するとバリデーションエラー"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "募集文が空で送信するとバリデーションエラー"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "スケジュール提出",
-        "スケジュールを追加して保存できる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-      "profile": "app",
-      "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
-    },
-    {
-      "file": "e2e/guest-prompt.spec.ts",
-      "titlePath": [
-        "未ログイン操作の認証案内",
-        "ホームを押すと空白ページへ移動せず認証案内を表示する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "「シナリオ」ナビリンクが /scenarios に遷移する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "「セッション」ナビリンクが /sessions に遷移する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "アクティブなナビリンクが aria-current を持つ"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
-      "profile": "app",
-      "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "ヘッダーロゴがリンクとして存在する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
-      "profile": "app",
-      "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/navigation.spec.ts",
-      "titlePath": [
-        "グローバルナビゲーション",
-        "未認証時にログインボタンが表示される"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
-      "profile": "app",
-      "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "ブラウザの戻る・進むで検索条件と2ペイン表示を復元する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
-      "profile": "app",
-      "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
-      "profile": "app",
-      "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "動きを抑える設定では詳細ペインをスライドさせない"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
-      "profile": "app",
-      "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
-      "profile": "app",
-      "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "条件付き詳細URLをリロードしても戻り先の検索条件を保つ"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
-      "profile": "app",
-      "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "狭い画面では詳細を単独表示し、戻ると一覧を表示する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "直URLとリロードでは単独ページを表示する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/scenarios/routing.spec.ts",
-      "titlePath": [
-        "シナリオ一覧と詳細のルーティング",
-        "閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
-      "profile": "app",
-      "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック一覧の投票",
-        "一覧で投票→取り消ししてもカウントが負にならない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-      "profile": "app",
-      "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票→取り消しで元の数に戻る"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
-      "profile": "app",
-      "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票するとaria-pressedが切り替わる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
-      "profile": "app",
-      "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票後にページリロードしても状態が保持される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "skipped",
-      "annotations": [
-        {
-          "type": "fixme"
-        }
-      ],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
-      "profile": "app",
-      "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback-detail.spec.ts",
-      "titlePath": [
-        "フィードバック投票",
-        "投票数が負にならない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
-      "profile": "app",
-      "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "フィードバック件数が表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック件数が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "2c7af6c809bb4e31ae6d987f2b0adb11ecd2feaadfcc0ba6ca6266ac3fb12e32",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "ページヘッダーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/feedback.spec.ts",
-      "titlePath": [
-        "フィードバック一覧",
-        "検索入力が表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "ウェルカムメッセージが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ウェルカムメッセージが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "8655360c24bd89e6438f72722cb64aada98f082936f4068fed226b2101250563",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/home.spec.ts",
-      "titlePath": [
-        "ホームダッシュボード",
-        "ページが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"ページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "36827f8ea85fbe841059e43b80d3955b14c206f96014315a062909f3bf275c79",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "URL入力フィールドが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "不正なURL形式の場合、ブラウザバリデーションが発火する"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
-      "profile": "app",
-      "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "手動入力リンクが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "手動入力リンクをクリックすると /scenarios/new に遷移する"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "空URLを送信するとエラーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "Booth URL解析後にフォームが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "TALTO URL解析後にフォームが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "TALTO解析後にプレイ人数・時間が表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "戻るボタンでURL入力ステップに戻れる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-      "profile": "app",
-      "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 2: URL解析フロー",
-        "登録済みURLを送信するとエラーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "クエリなしでアクセスすると通常のURL入力フローが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "対応外ドメインのURLクエリでエラーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "有効なBooth URLクエリで自動解析→フォーム表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 3: URLクエリパラメータ自動解析",
-        "無効なURLクエリで自動解析→エラーバナー + URL入力済み"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
-      "profile": "app",
-      "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "アクセシビリティ違反がない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "フォームフィールドが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"フォームフィールドが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "f2905bf533d9a2f1a5b22f8219fc32e69b76f589f809f87f42af9b48802fb9fe",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "プロフィール設定ページが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"プロフィール設定ページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "992ee887e494669869e8d5c43c48f87fc06075c209a085199f33124e8e66b7fd",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/profile.spec.ts",
-      "titlePath": [
-        "プロフィール設定",
-        "現在のプロフィール情報がプリセットされている"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
-      "profile": "app",
-      "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "空の状態ではバナーは表示されない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
-      "profile": "app",
-      "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "セッション名が空で送信するとバリデーションエラー"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "募集文が空で送信するとバリデーションエラー"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "スケジュール提出",
-        "スケジュールを追加して保存できる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-      "profile": "app",
-      "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
-    }
-  ],
+  "tests": [],
   "registered": [
     {
       "file": "e2e/feedback-detail-guest.spec.ts",
@@ -1948,24 +572,6 @@
       "serialGroup": null,
       "caseId": "scenario-filter-missing-excluded-tag",
       "variant": "missing-excluded-tag",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/scenarios/import-redirect.spec.ts",
-      "titlePath": [
-        "インポート画面の認証案内",
-        "未ログインでもクエリを保持したままログインを案内する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]",
-      "profile": "app",
-      "fingerprint": "b2be0a72bd53db06aed646b7f70ea65f2c0ad52f21dce3bf40827e44e426ce9f",
-      "serialGroup": null,
-      "caseId": "guest-scenario-import-login-prompt",
-      "variant": "guest-direct-navigation",
       "binding": "main"
     },
     {
@@ -2835,6 +1441,24 @@
       "file": "e2e/auth/feedback.spec.ts",
       "titlePath": [
         "フィードバック一覧",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "228f205f2279619fd1c3abd804ec44b9d85e0f4c7d181cdf985bd9695ed3f84a",
+      "serialGroup": null,
+      "caseId": "redesign-feedback-list",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/feedback.spec.ts",
+      "titlePath": [
+        "フィードバック一覧",
         "カードをクリックすると詳細ページに遷移する"
       ],
       "project": "chromium-auth",
@@ -2925,18 +1549,18 @@
       "file": "e2e/auth/fixed-routes.spec.ts",
       "titlePath": [
         "シナリオの固定ルート",
-        "一覧とインポートの両方から手動入力へ進める"
+        "シナリオの一覧から登録の画面へ進める"
       ],
       "project": "chromium-auth",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"シナリオの一覧から登録の画面へ進める\"],0]",
       "profile": "app",
-      "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+      "fingerprint": "d0dd6e6daba43190712747306adfab569ace80fe1848d5ec15fa0d56a1e4e403",
       "serialGroup": null,
-      "caseId": "auth-scenario-manual-entry-routes",
-      "variant": "manual-entry",
+      "caseId": "auth-scenario-create-route",
+      "variant": "scenario-create-link",
       "binding": "main"
     },
     {
@@ -2951,7 +1575,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"セッション一覧から作成と履歴を開ける\"],0]",
       "profile": "app",
-      "fingerprint": "197fb2e32d86c45db518265bf9ba6508e64e654556c32804e8103bc76b1234b1",
+      "fingerprint": "5297e5da6059895d0aed1e32e11a07af039436201eb1bf7bcf232ac5aedece7f",
       "serialGroup": null,
       "caseId": "auth-session-personal-routes",
       "variant": "personal-links",
@@ -2969,7 +1593,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"募集一覧から作成フォームを開ける\"],0]",
       "profile": "app",
-      "fingerprint": "5a7a322ad36103cc4c0a91bec65f8eb3b7a77d5e704d6e6035104286eda6daa7",
+      "fingerprint": "25eff903495adbe3676d684d863338c2985fc96a73039756a09ca94f6d34a35c",
       "serialGroup": null,
       "caseId": "auth-recruitment-create-route",
       "variant": "recruitment-link",
@@ -3069,6 +1693,24 @@
       "file": "e2e/auth/home.spec.ts",
       "titlePath": [
         "ホームダッシュボード",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "948e283c9f0c14c618a186b840b484af4d663a975710b2cfcaf81efae7bb0fa0",
+      "serialGroup": null,
+      "caseId": "redesign-home-sections",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/home.spec.ts",
+      "titlePath": [
+        "ホームダッシュボード",
         "アクティビティをタブで絞り込める"
       ],
       "project": "chromium-auth",
@@ -3081,78 +1723,6 @@
       "serialGroup": null,
       "caseId": "redesign-home-sections",
       "variant": "activity-tabs",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "ページタイトルが正しい"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-      "profile": "app",
-      "fingerprint": "afa6b32cd8af826dad3018ed73cade732f28d9753c3c06c6e77081e91ce86a4a",
-      "serialGroup": null,
-      "caseId": "legacy-auth-scenario-import-title",
-      "variant": "page-title",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "ページヘッダーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "35f5c39001e521936cab7ced940229f4df9bf08a32198df1f801b0afd208c9da",
-      "serialGroup": null,
-      "caseId": "legacy-auth-scenario-import-heading",
-      "variant": "page-heading",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "対応サイト情報が表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4bd762cbda7f0fd75587bff7c7537579688b4cf256b7cb3a02b543942a751ad3",
-      "serialGroup": null,
-      "caseId": "legacy-auth-scenario-import-supported-sites",
-      "variant": "supported-sites",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "読み込むボタンが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "ebae8a999bb9b20521328d90cabe9b34f23a8c31c38f4a78798a7ed7cfe770ba",
-      "serialGroup": null,
-      "caseId": "redesign-auth-import-page",
-      "variant": "submit-button",
       "binding": "main"
     },
     {
@@ -3338,6 +1908,24 @@
       "file": "e2e/auth/profile.spec.ts",
       "titlePath": [
         "プロフィール設定",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "7e264f64e56825de81b70b81905332ee38b60e45f9ed6fa1c29fb72918771c14",
+      "serialGroup": null,
+      "caseId": "redesign-auth-profile-edit",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/profile.spec.ts",
+      "titlePath": [
+        "プロフィール設定",
         "公開プロフィールに遷移できる"
       ],
       "project": "chromium-auth",
@@ -3476,96 +2064,6 @@
       "serialGroup": null,
       "caseId": "redesign-auth-scenario-actions",
       "variant": "create-session-link",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "BOOTH URLを入力するとインポート誘導バナーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4a873ccf239550c2926c5ce4221dab3e89860653636b75ba1458fed76e039f63",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "booth",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "BOOTH URLを入力後に削除するとバナーが消える"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-      "profile": "app",
-      "fingerprint": "99f92fcde9f478d05512d5b89fdb3f81056dbc26da37b35d1218f87253d35b0b",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "clear",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "TALTO URLを入力するとインポート誘導バナーが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "cab7e836b3406c4a3d291e33387aa5249be8f771d9329e9833f9784e31d143aa",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "talto",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
-      "profile": "app",
-      "fingerprint": "9dce3bc2b5fb0e7b731bd46e4eeb788efbdbe4928e1b577886881e75078167f1",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "import-link",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "非対応URLを入力してもバナーは表示されない"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-      "profile": "app",
-      "fingerprint": "df0480484cce8d6568d1dbf567ec4d9b19aa39735909e1777d55ea86680d578e",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "unsupported",
       "binding": "main"
     },
     {
@@ -3944,6 +2442,25 @@
       "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
       "caseId": "legacy-session-cancel-confirmation",
       "variant": "cancelled",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/session-lifecycle.spec.ts",
+      "titlePath": [
+        "セッションライフサイクル",
+        "スケジュール提出",
+        "スケジュールを追加して保存できる"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
+      "profile": "app",
+      "fingerprint": "7dd485bbffaa08ec907d2967cb979a84875d7f799f07a116f68302b7cc4ea07f",
+      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
+      "caseId": "legacy-session-confirm-recommendation",
+      "variant": "submit-availability",
       "binding": "main"
     },
     {
@@ -5114,24 +3631,6 @@
       "binding": "main"
     },
     {
-      "file": "e2e/scenarios/import-redirect.spec.ts",
-      "titlePath": [
-        "インポート画面の認証案内",
-        "未ログインでもクエリを保持したままログインを案内する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]",
-      "profile": "app",
-      "fingerprint": "b2be0a72bd53db06aed646b7f70ea65f2c0ad52f21dce3bf40827e44e426ce9f",
-      "serialGroup": null,
-      "caseId": "guest-scenario-import-login-prompt",
-      "variant": "guest-direct-navigation",
-      "binding": "main"
-    },
-    {
       "file": "e2e/scenarios/search.spec.ts",
       "titlePath": [
         "URLパラメータの復元",
@@ -5782,6 +4281,24 @@
       "file": "e2e/auth/feedback.spec.ts",
       "titlePath": [
         "フィードバック一覧",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "228f205f2279619fd1c3abd804ec44b9d85e0f4c7d181cdf985bd9695ed3f84a",
+      "serialGroup": null,
+      "caseId": "redesign-feedback-list",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/feedback.spec.ts",
+      "titlePath": [
+        "フィードバック一覧",
         "カードをクリックすると詳細ページに遷移する"
       ],
       "project": "mobile-chrome-auth",
@@ -5872,18 +4389,18 @@
       "file": "e2e/auth/fixed-routes.spec.ts",
       "titlePath": [
         "シナリオの固定ルート",
-        "一覧とインポートの両方から手動入力へ進める"
+        "シナリオの一覧から登録の画面へ進める"
       ],
       "project": "mobile-chrome-auth",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"シナリオの一覧から登録の画面へ進める\"],0]",
       "profile": "app",
-      "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+      "fingerprint": "d0dd6e6daba43190712747306adfab569ace80fe1848d5ec15fa0d56a1e4e403",
       "serialGroup": null,
-      "caseId": "auth-scenario-manual-entry-routes",
-      "variant": "manual-entry",
+      "caseId": "auth-scenario-create-route",
+      "variant": "scenario-create-link",
       "binding": "main"
     },
     {
@@ -5898,7 +4415,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"セッション一覧から作成と履歴を開ける\"],0]",
       "profile": "app",
-      "fingerprint": "197fb2e32d86c45db518265bf9ba6508e64e654556c32804e8103bc76b1234b1",
+      "fingerprint": "5297e5da6059895d0aed1e32e11a07af039436201eb1bf7bcf232ac5aedece7f",
       "serialGroup": null,
       "caseId": "auth-session-personal-routes",
       "variant": "personal-links",
@@ -5916,7 +4433,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"募集一覧から作成フォームを開ける\"],0]",
       "profile": "app",
-      "fingerprint": "5a7a322ad36103cc4c0a91bec65f8eb3b7a77d5e704d6e6035104286eda6daa7",
+      "fingerprint": "25eff903495adbe3676d684d863338c2985fc96a73039756a09ca94f6d34a35c",
       "serialGroup": null,
       "caseId": "auth-recruitment-create-route",
       "variant": "recruitment-link",
@@ -6016,6 +4533,24 @@
       "file": "e2e/auth/home.spec.ts",
       "titlePath": [
         "ホームダッシュボード",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "948e283c9f0c14c618a186b840b484af4d663a975710b2cfcaf81efae7bb0fa0",
+      "serialGroup": null,
+      "caseId": "redesign-home-sections",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/home.spec.ts",
+      "titlePath": [
+        "ホームダッシュボード",
         "アクティビティをタブで絞り込める"
       ],
       "project": "mobile-chrome-auth",
@@ -6028,78 +4563,6 @@
       "serialGroup": null,
       "caseId": "redesign-home-sections",
       "variant": "activity-tabs",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "ページタイトルが正しい"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-      "profile": "app",
-      "fingerprint": "afa6b32cd8af826dad3018ed73cade732f28d9753c3c06c6e77081e91ce86a4a",
-      "serialGroup": null,
-      "caseId": "legacy-auth-scenario-import-title",
-      "variant": "page-title",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "ページヘッダーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "35f5c39001e521936cab7ced940229f4df9bf08a32198df1f801b0afd208c9da",
-      "serialGroup": null,
-      "caseId": "legacy-auth-scenario-import-heading",
-      "variant": "page-heading",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "対応サイト情報が表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4bd762cbda7f0fd75587bff7c7537579688b4cf256b7cb3a02b543942a751ad3",
-      "serialGroup": null,
-      "caseId": "legacy-auth-scenario-import-supported-sites",
-      "variant": "supported-sites",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/import.spec.ts",
-      "titlePath": [
-        "インポートページ - Tier 1: ページ構造・バリデーション",
-        "読み込むボタンが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "ebae8a999bb9b20521328d90cabe9b34f23a8c31c38f4a78798a7ed7cfe770ba",
-      "serialGroup": null,
-      "caseId": "redesign-auth-import-page",
-      "variant": "submit-button",
       "binding": "main"
     },
     {
@@ -6267,6 +4730,24 @@
       "file": "e2e/auth/profile.spec.ts",
       "titlePath": [
         "プロフィール設定",
+        "アクセシビリティ違反がない"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "7e264f64e56825de81b70b81905332ee38b60e45f9ed6fa1c29fb72918771c14",
+      "serialGroup": null,
+      "caseId": "redesign-auth-profile-edit",
+      "variant": "a11y",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/profile.spec.ts",
+      "titlePath": [
+        "プロフィール設定",
         "公開プロフィールに遷移できる"
       ],
       "project": "mobile-chrome-auth",
@@ -6387,96 +4868,6 @@
       "serialGroup": null,
       "caseId": "redesign-auth-scenario-actions",
       "variant": "create-session-link",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "BOOTH URLを入力するとインポート誘導バナーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "4a873ccf239550c2926c5ce4221dab3e89860653636b75ba1458fed76e039f63",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "booth",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "BOOTH URLを入力後に削除するとバナーが消える"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-      "profile": "app",
-      "fingerprint": "99f92fcde9f478d05512d5b89fdb3f81056dbc26da37b35d1218f87253d35b0b",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "clear",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "TALTO URLを入力するとインポート誘導バナーが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "cab7e836b3406c4a3d291e33387aa5249be8f771d9329e9833f9784e31d143aa",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "talto",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
-      "profile": "app",
-      "fingerprint": "9dce3bc2b5fb0e7b731bd46e4eeb788efbdbe4928e1b577886881e75078167f1",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "import-link",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "非対応URLを入力してもバナーは表示されない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-      "profile": "app",
-      "fingerprint": "df0480484cce8d6568d1dbf567ec4d9b19aa39735909e1777d55ea86680d578e",
-      "serialGroup": null,
-      "caseId": "legacy-scenario-import-banner",
-      "variant": "unsupported",
       "binding": "main"
     },
     {
@@ -6855,6 +5246,25 @@
       "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
       "caseId": "legacy-session-cancel-confirmation",
       "variant": "cancelled",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/session-lifecycle.spec.ts",
+      "titlePath": [
+        "セッションライフサイクル",
+        "スケジュール提出",
+        "スケジュールを追加して保存できる"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
+      "profile": "app",
+      "fingerprint": "7dd485bbffaa08ec907d2967cb979a84875d7f799f07a116f68302b7cc4ea07f",
+      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
+      "caseId": "legacy-session-confirm-recommendation",
+      "variant": "submit-availability",
       "binding": "main"
     },
     {
@@ -7714,7 +6124,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"creator-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "6ddf26240c53971ad2cad8d4e645ed3c93b7cab96cbc0d74a2948efe2f0030c0",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "creator-only",
@@ -7731,10 +6141,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"keeper-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "6ddf26240c53971ad2cad8d4e645ed3c93b7cab96cbc0d74a2948efe2f0030c0",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "keeper-only",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/schedule-submission.spec.ts",
+      "titlePath": [
+        "参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-submission.spec.ts\",[\"参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "d6d6c29871139ed72d604cdd7c00d6ad6d962ffbec759669ed44d2d61f6b4571",
+      "serialGroup": null,
+      "caseId": "schedule-submit-persist",
+      "variant": "submit",
       "binding": "main"
     },
     {
@@ -7769,6 +6196,125 @@
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "リンクの追加・変更・削除は、参加者が開いた詳細に反映される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"リンクの追加・変更・削除は、参加者が開いた詳細に反映される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e6b84768413a8fd18f45ed1691d7600d1fc84023799d2b04008fd0c9a5b1534d",
+      "serialGroup": null,
+      "caseId": "session-detail-links-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "90fe673518f776563443602689f0ddf6f81581fe2111ed3eae7211c2631a8c38",
+      "serialGroup": null,
+      "caseId": "session-detail-close-recruiting-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "73665295365cce27e55389a1b8ba69fe3402c6d500bd044372e2cfe1fa3c1eea",
+      "serialGroup": null,
+      "caseId": "session-detail-sheet-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "基本情報と GMメモは、保存して再読み込みしても変えた値のまま"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"基本情報と GMメモは、保存して再読み込みしても変えた値のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e9c1ea148d44da1c8bca2aa0ffc345f2f8769ca62d86b0d4e063f7ab879a7485",
+      "serialGroup": null,
+      "caseId": "session-detail-edits-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "存在しないセッションの詳細を開くと、見つからないことを示すページが出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"存在しないセッションの詳細を開くと、見つからないことを示すページが出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "4434e3f02a2799b6dfbd518fd2bdf5250ce6fc9762ef7f62aaa446f9975733cf",
+      "serialGroup": null,
+      "caseId": "session-detail-not-found",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "観戦の申請は主催者の承認待ちに出て、承認すると、申請者が開いた詳細の参加者に出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"観戦の申請は主催者の承認待ちに出て、承認すると、申請者が開いた詳細の参加者に出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "735a7205c5bb7a76d908ad0b8b5c92f75861acafa7eafa8786548f6ee26cb0e3",
+      "serialGroup": null,
+      "caseId": "session-detail-approve-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "辞退した参加者は、主催者が開いた詳細の参加者に出ない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"辞退した参加者は、主催者が開いた詳細の参加者に出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ef4af542e8c9173351791ca6abfd42922f6e1550830c96f23d157c2048b36aaa",
+      "serialGroup": null,
+      "caseId": "session-detail-withdraw-persist",
+      "variant": "detail",
       "binding": "main"
     },
     {
@@ -8088,7 +6634,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"creator-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "6ddf26240c53971ad2cad8d4e645ed3c93b7cab96cbc0d74a2948efe2f0030c0",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "creator-only",
@@ -8105,10 +6651,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"keeper-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "6ddf26240c53971ad2cad8d4e645ed3c93b7cab96cbc0d74a2948efe2f0030c0",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "keeper-only",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/schedule-submission.spec.ts",
+      "titlePath": [
+        "参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-submission.spec.ts\",[\"参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "d6d6c29871139ed72d604cdd7c00d6ad6d962ffbec759669ed44d2d61f6b4571",
+      "serialGroup": null,
+      "caseId": "schedule-submit-persist",
+      "variant": "submit",
       "binding": "main"
     },
     {
@@ -8126,6 +6689,125 @@
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "リンクの追加・変更・削除は、参加者が開いた詳細に反映される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"リンクの追加・変更・削除は、参加者が開いた詳細に反映される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e6b84768413a8fd18f45ed1691d7600d1fc84023799d2b04008fd0c9a5b1534d",
+      "serialGroup": null,
+      "caseId": "session-detail-links-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "90fe673518f776563443602689f0ddf6f81581fe2111ed3eae7211c2631a8c38",
+      "serialGroup": null,
+      "caseId": "session-detail-close-recruiting-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "73665295365cce27e55389a1b8ba69fe3402c6d500bd044372e2cfe1fa3c1eea",
+      "serialGroup": null,
+      "caseId": "session-detail-sheet-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "基本情報と GMメモは、保存して再読み込みしても変えた値のまま"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"基本情報と GMメモは、保存して再読み込みしても変えた値のまま\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e9c1ea148d44da1c8bca2aa0ffc345f2f8769ca62d86b0d4e063f7ab879a7485",
+      "serialGroup": null,
+      "caseId": "session-detail-edits-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "存在しないセッションの詳細を開くと、見つからないことを示すページが出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"存在しないセッションの詳細を開くと、見つからないことを示すページが出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "4434e3f02a2799b6dfbd518fd2bdf5250ce6fc9762ef7f62aaa446f9975733cf",
+      "serialGroup": null,
+      "caseId": "session-detail-not-found",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "観戦の申請は主催者の承認待ちに出て、承認すると、申請者が開いた詳細の参加者に出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"観戦の申請は主催者の承認待ちに出て、承認すると、申請者が開いた詳細の参加者に出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "735a7205c5bb7a76d908ad0b8b5c92f75861acafa7eafa8786548f6ee26cb0e3",
+      "serialGroup": null,
+      "caseId": "session-detail-approve-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "辞退した参加者は、主催者が開いた詳細の参加者に出ない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"辞退した参加者は、主催者が開いた詳細の参加者に出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ef4af542e8c9173351791ca6abfd42922f6e1550830c96f23d157c2048b36aaa",
+      "serialGroup": null,
+      "caseId": "session-detail-withdraw-persist",
+      "variant": "detail",
       "binding": "main"
     },
     {
@@ -8530,7 +7212,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0b17b6c1c367c9d23a627189b8a260ccafeb7a3f4fd4fb80246d958a9f51a56",
+      "fingerprint": "9829906c2e32d988e29bdf79c6ee8b827b32b21ec84df1c1bd15da55c1021635",
       "serialGroup": null,
       "caseId": "storybook-feedback-comment-input",
       "variant": "no-comments-1920",
@@ -8547,7 +7229,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"スマホの詳細の「一覧に戻る」は一覧へのリンクになる\"],0]",
       "profile": "storybook",
-      "fingerprint": "185b47331a8352a96c35ccac0090a8a9946e94f5321f53089bb57a26c8b38f68",
+      "fingerprint": "b3153b7f22a2696de76fd3627e890cdc4cd1bc18ea5c2d20843e135d3cf098aa",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-back-link",
       "variant": "detail-back-390",
@@ -8564,10 +7246,44 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"作者が編集ダイアログで種類と入力を変えられ、削除確認は入力で確定を押せるようになり、閉じきると入力が空に戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "976da160ff226116bcfc51a6f489a8add38cdcc827cfef008c9df8cdebf00f07",
+      "fingerprint": "eaf747bc7fe1510128bc155eaa705c79b12988b44a88f8a2480ec16515091502",
       "serialGroup": null,
       "caseId": "storybook-feedback-author-actions",
       "variant": "author-actions-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "取得できなかった投票の状態・統合元・コメントを、1920pxで取り直せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"取得できなかった投票の状態・統合元・コメントを、1920pxで取り直せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d9bef7db699a413af66b5de65c4af322d7ba1e727f5d4f26d192bb1abb2c1f36",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-detail-parts-load-error",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "取得できなかった投票の状態・統合元・コメントを、390pxで取り直せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"取得できなかった投票の状態・統合元・コメントを、390pxで取り直せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d9bef7db699a413af66b5de65c4af322d7ba1e727f5d4f26d192bb1abb2c1f36",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-detail-parts-load-error",
+      "variant": "mobile",
       "binding": "main"
     },
     {
@@ -8581,7 +7297,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"添付画像を読み込めないときは代わりの文を出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "d80c6819a5bbf0a4225b28eb743facb3297e5036669960c2c8023a69be059bb5",
+      "fingerprint": "c5c2811c0c9b7941b3b49090dd231052a516c48528e58bf8e60378cd7bdddb2b",
       "serialGroup": null,
       "caseId": "storybook-feedback-screenshot-load-error",
       "variant": "screenshot-error-1920",
@@ -8598,7 +7314,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"統合された投稿は、それぞれの詳細へのリンクになる\"],0]",
       "profile": "storybook",
-      "fingerprint": "58e4d3f252d89fb5e4f28852c1fadd3afe6a320b0d387410aa40fb61555d363a",
+      "fingerprint": "3a72aa7e734754418056c22113342cd823a46bd50d8099d8a252f03cb081ace9",
       "serialGroup": null,
       "caseId": "storybook-feedback-merged-links",
       "variant": "merged-1920",
@@ -8615,7 +7331,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"詳細を開いた縮めた一覧で、行のリンクと絞り込みのシートを使える\"],0]",
       "profile": "storybook",
-      "fingerprint": "85f9d0b96bec72113e68ef99157a4348ad98e2d261b476bec70b9adf61c78178",
+      "fingerprint": "6a6b2dd9369c3fb1de98217a9fdd2f52194e25cdc7977e33ad3fdf647bc1d3be",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-compact-list",
       "variant": "detail-list-1920",
@@ -8632,7 +7348,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"詳細を開いた縮めた一覧の取得に失敗したら再試行で出し、「もっと見る」で続きを読み込む\"],0]",
       "profile": "storybook",
-      "fingerprint": "7620c2e0891847585f9c7cb8075d0eb47000bcae94d45def01845b236dd557bf",
+      "fingerprint": "87df07dafeccdae32621653de8080e80f71b1cfdb6f526fdbdac664fca43cd72",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-list-retry-load-more",
       "variant": "detail-list-retry-1920",
@@ -8649,7 +7365,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"運営が管理者設定でステータス・優先度・運営メモを変えて保存できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "7a6c33f9a9e0dbebd932c62b7d8a0b62e20a7ec81162f6738bb5c9c03d8d3931",
+      "fingerprint": "b2632ffef57e4bad5eda19849a991ab3a03dd89862eac0d17d64494dd2573488",
       "serialGroup": null,
       "caseId": "storybook-feedback-admin-settings",
       "variant": "moderator-1920",
@@ -8666,7 +7382,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"運営は「送ったときの情報」から、ページと GitHub のコミットを別タブで開ける\"],0]",
       "profile": "storybook",
-      "fingerprint": "e04e6ada65abd17eaf9a4715dd2e3fecaa92490a58ccbe4cff9d9894bfadb9d8",
+      "fingerprint": "30def8f34fc8fc739c211eb799e36a63ec29dc846d7969061fff126fec438f73",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-context-links",
       "variant": "moderator-1920",
@@ -8738,6 +7454,23 @@
       "serialGroup": null,
       "caseId": "storybook-feedback-element-image-error",
       "variant": "moderator-image-error-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "be901f58cb9336c464a33788ce2478852fcaac106364bfd6efe3f2fcff9080da",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-guide-move-desktop",
+      "variant": "pick-1920",
       "binding": "main"
     },
     {
@@ -9042,7 +7775,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面で通知を既読にする操作を1920pxで確かめる\"],0]",
       "profile": "storybook",
-      "fingerprint": "ef826b9890f117f9ac24fa2a30525a525f2b18073568b34c4d35f448929a380a",
+      "fingerprint": "05803e10e1a79a0febf90333b9dd9fd031aa32617abfbbcf4698d98dff037bad",
       "serialGroup": null,
       "caseId": "storybook-notifications-read",
       "variant": "desktop",
@@ -9059,7 +7792,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面で通知を既読にする操作を390pxで確かめる\"],0]",
       "profile": "storybook",
-      "fingerprint": "ef826b9890f117f9ac24fa2a30525a525f2b18073568b34c4d35f448929a380a",
+      "fingerprint": "05803e10e1a79a0febf90333b9dd9fd031aa32617abfbbcf4698d98dff037bad",
       "serialGroup": null,
       "caseId": "storybook-notifications-read",
       "variant": "mobile",
@@ -9076,7 +7809,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8ae48a8395089a8a8f9667715ca36bcee4733986b398b7fdd8197205537d4bcd",
+      "fingerprint": "6953f3739ac6edbbd6130d8ecdd438da66d6fbb51abcf78556c6b4fd59f085b0",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -9093,27 +7826,10 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8ae48a8395089a8a8f9667715ca36bcee4733986b398b7fdd8197205537d4bcd",
+      "fingerprint": "6953f3739ac6edbbd6130d8ecdd438da66d6fbb51abcf78556c6b4fd59f085b0",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/page-primary-actions.spec.ts",
-      "titlePath": [
-        "シナリオの取り込みで、対応外のURLを読み込むとエラーを出す"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"シナリオの取り込みで、対応外のURLを読み込むとエラーを出す\"],0]",
-      "profile": "storybook",
-      "fingerprint": "a847b2f3edb1a1f295210e122e9333bd68eb19f4b1e1a663ed1d1c5b00bf0ca8",
-      "serialGroup": null,
-      "caseId": "storybook-scenario-import-url-submit",
-      "variant": "import-1920",
       "binding": "main"
     },
     {
@@ -9246,7 +7962,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"as-guest 1920pxで操作カードを1つ表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0359ca77685c2c0aed7e0310d25049987de31e86ca0a8645613d331f84f2653",
+      "fingerprint": "291fff368494232b9587d860b9e00928758c43a92a5b2aa7bd26b5995876813d",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-action-card",
       "variant": "as-guest-1920",
@@ -9263,7 +7979,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"as-guest 390pxで操作カードを1つ表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0359ca77685c2c0aed7e0310d25049987de31e86ca0a8645613d331f84f2653",
+      "fingerprint": "291fff368494232b9587d860b9e00928758c43a92a5b2aa7bd26b5995876813d",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-action-card",
       "variant": "as-guest-390",
@@ -9280,7 +7996,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"as-participant 1920pxで操作カードを1つ表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0359ca77685c2c0aed7e0310d25049987de31e86ca0a8645613d331f84f2653",
+      "fingerprint": "291fff368494232b9587d860b9e00928758c43a92a5b2aa7bd26b5995876813d",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-action-card",
       "variant": "as-participant-1920",
@@ -9297,7 +8013,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"as-participant 390pxで操作カードを1つ表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0359ca77685c2c0aed7e0310d25049987de31e86ca0a8645613d331f84f2653",
+      "fingerprint": "291fff368494232b9587d860b9e00928758c43a92a5b2aa7bd26b5995876813d",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-action-card",
       "variant": "as-participant-390",
@@ -9314,7 +8030,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"as-pending 1920pxで操作カードを1つ表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0359ca77685c2c0aed7e0310d25049987de31e86ca0a8645613d331f84f2653",
+      "fingerprint": "291fff368494232b9587d860b9e00928758c43a92a5b2aa7bd26b5995876813d",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-action-card",
       "variant": "as-pending-1920",
@@ -9331,7 +8047,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"as-pending 390pxで操作カードを1つ表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a0359ca77685c2c0aed7e0310d25049987de31e86ca0a8645613d331f84f2653",
+      "fingerprint": "291fff368494232b9587d860b9e00928758c43a92a5b2aa7bd26b5995876813d",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-action-card",
       "variant": "as-pending-390",
@@ -9348,7 +8064,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-recruitments-一覧--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-recruitment-list-shell",
       "variant": "recruitment-list-1920",
@@ -9365,7 +8081,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-recruitments-一覧--default 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-recruitment-list-shell",
       "variant": "recruitment-list-390",
@@ -9382,7 +8098,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-recruitments-詳細--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-recruitment-detail-shell",
       "variant": "recruitment-detail-1920",
@@ -9399,44 +8115,10 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-recruitments-詳細--default 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-recruitment-detail-shell",
       "variant": "recruitment-detail-390",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/pages.spec.ts",
-      "titlePath": [
-        "pages-scenarios-インポート--default 1920pxでアプリの枠を含めて表示できる"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-scenarios-インポート--default 1920pxでアプリの枠を含めて表示できる\"],0]",
-      "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
-      "serialGroup": null,
-      "caseId": "storybook-scenario-import-shell",
-      "variant": "scenario-import-1920",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/pages.spec.ts",
-      "titlePath": [
-        "pages-scenarios-インポート--mobile 390pxでアプリの枠を含めて表示できる"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-scenarios-インポート--mobile 390pxでアプリの枠を含めて表示できる\"],0]",
-      "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
-      "serialGroup": null,
-      "caseId": "storybook-scenario-import-shell",
-      "variant": "scenario-import-390",
       "binding": "main"
     },
     {
@@ -9450,7 +8132,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-scenarios-作成--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-scenario-create-shell",
       "variant": "scenario-create-1920",
@@ -9467,7 +8149,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-scenarios-作成--mobile 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-scenario-create-shell",
       "variant": "scenario-create-390",
@@ -9484,7 +8166,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-一覧--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-list-shell",
       "variant": "session-list-1920",
@@ -9501,7 +8183,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-一覧--default 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-list-shell",
       "variant": "session-list-390",
@@ -9518,7 +8200,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-作成--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-create-shell",
       "variant": "session-create-1920",
@@ -9535,7 +8217,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-作成--mobile 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-create-shell",
       "variant": "session-create-390",
@@ -9552,7 +8234,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-履歴--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-history-shell",
       "variant": "session-history-1920",
@@ -9569,7 +8251,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-履歴--default 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-history-shell",
       "variant": "session-history-390",
@@ -9586,7 +8268,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-詳細--default 1920pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-detail-shell",
       "variant": "session-detail-1920",
@@ -9603,7 +8285,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"pages-sessions-詳細--default 390pxでアプリの枠を含めて表示できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2efa83b989dc3392c2b4192a3be2c835c9b15c649ebbc1bf724bfe1fde810032",
+      "fingerprint": "144b3d76d8e226b5031dad779cb718dd2c2701ff107bc1523eb657a7f1e42b1b",
       "serialGroup": null,
       "caseId": "storybook-session-detail-shell",
       "variant": "session-detail-390",
@@ -9620,7 +8302,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"カレンダー切り替えもStoryのモックで完結する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a1b8e8c4a35db3cb1ed1cb8a50f927df533b7fa8c96f92b8edda74c9ef92f2b0",
+      "fingerprint": "2c062f6f95d91c232b4b12fe52b29dd21807758dceef69bb50650faac3c68857",
       "serialGroup": null,
       "caseId": "storybook-session-list-calendar",
       "variant": "mock-calendar",
@@ -9637,7 +8319,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"ゲストは実認証を開始せずログイン案内を開ける\"],0]",
       "profile": "storybook",
-      "fingerprint": "130bcb145393dd144fe2fedfd19719c432a177bf444b908c5e24d7c8bba6d8da",
+      "fingerprint": "0637dd35f5ace51b28c75d4e1033dd69a4984384df602b7f49507edc52846f69",
       "serialGroup": null,
       "caseId": "storybook-pages-session-list-guest-login",
       "variant": "guest-login",
@@ -9654,7 +8336,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"スマホのセッション詳細では参加申請ボタンが下部ナビに隠れずに押せる\"],0]",
       "profile": "storybook",
-      "fingerprint": "853ea29464f31a22bf46847e39650d3f90194357fca1d1099cf54917655cd2a3",
+      "fingerprint": "90743ce47072722fb2ba024d37136646dc7a95a335846f9042e0e1a16276179e",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-apply-viewport",
       "variant": "guest-apply-390",
@@ -9671,7 +8353,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"セッション一覧の絞り込みと展開は左列の件数と一致する\"],0]",
       "profile": "storybook",
-      "fingerprint": "e16cffc294c5d84340f05d12de534d3977a52ae3643cdd22460e48a3f09b9361",
+      "fingerprint": "aabe7887e030d35f08ed0a1d99fa96c907ce90f34237db14345197ae1fbc5d22",
       "serialGroup": null,
       "caseId": "storybook-session-list-group-filter",
       "variant": "group-filter",
@@ -9688,7 +8370,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"セッション一覧はサンプルの見出し・作成導線・面で囲まない区画を保つ 1920px\"],0]",
       "profile": "storybook",
-      "fingerprint": "8618659e5e43bda7b1417864d3ed5e9aed4d926298006e6906efb8451b16a829",
+      "fingerprint": "4273555b8c58ec87b373300367642a9005df1a2fda131e91882284d8a1e34842",
       "serialGroup": null,
       "caseId": "storybook-session-list-sample-layout",
       "variant": "sample-layout-1920",
@@ -9705,7 +8387,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"セッション一覧はサンプルの見出し・作成導線・面で囲まない区画を保つ 390px\"],0]",
       "profile": "storybook",
-      "fingerprint": "8618659e5e43bda7b1417864d3ed5e9aed4d926298006e6906efb8451b16a829",
+      "fingerprint": "4273555b8c58ec87b373300367642a9005df1a2fda131e91882284d8a1e34842",
       "serialGroup": null,
       "caseId": "storybook-session-list-sample-layout",
       "variant": "sample-layout-390",
@@ -9722,7 +8404,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"セッション作成の入力済み状態を1600pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "06ef7feacf47a3717b32ff3095977492900803ee16cbf3ec2f585e5c14141722",
+      "fingerprint": "d6fd0795ea645fe9133c343a42cdbe997260ff3ad2bd9f61885ab2e6969b3863",
       "serialGroup": null,
       "caseId": "storybook-pages-session-create-filled",
       "variant": "filled-1600",
@@ -9739,7 +8421,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"フィードバックのゲストStoryは共有ナビも未ログインになる\"],0]",
       "profile": "storybook",
-      "fingerprint": "0a00bf39e347912fb41d10a44d2d8c36e0659b2c43c775e651da5388ae693a7d",
+      "fingerprint": "64ccf143bc68460f833d00553fed0711485c25c15588df45b8fb366c5a064464",
       "serialGroup": null,
       "caseId": "storybook-feedback-guest-navigation",
       "variant": "guest-navigation-1920",
@@ -9756,7 +8438,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "1be777666961810726081bd1826b309cc058d8884fc859b37118be8e1ffb5f32",
+      "fingerprint": "df6c7c78a6e7fd98e4821d719025c0ec8f28eb683415fe0d69335f243d64a369",
       "serialGroup": null,
       "caseId": "storybook-feedback-list-controls",
       "variant": "list-controls-1920",
@@ -9773,7 +8455,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"フィードバック詳細の見出しはモックの文字の大きさで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "e9167f50a8bc75fbd8e5f3c1f9093f57f96bc5497178120ec75b575a2ba8ef67",
+      "fingerprint": "7619e19d9860e025f39809aaf935d98f0ff4bdaa2fd51261aae8be4c45852a72",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-typography",
       "variant": "typography-1920",
@@ -9790,7 +8472,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"ホームのページStoryはホームナビを選択中として表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "3e941f55fadfe941825dcad86a3b970d1c95af67504237abd87a6e1c640095a4",
+      "fingerprint": "7189652cf6136b7786ba70223aac4434c8fe571c1360ffc1d70b854cb61c9bf1",
       "serialGroup": null,
       "caseId": "storybook-pages-home-active-link",
       "variant": "home-1920",
@@ -9807,7 +8489,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"一覧の取得失敗を全画面で確認できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "f7a83f501ca74ada50ec49ae67fd3d1db4846f5d7939881adb605f5faf46e82a",
+      "fingerprint": "3231e0046433c0bcc6e2af6aa184066d532fd60ff128dfdbeed072b1782f67d4",
       "serialGroup": null,
       "caseId": "session-list-story-error",
       "variant": "scheduled-fetch-error",
@@ -9824,7 +8506,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"全画面2ペイン 1920pxで詳細内の目次が動く\"],0]",
       "profile": "storybook",
-      "fingerprint": "5d0dac749e1e1d48c7ed0677c5c1d656c7ac83bc2e40543558d43785adfa34ef",
+      "fingerprint": "a1ad086b260f0b9d522e6ec1a262f685bac40847b119a03cb2ee0b37eb9b0bb7",
       "serialGroup": null,
       "caseId": "storybook-session-list-detail-toc",
       "variant": "detail-toc-1920",
@@ -9841,7 +8523,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"全画面2ペイン 390pxで詳細内の目次が動く\"],0]",
       "profile": "storybook",
-      "fingerprint": "5d0dac749e1e1d48c7ed0677c5c1d656c7ac83bc2e40543558d43785adfa34ef",
+      "fingerprint": "a1ad086b260f0b9d522e6ec1a262f685bac40847b119a03cb2ee0b37eb9b0bb7",
       "serialGroup": null,
       "caseId": "storybook-session-list-detail-toc-mobile",
       "variant": "detail-toc-390",
@@ -9862,6 +8544,40 @@
       "serialGroup": null,
       "caseId": "storybook-pointer-focus-ring",
       "variant": "pointer-and-keyboard",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/privacy-page.spec.ts",
+      "titlePath": [
+        "プライバシーポリシーと、そこへ移るリンクを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "928b5e4334422aede73f2996211bb41575f7608dbfb72c98e18eaa040e77870f",
+      "serialGroup": null,
+      "caseId": "storybook-privacy-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/privacy-page.spec.ts",
+      "titlePath": [
+        "プライバシーポリシーと、そこへ移るリンクを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "928b5e4334422aede73f2996211bb41575f7608dbfb72c98e18eaa040e77870f",
+      "serialGroup": null,
+      "caseId": "storybook-privacy-page",
+      "variant": "mobile",
       "binding": "main"
     },
     {
@@ -10266,7 +8982,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"キャラシの登録を促すと、送ったことを画面の上部に出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "ad91486771b8a5e4b1effff1dd2809bb43e1be1f4e33d95e737a8dc63567d110",
+      "fingerprint": "6eab89e267f0647d0a5eac6c3dfc4c43f1c79a3ec5fc5c249c1b0b1fd10af99c",
       "serialGroup": null,
       "caseId": "storybook-request-character-sheets-sent",
       "variant": "manager-1920",
@@ -10283,7 +8999,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"キャラシの登録を促すボタンは GM と作成者にだけ出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "c9f12c2d2a08fbc427cba2136437af12b15a33a4e9c6382fd8ffb99a9c33caed",
+      "fingerprint": "491e863e02d06fc09fa21f3877eadb5628483fc27aa36d850680220ceb1e592d",
       "serialGroup": null,
       "caseId": "storybook-request-character-sheets-visibility",
       "variant": "roles-1920",
@@ -10300,7 +9016,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"促す操作が失敗すると、画面の上部に送れなかったことを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "3814b4d27708fa9588643b3b999d2edfcdbcf36d177c40255eadf17f6a90a643",
+      "fingerprint": "6fce7ab98838b6d11f7b9bb5c309a8569d15514bd492bac45ab4b22b30f7e6a6",
       "serialGroup": null,
       "caseId": "storybook-request-character-sheets-error",
       "variant": "manager-1920",
@@ -10317,7 +9033,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"同じ日の2回目に押すと、今日はもう送ったことを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "1058c3ad9ff775d973ff83252ddb6b73031dfbfa4e4707d5de1920ff343c8934",
+      "fingerprint": "493f23789b78d1e3b89898d6499e6d71168486170125dd7e7d32c98733ec8176",
       "serialGroup": null,
       "caseId": "storybook-request-character-sheets-once-per-day",
       "variant": "manager-1920",
@@ -10334,7 +9050,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/request-character-sheets.spec.ts\",[\"未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を添える\"],0]",
       "profile": "storybook",
-      "fingerprint": "cc307c7915cf5d05e7d2179f810ccac52888512c3c931d63595fce32ed80a193",
+      "fingerprint": "11a721b56afedebc869511158f64970d7ae9609184a64eea8fee729cd06f24ef",
       "serialGroup": null,
       "caseId": "storybook-request-character-sheets-no-targets",
       "variant": "manager-1920",
@@ -10343,15 +9059,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "5画面のエラーと再試行を1920pxで確認する"
+        "8画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"5画面のエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"8画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "10371989ab5173c70d7576573e388028c14d267796e1aa59a538389605d33b8f",
+      "fingerprint": "9bcff3a53f4cb866fcad3b76f3f52657c7a729f0ba4bb42bb23f2a264e91545a",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -10360,15 +9076,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "5画面のエラーと再試行を390pxで確認する"
+        "8画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"5画面のエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"8画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "10371989ab5173c70d7576573e388028c14d267796e1aa59a538389605d33b8f",
+      "fingerprint": "9bcff3a53f4cb866fcad3b76f3f52657c7a729f0ba4bb42bb23f2a264e91545a",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",
@@ -10385,7 +9101,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"入力画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "52d158f020cda4deb9079c493025350e3669cf73dbf2e8db4ea7ec329d1077a2",
+      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
       "serialGroup": null,
       "caseId": "storybook-route-loading-forms",
       "variant": "desktop",
@@ -10402,7 +9118,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"入力画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "52d158f020cda4deb9079c493025350e3669cf73dbf2e8db4ea7ec329d1077a2",
+      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
       "serialGroup": null,
       "caseId": "storybook-route-loading-forms",
       "variant": "mobile",
@@ -10419,7 +9135,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"日程画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "52d158f020cda4deb9079c493025350e3669cf73dbf2e8db4ea7ec329d1077a2",
+      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
       "serialGroup": null,
       "caseId": "storybook-route-loading-schedule",
       "variant": "desktop",
@@ -10436,7 +9152,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"日程画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "52d158f020cda4deb9079c493025350e3669cf73dbf2e8db4ea7ec329d1077a2",
+      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
       "serialGroup": null,
       "caseId": "storybook-route-loading-schedule",
       "variant": "mobile",
@@ -10453,7 +9169,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"詳細画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "52d158f020cda4deb9079c493025350e3669cf73dbf2e8db4ea7ec329d1077a2",
+      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
       "serialGroup": null,
       "caseId": "storybook-route-loading-detail",
       "variant": "desktop",
@@ -10470,7 +9186,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"詳細画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "52d158f020cda4deb9079c493025350e3669cf73dbf2e8db4ea7ec329d1077a2",
+      "fingerprint": "b407ece38744971aec8356af5edbf6f54781e1fb9ad6681fd096cd0a3551ac81",
       "serialGroup": null,
       "caseId": "storybook-route-loading-detail",
       "variant": "mobile",
@@ -10494,6 +9210,142 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細のレビューを並べ替え、ネタバレを開き、投稿者のページへ進める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細のレビューを並べ替え、ネタバレを開き、投稿者のページへ進める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "78712f7a10a345f0c925982bafe5a212658a9b813fbbca3ce241c762cbc332bc",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-reviews",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細の目次の項目は節へのリンクで、押すと今いる節になる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の目次の項目は節へのリンクで、押すと今いる節になる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "926803f451442fb28d0fa8455a9e9879e730ede15f0f9ac9e867d962809fed30",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-toc-link",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a1d61b51a9dfa846c75c25ccabd70395b5abcc978e86392dc8ab00396ec58fb6",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-actions",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bc23154518fa8cea1c18b33c945e36e6542b3dd9a55b95f343d6d96421f5bf9b",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-related",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "スマホのシナリオ詳細は目次のダイアログから節へ移ると、ダイアログが閉じる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"スマホのシナリオ詳細は目次のダイアログから節へ移ると、ダイアログが閉じる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e86c27bb7e6d9a3bc38d0adf8496c1cff90a8a41e7facde683696018e3721abd",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-toc-link-mobile",
+      "variant": "mobile-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "ユーザー詳細の書いたレビューからシナリオへ進み、ネタバレを開ける"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"ユーザー詳細の書いたレビューからシナリオへ進み、ネタバレを開ける\"],0]",
+      "profile": "storybook",
+      "fingerprint": "11f1ecaac0b1e1ec73dc930550de8f041d368785749b10c4dd6cacb714d14ea3",
+      "serialGroup": null,
+      "caseId": "storybook-user-detail-reviews",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "未ログインで募集・セッションの作成を押すと、ログインを案内するダイアログが開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"未ログインで募集・セッションの作成を押すと、ログインを案内するダイアログが開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "44847da68e4c1a6b57b51501e74a59e076e7a546a3bbee32f54b530b8516de49",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-guest-create",
+      "variant": "guest-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
+        "関連セッションが無いシナリオ詳細は、そのシナリオを選んだセッションの作成へ案内する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"関連セッションが無いシナリオ詳細は、そのシナリオを選んだセッションの作成へ案内する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ae23ef447679727f09ff74aaae49702a279fc8a218bd80666cfd6f8583eeb5c1",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-detail-no-sessions",
+      "variant": "member-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/scenario-new-form.spec.ts",
       "titlePath": [
         "シナリオ登録の入力欄・選択・タグ・サムネイル・目次を操作でき、入力が一覧のプレビューに映る"
@@ -10504,7 +9356,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenario-new-form.spec.ts\",[\"シナリオ登録の入力欄・選択・タグ・サムネイル・目次を操作でき、入力が一覧のプレビューに映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "45e3f2fdb682f10e32412733b5dd4f03ad9a68cdc433be438f0256c6eec05f2b",
+      "fingerprint": "c363baaaaabe841b3d2037e875ec375c4bf53c7dd8b362d19c0f5bc9febd477d",
       "serialGroup": null,
       "caseId": "storybook-scenario-new-inputs",
       "variant": "empty-1920",
@@ -10555,7 +9407,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenario-panels.spec.ts\",[\"お気に入りの保存失敗を通知して再操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2eaa1289ddaec849cfa2997808a792e0ec2f423f4b96f847944deb65282d0dec",
+      "fingerprint": "f8e2ba77ed826c7cb87496e9f2e450fa55b7abab9b880d693c16f05cb08ff1b9",
       "serialGroup": null,
       "caseId": "scenario-favorite-error",
       "variant": "save-failure",
@@ -10742,7 +9594,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"シナリオ一覧の空・取得の失敗・未ログインの状態で、登録・再試行・ログインの案内を操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "5c20754eda93217245c1ff8f795b10af5658ca75c76fe17d7c6ed6536212c42f",
+      "fingerprint": "cc71289c4a624cda3837f4eac50248ccb6559cac089cd3fadb3a6e9b9d0708d6",
       "serialGroup": null,
       "caseId": "storybook-scenarios-browse-states",
       "variant": "states-1920",
@@ -10810,10 +9662,61 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/schedule-confirmation.spec.ts\",[\"確定日程の保存失敗を通知し、旧枠と追加候補を保持して再試行できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "7641bbedbedb0b4c282033b85adc3096fe58a3cdc31547f0cc6b88d85459a16f",
+      "fingerprint": "13a7ff1c1db7a89f08b6d6e28e16f927ba0735c54095eae5c8449c9c62e7eea6",
       "serialGroup": null,
       "caseId": "schedule-save-error",
       "variant": "save-error",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
+        "GM の枠の申請は、GM が入れ替わることを確かめてから承認する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"GM の枠の申請は、GM が入れ替わることを確かめてから承認する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "04504edec9214d94a1f3775c4ac5936f4b88b61c869f582d7bdae10fc23431c3",
+      "serialGroup": null,
+      "caseId": "storybook-session-keeper-replace",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
+        "主催者は申請者のページへ進み、並び替え、承認・拒否を確定できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"主催者は申請者のページへ進み、並び替え、承認・拒否を確定できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "aca81d5b88fd9ef6ca084b23a4c5bb5308b8d88d17842affed071b08a52a4520",
+      "serialGroup": null,
+      "caseId": "storybook-session-applications-review",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
+        "権限を確認できなかったときは、再試行でページを読み直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"権限を確認できなかったときは、再試行でページを読み直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "332c807a597ffca2b1b63beb5319fb850a250a2a8cc9104580730d5d4ac9831e",
+      "serialGroup": null,
+      "caseId": "storybook-session-permission-retry",
+      "variant": "retry-1920",
       "binding": "main"
     },
     {
@@ -10827,7 +9730,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-dialogs.spec.ts\",[\"ログイン済みで未参加の人は参加申請のダイアログをEsc・キャンセルで閉じ、申請を送れる\"],0]",
       "profile": "storybook",
-      "fingerprint": "33d7379f969013628ce1e49105793369c3b647ed4194bf9856197c03bbfab1f3",
+      "fingerprint": "16acbb5e1505a8b9a7c134f9680af9386808311323d6e2d0d9fa618a727ed494",
       "serialGroup": null,
       "caseId": "storybook-session-detail-participation-request",
       "variant": "visitor-1920",
@@ -10844,7 +9747,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-dialogs.spec.ts\",[\"主催者はリンクの追加と削除、基本情報の編集、募集の締め切り、セッションの取り消しを確定できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "24223b36b3ecb68ed6140602378a58ac2e3b1c35de41e413aafd3fa0d340b236",
+      "fingerprint": "d2b4dc5b9b7f9c7ec2aa9b3c6752fc1031f00f0b459dd1ab793613079e48432a",
       "serialGroup": null,
       "caseId": "storybook-session-detail-manager-dialogs",
       "variant": "manager-1920",
@@ -10861,7 +9764,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-dialogs.spec.ts\",[\"参加者は辞退の確認をEsc・キャンセルで閉じ、辞退を送信できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "2f035e123d043a6d01bec91401610044302801de545a04c251b7c8dc09eb21f4",
+      "fingerprint": "e868baaaa1e5c11865463c5e3ae1edc100b41807bae2b382065df900e56aad11",
       "serialGroup": null,
       "caseId": "storybook-session-detail-withdraw",
       "variant": "participant-1920",
@@ -10878,7 +9781,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-dialogs.spec.ts\",[\"承認待ちの人は申請取り消しの確認をEsc・戻るで閉じ、取り消しを確定できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "4486bc947fb98d842bc625fcde8828e4cb6eb6bb49cf8af6eaf0810073747301",
+      "fingerprint": "fabaa81fb24b232e856069628cbcfb25198906174e70c86bd45db913564a818c",
       "serialGroup": null,
       "caseId": "storybook-session-detail-cancel-application",
       "variant": "pending-1920",
@@ -10895,7 +9798,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"キャラシ未提出の参加者は「登録」からURLの入力を始められる\"],0]",
       "profile": "storybook",
-      "fingerprint": "99cae1d9a3117fa26aade4fdc3c754d256112c60d2993faf08b3af1e51b25921",
+      "fingerprint": "80a36fdd2a1482f1a8026cdcb115085bc6f9bc1744a3c962838bf727374eee55",
       "serialGroup": null,
       "caseId": "storybook-session-detail-character-sheet-register",
       "variant": "participant-without-sheet-1920",
@@ -10912,10 +9815,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"スマホの主催者は目次のダイアログから節へ移ると、ダイアログが閉じる\"],0]",
       "profile": "storybook",
-      "fingerprint": "a5054f9e4ced59434f0eac07aded217e26e78ceebd00db43faa76ba1abcba22c",
+      "fingerprint": "86039cbf69fb999cde11431ad459940cea3ee40417915e5b912fc24890d0bc81",
       "serialGroup": null,
       "caseId": "storybook-session-detail-toc-mobile",
       "variant": "manager-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-detail-operations.spec.ts",
+      "titlePath": [
+        "リンクの削除の確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"リンクの削除の確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f6e82e2deae264bc89d68a67a798d3e769fe3586a579042c5942c6102d5139c7",
+      "serialGroup": null,
+      "caseId": "storybook-session-detail-delete-link-error",
+      "variant": "delete-link-failed-1920",
       "binding": "main"
     },
     {
@@ -10929,7 +9849,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"主催者はリンクの開く先・編集・削除の確認、GMメモ、目次、他の参加者のキャラシを扱える\"],0]",
       "profile": "storybook",
-      "fingerprint": "2dfa0cf87000c37ea6281f3584d5115ef71ae8d8a12151fe1639282e58ff38dd",
+      "fingerprint": "9f8e1cc97da4862299a34ff59ce310537e584971478e1dd0e5c7b811c75a7fbb",
       "serialGroup": null,
       "caseId": "storybook-session-detail-manager-tools",
       "variant": "manager-1920",
@@ -10946,7 +9866,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"主催者は基本情報の編集で入力欄を変え、シナリオを名前・ID・システムで探して選べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "6811aa77d4927c75ec054010ef2647e0ace7d1a89749ec87b2767fecb9fc1ed2",
+      "fingerprint": "ad3b82fefeabca482db47361dc48856451b2a6126240ab88904b845a3f6aab6b",
       "serialGroup": null,
       "caseId": "storybook-session-detail-basic-info-inputs",
       "variant": "manager-1920",
@@ -10963,7 +9883,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"主催者は開催中のセッションを完了にでき、完了の確認と完了後の案内をそれぞれの方法で閉じられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "8ccb5d8f9e2e6a6291c84c8eefa881eba2f2e34863e7c0f4ee1580e2024cda3c",
+      "fingerprint": "4b5747380a94f1ba163f8e677b0b3bb0974a17aa2e6550d0995e17784381b899",
       "serialGroup": null,
       "caseId": "storybook-session-detail-complete",
       "variant": "in-progress-1920",
@@ -10980,7 +9900,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"募集の締め切りの確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている\"],0]",
       "profile": "storybook",
-      "fingerprint": "15e17ed95c193b0e3141520d08359e5f2c536f8a92df10f98cb73ff92bb20644",
+      "fingerprint": "f6e82e2deae264bc89d68a67a798d3e769fe3586a579042c5942c6102d5139c7",
       "serialGroup": null,
       "caseId": "storybook-session-detail-close-recruiting-error",
       "variant": "close-recruiting-failed-1920",
@@ -10997,7 +9917,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"参加者は自分のキャラシのURLを開き、編集してキャンセル・保存できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "b9c7202309f1c181b00531812ed2b502d032ce25d57e6ec8084b0e2aa3f1924a",
+      "fingerprint": "c61f412556bcef74fa18da1221b5f4f9c067319f9ed1bb4fcd84fc38970b98af",
       "serialGroup": null,
       "caseId": "storybook-session-detail-character-sheet",
       "variant": "participant-1920",
@@ -11014,7 +9934,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"申請の取り消しの確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている\"],0]",
       "profile": "storybook",
-      "fingerprint": "15e17ed95c193b0e3141520d08359e5f2c536f8a92df10f98cb73ff92bb20644",
+      "fingerprint": "f6e82e2deae264bc89d68a67a798d3e769fe3586a579042c5942c6102d5139c7",
       "serialGroup": null,
       "caseId": "storybook-session-detail-cancel-application-error",
       "variant": "cancel-application-failed-1920",
@@ -11225,6 +10145,91 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "スケジュールの提出で、他の人の時間帯を足して外し、保存せずに離れる前に確認が出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スケジュールの提出で、他の人の時間帯を足して外し、保存せずに離れる前に確認が出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2653e561a7d09c101f6e29dc7b41c9aa23a854e6db5d8ba3c6d10ddda45e598b",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-submit-leave",
+      "variant": "submit-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "スマホのスケジュールの提出で、閉じているドロワーを開き、他の人の時間帯を足す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スマホのスケジュールの提出で、閉じているドロワーを開き、他の人の時間帯を足す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "5ec063f8fe587de2ffe5378b00f818df45fffc6c1fe1ff4bbab482679ef92b73",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-submit-drawer",
+      "variant": "submit-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "スマホの日程の確定で、件数の付いたボタンからおすすめ候補を開き、選んで外す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スマホの日程の確定で、件数の付いたボタンからおすすめ候補を開き、選んで外す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "18ebb7d64467bc0c8a114a67dc046699102d9dbc308b2a2c809a7b5a7d6b4a88",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-confirm-drawer",
+      "variant": "confirm-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "日程の確定で、おすすめ候補を選び、保存せずに離れる前に確認が出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"日程の確定で、おすすめ候補を選び、保存せずに離れる前に確認が出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "07d7328cdab90192cf2ed48a6cbcb478a0b94396ae814ca6570d214ccc71ce1b",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-confirm-leave",
+      "variant": "confirm-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "日程調整の画面で権限を確認できなかったときは、再試行でページを読み直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"日程調整の画面で権限を確認できなかったときは、再試行でページを読み直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8085f955e6a6dcbea7ac37557f7d3e9cd4057ba4fa2480e611d5ed9363b9f232",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-permission-retry",
+      "variant": "retry-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/sessions-browse.spec.ts",
       "titlePath": [
         "カレンダー表示で取得に失敗した月・出したスケジュール・日程未定の組を、それぞれの再試行で取り直せる"
@@ -11269,7 +10274,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"スマホのカレンダー表示で、日ごとの一覧の項目は詳細へのリンク\"],0]",
       "profile": "storybook",
-      "fingerprint": "0c32d0e42c31fe73597022be8d71ab46f4807e0296e6caaf63e91d46fdbd8453",
+      "fingerprint": "459cb75b024ab46fce18167528716d755073603bfd0145e1ab3bfd14ac422dc4",
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-agenda",
       "variant": "calendar-390",
@@ -11303,7 +10308,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"セッション一覧で左の列・予定のセクション・並び替え・表示形式を操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "f1de23f9d12c681a6a8df1851e19b594abeb482670498844dc7e04c05081d094",
+      "fingerprint": "4b2d19191e89f54f63e9e0d98e88693297b2ee0305235e1d2a6f77dae5771167",
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-list",
       "variant": "default-1920",
@@ -11358,6 +10363,74 @@
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-compact-retry",
       "variant": "detail-open-retry-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/terms-page.spec.ts",
+      "titlePath": [
+        "利用規約と、そこへ移るリンクを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "serialGroup": null,
+      "caseId": "storybook-terms-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/terms-page.spec.ts",
+      "titlePath": [
+        "利用規約と、そこへ移るリンクを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "serialGroup": null,
+      "caseId": "storybook-terms-page",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-history-filter.spec.ts",
+      "titlePath": [
+        "遊んだセッションの役割は、矢印キーだけでも、押しても選べる（desktop-1920）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-history-filter.spec.ts\",[\"遊んだセッションの役割は、矢印キーだけでも、押しても選べる（desktop-1920）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9c0dc8d78569493b48c336d1362632e697fabe2f68e5f22e243d0bb1474c9049",
+      "serialGroup": null,
+      "caseId": "storybook-user-history-role-filter",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-history-filter.spec.ts",
+      "titlePath": [
+        "遊んだセッションの役割は、矢印キーだけでも、押しても選べる（mobile-390）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-history-filter.spec.ts\",[\"遊んだセッションの役割は、矢印キーだけでも、押しても選べる（mobile-390）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9c0dc8d78569493b48c336d1362632e697fabe2f68e5f22e243d0bb1474c9049",
+      "serialGroup": null,
+      "caseId": "storybook-user-history-role-filter",
+      "variant": "mobile-390",
       "binding": "main"
     }
   ],

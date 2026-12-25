@@ -191,6 +191,11 @@ export const NotificationTypes = {
     label: '辞退',
     category: 'session',
   },
+  KEEPER_REPLACED: {
+    value: 'KEEPER_REPLACED',
+    label: '参加者',
+    category: 'session',
+  },
   SCHEDULE_REQUESTED_ON_APPROVAL: {
     value: 'SCHEDULE_REQUESTED_ON_APPROVAL',
     label: 'スケジュール',
@@ -257,21 +262,6 @@ export const ScheduleAvailabilities = {
   NG: {
     value: 'NG',
     label: '×',
-  },
-} as const;
-
-export const SourceTypes = {
-  MANUAL: {
-    value: 'manual',
-    label: '手動入力',
-  },
-  BOOTH: {
-    value: 'booth',
-    label: 'Booth',
-  },
-  TALTO: {
-    value: 'talto',
-    label: 'TALTO',
   },
 } as const;
 

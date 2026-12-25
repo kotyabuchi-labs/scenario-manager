@@ -300,5 +300,206 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/scenarios/(browse)/[id]/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの詳細の実エラー画面を表示すると、アラートに「シナリオを読み込めませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/(browse)/[id]/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:395ee60b7e6df12aa27bc42d755de6d121faa8c91954e589a11c93bb32cfc2e3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの詳細のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/(browse)/[id]/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/feedback/[id]/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでフィードバック詳細の実エラー画面を表示すると、アラートに「フィードバックを取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:83dc102a34649deb8e71c9b2379d317856580f57bb05d0887497cab437164ff8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでフィードバック詳細のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/scenarios/new/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの登録の実エラー画面を表示すると、アラートに「ゲームシステムとタグの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ab4320ceda5e25004f338d16a33ee45668d9ac51644163a04fbcc8d4829163a4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの登録のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

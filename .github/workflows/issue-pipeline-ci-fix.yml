@@ -13,7 +13,7 @@ on:
   workflow_run:
     workflows: [Test]
     types: [completed]
-    # パイプラインのブランチの Test だけで起動する。ほかの PR・マージキュー・main の Test が終わるたびに
+    # パイプラインのブランチの Test だけで起動する。ほかの PR・マージキュー・develop の全件の Test が終わるたびに
     # 起動して、下の if でスキップされる空の実行が一覧に並ばないようにする。
     branches: ['claude/pipeline-issue-**']
 
@@ -110,7 +110,7 @@ jobs:
         timeout-minutes: 70
         with:
           # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
-          # workflow_run は main の実行として扱われるので、main に絞った WIF のルールに一致する
+          # workflow_run は既定のブランチ（develop）の実行として扱われるので、develop に絞った WIF のルールに一致する
           # ID はどれも秘密情報ではないので、リポジトリの Variables に置く（docs/issue-pipeline.md）
           anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
@@ -142,7 +142,7 @@ jobs:
                - `pnpm check`
                - `pnpm typecheck`
                - 失敗に関係する Vitest（`pnpm vitest <ファイル>`）
-               - `src`・`e2e`・`supabase` を変えたら `pnpm e2e:ledger:update` を流して生成物の変化もコミットに含め、`pnpm e2e:ledger:check --base origin/main` を通す
+               - `src`・`e2e`・`supabase` を変えたら `pnpm e2e:ledger:update` を流して生成物の変化もコミットに含め、`pnpm e2e:ledger:check --base origin/develop` を通す
                E2E・Supabase はこの環境では動きません。push すると CI がもう一度確かめます。
             4. Conventional Commits 形式（本文は日本語）でコミットし、`git push origin ${{ env.BRANCH }}` で push する。
             5. 変更が要らない失敗（不安定なテスト、ランナーやネットワークの一時的な問題）だと判断したら、何もコミットせず flaky で返す。
@@ -163,7 +163,7 @@ jobs:
             --model ${{ env.MODEL }}
             --max-turns 150
             --permission-mode auto
-            --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/main)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push origin ${{ env.BRANCH }})" "Bash(gh pr view:*)"
+            --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/develop)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push origin ${{ env.BRANCH }})" "Bash(gh pr view:*)"
             --disallowedTools "Bash(git push --force:*)" "Bash(git push -f:*)" "Bash(gh pr merge:*)" "Bash(gh pr close:*)" "Bash(gh pr edit:*)" "Bash(gh pr comment:*)" "Bash(gh issue:*)" "Bash(gh label:*)" "Bash(gh api:*)" "Bash(gh run rerun:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["fixed","flaky","needs_info","failed"]},"summary":{"type":"string"}},"required":["status","summary"]}'
 
@@ -207,7 +207,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/scripts/issue-pipeline
-          path: .pipeline-main
+          path: .pipeline-default
           persist-credentials: false
 
       - name: 結果を PR と issue に反映する
@@ -217,7 +217,7 @@ jobs:
           RAW_OUTPUT: ${{ steps.claude.outputs.structured_output }}
         with:
           script: |
-            const { finish } = require('./.pipeline-main/.github/scripts/issue-pipeline/ciFix.cjs')
+            const { finish } = require('./.pipeline-default/.github/scripts/issue-pipeline/ciFix.cjs')
             await finish({
               github,
               context,

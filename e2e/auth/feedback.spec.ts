@@ -14,14 +14,6 @@ test.describe('フィードバック一覧', () => {
     await feedbackPage.goto();
   });
 
-  test('ページヘッダーが表示される', async () => {
-    await expect(feedbackPage.heading).toBeVisible();
-  });
-
-  test('検索入力が表示される', async () => {
-    await expect(feedbackPage.searchInput).toBeVisible();
-  });
-
   test(
     'フィードバック投稿の入口が表示される',
     {
@@ -139,10 +131,6 @@ test.describe('フィードバック一覧', () => {
     },
   );
 
-  test('フィードバック件数が表示される', async () => {
-    await expect(feedbackPage.resultCount).toBeVisible();
-  });
-
   test(
     'フィードバックカードが表示される',
     {
@@ -192,12 +180,16 @@ test.describe('フィードバック一覧', () => {
     },
   );
 
-  test('アクセシビリティ違反がない', async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules(['color-contrast'])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'アクセシビリティ違反がない',
+    { tag: ['@case:redesign-feedback-list', '@variant:a11y', '@binding:main'] },
+    async ({ page }) => {
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules(['color-contrast'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });

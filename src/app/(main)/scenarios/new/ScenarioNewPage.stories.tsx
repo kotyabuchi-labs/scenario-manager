@@ -1,9 +1,11 @@
-import { expect, mocked, waitFor, within } from 'storybook/test';
+import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
+import { SCENARIO_CREATE_FAILED_MESSAGE } from '../createFailedMessage';
 import { ScenarioForm } from './_components/ScenarioForm';
 import { createScenarioAction } from './actions';
+import ErrorPage from './error';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { HandoutTypes } from '@/db/enum';
@@ -34,7 +36,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
-const boothUrl = 'https://booth.pm/ja/items/12345';
 const filledValues = {
   name: '潮騒の向こうへ',
   scenarioSystemId: 'coc7',
@@ -120,32 +121,28 @@ export const Failed: Story = {
   name: '登録失敗',
   beforeEach: () => {
     mocked(createScenarioAction).mockResolvedValueOnce(
-      err(new Error('登録に失敗しました')),
+      err({ message: SCENARIO_CREATE_FAILED_MESSAGE }),
     );
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
-    const message = await canvas.findByText('登録に失敗しました');
+    const message = await canvas.findByText(SCENARIO_CREATE_FAILED_MESSAGE);
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
   },
 };
 
-export const ImportBanner: Story = {
-  name: '誘導の帯',
-  args: { defaultValues: { distributeUrl: boothUrl } },
-  play: async ({ canvas }) => {
-    const banner = await canvas.findByRole('note');
-    await expect(banner).toHaveTextContent(
-      'この配布ページからシナリオ情報を読み込めます。',
-    );
-    await expect(
-      within(banner).getByRole('link', { name: 'URLから読み込む' }),
-    ).toHaveAttribute(
-      'href',
-      `/scenarios/import?url=${encodeURIComponent(boothUrl)}`,
-    );
-  },
+export const LoadFailed: Story = {
+  name: '読み込み失敗',
+  render: () => (
+    <ErrorPage error={new Error('データの取得に失敗しました')} retry={fn()} />
+  ),
+};
+
+export const MobileLoadFailed: Story = {
+  ...LoadFailed,
+  name: '読み込み失敗（スマホ）',
+  globals: mobile,
 };
 
 export const Guest: Story = {

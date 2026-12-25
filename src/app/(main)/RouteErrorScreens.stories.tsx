@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
+import FeedbackError from './feedback/[id]/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
+import ScenarioError from './scenarios/(browse)/[id]/error';
+import ScenarioNewError from './scenarios/new/error';
 import SessionError from './sessions/error';
 import UserError from './users/[id]/error';
 
@@ -17,8 +20,11 @@ const noop = () => {};
 
 const RouteErrorScreens = () => {
   const [createPageRetries, setCreatePageRetries] = useState(0);
+  const [feedbackRetries, setFeedbackRetries] = useState(0);
   const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
+  const [scenarioRetries, setScenarioRetries] = useState(0);
+  const [scenarioNewRetries, setScenarioNewRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
 
@@ -57,6 +63,30 @@ const RouteErrorScreens = () => {
         <ProfileError
           error={routeError}
           retry={() => setProfileRetries((count) => count + 1)}
+        />
+      </section>
+      <section aria-label="シナリオの詳細" data-retry-count={scenarioRetries}>
+        <ScenarioError
+          error={routeError}
+          retry={() => setScenarioRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="シナリオの登録"
+        data-retry-count={scenarioNewRetries}
+      >
+        <ScenarioNewError
+          error={routeError}
+          retry={() => setScenarioNewRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="フィードバック詳細"
+        data-retry-count={feedbackRetries}
+      >
+        <FeedbackError
+          error={routeError}
+          retry={() => setFeedbackRetries((count) => count + 1)}
         />
       </section>
       <section aria-label="作成ページ" data-retry-count={createPageRetries}>

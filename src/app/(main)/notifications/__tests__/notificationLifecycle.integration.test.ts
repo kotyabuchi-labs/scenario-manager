@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -12,7 +11,7 @@ import { withdrawFromSessionAction } from '../../sessions/[id]/actions';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
   createIntegrationAdminClient,
-  readIntegrationConnection,
+  runScheduledFunction,
   withNotificationIntegrationFixture,
   withUserRowRemoved,
 } from '@/__tests__/helpers/integrationFixture';
@@ -267,12 +266,7 @@ describe.sequential('通知が消えるとき', () => {
             { is_read: true, created_at: createdBefore(RETENTION - MINUTE) },
           ]);
 
-          // 内部の関数なので生成した型には無い。毎日動かす job は environmentCatalog が確かめる
-          const { manifest, serviceRoleKey } = readIntegrationConnection();
-          const purged = await createClient(manifest.apiUrl, serviceRoleKey, {
-            auth: { autoRefreshToken: false, persistSession: false },
-          }).rpc('purge_expired_notifications');
-          expect(purged.error).toBeNull();
+          await runScheduledFunction('purge_expired_notifications');
 
           expect(await storedNoticeIds(fixture, 'outsider')).toEqual(
             kept.sort(),

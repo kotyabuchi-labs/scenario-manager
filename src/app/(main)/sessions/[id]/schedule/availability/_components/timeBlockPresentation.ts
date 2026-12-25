@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { format, isSameDay } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { isNil } from 'ramda';
 
@@ -7,6 +7,7 @@ import {
   calcTotalTimeBlockMinutes,
   formatMinutesLabel,
 } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 
 import type {
   AvailabilityTimeBlockInput,
@@ -64,12 +65,12 @@ export const formatTimeBlockDateTimeRange = (
 } => {
   const start = toDate(timeBlock.startAt);
   const end = toDate(timeBlock.endAt);
-  const sameDay = format(start, 'yyyy/MM/dd') === format(end, 'yyyy/MM/dd');
+  const sameDay = isSameDay(start, end, jst);
 
-  const dateLabel = format(start, 'M/d (E)', { locale: ja });
+  const dateLabel = format(start, 'M/d (E)', { ...jst, locale: ja });
   const timeLabel = sameDay
-    ? `${format(start, 'HH:mm')}〜${format(end, 'HH:mm')}`
-    : `${format(start, 'HH:mm')}〜${format(end, 'M/d (E) HH:mm', { locale: ja })}`;
+    ? `${format(start, 'HH:mm', jst)}〜${format(end, 'HH:mm', jst)}`
+    : `${format(start, 'HH:mm', jst)}〜${format(end, 'M/d (E) HH:mm', { ...jst, locale: ja })}`;
   const primary = `${dateLabel} ${timeLabel}`;
 
   const secondary = sameDay

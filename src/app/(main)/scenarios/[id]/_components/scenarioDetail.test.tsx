@@ -35,34 +35,30 @@ import { setupScenarioBrowse } from '@/__tests__/helpers/scenarioBrowse';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
-import { getCurrentUser } from '@/db/currentUser';
 import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
-import type { UserRow } from '@/db/helpers';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type {
   ReviewWithUser,
   ScenarioDetail,
   SessionWithKeeper,
+  VideoLinkWithSession,
 } from '../interface';
 
-const { useAuth, getUser, signInWithOAuth } = vi.hoisted(() => ({
+const { useAuth, signInWithOAuth } = vi.hoisted(() => ({
   useAuth: vi.fn(),
-  getUser: vi.fn(),
   signInWithOAuth: vi.fn(),
 }));
 vi.mock('../adapter');
 vi.mock('../actions');
-vi.mock('@/db/currentUser');
+vi.mock('@/lib/currentUser');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
-}));
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { signInWithOAuth } }),
@@ -90,6 +86,7 @@ type OpenOptions = {
   playedCount?: number;
   sessions?: SessionWithKeeper[];
   reviews?: ReviewWithUser[];
+  videos?: VideoLinkWithSession[];
 };
 
 /** DB の読み取りだけを差し替えて、詳細の画面を組み立てる。 */
@@ -101,6 +98,7 @@ const buildDetail = ({
   playedCount = 0,
   sessions = [],
   reviews = [reviewFixture],
+  videos = [videoFixture],
 }: OpenOptions = {}) => {
   const viewer = isLoggedIn ? { userId: 'viewer' } : null;
   useAuth.mockReturnValue({
@@ -108,8 +106,11 @@ const buildDetail = ({
     isAuthenticated: isLoggedIn,
     isNewUser: false,
   });
-  getUser.mockResolvedValue({ data: { user: viewer }, error: null });
-  vi.mocked(getCurrentUser).mockResolvedValue(ok(viewer as UserRow | null));
+  vi.mocked(getCurrentUserId).mockResolvedValue(
+    isNil(viewer)
+      ? err({ reason: 'unauthenticated', message: 'ログインが必要です' })
+      : ok(viewer.userId),
+  );
   vi.mocked(adapter.getScenarioDetail).mockResolvedValue(
     ok({ ...scenarioFixture, ...scenario }),
   );
@@ -117,9 +118,7 @@ const buildDetail = ({
     ok({ reviews, totalCount: reviews.length }),
   );
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
-  vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(
-    ok([videoFixture]),
-  );
+  vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(ok(videos));
   vi.mocked(adapter.getScenarioPlayedCount).mockResolvedValue(ok(playedCount));
   vi.mocked(adapter.getUserScenarioPreference).mockResolvedValue(
     ok({
@@ -294,6 +293,25 @@ describe('詳細の表示', () => {
         expect(within(card).getByText(openComment ?? '')).toBeVisible();
       }
     },
+  );
+
+  it(
+    '表示できる動画が無いと、ログインやプレイ済みかどうかによらず、まだ無いことだけを出す',
+    { meta: { criteria: ['scenarios.video.list.empty'] } },
+    () =>
+      forEachCase(
+        [
+          { isLoggedIn: false },
+          { isLoggedIn: true },
+          { isLoggedIn: true, isPlayed: true },
+        ],
+        async (viewer) => {
+          await openDetail({ ...viewer, videos: [] });
+          const videos = section('プレイ動画');
+          expect(videos.getByText('まだプレイ動画がありません')).toBeVisible();
+          expect(videos.queryByRole('button')).toBeNull();
+        },
+      ),
   );
 
   it(
@@ -705,11 +723,11 @@ describe('お気に入りとプレイ済み', () => {
         async ({ name, option, action, errorMessage, initial }) => {
           action.mockResolvedValueOnce(err({ message: errorMessage }));
           const { user } = await openDetail({ [option]: initial });
-          expect(screen.queryByRole('alert')).toBeNull();
+          expect(screen.queryByText(errorMessage)).toBeNull();
           await user.click(toggle(name));
           const message = await screen.findByText(errorMessage);
           expect(message).toBeVisible();
-          expect(message.closest('[role="alert"]')).toBeInTheDocument();
+          expect(message.closest('[aria-live="polite"]')).toBeInTheDocument();
           await waitFor(() => expect(isPressed(name)).toBe(String(initial)));
 
           const respond = holdSave({ action });
@@ -839,15 +857,20 @@ describe('ログインの案内と募集', () => {
           );
           await user.click(opener);
           const opened = await dialog();
-          const count = within(opened).getAllByRole('button').length;
+          // jsdom では Tab が「閉じる」を飛ばす（ブラウザーでは届く）ので、それ以外の全部に届くことを確かめる
+          const controls = [
+            ...within(opened).getAllByRole('link'),
+            within(opened).getByRole('button', { name: 'あとで' }),
+            within(opened).getByRole('button', { name: 'Discordで続ける' }),
+          ];
           await waitFor(() => expect(opened).toContainElement(focused()));
           const visited = new Set<Element | null>();
-          for (let index = 0; index <= count; index += 1) {
+          for (let index = 0; index <= controls.length; index += 1) {
             await user.tab();
             expect(opened).toContainElement(focused());
             visited.add(document.activeElement);
           }
-          expect(visited.size).toBe(count);
+          expect(visited).toEqual(new Set(controls));
           await user.tab({ shift: true });
           expect(opened).toContainElement(focused());
 
@@ -1106,6 +1129,95 @@ describe('関連セッションと次回の開催', () => {
       });
       expect(sessionRow('調整中の卓')).toBeVisible();
       expect(nextSession()).toBeNull();
+    },
+  );
+});
+
+describe('節ごとの読み込みの失敗', () => {
+  const LOAD_FAILED = '読み込めませんでした';
+  const failure = err(new Error('db'));
+  /** 1つの読み取りだけを失敗させて、詳細を開く。 */
+  const openWithFailure = async (
+    target:
+      | 'getScenarioReviews'
+      | 'getScenarioSessions'
+      | 'getScenarioVideoLinks'
+      | 'getScenarioPlayedCount'
+      | 'getUserScenarioPreference',
+  ) => {
+    const view = buildDetail({
+      playedCount: 3,
+      sessions: [createSession('近い卓', { date: '2026-12-15' })],
+    });
+    vi.mocked(adapter[target]).mockResolvedValue(failure);
+    render(<Providers>{await view}</Providers>);
+  };
+  const failedNotices = () => screen.queryAllByText(LOAD_FAILED);
+
+  it(
+    '関連セッションを読み込めないと、その節だけに読み込めなかったことを出し、作成の案内も次回の開催も出さない',
+    { meta: { criteria: ['scenarios.detail.error.sessions-load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioSessions');
+      const sessions = section('関連セッション');
+      expect(sessions.getByText(LOAD_FAILED)).toBeVisible();
+      expect(sessions.queryByRole('link')).toBeNull();
+      expect(nextSession()).toBeNull();
+      expect(failedNotices()).toHaveLength(1);
+      expect(section('レビュー').getAllByRole('article')).toHaveLength(1);
+    },
+  );
+
+  it(
+    'レビューを読み込めないと、その節だけに読み込めなかったことを出し、件数も0件の案内も出さない',
+    { meta: { criteria: ['scenarios.review.list.load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioReviews');
+      const reviews = section('レビュー');
+      expect(reviews.getByText(LOAD_FAILED)).toBeVisible();
+      expect(reviews.queryByText(/件$/)).toBeNull();
+      expect(reviews.queryByText(/まだレビューがありません/)).toBeNull();
+      expect(reviews.queryByRole('button')).toBeNull();
+      expect(failedNotices()).toHaveLength(1);
+    },
+  );
+
+  it(
+    'プレイ動画を読み込めないと、その節だけに読み込めなかったことを出し、0件の案内を出さない',
+    { meta: { criteria: ['scenarios.video.list.load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioVideoLinks');
+      const videos = section('プレイ動画');
+      expect(videos.getByText(LOAD_FAILED)).toBeVisible();
+      expect(videos.queryByText('まだプレイ動画がありません')).toBeNull();
+      expect(failedNotices()).toHaveLength(1);
+    },
+  );
+
+  it(
+    'プレイ済みの人数を読み込めないと、0人ではなく「—」を出す',
+    { meta: { criteria: ['scenarios.detail.error.played-count-load-failed'] } },
+    async () => {
+      await openWithFailure('getScenarioPlayedCount');
+      expect(definitionOf(article(), 'プレイ済み')).toBe('—');
+      expect(failedNotices()).toEqual([]);
+    },
+  );
+
+  it(
+    '自分の記録を読み込めないと、お気に入りとプレイ済みのボタンの代わりに読み込めなかったことを出す',
+    { meta: { criteria: ['scenarios.detail.error.preference-load-failed'] } },
+    async () => {
+      await openWithFailure('getUserScenarioPreference');
+      expect(
+        article().getByText('お気に入りとプレイ済みを読み込めませんでした'),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'お気に入り' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'プレイ済み' })).toBeNull();
+      expect(definitionOf(article(), 'プレイ済み')).toBe('3人');
+      expect(
+        article().getByRole('link', { name: 'このシナリオで募集する' }),
+      ).toBeVisible();
     },
   );
 });

@@ -120,7 +120,7 @@ const mockSelection = (
   shadowRequested = false,
 ) => {
   const { plan: fullPlan } = verificationFixture();
-  const partialPlan = { ...fullPlan, allowedExtraTests: [] };
+  const partialPlan = { ...fullPlan };
   const decision: SelectionDecision = {
     schemaVersion: 1,
     mode,
@@ -153,7 +153,6 @@ const mockSelection = (
   const counts = {
     business: 2,
     support: 1,
-    extras: 0,
     required: 3,
     passed: 3,
     stages: 1,
@@ -637,7 +636,7 @@ it('CIでは静的比較のSHAと影響比較のSHAを分けて固定する', as
       head: SNAPSHOT.head,
       staticBase: { kind: 'comparison', sha: staticBase },
       impactBase: SNAPSHOT.base,
-      execution: 'changed-plus-smoke',
+      execution: 'direct-plus-smoke',
     },
   });
   mockSelection('docs-only');

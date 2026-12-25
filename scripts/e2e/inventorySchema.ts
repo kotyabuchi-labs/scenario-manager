@@ -150,7 +150,6 @@ export const inventorySchema = z
       context.addIssue({ code: 'custom', ...issue });
   });
 
-export type InventoryV1 = z.infer<typeof inventoryV1Schema>;
 export type SourceLocation = z.infer<typeof sourceLocationSchema>;
 export type InventoryNode = z.infer<typeof inventoryNodeSchema>;
 export type InventoryEdge = z.infer<typeof inventoryEdgeSchema>;

@@ -34,9 +34,9 @@ pnpm e2e:verify:changed --base HEAD --all
 
 判定できない変更は全件へ拡大するか失敗する。変更パスが未知だから、またはグラフ構築に失敗したからという理由で0件にはしない。Playwright の有効なタイトルが test-list の形式で表現できない場合は専用理由を保存して無絞り込みの全件へ戻す。登録IDの不一致は失敗のままにする。
 
-### develop向けのPR
+### PRのCI
 
-baseがdevelopのPRのCIだけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` とmain向けのPRは、上の手順のまま。
+PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` は、上の手順のまま。
 
 - 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録とlegacy-localは流さない。
 - 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。
@@ -44,13 +44,12 @@ baseがdevelopのPRのCIだけは、判断できない変更を全件へ広げ�
 - page object（`e2e/pages/`）・テストの補助コード（`src/__tests__/helpers/` など）・Storybookのモックは依存グラフに載らない。これらだけを変えると、使っているテストは選ばれずsmokeだけになり、壊れは後の全件で見つかる。直したら、使っているテストを手元で流す。
 - plannerの出力の `selection` に、選んだ件数と、後の全件に回した理由のコードが出る。
 - 規則を `e2e/ledger/impact-rules.json` に足すときは、壊すとほぼ全部のテストが落ちる環境そのものにだけ `isEnvironment: true` を付ける。
-- PandaCSSの生成物の由来の証明は使わない。`src/styles/` を変えたかどうかで証明の成否が変わり、選ぶケースが揺れるため。
 
 ## 実行範囲の読み方
 
-`full-required` は**登録済み必須ケース全件**を意味する。Batch 11 の実行集合は必須55登録、追加 legacy312登録であり、app の必須18登録は legacy-local330登録の内数である。55と330をそのまま足さない。
+`full-required` は**登録済み必須ケース全件**を意味する。app の登録はすべて case に結ばれ、共有 seed の app suite（legacy-local）で全件流す。
 
-未移行の deferred-live18登録、旧 integration テスト11ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
+旧 integration テスト9ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
 
 結果の `status` は実行ゲートの合否、`coverageStatus` と `coverageGapCodes` は変更に対する実行証拠の不足を示す。成功でも `insufficient` があり得る。新しい不足を baseline に追加して通すことは M1 が別途拒否する。CLI はこの区別、0件の有無、shadow の有無、未移行 DB テストが実行対象外であることを出力する。
 
@@ -62,13 +61,7 @@ baseがdevelopのPRのCIだけは、判断できない変更を全件へ広げ�
 
 ## Git 管理外の Panda 生成物
 
-`styled-system/` は ignored でも実行入力である。由来を確かめず変更対象から除外しない。
-
-レビュー済みの設定・プリセットの内容と、package / lock / patch が四時点で同一の場合に限り、固定済み依存を使って所有する別ディレクトリへ再生成する。入力ファイルの改変、予定外の出力、リンク、出力の追加・不足・内容差を拒否する。相対パスと raw SHA-256 の全件が既存の実行入力に一致した場合だけ、該当する ignored 入力を各グラフで共有する。元の実行入力 fingerprint は除外しない。
-
-インストール済み pnpm lock と作業ツリーの lock の一致、Panda の固定版、CLI の開始・終了時ハッシュも記録する。依存実体は既存 runner と同じ信頼済み install を前提とし、全依存パッケージの真正性を独立に証明する仕組みではない。設定を変更した場合、再レビューされるまでは全件へ戻る。
-
-Windows の初回方式確認では、異なる所有cwd二箇所と既存生成物の137ファイルが完全一致した。各実行では再生成を一回行って照合する。
+`styled-system/` は ignored でも実行入力である。変更を差分から確かめられないので、手元の選択では全件へ戻し（`UNVERSIONED_RUNTIME_INPUT`）、CI の計画（develop 向けの PR）では広げずに後の全件に任せて `coverageGaps` に残す。
 
 ## Shadow の判定
 
@@ -86,7 +79,7 @@ Windows の初回方式確認では、異なる所有cwd二箇所と既存生成
 ## 保存物
 
 - `test-results/quality/selection.json`: 最新の差分検証の状態と子runへの参照。
-- `test-results/verification/<selectionId>/`: 静的検査、Git開始・終了、生成物の由来、選択理由、有効 plan、shadow 比較。
+- `test-results/verification/<selectionId>/`: 静的検査、Git開始・終了、選択理由、有効 plan、shadow 比較。
 - `test-results/verification/<verificationId>/`: 各実行の入力、plan、stageごとの標準結果と最終 receipt。
 - `test-results/quality/verification.json`: 最新の子run。shadow がある場合は通常その全件実行。
 
@@ -96,6 +89,6 @@ Windows の初回方式確認では、異なる所有cwd二箇所と既存生成
 
 製品コードには未解決の依存参照が残るため、関係を確定できない変更は広く全件へ戻る。テスト専用変更など、登録との対応を確定できる範囲から部分実行する。細かな UI callback 経路の抽出は後続 Batch 14 の対象である。
 
-安全性のため、部分実行でも全体 M1、四時点のグラフ、生成物確認、入力チェックを行う。現在は同じ設定の collector や入力走査が一部重複しており、0件でも準備時間はかかる。将来の再利用は入力の同一性を維持する範囲で行う。
+安全性のため、部分実行でも全体 M1、四時点のグラフ、入力チェックを行う。現在は同じ設定の collector や入力走査が一部重複しており、0件でも準備時間はかかる。将来の再利用は入力の同一性を維持する範囲で行う。
 
 Git・入力の照合は各 checkpoint の観測であり連続監視ではない。raw bytes を比較するため、改行コードだけの違いでも選択範囲が広がる。未ステージの rename は削除と追加の両方として扱う。

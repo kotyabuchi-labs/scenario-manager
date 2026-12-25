@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AboutContent } from './AboutContent';
 
 describe('AboutContent', () => {
-  it('サービス名と3つのセクションの見出しを順に表示する', () => {
+  it('サービス名と4つのセクションの見出しを順に表示する', () => {
     render(<AboutContent years="2026" />);
 
     expect(
@@ -14,7 +14,12 @@ describe('AboutContent', () => {
       screen
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(['できること', 'ご意見・不具合の報告', '権利表記']);
+    ).toEqual([
+      'できること',
+      'ご意見・不具合の報告',
+      '利用規約とプライバシー',
+      '権利表記',
+    ]);
   });
 
   it('4つの機能カードから対応する画面へ移動できる', () => {
@@ -49,6 +54,30 @@ describe('AboutContent', () => {
     expect(scenarioLinks.at(-1)).toHaveAttribute('href', '/scenarios');
   });
 
+  it(
+    '「プライバシーポリシーを見る」からプライバシーポリシーへ移動できる',
+    { meta: { criteria: ['privacy.entry.about'] } },
+    () => {
+      render(<AboutContent years="2026" />);
+
+      expect(
+        screen.getByRole('link', { name: 'プライバシーポリシーを見る' }),
+      ).toHaveAttribute('href', '/privacy');
+    },
+  );
+
+  it(
+    '「利用規約を見る」から利用規約へ移動できる',
+    { meta: { criteria: ['terms.entry.about'] } },
+    () => {
+      render(<AboutContent years="2026" />);
+
+      expect(
+        screen.getByRole('link', { name: '利用規約を見る' }),
+      ).toHaveAttribute('href', '/terms');
+    },
+  );
+
   it.each([
     '2026',
     '2026-2027',
@@ -60,14 +89,15 @@ describe('AboutContent', () => {
     ).toBeVisible();
   });
 
-  it('目次に3つのセクションへのリンクを表示する', () => {
+  it('目次に4つのセクションへのリンクを表示する', () => {
     render(<AboutContent years="2026" />);
 
     const toc = within(screen.getByRole('navigation', { name: '目次' }));
-    expect(toc.getAllByRole('link')).toHaveLength(3);
+    expect(toc.getAllByRole('link')).toHaveLength(4);
     for (const [name, id] of [
       ['できること', 'sec-what'],
       ['ご意見・不具合の報告', 'sec-contact'],
+      ['利用規約とプライバシー', 'sec-policies'],
       ['権利表記', 'sec-copyright'],
     ] as const) {
       expect(toc.getByRole('link', { name })).toHaveAttribute('href', `#${id}`);

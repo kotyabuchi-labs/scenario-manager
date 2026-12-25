@@ -44,6 +44,27 @@ export const Saving: Story = {
   },
 };
 
+/** 利用者を確認できずに保存できなかったときは、失敗に理由を続けて出す。 */
+export const FailedByViewer: Story = {
+  name: '利用者を確認できず保存失敗',
+  beforeEach: () => {
+    mocked(updateDiscordDmPreference).mockResolvedValue(
+      err({
+        reason: 'unavailable',
+        message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+      }),
+    );
+  },
+  play: async (context) => {
+    await toggle(context);
+    await expect(
+      await context.canvas.findByText(
+        /保存できませんでした。利用者を確認できませんでした/,
+      ),
+    ).toBeVisible();
+  },
+};
+
 /** 保存に失敗すると、最後に保存した設定へ戻る。 */
 export const Failed: Story = {
   name: '保存失敗',

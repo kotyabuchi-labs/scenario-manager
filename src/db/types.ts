@@ -474,6 +474,7 @@ export type Database = {
             | Database['public']['Enums']['feedback_status']
             | null;
           is_read: boolean;
+          left_session_name: string | null;
           notification_id: string;
           recipient_id: string;
           session_id: string | null;
@@ -1180,6 +1181,24 @@ export type Database = {
         };
         Returns: undefined;
       };
+      create_scenario: {
+        Args: {
+          p_author?: string;
+          p_description?: string;
+          p_distribute_url?: string;
+          p_handout_type: Database['public']['Enums']['handout_type'];
+          p_max_player?: number;
+          p_max_playtime?: number;
+          p_min_player?: number;
+          p_min_playtime?: number;
+          p_name: string;
+          p_scenario_id: string;
+          p_scenario_image_url?: string;
+          p_scenario_system_id: string;
+          p_tag_ids?: string[];
+        };
+        Returns: undefined;
+      };
       create_session_transaction: {
         Args: {
           p_creator_participant_type: Database['public']['Enums']['participant_type'];
@@ -1236,8 +1255,22 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      get_feedback_moderation_info: {
+        Args: { p_feedback_id: string };
+        Returns: {
+          admin_note: string;
+          browser_info: string;
+          page_url: string;
+        }[];
+      };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      left_session_name: {
+        Args: { '': Database['public']['Tables']['notifications']['Row'] };
+        Returns: {
+          error: true;
+        } & 'the function public.left_session_name with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
+      };
       record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
@@ -1252,7 +1285,12 @@ export type Database = {
         Returns: undefined;
       };
       replace_availability_time_blocks: {
-        Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
+        Args: {
+          p_last_saved_at?: string;
+          p_session_id: string;
+          p_time_blocks: Json;
+          p_user_id: string;
+        };
         Returns: {
           availability_time_block_id: string;
           created_at: string;
@@ -1272,6 +1310,7 @@ export type Database = {
       replace_confirmed_schedule_time_blocks: {
         Args: {
           p_actor_user_id: string;
+          p_last_saved_at?: string;
           p_schedule_date: string;
           p_session_id: string;
           p_time_blocks: Json;
@@ -1367,6 +1406,7 @@ export type Database = {
         | 'APPLICATION_APPROVED'
         | 'PARTICIPANT_ADDED'
         | 'PARTICIPANT_WITHDRAWN'
+        | 'KEEPER_REPLACED'
         | 'SCHEDULE_REQUESTED_ON_APPROVAL'
         | 'DATE_CONFIRMED'
         | 'SESSION_CANCELLED'
@@ -1536,6 +1576,7 @@ export const Constants = {
         'APPLICATION_APPROVED',
         'PARTICIPANT_ADDED',
         'PARTICIPANT_WITHDRAWN',
+        'KEEPER_REPLACED',
         'SCHEDULE_REQUESTED_ON_APPROVAL',
         'DATE_CONFIRMED',
         'SESSION_CANCELLED',

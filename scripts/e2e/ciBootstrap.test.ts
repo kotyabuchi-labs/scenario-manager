@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
 import {
+  APP_SMOKE_CASE,
   BOOTSTRAP_SMOKE_KEY_DIGEST,
   BOOTSTRAP_SMOKE_REVISION,
 } from './ciBootstrap';
@@ -150,7 +151,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
     ).toBeUndefined();
   });
 
-  it('承認済み静的証拠と固定祖先の14キーを照合し、元の差分判断を残して全件にする', async () => {
+  it('承認済み静的証拠と固定祖先の14キーを照合し、元の差分判断を残してapp以外の全件にする', async () => {
     const { input, policy, report } = setup();
     const ledgers = await readCiLedgers(root, policy, report, report, options);
     const { manifest, plans } = createCiPartitionManifest({
@@ -170,7 +171,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
       keyDigest: BOOTSTRAP_SMOKE_KEY_DIGEST,
     });
     expect(manifest.changeDecision).toEqual(input.changeDecision);
-    expect(manifest.effectivePlanDigest).toBe(manifest.fullPlanDigest);
+    expect(plans['legacy-desktop'].requirements).toEqual([]);
     expect(manifest.projectionReasons).toContainEqual(
       expect.objectContaining({ code: 'FORCED_FULL' }),
     );
@@ -274,14 +275,17 @@ describe('初回PRの固定legacy smoke比較元', () => {
 
   it('現行smokeを同数の別キーに置換しても固定originと一致しない', async () => {
     const { input, policy, report } = setup();
-    const entry = input.legacy.tests[0];
-    const extra = input.fullPlan.allowedExtraTests[0];
-    if (entry === undefined || extra === undefined)
+    const entry = input.legacy.registered.find(
+      ({ caseId }) => caseId === APP_SMOKE_CASE,
+    );
+    const smoke = input.fullPlan.requirements.find(
+      ({ claim }) => claim?.caseId === APP_SMOKE_CASE,
+    );
+    if (entry === undefined || smoke === undefined)
       throw new Error('fixture不足');
     entry.titlePath = ['別の登録'];
     entry.key = legacyKey(entry.profile, entry);
-    extra.test.titlePath = entry.titlePath;
-    extra.legacy.key = entry.key;
+    smoke.test.titlePath = entry.titlePath;
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
     );

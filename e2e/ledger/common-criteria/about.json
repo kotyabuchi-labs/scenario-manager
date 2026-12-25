@@ -115,5 +115,19 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/about/_components/AboutContent.tsx"
     }
+  },
+  {
+    "target": "surface:aaf21e27525b1cd4f5449e4a376dbc8673fb6cfa45fdccedba43552fba6f99ff",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutContent.tsx"
+    }
+  },
+  {
+    "target": "surface:20c9d2690e53733dd29e7f5071a9980eac55d027bac49c02093cd93e62e0bda6",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/about/_components/AboutContent.tsx"
+    }
   }
 ]

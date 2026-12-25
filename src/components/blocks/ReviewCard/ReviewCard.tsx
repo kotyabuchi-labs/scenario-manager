@@ -30,12 +30,14 @@ type ReviewCardHeader =
       kind: 'scenario';
       scenario: Pick<ScenarioRow, 'scenarioId' | 'name'> | null;
       role: ReviewRole;
-      createdAt: UserReviewRow['createdAt'];
     };
 
 type ReviewCardProps = {
   header: ReviewCardHeader;
-  review: Pick<UserReviewRow, 'rating' | 'openComment' | 'spoilerComment'>;
+  review: Pick<
+    UserReviewRow,
+    'rating' | 'openComment' | 'spoilerComment' | 'createdAt'
+  >;
   isHidden?: boolean;
 };
 
@@ -47,7 +49,7 @@ const REVIEW_ROLE_LABELS = {
 /** 投稿者またはシナリオを見出しにし、星評価とレビュー本文を表示する。 */
 export const ReviewCard = ({
   header,
-  review: { rating, openComment, spoilerComment },
+  review: { rating, openComment, spoilerComment, createdAt },
   isHidden = false,
 }: ReviewCardProps) => {
   const [isRevealed, setIsRevealed] = useState(false);
@@ -56,6 +58,12 @@ export const ReviewCard = ({
   useEffect(() => {
     if (isRevealed) spoilerRef.current?.focus();
   }, [isRevealed]);
+
+  const postedDate = (
+    <time dateTime={createdAt}>
+      {formatCompactDateJst(withUtcOffsetFallback(createdAt))}
+    </time>
+  );
 
   return (
     <Card asChild className={styles.reviewCard} padding="none">
@@ -84,6 +92,7 @@ export const ReviewCard = ({
                       {header.role}
                     </Badge>
                   ) : null}
+                  <span className={styles.reviewCard_meta}>{postedDate}</span>
                 </>
               ) : null}
               {header.onToggleHidden ? (
@@ -120,11 +129,7 @@ export const ReviewCard = ({
                 {!isNil(header.role)
                   ? `${REVIEW_ROLE_LABELS[header.role]}・`
                   : null}
-                <time dateTime={header.createdAt}>
-                  {formatCompactDateJst(
-                    withUtcOffsetFallback(header.createdAt),
-                  )}
-                </time>
+                {postedDate}
               </p>
             </div>
           )}

@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { SignIn } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 
@@ -24,6 +25,7 @@ export const AuthPromptDialog = ({
   onContinue,
 }: AuthPromptDialogProps) => {
   const continueRef = useRef<HTMLButtonElement>(null);
+  const policyNoteId = useId();
 
   return (
     <Modal
@@ -43,6 +45,7 @@ export const AuthPromptDialog = ({
           <Button
             ref={continueRef}
             type="button"
+            aria-describedby={policyNoteId}
             status="primary"
             onClick={onContinue}
             prefix={<SignIn size={16} aria-hidden />}
@@ -55,6 +58,7 @@ export const AuthPromptDialog = ({
       <p className={styles.note}>
         Discordアカウントで続けられます。初めての方は認証後にプロフィールを登録できます。
       </p>
+      <PolicyNote id={policyNoteId} />
     </Modal>
   );
 };

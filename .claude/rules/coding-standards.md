@@ -109,13 +109,23 @@ Biomeの設定により自動整理される。手動で書く場合は以下の
 | `test` | テスト追加・修正 |
 | `chore` | ビルドプロセスやツールの変更 |
 
-### main へはマージキューで入れる
-main のルールセットはマージキューを必須にしている（1組に PR 1件、Merge commit）。PR の CI は PR のブランチだけで判定し、main との組み合わせはキューが「main の先端＋PR」を全件で検査する。そのため、PR のブランチに最新の main を取り込む必要は無い。
+### ブランチと取り込み先
+既定のブランチは develop。ふつうの変更は `origin/develop` から切り、develop に PR を出す。main は本番に出したものだけを持ち、`release/`・`hotfix/` の PR だけを受ける（`/release`）。
+
+develop のルールセットはマージキューを必須にしている（Merge commit）。
+
+| いつ | 流すもの |
+|------|---------|
+| develop への PR | lint・型・unit・道具のテスト・台帳と、変更に直接関係するテスト |
+| develop のマージキュー | 台帳・lint・型・道具のテストだけ（「develop の先端＋PR」の組み合わせを確かめる） |
+| 6時間ごと（変更があるときだけ） | develop の全件。落ちたら Issue「全件テスト失敗」に出る |
+| main への PR | `Release gate`（出すコミットで全件が通った証拠・main とのマージ結果・本番用のビルド） |
 
 1. PR の CI（E2E verification gate）が通ったら、「Merge when ready」でキューに入れる
 2. キューの CI が落ちたら PR はキューから外れる。原因を直して push し、もう一度キューに入れる
-3. main を取り込むのは、コンフリクトを解くときと、main 側の変更が PR に要るときだけ（rebase・force-push はしない）
-4. 台帳の移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` は PR の分岐点（`git merge-base origin/main HEAD`）で書く。main を取り込んだら書き直す（`docs/testing/e2e-ledger-howto.md`）
+3. develop を取り込むのは、コンフリクトを解くときと、develop 側の変更が PR に要るときだけ（rebase・force-push はしない）。main は取り込まない（hotfix のブランチと、hotfix を develop に戻す PR を除く）
+4. 台帳の移行記録（`migrations.json` の `base`）は PR の分岐点（`git merge-base origin/develop HEAD`。hotfix は `origin/main`）で書く。develop を取り込んだら書き直す（`docs/testing/e2e-ledger-howto.md`）
+5. 対応した Issue は、develop に入った時点で閉じる（PR の本文の `Closes #…` もこのとき効く）。本番に出るのは次のリリース
 
 lefthook の pre-push（`scripts/pre-push-check.mjs`）は、`src`・`e2e`・`scripts/e2e`・`supabase` を変えたブランチで、CI の E2E plan と同じ台帳の静的検査（`pnpm e2e:ledger:check --base <分岐点>`、1〜2分）を流し、台帳の更新忘れなどを push の前に止める（承認値の食い違いだけのときは警告にとどめる）。
 
@@ -125,7 +135,7 @@ PR の Artifacts タブのうち、画面の見比べ（Visual Diff）は CI（`
 ### PR を作ったら Auto-fix をオンにする
 Codex では、ドラフトを含む PR の作成後に `pr-writing` スキルの手順で、その PR の監視と自動修正を設定する。ユーザーが監視を希望しない場合は設定しない。自動マージはオンにしない。
 
-Claude Desktop の Auto-fix は、PR の CI の失敗・main との衝突・レビューのコメントをセッションに知らせ、直して push させる仕組みで、PR ごとにオンにする（プロジェクト全体の既定の設定は無い）。PR を作ったら（サブセッションが作るときも）、`ccd_pr` の `bind_pr` で PR を結び、`set_monitor` で Auto-fix をオンにする。自動モードの判定などでオンにできなかったときは、そのことと PR の番号をユーザーに伝え、そのセッションに「PR を Auto-fix して」とはっきり指示してもらってから、もう一度 `set_monitor` を呼ぶ（アプリの PR の表示には Auto-fix の切り替えが無い）。自動マージはオンにしない。
+Claude Desktop の Auto-fix は、PR の CI の失敗・develop との衝突・レビューのコメントをセッションに知らせ、直して push させる仕組みで、PR ごとにオンにする（プロジェクト全体の既定の設定は無い）。PR を作ったら（サブセッションが作るときも）、`ccd_pr` の `bind_pr` で PR を結び、`set_monitor` で Auto-fix をオンにする。自動モードの判定などでオンにできなかったときは、そのことと PR の番号をユーザーに伝え、そのセッションに「PR を Auto-fix して」とはっきり指示してもらってから、もう一度 `set_monitor` を呼ぶ（アプリの PR の表示には Auto-fix の切り替えが無い）。自動マージはオンにしない。
 
 ---
 

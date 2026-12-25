@@ -1,85 +1,41 @@
-import { isNil } from 'ramda';
-
 import { checkScenarioNameDuplicate } from './adapter';
-import { importFormSchema } from './import/_components/schema';
+import { SCENARIO_CREATE_FAILED_MESSAGE } from './createFailedMessage';
 import { scenarioFormSchema } from './new/_components/schema';
 
-import { getCurrentUser } from '@/db/currentUser';
-import { checkRateLimit } from '@/lib/rateLimit';
-import { createClient } from '@/lib/supabase/server';
+import { toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
-import type { ImportFormValues } from './import/_components/schema';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ScenarioFormValues } from './new/_components/schema';
 
-/** 登録の入口ごとの、検証したあとの入力。 */
-type ScenarioCreationValues = {
-  manual: ScenarioFormValues;
-  import: ImportFormValues;
+const logger = getAppLogger(['app', 'scenarios']);
+
+/** 登録できなかった原因をログに残し、画面に返す失敗にする。DB の文言は返さない。 */
+export const failScenarioCreation = (error: Error) => {
+  logger.error`シナリオを登録できませんでした: ${error}`;
+  return err(toActionFailure(error, SCENARIO_CREATE_FAILED_MESSAGE));
 };
 
 /**
- * シナリオを登録する前の確認をまとめて行う（手入力 `manual` と URL からの取り込み `import` で共通）。
- * ログイン・入力のバリデーション・利用者の解決・レート制限・同名シナリオの重複を、この順に確かめる。
+ * シナリオを登録する前の確認をまとめて行う。
+ * ログイン・入力のバリデーション・同名シナリオの重複を、この順に確かめる。
+ * 登録の回数の上限は、保存するときに DB のトリガー（limit_scenario_creation）が確かめる。
  */
-export const checkScenarioCreation = async <
-  Kind extends keyof ScenarioCreationValues,
->(
+export const checkScenarioCreation = async (
   input: unknown,
-  kind: Kind,
-): Promise<Result<{ userId: string; data: ScenarioCreationValues[Kind] }>> => {
-  // 認証確認
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
-  }
+): Promise<Result<ScenarioFormValues, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return viewer;
 
   // Zodバリデーション
-  // 入口ごとのスキーマを直接呼ぶ（引数で受けたスキーマを呼ぶと、台帳の解析が呼び先を決められない）。
-  const parsed =
-    kind === 'import'
-      ? importFormSchema.safeParse(input)
-      : scenarioFormSchema.safeParse(input);
+  const parsed = scenarioFormSchema.safeParse(input);
   if (!parsed.success) {
-    return err(
-      new Error(parsed.error.issues[0]?.message ?? 'バリデーションエラー'),
-    );
-  }
-
-  // ユーザーIDとロールを取得
-  const userResult = await getCurrentUser();
-  if (!userResult.success) {
-    return err(userResult.error);
-  }
-
-  if (isNil(userResult.data)) {
-    return err(new Error('ユーザーが見つかりません'));
-  }
-
-  const { userId, role } = userResult.data;
-
-  // レートリミットチェック（シナリオ作成: 1時間5件）
-  const rateLimitResult = await checkRateLimit({
-    userId,
-    action: 'create_scenario',
-    userRole: role,
-  });
-
-  if (!rateLimitResult.success) {
-    return err(rateLimitResult.error);
-  }
-
-  if (!rateLimitResult.data.allowed) {
-    return err(
-      new Error(
-        rateLimitResult.data.message ??
-          'しばらく時間をおいてから再度お試しください',
-      ),
-    );
+    return err({
+      message:
+        parsed.error.issues[0]?.message ?? SCENARIO_CREATE_FAILED_MESSAGE,
+    });
   }
 
   // シナリオ名の重複チェック
@@ -88,16 +44,14 @@ export const checkScenarioCreation = async <
     scenarioSystemId: parsed.data.scenarioSystemId,
   });
 
-  if (!nameDuplicateResult.success) {
-    return err(nameDuplicateResult.error);
-  }
+  if (!nameDuplicateResult.success)
+    return failScenarioCreation(nameDuplicateResult.error);
 
   if (nameDuplicateResult.data.isDuplicate) {
-    return err(new Error('同じシステムに同名のシナリオが既に登録されています'));
+    return err({
+      message: '同じシステムに同名のシナリオが既に登録されています',
+    });
   }
 
-  return ok({
-    userId,
-    data: parsed.data as ScenarioCreationValues[Kind],
-  });
+  return ok(parsed.data);
 };

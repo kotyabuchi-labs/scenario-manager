@@ -46,11 +46,6 @@ export const Empty: Story = {
 export const Filled: Story = {
   name: '入力済み',
   args: { defaultValues: { distributeUrl: 'https://booth.pm/ja/items/12345' } },
-  play: async ({ canvas }) => {
-    await expect(
-      await canvas.findByRole('link', { name: 'URLから読み込む' }),
-    ).toBeVisible();
-  },
 };
 
 export const WithErrors: Story = {

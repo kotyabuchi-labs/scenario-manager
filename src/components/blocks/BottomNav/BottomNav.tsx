@@ -8,7 +8,6 @@ import { isNil } from 'ramda';
 
 import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
-import { ScenarioRegisterDialog } from '../ScenarioRegisterDialog';
 import { isNavItemActive, MAIN_NAV_ITEMS } from '../SideMenu/navItems';
 import { SpeedDialPanel } from '../SpeedDialFAB/SpeedDialPanel';
 import { shareCurrentPage } from '../SpeedDialFAB/share';
@@ -33,7 +32,6 @@ export const BottomNav = () => {
   // クイック操作を開いている間は縮めない
   const isCollapsed = collapsed && !isOpen;
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
   const { isAuthenticated: isAuthenticatedNow } = useAuth();
   const openAuthPrompt = useAuthPrompt();
@@ -67,15 +65,6 @@ export const BottomNav = () => {
 
   const handleFeedbackOpenChange = (details: { open: boolean }) => {
     setIsFeedbackOpen(details.open);
-  };
-
-  const handleScenarioRegister = () => {
-    handleActionClose();
-    setIsScenarioRegisterOpen(true);
-  };
-
-  const handleScenarioRegisterOpenChange = (details: { open: boolean }) => {
-    setIsScenarioRegisterOpen(details.open);
   };
 
   const handleShare = useCallback(async () => {
@@ -222,7 +211,6 @@ export const BottomNav = () => {
               isAuthenticated={isAuthenticatedNow}
               onClose={handleActionClose}
               onFeedbackOpen={handleFeedbackOpen}
-              onScenarioRegister={handleScenarioRegister}
               onShare={handleShare}
             />
           </section>
@@ -246,10 +234,6 @@ export const BottomNav = () => {
       <FeedbackModal
         open={isFeedbackOpen}
         onOpenChange={handleFeedbackOpenChange}
-      />
-      <ScenarioRegisterDialog
-        open={isScenarioRegisterOpen}
-        onOpenChange={handleScenarioRegisterOpenChange}
       />
     </>
   );

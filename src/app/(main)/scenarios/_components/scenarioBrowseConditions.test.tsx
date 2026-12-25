@@ -89,6 +89,61 @@ const unknownNameStatus = async (message: string) => {
   expect(status).toBeInTheDocument();
 };
 
+describe('分類の件数を取得できないとき', () => {
+  const unknownCounts = {
+    all: 'unavailable',
+    fav: 'unavailable',
+    played: 'unavailable',
+    unplayed: 'unavailable',
+  } as const;
+
+  it(
+    'ログイン済みなら、件数だけを出さずに一覧を表示し、分類も選べる',
+    {
+      meta: {
+        criteria: [
+          'scenarios.browse.error.category-counts-failed-keeps-list',
+          'scenarios.browse.error.category-counts-failed-hides-counts',
+        ],
+      },
+    },
+    async () => {
+      const { user, lastUrl } = setupScenarioBrowse({
+        searchParams: '?is=fav&notIs=played',
+        categoryCounts: unknownCounts,
+      });
+      await waitFor(() => expect(cardNames()).toEqual(allNames));
+      expect(
+        filterPanel()
+          .getAllByRole('radio')
+          .map((radio) => radio.closest('label')?.textContent),
+      ).toEqual(['すべて', 'お気に入り', 'プレイ済み', '未プレイ']);
+      expect(category('お気に入り')).toBeChecked();
+
+      await user.click(category('未プレイ'));
+      await waitFor(() => expect(lastUrl()?.get('is')).toBe('unplayed'));
+      expect(category('未プレイ')).toBeChecked();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
+  it('一致するシナリオが無くても、ログイン済みならログインを案内しない', async () => {
+    for (const isDetailOpen of [false, true]) {
+      const { unmount } = setupScenarioBrowse({
+        searchParams: '?is=fav',
+        select: () => [],
+        categoryCounts: unknownCounts,
+        isDetailOpen,
+      });
+      expect(
+        await screen.findByRole('button', { name: '条件をリセット' }),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'ログイン' })).toBeNull();
+      unmount();
+    }
+  });
+});
+
 describe('検索欄での検索', () => {
   it(
     '登録されていないタグ・システムを含めて検索すると、0件になり、見つからないことを知らせる',
@@ -467,7 +522,131 @@ describe('一覧の URL', () => {
   );
 });
 
+describe('ブラウザの「戻る」', () => {
+  it(
+    '条件・並び順を変えるたびに、1つ前の条件・並び順の一覧に戻れる',
+    { meta: { criteria: ['scenarios.browse.url.back-restores-conditions'] } },
+    async () => {
+      window.history.replaceState(null, '', '/scenarios');
+      const { user } = setupScenarioBrowse({
+        select: selectNarrowed,
+        useBrowserHistory: true,
+      });
+      const sortLabel = () =>
+        screen.getByRole('combobox', { name: '並び替え' });
+      const expectList = async (
+        search: string,
+        names: (string | undefined)[],
+        sort: string,
+      ) => {
+        await waitFor(() => expect(window.location.search).toBe(search));
+        await waitFor(() => expect(cardNames()).toEqual(names));
+        await waitFor(() => expect(sortLabel()).toHaveTextContent(sort));
+      };
+      const goBack = () => act(async () => window.history.back());
+
+      await expectList('', allNames, '新着順');
+      await user.click(option('ホラー'));
+      await expectList('?tags=horror', [seaside?.name], '新着順');
+      await chooseSort(user, '長時間順');
+      await expectList(
+        '?tags=horror&sort=playtime_desc',
+        [seaside?.name],
+        '長時間順',
+      );
+      await chooseSort(user, '短時間順');
+      await expectList(
+        '?tags=horror&sort=playtime_asc',
+        [seaside?.name],
+        '短時間順',
+      );
+
+      await goBack();
+      await expectList(
+        '?tags=horror&sort=playtime_desc',
+        [seaside?.name],
+        '長時間順',
+      );
+      await goBack();
+      await expectList('?tags=horror', [seaside?.name], '新着順');
+      await goBack();
+      await expectList('', allNames, '新着順');
+    },
+  );
+});
+
 describe('左の絞り込みのスライダー', () => {
+  it(
+    '上の端を最大にすると、上限を制限なしとして、最大を超えるシナリオも出す',
+    { meta: { criteria: ['scenarios.browse.filter.slider-max-unbounded'] } },
+    async () => {
+      const base = scenarios[0];
+      if (isNil(base)) throw new Error('シナリオの見本がありません');
+      const large = {
+        ...base,
+        scenarioId: 'large',
+        name: '最大を超えるシナリオ',
+        minPlayer: 25,
+        maxPlayer: 30,
+        minPlaytime: 15_000,
+        maxPlaytime: 18_000,
+      };
+      const small = {
+        ...base,
+        scenarioId: 'small',
+        name: '小さなシナリオ',
+        minPlayer: 1,
+        maxPlayer: 4,
+        minPlaytime: 60,
+        maxPlaytime: 240,
+      };
+      /** 検索 API と同じ変換で決めた上限以下から始まるシナリオを返す */
+      const select = (query: URLSearchParams) => {
+        const { playerCount, playtime } = toSearchParams(
+          loadSearchParams(query),
+        );
+        return [large, small].filter(
+          ({ minPlayer, minPlaytime }) =>
+            minPlayer <= (playerCount?.max ?? Number.POSITIVE_INFINITY) &&
+            minPlaytime <= (playtime?.max ?? Number.POSITIVE_INFINITY) * 60,
+        );
+      };
+
+      for (const { name, query, below, atMax } of [
+        {
+          name: 'プレイ人数',
+          query: '?minPlayer=3&maxPlayer=9',
+          below: '3〜9人',
+          atMax: '3〜10人+',
+        },
+        {
+          name: 'プレイ時間',
+          query: '?minPlaytime=3&maxPlaytime=19',
+          below: '3〜19時間',
+          atMax: '3〜20時間+',
+        },
+      ]) {
+        const { user, unmount } = setupScenarioBrowse({
+          searchParams: query,
+          select,
+        });
+        await waitFor(() => expect(cardNames()).toEqual([small.name]));
+        expect(filterPanel().getByText(below)).toBeVisible();
+
+        const [, maximum] = await filterPanel().findAllByRole('slider', {
+          name,
+        });
+        maximum?.focus();
+        await user.keyboard('{ArrowRight}');
+        await waitFor(() =>
+          expect(cardNames()).toEqual([large.name, small.name]),
+        );
+        expect(filterPanel().getByText(atMax)).toBeVisible();
+        unmount();
+      }
+    },
+  );
+
   it(
     '動かしている間は結果も URL も変わらず、離した時点で変わる',
     { meta: { criteria: ['scenarios.browse.filter.slider-on-release'] } },

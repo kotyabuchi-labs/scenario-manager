@@ -9,6 +9,7 @@ import * as styles from './styles';
 import { Avatar } from '@/components/elements/avatar/avatar';
 import { Menu } from '@/components/elements/menu/menu';
 import { useLogout } from '@/hooks/useLogout';
+import { canLeave } from '@/lib/leaveGuard';
 
 type UserMenuProps = {
   displayName: string;
@@ -20,7 +21,7 @@ export const UserMenu = ({ displayName, avatarUrl }: UserMenuProps) => {
   const { isPending, handleLogout } = useLogout();
 
   const handleSelect = ({ value }: { value: string }) => {
-    if (value === 'logout') handleLogout();
+    if (value === 'logout' && canLeave(handleLogout)) handleLogout();
   };
 
   return (

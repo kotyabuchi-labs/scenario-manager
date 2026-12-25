@@ -17,6 +17,7 @@ import * as styles from './styles';
 
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
+import { canLeave } from '@/lib/leaveGuard';
 
 import type { Route } from 'next';
 
@@ -24,7 +25,6 @@ type SpeedDialPanelProps = {
   isAuthenticated: boolean;
   onClose: () => void;
   onFeedbackOpen: () => void;
-  onScenarioRegister: () => void;
   onShare: () => void;
 };
 
@@ -32,7 +32,6 @@ export const SpeedDialPanel = ({
   isAuthenticated,
   onClose,
   onFeedbackOpen,
-  onScenarioRegister,
   onShare,
 }: SpeedDialPanelProps) => {
   const router = useRouter();
@@ -40,8 +39,9 @@ export const SpeedDialPanel = ({
   const { isUnavailable } = useAuth();
 
   const handleNavigate = (path: Route<string>) => {
+    const leave = () => router.push(path);
     onClose();
-    router.push(path);
+    if (canLeave(leave)) leave();
   };
 
   const handleLogin = () => {
@@ -58,7 +58,7 @@ export const SpeedDialPanel = ({
           <button
             type="button"
             className={styles.speedDialFAB_menuItem}
-            onClick={onScenarioRegister}
+            onClick={() => handleNavigate('/scenarios/new')}
           >
             <BookOpenText size={20} className={iconClass} />
             シナリオ登録

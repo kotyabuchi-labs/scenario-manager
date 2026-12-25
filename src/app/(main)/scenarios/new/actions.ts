@@ -4,10 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
 import { checkDistributeUrlDuplicate, createScenario } from '../adapter';
-import { checkScenarioCreation } from '../scenarioCreationCheck';
+import {
+  checkScenarioCreation,
+  failScenarioCreation,
+} from '../scenarioCreationCheck';
 
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ScenarioFormValues } from './_components/schema';
 
 type CreateScenarioResult = {
@@ -19,13 +23,11 @@ type CreateScenarioResult = {
  */
 export const createScenarioAction = async (
   input: ScenarioFormValues,
-): Promise<Result<CreateScenarioResult>> => {
-  const checkResult = await checkScenarioCreation(input, 'manual');
-  if (!checkResult.success) {
-    return err(checkResult.error);
-  }
+): Promise<Result<CreateScenarioResult, SaveFailure>> => {
+  const checkResult = await checkScenarioCreation(input);
+  if (!checkResult.success) return checkResult;
 
-  const { userId, data } = checkResult.data;
+  const data = checkResult.data;
 
   // 配布URLの重複チェック
   if (!isNil(data.distributeUrl)) {
@@ -34,35 +36,18 @@ export const createScenarioAction = async (
     });
 
     if (!urlDuplicateResult.success) {
-      return err(urlDuplicateResult.error);
+      return failScenarioCreation(urlDuplicateResult.error);
     }
 
     if (urlDuplicateResult.data.isDuplicate) {
-      return err(new Error('この配布URLのシナリオは既に登録されています'));
+      return err({ message: 'この配布URLのシナリオは既に登録されています' });
     }
   }
 
-  // シナリオ作成
-  const createResult = await createScenario(
-    {
-      name: data.name,
-      scenarioSystemId: data.scenarioSystemId,
-      handoutType: data.handoutType,
-      author: data.author,
-      description: data.description,
-      minPlayer: data.minPlayer,
-      maxPlayer: data.maxPlayer,
-      minPlaytime: data.minPlaytime,
-      maxPlaytime: data.maxPlaytime,
-      scenarioImageUrl: data.scenarioImageUrl,
-      distributeUrl: data.distributeUrl,
-      tagIds: data.tagIds,
-    },
-    userId,
-  );
+  const createResult = await createScenario(data);
 
   if (!createResult.success) {
-    return err(createResult.error);
+    return failScenarioCreation(createResult.error);
   }
 
   // キャッシュの再検証

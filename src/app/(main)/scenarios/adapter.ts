@@ -1,7 +1,15 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import {
+  SCENARIO_CREATE_FAILED_MESSAGE,
+  SCENARIO_LIMIT_MESSAGE,
+} from './createFailedMessage';
+import { MINUTES_PER_HOUR } from './playtimeUnits';
+
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
+import { isLimitExceeded } from '@/lib/supabase/limitExceeded';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -26,22 +34,12 @@ type SearchScenariosResult = {
 type PreferenceUserId =
   Database['public']['Tables']['user_scenario_preferences']['Row']['user_id'];
 
-const MINUTES_PER_HOUR = 60;
-
 const PREFERENCE_COLUMNS = {
   userId: 'user_id',
   isLike: 'is_like',
   scenarioId: 'scenario_id',
   isPlayed: 'is_played',
 } as const;
-
-/** 件数を取得できなかったときの値。件数は補助的な表示なので、一覧の表示は止めない */
-export const UNKNOWN_CATEGORY_COUNTS: ScenarioCategoryCounts = {
-  all: null,
-  fav: null,
-  played: null,
-  unplayed: null,
-};
 
 const nonEmptyValues = (values?: string[]) => {
   const entries = values?.map((value) => value.trim()).filter(Boolean);
@@ -62,7 +60,9 @@ export const searchScenarios = async (
   }
 
   try {
-    const { playerCount, playtime, category } = params;
+    const { category } = params;
+    const { min: playerMin, max: playerMax } = params.playerCount ?? {};
+    const { min: playtimeMin, max: playtimeMax } = params.playtime ?? {};
     const systemIds = nonEmptyValues(params.systemIds);
     const excludedSystemIds = nonEmptyValues(params.excludedSystemIds);
     const tagIds = nonEmptyValues(params.tagIds);
@@ -84,18 +84,14 @@ export const searchScenarios = async (
       ...(isNil(excludedNames) ? {} : { p_not_names: excludedNames }),
       ...(author ? { p_author: author } : {}),
       ...(isNil(excludedAuthors) ? {} : { p_not_authors: excludedAuthors }),
-      ...(isNil(playerCount)
+      ...(isNil(playerMin) ? {} : { p_player_min: playerMin }),
+      ...(isNil(playerMax) ? {} : { p_player_max: playerMax }),
+      ...(isNil(playtimeMin)
         ? {}
-        : {
-            p_player_min: playerCount.min,
-            p_player_max: playerCount.max,
-          }),
-      ...(isNil(playtime)
+        : { p_playtime_min_minutes: playtimeMin * MINUTES_PER_HOUR }),
+      ...(isNil(playtimeMax)
         ? {}
-        : {
-            p_playtime_min_minutes: playtime.min * MINUTES_PER_HOUR,
-            p_playtime_max_minutes: playtime.max * MINUTES_PER_HOUR,
-          }),
+        : { p_playtime_max_minutes: playtimeMax * MINUTES_PER_HOUR }),
       ...(isNil(category) ? {} : { p_category: category }),
       ...(isNil(excludedCategories)
         ? {}
@@ -154,7 +150,7 @@ export const searchScenarios = async (
  */
 export const getScenarioCategoryCounts = async (
   userId: string | null,
-): Promise<Result<ScenarioCategoryCounts>> => {
+): Promise<Result<Record<keyof ScenarioCategoryCounts, number | null>>> => {
   try {
     const supabase = await createDbClient();
     const { count: allCount, error: allError } = await supabase
@@ -226,7 +222,12 @@ const getFavoriteScenarioIds = async (
   }
 };
 
-/** シナリオに閲覧者のお気に入り状態を付与し、取得エラー時は未登録として表示する。 */
+/** お気に入りの状態を確認できなかったことを付ける。 */
+export const withUnknownFavorites = <T extends object>(
+  scenarios: readonly T[],
+) => scenarios.map((scenario) => ({ ...scenario, isFavorite: null }));
+
+/** シナリオに閲覧者のお気に入り状態を付与する。取得エラー時は、未登録と区別して null にする。 */
 export const withScenarioFavorites = async <
   T extends Pick<ScenarioCardData, 'scenarioId'>,
 >(
@@ -245,9 +246,10 @@ export const withScenarioFavorites = async <
   if (!favorites.success) {
     getAppLogger(['app', 'scenarios'])
       .error`お気に入りの取得に失敗しました ${favorites.error}`;
+    return withUnknownFavorites(scenarios);
   }
 
-  const favoriteIds = new Set(favorites.success ? favorites.data : []);
+  const favoriteIds = new Set(favorites.data);
   return scenarios.map((scenario) => ({
     ...scenario,
     isFavorite: favoriteIds.has(scenario.scenarioId),
@@ -345,12 +347,15 @@ export const checkScenarioNameDuplicate = async (params: {
 }): Promise<Result<{ isDuplicate: boolean; existingScenarioId?: string }>> => {
   try {
     const supabase = await createDbClient();
-    const { data: existing } = await supabase
+    const { data: existing, error } = await supabase
       .from('scenarios')
       .select('scenario_id')
       .eq('scenario_system_id', params.scenarioSystemId)
       .eq('name', params.name)
+      .limit(1)
       .maybeSingle();
+
+    if (!isNil(error)) return err(new Error(error.message));
 
     if (existing) {
       return ok({
@@ -389,11 +394,14 @@ export const checkDistributeUrlDuplicate = async (params: {
     const normalizedUrl = params.distributeUrl.replace(/\/+$/, '');
 
     const supabase = await createDbClient();
-    const { data: existing } = await supabase
+    const { data: existing, error } = await supabase
       .from('scenarios')
       .select('scenario_id, name')
       .eq('distribute_url', normalizedUrl)
+      .limit(1)
       .maybeSingle();
+
+    if (!isNil(error)) return err(new Error(error.message));
 
     if (existing) {
       return ok({
@@ -411,59 +419,53 @@ export const checkDistributeUrlDuplicate = async (params: {
   }
 };
 
-/**
- * シナリオを作成する
- */
+/** シナリオとタグを、操作した利用者のものとして1つのトランザクションで保存する。 */
 export const createScenario = async (
   input: CreateScenarioInput,
-  userId: string,
 ): Promise<Result<{ scenarioId: string }>> => {
   try {
     const supabase = await createDbClient();
-
-    const normalizedDistributeUrl = !isNil(input.distributeUrl)
-      ? input.distributeUrl.replace(/\/+$/, '')
-      : null;
-
     const scenarioId = ulid();
+    const {
+      author,
+      description,
+      minPlayer,
+      maxPlayer,
+      minPlaytime,
+      maxPlaytime,
+      scenarioImageUrl,
+      distributeUrl,
+      tagIds,
+    } = input;
 
-    const { error: insertError } = await supabase.from('scenarios').insert({
-      scenario_id: scenarioId,
-      name: input.name,
-      scenario_system_id: input.scenarioSystemId,
-      handout_type: input.handoutType,
-      author: input.author ?? null,
-      description: input.description ?? null,
-      min_player: input.minPlayer ?? null,
-      max_player: input.maxPlayer ?? null,
-      min_playtime: input.minPlaytime ?? null,
-      max_playtime: input.maxPlaytime ?? null,
-      scenario_image_url: input.scenarioImageUrl ?? null,
-      distribute_url: normalizedDistributeUrl,
-      created_by_id: userId,
-      source_type: input.sourceType ?? 'manual',
-      source_url: input.sourceUrl ?? null,
-      source_fetched_at: input.sourceFetchedAt ?? null,
+    const { error } = await supabase.rpc('create_scenario', {
+      p_scenario_id: scenarioId,
+      p_name: input.name,
+      p_scenario_system_id: input.scenarioSystemId,
+      p_handout_type: input.handoutType,
+      ...(isNil(author) ? {} : { p_author: author }),
+      ...(isNil(description) ? {} : { p_description: description }),
+      ...(isNil(minPlayer) ? {} : { p_min_player: minPlayer }),
+      ...(isNil(maxPlayer) ? {} : { p_max_player: maxPlayer }),
+      ...(isNil(minPlaytime) ? {} : { p_min_playtime: minPlaytime }),
+      ...(isNil(maxPlaytime) ? {} : { p_max_playtime: maxPlaytime }),
+      ...(isNil(scenarioImageUrl)
+        ? {}
+        : { p_scenario_image_url: scenarioImageUrl }),
+      ...(isNil(distributeUrl)
+        ? {}
+        : { p_distribute_url: distributeUrl.replace(/\/+$/, '') }),
+      p_tag_ids: tagIds,
     });
-
-    if (insertError) {
-      return err(new Error('シナリオの作成に失敗しました'));
-    }
-
-    // タグがある場合は紐付け
-    if (!isNil(input.tagIds) && input.tagIds.length > 0) {
-      await supabase.from('scenario_tags').insert(
-        input.tagIds.map((tagId) => ({
-          scenario_id: scenarioId,
-          tag_id: tagId,
-        })),
-      );
-    }
-
-    return ok({ scenarioId });
+    if (isNil(error)) return ok({ scenarioId });
+    return err(
+      isLimitExceeded(error)
+        ? userFacingError(SCENARIO_LIMIT_MESSAGE)
+        : new Error(error.message),
+    );
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('シナリオの作成に失敗しました'),
+      e instanceof Error ? e : new Error(SCENARIO_CREATE_FAILED_MESSAGE),
     );
   }
 };

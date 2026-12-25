@@ -13,15 +13,23 @@ import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import {
   KEEPER,
   openDetail,
+  scenarioIdOf,
 } from '@/__tests__/helpers/scenarioDetailIntegration';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import type { ScenarioSeed } from '../../../../../../e2e/fixtures/scenarioSearch';
+import type {
+  RelatedSessionSeed,
+  ScenarioSeed,
+} from '../../../../../../e2e/fixtures/scenarioSearch';
 
 /** どちらの表も、画面からの書き込みはまだ無い。表の決まりを、読む画面の契約に結ぶ */
 const PAGE = 'page:src/app/(main)/scenarios/(browse)/[id]/page.tsx';
 /** 詳細に並ぶ動画の上限 */
 const VIDEO_LIMIT = 20;
+
+/** CHECK 制約に反する値と、整数として読めない値を、Postgres が拒否したときのコード */
+const CHECK_VIOLATION = '23514';
+const INVALID_INTEGER = '22P02';
 
 const minute = (value: number) =>
   `2026-06-01T00:${String(value).padStart(2, '0')}:00`;
@@ -59,6 +67,37 @@ const SEEDS: ScenarioSeed[] = [
     reviews: [{ user: 'confirmed-player', rating: 2 }],
   },
 ];
+
+const FOLLOWERS_ONLY = { visibility: 'FOLLOWERS_ONLY' } as const;
+const KEEPER_VIDEO = { videos: [{ user: 'keeper-only' }] } as const;
+
+/** 公開範囲と参加者の違うセッションに、動画が1件ずつある状態。 */
+const VIDEO_SESSIONS = [
+  { session_name: '公開', participants: [KEEPER], ...KEEPER_VIDEO },
+  {
+    session_name: '限定で参加が確定',
+    participants: [
+      KEEPER,
+      { user: 'confirmed-player', type: 'PLAYER', status: 'CONFIRMED' },
+      { user: 'outsider', type: 'PLAYER', status: 'WITHDRAWN' },
+    ],
+    ...FOLLOWERS_ONLY,
+    ...KEEPER_VIDEO,
+  },
+  {
+    session_name: '限定で参加者なし',
+    participants: [],
+    ...FOLLOWERS_ONLY,
+    ...KEEPER_VIDEO,
+  },
+] as const satisfies readonly RelatedSessionSeed[];
+const READABLE_VIDEO_SESSIONS = {
+  anonymous: ['公開'],
+  'creator-only': ['公開', '限定で参加が確定', '限定で参加者なし'],
+  'keeper-only': ['公開', '限定で参加が確定'],
+  'confirmed-player': ['公開', '限定で参加が確定'],
+  outsider: ['公開'],
+} as const;
 
 const scenarioIds = ({ search }: ScenarioSearchIntegrationFixture) => {
   const [first, second] = [...search.nameById.keys()];
@@ -144,7 +183,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
 
           expect(reviewTotalCount).toBe(4);
           expect(
-            reviews.map(({ userId, role, rating }) => ({
+            reviews?.map(({ userId, role, rating }) => ({
               userId,
               role,
               rating,
@@ -366,6 +405,139 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
   );
 
   test(
+    'レビューの評価は1〜5の整数か評価なしだけを保存し、どの経路からもそれ以外の値を保存しない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-review-rating-range',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'confirmed-player' }],
+        [
+          ...SEEDS,
+          {
+            name: 'まだ書いていない',
+            sessions: [{ session_name: '卓', participants: [KEEPER] }],
+          },
+        ],
+        async (fixture, evidence) => {
+          const { first } = scenarioIds(fixture);
+          const unreviewed = scenarioIdOf(fixture, 'まだ書いていない');
+          const operator = fixture.actors['confirmed-player'];
+          const userId = operator.identity.appUserId;
+          const before = await readReviews(first);
+
+          for (const client of [
+            operator.client,
+            createIntegrationAdminClient(),
+          ]) {
+            const save = (rating: number | null) =>
+              client
+                .from('user_reviews')
+                .update({ rating })
+                .eq('scenario_id', first)
+                .eq('user_id', userId);
+            for (const [rating, code] of [
+              [0, CHECK_VIOLATION],
+              [6, CHECK_VIOLATION],
+              [-1, CHECK_VIOLATION],
+              [3.5, INVALID_INTEGER],
+            ] as const) {
+              const inserted = await client.from('user_reviews').insert({
+                user_review_id: ulid(),
+                scenario_id: unreviewed,
+                user_id: userId,
+                rating,
+              });
+              expect(inserted.error?.code).toBe(code);
+              expect((await save(rating)).error?.code).toBe(code);
+            }
+            expect(await readReviews(unreviewed)).toEqual([]);
+            expect(await readReviews(first)).toEqual(before);
+
+            for (const rating of [1, 5, null, 4]) {
+              expect((await save(rating)).error).toBeNull();
+              expect(await readReviews(first)).toContainEqual(
+                expect.objectContaining({ user_id: userId, rating }),
+              );
+            }
+            expect(await readReviews(first)).toEqual(before);
+          }
+          completeIntegrationCheck(evidence, PAGE, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    'セッションを削除しても、紐づいたレビューは内容を変えずに残り、セッションとの紐づけだけが外れる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-review-session-deleted',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'confirmed-player' }],
+        [
+          {
+            name: '一つ目',
+            sessions: [
+              { session_name: '消す卓', participants: [KEEPER] },
+              { session_name: '残す卓', participants: [KEEPER] },
+            ],
+            reviews: [
+              {
+                user: 'confirmed-player',
+                session: '消す卓',
+                rating: 4,
+                open_comment: '感想',
+                spoiler_comment: '結末の感想',
+              },
+              { user: 'keeper-only', session: '残す卓', rating: 5 },
+              { user: 'outsider', rating: 3 },
+            ],
+          },
+        ],
+        async (fixture, evidence) => {
+          const scenarioId = scenarioIdOf(fixture, '一つ目');
+          const sessionId = fixture.search.sessionIdByName.get('消す卓');
+          if (isNil(sessionId)) throw new Error('セッションがありません');
+          const before = await readReviews(scenarioId);
+          expect(
+            before.filter(({ session_id }) => session_id === sessionId),
+          ).toHaveLength(1);
+
+          const { error } = await createIntegrationAdminClient()
+            .from('game_sessions')
+            .delete()
+            .eq('game_session_id', sessionId);
+          expect(error).toBeNull();
+          expect(await readReviews(scenarioId)).toEqual(
+            before.map((review) =>
+              review.session_id === sessionId
+                ? { ...review, session_id: null }
+                : review,
+            ),
+          );
+          completeIntegrationCheck(evidence, PAGE, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
     'プレイ動画は、そのシナリオの分だけが登録の新しい順に最大20件並ぶ',
     {
       meta: {
@@ -408,7 +580,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
         ],
         async (fixture, evidence) => {
           const { videos } = await openDetail(fixture, 'anonymous', '一つ目');
-          expect(videos.map(({ createdAt }) => createdAt)).toEqual(
+          expect(videos?.map(({ createdAt }) => createdAt)).toEqual(
             Array.from({ length: VIDEO_LIMIT }, (_, index) =>
               minute(VIDEO_LIMIT - index),
             ),
@@ -418,6 +590,54 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
       );
     },
   );
+
+  for (const variant of [
+    'anonymous',
+    'creator-only',
+    'keeper-only',
+    'confirmed-player',
+    'outsider',
+  ] as const)
+    test(
+      `プレイ動画は、紐づいたセッションを読める人にだけ返る（${variant}）`,
+      {
+        meta: {
+          ledger: { caseId: 'scenario-video-access', variant, binding: 'main' },
+        },
+      },
+      async (context) => {
+        await withScenarioSearchIntegrationFixture(
+          context,
+          [{ role: 'operator', actor: variant }],
+          [{ name: '一つ目', sessions: VIDEO_SESSIONS }],
+          async (fixture, evidence) => {
+            const { sessionIdByName } = fixture.search;
+            const scenarioId = scenarioIdOf(fixture, '一つ目');
+            const expected = READABLE_VIDEO_SESSIONS[variant]
+              .map((name) => sessionIdByName.get(name))
+              .sort();
+            expect(await readVideos(scenarioId)).toHaveLength(
+              VIDEO_SESSIONS.length,
+            );
+
+            const direct = await fixture.actors[variant].client
+              .from('video_links')
+              .select('session_id')
+              .eq('scenario_id', scenarioId);
+            expect(direct.error).toBeNull();
+            expect(
+              direct.data?.map(({ session_id }) => session_id).sort(),
+            ).toEqual(expected);
+
+            const { videos } = await openDetail(fixture, variant, '一つ目');
+            expect(videos?.map(({ sessionId }) => sessionId).sort()).toEqual(
+              expected,
+            );
+            completeIntegrationCheck(evidence, PAGE, 'authorization');
+          },
+        );
+      },
+    );
 
   test(
     '同じ URL の動画は、シナリオとセッションが違っても2件目を保存できない',

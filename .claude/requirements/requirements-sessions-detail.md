@@ -369,7 +369,7 @@
 - id: sessions.detail.phase.in-progress-complete
   kind: behavior
   status: active
-  statement: 進行中のセッションの主催者には、操作カードに「セッションを完了にする」が表示される
+  statement: 進行中のセッションの主催者には、「進行状況」の欄に「セッションを完了にする」が表示される
 - id: sessions.detail.phase.no-actions-when-ended
   kind: behavior
   status: active
@@ -633,6 +633,13 @@
     - 開始のボタンを足す: 主催者が押し忘れると完了に進めない
     - 進行中の段をやめる: 開催中であることを一覧や詳細で示せなくなる
     - 準備中だけを自動で進める: 募集を締め切り忘れると完了に進めない
+- id: sessions.decision.detail-auto-start-schedule
+  status: accepted
+  decision: 進行中へは DB の定期処理（pg_cron）で10分ごとに進める
+  reason: 期限切れの通知の削除で同じ仕組みを使っており、DB の中で完結する。日程の開始時刻は必ず毎時0分か30分なので、開始とほぼ同時に進む
+  rejected:
+    - 画面を開いたときに進める: 開く人の権限では書き換えられず、誰も開かなければ一覧や検索の状態が古いまま残る
+    - Discord の Bot の定期処理で進める: 状態の約束が Bot の稼働とデプロイに左右される
 - id: sessions.decision.detail-no-complete-notification
   status: accepted
   decision: セッションを完了にしても通知は送らない

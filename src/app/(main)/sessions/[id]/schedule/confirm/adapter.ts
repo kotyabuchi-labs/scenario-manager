@@ -1,61 +1,38 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import {
+  findLastSavedAt,
+  SCHEDULE_CONFLICT_CODE,
+  SCHEDULE_CONFLICT_MESSAGE,
+  toLastSavedAtArgument,
+} from '../scheduleConflict';
+
 import { ParticipantStatuses } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { buildScheduleRecommendations } from '@/lib/availability/recommendation';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
+import {
+  hasNewPastTimeBlock,
+  PAST_TIME_BLOCK_MESSAGE,
+  sortTimeBlocksByStart,
+} from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys, toRecordArray } from '@/lib/supabase/transform';
+import {
+  camelCaseKeys,
+  camelCaseRows,
+  toRecordArray,
+} from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
-  AvailabilityTimeBlockInput,
   ConfirmedScheduleTimeBlockRow,
   RecommendationGroup,
 } from '../availability/interface';
+import type { ConfirmScheduleTimeBlocksValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions', 'schedule', 'confirm']);
-
-const THIRTY_MINUTES_MS = 30 * 60 * 1000;
-
-const validateConfirmedTimeBlocks = (
-  timeBlocks: AvailabilityTimeBlockInput[],
-): Result<void> => {
-  const sorted = [...timeBlocks].sort(
-    (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
-  );
-
-  for (const timeBlock of sorted) {
-    const startMs = new Date(timeBlock.startAt).getTime();
-    const endMs = new Date(timeBlock.endAt).getTime();
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
-      return err(new Error('日時形式が不正です'));
-    }
-    if (startMs >= endMs) {
-      return err(new Error('開始日時は終了日時より前である必要があります'));
-    }
-    if (startMs % THIRTY_MINUTES_MS !== 0 || endMs % THIRTY_MINUTES_MS !== 0) {
-      return err(new Error('日時は30分単位で指定してください'));
-    }
-  }
-
-  for (let index = 1; index < sorted.length; index += 1) {
-    const prev = sorted[index - 1];
-    const current = sorted[index];
-    if (!prev || !current) {
-      continue;
-    }
-    if (
-      new Date(prev.startAt).getTime() < new Date(current.endAt).getTime() &&
-      new Date(current.startAt).getTime() < new Date(prev.endAt).getTime()
-    ) {
-      return err(new Error('確定日程同士が重複しています'));
-    }
-  }
-
-  return ok(undefined);
-};
 
 /**
  * 確定日程を全置換する（RPC でアトミック実行、再編集可）
@@ -63,26 +40,35 @@ const validateConfirmedTimeBlocks = (
 export const replaceConfirmedScheduleTimeBlocks = async (
   sessionId: string,
   actorUserId: string,
-  timeBlocks: AvailabilityTimeBlockInput[],
+  { timeBlocks, lastSavedAt }: ConfirmScheduleTimeBlocksValues,
 ): Promise<Result<ConfirmedScheduleTimeBlockRow[]>> => {
   try {
-    const validation = validateConfirmedTimeBlocks(timeBlocks);
-    if (!validation.success) {
-      return err(validation.error);
-    }
-
-    if (timeBlocks.length === 0) {
-      return err(new Error('最低1つの日程を選択してください'));
-    }
-
-    const earliestTimeBlock = [...timeBlocks].sort(
-      (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
-    )[0];
-    if (!earliestTimeBlock) {
-      return err(new Error('最低1つの日程を選択してください'));
+    const earliestTimeBlock = sortTimeBlocksByStart(timeBlocks)[0];
+    if (isNil(earliestTimeBlock)) {
+      return err(new Error('確定する日程がありません'));
     }
 
     const supabase = await createDbClient();
+
+    const { data: saved, error: savedError } = await supabase
+      .from('game_schedule_time_blocks')
+      .select('start_at, end_at, updated_at')
+      .eq('session_id', sessionId);
+    if (savedError) {
+      logger.error`確定日程の取得エラー: ${savedError.message}`;
+      return err(new Error(savedError.message));
+    }
+    const savedTimeBlocks = camelCaseRows(saved);
+    if (hasNewPastTimeBlock(timeBlocks, savedTimeBlocks)) {
+      // 残していた過ぎた時間帯を、ほかの画面が外していたら、開き直しを案内する
+      return err(
+        userFacingError(
+          findLastSavedAt(savedTimeBlocks) === lastSavedAt
+            ? PAST_TIME_BLOCK_MESSAGE
+            : SCHEDULE_CONFLICT_MESSAGE,
+        ),
+      );
+    }
 
     const scheduleTimeBlocks = timeBlocks.map((timeBlock, index) => ({
       gameScheduleTimeBlockId: ulid(),
@@ -98,9 +84,13 @@ export const replaceConfirmedScheduleTimeBlocks = async (
         p_actor_user_id: actorUserId,
         p_time_blocks: scheduleTimeBlocks,
         p_schedule_date: earliestTimeBlock.startAt,
+        p_last_saved_at: toLastSavedAtArgument(lastSavedAt),
       },
     );
 
+    if (error?.code === SCHEDULE_CONFLICT_CODE) {
+      return err(userFacingError(SCHEDULE_CONFLICT_MESSAGE));
+    }
     if (error) {
       logger.error`確定日程置換RPCエラー: ${error.message}`;
       return err(new Error(error.message));

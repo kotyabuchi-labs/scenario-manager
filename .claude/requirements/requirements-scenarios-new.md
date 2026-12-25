@@ -6,7 +6,7 @@
 
 ## 1. 目的
 
-GM や PL が、遊んだ・持っている・これから遊ぶシナリオを、名前・システム・人数・時間などの情報と一緒に登録できるようにする。登録したシナリオは一覧と詳細に並び、セッションの作成や検索で使える。配布ページ（BOOTH・TALTO）があるシナリオは、URL から読み込んで手間を減らせる（[requirements-scenarios-import.md](requirements-scenarios-import.md)）。
+GM や PL が、遊んだ・持っている・これから遊ぶシナリオを、名前・システム・人数・時間などの情報と一緒に登録できるようにする。登録したシナリオは一覧と詳細に並び、セッションの作成や検索で使える。
 
 ## 2. 利用者と権限
 
@@ -57,15 +57,13 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 
 ### 対象
 
-- 登録の入口（クイック操作・ヘッダーから開く「シナリオを登録」のダイアログ）
+- 登録の入口（クイック操作の「シナリオ登録」、ヘッダーの「シナリオを登録」）
 - 登録の画面（`/scenarios/new`）の入力・プレビュー・送信
 - 表紙の画像のアップロード
 - 登録の回数の制限
-- 配布ページから読み込む画面への案内
 
 ### 範囲外
 
-- 配布ページの URL から読み込む画面（[requirements-scenarios-import.md](requirements-scenarios-import.md)）
 - 登録したシナリオの一覧での表示（[requirements-scenarios-browse.md](requirements-scenarios-browse.md)。シナリオ一覧の「シナリオを登録する」ボタンも一覧の文書が正本）と、詳細での表示・誰が読めるか（[requirements-scenarios-detail.md](requirements-scenarios-detail.md)）
 - シナリオの編集と削除（GitHub Issue #18。今は登録者も運営もできない）
 - ゲームシステムとタグの追加（運営が事前に用意する。利用者は既存のものから選ぶ）
@@ -76,15 +74,13 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 ログイン済みの利用者:
 
 1. クイック操作（PC は右下のボタン、スマホは下のナビ）の「シナリオ登録」か、シナリオの画面のヘッダーの「シナリオを登録」を押す
-2. 「シナリオを登録」のダイアログで「手動で入力」を選ぶ（配布ページがあれば「URLから読み込む」を選ぶ）
-3. 登録の画面で、基本（表紙の画像・シナリオ名・ゲームシステム・作者名・ハンドアウト形式）、概要とタグ、プレイ条件（人数・時間）、配布（配布URL）を入れる
+2. 登録の画面で、基本（表紙の画像・シナリオ名・ゲームシステム・作者名・ハンドアウト形式）、概要とタグ、プレイ条件（人数・時間）、配布（配布URL）を入れる
    - 右の「一覧での見え方」で、一覧に並んだときのカードを確かめられる
-   - 配布URLに BOOTH・TALTO の URL を入れると、その URL から読み込む画面への案内が出る
-4. 「登録する」を押す
+3. 「登録する」を押す
    - 必須の項目が欠けていれば、欄の下に理由が出て登録されない
    - 同じシステムに同じ名前、または同じ配布URLのシナリオがあれば、登録されず、既にあるシナリオへのリンクが出る
    - 1時間の上限（5件）に達していれば、登録されない
-5. 登録されると「シナリオを登録しました」と出て、登録したシナリオの詳細に移る
+4. 登録されると「シナリオを登録しました」と出て、登録したシナリオの詳細に移る
 
 ## 5. 機能要件
 
@@ -93,24 +89,36 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 ```criteria
 - id: scenarios.new.entry.quick-action
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン済みの利用者がクイック操作の「シナリオ登録」を押すと、「シナリオを登録」のダイアログが開き、「手動で入力」と「URLから読み込む」が表示される
 - id: scenarios.new.entry.header
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン済みの利用者が PC でシナリオの一覧か詳細を開くと、ヘッダーに「シナリオを登録」が表示され、押すと「シナリオを登録」のダイアログが開く
 - id: scenarios.new.entry.header-hidden-on-form
   kind: behavior
-  status: active
+  status: retired
   statement: 登録の画面と配布ページから読み込む画面では、ヘッダーに「シナリオを登録」が表示されない
 - id: scenarios.new.entry.manual
   kind: behavior
-  status: active
+  status: retired
   statement: 「シナリオを登録」のダイアログで「手動で入力」を押すと、ダイアログが閉じて登録の画面に移る
 - id: scenarios.new.entry.import
   kind: behavior
-  status: active
+  status: retired
   statement: 「シナリオを登録」のダイアログで「URLから読み込む」を押すと、ダイアログが閉じて配布ページから読み込む画面に移る
+- id: scenarios.new.entry.quick-action-to-form
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者がクイック操作の「シナリオ登録」を押すと、クイック操作が閉じて登録の画面に移る
+- id: scenarios.new.entry.header-to-form
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が PC でシナリオの一覧か詳細を開くと、ヘッダーに「シナリオを登録」が表示され、押すと登録の画面に移る
+- id: scenarios.new.entry.header-hidden-on-new
+  kind: behavior
+  status: active
+  statement: 登録の画面では、ヘッダーに「シナリオを登録」が表示されない
 ```
 
 ### 5.2 入力とプレビュー
@@ -154,15 +162,15 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 入力したシナリオ名・ゲームシステム・プレイ人数・プレイ時間・タグ・表紙の画像が、入力を変えるたびに「一覧での見え方」のカードに表示される
 - id: scenarios.new.form.import-banner
   kind: behavior
-  status: active
+  status: retired
   statement: 配布URLの欄に BOOTH か TALTO のページの URL を入れると、欄の下に「この配布ページからシナリオ情報を読み込めます。」と「URLから読み込む」が表示される。それ以外の URL や空の欄では表示されない
 - id: scenarios.new.form.import-banner-link
   kind: behavior
-  status: active
+  status: retired
   statement: 配布URLの欄の下の「URLから読み込む」を押すと、配布ページから読み込む画面に移り、入れた URL の読み込みが始まる
 - id: scenarios.new.form.sidebar-import-link
   kind: behavior
-  status: active
+  status: retired
   statement: 登録の画面の「配布ページから読み込む」の「URLから読み込む」を押すと、配布ページから読み込む画面に移る
 - id: scenarios.new.form.cancel
   kind: behavior
@@ -207,11 +215,15 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 「登録する」を押してから応答が返るまで、ボタンは「登録中...」になって押せず、シナリオは1件しか作られない
 - id: scenarios.new.submit.image-rights-confirm
   kind: behavior
-  status: planned
+  status: retired
   statement: 表紙の画像を選んだときは「この画像の利用権限を持っています」にチェックを入れないと登録できず、入れずに「登録する」を押すとその欄の下に理由が表示され、シナリオは作られない
+- id: scenarios.new.submit.terms-note
+  kind: behavior
+  status: active
+  statement: シナリオの登録の画面を開くと、「登録する」のそばに、登録すると利用規約に同意したものとみなされることと、画像は自分で作成したものか権利者がWebサイトへの掲載を許可しているものを利用することが表示され、「利用規約」は、入力した内容を残したまま新しいタブで利用規約のページを開く
 ```
 
-表紙の画像の権利の確認は、利用規約と削除の要請の窓口（[requirements-scenarios-import.md](requirements-scenarios-import.md) の 5.4）と一緒に作る（`scenarios.decision.import-rights`）。
+画像の権利は、チェックの欄ではなく登録の前の注意書きで伝える（`scenarios.decision.new-terms-note`）。
 
 ## 6. 業務ルールと不変条件
 
@@ -377,7 +389,7 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 - id: scenarios.new.limit.hourly
   kind: constraint
   status: active
-  statement: 運営以外の利用者が登録できるシナリオは、手で入力したものと配布ページから読み込んだものを合わせて1時間に5件まで。6件目の登録はサーバーが受け付けない
+  statement: 運営以外の利用者が登録できるシナリオは1時間に5件まで。6件目の登録はサーバーが受け付けない
 - id: scenarios.new.limit.count-created-only
   kind: constraint
   status: active
@@ -412,11 +424,31 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 
 ```decisions
 - id: scenarios.decision.new-register-dialog
-  status: accepted
+  status: superseded
+  supersededBy: scenarios.decision.new-entry-direct
   decision: 登録の入口では、まず「シナリオを登録」のダイアログで「手動で入力」と「URLから読み込む」を選ばせる
   reason: 配布ページがあるシナリオは読み込む方が早く、入口で選べるようにすると手入力の手間を省けるため
-- id: scenarios.decision.new-wording
+- id: scenarios.decision.new-entry-direct
   status: accepted
+  decision: クイック操作・ヘッダー・一覧の0件の表示の入口から、登録の画面へ直接移る
+  reason: 登録の方法が1つなので、選ばせる手順が要らないため（2026-12-20 ユーザー判断）
+  rejected:
+    - 選択肢が1つのダイアログを残す: 押す回数が増えるだけになる
+- id: scenarios.decision.new-image-rights-later
+  status: superseded
+  supersededBy: scenarios.decision.new-terms-note
+  decision: 表紙の画像の権利の確認は、決まっているが後で作る（planned）
+  reason: 確認の根拠になる利用規約のページと一緒に出すため（GitHub の Issue（#25）。2026-12-19 ユーザー判断）
+- id: scenarios.decision.new-terms-note
+  status: accepted
+  decision: 画像の利用権限をチェックの欄で確かめず、「登録する」のそばの注意書きで、利用規約への同意と使ってよい画像を示す。画像を選んでいなくても常に出す
+  reason: 登録の手順を増やさずに、守ることを押す前に伝えられるため。シナリオに付いてくる素材も、権利者がWebサイトへの掲載を許可していれば使える（2026-12-25 ユーザー判断）
+  rejected:
+    - 画像を選んだときだけ「この画像の利用権限を持っています」にチェックさせる: 手順が増える
+    - 画像の代わりに表紙を自動で作る: AI で生成した画像と受け取られると、TRPG の利用者に嫌う人がいる（2026-12-25 ユーザー判断）
+- id: scenarios.decision.new-wording
+  status: superseded
+  supersededBy: scenarios.decision.import-withdrawn
   decision: 画面の言葉は「読み込む」と「手動で入力（する）」にそろえる。「インポート」「取り込む」は画面に使わない
   reason: 同じ行き先が画面ごとに別の言葉で出ると迷うため（scenario-new-import-mock-redesign の J1・J2）
 - id: scenarios.decision.new-handout-unselected
@@ -434,7 +466,8 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   decision: 入力中に「一覧での見え方」として、一覧と同じカードで表示する
   reason: 一覧でどう見えるかを登録の前に確かめられるようにするため。カードは一覧の部品をそのまま使う（J11）
 - id: scenarios.decision.new-import-banner
-  status: accepted
+  status: superseded
+  supersededBy: scenarios.decision.import-withdrawn
   decision: 配布URLに BOOTH・TALTO の URL が入ったら、その URL から読み込む画面への案内を出す
   reason: 手入力を始めたあとでも、読み込みに切り替えられるようにするため（計画 import-url-detection（6a40b053））
 - id: scenarios.decision.new-after-submit
@@ -455,10 +488,10 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   reason: 上限ぎりぎりまで登録を繰り返す荒らしに手がかりを与えないため
 - id: scenarios.decision.new-guest-login-prompt
   status: accepted
-  decision: 未ログインで登録・読み込みの画面を開いたら、その画面にとどまってログインを案内し、ログインしたら同じ画面（読み込む URL を含む）に戻す
-  reason: ほかの画面と同じ案内の形にそろえ、貼った URL を失わずに続けられるようにするため（2026-12-19 ユーザー判断）
+  decision: 未ログインで登録の画面を開いたら、その画面にとどまってログインを案内し、ログインしたら同じ画面に戻す
+  reason: ほかの画面と同じ案内の形にそろえるため（2026-12-19 ユーザー判断）
   rejected:
-    - ログインのページへリダイレクトする（旧要件の 2.1）: 読み込む URL を引き継げず、ほかの画面の案内の形ともずれる
+    - ログインのページへリダイレクトする（旧要件の 2.1）: ほかの画面の案内の形とずれる
 - id: scenarios.decision.new-playtime-range
   status: accepted
   decision: プレイ時間は1〜48時間（60〜2880分）にし、画面とサーバーで同じ範囲を守る
@@ -475,23 +508,23 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
     - 名前の前後の空白・大文字小文字を同一視して比べる: 同一視の規則を決める材料が無く、DB の制約と一緒に決める
 - id: scenarios.decision.new-limit-count
   status: accepted
-  decision: 登録の回数の制限は1時間に5件（手入力と読み込みの合計）、運営は対象外。数えるのは実際に作られたシナリオだけにし、回数の記録はサーバーをまたいで共有する
+  decision: 登録の回数の制限は1時間に5件、運営は対象外。数えるのは実際に作られたシナリオだけにし、回数の記録はサーバーをまたいで共有する
   reason: 入力の誤りや重複で止まった操作まで数えると、直して登録し直す人が止まるため。サーバーごとの記録では、複数のサーバーで動く本番では制限が効かないため（2026-12-19 ユーザー判断）
   rejected:
-    - 試した回数を数える（今の実装）: 正しく直して登録し直す人が上限に当たる
+    - 試した回数を数える: 正しく直して登録し直す人が上限に当たる
 - id: scenarios.decision.new-atomic-save
   status: accepted
   decision: シナリオとタグはまとめて保存し、どちらかが失敗したらどちらも残さない
   reason: タグが付かないまま「登録しました」と出ると、利用者が気づかずに検索で見つからなくなるため（2026-12-19 ユーザー判断）
   rejected:
-    - タグの保存の失敗を許す（今の実装）: 登録の結果が利用者の入力と食い違う
+    - タグの保存の失敗を許す: 登録の結果が利用者の入力と食い違う
 - id: scenarios.decision.new-blank-text
   status: accepted
   decision: シナリオ名は前後の空白を除いて1文字以上を必須にする。作者名と概要は、空白だけなら空として扱う
   reason: 空白だけの名前のシナリオが一覧に並ぶと探せないため。フィードバックの題名と同じ扱いにそろえる（2026-12-19 ユーザー判断）
 - id: scenarios.decision.new-load-error
   status: accepted
-  decision: 登録・読み込みの画面を開くときに必要なデータを読み込めなかったら、ほかの画面と同じエラーの表示（理由と「再試行」）を出す
+  decision: 登録の画面を開くときに必要なデータを読み込めなかったら、ほかの画面と同じエラーの表示（理由と「再試行」）を出す
   reason: 既定のエラー画面では何が起きたかもどうすればよいかも分からないため（2026-12-19 ユーザー判断）
 ```
 

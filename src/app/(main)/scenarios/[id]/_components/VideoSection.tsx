@@ -1,18 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  EyeSlash,
-  FilmSlate,
-  PlayCircle,
-  Plus,
-} from '@phosphor-icons/react/ssr';
+import { EyeSlash, FilmSlate, PlayCircle } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
+import { SectionLoadError } from './SectionLoadError';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { Switch } from '@/components/elements/switch';
 import { underlineLabel } from '@/styles/interaction';
@@ -21,8 +17,8 @@ import type { VideoLinkWithSession } from '../interface';
 
 type VideoSectionProps = {
   headingId: string;
-  videos: VideoLinkWithSession[];
-  isPlayed: boolean;
+  /** 読み込めなかったときは null */
+  videos: VideoLinkWithSession[] | null;
 };
 
 /** 動画の ID がパスに入る YouTube の URL（埋め込み・配信・ショート） */
@@ -38,12 +34,18 @@ const extractYouTubeId = (url: string): string | null => {
   return searchParams.get('v') ?? YOUTUBE_ID_PATH.exec(pathname)?.[1] ?? null;
 };
 
+const isHostOf = (hostname: string, domain: string) =>
+  hostname === domain || hostname.endsWith(`.${domain}`);
+
 /**
- * プラットフォームを判定する
+ * プラットフォームをホスト名で判定する
  */
 const getPlatform = (url: string): 'youtube' | 'niconico' | 'unknown' => {
-  if (url.includes('youtube.com') || url.includes('youtu.be')) return 'youtube';
-  if (url.includes('nicovideo.jp')) return 'niconico';
+  if (!URL.canParse(url)) return 'unknown';
+  const { hostname } = new URL(url);
+  if (isHostOf(hostname, 'youtube.com') || isHostOf(hostname, 'youtu.be'))
+    return 'youtube';
+  if (isHostOf(hostname, 'nicovideo.jp')) return 'niconico';
   return 'unknown';
 };
 
@@ -173,12 +175,11 @@ const VideoRow = ({
 };
 
 /** プレイ動画一覧と、サムネイルのネタバレ表示を切り替える操作を表示する。 */
-export const VideoSection = ({
-  headingId,
-  videos,
-  isPlayed,
-}: VideoSectionProps) => {
+export const VideoSection = ({ headingId, videos }: VideoSectionProps) => {
   const [revealedVideos, setRevealedVideos] = useState<Set<string>>(new Set());
+
+  if (isNil(videos))
+    return <SectionLoadError headingId={headingId} title="プレイ動画" />;
 
   // ネタバレ動画があるかどうか
   const hasSpoilerVideos = videos.some((v) => v.spoiler);
@@ -218,30 +219,14 @@ export const VideoSection = ({
               ネタバレ表示
             </Switch>
           )}
-          {isPlayed && videos.length > 0 && (
-            <Button type="button" size="sm" prefix={<Plus size={12} />}>
-              動画を登録
-            </Button>
-          )}
         </div>
       </div>
       {videos.length === 0 ? (
         <div className={styles.section_empty}>
-          {isPlayed ? (
-            <>
-              <p className={styles.section_emptyText}>
-                <FilmSlate size={14} />
-                プレイ動画を投稿して、セッションの思い出を共有しましょう！
-              </p>
-              <Button type="button" size="sm">
-                動画を登録する
-              </Button>
-            </>
-          ) : (
-            <p className={styles.section_emptyText}>
-              <FilmSlate size={14} /> まだプレイ動画がありません
-            </p>
-          )}
+          <p className={styles.section_emptyText}>
+            <FilmSlate size={14} aria-hidden="true" />
+            まだプレイ動画がありません
+          </p>
         </div>
       ) : (
         <ul className={styles.relatedList}>

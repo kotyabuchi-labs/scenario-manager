@@ -89,6 +89,19 @@ export const LoggedOutCategories: Story = {
   },
 };
 
+/** ログイン中に件数の取得だけが失敗すると、件数を出さずに分類を選べる */
+export const UnknownCategoryCounts: Story = {
+  name: '分類の件数の取得に失敗',
+  args: {
+    categoryCounts: {
+      all: 'unavailable',
+      fav: 'unavailable',
+      played: 'unavailable',
+      unplayed: 'unavailable',
+    },
+  },
+};
+
 /** システム・タグが少ない（「他N件を表示」が出ない）、タグなし */
 export const FewOptions: Story = {
   name: '選択肢が少ない',

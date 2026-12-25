@@ -12,6 +12,12 @@ export const LandingFooter = () => (
       <Link href="/about#sec-copyright" className={styles.footer_link}>
         権利表記
       </Link>
+      <Link href="/terms" className={styles.footer_link}>
+        利用規約
+      </Link>
+      <Link href="/privacy" className={styles.footer_link}>
+        プライバシーポリシー
+      </Link>
       <Link href="/feedback" className={styles.footer_link}>
         フィードバック
       </Link>

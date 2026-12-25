@@ -3,20 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as adapter from '../../adapter';
 import { createScenarioAction } from '../actions';
 
-import { getCurrentUser } from '@/db/currentUser';
-import { ok } from '@/types/result';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
+import { err, ok } from '@/types/result';
 
-import type { UserRow } from '@/db/helpers';
 import type { ScenarioFormValues } from '../_components/schema';
 
 vi.mock('../../adapter');
-vi.mock('@/db/currentUser');
+vi.mock('@/lib/currentUser');
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'auth' } } }) },
-  }),
-}));
 
 const VALUES: ScenarioFormValues = {
   name: '深海より還る声',
@@ -29,28 +24,16 @@ const VALUES: ScenarioFormValues = {
   distributeUrl: undefined,
 };
 
-/** 回数の制限は利用者ごとに数えるので、呼ぶたびに別の利用者にする。 */
-let viewerCount = 0;
-const signIn = (role: UserRow['role'] = 'MEMBER') => {
-  viewerCount += 1;
-  vi.mocked(getCurrentUser).mockResolvedValue(
-    ok({ userId: `action-viewer-${viewerCount}`, role } as UserRow),
-  );
-};
-
 const accepts = async (values: Partial<ScenarioFormValues>) => {
-  signIn();
   vi.mocked(adapter.createScenario).mockClear();
   expect(await createScenarioAction({ ...VALUES, ...values })).toEqual(
     ok({ scenarioId: 'created' }),
   );
   expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining(values),
-    `action-viewer-${viewerCount}`,
   );
 };
 const rejects = async (values: Partial<ScenarioFormValues>) => {
-  signIn();
   vi.mocked(adapter.createScenario).mockClear();
   expect(
     (await createScenarioAction({ ...VALUES, ...values })).success,
@@ -61,6 +44,7 @@ const rejects = async (values: Partial<ScenarioFormValues>) => {
 
 describe('createScenarioAction', () => {
   beforeEach(() => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
     vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
       ok({ isDuplicate: false }),
     );
@@ -113,6 +97,31 @@ describe('createScenarioAction', () => {
   );
 
   it(
+    'プレイ時間は1〜48時間（60〜2880分）だけを受け付ける',
+    { meta: { criteria: ['scenarios.new.validation.playtime-range'] } },
+    async () => {
+      await accepts({ minPlaytime: 60, maxPlaytime: 2880 });
+      await rejects({ minPlaytime: 59 });
+      await rejects({ minPlaytime: 59, maxPlaytime: 120 });
+      await rejects({ maxPlaytime: 59 });
+      await rejects({ minPlaytime: 2881 });
+      await rejects({ minPlaytime: 120, maxPlaytime: 2881 });
+    },
+  );
+
+  it(
+    '空白だけのシナリオ名を受け付けず、前後の空白は除いて保存する',
+    { meta: { criteria: ['scenarios.new.validation.name-blank-server'] } },
+    async () => {
+      for (const name of [' ', '　', ' \n\t　']) await rejects({ name });
+      await createScenarioAction({ ...VALUES, name: '　深海より 還る声 ' });
+      expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ name: '深海より 還る声' }),
+      );
+    },
+  );
+
+  it(
     '最小が最大より大きい人数と時間を受け付けない',
     { meta: { criteria: ['scenarios.new.validation.min-max-order-server'] } },
     async () => {
@@ -127,32 +136,32 @@ describe('createScenarioAction', () => {
     },
   );
 
+  // Error を返すと、本番では文言が画面に届かない
   it(
-    '運営は、同じ1時間に6件以上でも登録できる',
-    { meta: { criteria: ['scenarios.new.limit.moderator-exempt'] } },
+    '失敗の理由は Error ではなく文言だけのオブジェクトで返し、DB の文言はログにだけ残す',
+    { meta: { commonEvidence: ['scenario-create-rpc-failure'] } },
     async () => {
-      const createSeven = async () => {
-        const results: boolean[] = [];
-        for (let index = 0; index < 7; index += 1)
-          results.push(
-            (
-              await createScenarioAction({
-                ...VALUES,
-                name: `シナリオ${index}`,
-              })
-            ).success,
-          );
-        return results;
-      };
-      signIn('MODERATOR');
-      expect(await createSeven()).toEqual(Array(7).fill(true));
-      // 運営でなければ、同じ操作の6件目から止まる
-      signIn('MEMBER');
-      expect(await createSeven()).toEqual([
-        ...Array(5).fill(true),
-        false,
-        false,
-      ]);
+      const logError = vi.spyOn(getAppLogger(['app', 'scenarios']), 'error');
+      const dbError = err(new Error('duplicate key value'));
+      const withUrl = { ...VALUES, distributeUrl: 'https://booth.pm/items/1' };
+      const failed = err({ message: 'シナリオの作成に失敗しました' });
+
+      vi.mocked(adapter.createScenario).mockResolvedValueOnce(dbError);
+      expect(await createScenarioAction(VALUES)).toStrictEqual(failed);
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(),
+        dbError.success ? undefined : dbError.error,
+      );
+      vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValueOnce(
+        dbError,
+      );
+      expect(await createScenarioAction(withUrl)).toStrictEqual(failed);
+      vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValueOnce(
+        ok({ isDuplicate: true }),
+      );
+      expect(await createScenarioAction(withUrl)).toStrictEqual(
+        err({ message: 'この配布URLのシナリオは既に登録されています' }),
+      );
     },
   );
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { SignupModal } from '@/components/blocks/SignupModal';
@@ -13,6 +13,7 @@ export const SignupModalWrapper = () => {
   const { isNewUser, discordMeta, setUser } = useAuth();
   const { addMessage } = useSystemMessageActions();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleComplete = (registeredUser: RegisteredUser | null) => {
     if (discordMeta && !isNil(registeredUser)) {
@@ -29,6 +30,8 @@ export const SignupModalWrapper = () => {
   };
 
   if (!isNewUser || !discordMeta) return null;
+  // 登録の画面から新しいタブで開くので、登録の前でも読めるようにする
+  if (pathname === '/privacy' || pathname === '/terms') return null;
 
   return (
     <SignupModal

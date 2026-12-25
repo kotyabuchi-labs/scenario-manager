@@ -28,11 +28,6 @@
       "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
     },
     {
-      "path": "src/app/(main)/scenarios/new/__tests__/adapter.test.ts",
-      "reason": "DB fixtureを使い、シナリオの作成と関連データの保存を検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
       "path": "src/app/(main)/scenarios/new/__tests__/duplicateCheck.test.ts",
       "reason": "createDbClientを直接呼び、重複判定用の行を実DBへ挿入・削除する。",
       "legacyRisks": ["fixture準備とcleanupに直接のDB書込みがある"]
@@ -77,6 +72,10 @@
     {
       "path": "src/app/(main)/feedback/__tests__/feedbackNotifications.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、運営メモと送ったときの情報を運営だけに返す関数と、投稿の一覧・詳細の取得を検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
@@ -124,7 +123,7 @@
     },
     {
       "path": "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
-      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録Actionの保存と重複の拒否、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録ActionとRPCの保存・原子性・重複の拒否・回数の上限、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
@@ -143,6 +142,22 @@
       "reason": "所有fixtureと実利用者JWTで、参加申請取消Actionの本人行削除、拒否と他人行の保持を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailAccess.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、主催者でない人の保存・リンクの操作・完了の拒否と、キャラシのURLを確定した本人だけが変えられることを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionPhaseFlow.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと主催者のJWTで、フェーズの変更で受け付ける組み合わせと、開始時刻を過ぎたセッションを進行中にする定期処理を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと主催者のJWTで、詳細の保存が次の読み出しに出ること、残りの席・シナリオの変更・更新の競合・取り消しの規則、入力の拒否を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionParticipation.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWTで、募集中以外の申請・重ねての申請・他人の参加の書き換えの拒否と、辞退できる状態、締め切り後も残る申請を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、状態の変更Actionの保存・権限・許されない遷移と楽観的ロックの拒否を検証する。"
     },
@@ -153,6 +168,18 @@
     {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/approveApplication.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/applications/__tests__/keeperReplacement.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと主催者のJWTで、GM の枠の申請の承認で GM が決まる・入れ替わること、前の GM の参加・権限・通知を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、申請を承認・拒否できる人と状態、残りの席と同時の承認、参加上限の無いセッションの承認を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、スケジュールの提出と日程の確定の保存、権限と状態の拒否、時間帯の形と全置換、辞退と削除のあとの残り方を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/actions.integration.test.ts",
@@ -229,6 +256,10 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/components/blocks/SignupModal/__tests__/actions.test.ts",
+      "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、初回の登録Actionの失敗の理由と記録を検証する。"
+    },
+    {
       "path": "src/app/(main)/_components/DiscordDmPrompt/__tests__/actions.test.ts",
       "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、DM通知の確認への回答Actionの失敗の理由と記録を検証する。"
     },
@@ -263,6 +294,26 @@
     {
       "path": "src/app/(main)/scenarios/__tests__/adapter.test.ts",
       "reason": "Supabase SDKのfetchをvi.fnに固定し、お気に入りシナリオの検索条件を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/confirmPage.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の確定画面の操作とおすすめ候補を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/schedulePages.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の2画面を開ける人と取得の失敗の表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/scheduleConflict.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、保存のRPCが競合を返したときの、提出と確定の画面の案内を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/submitPage.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、スケジュールの提出画面の操作と表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/validation.test.ts",
+      "reason": "createDbClientを表の行とRPCだけを持つ代わりに差し替え、提出と確定のActionが拒否する入力と失敗の文言を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/__tests__/adapterWorkspace.test.ts",
@@ -301,8 +352,16 @@
       "reason": "Supabase SDKのfetchをvi.fnに固定し、本人の行の問い合わせがGETで送られることを検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/[id]/_components/scenarioDetailViewer.test.tsx",
+      "reason": "Supabase SDKは未ログインを表すエラーの型だけに使い、認証・利用者の問い合わせとシナリオの読み取りはvi.mockで差し替えて、詳細を読み込めないときの画面を検証する。"
+    },
+    {
       "path": "src/app/(main)/scenarios/new/_components/scenarioNew.test.tsx",
       "reason": "Supabase SDKは未ログインを表すエラーの型だけに使い、認証・利用者の問い合わせと保存はvi.mockで差し替えて、シナリオ登録の画面を検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/actions.test.ts",
+      "reason": "Supabase SDKは認証エラーの型を作るためだけに使い、認証とDBの応答はすべて差し替える。"
     }
   ]
 }

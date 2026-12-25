@@ -1,4 +1,5 @@
 import type { ScenarioRow, ScenarioSystemRow, TagRow } from '@/db/helpers';
+import type { ScenarioFormValues } from './new/_components/schema';
 import type { ScenarioCategory } from './searchParams';
 
 // 基本型
@@ -15,11 +16,14 @@ type ScenarioWithRelations = Scenario & {
   reviewCount?: number;
 };
 
+// 検索する範囲。端が無い側は制限なし
+type SearchRange = { min?: number; max?: number };
+
 // 検索パラメータ
 type SearchParams = {
   systemIds?: string[];
-  playerCount?: { min: number; max: number };
-  playtime?: { min: number; max: number };
+  playerCount?: SearchRange;
+  playtime?: SearchRange;
   tagIds?: string[];
   scenarioName?: string;
   authorName?: string;
@@ -35,12 +39,14 @@ type SearchParams = {
 // ソートオプション
 type SortOption = 'newest' | 'oldest' | 'playtime_asc' | 'playtime_desc';
 
-// 分類ごとの件数。取得できなかった値（未ログインの個人の分類、取得の失敗）は null
+// 分類ごとの件数。ログインしないと使えない分類は null、使えるが件数を取得できなかった分類は unavailable
+type ScenarioCategoryCount = number | 'unavailable' | null;
+
 type ScenarioCategoryCounts = {
-  all: number | null;
-  fav: number | null;
-  played: number | null;
-  unplayed: number | null;
+  all: ScenarioCategoryCount;
+  fav: ScenarioCategoryCount;
+  played: ScenarioCategoryCount;
+  unplayed: ScenarioCategoryCount;
 };
 
 type ScenarioListItem = ScenarioWithRelations &
@@ -54,23 +60,7 @@ type SearchResult = {
 };
 
 // シナリオ作成入力
-type CreateScenarioInput = {
-  name: string;
-  scenarioSystemId: string;
-  handoutType: 'NONE' | 'PUBLIC' | 'SECRET';
-  author?: string | undefined;
-  description?: string | undefined;
-  minPlayer?: number | undefined;
-  maxPlayer?: number | undefined;
-  minPlaytime?: number | undefined;
-  maxPlaytime?: number | undefined;
-  scenarioImageUrl?: string | undefined;
-  distributeUrl?: string | undefined;
-  tagIds?: string[];
-  sourceType?: 'manual' | 'booth' | 'talto';
-  sourceUrl?: string | undefined;
-  sourceFetchedAt?: string | undefined;
-};
+type CreateScenarioInput = Omit<ScenarioFormValues, 'scenarioImage'>;
 
 type CardTag = Pick<Tag, 'tagId' | 'name' | 'color'>;
 
@@ -85,7 +75,8 @@ type ScenarioCardData = Pick<
   | 'minPlaytime'
   | 'maxPlaytime'
 > & {
-  isFavorite: boolean;
+  /** 閲覧者のお気に入り。確認できなかったときは null（未登録と区別する） */
+  isFavorite: boolean | null;
   system: Pick<ScenarioSystem, 'name' | 'color'>;
   tags?: CardTag[];
   scenarioTags?: { tag: CardTag }[];
@@ -112,7 +103,9 @@ export type {
   ScenarioWithRelations,
   ScenarioListItem,
   SearchParams,
+  SearchRange,
   SortOption,
+  ScenarioCategoryCount,
   ScenarioCategoryCounts,
   SearchResult,
   CreateScenarioInput,

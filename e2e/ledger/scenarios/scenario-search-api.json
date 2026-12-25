@@ -39,6 +39,37 @@
         ]
       },
       {
+        "caseId": "scenario-search-words",
+        "title": "空白で区切った言葉は、順番や間の文字によらず、すべてをシナリオ名に含むものに絞る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.keyword.words-all"]
+      },
+      {
         "caseId": "scenario-search-selections",
         "title": "システムはどれか、タグはすべてに当てはまるものに絞り、除いたタグを持つものは外す",
         "status": "implemented",
@@ -136,7 +167,9 @@
         "satisfies": [
           "scenarios.browse.filter.players-overlap",
           "scenarios.browse.filter.playtime-overlap",
-          "scenarios.browse.filter.unset-range-included"
+          "scenarios.browse.filter.unset-range-included",
+          "scenarios.browse.filter.lower-only-unbounded",
+          "scenarios.browse.filter.upper-only-unbounded"
         ]
       },
       {

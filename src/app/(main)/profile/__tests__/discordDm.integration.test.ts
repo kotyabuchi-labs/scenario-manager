@@ -124,7 +124,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
 
           expect(await saveAs(fixture, 'anonymous', true)).toEqual({
             success: false,
-            error: { message: '認証されていません' },
+            error: { reason: 'unauthenticated', message: 'ログインが必要です' },
           });
           const rpc = await client.rpc('set_current_user_discord_dm', {
             p_enabled: true,

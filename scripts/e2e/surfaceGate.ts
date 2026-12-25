@@ -1,12 +1,9 @@
 import { isNil } from 'ramda';
 
 import { baselineSchema, checkBaseline, serializeBaseline } from './baseline';
-import { readSnapshotFile } from './gitSnapshot';
-import { serializeInventory } from './inventory';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
-  checkSurfaceMigration,
   checkSurfacePending,
   surfaceMigrationDigest,
   surfacePendingDigest,
@@ -16,19 +13,12 @@ import {
   assertSurfaceMigrationHistoryProof,
   SURFACE_MIGRATION_INTRODUCTION,
 } from './surfaceMigrationHistory';
-import {
-  captureSurfaceMigrationInventories,
-  resolveSurfaceMigrationOrigin,
-} from './surfaceMigrationObservation';
+import { resolveSurfaceMigrationOrigin } from './surfaceMigrationOrigin';
 import { replaySurfaceMigration } from './surfaceMigrationReplay';
 import {
   surfaceMigrationSchema,
   surfacePendingSchema,
 } from './surfaceMigrationSchema';
-import {
-  buildOldSurfacePending,
-  surfaceObservationDigest,
-} from './surfacePending';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import { readRevisionFile } from './trustedRevision';
 import { prepareVerificationDirectory } from './verificationContext';
@@ -45,7 +35,7 @@ import type {
   SurfaceMigrationOrigin,
   SurfaceMigrationRevisions,
   SurfaceV1Artifacts,
-} from './surfaceMigrationObservation';
+} from './surfaceMigrationOrigin';
 import type { SurfacePending } from './surfaceMigrationSchema';
 
 export const SURFACE_ARTIFACTS = {
@@ -123,14 +113,12 @@ export const readSurfaceMigrationHistoryAtRevision = (
 const migrationReceipt = (
   saved: SavedSurfaceState,
   origin: SurfaceMigrationOrigin | null,
-  snapshotDigest: string | null,
   surfaceMigrationHistory?: SurfaceMigrationHistoryProof,
 ) => ({
   surfacePendingDigest: surfacePendingDigest(saved.pending),
   surfaceMigrationDigest: surfaceMigrationDigest(saved.migration),
   observationBaseSha: saved.migration.observationBaseSha,
   surfaceMigrationOrigin: origin,
-  surfaceMigrationSnapshotDigest: snapshotDigest,
   ...(isNil(surfaceMigrationHistory) ? {} : { surfaceMigrationHistory }),
 });
 
@@ -142,11 +130,11 @@ const resolveMigrationOrigin = (input: SurfaceGateInput) =>
       .digest('hex'),
   });
 
-const migrationDirectory = (input: SurfaceGateInput, name: string) =>
+const historyDirectory = (input: SurfaceGateInput) =>
   input.directory ??
   join(
     prepareVerificationDirectory(input.root, randomBytes(6).toString('hex')),
-    name,
+    'surface-history',
   );
 
 const assertInitialCoreBaseline = (
@@ -159,46 +147,6 @@ const assertInitialCoreBaseline = (
     throw new Error(
       `UI初期移行のcore baselineが一致しません: ${JSON.stringify(issues)}`,
     );
-};
-
-const observeMigration = async (
-  input: SurfaceGateInput,
-  origin: SurfaceMigrationOrigin,
-) => {
-  const { artifacts, state } = input;
-  const observed = await captureSurfaceMigrationInventories({
-    ...input,
-    origin,
-    directory: migrationDirectory(input, 'surface-panda'),
-  });
-  if (
-    serializeInventory(observed.current) !== serializeInventory(state.inventory)
-  )
-    throw new Error(
-      'UI初期移行の固定inventoryと現在の静的検査が一致しません。',
-    );
-  const readWorking = (path: string) =>
-    readSnapshotFile(observed.capture, 'working', path)?.toString('utf8');
-  const head = baselineSchema.parse(
-    parseArtifact(readWorking(artifacts.baseline), artifacts.baseline),
-  );
-  assertInitialCoreBaseline(observed.oldCoreBaseline, head, state.baseline);
-  return {
-    readWorking,
-    snapshotDigest: observed.snapshotDigest,
-    expected: {
-      observationBaseSha: origin.observationBaseSha,
-      ruleDigest: SURFACE_RULE_DIGEST,
-      old: {
-        observationDigest: surfaceObservationDigest(observed.old),
-        pending: buildOldSurfacePending(observed.old, observed.oldLedger),
-      },
-      current: {
-        observationDigest: surfaceObservationDigest(observed.current),
-        pending: state.surfacePending,
-      },
-    },
-  };
 };
 
 const checkHistoricalMigration = async (
@@ -231,37 +179,27 @@ const checkHistoricalMigration = async (
   const proof = assertSurfaceMigrationHistoryProof(
     await replaySurfaceMigration({
       root,
-      directory: migrationDirectory(input, 'surface-history'),
+      directory: historyDirectory(input),
       ...(isNil(signal) ? {} : { signal }),
     }),
     introduced,
     baseline,
   );
-  return migrationReceipt(saved, origin, null, proof);
+  return migrationReceipt(saved, origin, proof);
 };
 
 /** 静的検査のUI証跡と、承認の照合に必要な追加診断を返す。 */
 export const checkSurfaceState = async (input: SurfaceGateInput) => {
   const { root, revisions, state } = input;
   const base = readSurfaceStateAtRevision(root, revisions.base);
-  if (isNil(base)) {
-    const origin = resolveMigrationOrigin(input);
-    if (origin.kind === 'approved-bootstrap-origin')
-      return {
-        receipt: await checkHistoricalMigration(input, origin),
-        addedDiagnostics: [],
-      };
-    const { expected, readWorking, snapshotDigest } = await observeMigration(
-      input,
-      origin,
-    );
-    const saved = parseSurfaceArtifacts(readWorking);
-    checkSurfaceMigration({ ...expected, saved });
+  if (isNil(base))
     return {
-      receipt: migrationReceipt(saved, origin, snapshotDigest),
+      receipt: await checkHistoricalMigration(
+        input,
+        resolveMigrationOrigin(input),
+      ),
       addedDiagnostics: [],
     };
-  }
   if (base.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('移行時に固定したUI必須化の規則が変わっています。');
   const saved = parseSurfaceArtifacts((path) => readArtifact(root, path));
@@ -276,11 +214,9 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
       analysis: state.inventory.surfaceAnalysis,
       surfaceChanges: state.surfaceChanges,
     }),
-    ...(revisions.eventPolicy?.staticBase.kind === 'push-bootstrap'
-      ? {}
-      : { allowDiagnostics: true }),
+    allowDiagnostics: true,
   });
-  return { receipt: migrationReceipt(saved, null, null), addedDiagnostics };
+  return { receipt: migrationReceipt(saved, null), addedDiagnostics };
 };
 
 type SurfaceGateReceipt = ReturnType<typeof migrationReceipt>;

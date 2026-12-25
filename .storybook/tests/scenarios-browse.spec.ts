@@ -293,18 +293,31 @@ test(
     ],
   },
   async ({ page }) => {
-    await test.step('空の一覧の「シナリオを登録する」で登録方法のリンクを並べたダイアログが開き、Escで閉じる', async () => {
+    await test.step('空の一覧の「シナリオを登録する」は、登録の画面へのリンクになる', async () => {
       await openStory(page, 'pages-scenarios-一覧--empty');
-      const open = page.getByRole('button', { name: 'シナリオを登録する' });
-      const dialog = page.getByRole('dialog', { name: 'シナリオを登録' });
-      await open.click();
-      await expect(dialog).toBeVisible();
-      const manual = dialog.getByRole('link', { name: '手動で入力' });
-      const fromUrl = dialog.getByRole('link', { name: 'URLから読み込む' });
-      await expect(manual).toHaveAttribute('href', '/scenarios/new');
-      await expect(fromUrl).toHaveAttribute('href', '/scenarios/import');
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
+      await expect(
+        page.getByRole('link', { name: 'シナリオを登録する' }),
+      ).toHaveAttribute('href', '/scenarios/new');
+    });
+
+    await test.step('お気に入りの状態だけを確認できない一覧は、カードを残してお気に入りを出さず、「再試行」で状態が出る', async () => {
+      for (const story of ['favorite-unknown', 'mobile-favorite-unknown']) {
+        await openStory(
+          page,
+          `pages-scenarios-一覧--${story}`,
+          story === 'favorite-unknown' ? desktop : mobile,
+        );
+        const alert = page.getByRole('alert').filter({
+          hasText: 'お気に入りの状態を確認できませんでした',
+        });
+        const favorites = page.getByRole('button', { name: /をお気に入り$/ });
+        await expect(alert).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('a[data-scenario-id]')).toHaveCount(3);
+        await expect(favorites).toHaveCount(0);
+        await alert.getByRole('button', { name: '再試行' }).click();
+        await expect(alert).toHaveCount(0);
+        await expect(favorites).toHaveCount(3);
+      }
     });
 
     await test.step('取得に失敗した一覧の「再試行」で、一覧が出る', async () => {

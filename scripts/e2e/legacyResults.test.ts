@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
-import { legacyManifestSchema } from './legacy';
+import {
+  createLegacyManifestFixture,
+  currentLegacyFixture,
+} from './fixtures/legacyManifest';
 import {
   aggregateLegacyResults,
   parseLegacyProjectResults,
 } from './legacyResults';
-import { createLegacySelection } from './legacySelection';
+import {
+  createLegacySelection,
+  isRegisteredLegacyEntry,
+} from './legacySelection';
 
 import type {
   JSONReportSpec,
@@ -14,39 +19,23 @@ import type {
   JSONReportTest,
 } from 'playwright/types/testReporter';
 
-const { legacy, execution } = readLegacyRevisionFixture();
+const PROJECTS = [
+  'chromium',
+  'mobile-chrome',
+  'chromium-auth',
+  'mobile-chrome-auth',
+];
+const legacy = createLegacyManifestFixture();
 const input = () => ({
   legacy: structuredClone(legacy),
-  execution: structuredClone(execution),
-  currentLegacy: legacyManifestSchema.parse({
-    ...structuredClone(legacy),
-    registered: structuredClone(
-      legacy.registered.filter((entry) => entry.profile === 'app'),
-    ),
-    setups: [],
-  }),
+  currentLegacy: currentLegacyFixture(legacy),
   project: 'chromium',
 });
 const reportFor = (project: string) => {
   const value = { ...input(), project };
   const selection = createLegacySelection(value);
-  let expected = 0;
-  let skipped = 0;
   const suites: JSONReportSuite[] = selection.entries.map((entry) => {
-    const disposition = execution.entries.find(
-      (item) => item.key === entry.key,
-    );
-    if (!disposition) throw new Error('実行先が空です。');
-    const isSkipped =
-      disposition.disposition === 'existing-skip' ||
-      disposition.disposition === 'existing-fixme';
-    if (isSkipped) skipped += 1;
-    else expected += 1;
-    const annotations = (
-      'expectedAnnotation' in disposition
-        ? [disposition.expectedAnnotation]
-        : entry.annotations
-    ).map(({ type, description }) =>
+    const annotations = entry.annotations.map(({ type, description }) =>
       typeof description === 'string' ? { type, description } : { type },
     );
     const file = entry.file.slice(4);
@@ -78,25 +67,24 @@ const reportFor = (project: string) => {
       column: 1,
       id: entry.key,
       ok: true,
-      tags:
-        disposition.disposition === 'replacement'
-          ? [
-              `case:${disposition.replacement.caseId}`,
-              `variant:${disposition.replacement.variant}`,
-              `binding:${disposition.replacement.binding}`,
-            ]
-          : [],
+      tags: isRegisteredLegacyEntry(entry)
+        ? [
+            `case:${entry.caseId}`,
+            `variant:${entry.variant}`,
+            `binding:${entry.binding}`,
+          ]
+        : [],
       tests: [
         {
           projectName: project,
           projectId: project,
           timeout: 30000,
-          status: isSkipped ? 'skipped' : 'expected',
-          expectedStatus: isSkipped ? 'skipped' : 'passed',
+          status: 'expected',
+          expectedStatus: 'passed',
           annotations,
           results: [
             {
-              status: isSkipped ? 'skipped' : 'passed',
+              status: 'passed',
               retry: 0,
               errors: [],
               error: undefined,
@@ -121,7 +109,12 @@ const reportFor = (project: string) => {
     },
     suites,
     errors: [] as unknown[],
-    stats: { expected, skipped, unexpected: 0, flaky: 0 },
+    stats: {
+      expected: selection.entries.length,
+      skipped: 0,
+      unexpected: 0,
+      flaky: 0,
+    },
   };
   const firstSuite = suites[0];
   if (!firstSuite) throw new Error('reportが空です。');
@@ -157,24 +150,24 @@ const withLocation = (test: JSONReportTest, location: unknown) => {
     }));
 };
 
+// 実行を省かない注記。locationの正規化を、成功の結果で確かめるために付ける。
+const withNote = (test: JSONReportTest) => {
+  test.annotations = [{ type: 'issue', description: '#1' }];
+  for (const attempt of test.results)
+    attempt.annotations = [{ type: 'issue', description: '#1' }];
+};
+
 describe('旧test公式JSON結果の照合', () => {
-  it('replacement成功には新本文と旧originの対応を保持する', () => {
+  it('選んだ登録の成功を、現在の目録のfingerprintとともに返す', () => {
     const { value, report } = reportFor('chromium-auth');
     const results = parseLegacyProjectResults({ ...value, report });
-    const replaced = results.filter(
-      (result) => result.originFingerprint !== undefined,
-    );
-    expect(replaced).toHaveLength(9);
-    for (const result of replaced) {
-      expect(result.fingerprint).not.toBe(result.originFingerprint);
+    expect(results).toHaveLength(2);
+    for (const result of results) {
+      expect(result.status).toBe('passed');
       expect(
         value.currentLegacy.registered.find((entry) => entry.key === result.key)
           ?.fingerprint,
       ).toBe(result.fingerprint);
-      expect(
-        execution.entries.find((entry) => entry.key === result.key)
-          ?.fingerprint,
-      ).toBe(result.originFingerprint);
     }
   });
 
@@ -185,12 +178,12 @@ describe('旧test公式JSON結果の照合', () => {
     'binding',
     'duplicate',
     'leading-at',
-  ] as const)('replacement reportの%sタグ改変を拒否する', (mode) => {
+  ] as const)('登録済みreportの%sタグ改変を拒否する', (mode) => {
     const { value, report } = reportFor('chromium-auth');
     const spec = reportSpecs(report.suites).find((entry) =>
       entry.tags.some((tag) => tag.startsWith('case:')),
     );
-    if (!spec) throw new Error('replacement reportが空です。');
+    if (!spec) throw new Error('登録済みreportが空です。');
     if (mode === 'missing') spec.tags = [];
     else if (mode === 'duplicate') spec.tags.push('case:duplicate');
     else if (mode === 'leading-at')
@@ -201,22 +194,19 @@ describe('旧test公式JSON結果の照合', () => {
       );
     expect(() => parseLegacyProjectResults({ ...value, report })).toThrow();
   });
-  it('Playwright 1.57のlocation付き既存skipを正規化しmobileの48成功+9skipを受理する', () => {
+  it('Playwright 1.57のlocation付きannotationを正規化して受理する', () => {
     const { value, report } = reportFor('mobile-chrome');
-    for (const test of reportTests(report.suites))
+    for (const test of reportTests(report.suites)) {
+      withNote(test);
       withLocation(test, {
-        file: 'C:\\worktree\\e2e\\scenarios\\routing.spec.ts',
+        file: 'C:\\worktree\\e2e\\smoke.spec.ts',
         line: 8,
         column: 10,
       });
+    }
     const results = parseLegacyProjectResults({ ...value, report });
-    expect(results).toHaveLength(57);
-    expect(results.filter((result) => result.status === 'passed')).toHaveLength(
-      48,
-    );
-    expect(
-      results.filter((result) => result.status === 'skipped'),
-    ).toHaveLength(9);
+    expect(results).toHaveLength(3);
+    expect(results.every((result) => result.status === 'passed')).toBe(true);
     expect(
       results
         .flatMap((result) => result.annotations)
@@ -237,21 +227,19 @@ describe('旧test公式JSON結果の照合', () => {
     ].map((location) => ({ location })),
   )('不正なannotation locationを拒否する: $location', ({ location }) => {
     const { value, report } = reportFor('mobile-chrome');
-    const test = reportTests(report.suites).find(
-      (test) => test.status === 'skipped',
-    );
-    if (!test) throw new Error('skip fixtureがありません。');
+    const test = reportTests(report.suites)[0];
+    if (!test) throw new Error('reportが空です。');
+    withNote(test);
     withLocation(test, location);
     expect(() => parseLegacyProjectResults({ ...value, report })).toThrow();
   });
 
   it('location正規化後もtestとattemptのannotation identity不一致を拒否する', () => {
     const { value, report } = reportFor('mobile-chrome');
-    const test = reportTests(report.suites).find(
-      (test) => test.status === 'skipped',
-    );
+    const test = reportTests(report.suites)[0];
     const attempt = test?.results[0];
-    if (!test || !attempt) throw new Error('skip fixtureがありません。');
+    if (!test || !attempt) throw new Error('reportが空です。');
+    withNote(test);
     withLocation(test, { file: '/repo/e2e/test.spec.ts', line: 8, column: 10 });
     attempt.annotations = attempt.annotations.map((annotation) => ({
       ...annotation,
@@ -262,37 +250,33 @@ describe('旧test公式JSON結果の照合', () => {
     );
   });
 
-  it('未知のannotation種別を既存skipとして正規化しない', () => {
-    const { value, report } = reportFor('mobile-chrome');
-    const test = reportTests(report.suites).find(
-      (test) => test.status === 'skipped',
-    );
-    if (!test) throw new Error('skip fixtureがありません。');
-    test.annotations = test.annotations.map((annotation) => ({
-      ...annotation,
-      type: 'unknown-skip',
-    }));
-    for (const attempt of test.results)
-      attempt.annotations = test.annotations.map((annotation) => ({
-        ...annotation,
-      }));
-    withLocation(test, { file: '/repo/e2e/test.spec.ts', line: 8, column: 10 });
+  it.each([
+    'skip',
+    'fixme',
+  ] as const)('%sで省いた登録を成功に数えない', (type) => {
+    const { value, report, test, attempt } = reportFor('chromium');
+    test.status = 'skipped';
+    test.expectedStatus = 'skipped';
+    test.annotations = [{ type }];
+    attempt.status = 'skipped';
+    attempt.annotations = [{ type }];
+    report.stats.expected -= 1;
+    report.stats.skipped += 1;
     expect(() => parseLegacyProjectResults({ ...value, report })).toThrow(
-      'project結果',
+      'RESULT_FAILED',
     );
   });
-  it('各project単独の部分結果を検証し、全4project330件を集約する', () => {
-    const projects = [
-      ...new Set(legacy.tests.map((entry) => entry.project)),
-    ].map((project) => {
+
+  it('各project単独の部分結果を検証し、全4project10件を集約する', () => {
+    const projects = PROJECTS.map((project) => {
       const { value, report } = reportFor(project);
       return {
         project,
         results: parseLegacyProjectResults({ ...value, report }),
       };
     });
-    expect(projects[0]?.results.length).toBeLessThan(330);
-    expect(aggregateLegacyResults({ ...input(), projects })).toHaveLength(330);
+    expect(projects[0]?.results).toHaveLength(3);
+    expect(aggregateLegacyResults({ ...input(), projects })).toHaveLength(10);
     expect(() =>
       aggregateLegacyResults({ ...input(), projects: projects.slice(0, 1) }),
     ).toThrow('全project');
@@ -302,6 +286,34 @@ describe('旧test公式JSON結果の照合', () => {
         projects: [...projects, ...projects.slice(0, 1)],
       }),
     ).toThrow('重複');
+  });
+
+  it.each([
+    ['duplicate', 'DUPLICATE_RESULT'],
+    ['other-project', 'UNKNOWN_RESULT'],
+    ['fingerprint', 'RESULT_FINGERPRINT_MISMATCH'],
+    ['failed', 'RESULT_FAILED'],
+    ['missing', 'RESULT_MISSING'],
+  ] as const)('集約する結果の%sを、codeで示して拒否する', (mode, code) => {
+    const projects = PROJECTS.map((project) => {
+      const { value, report } = reportFor(project);
+      return {
+        project,
+        results: parseLegacyProjectResults({ ...value, report }),
+      };
+    });
+    const [first, second] = projects;
+    const row = first?.results[0];
+    const other = second?.results[0];
+    if (!first || !row || !other) throw new Error('fixture不足');
+    if (mode === 'duplicate') first.results.push({ ...row });
+    if (mode === 'other-project') first.results.push({ ...other });
+    if (mode === 'fingerprint') row.fingerprint = '0'.repeat(64);
+    if (mode === 'failed') row.status = 'failed';
+    if (mode === 'missing') first.results.shift();
+    expect(() => aggregateLegacyResults({ ...input(), projects })).toThrow(
+      code,
+    );
   });
 
   it('CIの指定projectだけを検査し、欠落・重複・他projectを拒否する', () => {
@@ -389,54 +401,11 @@ describe('旧test公式JSON結果の照合', () => {
 
   it('reportにfingerprintがなくても現在discoveryの不一致を拒否する', () => {
     const { value, report } = reportFor('chromium');
-    const first = value.currentLegacy.tests[0];
+    const first = value.currentLegacy.registered[0];
     if (!first) throw new Error('fixtureが空です。');
     first.fingerprint = '0'.repeat(64);
     expect(() => parseLegacyProjectResults({ ...value, report })).toThrow(
       'identity/本文/状態',
-    );
-  });
-
-  it('deferred結果をlocal成功に混ぜない', () => {
-    const { value, report, spec } = reportFor('chromium-auth');
-    const deferred = execution.entries.find(
-      (entry) =>
-        entry.disposition === 'deferred-live' &&
-        legacy.tests.some(
-          (original) =>
-            original.key === entry.key && original.project === value.project,
-        ),
-    );
-    const original = legacy.tests.find((entry) => entry.key === deferred?.key);
-    if (!original) throw new Error('deferredが空です。');
-    const file = original.file.slice(4);
-    const root: JSONReportSuite = {
-      title: file,
-      file,
-      line: 0,
-      column: 0,
-      specs: [],
-      suites: [],
-    };
-    let current = root;
-    for (const title of original.titlePath.slice(0, -1)) {
-      const child: JSONReportSuite = {
-        title,
-        file,
-        line: 1,
-        column: 1,
-        specs: [],
-        suites: [],
-      };
-      current.suites = [child];
-      current = child;
-    }
-    spec.file = file;
-    spec.title = original.titlePath.at(-1) ?? '';
-    current.specs = [spec];
-    report.suites[0] = root;
-    expect(() => parseLegacyProjectResults({ ...value, report })).toThrow(
-      'deferred',
     );
   });
 });

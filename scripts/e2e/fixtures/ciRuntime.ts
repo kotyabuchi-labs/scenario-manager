@@ -12,7 +12,9 @@ import { snapshotFixture } from './selection';
 
 /** 実runnerを使わず、正規の計画と実行したshardの成功証拠を用意する。 */
 const runtimeFrom = <
-  F extends ReturnType<typeof ciPartitionSkippedLegacyFixture>,
+  F extends
+    | ReturnType<typeof ciPartitionArtifactsFixture>
+    | ReturnType<typeof ciPartitionSkippedLegacyFixture>,
 >(
   fixture: F,
 ) => {
@@ -39,10 +41,7 @@ const runtimeFrom = <
     },
   });
   const discoveries = ['app', 'isolated', 'storybook'].map((profile) => {
-    const tests = [
-      ...fixture.fullPlan.requirements,
-      ...fixture.fullPlan.allowedExtraTests,
-    ]
+    const tests = fixture.fullPlan.requirements
       .filter((entry) => entry.profile === profile)
       .map(({ test }) => test);
     return discoverySchema.parse({
@@ -93,17 +92,17 @@ const runtimeFrom = <
     prepared: {
       plan: fixture.fullPlan,
       inputs: initial.inputs,
-      scheduleExpected: [
-        {
-          test: fixture.isolatedRow.test,
+      scheduleExpected: fixture.fullPlan.requirements
+        .filter(({ profile }) => profile === 'isolated')
+        .map(({ test, execution }) => ({
+          test,
           caseId: 'isolated-business',
-          variant: fixture.isolatedRow.execution?.variant ?? 'default',
+          variant: execution?.variant ?? 'default',
           binding: 'main',
           fixture: 'schedule' as const,
           operator: 'creator-only',
           observer: undefined,
-        },
-      ],
+        })),
       integrationExpected: [],
       ledger: fixture.ledger,
       legacy: fixture.legacy,
@@ -113,7 +112,7 @@ const runtimeFrom = <
   };
 };
 
-/** legacy-localも流したPRの実行環境。 */
+/** legacy-localも流した全件の実行環境。 */
 export const ciRuntimeFixture = () =>
   runtimeFrom(ciPartitionArtifactsFixture());
 

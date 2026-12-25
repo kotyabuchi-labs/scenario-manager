@@ -90,7 +90,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.access.phase-manager-only",
+          "sessions.detail.access.phase-requires-login"
+        ]
       },
       {
         "caseId": "session-phase-update-invalid",
@@ -133,6 +137,76 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "session-phase-transitions",
+        "title": "主催者の操作では、決まった順か中止にだけ変えられ、それ以外は受け付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.rule.phase-transitions"]
+      },
+      {
+        "caseId": "session-phase-auto-start",
+        "title": "確定した日程の開始時刻を過ぎた募集中と準備中のセッションだけが進行中になり、主催者が完了にできる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.rule.phase-transitions",
+          "sessions.detail.rule.auto-start"
+        ]
       }
     ]
   }

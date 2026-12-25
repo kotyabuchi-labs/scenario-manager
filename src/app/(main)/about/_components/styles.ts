@@ -9,19 +9,6 @@ const surface = {
   borderColor: 'border.subtle',
 } as const;
 
-export const about_panel = css({
-  flex: '1',
-  px: { base: '4', md: '6', lg: '8' },
-  py: { base: '8', lg: '12' },
-  lg: {
-    bg: 'bg.panel',
-    borderRadius: '3xl-plus',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'border.panel',
-  },
-});
-
 export const about_frame = css({
   display: 'flex',
   alignItems: 'flex-start',
@@ -39,12 +26,6 @@ export const about_article = css({
   color: 'text.body',
 });
 
-export const about_header = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3.5',
-});
-
 export const about_logo = css({
   display: 'grid',
   placeItems: 'center',
@@ -53,30 +34,6 @@ export const about_logo = css({
   bg: 'bg.selectedStrong',
   color: 'text.white',
   '& svg': { boxSize: '7' },
-});
-
-export const about_title = css({
-  fontSize: { base: '2xl', md: '3xl' },
-  fontWeight: 'bold',
-  color: 'text.title',
-});
-
-export const about_intro = css({
-  fontSize: { base: 'md', md: 'lg' },
-  lineHeight: 'relaxed',
-});
-
-export const about_section = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3.5',
-  scrollMarginTop: '6',
-});
-
-export const about_sectionTitle = css({
-  fontSize: 'xl',
-  fontWeight: 'semibold',
-  color: 'text.title',
 });
 
 export const about_featureList = css({
@@ -152,6 +109,13 @@ export const about_contact = css({
   lineHeight: 'relaxed',
   '& p': { flex: '1' },
   '& a': { flexShrink: '0' },
+});
+
+export const about_policyLinks = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '2',
 });
 
 export const about_copyright = css({

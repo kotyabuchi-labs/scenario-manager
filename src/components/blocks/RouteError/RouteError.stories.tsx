@@ -14,3 +14,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+
+export const Pending: Story = { name: '再試行中', args: { pending: true } };

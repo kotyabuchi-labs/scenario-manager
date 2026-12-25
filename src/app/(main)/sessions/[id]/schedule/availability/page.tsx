@@ -1,21 +1,20 @@
 import { notFound, redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { isSessionManager } from '../../../participantAdapter';
 import {
   canSubmitAvailabilityInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
 import { SubmitAvailabilityPageContent } from './_components/SubmitAvailabilityPageContent';
 import { saveAvailabilityTimeBlocksAction } from './actions';
-import { getAvailabilityWorkspaceData } from './adapter';
+import { canSubmitAvailability, getAvailabilityWorkspaceData } from './adapter';
 
+import { PermissionCheckError } from '@/app/(main)/sessions/_components/PermissionCheckError';
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
-import { ParticipantStatuses } from '@/db/enum';
 import { getPageViewerId } from '@/lib/pageViewerId';
-import { createDbClient } from '@/lib/supabase/server';
 
+import type { LastSavedAt } from '../scheduleConflict';
 import type { AvailabilityTimeBlockInput } from './interface';
 
 export const metadata = {
@@ -25,26 +24,6 @@ export const metadata = {
 type PageProps = {
   params: Promise<{ id: string }>;
   searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
-};
-
-const canViewAvailabilityPage = async (
-  sessionId: string,
-  userId: string,
-): Promise<boolean> => {
-  const dbClient = await createDbClient();
-
-  const [{ data: participant }, isManager] = await Promise.all([
-    dbClient
-      .from('session_participants')
-      .select('user_id')
-      .eq('session_id', sessionId)
-      .eq('user_id', userId)
-      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-      .maybeSingle(),
-    isSessionManager(sessionId, userId),
-  ]);
-
-  return !isNil(participant) || isManager;
 };
 
 export default async function AvailabilityPage({
@@ -71,15 +50,19 @@ export default async function AvailabilityPage({
     );
   }
 
-  const hasPermission = await canViewAvailabilityPage(id, currentUserId);
+  let hasPermission: boolean;
+  try {
+    hasPermission = await canSubmitAvailability(id, currentUserId);
+  } catch {
+    return <PermissionCheckError />;
+  }
   if (!hasPermission) {
     redirect(detailReturnTo);
   }
 
   const phasesResult = await getSchedulingPhases(id);
-  if (!phasesResult.success) {
-    notFound();
-  }
+  // 取得の失敗を「見つからない」と区別し、sessions/error.tsx で再試行できるようにする
+  if (!phasesResult.success) throw phasesResult.error;
   if (
     !canSubmitAvailabilityInCurrentPhase(
       phasesResult.data.sessionPhase,
@@ -90,15 +73,14 @@ export default async function AvailabilityPage({
   }
 
   const workspaceResult = await getAvailabilityWorkspaceData(id, currentUserId);
-  if (!workspaceResult.success) {
-    notFound();
-  }
+  if (!workspaceResult.success) throw workspaceResult.error;
 
   async function saveTimeBlocksServerAction(
     timeBlocks: AvailabilityTimeBlockInput[],
+    lastSavedAt: LastSavedAt,
   ) {
     'use server';
-    return saveAvailabilityTimeBlocksAction(id, { timeBlocks });
+    return saveAvailabilityTimeBlocksAction(id, { timeBlocks, lastSavedAt });
   }
 
   return (

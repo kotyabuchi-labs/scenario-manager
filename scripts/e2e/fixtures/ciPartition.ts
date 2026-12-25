@@ -12,7 +12,6 @@ import { verificationFixture } from './verification';
 import { createHash } from 'node:crypto';
 
 import type {
-  VerificationExtraTest,
   VerificationPlan,
   VerificationRequirement,
 } from '../verificationSchema';
@@ -31,11 +30,8 @@ const bootstrapTitles = [
   ['アクセシビリティ', 'シナリオ詳細ページにa11y違反がない'],
 ];
 
-/** smokeMode='case' は、固定 smoke を app smoke の case に結んだ head を作る。比較元は旧testのまま。 */
-export const ciPartitionFixture = (
-  isBootstrap = false,
-  smokeMode: 'local' | 'case' = 'local',
-) => {
+/** 固定 smoke を app smoke の case に結んだ head を作る。比較元（reference）は旧testのまま。 */
+export const ciPartitionFixture = (isBootstrap = false) => {
   const existing = verificationFixture();
   const template = existing.plan.requirements.find(
     ({ kind }) => kind === 'business',
@@ -145,38 +141,27 @@ export const ciPartitionFixture = (
       },
     ],
   });
-  const extras: VerificationExtraTest[] = ['chromium', 'mobile-chrome'].flatMap(
-    (project) =>
-      Array.from({ length: 7 }, (_, index) => {
-        const test = {
-          ...appRow.test,
-          file: 'e2e/smoke.spec.ts',
-          titlePath: isBootstrap
-            ? [...(bootstrapTitles[index] ?? [])]
-            : [`smoke-${index}`],
-          testId: `${project}-smoke-${index}`,
-          project,
-          tags: [],
-        };
-        return {
-          key: verificationTestKey('app', test),
-          profile: 'app',
-          runtime: 'next-production',
-          test,
-          legacy: {
-            key: legacyKey('app', test),
-            disposition: 'local',
-            fingerprint: 'a'.repeat(64),
-          },
-        };
-      }),
+  const smokeTests = ['chromium', 'mobile-chrome'].flatMap((project) =>
+    Array.from({ length: 7 }, (_, index) => {
+      const test = {
+        ...appRow.test,
+        file: 'e2e/smoke.spec.ts',
+        titlePath: isBootstrap
+          ? [...(bootstrapTitles[index] ?? [])]
+          : [`smoke-${index}`],
+        testId: `${project}-smoke-${index}`,
+        project,
+        tags: [],
+      };
+      return test;
+    }),
   );
   const legacy = legacyManifestSchema.parse({
     schemaVersion: 1,
-    tests: extras.map(({ test, profile, legacy }) => ({
-      profile,
-      key: legacy.key,
-      fingerprint: legacy.fingerprint,
+    tests: smokeTests.map((test) => ({
+      profile: 'app',
+      key: legacyKey('app', test),
+      fingerprint: 'a'.repeat(64),
       serialGroup: null,
       file: test.file,
       titlePath: test.titlePath,
@@ -206,55 +191,45 @@ export const ciPartitionFixture = (
     groups: [],
   });
   const reference = structuredClone(legacy);
-  const smokeRows: VerificationRequirement[] =
-    smokeMode === 'case'
-      ? extras.map(({ test }, index) => {
-          const variant = `smoke-${index % 7}`;
-          const execution = { ...appExecution, project: test.project, variant };
-          const tagged = {
-            ...test,
-            annotations: [...test.annotations],
-            tags: [
-              `@case:${APP_SMOKE_CASE}`,
-              `@variant:${variant}`,
-              '@binding:main',
-            ],
-          };
-          return {
-            ...appRow,
-            test: tagged,
-            execution,
-            key: verificationTestKey('app', tagged),
-            claim: { caseId: APP_SMOKE_CASE, variant, binding: 'main' },
-          };
-        })
-      : [];
-  if (smokeMode === 'case') {
-    legacy.registered.push(
-      ...legacy.tests.map((entry, index) => ({
-        ...entry,
-        caseId: APP_SMOKE_CASE,
-        variant: `smoke-${index % 7}`,
-        binding: 'main',
-      })),
-    );
-    legacy.tests = [];
-    const [scenario] = ledger.scenarios;
-    const [appCase] = scenario?.cases ?? [];
-    if (isNil(scenario) || isNil(appCase)) throw new Error('fixture不足');
-    scenario.cases.push({
-      ...appCase,
+  const smokeRows: VerificationRequirement[] = smokeTests.map((test, index) => {
+    const variant = `smoke-${index % 7}`;
+    const execution = { ...appExecution, project: test.project, variant };
+    const tagged = {
+      ...test,
+      annotations: [...test.annotations],
+      tags: [`@case:${APP_SMOKE_CASE}`, `@variant:${variant}`, '@binding:main'],
+    };
+    return {
+      ...appRow,
+      test: tagged,
+      execution,
+      key: verificationTestKey('app', tagged),
+      claim: { caseId: APP_SMOKE_CASE, variant, binding: 'main' },
+    };
+  });
+  legacy.registered.push(
+    ...legacy.tests.map((entry, index) => ({
+      ...entry,
       caseId: APP_SMOKE_CASE,
-      executions: smokeRows.map(({ execution }) => {
-        if (isNil(execution)) throw new Error('fixture不足');
-        return execution;
-      }),
-    });
-  }
+      variant: `smoke-${index % 7}`,
+      binding: 'main',
+    })),
+  );
+  legacy.tests = [];
+  const [scenario] = ledger.scenarios;
+  const [appCase] = scenario?.cases ?? [];
+  if (isNil(scenario) || isNil(appCase)) throw new Error('fixture不足');
+  scenario.cases.push({
+    ...appCase,
+    caseId: APP_SMOKE_CASE,
+    executions: smokeRows.map(({ execution }) => {
+      if (isNil(execution)) throw new Error('fixture不足');
+      return execution;
+    }),
+  });
   const fullPlan: VerificationPlan = {
     schemaVersion: 1,
     requirements: [appRow, storyRow, isolatedRow, ...smokeRows],
-    allowedExtraTests: smokeMode === 'case' ? [] : extras,
   };
   const staticBaseSha = 'a'.repeat(40);
   const eventPolicy = githubEventPolicySchema.parse({
@@ -265,12 +240,12 @@ export const ciPartitionFixture = (
     eventRef: 'refs/pull/42/merge',
     staticBase: { kind: 'comparison', sha: staticBaseSha },
     impactBase: 'c'.repeat(40),
-    execution: 'changed-plus-smoke',
+    execution: 'direct-plus-smoke',
   });
   const snapshotDigest = 'c'.repeat(64);
   const changeDecision = selectionDecisionSchema.parse({
     schemaVersion: 1,
-    mode: 'docs-only',
+    mode: 'direct',
     snapshotDigest,
     base: eventPolicy.impactBase,
     head: eventPolicy.head,
@@ -314,8 +289,8 @@ export const ciPartitionFixture = (
   };
 };
 
-/** develop のキュー（static-only）の入力。差分判断は持たない。 */
-export const developQueueFixture = () => {
+/** マージキュー（static-only）の入力。差分判断は持たない。 */
+export const mergeQueueFixture = () => {
   const input = ciPartitionFixture();
   const eventPolicy = githubEventPolicySchema.parse({
     ...input.eventPolicy,
@@ -327,22 +302,31 @@ export const developQueueFixture = () => {
   return { ...input, eventPolicy, changeDecision: null };
 };
 
-/** develop 向けの PR（direct-plus-smoke）の入力。広げなかった理由を1件持つ。 */
-export const directFixture = () => {
+/** 全件の実行（workflow_dispatch）の入力。差分判断は持たない。 */
+export const fullRunFixture = () => {
   const input = ciPartitionFixture();
   const eventPolicy = githubEventPolicySchema.parse({
     ...input.eventPolicy,
-    execution: 'direct-plus-smoke',
+    event: 'workflow_dispatch',
+    eventRef: 'refs/heads/develop',
+    staticBase: { kind: 'self', sha: input.eventPolicy.head },
+    impactBase: null,
+    execution: 'full-required',
   });
+  return { ...input, eventPolicy, changeDecision: null };
+};
+
+/** 関係を判断できず、広げなかった理由を1件持つ PR の入力。 */
+export const directGapFixture = () => {
+  const input = ciPartitionFixture();
   const gap = selectionReason('UNKNOWN_DEPENDENCY', {
     changedPaths: ['src/view.ts'],
   });
   const changeDecision = selectionDecisionSchema.parse({
     ...input.changeDecision,
-    mode: 'direct',
     reasons: [],
     coverageGaps: [gap],
     coverageStatus: 'insufficient',
   });
-  return { ...input, eventPolicy, changeDecision };
+  return { ...input, changeDecision };
 };

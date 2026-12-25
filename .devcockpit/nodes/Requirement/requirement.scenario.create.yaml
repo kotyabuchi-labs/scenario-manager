@@ -1,7 +1,7 @@
 id: requirement.scenario.create
 kind: Requirement
 name: シナリオ登録
-description: 手動入力または URL 取り込みによってシナリオを登録する。
+description: 入力フォームでシナリオを登録する。
 properties:
   implementation:
     - file: src/app/(main)/scenarios/new/page.tsx

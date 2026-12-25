@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isNil } from 'ramda';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { scenarioFixture } from './fixtures';
@@ -53,7 +54,9 @@ const meta = {
         <ScenarioDetailActions
           {...args}
           isFavorite={favoriteOverride ?? args.isFavorite}
-          isPlayed={args.isPlayed !== playedToggled}
+          isPlayed={
+            isNil(args.isPlayed) ? null : args.isPlayed !== playedToggled
+          }
           onSetFavorite={async (nextValue) => {
             const result = await args.onSetFavorite(nextValue);
             if (result.success) setFavoriteOverride(nextValue);
@@ -169,4 +172,9 @@ export const LoggedOut: Story = {
 export const NoDistributeUrl: Story = {
   name: '配布 URL なし',
   args: { distributeUrl: null },
+};
+
+export const LoadFailed: Story = {
+  name: '自分の記録の読み込みに失敗',
+  args: { isFavorite: null, isPlayed: null },
 };

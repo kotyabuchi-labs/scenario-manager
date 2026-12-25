@@ -1,0 +1,139 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者（作成者とGM）が募集中・準備中・進行中のセッションの申請を拒否すると、その申請の行だけが消え、申請の一覧にも申請者の読み出しにも出ない。席とほかの参加は変わらず、申請の管理・詳細・一覧を再検証する。募集中なら同じ人がもう一度申請できる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookieから解決した作成者とGMだけが申請を拒否できる。匿名はログイン要求、参加していない人と申請者本人は権限なしで拒否し、申請は申請中のまま残り、再検証しない。GM が入れ替わったあとは、作成者でない前の GM を権限なしで拒否し、申請は申請中のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts",
+          "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "形の正しくないセッションIDと利用者IDの拒否、完了・中止のセッションでの拒否は、理由を示して受け付けず、申請は申請中のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-participation.md",
+          "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -18,22 +18,25 @@ import {
   feedbackIdOf,
   readFeedbackRows,
 } from '@/__tests__/helpers/integrationFeedback';
-import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import {
+  createIntegrationAdminClient,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
 const TARGET = 'action:src/app/(main)/feedback/actions.ts#deleteFeedbackAction';
 
-/** 投稿者のJWTで、fixture の投稿を読む。消えていれば空の配列。 */
+/** fixture の投稿を読む。運営だけが読む列も比べるので、列の権限を通さない。消えていれば空の配列。 */
 const snapshot = async (fixture: NotificationIntegrationFixture) => {
   const feedbackId = feedbackIdOf(fixture);
-  const result = await fixture.actors['creator-only'].client
+  const result = await createIntegrationAdminClient()
     .from('feedbacks')
     .select('*')
     .eq('feedback_id', feedbackId);
   if (!isNil(result.error) || isNil(result.data))
-    throw new Error('利用者JWTによるフィードバックの観測に失敗しました');
+    throw new Error('フィードバックの観測に失敗しました');
   return result.data;
 };
 
