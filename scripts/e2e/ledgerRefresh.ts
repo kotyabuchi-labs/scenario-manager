@@ -207,7 +207,7 @@ export const refreshLedger = async (
   writeArtifact(
     root,
     ARTIFACTS.registrations,
-    `${JSON.stringify(toTestRegistrations(state.legacy), null, 2)}\n`,
+    `${JSON.stringify(toTestRegistrations(state.discovered), null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
   if (!isNil(criteria)) writeCriteriaPending(root, criteria.pending);

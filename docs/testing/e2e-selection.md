@@ -5,7 +5,7 @@
 ## コマンド
 
 ```powershell
-# 従来どおり登録済み必須全件と legacy-local を実行
+# 従来どおり登録済み必須全件と共有 seed E2E を実行
 pnpm e2e:verify:all
 
 # 明示した比較元から変更を選び、同じ入力の全件実行とも比較
@@ -28,7 +28,7 @@ pnpm e2e:verify:changed --base HEAD --all
 2. base / HEAD / index / working の Git 情報と実行入力を固定する。rename の両端、削除済みファイル、未追跡入力も扱う。
 3. 各時点の TypeScript ソース・tsconfig・alias で依存グラフを作り、旧依存を含めて和集合にする。旧設定の JavaScript を実行したり checkout を切り替えたりしない。
 4. 逆向きの依存追跡と `e2e/ledger/impact-rules.json` の機能対応表を加算する。認証、共通操作部品、設定、依存、台帳、テスト基盤は広域として扱う。
-5. ケースの全 execution / binding / repeat、executionGroup と推移的依存、setup を含める。Vitest はファイル内全件へ拡大する。app を選ぶ場合は既存 legacy-local owner 全体を維持する。
+5. ケースの全 execution / binding / repeat、executionGroup と推移的依存、setup を含める。Vitest はファイル内全件へ拡大する。app を選ぶ場合は共有 seed の owner 全体を維持する。
 6. 同じフィルターで guarded collection をやり直し、登録ID、原ソース位置、project、repeat、依存の完全一致を確認してから実行する。
 7. 標準 runner 結果、native の fixture・actor・journal 検査、資源解放、開始・終了・途中の入力を照合する。
 
@@ -38,7 +38,7 @@ pnpm e2e:verify:changed --base HEAD --all
 
 PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` は、上の手順のまま。
 
-- 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録とlegacy-localは流さない。
+- 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録（共有 seed E2E）は流さない。
 - 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。
 - 台帳の case に `"selection": "full-only"` を付けた長い通しのシナリオは、依存や対応表から選ばれても流さず、`FULL_ONLY_DEFERRED` を残して後の全件に回す。流すのは、その spec 自体を変えたときと、次の理由で全件に広がったとき。既存の case に印を付けると `CASE_CONTEXT_CHANGED` になり、移行の記録が要る。
 - 次のときはapp以外の全件を流す。依存グラフを作れない・不完全、`isEnvironment` を付けた規則（fixture・DBのスキーマ・runnerの設定など）に当たる変更、setupのテストの変更、タイトルをtest-listの形式で表せないとき。
@@ -48,7 +48,7 @@ PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広�
 
 ## 実行範囲の読み方
 
-`full-required` は**登録済み必須ケース全件**を意味する。app の登録はすべて case に結ばれ、共有 seed の app suite（legacy-local）で全件流す。
+`full-required` は**登録済み必須ケース全件**を意味する。app の登録はすべて case に結ばれ、共有 seed E2E（app の4構成。stage は `app-<構成>`、kind は `shared-seed`）で全件流す。
 
 旧 integration テスト9ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
 
@@ -71,7 +71,7 @@ PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広�
 - 全件側だけで未選択の必須キーが失敗した場合は `missed-required-failure`。
 - 同じ選択キーの結果が食い違う場合は `nondeterministic`。
 - hook、fixture、レポート、入力、後始末等に不備がある場合は `inconclusive`。成功に丸めない。
-- 現段階で実レポートから assertion 由来の失敗キーを確定できるのは Storybook。isolated / integration / legacy の失敗は必要な失敗試行の証拠が揃わないため `inconclusive` とし、ゲートは失敗する。この分類範囲は CLI にも出す。
+- 現段階で実レポートから assertion 由来の失敗キーを確定できるのは Storybook。isolated / integration / 共有 seed の失敗は必要な失敗試行の証拠が揃わないため `inconclusive` とし、ゲートは失敗する。この分類範囲は CLI にも出す。
 
 後続の stage や全件 shadow を開始するには、先行する子プロセスの実終了と所有資源の解放を確認する。失敗した DB owner は保守的に停止する。終了・解放を確認できた Storybook assertion の失敗だけは、比較のため後続へ進める。
 

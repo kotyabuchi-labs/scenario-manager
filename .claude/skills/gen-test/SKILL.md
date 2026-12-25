@@ -28,7 +28,7 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
 1. **1件の criteria に、受け入れテストを1本。** statement 全体を確かめるテストにする（一部だけを確かめるテストは受け入れテストにならない）。実装を進めるための単体テストは、内側の TDD で1本ずつ書く。受け入れテストは case の `satisfies` または test の options の `meta.criteria` に ID を書いて結ぶ。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)
 2. **実装が壊れたら落ちるテストにする。** 自分で作ったスタブやモックの戻り値を確かめるだけのテストは書かない（実装後も成功し続け、何も保証しない）。対象の関数・部品は本物を import する。まだ無ければ、import できないこと自体が Red になる。
 3. **約束が観測できる一番下の層で確かめる。** 下の層で確かめられるものを E2E に上げない。逆に、DB の制約・RLS・権限は DB を通さないと確かめられないので、単体テストで代わりにしない。
-4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを旧 app の profile（`playwright.shared-seed.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
+4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを app の profile（`playwright.shared-seed.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
 5. **消した・変えた振る舞いが無いことは確かめない。** 機能を削除する・変えるときに、「読み込みの案内は出ない」「消したページは 404」「ダイアログは開かない」のような、元の実装が無ければ意味をなさないテストを書かない。古い振る舞いを確かめていたテストは、消すか、新しい約束を確かめる形に書き換える。今もある規則による「出さない」（権限の無い人にボタンを出さない、など）は約束なので、これまでどおり書く。
 
 ## 手順
@@ -155,6 +155,6 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 ## しないこと
 
 - 自分のスタブ・モックの戻り値を確かめるテスト（大原則 2）
-- 旧 app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（`test:e2e:shared-seed:local` が旧 E2E のために作るもの）
+- app の profile への新しい spec の追加、`e2e/.auth/user.json` を使うログイン（`test:e2e:shared-seed:local` が共有 seed E2E のために作るもの）
 - `vitest.config.ts` や Playwright の設定を、テストを通すために書き換えること
 - テストを通すための `skip`・`fixme`・`retry`

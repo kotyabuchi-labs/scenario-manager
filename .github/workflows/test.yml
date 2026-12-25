@@ -30,8 +30,8 @@ jobs:
       integration: ${{ steps.verify.outputs.integration }}
       isolated: ${{ steps.verify.outputs.isolated }}
       storybook: ${{ steps.verify.outputs.storybook }}
-      legacy_desktop: ${{ steps.verify.outputs.legacy_desktop }}
-      legacy_mobile: ${{ steps.verify.outputs.legacy_mobile }}
+      shared_seed_desktop: ${{ steps.verify.outputs.shared_seed_desktop }}
+      shared_seed_mobile: ${{ steps.verify.outputs.shared_seed_mobile }}
     steps:
       - &checkout
         uses: actions/checkout@v4
@@ -258,13 +258,13 @@ jobs:
           retention-days: 7
       - *rerun-guidance
 
-  e2e-legacy-desktop:
-    name: E2E legacy-desktop
+  e2e-shared-seed-desktop:
+    name: E2E shared-seed-desktop
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: needs.planner.outputs.legacy_desktop == 'true'
+    if: needs.planner.outputs.shared_seed_desktop == 'true'
     steps:
       - *checkout
       - *setup
@@ -273,37 +273,37 @@ jobs:
       - *verify-supabase
       - *install-chromium
       - id: verify
-        run: pnpm e2e:ci shard legacy-desktop
+        run: pnpm e2e:ci shard shared-seed-desktop
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
-          name: e2e-legacy-desktop-${{ github.run_id }}-${{ github.run_attempt }}
+          name: e2e-shared-seed-desktop-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            test-results/ci/legacy-desktop/envelope.json
-            test-results/ci/legacy-desktop/plan.json
-            test-results/ci/legacy-desktop/receipt.json
-            test-results/ci/legacy-desktop/inputs-start.json
-            test-results/ci/legacy-desktop/inputs-end.json
+            test-results/ci/shared-seed-desktop/envelope.json
+            test-results/ci/shared-seed-desktop/plan.json
+            test-results/ci/shared-seed-desktop/receipt.json
+            test-results/ci/shared-seed-desktop/inputs-start.json
+            test-results/ci/shared-seed-desktop/inputs-end.json
           if-no-files-found: error
           retention-days: 7
-      - name: Upload safe legacy-desktop failure
+      - name: Upload safe shared-seed-desktop failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-legacy-desktop-failure-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/legacy-desktop/failure.json
+          name: e2e-shared-seed-desktop-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/shared-seed-desktop/failure.json
           if-no-files-found: warn
           retention-days: 7
       - *rerun-guidance
 
-  e2e-legacy-mobile:
-    name: E2E legacy-mobile
+  e2e-shared-seed-mobile:
+    name: E2E shared-seed-mobile
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: needs.planner.outputs.legacy_mobile == 'true'
+    if: needs.planner.outputs.shared_seed_mobile == 'true'
     steps:
       - *checkout
       - *setup
@@ -312,26 +312,26 @@ jobs:
       - *verify-supabase
       - *install-chromium
       - id: verify
-        run: pnpm e2e:ci shard legacy-mobile
+        run: pnpm e2e:ci shard shared-seed-mobile
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
-          name: e2e-legacy-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          name: e2e-shared-seed-mobile-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            test-results/ci/legacy-mobile/envelope.json
-            test-results/ci/legacy-mobile/plan.json
-            test-results/ci/legacy-mobile/receipt.json
-            test-results/ci/legacy-mobile/inputs-start.json
-            test-results/ci/legacy-mobile/inputs-end.json
+            test-results/ci/shared-seed-mobile/envelope.json
+            test-results/ci/shared-seed-mobile/plan.json
+            test-results/ci/shared-seed-mobile/receipt.json
+            test-results/ci/shared-seed-mobile/inputs-start.json
+            test-results/ci/shared-seed-mobile/inputs-end.json
           if-no-files-found: error
           retention-days: 7
-      - name: Upload safe legacy-mobile failure
+      - name: Upload safe shared-seed-mobile failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-legacy-mobile-failure-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/legacy-mobile/failure.json
+          name: e2e-shared-seed-mobile-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/shared-seed-mobile/failure.json
           if-no-files-found: warn
           retention-days: 7
       - *rerun-guidance
@@ -343,7 +343,7 @@ jobs:
     if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-legacy-desktop, e2e-legacy-mobile]
+    needs: [planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
     steps:
       - *checkout
       - *setup
@@ -367,16 +367,16 @@ jobs:
         with:
           name: e2e-storybook-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook
-      - if: needs.e2e-legacy-desktop.result == 'success'
+      - if: needs.e2e-shared-seed-desktop.result == 'success'
         uses: actions/download-artifact@v4
         with:
-          name: e2e-legacy-desktop-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/legacy-desktop
-      - if: needs.e2e-legacy-mobile.result == 'success'
+          name: e2e-shared-seed-desktop-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/shared-seed-desktop
+      - if: needs.e2e-shared-seed-mobile.result == 'success'
         uses: actions/download-artifact@v4
         with:
-          name: e2e-legacy-mobile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/ci/legacy-mobile
+          name: e2e-shared-seed-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/shared-seed-mobile
       - name: Verify job outcomes and shard artifacts
         id: verify
         if: ${{ always() && steps.setup.outcome == 'success' }}
@@ -387,8 +387,8 @@ jobs:
           CI_INTEGRATION_RESULT: ${{ needs.e2e-integration.result }}
           CI_ISOLATED_RESULT: ${{ needs.e2e-isolated.result }}
           CI_STORYBOOK_RESULT: ${{ needs.e2e-storybook.result }}
-          CI_LEGACY_DESKTOP_RESULT: ${{ needs.e2e-legacy-desktop.result }}
-          CI_LEGACY_MOBILE_RESULT: ${{ needs.e2e-legacy-mobile.result }}
+          CI_SHARED_SEED_DESKTOP_RESULT: ${{ needs.e2e-shared-seed-desktop.result }}
+          CI_SHARED_SEED_MOBILE_RESULT: ${{ needs.e2e-shared-seed-mobile.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}
           CI_QUALITY_RESULT: ${{ needs.quality.result }}
       - uses: actions/upload-artifact@v4

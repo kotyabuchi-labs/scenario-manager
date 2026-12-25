@@ -39,8 +39,8 @@ export const validateCiShardArtifacts = (input: {
     receipt.selectionDigest !== shard.planDigest ||
     inputsStart.digest !== manifest.inputsDigest ||
     inputsEnd.digest !== manifest.inputsDigest ||
-    receipt.legacyLocalRequested !==
-      (id === 'legacy-desktop' || id === 'legacy-mobile') ||
+    receipt.sharedSeedRequested !==
+      (id === 'shared-seed-desktop' || id === 'shared-seed-mobile') ||
     !isDeepStrictEqual(receipt.selection, {
       snapshotDigest: manifest.snapshotDigest,
       fullPlanDigest: manifest.fullPlanDigest,

@@ -286,7 +286,7 @@ export const cleanupSharedSeedSession = async (
 };
 
 /**
- * 旧 E2E が画面から作った設定行（お気に入り・プレイ済み）を消す。
+ * 共有 seed E2E が画面から作った設定行（お気に入り・プレイ済み）を消す。
  * 専用 actor は run ごとに作るので、その actor の設定行はすべてこの run が UI で作ったもの。
  * 残すと seed のシナリオを参照し続け、seed の後始末が止まる。
  */

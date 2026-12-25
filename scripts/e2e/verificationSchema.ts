@@ -103,7 +103,7 @@ export const verificationStageResultSchema = z.strictObject({
   exitCode: z.number().int().nullable(),
   signal: z.string().nullable(),
   evidence: z.strictObject({
-    kind: z.enum(['legacy', 'schedule', 'integration', 'storybook']),
+    kind: z.enum(['shared-seed', 'schedule', 'integration', 'storybook']),
     context: verificationContextSchema,
     checkedKeys: z.array(text),
     result: z.object({

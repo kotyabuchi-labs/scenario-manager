@@ -25,7 +25,7 @@ type SelectInput = {
   rules: LoadedImpactRules;
   fullPlan: VerificationPlan;
   ledger: Ledger;
-  legacy: TestRegistrations;
+  registrations: TestRegistrations;
   baseline: PendingBaseline;
   forceFull?: boolean;
   /** develop 向けの PR。直接関係するケースだけを選び、広げるべき理由は定期の全件に回す。 */
@@ -39,9 +39,10 @@ const normalized = (reasons: SelectionReason[]) =>
 
 /** 固定された差分・graph・全登録から、必要な業務ケースと選択根拠を求める。 */
 export const selectImpacts = (input: SelectInput) => {
-  const { snapshot, graph, rules, fullPlan, ledger, legacy, baseline } = input;
+  const { snapshot, graph, rules, fullPlan, ledger, registrations, baseline } =
+    input;
   const isDirect = input.isDirect ?? false;
-  // app（旧 E2E の環境）は全部流すか流さないかしか選べないので、直接関係だけの選択では対象にしない。
+  // app（共有 seed E2E）は全部流すか流さないかしか選べないので、直接関係だけの選択では対象にしない。
   const candidates = fullPlan.requirements.filter(
     ({ profile }) => !isDirect || profile !== 'app',
   );
@@ -211,10 +212,10 @@ export const selectImpacts = (input: SelectInput) => {
         }),
       );
 
-    for (const group of legacy.groups) {
+    for (const group of registrations.groups) {
       if (reachedPaths.has(group.file))
         reasons.push(
-          selectionReason('LEGACY_SERIAL_SUITE', {
+          selectionReason('SERIAL_SUITE', {
             changedPaths,
             ruleIds: [group.id],
           }),
@@ -339,9 +340,9 @@ export const selectImpacts = (input: SelectInput) => {
     reasons: normalized(reasons),
     coverageGaps: normalized(coverageGaps),
     coverageStatus: coverageGaps.length > 0 ? 'insufficient' : 'no-known-gaps',
-    legacyPolicy:
+    sharedSeedPolicy:
       !isDirect && requested.some(({ profile }) => profile === 'app')
-        ? 'legacy-local'
+        ? 'run'
         : 'omit',
   });
 };

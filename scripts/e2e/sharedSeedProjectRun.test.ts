@@ -137,7 +137,7 @@ describe('共有 seed の構成の障害伝播と後始末', () => {
     );
     const context = {
       verificationId: '123456abcdef',
-      stageId: 'legacy',
+      stageId: 'shared-seed',
       selectionDigest: 'a'.repeat(64),
       inputDigest: 'b'.repeat(64),
     };
@@ -200,7 +200,7 @@ describe('共有 seed の構成の障害伝播と後始末', () => {
     const signal = new AbortController().signal;
     const context = {
       verificationId: '123456abcdef',
-      stageId: 'legacy',
+      stageId: 'shared-seed',
       selectionDigest: 'a'.repeat(64),
       inputDigest: 'b'.repeat(64),
     };

@@ -38,7 +38,7 @@ export const aggregateCiPartition = (input: {
   eventPolicy: GithubEventPolicy;
   jobResults: Record<'planner' | CiShardId, string>;
   ledger: Ledger;
-  legacy: TestRegistrations;
+  registrations: TestRegistrations;
   smokeReference?: CiSmokeReference;
   shards: Partial<Record<CiShardId, ShardArtifacts>>;
 }) => {

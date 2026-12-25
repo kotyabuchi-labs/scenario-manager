@@ -31,7 +31,7 @@ export const assertNoOpDecision = (input: {
   const decision = selectionDecisionSchema.parse(input.decision);
   if (
     decision.mode !== 'docs-only' ||
-    decision.legacyPolicy !== 'omit' ||
+    decision.sharedSeedPolicy !== 'omit' ||
     decision.coverageStatus !== 'no-known-gaps' ||
     decision.coverageGaps.length +
       decision.caseIds.length +

@@ -61,13 +61,13 @@ const setup = () => {
   vi.mocked(readArtifact).mockImplementation((_root, path) =>
     path === ARTIFACTS.baseline
       ? JSON.stringify(baseline)
-      : JSON.stringify(input.legacy),
+      : JSON.stringify(input.registrations),
   );
   vi.mocked(readRevisionFile).mockImplementation((_root, revision, path) => {
     if (revision !== policy.staticBase.sha) return undefined;
     return path === ARTIFACTS.baseline
       ? JSON.stringify(baseline)
-      : JSON.stringify(input.smokeReference.legacy);
+      : JSON.stringify(input.smokeReference.registrations);
   });
   return { input, policy, report };
 };
@@ -123,7 +123,7 @@ describe('PRの固定 app smoke比較元', () => {
         : JSON.stringify(
             path === ARTIFACTS.baseline
               ? baseline
-              : input.smokeReference.legacy,
+              : input.smokeReference.registrations,
           ),
     );
     await expect(
@@ -142,7 +142,7 @@ describe('PRの固定 app smoke比較元', () => {
         : JSON.stringify(
             path === ARTIFACTS.baseline
               ? baseline
-              : input.smokeReference.legacy,
+              : input.smokeReference.registrations,
           ),
     );
     expect(() => readCiSmokeReference(root, policy)).toThrow(missing);
@@ -150,7 +150,7 @@ describe('PRの固定 app smoke比較元', () => {
 
   it('比較元のsmokeに同数の別キーがある場合も拒否する', async () => {
     const { input, policy, report } = setup();
-    const entry = input.smokeReference.legacy.tests.find(
+    const entry = input.smokeReference.registrations.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     if (entry === undefined) throw new Error('fixture不足');
@@ -164,7 +164,7 @@ describe('PRの固定 app smoke比較元', () => {
 
   it('現行smokeを同数の別キーに置換しても比較元と一致しない', async () => {
     const { input, policy, report } = setup();
-    const entry = input.legacy.tests.find(
+    const entry = input.registrations.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     const smoke = input.fullPlan.requirements.find(

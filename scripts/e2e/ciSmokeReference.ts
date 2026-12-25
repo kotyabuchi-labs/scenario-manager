@@ -26,17 +26,19 @@ export const smokeControlAnnotations = new Set([
 
 type CiSmokeReference = {
   revision: string;
-  legacy: TestRegistrations;
+  registrations: TestRegistrations;
 };
 
 /** 固定fileの smoke を結ぶ caseId。固定fileの全登録をこの1つの case に結ぶ。 */
 export const APP_SMOKE_CASE = 'app-smoke';
 
 /** 固定fileの全登録をcanonical keyにし、欠落や非実行区分を拒否する。 */
-export const appSmokeKeys = (legacy: TestRegistrations) => {
-  const rows = legacy.tests.filter(({ file }) => file === APP_SMOKE_FILE);
+export const appSmokeKeys = (registrations: TestRegistrations) => {
+  const rows = registrations.tests.filter(
+    ({ file }) => file === APP_SMOKE_FILE,
+  );
   const caseKeys = new Set(
-    legacy.tests
+    registrations.tests
       .filter(
         ({ caseId, binding }) =>
           caseId === APP_SMOKE_CASE && binding === 'main',
@@ -78,21 +80,25 @@ export const readCiSmokeReference = (
   policy: Extract<GithubEventPolicy, { event: 'pull_request' }>,
 ): CiSmokeReference => {
   const base = policy.staticBase.sha;
-  const baseLegacy = readRevisionFile(root, base, ARTIFACTS.registrations);
+  const baseRegistrations = readRevisionFile(
+    root,
+    base,
+    ARTIFACTS.registrations,
+  );
   const missing = [
-    ...(isNil(baseLegacy) ? [ARTIFACTS.registrations] : []),
+    ...(isNil(baseRegistrations) ? [ARTIFACTS.registrations] : []),
     ...(isNil(readRevisionFile(root, base, ARTIFACTS.baseline))
       ? [ARTIFACTS.baseline]
       : []),
   ];
-  if (isNil(baseLegacy) || missing.length > 0)
+  if (isNil(baseRegistrations) || missing.length > 0)
     throw new Error(
       `静的比較元（${base}）に固定smokeの照合に要るファイルがありません: ${missing.join(', ')}`,
     );
   return {
     revision: base,
-    legacy: testRegistrationsSchema.parse(
-      parseArtifact(baseLegacy, ARTIFACTS.registrations),
+    registrations: testRegistrationsSchema.parse(
+      parseArtifact(baseRegistrations, ARTIFACTS.registrations),
     ),
   };
 };
