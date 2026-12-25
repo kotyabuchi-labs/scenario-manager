@@ -38,4 +38,23 @@ describe('RouteError', () => {
       expect(onRetry).toHaveBeenCalledTimes(2);
     },
   );
+
+  it(
+    '取り直している間は、ボタンに「再取得中...」と表示する',
+    { meta: { criteria: ['common.notice.retry-label'] } },
+    async () => {
+      const response = Promise.withResolvers<void>();
+      render(
+        <RouteError
+          message="取得に失敗しました"
+          onRetry={() => response.promise}
+        />,
+      );
+      await userEvent.click(screen.getByRole('button', { name: '再試行' }));
+      expect(
+        await screen.findByRole('button', { name: /再取得中\.\.\./ }),
+      ).toBeVisible();
+      await act(async () => response.resolve());
+    },
+  );
 });

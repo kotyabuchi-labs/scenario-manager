@@ -323,5 +323,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:08078da51542e2d324d400834ba87a16cbb8e77fb928361817d37989dac390ff",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請管理Story（既定）で左の列の状態を選び替えると、選んだ状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts",
+          "src/components/elements/radio-group/radio-group.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

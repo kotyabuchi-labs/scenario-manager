@@ -60,6 +60,11 @@
             "target": "surface:7947da2ac2c2726b8c22a19a0ae455017ebd7adc6d4f6d2e94213afa11131b98",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:08078da51542e2d324d400834ba87a16cbb8e77fb928361817d37989dac390ff",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ]
       },

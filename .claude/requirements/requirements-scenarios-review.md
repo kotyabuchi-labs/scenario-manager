@@ -171,6 +171,10 @@
   kind: behavior
   status: planned
   statement: 表示したネタバレを含む感想に「折りたたむ」が表示され、押すとまた「ネタバレを含むため隠しています」の表示に戻る
+- id: scenarios.review.spoiler.label
+  kind: behavior
+  status: active
+  statement: 表示したネタバレを含む感想の本文の上に「以下ネタバレ含む」と表示される
 ```
 
 ### 5.4 他の人のレビューを非表示にする

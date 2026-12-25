@@ -1194,5 +1194,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:abbb7b6816a960d0dd02ea0a1452aec1a8106532895f37b27926bd58691e4084",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション一覧Story（既定）で左の列の「表示の切り替え」の「募集中」を選ぶと、選んだ状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/sessions-browse.spec.ts",
+          "src/components/elements/radio-group/radio-group.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "default-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

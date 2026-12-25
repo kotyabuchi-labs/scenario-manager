@@ -41,6 +41,10 @@
   kind: behavior
   status: active
   statement: 画面を開けなかった知らせの「再試行」を押すと、取り直している間はボタンが処理中の表示になってもう一度押せず、また失敗すると押せる表示に戻る
+- id: common.notice.retry-label
+  kind: behavior
+  status: active
+  statement: 「再試行」で取り直している間は、ボタンに「再取得中...」と表示される
 ```
 
 ## 6. 業務ルールと不変条件

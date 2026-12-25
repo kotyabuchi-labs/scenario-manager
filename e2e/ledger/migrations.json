@@ -1563,6 +1563,321 @@
           "deltaId": "ce68b0c5418fee23fd9fbd1146d53b77f08ab3688af13cf199c125f90176adef",
           "reason": "プロフィール画像の案内の文言を短くしたため、旧 criteria を retired にして profile.view.avatar-discord-icon に置き換えた。新しい criteria はコンポーネントのテストで確かめる",
           "reference": ".claude/requirements/requirements-profile.md の profile.decision.avatar-note-short"
+        },
+        {
+          "deltaId": "0067371e9a35080ac3c15d2c761c9789ad58736434833304ee3af5fcc402c692",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "053c395d2c550f77cda7c5a35d781f3dfe06a6206661ba8eadba0751a38c4bd0",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "08e7800992d745b73a4da248cb7e7249d665193818f0551570918f82a4f4e7cb",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "09448a40ad4db7508f3a1fe97c02587385f4b56f33d5660bc50828c4279b7c4a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "09cf62cf84fa007274d4f20bc7062b75389c7e4d39b5bf919edcbf6bfd08d6b0",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "1093cf5b7e2f09fac1a3df5642f4793b4e6290df69e60834b6ecc3b9caa083c3",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "1d7dcd34ed1c2166be18017aafc6bda8b3c7162c47b549a4e43d2d2687ec6c62",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "213f428588ef598e60da093f56366a5861ff5a4d70ffed4c8664a937ac70b8bc",
+          "reason": "利用者の指摘でセッション詳細の見出しのシナリオ名リンクを外したため、その契約と case を消した。シナリオへのリンクは基本情報の欄で component のテストが確かめる",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "237ecf17f1ac7420c0e44d6b57567122b0cc0b1bb9962d658ac7c7c3aaff1942",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "23cf0a2832e45a6911df7419893db860d2b899e29e41764f866be976d5bf608e",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "25624af0bd4edb2f85b1e8aea283dcc48e1f7066e6792b36eab7d387c44ab62a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "305e83416bed7d5b865c95a13855af5f8bc3ed0eb8f8baaeb9ec64f06ce3132d",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "3a28ded58d0b111dd44c9cf33af4cc15fc85bf8f704d24708896c8a7b1cefb46",
+          "reason": "エラーを各欄の下に出すようにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.error-under-field"
+        },
+        {
+          "deltaId": "44e9958ece9afed744e1e39056b6b8ac4fc80dcf6b1cc0e278cc2d37902e9e9a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "4696a39de0e25d64725e9db1f7e71e46e15c6fdec31ab9e760b50cdc5fea28bc",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "49db335bbde5563f7755e3f905b0384081f9fd0e07f5897ed39538ca78ecc662",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "53400fe063e1e0f1aed22df4b72d9fbb3ffce4ee3e8b7dc5c0e97fd2b255c682",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "54d9375ebb2c4f370fbc428de96ad215af903e336f500c7abde8115e5ca2a284",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "551570cab4e4703b064435304843677509e0550ac47dcaf5a0c162c8bb290cd7",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "569031dbf5653e9df22966f89cd3bb434bf303e5ddb9ac04f3fcca54ea084dfc",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "58e5eab686c3233b1dffa23b5cf37f1e97b7aff2987abeff78bc4860d4826d8b",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5b750fdd0319d8eec06db514134fa483894b7db007bd048ccd867f0394dabf7e",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5ca0f491a22b9c6a5b537afa330af2eaa8afbdac0e5d7de16b8488d3ea6f48b7",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5d80e0284eb78cf16ac49de3d15ebffa354c187894d299445cbe9a236f4a00af",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5e70fb12d3ab757770fb33cf8cd7e315c08ea7c9580e7863d591a86c9e0a75b0",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5eb99bd2a7ad22d0aa778e2a3e027ec8cadd3730b070686d928c568c03d23e55",
+          "reason": "会場などのリンクは参加者だけが見られるようにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.decision.detail-links-members-only"
+        },
+        {
+          "deltaId": "628ef880303920a67301e7d8b545a37712f5d90657c2120cede671494fd4fe47",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "64d50c20b703e2baaeca86e9e17daa72debabfa65bb1e892b499f25bd7ec6c3c",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "6fe5784d74ce3a53d9a9acd43fcbdd3555eceb914bcd051ccb0374090466e26b",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "7036e5b7f44eb0a6a2df05b75a7ff29cb40eae3402ad922ac20cfd67edf20fa0",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "721ce591133ff20bcaea83eb21e49a12d7f2a2bcc458edc1a34a7037f5735c97",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "74145fa7308d01d4e8c262af93899422f2c8edc088311ec85fd8412fc1afaccf",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "74e966e831766e5c315f02703a0ad5bd532443df664a2823ec065fb5dc74a658",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "76100cee312d865528cfbeaccfe25feb1f5593cd790447fcbc044c4f3dd8ff5c",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "7892dd419647fc30c3fd6684246b067df00691ddb99f21f30b5df9b751e64b52",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "7c62fe53f0c276aea0edc09629d60a629e5e40a4e55b646b5e7db607a30614c9",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "7f3ed7e03c6c749c9b38b0e68e74c4ead503d343a49db5f4e3c217e5cbe98117",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "7f6e9f6ccaa5198b700a3d76a39e23b09d24360d6d2be6556507d6e3938a77d9",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "84ac493b99d46aa9d28f144bc341be006865d947a48e575e96beb23525fbe42a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9121403671d82303ddff03fc7341124eb45ecfad93d3a8ebb395751142cfc7f2",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9217bcb2cadc1255bbabcaed3402a457540181c21695d8e6e49146b72bb29f11",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9363f345573c3d516d903a076d9471881649c8e99fb1c3c9b23c8f78714a72d2",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "96530d384e8412ea7ab7b9c1c41e3cdef434992c5d94aaa477b7cbc85d9bbab7",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9e3890290ec5658ce42b92414fc3baa53d6d5f145d55f4df5c730bb625b1cf50",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9f56b8e98f88c113ae84546c7399bf4f22e4fcc2fc3e24e61a6c6ed380163156",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "a0911fb8e1d2f36b0e0a597423dc479be44ac55c55ad39978bb27a6a3bf1a7f8",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "a766108a60fd9e5efad0bcbfe2751740c3e6d91a1471a85a5744180151b41386",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "a9b38754b81f1d40c4d6a376d6bc31fa5dec2504aaf470164e3c62111734d4e6",
+          "reason": "利用者の指摘でセッション詳細の見出しのシナリオ名リンクを外したため、その契約と case を消した。シナリオへのリンクは基本情報の欄で component のテストが確かめる",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "ae4dc0cc24a3f7484dcd57d9cc9beed71c5c25a298d360cb0cd5df1c9dfbaa2d",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "ae66b795ca06eb4e199c7e1fa8505e9afcdb9b74d50d58f098e6ef2fce954eda",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "b80a2a8bdd06084203f40e15cc9a79e5be04173ccba3f1678a5f5de166515eaa",
+          "reason": "利用者の指摘でセッション詳細の見出しのシナリオ名リンクを外したため、その契約と case を消した。シナリオへのリンクは基本情報の欄で component のテストが確かめる",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "bb023568d110f42c400f137247c317c9eb4bd237ef79a8175ded12bcb8402233",
+          "reason": "ボタンが押せない理由の文言を画面に出さないようにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "bb0cc420a2458edcd78c3ebde376a55b26400ab2e786a26024ffc75e8a5dec9a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "bbf447cc60fab783fcd5f61f6f5d5026c2eb4b37229dbfce7013ee707cca07e0",
+          "reason": "見出しのシナリオ名を外し、基本情報のシナリオ名をリンクにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "c55ae0cb7d40921273d64de7376c0996facabcd492f4328918fc6145efe43770",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "c643932f41ddb7e973bff787115850e119f1fe2b20810f0a2fa5ecfe03710c77",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "d038a8b6c4df76d5dfae8e79c3a51dfa50465c6c79625dd7591b83689dc80659",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "d9b4955496de20d9dec0c5c957f049cf5be301666f3ed3ff1c488ea856d49f62",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "e5411552c7b002a46123ce9b68fbc9d04ade31f5d41ab2d43780d74432080da9",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "e794974a316c9cd89e4d24d75d3df21248e71897164ca45895691159a77b0228",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "f16d0a44f8d7ad0c4c687b8abe2942942ee65c2e69fff612651a53b0e13f04af",
+          "reason": "読み上げる失敗の文言を具体的にしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "f97d18f9981a562bb6bf101f26bfdd0654fb223795c0439520c3ade086dbff00",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "ff132af5c3d5ee7b0bfd18c7329aec9596f683cbd9d3edafce7f54793819d993",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
         }
       ]
     }

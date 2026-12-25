@@ -7059,7 +7059,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"PC のユーザー詳細はプロフィールを左、節を右に並べ、節の右に目次を出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "63a66cf9d388b7a347a42c4ac981c6dbc152e5758132f5ae282aa2bfd28b4006",
+      "fingerprint": "44ede1c3e9a34702428f524e0da285401eb5ca3774b94e09a96b49f9a0e52a39",
       "serialGroup": null,
       "caseId": "storybook-user-detail-layout-desktop",
       "variant": "layout-1920",
@@ -7076,7 +7076,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"シナリオ詳細の配布リンク・非表示コメントの表示・ネタバレ表示を切り替えられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "614c74cbb9909dc76c70b72336c692188c0f56e5690e685201bb2a226d0fa9cc",
+      "fingerprint": "2950ab8ba60798a7606c5dd8de2aee684df5653d1f3c49330464f48763fdcd8b",
       "serialGroup": null,
       "caseId": "storybook-scenario-detail-controls",
       "variant": "desktop-1920",
@@ -7093,7 +7093,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"スマホのシナリオ詳細は目次をダイアログで開閉できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "cec61fa84b6cc95e0702283f134daf49c117b9d1a0f724f814f96e0f557266e4",
+      "fingerprint": "279601030255d8ac93d7a82d0659145b522d3fe7164bf98d59d9ed89c170e956",
       "serialGroup": null,
       "caseId": "storybook-scenario-detail-toc-mobile",
       "variant": "scenario-390",
@@ -7110,7 +7110,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"スマホのセッション詳細は上にセッション一覧へ戻るリンクを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "442a75d1a11f2ad08fb175290b588f64cfa1622b89fd5b516d2a9b71d9199ccb",
+      "fingerprint": "0c671d0f8943024f0cc564cd2eb099f54d40ab66e4d7c1224ef5f7e6025aa030",
       "serialGroup": null,
       "caseId": "storybook-session-detail-back-mobile",
       "variant": "mobile-390",
@@ -7127,7 +7127,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"スマホのユーザー詳細はプロフィールのあとに節を1列で並べ、目次を下から開く\"],0]",
       "profile": "storybook",
-      "fingerprint": "2655273fea1fec88f7fafeeff1a0d20e345daec849b74f605e110ab3ed6b8872",
+      "fingerprint": "264ad310ec5b3685fa98aebe187fbe1fbeb8fc9f89740134899b17ea25762bb3",
       "serialGroup": null,
       "caseId": "storybook-user-detail-layout-mobile",
       "variant": "layout-390",
@@ -7144,44 +7144,10 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"スマホのユーザー詳細は目次をダイアログで開閉できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "cec61fa84b6cc95e0702283f134daf49c117b9d1a0f724f814f96e0f557266e4",
+      "fingerprint": "279601030255d8ac93d7a82d0659145b522d3fe7164bf98d59d9ed89c170e956",
       "serialGroup": null,
       "caseId": "storybook-user-detail-toc-mobile",
       "variant": "user-390",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/detail-panel-controls.spec.ts",
-      "titlePath": [
-        "セッション詳細の見出しの下にシナリオへのリンクを出す（desktop-1920）"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"セッション詳細の見出しの下にシナリオへのリンクを出す（desktop-1920）\"],0]",
-      "profile": "storybook",
-      "fingerprint": "33a80ebc137c080e42ff3ad900dbcfdaaf827267ea8360f9524b4e40f4d836b3",
-      "serialGroup": null,
-      "caseId": "storybook-session-detail-scenario-link",
-      "variant": "desktop-1920",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/detail-panel-controls.spec.ts",
-      "titlePath": [
-        "セッション詳細の見出しの下にシナリオへのリンクを出す（mobile-390）"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"セッション詳細の見出しの下にシナリオへのリンクを出す（mobile-390）\"],0]",
-      "profile": "storybook",
-      "fingerprint": "33a80ebc137c080e42ff3ad900dbcfdaaf827267ea8360f9524b4e40f4d836b3",
-      "serialGroup": null,
-      "caseId": "storybook-session-detail-scenario-link",
-      "variant": "mobile-390",
       "binding": "main"
     },
     {
@@ -7195,7 +7161,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"自分のユーザー詳細はプロフィール設定へのリンクを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "fead308ac5e96a36955c37f19146820f8157d2c111d6dbf00f2751e1182c39cb",
+      "fingerprint": "13ebfb285bc8f61a5a817022383af5f9628614f42a29df704f2f443e4b3b8254",
       "serialGroup": null,
       "caseId": "storybook-user-detail-own-profile-link",
       "variant": "desktop-1920",
@@ -9798,7 +9764,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"主催者は申請者のページへ進み、並び替え、承認・拒否を確定できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "aca81d5b88fd9ef6ca084b23a4c5bb5308b8d88d17842affed071b08a52a4520",
+      "fingerprint": "c83402ebe6aa3c11a74b2535d32813bb52b09771e8fbd17fb6f91b2110dbd41f",
       "serialGroup": null,
       "caseId": "storybook-session-applications-review",
       "variant": "manager-1920",
@@ -10057,6 +10023,74 @@
       "serialGroup": null,
       "caseId": "storybook-session-gm-memo-cancel",
       "variant": "manager-edit-cancel-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-history-browse.spec.ts",
+      "titlePath": [
+        "シナリオ一覧のカードのリンクは、行き先を変えずに押せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-history-browse.spec.ts\",[\"シナリオ一覧のカードのリンクは、行き先を変えずに押せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "cce1bd8d0383520a6112da9e1eab6cb594498a60b98fd5b066d8d318567259bb",
+      "serialGroup": null,
+      "caseId": "storybook-scenarios-list-press",
+      "variant": "default-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-history-browse.spec.ts",
+      "titlePath": [
+        "スマホの参加履歴で絞り込みのシートを開いて操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-history-browse.spec.ts\",[\"スマホの参加履歴で絞り込みのシートを開いて操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "af2f8aaa39683a76d19c494b2193fb7b5ad3a0c6b90ad4c3e278296b2e89e88a",
+      "serialGroup": null,
+      "caseId": "storybook-session-history-browse-sheet",
+      "variant": "mobile-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-history-browse.spec.ts",
+      "titlePath": [
+        "参加履歴の一覧で行のリンク・並び替え・再試行・条件クリア・続きの読み込みができる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-history-browse.spec.ts\",[\"参加履歴の一覧で行のリンク・並び替え・再試行・条件クリア・続きの読み込みができる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "13bc4c67805c9cc01caaf96b1238230e95701ac1593ec9929fffff42fe949a9e",
+      "serialGroup": null,
+      "caseId": "storybook-session-history-browse-list",
+      "variant": "default-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-history-browse.spec.ts",
+      "titlePath": [
+        "詳細の横の参加履歴の一覧で行・再試行・絞り込み・続きの読み込みを操作できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-history-browse.spec.ts\",[\"詳細の横の参加履歴の一覧で行・再試行・絞り込み・続きの読み込みを操作できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "87f5ec46cd7d8120bef7d25947659ecb62601289887b5ac73f222b2582d1c5a7",
+      "serialGroup": null,
+      "caseId": "storybook-session-history-browse-compact",
+      "variant": "compact-1920",
       "binding": "main"
     },
     {

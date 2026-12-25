@@ -127,6 +127,7 @@ const unscheduled = [
 
 type StoryDataState =
   | 'default'
+  | 'paged'
   | 'empty'
   | 'loading'
   | 'failed'
@@ -177,6 +178,15 @@ const createFetcher =
         (systems.length === 0 || systems.includes(historySystem.systemId)),
     );
     if (searchParams.get('sort') === 'date_asc') sessions.reverse();
+
+    if (state === 'paged') {
+      // 1ページ目を返したあと、「もっと見る」で残りの1件を返す
+      const isFirst = (searchParams.get('offset') ?? '0') === '0';
+      return Response.json({
+        sessions: isFirst ? sessions.slice(0, -1) : sessions.slice(-1),
+        totalCount: sessions.length,
+      } satisfies SearchResult<HistorySession>);
+    }
 
     return Response.json({
       sessions,
@@ -235,6 +245,32 @@ export const NoMatchingSessions: Story = {
       navigation: { searchParams: { roles: 'keeper', statuses: 'cancelled' } },
     },
   },
+};
+/** 最初の取得だけ失敗し、「再試行」で取得できる。 */
+const createFailOnceFetcher = (failingPath: string): typeof fetch => {
+  const fetchDefault = createFetcher();
+  let hasFailed = false;
+  return async (input, init) => {
+    const { pathname } = new URL(String(input), 'http://storybook.local');
+    if (!hasFailed && pathname === failingPath) {
+      hasFailed = true;
+      return new Response(null, { status: 500 });
+    }
+    return fetchDefault(input, init);
+  };
+};
+
+export const RetrySucceeds: Story = {
+  name: '一覧の再試行で取得できる',
+  args: { fetcher: createFailOnceFetcher('/api/sessions/history') },
+};
+export const OverviewRetrySucceeds: Story = {
+  name: 'まとめの再試行で取得できる',
+  args: { fetcher: createFailOnceFetcher(buildHistoryOverviewUrl()) },
+};
+export const Paged: Story = {
+  name: '続きがある',
+  args: { fetcher: createFetcher('paged') },
 };
 export const Empty: Story = {
   name: '履歴なし',

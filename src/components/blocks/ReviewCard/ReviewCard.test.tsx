@@ -59,4 +59,16 @@ describe('ReviewCard（ユーザー詳細）', () => {
     expect(screen.getByText(spoilerText)).toHaveFocus();
     expect(reveal).not.toBeInTheDocument();
   });
+
+  it(
+    '開いたネタバレの感想の上に「以下ネタバレ含む」を出す',
+    { meta: { criteria: ['scenarios.review.spoiler.label'] } },
+    async () => {
+      const user = userEvent.setup();
+      render(<ReviewCard {...spoilerReviewForScenario} />);
+      expect(screen.queryByText('以下ネタバレ含む')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: '表示する' }));
+      expect(screen.getByText('以下ネタバレ含む')).toBeVisible();
+    },
+  );
 });

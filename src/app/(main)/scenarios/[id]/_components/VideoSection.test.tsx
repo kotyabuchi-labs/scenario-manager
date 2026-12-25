@@ -119,6 +119,23 @@ describe('動画の一覧', () => {
       }
     },
   );
+
+  it(
+    'YouTube とニコニコ動画の行には、配信元の名前を出す',
+    { meta: { criteria: ['scenarios.video.list.platform'] } },
+    () => {
+      open([
+        createVideo('youtube', {
+          videoUrl: 'https://www.youtube.com/watch?v=aoi',
+        }),
+        createVideo('niconico', {
+          videoUrl: 'https://www.nicovideo.jp/watch/sm9',
+        }),
+      ]);
+      expect(row(1)).toHaveTextContent('YouTube・投稿者');
+      expect(row(2)).toHaveTextContent('ニコニコ動画・投稿者');
+    },
+  );
 });
 
 describe('動画のサイトの判定', () => {
