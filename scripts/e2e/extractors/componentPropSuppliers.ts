@@ -22,6 +22,7 @@ import type { Frame } from './surfaceTypes';
 
 const MAX_RELAY_DEPTH = 4;
 const MAX_CANDIDATES = 32;
+const ERROR_BOUNDARY_FILE = /^src\/app\/(?:.+\/)?(?:global-)?error\.tsx$/;
 
 type ComponentFunction = (
   | ts.FunctionDeclaration
@@ -32,6 +33,11 @@ type InlineFunction = ts.ArrowFunction | ts.FunctionExpression;
 type CallbackTarget =
   | { kind: 'function'; record: FunctionRecord }
   | { kind: 'inline'; body: InlineFunction };
+type ComponentSites = {
+  openings: readonly Opening[];
+  /** JSX の使用箇所が無く、フレームワークだけが props を渡す default export か */
+  isFrameworkMounted: boolean;
+};
 type PropReference = {
   fn: ComponentFunction;
   expression: ts.Expression;
@@ -82,7 +88,7 @@ export const createComponentPropSuppliers = (
   const valueTargets = createValueCallTargets(context, index);
   const sitesByFunction = new WeakMap<
     ComponentFunction,
-    readonly Opening[] | undefined
+    ComponentSites | undefined
   >();
   const emptyFrames = new WeakMap<ComponentFunction, Frame>();
 
@@ -144,9 +150,7 @@ export const createComponentPropSuppliers = (
       : undefined;
   };
 
-  const collectSites = (
-    fn: ComponentFunction,
-  ): readonly Opening[] | undefined => {
+  const collectSites = (fn: ComponentFunction): ComponentSites | undefined => {
     const wrapper = memoWrapper(fn);
     const symbol = ts.isFunctionDeclaration(fn)
       ? isNil(fn.name)
@@ -188,9 +192,10 @@ export const createComponentPropSuppliers = (
     };
     if (!collect(symbol) || (!isNil(inner) && !collect(inner)))
       return undefined;
-    if (sites.size === 0 && isModuleDefault(fn, symbol)) return undefined;
+    if (sites.size === 0 && isModuleDefault(fn, symbol))
+      return { openings: [], isFrameworkMounted: true };
     return sites.size > 0 || !isNil(wrapper) || hasRenderReturn(fn)
-      ? [...sites]
+      ? { openings: [...sites], isFrameworkMounted: false }
       : undefined;
   };
   const sitesFor = (fn: ComponentFunction) => {
@@ -207,6 +212,10 @@ export const createComponentPropSuppliers = (
     emptyFrames.set(fn, frame);
     return frame;
   };
+
+  /** Next が error.tsx に渡す retry か。サーバーから取り直すだけで、アプリの関数は呼ばない。 */
+  const isBoundaryRetry = (fn: ComponentFunction, name: unknown) =>
+    name === 'retry' && ERROR_BOUNDARY_FILE.test(index.filePath(fn) ?? '');
 
   const propReference = (input: ts.Expression): PropReference | undefined => {
     // callbackが入れ子でも、実symbolに対応する外側のpropsまで調べる。
@@ -349,6 +358,11 @@ export const createComponentPropSuppliers = (
       if (props.readProp(empty, expression)?.kind === 'unknown') return false;
       const sites = sitesFor(fn);
       if (isNil(sites)) return false;
+      if (
+        sites.isFrameworkMounted &&
+        !isBoundaryRetry(fn, props.propName(empty, expression))
+      )
+        return false;
       const key = JSON.stringify([
         props.propName(empty, expression),
         ...members,
@@ -357,7 +371,7 @@ export const createComponentPropSuppliers = (
       if (keys.has(key)) return false;
       active.set(fn, keys);
       keys.add(key);
-      for (const site of sites) {
+      for (const site of sites.openings) {
         const value = props.readProp(frameFor(fn, site), expression);
         if (
           isNil(value) ||

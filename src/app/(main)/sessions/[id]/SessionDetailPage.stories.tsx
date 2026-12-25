@@ -1,5 +1,5 @@
 import { isNil } from 'ramda';
-import { expect, fn, mocked, within } from 'storybook/test';
+import { expect, mocked, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
@@ -231,7 +231,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      retry={fn()}
+      retry={() => {}}
     />
   ),
 };

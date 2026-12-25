@@ -28,6 +28,7 @@ export const useScenarioFavorite = ({
   const queryClient = useQueryClient();
 
   return usePreferenceToggle({
+    operation: `favorite:${scenarioId}`,
     value: isFavorite,
     onToggle: (nextValue) => onSetFavorite(nextValue),
     onSaved: (savedValue) => {

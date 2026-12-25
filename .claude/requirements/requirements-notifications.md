@@ -482,6 +482,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
+- id: notifications.remind.error-reason
+  kind: behavior
+  status: active
+  statement: キャラシの登録を促す操作が、権限が無い・ログインが必要・利用者を確認できないのどれかで失敗すると、送れなかったことを知らせる文に続けて、その理由が表示される
 - id: notifications.error.list-load
   kind: behavior
   status: active

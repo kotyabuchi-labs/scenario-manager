@@ -25,6 +25,8 @@ import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import type { ScenarioSystem, Tag } from '../../interface';
 import type { ScenarioFormInput, ScenarioFormValues } from './schema';
 
+const CREATE_OPERATION = 'scenario-create';
+
 type ScenarioFormProps = {
   systems: ScenarioSystem[];
   tags: Tag[];
@@ -38,7 +40,7 @@ export const ScenarioForm = ({
 }: ScenarioFormProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
   const formMethod = useForm<ScenarioFormInput, unknown, ScenarioFormValues>({
@@ -81,6 +83,7 @@ export const ScenarioForm = ({
     });
 
   const onSubmit = (data: ScenarioFormValues) => {
+    clearOperation(CREATE_OPERATION);
     startTransition(async () => {
       let imageUrl = data.scenarioImageUrl;
 
@@ -88,7 +91,7 @@ export const ScenarioForm = ({
       if (!isNil(data.scenarioImage)) {
         const uploadResult = await uploadScenarioImage(data.scenarioImage);
         if (!uploadResult.success) {
-          addMessage('danger', uploadResult.error.message);
+          addMessage('danger', uploadResult.error.message, CREATE_OPERATION);
           return;
         }
         imageUrl = uploadResult.data;
@@ -100,10 +103,14 @@ export const ScenarioForm = ({
       });
 
       if (!result.success) {
-        addMessage('danger', result.error?.message ?? '登録に失敗しました');
+        addMessage(
+          'danger',
+          result.error?.message ?? '登録に失敗しました',
+          CREATE_OPERATION,
+        );
       } else {
         cleanupPreview();
-        addMessage('success', 'シナリオを登録しました');
+        addMessage('success', 'シナリオを登録しました', CREATE_OPERATION);
         router.push(`/scenarios/${result.data.scenarioId}`);
       }
     });

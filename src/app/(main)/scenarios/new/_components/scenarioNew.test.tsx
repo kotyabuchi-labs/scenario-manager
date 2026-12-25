@@ -524,6 +524,33 @@ describe('登録の失敗', () => {
     },
   );
 
+  it(
+    '登録し直すと前の失敗が消え、登録できたら成功だけを知らせる',
+    { meta: { criteria: ['common.notice.retry-replaces'] } },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      vi.mocked(adapter.createScenario).mockResolvedValueOnce(
+        err(new Error('statement timeout')),
+      );
+      await user.click(submit());
+      const failure = 'シナリオの作成に失敗しました';
+      expect(await screen.findByText(failure)).toBeVisible();
+
+      const retry = Promise.withResolvers<Result<{ scenarioId: string }>>();
+      vi.mocked(adapter.createScenario).mockReturnValueOnce(retry.promise);
+      await user.click(await screen.findByRole('button', { name: '登録する' }));
+      await waitFor(() =>
+        expect(adapter.createScenario).toHaveBeenCalledTimes(2),
+      );
+      expect(screen.queryByText(failure)).toBeNull();
+
+      await act(async () => retry.resolve(ok({ scenarioId: SCENARIO_ID })));
+      expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+      expect(screen.queryByText(failure)).toBeNull();
+    },
+  );
+
   it('利用者を確認できないと、ログインを促さずに、時間をおくよう知らせる', async () => {
     const user = await openForm();
     await fillRequired(user);
