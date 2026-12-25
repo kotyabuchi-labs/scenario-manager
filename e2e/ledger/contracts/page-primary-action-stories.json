@@ -298,31 +298,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxのシナリオ取り込みStoryで対応外のURLを入れて「読み込む」を押すと、URL欄がエラーになる。",
-        "basis": [
-          "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx",
-          ".storybook/tests/page-primary-actions.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "import-1920",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:e62a1b71b4f88e4a2f3e8f2daa8e579555452dd74725c15038817bdaaedd6dbb",
     "classification": "support",
     "requirements": [

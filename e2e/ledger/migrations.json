@@ -1723,6 +1723,785 @@
       ]
     },
     {
+      "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",
+      "policy": [
+        {
+          "deltaId": "0023a89f54262910c18789979b07637182bac0fa030e80cf8d3a277b8a63cd87",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "036a341d99acbd6a2895f5976147401cf372723106af41f281327ab83e0f0085",
+          "reason": "登録の画面の読み込みの案内をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "0588b2534b0316c9786e392a88151dbfd59890aa73e7b760b92c9c41df2c2246",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "05fbfc58a68c37e5f022a0e4bcf3cf35afea8dd8a8734b1eac6cd512a3708f87",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "092c52ae510ebba4e9a351042a575133885c8565a39342e4aa86671dc9ab9d33",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "097d8f34d5e1b0f84239401143f81c45b1711c99b3c97f4da6d960c3aca8ffdf",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0a6ac4f1cb738ebcf2a5b9c5efe665627b18c983669d8a6aa1c4d4b2b53490d1",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0be7aad3b3459d2bbda8ada215979669b53ff0662fed68592156060babb0cd5a",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0f25a1da180edaa29ed432de25fff95ed34fa2ab0ffcc1d2e24d72f0a8d663aa",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "0fdb65df155a589391a3308a4660575879f1eb0708a8b1b03ced75565d858c2e",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "1070ce067bd43572b72aa64f1f79a21e2deb38585493c723c6f2f985b57c3e82",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "1698ae247e26e843cb1d91205c7783596942f286bb5ed76579fe10380bd5e355",
+          "reason": "登録の入口を登録の画面への直接の移動に替えたので、case を auth-scenario-create-route に置き換えた。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "16c89c7f1c11a84cc02d804b4c10821e94c99d31d3059853567e0cac73503605",
+          "reason": "登録の画面の読み込みの案内をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "181aa71e833bff24bbff061bb2bc55c3e9305ce9f3a35074aec09b5cc29d9c52",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "1ae4370767290c7e70a3bb34757c1280ad4b20e08aebd373b027a96cf2c6f38a",
+          "reason": "読み込みの案内をやめたので、案内の出し分けではなく、入力した文字が欄に入ることを確かめる期待に替えた。",
+          "reference": ".storybook/tests/scenario-new-form.spec.ts"
+        },
+        {
+          "deltaId": "1d1ea3c9a8d0f7bf4e6bb64d8dd152a3e01a0083e9823b0cd84ee324d7a3c300",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "22a3377dbefba179e37ae48804fba3e2a87fcdc7392bb8b76ae933b612221800",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "24cc6219bb1a3baf6cae72e60768a1751886c1c1b46867152ff2ffa99c0aea97",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "24fca6c4c88cb11a2b9404c217dcc58b122d650e91377d29f4cb8236da4e65f9",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2845d000c6a743bc1c5552a80bab5db980b72dd19e77837c1d32fde558f9e677",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "28b0fe5b397a46f859b02494fb943a056014e3edcc9f7212537118e62f738bb0",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2a958b8613daaaf10fdb8dd11fefb84bd615390c8582043166e42dc297d3e64c",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2bbbed876ef10ce7b4c67b1d4a2c6d9f42e27f78e32cbf050671a50e25e082e7",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2c446a73ab7620291a82a2905978cc7c26cbd0491e3fbdfa6e13621e88e4d2ad",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "2c5e50b5c98f9a84bb471964d85f66bde66f8268b0564adef6d132b26b4b9512",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "3673648310cfc4a0800410ea96c4e73ff16bfd18af989e9d96c619358435e95d",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "380cc6e0e2c4958b8c1a91d693fc8f3e14f6f14b118c9c858f8dd0923468fca6",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "38ca4da8234aa6fc521dbc1f28738d5ea4ecf25b457d0fcd4a9669c579e4d1e4",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "3d632e3feac4c5b2f4d116dce79c49f71b4f6f844b566b17398bf5bdce601673",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "3e52389254de5ce22d7569fc5916653195cb4a96c214d74e9081b1e67f2b4915",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "422e63697039d495c456f4cc0817a98478060df1a2163674d3b5370e0706b32f",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "448363c850ae49e81f7ab418fa9537dd821d872f1a4bb8875a5ccc031037fa82",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "45d4e083c9171690bd897910b34da68f3c520f55733fd6aff102604df148a938",
+          "reason": "読み込みのページを削除したので、そのページの表示の約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-auth-viewer.md"
+        },
+        {
+          "deltaId": "4ccc00a657be7c961a638b722f6d2e27a19b19b1f2185dad4b3833a700e98bfb",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "5178942159ed6bbeb1cb739af4c1d04453704ac7b22e98ec5438dc28c1361184",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "54098bc10ab3c064232b9b01aef11a91d3034160564474130b0984ce1e7aab7b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "544d374fc72fad41e29b58cd723f28b530c42d8082b57042e42cf55473e244d6",
+          "reason": "0件の一覧の登録方法のダイアログをやめたので、ダイアログの確認を、登録の画面へのリンクの確認に置き換えた。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        },
+        {
+          "deltaId": "5ad87f5c0141e4cf797262ebdec6a342bde97c0797b7982662fbff2289c71ec2",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "5b2520c326e73e24c9812487fec44dae457e13e08b8973df05ef5043a4a4501b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "5e7d325906986257b0d656a12b08007e5f02ed8f208480ec8ef0e0c7e8341e38",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "5faf106aaf664f4d4b539343cfa4b79a8cd0ba0e73dbdb21e2ad20c0c7853667",
+          "reason": "登録の画面の読み込みの案内をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "604733b47e7afbdcdd324489867852e3412da0302d89406a72838a1dd9865eea",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "6221b20111a4a6347baead194c7a66035d0fdc594e6f574cc8232917a910a35d",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "705cb93a60c5185564433db75ed71908216646440e079f9939ce33e3bbe943e3",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7114bae5a41601b9187d49b394e0087c917bc2791ca1a6fdad1fde50674418bc",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7289dca1cafaa133e6213fee465b8951164ce083c406f2a405a18f5d2b5d6c92",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "73be9cb5ac6ceb72c4e113099c8cac9979f1e618f09e06b28f917db2fcc7317d",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7a7284aa97bd5ef339c3fd87a0d5234316ba8864c6a6c953cc68cd0e685c58bf",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7bd4566428a05003f51d6a2229e2dff05607a717cd5e6a20fe79abcf80008041",
+          "reason": "登録の入口を、ダイアログ経由の手動入力から登録の画面への直接の移動に替えた。外枠から登録の画面へ進めることは scenario-create-link の実行で引き続き確かめる。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "7df8983be6b146c7e5fc28cce4e0cf1d03e59acf19063dcd71b738cc8cd03671",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "7f0e5911f3838e6912cd0b99925bb206c76756136416a874b21865f54ff256b4",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "8862ea9259fada25f96dab4518a8390903d686250695756863de796ff17406d5",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "89467678611bae07a1231aba2135d4dc6e90fafaae56f564cc8f1aea8d0fcc36",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "8b2c3f37b68687a5990e69aff40aa11c1afbd8112511e366dd588af520c133e8",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "92f393f1eef3d4d592e1c4aab7d08f5ca0ee554b078981597581890713fedbc7",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "976f60a27863a86a0f79b7452f86c32654bcfa866d4395c5657c086b56cb4bf2",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "986054281b40ff000a7bb5c8ea9f5455e80769d560ce18c0082ee581b24e9b53",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "98735e7869e3ece59ce53daaf8e9cd046518100352e4c2bd9ca8a97ad874e2b7",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "a5ca5983816863c896dd6c3ef5899b716e601fda2f44987bdbef6028c5ec702e",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "a688c6319545f16942d40866cd1af4b0c7aad7d622b629032a44b3b670c086b8",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ae7a740ceca5dd498f2b2e01a405c8c0fb3b8f49138a39d51361825ae6ce4c62",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "b033b5f4289589bb9716756ba7f9b3d2963800ab242a7231854b7d544370a5d0",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.browse.list.empty-register-to-form。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "b448ccc88c008877e61bc74bcba46cb6e99c0bf0e43600f9f629ae18e03aaef2",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "b76140791019d050d6879ba554c6e4f66f908cac63efd553e65d88d8908200fb",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ba1039b4b91a44cd1a9a44b0f975a761d0747ecc9f820608f37119700a344c6e",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bb9f68db05dbf65915494d46feb6d9ae68791baf933a4a2b2b47803d320daab7",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bc3d2e129cf2a44f28a313da37f81eba4dc44f45058fbcbcddc8ed795a6256fd",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bcf9002f2431ab506f638d39682cbf8ddefa7c8ab721a5b9725131592b260b94",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bd768f9898e2921d59b2c35d2a169cac2b596118f7f8f2bf09927167cd6f7186",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "bf43ce993cff8458faf3727dc18dd658f91fe384124e7b6f5d3fc13ee6682927",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "c212f45e4f31ab930e29dfc3f9a8af1a95b812336b4cfa53613bee0948cb5ea6",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "c575802409b506961c95f1c2fd41bd36eabe7f8aeb32f9f257b51e5f13e9144b",
+          "reason": "登録の入口を登録の画面への直接の移動に替えたので、case を auth-scenario-create-route に置き換えた。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "c6f494d0bcaf7165045c4f0753e7197ba7e017ff73768a468431949971469704",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ccf6d27d28a281cc320d18f3277e23f54881a6fdf88a323f77a4e58c846c9c92",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "cd92adb12a8a44697867e49ab00e732e053013580d490292024701d997dcece7",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "cd9be0b2096f32ea356cc13a639f666997db3a516e3e7a8c89934b09c227e23b",
+          "reason": "登録の画面の読み込みの案内を削除したので、案内の確認を外した。配布URLの入力は引き続き確かめる。",
+          "reference": ".storybook/tests/scenario-new-form.spec.ts"
+        },
+        {
+          "deltaId": "cea761500a146d29b5ff28b3e862484c1a3c3b84a1dc727318c353c9aa394c7c",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "d2cc2c773de37290d1470e3aafc39aaef49f3daa1c579911f68cdc9b35106a4b",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "d660bd5d4a505214e2fbeff31620b80193b65228e88fd58cbdcbc968eae1eb3b",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "d96a19e8b6594ce0ea41ee99f00b24eeaec74b1febad32c9d9d025f7b5cbc476",
+          "reason": "登録方法のダイアログをやめ、登録の画面へ直接進むようにした。新しい約束は scenarios.new.entry.* の *-to-form と header-hidden-on-new。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "da1f2df63191850c9b69db2bd15754bbd8ed8774a99f0086db8fa1c5a09728da",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "da68f103b249470f1eaff9498ae9ab2e1be43e3d2a7e7933c228fe7e37b9dfc4",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "daad8f86573cd2b0ee4f95616fd792e916f947be4e1f93ca0285f7783a72b075",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "db8dbfa01218b21a68d9b1e6f0bec43d405a572291a94884ed0738ab1aadbc8a",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ddcf0849186292dcc72cd151971f206f81f770fdb645d1604f0b1c80e386ba7a",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "df271129beac52dbcd585df8d61cfcbc9bc5bc515c47c29ae22a69edfacce53f",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e262184c6097a82c1f2fa5f513ff06325270f3c33e2e4680d197d86a0d106404",
+          "reason": "登録の入口を、ダイアログ経由の手動入力から登録の画面への直接の移動に替えた。外枠から登録の画面へ進めることは scenario-create-link の実行で引き続き確かめる。",
+          "reference": "e2e/auth/fixed-routes.spec.ts"
+        },
+        {
+          "deltaId": "e5c048da933d46cc7e1e604b517833168aa54be5fbcee4f219dd162fd49a5735",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e6d70dfd35dfa47f8f040019d18e6c48fcf9e501c445841683f07bcac94bd265",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "e7764d5571382c1271228e7b31103822e8e7b51afa99e5a0352be1f8bda8f66f",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "ee88f8f3cd434a8952e05b62ae78e65dc60f0144b01ab9107753b90661dddbe6",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "efed378ed8f7c94177c90b35932266f521861d70f59d57ff25b0c9c2dc564c43",
+          "reason": "登録の画面の読み込みの案内を削除したので、案内の確認を外した。配布URLの入力は引き続き確かめる。",
+          "reference": ".storybook/tests/scenario-new-form.spec.ts"
+        },
+        {
+          "deltaId": "f0d19b14b9d707c0f28cb0abe7149ddb38316bc7f5d1bb3c3a7eb95e93cb6c04",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "f2dafac3b53f35e6b53d5b2276eb0bf9185dd2d88c83b766be605dc4add552bb",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "f45b3298e361dd79554322d011c9021d628338985ad4171250a2f784c5790222",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "f8723132cce1e0d5e892f349181e990b6f6f6a93ca56ba33e6b1cf6a08522e65",
+          "reason": "読み込みの機能をやめたので、その約束も取り下げた。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        },
+        {
+          "deltaId": "fb53d726ddaba8d12b5eeee4b57c2556d14b9f3d2bae36245bf81f72c04f8d4f",
+          "reason": "読み込みの画面・登録方法のダイアログ・登録の画面の案内を削除したので、それだけを確かめる契約と確認を外した。",
+          "reference": ".claude/requirements/requirements-scenarios-import.md"
+        }
+      ],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
+          "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
+          "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）。シナリオの一覧から登録の画面へ進めることは、同じファイルの「シナリオの一覧から登録の画面へ進める」が確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
+          "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
+          "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
+          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
+          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
+          "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
+          "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
+          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
+          "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
+          "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
+          "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
+          "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
+          "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
+          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
+          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
+          "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
+          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
+          "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
+          "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）。シナリオの一覧から登録の画面へ進めることは、同じファイルの「シナリオの一覧から登録の画面へ進める」が確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
+          "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
+          "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
+          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
+          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
+          "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
+          "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
+          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
+          "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
+          "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
+          "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
+          "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
+          "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
+          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
+          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
+          "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
+          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        }
+      ],
+      "deferredLive": [
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
+          "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
+          "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
+          "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
+          "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
+          "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
+          "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
+          "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
+          "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
+          "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
+          "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
+          "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
+          "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
+          "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
+          "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
+          "reason": "BOOTH・TALTO からの読み込み（読み込みの画面・登録方法のダイアログ・登録画面の案内）を削除したため（#224）"
+        }
+      ]
+    },
+    {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
       "policy": [],
       "legacy": [],

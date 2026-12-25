@@ -184,7 +184,7 @@ describe('シナリオ一覧の表示', () => {
         await screen.findByText('条件に一致するシナリオが見つかりませんでした'),
       ).toBeVisible();
       expect(
-        screen.getByRole('button', { name: 'シナリオを登録する' }),
+        screen.getByRole('link', { name: 'シナリオを登録する' }),
       ).toBeVisible();
       expect(searchBox()).not.toHaveValue('');
 
@@ -209,16 +209,13 @@ describe('シナリオ一覧の表示', () => {
   );
 
   it(
-    '0件の表示の「シナリオを登録する」で、登録のダイアログを開く',
-    { meta: { criteria: ['scenarios.browse.list.empty-register'] } },
+    '0件の表示の「シナリオを登録する」から、登録の画面へ移れる',
+    { meta: { criteria: ['scenarios.browse.list.empty-register-to-form'] } },
     async () => {
-      const { user } = setupScenarioBrowse({ select: () => [] });
-      await user.click(
-        await screen.findByRole('button', { name: 'シナリオを登録する' }),
-      );
+      setupScenarioBrowse({ select: () => [] });
       expect(
-        await screen.findByRole('dialog', { name: 'シナリオを登録' }),
-      ).toBeVisible();
+        await screen.findByRole('link', { name: 'シナリオを登録する' }),
+      ).toHaveAttribute('href', '/scenarios/new');
     },
   );
 

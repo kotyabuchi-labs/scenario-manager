@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-import { ImportPage } from '../pages/import-page';
 import { ScenariosPage } from '../pages/scenarios-page';
 import { SessionsPage } from '../pages/sessions-page';
 
@@ -19,62 +18,38 @@ const expectSessionCreation = async (page: Page) => {
 
 test.describe('シナリオの固定ルート', () => {
   test(
-    '一覧とインポートの両方から手動入力へ進める',
+    'シナリオの一覧から登録の画面へ進める',
     {
       tag: [
-        '@case:auth-scenario-manual-entry-routes',
-        '@variant:manual-entry',
+        '@case:auth-scenario-create-route',
+        '@variant:scenario-create-link',
         '@binding:main',
       ],
     },
-    async ({ page }) => {
-      const expectManualEntry = async () => {
-        await expect(page).toHaveURL(/\/scenarios\/new$/);
-        await expect(
-          page.getByRole('heading', {
-            level: 1,
-            name: 'シナリオを登録',
-            exact: true,
-          }),
-        ).toBeVisible();
-      };
+    async ({ page, isMobile }) => {
+      const scenarios = new ScenariosPage(page);
+      await scenarios.goto();
+      if (isMobile) {
+        await page.getByRole('button', { name: 'メニューを開く' }).click();
+        await page
+          .getByRole('region', { name: 'クイック操作' })
+          .getByRole('button', { name: 'シナリオ登録', exact: true })
+          .click();
+      } else {
+        await page
+          .getByRole('banner')
+          .getByRole('link', { name: 'シナリオを登録', exact: true })
+          .click();
+      }
 
-      await test.step('シナリオ一覧で登録ダイアログを開き、手動入力に進める', async () => {
-        const scenarios = new ScenariosPage(page);
-        await scenarios.goto();
-        const registerButton = page.getByRole('banner').getByRole('button', {
+      await expect(page).toHaveURL(/\/scenarios\/new$/);
+      await expect(
+        page.getByRole('heading', {
+          level: 1,
           name: 'シナリオを登録',
           exact: true,
-        });
-        if (await registerButton.isVisible()) {
-          await registerButton.click();
-        } else {
-          await page.getByRole('button', { name: 'メニューを開く' }).click();
-          await page
-            .getByRole('region', { name: 'クイック操作' })
-            .getByRole('button', { name: 'シナリオ登録', exact: true })
-            .click();
-        }
-
-        await page
-          .getByRole('dialog', { name: 'シナリオを登録', exact: true })
-          .getByRole('link', { name: '手動で入力', exact: true })
-          .click();
-        await expectManualEntry();
-      });
-
-      await test.step('インポートページから手動入力ページを開ける', async () => {
-        const importPage = new ImportPage(page);
-        await importPage.goto();
-        await page
-          .getByRole('link', {
-            name: '手動で入力する場合はこちら',
-            exact: true,
-          })
-          .filter({ visible: true })
-          .click();
-        await expectManualEntry();
-      });
+        }),
+      ).toBeVisible();
     },
   );
 });

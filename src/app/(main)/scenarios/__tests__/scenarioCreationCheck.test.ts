@@ -21,21 +21,12 @@ vi.mock('../adapter', () => ({
 vi.mock('@/lib/rateLimit', () => ({
   checkRateLimit: dependencies.checkRateLimit,
 }));
-// 入口ごとのスキーマは、名前とシステムだけを確かめる形に差し替える（どちらを使うかを見分けるため文言を変える）。
+// スキーマは、名前とシステムだけを確かめる形に差し替える。
 vi.mock('../new/_components/schema', async () => {
   const { z } = await import('zod');
   return {
     scenarioFormSchema: z.object({
-      name: z.string().min(1, '手入力: シナリオ名を入力してください'),
-      scenarioSystemId: z.string().min(1, 'システムを選択してください'),
-    }),
-  };
-});
-vi.mock('../import/_components/schema', async () => {
-  const { z } = await import('zod');
-  return {
-    importFormSchema: z.object({
-      name: z.string().min(1, '取り込み: シナリオ名を入力してください'),
+      name: z.string().min(1, 'シナリオ名を入力してください'),
       scenarioSystemId: z.string().min(1, 'システムを選択してください'),
     }),
   };
@@ -59,7 +50,7 @@ describe('checkScenarioCreation', () => {
   });
 
   it('すべて通れば、利用者 ID と検証した入力を返す', async () => {
-    const result = await checkScenarioCreation(input, 'manual');
+    const result = await checkScenarioCreation(input);
 
     expect(result).toEqual({
       success: true,
@@ -78,36 +69,18 @@ describe('checkScenarioCreation', () => {
       const failure = err({ reason, message: `${reason} の案内` });
       dependencies.getCurrentUserId.mockResolvedValue(failure);
 
-      expect(await checkScenarioCreation({ name: '' }, 'manual')).toStrictEqual(
-        failure,
-      );
+      expect(await checkScenarioCreation({ name: '' })).toStrictEqual(failure);
     }
     expect(dependencies.getCurrentUser).not.toHaveBeenCalled();
   });
 
   it('入力が正しくなければ、最初の検証エラーの文言で失敗する', async () => {
-    const result = await checkScenarioCreation(
-      { ...input, name: '' },
-      'manual',
-    );
+    const result = await checkScenarioCreation({ ...input, name: '' });
 
     expect(result.success).toBe(false);
     if (!result.success)
-      expect(result.error.message).toBe('手入力: シナリオ名を入力してください');
+      expect(result.error.message).toBe('シナリオ名を入力してください');
     expect(dependencies.getCurrentUser).not.toHaveBeenCalled();
-  });
-
-  it('取り込みのときは取り込みのスキーマで確かめる', async () => {
-    const result = await checkScenarioCreation(
-      { ...input, name: '' },
-      'import',
-    );
-
-    expect(result.success).toBe(false);
-    if (!result.success)
-      expect(result.error.message).toBe(
-        '取り込み: シナリオ名を入力してください',
-      );
   });
 
   it('途中の問い合わせに失敗したら、内部の文言を出さずに決まった文言で失敗する', async () => {
@@ -119,7 +92,7 @@ describe('checkScenarioCreation', () => {
     for (const query of queries) {
       query.mockResolvedValueOnce(err(new Error('db down')));
 
-      expect(await checkScenarioCreation(input, 'manual')).toStrictEqual(
+      expect(await checkScenarioCreation(input)).toStrictEqual(
         err({ message: 'シナリオの作成に失敗しました' }),
       );
     }
@@ -130,7 +103,7 @@ describe('checkScenarioCreation', () => {
       ok({ allowed: false, message: '登録の上限に達しました' }),
     );
 
-    const result = await checkScenarioCreation(input, 'manual');
+    const result = await checkScenarioCreation(input);
 
     expect(result.success).toBe(false);
     if (!result.success)
@@ -141,7 +114,7 @@ describe('checkScenarioCreation', () => {
   it('レート制限の文言が無ければ、共通の文言で失敗する', async () => {
     dependencies.checkRateLimit.mockResolvedValue(ok({ allowed: false }));
 
-    const result = await checkScenarioCreation(input, 'manual');
+    const result = await checkScenarioCreation(input);
 
     expect(result.success).toBe(false);
     if (!result.success)
@@ -155,7 +128,7 @@ describe('checkScenarioCreation', () => {
       ok({ isDuplicate: true }),
     );
 
-    const result = await checkScenarioCreation(input, 'manual');
+    const result = await checkScenarioCreation(input);
 
     expect(result.success).toBe(false);
     if (!result.success)

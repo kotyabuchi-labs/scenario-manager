@@ -2,7 +2,6 @@ import { isNil } from 'ramda';
 
 import { checkScenarioNameDuplicate } from './adapter';
 import { SCENARIO_CREATE_FAILED_MESSAGE } from './createFailedMessage';
-import { importFormSchema } from './import/_components/schema';
 import { scenarioFormSchema } from './new/_components/schema';
 
 import { getCurrentUser } from '@/db/currentUser';
@@ -13,7 +12,6 @@ import { checkRateLimit } from '@/lib/rateLimit';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { ImportFormValues } from './import/_components/schema';
 import type { ScenarioFormValues } from './new/_components/schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
@@ -24,33 +22,20 @@ export const failScenarioCreation = (error: Error) => {
   return err(toActionFailure(error, SCENARIO_CREATE_FAILED_MESSAGE));
 };
 
-/** 登録の入口ごとの、検証したあとの入力。 */
-type ScenarioCreationValues = {
-  manual: ScenarioFormValues;
-  import: ImportFormValues;
-};
-
 /**
- * シナリオを登録する前の確認をまとめて行う（手入力 `manual` と URL からの取り込み `import` で共通）。
+ * シナリオを登録する前の確認をまとめて行う。
  * ログイン・入力のバリデーション・利用者の解決・レート制限・同名シナリオの重複を、この順に確かめる。
  */
-export const checkScenarioCreation = async <
-  Kind extends keyof ScenarioCreationValues,
->(
+export const checkScenarioCreation = async (
   input: unknown,
-  kind: Kind,
 ): Promise<
-  Result<{ userId: string; data: ScenarioCreationValues[Kind] }, SaveFailure>
+  Result<{ userId: string; data: ScenarioFormValues }, SaveFailure>
 > => {
   const viewer = await getCurrentUserId();
   if (!viewer.success) return viewer;
 
   // Zodバリデーション
-  // 入口ごとのスキーマを直接呼ぶ（引数で受けたスキーマを呼ぶと、台帳の解析が呼び先を決められない）。
-  const parsed =
-    kind === 'import'
-      ? importFormSchema.safeParse(input)
-      : scenarioFormSchema.safeParse(input);
+  const parsed = scenarioFormSchema.safeParse(input);
   if (!parsed.success) {
     return err({
       message:
@@ -98,8 +83,5 @@ export const checkScenarioCreation = async <
     });
   }
 
-  return ok({
-    userId,
-    data: parsed.data as ScenarioCreationValues[Kind],
-  });
+  return ok({ userId, data: parsed.data });
 };

@@ -91,7 +91,6 @@ describe('DesktopHeader', () => {
   it.each([
     ['/home', 'ホーム'],
     ['/scenarios/new', 'シナリオ'],
-    ['/scenarios/import', 'シナリオ'],
     ['/sessions/new', 'セッション'],
     ['/recruitments', '募集'],
     ['/feedback', 'フィードバック'],
@@ -124,26 +123,33 @@ describe('DesktopHeader', () => {
     );
   });
 
-  it.each([
-    '/scenarios',
-    '/scenarios/example',
-  ])('%s では登録ダイアログから手動入力と取り込みを選べる', async (pathname) => {
-    mockPathname.mockReturnValue(pathname);
-    mockUseAuth.mockReturnValue(loggedInAuth);
-    const user = userEvent.setup();
-    renderHeader(<DesktopHeader />);
-    await user.click(screen.getByRole('button', { name: 'シナリオを登録' }));
-    const dialog = within(
-      await screen.findByRole('dialog', { name: 'シナリオを登録' }),
-    );
-    expect(dialog.getByRole('link', { name: '手動で入力' })).toHaveAttribute(
-      'href',
-      '/scenarios/new',
-    );
-    expect(
-      dialog.getByRole('link', { name: 'URLから読み込む' }),
-    ).toHaveAttribute('href', '/scenarios/import');
-  });
+  it(
+    'ログイン中のシナリオの一覧と詳細には「シナリオを登録」を出し、登録の画面へ移れる',
+    { meta: { criteria: ['scenarios.new.entry.header-to-form'] } },
+    () => {
+      mockUseAuth.mockReturnValue(loggedInAuth);
+      for (const pathname of ['/scenarios', '/scenarios/example']) {
+        mockPathname.mockReturnValue(pathname);
+        const { unmount } = renderHeader(<DesktopHeader />);
+        expect(
+          screen.getByRole('link', { name: 'シナリオを登録' }),
+        ).toHaveAttribute('href', '/scenarios/new');
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '登録の画面では「シナリオを登録」を出さない',
+    { meta: { criteria: ['scenarios.new.entry.header-hidden-on-new'] } },
+    () => {
+      mockUseAuth.mockReturnValue(loggedInAuth);
+      mockPathname.mockReturnValue('/scenarios/new');
+      renderHeader(<DesktopHeader />);
+      expect(screen.getByRole('banner')).toBeVisible();
+      expect(screen.queryByText('シナリオを登録')).toBeNull();
+    },
+  );
 
   it.each([
     '/feedback',
@@ -163,8 +169,6 @@ describe('DesktopHeader', () => {
 
   it.each([
     '/sessions/new',
-    '/scenarios/new',
-    '/scenarios/import',
     '/sessions/example/applications',
     '/sessions/example/schedule/availability',
     '/sessions/example/schedule/confirm',

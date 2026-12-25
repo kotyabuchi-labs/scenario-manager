@@ -24,7 +24,7 @@ type CreateScenarioResult = {
 export const createScenarioAction = async (
   input: ScenarioFormValues,
 ): Promise<Result<CreateScenarioResult, SaveFailure>> => {
-  const checkResult = await checkScenarioCreation(input, 'manual');
+  const checkResult = await checkScenarioCreation(input);
   if (!checkResult.success) return checkResult;
 
   const { userId, data } = checkResult.data;

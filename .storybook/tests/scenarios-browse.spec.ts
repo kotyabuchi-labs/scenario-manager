@@ -293,18 +293,11 @@ test(
     ],
   },
   async ({ page }) => {
-    await test.step('空の一覧の「シナリオを登録する」で登録方法のリンクを並べたダイアログが開き、Escで閉じる', async () => {
+    await test.step('空の一覧の「シナリオを登録する」は、登録の画面へのリンクになる', async () => {
       await openStory(page, 'pages-scenarios-一覧--empty');
-      const open = page.getByRole('button', { name: 'シナリオを登録する' });
-      const dialog = page.getByRole('dialog', { name: 'シナリオを登録' });
-      await open.click();
-      await expect(dialog).toBeVisible();
-      const manual = dialog.getByRole('link', { name: '手動で入力' });
-      const fromUrl = dialog.getByRole('link', { name: 'URLから読み込む' });
-      await expect(manual).toHaveAttribute('href', '/scenarios/new');
-      await expect(fromUrl).toHaveAttribute('href', '/scenarios/import');
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
+      await expect(
+        page.getByRole('link', { name: 'シナリオを登録する' }),
+      ).toHaveAttribute('href', '/scenarios/new');
     });
 
     await test.step('お気に入りの状態だけを確認できない一覧は、カードを残してお気に入りを出さず、「再試行」で状態が出る', async () => {

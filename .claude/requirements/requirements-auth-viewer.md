@@ -32,7 +32,7 @@
 - 利用者を確認できない理由の分け方と、理由ごとの文言
 - ログインを必要とするデータの取得の応答
 - 障害のときの初回の登録のダイアログの扱い
-- シナリオとセッションの作成ページ・シナリオの読み込みページ・シナリオの詳細で、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
+- シナリオとセッションの作成ページ・シナリオの詳細で、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
 
 ### 範囲外
 
@@ -75,7 +75,7 @@
   statement: 認証または利用者情報の取得に失敗した利用者がシナリオかセッションの作成ページを開くと、ログインの案内も入力欄も出ず、利用者を確認できなかった旨と再試行が表示される
 - id: auth.viewer.import-page-unavailable
   kind: behavior
-  status: active
+  status: retired
   statement: 認証または利用者情報の取得に失敗した利用者がシナリオを配布ページから読み込むページを開くと、ログインの案内も URL の欄も出ず、利用者を確認できなかった旨と再試行が表示される
 - id: auth.viewer.scenario-detail-unavailable
   kind: behavior

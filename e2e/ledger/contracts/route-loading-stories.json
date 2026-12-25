@@ -66,39 +66,6 @@
     "notApplicable": []
   },
   {
-    "target": "loading:src/app/(main)/scenarios/import/loading.tsx",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「配布ページからの読み込みを準備中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
-        "basis": [
-          ".storybook/tests/route-loading-stories.spec.ts",
-          "src/app/(main)/scenarios/import/loading.tsx",
-          "src/app/(main)/scenarios/import/loading.stories.tsx"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "loading:src/app/(main)/sessions/new/loading.tsx",
     "classification": "support",
     "requirements": [
