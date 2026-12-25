@@ -24,6 +24,7 @@ updateは再抽出と保存を行い、解消済みの不足を取り除きま�
 updateで更新するファイル
 
 - `legacy-tests.generated.json` は、app の test（共有 seed で流す test）の目録です。
+- `test-registrations.generated.json` は、tag で case に結んだ test（profile を問わない）の登録目録です。上の目録から写したもので、読み手を順にこちらへ移します。
 - `test-results/ledger/inventory.json` は、入口の抽出結果（目録）です。手元で ID を調べるためのもので、コミットしません。検査はこのファイルを読まず、毎回ソースから抽出します。
 - `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
 - `criteria-pending/*.json` は、満たすテストがない active の criteria の不足基準です。要件定義書ごとに分かれます。

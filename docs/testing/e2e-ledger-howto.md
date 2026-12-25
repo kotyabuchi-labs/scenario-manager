@@ -10,6 +10,7 @@
 | `scenarios/*.json` | 手書き | caseごとに、どの入口のどの観点を、どの実行条件で確かめるか |
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
 | `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
+| `test-registrations.generated.json` | 自動 | tag で case に結んだ test の登録（上の目録から写す。読み手は順に移す） |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
 | `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
@@ -376,7 +377,7 @@ it(
 
 | コード | 原因 | 直し方 |
 | --- | --- | --- |
-| `STALE_ARTIFACT` | `legacy-tests.generated.json` が今の app の test と合わない | `pnpm e2e:ledger:update` |
+| `STALE_ARTIFACT` | `legacy-tests.generated.json`・`test-registrations.generated.json` が今の test と合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |

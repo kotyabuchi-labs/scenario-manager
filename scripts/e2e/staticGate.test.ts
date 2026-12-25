@@ -25,6 +25,7 @@ import { runLedgerCheck } from './ledgerCheck';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
+import { toTestRegistrations } from './testRegistrations';
 
 import { execFileSync } from 'node:child_process';
 import { lstatSync, realpathSync } from 'node:fs';
@@ -312,6 +313,11 @@ const save = (root: string, state: StaticState) => {
     root,
     ARTIFACTS.legacy,
     `${JSON.stringify(state.legacy, null, 2)}\n`,
+  );
+  writeArtifact(
+    root,
+    ARTIFACTS.registrations,
+    `${JSON.stringify(toTestRegistrations(state.legacy), null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
   writeArtifact(
@@ -750,12 +756,10 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       APP_SPEC.replace('must not execute', 'changed body'),
     );
     const { issues } = await check(await collectStaticState(root));
-    expect(issues).toContainEqual(
-      expect.objectContaining({
-        code: 'STALE_ARTIFACT',
-        subject: ARTIFACTS.legacy,
-      }),
-    );
+    for (const subject of [ARTIFACTS.legacy, ARTIFACTS.registrations])
+      expect(issues).toContainEqual(
+        expect.objectContaining({ code: 'STALE_ARTIFACT', subject }),
+      );
   });
 
   it('初回schema未導入でも承認なし・別head・別digestは通さない', async () => {

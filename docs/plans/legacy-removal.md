@@ -32,7 +32,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 | appRetire・deferredLive・legacy の移動記録・origin の照合 | 消す（legacyAppRetire・legacyDeferredLive・legacyMigrationAudit・legacyOrigin） | 守る対象が無くなる |
 | tag 無しの app test | 履歴との比較（`NEW_LEGACY` など）をやめ、今の状態だけを見る `UNTAGGED_APP_TEST` で止める | 比較元を読まずに済む |
 | `migrations.json` の `legacy`・`appRetire`・`deferredLive` | 3欄をデータと schema から消す。消す PR（Batch 3）だけ、比較元を parse する前に3欄を落とす関数を置き、Batch 5 で必ず消す | 比較元を strict に parse しているので1回では消せない。欄を残し続けると死んだデータを抱える |
-| 目録 | 2段階で移す。Batch 7 で `shared-seed-tests.generated.json` を並べて書き出し、Batch 8 で読み手を切り替えて旧ファイルを消す | ciBootstrap が比較元の同じパスを読むため |
+| 目録 | 2段階で移す。Batch 7 で `test-registrations.generated.json` を並べて書き出し、Batch 8 で読み手を切り替えて旧ファイルを消す。名前は中身に合わせる（app だけでなく storybook・isolated の tag 付き test も載る） | ciBootstrap が比較元の同じパスを読むため |
 | `impact-rules.json` の `legacyPaths` | 先にデータを消し（欄は省略できるので比較元の parse は通る）、Batch 8 で schema の欄を消す | 互換の層を書かずに済む |
 | 初回導入（bootstrap）で過去コミットの目録を読む分岐 | 消す（ciBootstrap の approved-bootstrap-origin、surfaceReceipt・surfaceMigrationOrigin の目録の parse） | 新しい schema では過去の目録を読めない。develop と main には baseline があるので通らない |
 | `allowedExtraTests`（legacy extras） | schema から消す | 未紐づけの test を流すためだけの欄で、前提の状態では常に空 |
@@ -129,11 +129,11 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 
 ### Review Checkpoint: Batch 6（区切り。比較元は Batch 4 の開始時）
 
-## Batch 7: 共有 seed の目録を新しいファイルにも書き出す
+## Batch 7: tag で結んだ test の登録目録を新しいファイルにも書き出す
 
 ### Step 7-1. 新しい schema と書き出し
-- [ ] 完了
-- `sharedSeedManifestSchema`（tag 付きの行と groups）と変換を足し、`ledgerRefresh.ts` で `e2e/ledger/shared-seed-tests.generated.json` も書く。`STALE_ARTIFACT` と `stagedLedger.ts` で新旧の両方を見る
+- [x] 完了
+- `testRegistrations.ts` の `testRegistrationsSchema`（tag 付きの行と groups）と変換を足し、`ledgerRefresh.ts` で `e2e/ledger/test-registrations.generated.json` も書く。`STALE_ARTIFACT` と `stagedLedger.ts` で新旧の両方を見る
 
 ### Review Checkpoint: Batch 7（区切りでまとめる（区切り: Batch 8））
 
@@ -141,7 +141,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 
 ### Step 8-1. パスと schema を切り替える
 - [ ] 完了
-- `ARTIFACTS.legacy` → `ARTIFACTS.sharedSeed`、`.registered` → `.tests`。旧 schema と `legacy-tests.generated.json` を消す
+- 読み手を `ARTIFACTS.legacy` から `ARTIFACTS.registrations` に、`.registered` を `.tests` に切り替える。旧 schema と `legacy-tests.generated.json` を消す
 - 新しい目録は tag の付いた行だけを持つので、storybook・isolated の tag の無い test も静的ゲートで止める（今は app だけを `UNTAGGED_APP_TEST` で止めている）
 
 ### Step 8-2. 過去コミットを読む処理と legacyPaths の欄を消す
@@ -167,7 +167,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 
 ### Step 10-2. 目録（ファイル数が多ければ別の PR）
 - [ ] 完了
-- `legacy.ts` → `sharedSeedManifest.ts`、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
+- `legacy.ts` の残り（列挙と key）→ `testRegistrations.ts`、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
 - `ciBootstrap.ts` → `ciSmokeReference.ts`（Batch 6 で bootstrap の処理が無くなり、固定 smoke の照合だけが残った）
 
 ### Review Checkpoint: Batch 10（区切りでまとめる（区切り: Batch 11））
