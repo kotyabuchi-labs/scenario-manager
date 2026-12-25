@@ -479,9 +479,12 @@ describe('提出画面と確定画面に共通の表示と操作', () => {
         name: string | RegExp,
         scope: Pick<typeof screen, 'getAllByRole'> = screen,
       ) => {
-        const target = () => scope.getAllByRole('button', { name })[0];
-        await waitFor(() => expect(target()).toBeEnabled());
-        for (let count = 0; document.activeElement !== target(); count += 1) {
+        const target = await waitFor(() => {
+          const [button] = scope.getAllByRole('button', { name });
+          expect(button).toBeEnabled();
+          return button;
+        });
+        for (let count = 0; document.activeElement !== target; count += 1) {
           if (count > 100) throw new Error(`Tab で届きません: ${name}`);
           await user.tab();
         }
@@ -489,8 +492,8 @@ describe('提出画面と確定画面に共通の表示と操作', () => {
       };
       /** 選んでいる日から、矢印キーで次の日を選ぶ */
       const pressNextDay = async (current: RegExp) => {
-        const day = () => screen.getByRole('button', { name: current });
-        for (let count = 0; document.activeElement !== day(); count += 1) {
+        const day = screen.getByRole('button', { name: current });
+        for (let count = 0; document.activeElement !== day; count += 1) {
           if (count > 100) throw new Error(`Tab で届きません: ${current}`);
           await user.tab();
         }
