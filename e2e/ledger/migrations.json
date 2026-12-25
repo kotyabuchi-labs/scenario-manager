@@ -587,6 +587,21 @@
       ]
     },
     {
+      "base": "0821100892d3a013a201702803d6e8b914ab8269",
+      "policy": [
+        {
+          "deltaId": "180b2880c53a2487a72e5e1a3545c3048bd587db20045f691d948333e33c8aa5",
+          "reason": "受け付けるフェーズの組み合わせを全通り確かめる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "481b71fd20a0615decf85d510ec038d398972a720f541e807a55a50dd439efc0",
+          "reason": "開始時刻を過ぎて進行中になったセッションを完了にできる期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224211000_start_due_sessions.sql"
+        }
+      ]
+    },
+    {
       "base": "5391f6d9312101a2552eaa817dc4df1831e6d2b4",
       "policy": [
         {
@@ -956,41 +971,6 @@
     {
       "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
       "policy": []
-    },
-    {
-      "base": "0821100892d3a013a201702803d6e8b914ab8269",
-      "policy": [
-        {
-          "deltaId": "0987f4861e97731a5ddef662bb1265b40549e372217b8d7abf6ce8ad4e32ed47",
-          "reason": "募集から完了・中止までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "185ee85ab53611fc505fc236d004cde83de92669e741fb611c38a48b4c98db74",
-          "reason": "募集から完了・中止までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "2f65cde80c8b56ce844ab21c2b9e3c5a43f0e0d39d53bde90145cd70c07d056c",
-          "reason": "募集から完了・中止までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "3a10c49dbdc79bf97e00af08f4384658d62dcaf53370e326b2a828a221c25a8a",
-          "reason": "募集から完了・中止までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "5a3ddd11dd14612171bcd1b265a0d06a4ed5f80b2488048488324d6906b5a069",
-          "reason": "募集から完了・中止までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        },
-        {
-          "deltaId": "be04df0f9c64550ca33f87b591c1b9fd3da46cd2725e56fcf71c05bf243855f1",
-          "reason": "募集から完了・中止までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
-          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
-        }
-      ]
     },
     {
       "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",

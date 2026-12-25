@@ -40,8 +40,8 @@ export const createSessionJourneyFixture = async (
   );
 
   /**
-   * 日程を確定したセッションが、開催の時刻を迎えた状態にする（日程を開始が過ぎた時刻に置き、進行中にする）。
-   * 進行中へは開始時刻を過ぎると自動で進む約束（sessions.detail.rule.auto-start）だが、まだ実装が無い（#143）。
+   * 日程を確定したセッションが、開催の時刻を迎えた状態にする。
+   * 日程を開始が過ぎた時刻に置き、進行中へ進める定期処理を、時刻を待たずに動かす。
    */
   const startSession = async (sessionId: string, startAt: string) => {
     const endAt = new Date(
@@ -57,14 +57,22 @@ export const createSessionJourneyFixture = async (
       throw new Error('確定した日程を開催の時刻に移せませんでした。');
     const session = await admin
       .from('game_sessions')
-      .update({ schedule_date: startAt, session_phase: 'IN_PROGRESS' })
+      .update({ schedule_date: startAt })
       .eq('game_session_id', sessionId)
       .eq('created_by_id', createdBy)
       .eq('session_phase', 'PREPARATION')
       .eq('schedule_phase', 'CONFIRMED')
       .select('game_session_id');
     if (!isNil(session.error) || session.data?.length !== 1)
-      throw new Error('日程の確定したセッションを進行中にできませんでした。');
+      throw new Error('セッションの開催日時を開催の時刻に移せませんでした。');
+    // 内部の関数なので生成した型には無い
+    const started = await createClient(
+      connection.manifest.apiUrl,
+      connection.serviceRoleKey,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    ).rpc('start_due_sessions');
+    if (!isNil(started.error))
+      throw new Error('進行中へ進める定期処理を動かせませんでした。');
   };
 
   /** プレイヤーの利用者の行だけを消し、ログインはできるがまだ登録していない人にする。 */
