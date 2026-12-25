@@ -148,5 +148,9 @@
   {
     "id": "user-detail-stories",
     "actors": []
+  },
+  {
+    "id": "session-journey",
+    "actors": ["creator-only", "applicant"]
   }
 ]

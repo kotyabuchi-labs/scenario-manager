@@ -121,6 +121,19 @@ export class SessionDetailPage extends BasePage {
       .click();
   }
 
+  /** 確認のダイアログで、募集を締め切る */
+  async closeRecruiting() {
+    await this.phaseSection
+      .getByRole('button', { name: '募集を締め切る', exact: true })
+      .click();
+    const dialog = this.page.getByRole('alertdialog', {
+      name: '募集を締め切りますか？',
+      exact: true,
+    });
+    await dialog.getByRole('button', { name: '締め切る', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
     await this.phaseSection

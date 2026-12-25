@@ -119,6 +119,38 @@
                 "actor": "applicant"
               }
             ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
           }
         ]
       },
@@ -389,8 +421,8 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "layers": ["browser", "integration"],
+        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。ブラウザーでは、主催者が申請管理で承認したあと、申請者に承認の通知が届き、通知から開いた画面で参加者としてスケジュールを提出できることを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.application-approved",
           ".claude/requirements/requirements-notifications.md#notifications.create.schedule-requested-on-approval",
@@ -432,6 +464,38 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

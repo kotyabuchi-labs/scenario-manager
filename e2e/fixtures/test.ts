@@ -11,6 +11,7 @@ import {
   createFeedbackVoteActors,
   createNotificationInboxActors,
   createScenarioCreateActors,
+  createSessionJourneyActors,
 } from './actors';
 import { closeActorContexts } from './closeActorContexts';
 import { createFeedbackElementFixture } from './feedbackElement';
@@ -20,6 +21,7 @@ import { createFixtureJournal } from './fixtureManifest';
 import { createNotificationInboxFixture } from './notificationInbox';
 import { createScenarioCreateFixture } from './scenarioCreate';
 import { createSessionApplicationFixture } from './sessionApplication';
+import { createSessionJourneyFixture } from './sessionJourney';
 import { createSessionFixture } from './sessions';
 
 import type { BrowserContext } from '@playwright/test';
@@ -274,6 +276,31 @@ export const scenarioCreateTest = withActors(
     use,
   ) => {
     const { ownCreated, ...fixture } = await createScenarioCreateFixture(
+      fixtureConnection,
+      fixtureJournal,
+      actors,
+    );
+    try {
+      await use(fixture);
+    } finally {
+      await ownCreated();
+    }
+  },
+});
+
+type SessionJourney = Awaited<ReturnType<typeof createSessionJourneyFixture>>;
+
+/** 募集から完了までを、GMとプレイヤーの独立contextで通す。セッションは画面から作り、成否によらず後始末する。 */
+export const sessionJourneyTest = withActors(
+  createSessionJourneyActors,
+).extend<{
+  sessionJourneyFixture: Omit<SessionJourney, 'ownCreated'>;
+}>({
+  sessionJourneyFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    const { ownCreated, ...fixture } = await createSessionJourneyFixture(
       fixtureConnection,
       fixtureJournal,
       actors,

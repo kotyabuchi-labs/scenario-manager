@@ -90,6 +90,10 @@ export async function cancelApplicationAction() {}`,
     'src/app/(main)/sessions/(browse)/[id]/page.tsx',
     'export default function SessionDetailPage() { return <main>詳細</main> }',
   );
+  fixture.write(
+    'src/app/(main)/sessions/history/[id]/page.tsx',
+    'export default function SessionHistoryPage() { return <main>履歴</main> }',
+  );
   const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
   fixture.write(
     votePage,
@@ -125,6 +129,9 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     .flatMap(({ cases }) => cases)
     .filter(({ fixture: id }) => id === 'feedback-element');
   const [element] = elements;
+  const journey = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'session-journey');
   if (
     !confirm ||
     !application ||
@@ -132,6 +139,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     !voteTarget ||
     !inbox ||
     !create ||
+    !journey ||
     !element
   )
     throw new Error('隔離検査のfixtureがありません');
@@ -182,6 +190,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     { id: 'feedback-vote', actors: ['creator-only', 'outsider'] },
     { id: 'notification-inbox', actors: ['applicant', 'keeper-only'] },
     { id: 'scenario-create', actors: ['creator-only'] },
+    { id: 'session-journey', actors: ['creator-only', 'applicant'] },
     {
       id: 'feedback-element',
       actors: ['creator-only', 'outsider', 'moderator'],
@@ -193,6 +202,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     vote,
     inbox,
     create,
+    journey,
     {
       ...element,
       executions: elements.flatMap(({ executions }) => executions),
@@ -259,7 +269,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(10);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(11);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(

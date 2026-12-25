@@ -164,6 +164,7 @@ for (const b of s.bindings) {
 
 - `checks` の各行は、契約の要件と target・aspect・実行条件が一致すること（`UNEXPECTED_CHECK`）。
 - 契約の各要件の実行条件は、どれかの case の `checks` で確かめること。足りないとその要件が不足になる。
+- 長い通しのシナリオには `"selection": "full-only"` を付け、develop 向けの PR では流さず後の全件に回す（[選び方](e2e-selection.md)）。短い case には付けない。
 - テストを書く前に台帳だけ足すときは `status: "planned"`。test を結んだら `implemented` に変える（`planned` に test があると `PLANNED_HAS_REGISTRATION`）。
 
 ### 4. spec に tag を付ける

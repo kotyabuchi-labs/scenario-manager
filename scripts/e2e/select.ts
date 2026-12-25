@@ -78,6 +78,14 @@ export const selectImpacts = (input: SelectInput) => {
   };
   const allCases = ledger.scenarios.flatMap(({ cases }) => cases);
   const caseById = new Map(allCases.map((item) => [item.caseId, item]));
+  // full-only の case は、広げずに個別に選ばれただけなら定期の全件に回す。spec 自体を変えたときは流す。
+  const isDeferredCase = (caseId: string) =>
+    isDirect &&
+    !isFull &&
+    caseById.get(caseId)?.selection === 'full-only' &&
+    !fullPlan.requirements.some(
+      ({ claim, test }) => claim?.caseId === caseId && paths.has(test.file),
+    );
   const contracts = new Set(ledger.contracts.map(({ target }) => target));
   const availableRules = isNil(rules.base)
     ? [rules.current]
@@ -277,6 +285,14 @@ export const selectImpacts = (input: SelectInput) => {
     }
     for (const id of selectedCases) if (caseById.has(id)) caseIds.add(id);
     for (const id of selectedTargets) if (contracts.has(id)) targetIds.add(id);
+  }
+
+  const deferredCases = [...caseIds].filter(isDeferredCase);
+  if (deferredCases.length > 0) {
+    for (const id of deferredCases) caseIds.delete(id);
+    coverageGaps.push(
+      selectionReason('FULL_ONLY_DEFERRED', { caseIds: deferredCases }),
+    );
   }
 
   const isDocsOnly =

@@ -1580,6 +1580,27 @@
       "legacy": []
     },
     {
+      "base": "5da028773433600b4832d03470a8679761762004",
+      "policy": [
+        {
+          "deltaId": "0987f4861e97731a5ddef662bb1265b40549e372217b8d7abf6ce8ad4e32ed47",
+          "reason": "募集から完了までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "5a3ddd11dd14612171bcd1b265a0d06a4ed5f80b2488048488324d6906b5a069",
+          "reason": "募集から完了までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "62b5830d83175b912805077fdf4989a9bbf8cd99c9021b90cef91fdd9342085d",
+          "reason": "募集から完了までの通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "359653bdfff3fba36d7fad9c355424fb502b4476",
       "policy": [],
       "legacy": [],

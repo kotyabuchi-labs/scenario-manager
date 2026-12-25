@@ -39,6 +39,7 @@ export const selectionReasonSchema = z.strictObject({
     'LEGACY_REGRESSION_EXECUTION',
     'CI_FIXED_SMOKE',
     'APP_DEFERRED',
+    'FULL_ONLY_DEFERRED',
   ]),
   changedPaths: z.array(gitPathSchema),
   viaNodes: strings,

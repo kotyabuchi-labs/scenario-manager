@@ -20,6 +20,10 @@ import {
   SESSION_DETAIL_CASES,
   SESSION_DETAIL_VARIANT,
 } from '../sessionDetailIsolatedPolicy';
+import {
+  SESSION_JOURNEY_CASE,
+  SESSION_JOURNEY_ROLES,
+} from '../sessionJourneyIsolatedPolicy';
 import { fixture as environment } from './environment/ownership';
 
 const at = <T>(values: T[], index: number): T => {
@@ -71,6 +75,11 @@ const kinds = [
   },
   ...createKinds,
   ...detailKinds,
+  {
+    caseId: SESSION_JOURNEY_CASE.caseId,
+    variant: SESSION_JOURNEY_CASE.variant,
+    projects,
+  },
 ];
 /** fixture の test（と、全部通ったときの成功・journal）の件数。 */
 export const SCHEDULE_EVIDENCE_TEST_COUNT = kinds.reduce(
@@ -91,6 +100,8 @@ export const scheduleEvidenceFixture = () => {
     );
   const isElement = (variant: string) => elementCase(variant) !== undefined;
   const isDetail = (variant: string) => variant === SESSION_DETAIL_VARIANT;
+  const isJourney = (variant: string) =>
+    variant === SESSION_JOURNEY_CASE.variant;
   // 投票・通知の受け手・シナリオの登録・ログインが切れた申請の case は、見ている側（observer）の利用者を持たない
   const hasObserver = (variant: string) =>
     (!isElement(variant) || elementCase(variant)?.observer !== undefined) &&
@@ -111,7 +122,9 @@ export const scheduleEvidenceFixture = () => {
               ? 'scenario-create.spec.ts'
               : isDetail(variant)
                 ? 'session-detail.spec.ts'
-                : 'schedule.spec.ts';
+                : isJourney(variant)
+                  ? 'session-journey.spec.ts'
+                  : 'schedule.spec.ts';
   const operatorOf = (variant: string) =>
     isVote(variant)
       ? 'outsider'
@@ -120,9 +133,9 @@ export const scheduleEvidenceFixture = () => {
         : isCreate(variant)
           ? 'creator-only'
           : (elementCase(variant)?.operator ?? variant);
-  // 詳細の case は、同じ variant でも case ごとに立場が違うので、下で別に作る
+  // 詳細の case は同じ variant でも case ごとに立場が違い、通しの流れは立場を表から取るので、下で別に作る
   const executions = variants
-    .filter((variant) => !isDetail(variant))
+    .filter((variant) => !isDetail(variant) && !isJourney(variant))
     .flatMap((variant) =>
       projects.map((project) => ({
         profile: 'isolated',
@@ -343,6 +356,38 @@ export const scheduleEvidenceFixture = () => {
         ),
       },
       {
+        scenarioId: 'session-journey',
+        title: '通しの流れ',
+        cases: [
+          {
+            caseId: SESSION_JOURNEY_CASE.caseId,
+            title: '募集から完了まで',
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'session-journey',
+            roles: ['operator', 'observer'],
+            checks: [
+              {
+                target: 'page:src/app/(main)/sessions/history/[id]/page.tsx',
+                aspect: 'render',
+                layer: 'browser',
+              },
+            ],
+            executions: projects.map((project) => ({
+              profile: 'isolated',
+              project,
+              runtime: 'next-production',
+              variant: SESSION_JOURNEY_CASE.variant,
+              actorBindings: [
+                { role: 'operator', actor: SESSION_JOURNEY_CASE.operator },
+                { role: 'observer', actor: SESSION_JOURNEY_CASE.observer },
+              ],
+            })),
+            testBindings: ['main'],
+          },
+        ],
+      },
+      {
         scenarioId: 'session-application-failure',
         title: '参加申請の失敗',
         cases: [
@@ -414,6 +459,7 @@ export const scheduleEvidenceFixture = () => {
           isDetail(kind.variant)
             ? [kind.caseId]
             : isApplication(kind.variant) ||
+                isJourney(kind.variant) ||
                 isElement(kind.variant) ||
                 !hasObserver(kind.variant)
               ? [kind.variant]
@@ -441,14 +487,16 @@ export const scheduleEvidenceFixture = () => {
           ? ['applicant', 'keeper-only']
           : isCreate(entry.variant)
             ? ['creator-only']
-            : [
-                'creator-only',
-                entry.fixture === 'session-application'
-                  ? 'applicant'
-                  : 'keeper-only',
-                'confirmed-player',
-                'outsider',
-              ];
+            : isJourney(entry.variant)
+              ? SESSION_JOURNEY_ROLES
+              : [
+                  'creator-only',
+                  entry.fixture === 'session-application'
+                    ? 'applicant'
+                    : 'keeper-only',
+                  'confirmed-player',
+                  'outsider',
+                ];
     const actors = actorKinds.map((kind, actor) => ({
       kind,
       authUserId: `00000000-0000-4000-8000-${String(index * 4 + actor + 1).padStart(12, '0')}`,
@@ -585,7 +633,7 @@ export const scheduleEvidenceFixture = () => {
                       status: 'removed',
                     },
                   ]),
-        ...(entry.fixture === 'session-application'
+        ...(entry.fixture === 'session-application' || isJourney(entry.variant)
           ? [
               {
                 resource: {
@@ -598,7 +646,9 @@ export const scheduleEvidenceFixture = () => {
               // ログインが切れた申請と詳細の case では、申請者（actors[1]）の行ができない
               ...(isSignedOut(entry.variant) || isDetail(entry.variant)
                 ? [0, 2]
-                : [0, 1, 2]
+                : isJourney(entry.variant)
+                  ? [0, 1]
+                  : [0, 1, 2]
               ).map((position) => ({
                 resource: {
                   kind: 'session_participants',
@@ -633,7 +683,8 @@ export const scheduleEvidenceFixture = () => {
                 isVote(entry.variant) ||
                 isElement(entry.variant) ||
                 isInbox(entry.variant) ||
-                isCreate(entry.variant)
+                isCreate(entry.variant) ||
+                isJourney(entry.variant)
                   ? actors
                   : [...actors, { kind: 'anonymous' }],
             }),
@@ -731,6 +782,12 @@ export const scheduleEvidenceFixture = () => {
         title: 'session-detail.spec.ts',
         file: 'session-detail.spec.ts',
         specs: specsOf('session-detail.spec.ts'),
+        suites: [],
+      },
+      {
+        title: 'session-journey.spec.ts',
+        file: 'session-journey.spec.ts',
+        specs: specsOf('session-journey.spec.ts'),
         suites: [],
       },
     ],

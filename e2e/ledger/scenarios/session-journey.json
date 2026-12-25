@@ -1,0 +1,74 @@
+[
+  {
+    "scenarioId": "session-journey",
+    "title": "セッションの募集から完了までの通しの流れ",
+    "cases": [
+      {
+        "caseId": "session-journey",
+        "title": "GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-journey",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#approveApplicationAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#completeSessionAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "selection": "full-only"
+      }
+    ]
+  }
+]

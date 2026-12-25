@@ -40,6 +40,7 @@ PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広�
 
 - 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録とlegacy-localは流さない。
 - 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。
+- 台帳の case に `"selection": "full-only"` を付けた長い通しのシナリオは、依存や対応表から選ばれても流さず、`FULL_ONLY_DEFERRED` を残して後の全件に回す。流すのは、その spec 自体を変えたときと、次の理由で全件に広がったとき。既存の case に印を付けると `CASE_CONTEXT_CHANGED` になり、移行の記録が要る。
 - 次のときはapp以外の全件を流す。依存グラフを作れない・不完全、`isEnvironment` を付けた規則（fixture・DBのスキーマ・runnerの設定など）に当たる変更、setupのテストの変更、タイトルをtest-listの形式で表せないとき。
 - page object（`e2e/pages/`）・テストの補助コード（`src/__tests__/helpers/` など）・Storybookのモックは依存グラフに載らない。これらだけを変えると、使っているテストは選ばれずsmokeだけになり、壊れは後の全件で見つかる。直したら、使っているテストを手元で流す。
 - plannerの出力の `selection` に、選んだ件数と、後の全件に回した理由のコードが出る。
