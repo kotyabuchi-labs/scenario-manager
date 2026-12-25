@@ -38,12 +38,14 @@ type SearchParams = {
 // ソートオプション
 type SortOption = 'newest' | 'oldest' | 'playtime_asc' | 'playtime_desc';
 
-// 分類ごとの件数。取得できなかった値（未ログインの個人の分類、取得の失敗）は null
+// 分類ごとの件数。ログインしないと使えない分類は null、使えるが件数を取得できなかった分類は unavailable
+type ScenarioCategoryCount = number | 'unavailable' | null;
+
 type ScenarioCategoryCounts = {
-  all: number | null;
-  fav: number | null;
-  played: number | null;
-  unplayed: number | null;
+  all: ScenarioCategoryCount;
+  fav: ScenarioCategoryCount;
+  played: ScenarioCategoryCount;
+  unplayed: ScenarioCategoryCount;
 };
 
 type ScenarioListItem = ScenarioWithRelations &
@@ -118,6 +120,7 @@ export type {
   SearchParams,
   SearchRange,
   SortOption,
+  ScenarioCategoryCount,
   ScenarioCategoryCounts,
   SearchResult,
   CreateScenarioInput,

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import { SectionLoadError } from './SectionLoadError';
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
@@ -16,7 +17,8 @@ import type { VideoLinkWithSession } from '../interface';
 
 type VideoSectionProps = {
   headingId: string;
-  videos: VideoLinkWithSession[];
+  /** 読み込めなかったときは null */
+  videos: VideoLinkWithSession[] | null;
 };
 
 /** 動画の ID がパスに入る YouTube の URL（埋め込み・配信・ショート） */
@@ -187,6 +189,9 @@ const VideoRow = ({
 /** プレイ動画一覧と、サムネイルのネタバレ表示を切り替える操作を表示する。 */
 export const VideoSection = ({ headingId, videos }: VideoSectionProps) => {
   const [revealedVideos, setRevealedVideos] = useState<Set<string>>(new Set());
+
+  if (isNil(videos))
+    return <SectionLoadError headingId={headingId} title="プレイ動画" />;
 
   // ネタバレ動画があるかどうか
   const hasSpoilerVideos = videos.some((v) => v.spoiler);
