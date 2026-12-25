@@ -99,7 +99,7 @@ describe('TermsContent', () => {
   );
 
   it(
-    '賠償の上限は重大な過失を除く過失に限り、故意と重大な過失には当てはめないことを表示する',
+    '賠償の上限は重大な過失を除く過失に限り、故意・重大な過失と生命・身体の損害には当てはめないことを表示する',
     { meta: { criteria: ['terms.content.liability'] } },
     () => {
       render(<TermsContent />);
@@ -112,7 +112,7 @@ describe('TermsContent', () => {
       ).toBeVisible();
       expect(
         liability.getByText(
-          /^運営者の故意または重大な過失により.*上限の定めは適用しません。$/,
+          /^運営者の故意または重大な過失により.*人の生命または身体の侵害による損害については.*上限の定めは適用しません。$/,
         ),
       ).toBeVisible();
     },
