@@ -29,6 +29,7 @@ import { APPLICATION_SIGNED_OUT_CASE } from './scheduleCheckExpectations';
 import { sessionDetailCase } from './sessionDetailIsolatedPolicy';
 import {
   SESSION_JOURNEY_FIXTURE,
+  SESSION_JOURNEY_NEWCOMER_CASE,
   SESSION_JOURNEY_ROLES,
 } from './sessionJourneyIsolatedPolicy';
 import { readTestTags } from './testTags';
@@ -232,10 +233,15 @@ const checkFixture = (
       )
     )
       add('ACTOR_MAPPING_MISMATCH', subject);
-  for (const kind of ['auth-user', 'users'])
+  // 未登録から始めた人は、消した元の行と、画面から登録した行の2つを持つ
+  const isNewcomer = expected.caseId === SESSION_JOURNEY_NEWCOMER_CASE;
+  for (const [kind, count] of [
+    ['auth-user', roles.length],
+    ['users', roles.length + (isNewcomer ? 1 : 0)],
+  ] as const)
     if (
       journal.resources.filter(({ resource }) => resource.kind === kind)
-        .length !== roles.length
+        .length !== count
     )
       add('RESOURCE_COUNTS_MISMATCH', subject);
   const sessions = journal.resources.filter(
@@ -270,8 +276,8 @@ const checkFixture = (
     checkSessionJourneyJournal(
       {
         gm: creator?.appUserId,
-        player: authenticated.find(({ kind }) => kind === 'applicant')
-          ?.appUserId,
+        player: authenticated.find(({ kind }) => kind === 'applicant'),
+        isNewcomer,
         resources: journal.resources,
       },
       (code) => add(code, subject),

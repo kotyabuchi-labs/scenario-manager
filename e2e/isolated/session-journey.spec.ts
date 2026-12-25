@@ -11,9 +11,12 @@ import {
 } from '../helpers/session-journey';
 import { ApplicationsPage } from '../pages/applications-page';
 import { NotificationsPage } from '../pages/notifications-page';
+import { ScenarioDetailPage } from '../pages/scenario-detail-page';
+import { ScenariosPage } from '../pages/scenarios-page';
 import { ScheduleConfirmPage } from '../pages/schedule-confirm-page';
 import { SessionDetailPage } from '../pages/session-detail-page';
 import { SessionsPage } from '../pages/sessions-page';
+import { SignupDialog } from '../pages/signup-dialog';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
 
@@ -293,5 +296,121 @@ test(
         await expect(detail.getByText('中止', { exact: true })).toBeVisible();
         await expect(detail.getByText(role, { exact: true })).toBeVisible();
       });
+  },
+);
+
+test(
+  '初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する',
+  {
+    tag: [
+      '@case:session-journey-newcomer',
+      '@variant:newcomer',
+      '@binding:main',
+    ],
+  },
+  async ({ sessionJourneyFixture, asActor }) => {
+    test.setTimeout(180_000);
+    const { scenarioId, scenarioName, unregisterPlayer } =
+      sessionJourneyFixture;
+    const sessionName = `初めての卓 ${scenarioId}`;
+    const nickname = 'はじめてのタロウ';
+    const bio = '最近TRPGを始めました。';
+    const message = `初めてですが参加したいです ${scenarioId}`;
+    const gm = await (await asActor('creator-only')).newPage();
+    const newcomer = await (await asActor('applicant')).newPage();
+    const scenarios = new ScenariosPage(newcomer);
+    const scenario = new ScenarioDetailPage(newcomer);
+    const detail = new SessionDetailPage(newcomer);
+    const session = { sessionId: '', sessionName };
+
+    await test.step('GMが募集を出しておく', async () => {
+      session.sessionId = await publishRecruitment(gm, {
+        sessionName,
+        scenario: { id: scenarioId, name: scenarioName },
+      });
+    });
+
+    await test.step('初めてログインした人が、開いたダイアログで登録する', async () => {
+      await unregisterPlayer();
+      await newcomer.goto('/home');
+      const signup = new SignupDialog(newcomer);
+      await signup.fillBasic({
+        userName: `new_${scenarioId.toLowerCase()}`,
+        nickname,
+      });
+      await signup.fillDetails(bio);
+      await expect(signup.notificationHeading).toBeVisible();
+      await signup.button('受け取らない').click();
+      await expect(signup.completedMessage).toBeVisible();
+      await signup.startButton.click();
+      await expect(signup.dialog).toBeHidden();
+    });
+
+    await test.step('メニューからシナリオを探して開く', async () => {
+      await scenarios.openFromMenu();
+      await scenarios.search(scenarioName);
+      await expect(scenarios.scenarioCards).toHaveCount(1);
+      await scenarios.clickScenarioCard();
+      await expect(scenario.title).toHaveText(scenarioName);
+    });
+
+    await test.step('お気に入りに入れると、一覧をお気に入りで絞り込める', async () => {
+      // 付ける前は1件も出ないことを見て、絞り込みが効いていることを確かめる
+      const favorites = await newcomer.context().newPage();
+      const favoriteList = new ScenariosPage(favorites);
+      await favoriteList.goto();
+      await favoriteList.openFilters();
+      await favoriteList.filters
+        .getByText('お気に入り', { exact: true })
+        .click();
+      await favoriteList.closeFilters();
+      await expect(favoriteList.emptyMessage).toBeVisible();
+
+      await scenario.favoriteToggle.click();
+      await expect(scenario.favoriteToggle).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(scenario.favoriteToggle).toHaveAttribute(
+        'aria-busy',
+        'false',
+      );
+      // 絞り込んだままの一覧を読み込み直すと、保存した1件だけが出る
+      await favorites.reload();
+      await expect(favoriteList.scenarioCards).toHaveCount(1);
+      await expect(favoriteList.scenarioCards).toHaveAttribute(
+        'data-scenario-id',
+        scenarioId,
+      );
+      await favorites.close();
+    });
+
+    await test.step('シナリオの関連セッションを開いて申請する', async () => {
+      await scenario.pane
+        .getByRole('link', { name: new RegExp(sessionName) })
+        .click();
+      await expect(detail.pageTitle).toHaveText(sessionName);
+      await detail.clickParticipateButton();
+      await detail.participationDialog
+        .getByRole('textbox', { name: /^一言メッセージ/ })
+        .fill(message);
+      await detail.participationDialog
+        .getByRole('button', { name: '申請を送る', exact: true })
+        .click();
+      await expect(detail.participationDialog).toBeHidden();
+      await expect(
+        newcomer.getByRole('region', { name: '承認待ち', exact: true }),
+      ).toContainText('参加申請の承認をお待ちください');
+    });
+
+    await test.step('GMに、登録した表示名とメッセージで申請が届く', async () => {
+      await openApplications(gm, session.sessionId);
+      const card = gm.getByRole('article', {
+        name: `${nickname}さんの申請`,
+        exact: true,
+      });
+      await expect(card).toContainText(message);
+      await expect(new ApplicationsPage(gm).applicationCards).toHaveCount(1);
+    });
   },
 );

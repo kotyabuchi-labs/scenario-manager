@@ -44,4 +44,61 @@ describe('通しの流れのisolatedのfixture', () => {
       ),
     ).rejects.toThrow('journalが現在の所有環境と一致しません');
   });
+
+  it('プレイヤーを未登録にし、画面から登録し直した利用者とお気に入りを所有に加える', async () => {
+    const { connection, journal, events } = fixtureContext();
+    const api = mockFixtureApi(events);
+    const actors = await createSessionJourneyActors(connection, journal);
+    const { scenarioId, unregisterPlayer, ownCreated } =
+      await createSessionJourneyFixture(connection, journal, actors);
+    const player = actors.applicant.identity;
+    const registeredId = '01J00000000000000000000009';
+    const json = (value: unknown) =>
+      new Response(JSON.stringify(value), {
+        headers: { 'content-type': 'application/json' },
+      });
+    api.controls.intercept = ({ url, method }) => {
+      if (url.pathname === '/rest/v1/users' && method === 'DELETE')
+        return json([{ user_id: url.searchParams.get('user_id')?.slice(3) }]);
+      if (url.pathname === '/rest/v1/users' && method === 'GET')
+        return url.searchParams.get('user_id') === `neq.${player.appUserId}` &&
+          url.searchParams.get('auth_user_id') === `eq.${player.authUserId}`
+          ? json([
+              {
+                user_id: registeredId,
+                user_scenario_preferences: [{ scenario_id: scenarioId }],
+              },
+            ])
+          : undefined;
+      if (url.pathname === '/rest/v1/game_sessions') return json([]);
+      return undefined;
+    };
+
+    await unregisterPlayer();
+    expect(journal.removed).toHaveBeenCalledWith({
+      kind: 'users',
+      id: player.appUserId,
+      authUserId: player.authUserId,
+    });
+
+    await ownCreated();
+    expect(journal.snapshot().resources.slice(ACTOR_RESOURCES + 1)).toEqual([
+      {
+        resource: {
+          kind: 'users',
+          id: registeredId,
+          authUserId: player.authUserId,
+        },
+        status: 'created',
+      },
+      {
+        resource: {
+          kind: 'user_scenario_preferences',
+          scenarioId,
+          userId: registeredId,
+        },
+        status: 'created',
+      },
+    ]);
+  });
 });

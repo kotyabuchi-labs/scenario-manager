@@ -6039,7 +6039,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される\"],0]",
       "profile": "isolated",
-      "fingerprint": "46ac54873f73d049dc520fce27d19016fbe286e4e175283d66de83005ee3f11b",
+      "fingerprint": "130e9ad79713f712f8b131a2691b1638a22f7476a58cf23b161fead83972ac59",
       "serialGroup": null,
       "caseId": "scenario-create-persists",
       "variant": "creator",
@@ -6362,10 +6362,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "d76a86b2400c9febcf30005069e09152a2a1353efab4d2e2d6bbdd14147ebaec",
+      "fingerprint": "ce642c4cb1995a66b29e74416c91ccdd99e526cf202281609718108b361b0ce7",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ca0907d4794805d019fbf61df292d63e91a2c1e37b0feb1bf6c269571710c9b6",
+      "serialGroup": null,
+      "caseId": "session-journey-newcomer",
+      "variant": "newcomer",
       "binding": "main"
     },
     {
@@ -6379,7 +6396,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
       "profile": "isolated",
-      "fingerprint": "e9d132ed4696aa904ac9b88c83200847b96f417c9c6689acfb3fb1e012047302",
+      "fingerprint": "29ed4781d9df1500ba217e62453dbf085182032e93be1a652e789198742505a2",
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",
@@ -6583,7 +6600,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される\"],0]",
       "profile": "isolated",
-      "fingerprint": "46ac54873f73d049dc520fce27d19016fbe286e4e175283d66de83005ee3f11b",
+      "fingerprint": "130e9ad79713f712f8b131a2691b1638a22f7476a58cf23b161fead83972ac59",
       "serialGroup": null,
       "caseId": "scenario-create-persists",
       "variant": "creator",
@@ -6889,10 +6906,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "d76a86b2400c9febcf30005069e09152a2a1353efab4d2e2d6bbdd14147ebaec",
+      "fingerprint": "ce642c4cb1995a66b29e74416c91ccdd99e526cf202281609718108b361b0ce7",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ca0907d4794805d019fbf61df292d63e91a2c1e37b0feb1bf6c269571710c9b6",
+      "serialGroup": null,
+      "caseId": "session-journey-newcomer",
+      "variant": "newcomer",
       "binding": "main"
     },
     {
@@ -6906,7 +6940,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
       "profile": "isolated",
-      "fingerprint": "e9d132ed4696aa904ac9b88c83200847b96f417c9c6689acfb3fb1e012047302",
+      "fingerprint": "29ed4781d9df1500ba217e62453dbf085182032e93be1a652e789198742505a2",
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",

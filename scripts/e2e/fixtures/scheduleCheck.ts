@@ -26,6 +26,7 @@ import {
 } from '../sessionDetailIsolatedPolicy';
 import {
   SESSION_JOURNEY_CASES,
+  SESSION_JOURNEY_NEWCOMER_CASE,
   SESSION_JOURNEY_ROLES,
 } from '../sessionJourneyIsolatedPolicy';
 import { fixture as environment } from './environment/ownership';
@@ -547,6 +548,11 @@ export const scheduleEvidenceFixture = () => {
     };
     const sessionId = `01K${String(index + 1).padStart(23, '0')}`;
     const created = scenarioCreateCase(entry.caseId);
+    // 未登録から始めた人が、画面から登録し直した利用者の ID
+    const registeredId =
+      entry.caseId === SESSION_JOURNEY_NEWCOMER_CASE
+        ? `01N${String(index + 1).padStart(23, '0')}`
+        : undefined;
     const journal = fixtureManifestSchema.parse({
       schemaVersion: 1,
       owner,
@@ -691,10 +697,33 @@ export const scheduleEvidenceFixture = () => {
                 resource: {
                   kind: 'session_participants',
                   sessionId,
-                  userId: at(actors, position).appUserId,
+                  userId:
+                    position === 1 && registeredId !== undefined
+                      ? registeredId
+                      : at(actors, position).appUserId,
                 },
                 status: 'removed',
               })),
+            ]
+          : []),
+        ...(registeredId !== undefined
+          ? [
+              {
+                resource: {
+                  kind: 'users',
+                  id: registeredId,
+                  authUserId: at(actors, 1).authUserId,
+                },
+                status: 'removed',
+              },
+              {
+                resource: {
+                  kind: 'user_scenario_preferences',
+                  scenarioId: `01M${String(index + 1).padStart(23, '0')}`,
+                  userId: registeredId,
+                },
+                status: 'removed',
+              },
             ]
           : []),
       ],

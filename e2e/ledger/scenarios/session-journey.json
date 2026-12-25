@@ -134,6 +134,67 @@
         ],
         "testBindings": ["main"],
         "selection": "full-only"
+      },
+      {
+        "caseId": "session-journey-newcomer",
+        "title": "初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-journey",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "selection": "full-only"
       }
     ]
   }

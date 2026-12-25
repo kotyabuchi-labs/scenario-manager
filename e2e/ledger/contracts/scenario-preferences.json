@@ -5,9 +5,10 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "setFavoriteForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、お気に入りの保存で is_like が true、解除で false になる。先に遊んだを付けた行では解除しても is_played を保ち、/scenarios/<id> と /home を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。 同じ利用者が同じシナリオに持つ行は、利用者JWTでもサービスロールでも2件目を作れず 23505 で拒否される。シナリオか利用者を削除すると、その行だけがすべて消え、ほかのシナリオとほかの利用者の行は残る。",
+        "layers": ["browser", "integration"],
+        "expectation": "setFavoriteForCurrentUserAction。隔離DBの利用者JWTで確定プレイヤーが操作すると、そのシナリオの設定行は本人の1行だけになり、お気に入りの保存で is_like が true、解除で false になる。先に遊んだを付けた行では解除しても is_played を保ち、/scenarios/<id> と /home を再検証する。サービスロールでシナリオ単位の全行を読み、他人の行が無いことも確かめる。 同じ利用者が同じシナリオに持つ行は、利用者JWTでもサービスロールでも2件目を作れず 23505 で拒否される。シナリオか利用者を削除すると、その行だけがすべて消え、ほかのシナリオとほかの利用者の行は残る。 ブラウザーでは、登録したばかりの利用者が一覧を「お気に入り」で絞り込むと1件も出ず、詳細でお気に入りに入れてから読み込み直すと、そのシナリオだけが出る。",
         "basis": [
+          "e2e/isolated/session-journey.spec.ts",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
           "src/app/(main)/scenarios/[id]/adapter.ts"
@@ -22,6 +23,38 @@
               {
                 "role": "operator",
                 "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
               }
             ]
           }
