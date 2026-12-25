@@ -342,6 +342,64 @@ test(
   },
 );
 
+for (const { variant, viewport } of [
+  { variant: 'desktop', viewport: desktop },
+  { variant: 'mobile', viewport: { width: 390, height: 844 } },
+]) {
+  test(
+    `取得できなかった投票の状態・統合元・コメントを、${viewport.width}pxで取り直せる`,
+    {
+      tag: [
+        '@case:storybook-feedback-detail-parts-load-error',
+        `@variant:${variant}`,
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      for (const subject of ['投票の状態', '統合された投稿', 'コメント']) {
+        await test.step(`${subject}の「再試行」で取り直す`, async () => {
+          const detail = await openStory(
+            page,
+            'pages-feedback-詳細--parts-load-error',
+            viewport,
+          );
+          const message = `${subject}を取得できませんでした。時間をおいてもう一度お試しください。`;
+          const status = detail.getByText(message, { exact: true });
+          // どの「再試行」も同じ名前なので、失敗の文を説明に持つものを選ぶ
+          const retry = detail.locator(
+            `button[aria-describedby="${await status.getAttribute('id')}"]`,
+          );
+          await expect(retry).toHaveAccessibleName('再試行');
+          await expect(
+            detail.getByRole('button', { name: '投票する' }),
+          ).toHaveCount(0);
+          await expect(
+            detail.getByText('まだコメントはありません'),
+          ).toHaveCount(0);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+          ).toBeLessThanOrEqual(viewport.width);
+
+          await retry.click();
+          await expect(detail.getByText('読み込んでいます')).toBeVisible();
+          await expect(status).toBeVisible();
+
+          await retry.click();
+          await expect(
+            detail.getByRole('button', { name: '投票する' }),
+          ).toBeVisible();
+          await expect(
+            detail.getByRole('link', { name: mockDuplicateFeedback.title }),
+          ).toBeVisible();
+          await expect(
+            detail.getByRole('button', { name: '再試行' }),
+          ).toHaveCount(0);
+        });
+      }
+    },
+  );
+}
+
 test(
   '統合された投稿は、それぞれの詳細へのリンクになる',
   {

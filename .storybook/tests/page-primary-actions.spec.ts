@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { pauseMockActions } from './pauseMockActions';
+
 import type { Page } from '@playwright/test';
 
 const openStory = async (
@@ -34,20 +36,6 @@ const promptLogin = async (page: Page, story: string) => {
   await dialog.getByRole('button', { name: 'あとで', exact: true }).click();
   await expect(dialog).toBeHidden();
 };
-
-/**
- * 送信中（押せない状態）のボタンが出るまで待つ。送信中の表示は 0.8 秒で消え、押したあとに見に行くと
- * 消えてから見ることがあるので、押す前に呼んで描画のたびに見張る。
- * 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
- */
-const waitForPendingButton = (page: Page, name: string) =>
-  page.waitForFunction(
-    (text) =>
-      [...document.querySelectorAll('button[aria-disabled="true"]')].some(
-        (button) => button.textContent?.includes(text),
-      ),
-    name,
-  );
 
 test(
   '未ログインのセッション一覧・履歴・ホームからログインを案内する',
@@ -112,9 +100,10 @@ test(
       const logout = page
         .getByRole('region', { name: 'アカウント' })
         .getByRole('button', { name: /ログアウト/ });
-      const pending = waitForPendingButton(page, 'ログアウト');
+      await pauseMockActions(page);
+      // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
       await logout.click();
-      await pending;
+      await expect(logout).toHaveAttribute('aria-disabled', 'true');
     });
   },
 );
@@ -323,12 +312,13 @@ test(
           exact: true,
         })
         .fill('削除する');
+      // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
       const confirm = dialog.getByRole('button', { name: /削除する/ });
-      // 確認の語を入れる前も押せない状態なので、押せるようになってから見張る
+      // 確認の語を入れる前も押せない状態なので、押せるようになってから押す
       await expect(confirm).not.toHaveAttribute('aria-disabled', 'true');
-      const pending = waitForPendingButton(page, '削除する');
+      await pauseMockActions(page);
       await confirm.click();
-      await pending;
+      await expect(confirm).toHaveAttribute('aria-disabled', 'true');
     });
   },
 );

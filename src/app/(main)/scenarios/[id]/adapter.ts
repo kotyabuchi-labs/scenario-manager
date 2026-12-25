@@ -1,4 +1,4 @@
-import { isNil } from 'ramda';
+import { isNil, isNotNil, sum } from 'ramda';
 import { ulid } from 'ulid';
 
 import { ParticipantStatuses } from '@/db/enum';
@@ -19,7 +19,7 @@ import type {
 } from './interface';
 import type { CreateReviewInput, UpdateReviewInput } from './schema';
 
-/** シナリオのレビュー件数と平均評価を取得する。 */
+/** シナリオのレビュー件数と、評価の付いたレビューの平均（小数第1位まで）を取得する。 */
 export const getScenarioReviewStats = async (
   scenarioId: string,
 ): Promise<Result<{ reviewCount: number; avgRating: number | null }>> => {
@@ -32,13 +32,13 @@ export const getScenarioReviewStats = async (
 
     if (error) return err(new Error(error.message));
     const reviews = data ?? [];
-    const reviewCount = reviews.length;
+    const ratings = reviews.map(({ rating }) => rating).filter(isNotNil);
+    // 4.35 のような平均は小数で正確に表せないので、合計を整数のまま10倍して四捨五入する。
     const avgRating =
-      reviewCount > 0
-        ? reviews.reduce((sum, review) => sum + (review.rating ?? 0), 0) /
-          reviewCount
+      ratings.length > 0
+        ? Math.round((sum(ratings) * 10) / ratings.length) / 10
         : null;
-    return ok({ reviewCount, avgRating });
+    return ok({ reviewCount: reviews.length, avgRating });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

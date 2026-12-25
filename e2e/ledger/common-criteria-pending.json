@@ -701,10 +701,6 @@
     "page:src/app/(main)/feedback/[id]/page.tsx": [
       "common.error.announce",
       "common.error.login-prompt",
-      "common.error.partial-read",
-      "common.error.read-empty-distinction",
-      "common.error.read-retry",
-      "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
     "page:src/app/(main)/feedback/page.tsx": [

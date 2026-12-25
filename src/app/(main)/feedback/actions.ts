@@ -72,7 +72,7 @@ export const toggleVoteAction = async (
 
   if (!result.success) {
     logger.error`投票トグル失敗: ${result.error}`;
-    return err({ message: VOTE_FAILED_MESSAGE });
+    return err(toActionFailure(result.error, VOTE_FAILED_MESSAGE));
   }
 
   revalidatePath('/feedback');

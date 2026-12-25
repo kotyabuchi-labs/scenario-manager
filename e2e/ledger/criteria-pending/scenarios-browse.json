@@ -6,10 +6,5 @@
   "scenarios.browse.error.favorite-state",
   "scenarios.browse.error.master-failed",
   "scenarios.browse.error.master-retry",
-  "scenarios.browse.filter.lower-only-unbounded",
-  "scenarios.browse.filter.slider-max-unbounded",
-  "scenarios.browse.filter.upper-only-unbounded",
-  "scenarios.browse.keyword.words-all",
-  "scenarios.browse.limit.page-size",
-  "scenarios.browse.url.back-restores-conditions"
+  "scenarios.browse.keyword.words-all"
 ]

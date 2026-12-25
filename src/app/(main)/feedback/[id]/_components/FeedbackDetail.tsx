@@ -6,10 +6,12 @@ import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { buildFeedbackIndexHref } from '../../feedbackSearchUrl';
+import { isVotingOpen } from '../../helpers';
 import { buildStatusProgress } from '../viewModel';
 import { ActionSection } from './ActionSection';
 import { AdminSection } from './AdminSection';
 import { CommentSection } from './CommentSection';
+import { DetailLoadError } from './DetailLoadError';
 import { FeedbackDetailHeader } from './FeedbackDetailHeader';
 import { FeedbackScreenshot } from './FeedbackScreenshot';
 import { MergedFeedbacks } from './MergedFeedbacks';
@@ -79,6 +81,9 @@ export const FeedbackDetail = ({
             headingId={headingId}
             isModerator={isModerator}
           />
+          {isVotingOpen(displayFeedback.status) && isNil(feedback.hasVoted) ? (
+            <DetailLoadError subject="投票の状態" />
+          ) : null}
           <ActionSection
             feedbackId={feedback.feedbackId}
             isAuthor={isAuthor}

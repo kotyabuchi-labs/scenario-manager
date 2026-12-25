@@ -807,7 +807,7 @@
       "legacy": []
     },
     {
-      "base": "4b7fbcc32478661f399546d1891fadee97293ef5",
+      "base": "34c14c79bc48297267eeb3afce0bcd8c41e411b7",
       "policy": [
         {
           "deltaId": "0edbad00063a79c175fc434b578f54d46d921ee8b48c21aef0ffef4a19c0a9a3",
@@ -1296,6 +1296,22 @@
       "legacy": []
     },
     {
+      "base": "d1146046525521b79a9d69e362608954a7f39c7c",
+      "policy": [
+        {
+          "deltaId": "9d4d51320d9f2f96f17b7b97aee0fb07db00f16c25b6388352e11dbdd865551e",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
+        },
+        {
+          "deltaId": "f7bfbaf3d695f03de858633bc80fdb703900b1a7f84176306125c9c69e9ce98f",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
       "policy": [
         {
@@ -1350,6 +1366,98 @@
         }
       ],
       "legacy": []
+    },
+    {
+      "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
+          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
+          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
+          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
+          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
+          "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
+          "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
+          "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
+          "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
+          "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
+          "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
+          "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
+          "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
+          "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
+          "reason": "PC の表示幅を前提にした検証で、スマホ構成では常に skip していた（chromium ではこのファイルを読み込まず、置き換え先の e2e/scenarios/routing.desktop.spec.ts の同名の test が同じことを確かめている）。誰も実行しないファイルなので消す"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
+          "fingerprint": "5e5015e8a68c36908d3b05a12a0981c849e9a018ea9c1238c394967bbf238720",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で0票から投票して1票、取り消して0票に戻ることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票するとaria-pressedが切り替わる\"],0]",
+          "fingerprint": "d63ec54270364202b92139d81e2232dc91bc04e9639f2409b40655e038a017d4",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票と取り消しで aria-pressed が true・false に切り替わることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票後にページリロードしても状態が保持される\"],0]",
+          "fingerprint": "4bba52041db93c84db59e1dc3d4e8cf7b50d7f029b08ee5ce822459fe6b4f5fc",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で投票後と取り消し後に再読み込みしても状態が保たれることを（共有 seed の投票状態の競合で fixme のままだった）確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
+          "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
+          "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
+        }
+      ]
     }
   ]
 }

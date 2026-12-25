@@ -44,11 +44,6 @@ export class FeedbackDetailPage extends BasePage {
     await this.navigate(`/feedback/${feedbackId}`);
   }
 
-  /** 投票ボタンのaria-pressed状態を取得 */
-  async isVoted() {
-    return (await this.voteButton.getAttribute('aria-pressed')) === 'true';
-  }
-
   /** 投票数をnumberとして取得 */
   async getVoteCountValue() {
     const text = await this.voteCount.textContent();

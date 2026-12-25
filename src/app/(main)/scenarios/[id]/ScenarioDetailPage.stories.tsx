@@ -142,6 +142,10 @@ export const LoggedOut: Story = {
   name: '未ログイン',
   args: detailStoryVariants.loggedOut,
 };
+export const NoSessionsLoggedOut: Story = {
+  name: '未ログインでセッションなし',
+  args: { ...detailStoryVariants.loggedOut, ...detailStoryVariants.noSessions },
+};
 export const Played: Story = {
   name: 'プレイ済み',
   args: detailStoryVariants.played,
@@ -209,6 +213,11 @@ export const MobileLongContent: Story = {
 export const MobileLoggedOut: Story = {
   name: '未ログイン（スマホ）',
   ...LoggedOut,
+  globals: mobileGlobals,
+};
+export const MobileNoSessionsLoggedOut: Story = {
+  name: '未ログインでセッションなし（スマホ）',
+  ...NoSessionsLoggedOut,
   globals: mobileGlobals,
 };
 export const MobilePlayed: Story = {

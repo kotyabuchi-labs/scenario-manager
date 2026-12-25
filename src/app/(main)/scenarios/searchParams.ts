@@ -13,6 +13,7 @@ import { isNil, isNotNil } from 'ramda';
 import type {
   ScenarioCategoryCounts,
   SearchParams,
+  SearchRange,
   SortOption,
 } from './interface';
 
@@ -106,6 +107,12 @@ export const requiresCategoryLogin = (
   ((isNotNil(is) && isNil(counts[is])) ||
     notIs.some((category) => isNil(counts[category])));
 
+/** 指定されなかった側は、制限なしとして端を持たせない。 */
+const toRange = (min: number | null, max: number | null): SearchRange => ({
+  ...(isNil(min) ? {} : { min }),
+  ...(isNil(max) ? {} : { max }),
+});
+
 /** URLの確定条件をDB検索用に変換する。 */
 export const toSearchParams = (
   parsed: FilterParams & {
@@ -123,17 +130,11 @@ export const toSearchParams = (
   }
 
   if (isNotNil(parsed.minPlayer) || isNotNil(parsed.maxPlayer)) {
-    params.playerCount = {
-      min: parsed.minPlayer ?? 1,
-      max: parsed.maxPlayer ?? 20,
-    };
+    params.playerCount = toRange(parsed.minPlayer, parsed.maxPlayer);
   }
 
   if (isNotNil(parsed.minPlaytime) || isNotNil(parsed.maxPlaytime)) {
-    params.playtime = {
-      min: parsed.minPlaytime ?? 1,
-      max: parsed.maxPlaytime ?? 240,
-    };
+    params.playtime = toRange(parsed.minPlaytime, parsed.maxPlaytime);
   }
 
   if (parsed.q !== '') {

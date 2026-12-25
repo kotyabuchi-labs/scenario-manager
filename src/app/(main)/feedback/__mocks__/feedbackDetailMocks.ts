@@ -4,6 +4,7 @@ import type {
   CommentWithUser,
   FeedbackDetail,
   FeedbackElementDetail,
+  MergedFeedback,
 } from '../interface';
 
 export const mockComments: CommentWithUser[] = [
@@ -45,7 +46,17 @@ export const mockDuplicateFeedback = {
   title: '夜に画面がまぶしい',
   status: 'DUPLICATE',
   createdAt: '2026-11-20T12:00:00Z',
-} satisfies FeedbackDetail['mergedFeedbacks'][number];
+} satisfies MergedFeedback;
+
+export const mockMergedFeedbacks: MergedFeedback[] = [
+  mockDuplicateFeedback,
+  {
+    feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
+    title: '夜間に使える暗いテーマがほしい',
+    status: 'DUPLICATE',
+    createdAt: '2026-11-23T12:00:00Z',
+  },
+];
 
 export const mockFeedbackDetail: FeedbackDetail = {
   ...exampleFeedback,
@@ -60,15 +71,7 @@ export const mockFeedbackDetail: FeedbackDetail = {
     { status: 'PLANNED', changedAt: '2026-11-25T10:00:00Z' },
   ],
   element: null,
-  mergedFeedbacks: [
-    mockDuplicateFeedback,
-    {
-      feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
-      title: '夜間に使える暗いテーマがほしい',
-      status: 'DUPLICATE',
-      createdAt: '2026-11-23T12:00:00Z',
-    },
-  ],
+  mergedFeedbacks: mockMergedFeedbacks,
 };
 
 /** 運営だけに渡る、投稿に添えられた画面の要素。 */

@@ -78,6 +78,29 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、ログインとサーバーの/setupをしただけのGMと未回答のプレイヤーにはDMを送らず、受信設定もオフのまま。GMが受け取る設定にするとGMにだけ送り、次のお知らせの前にオフへ戻すと送らない。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

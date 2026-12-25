@@ -1,9 +1,5 @@
 [
   "feedback.access.admin-note-private",
   "feedback.access.context-private",
-  "feedback.access.guest-cannot-read",
-  "feedback.error.comments-load",
-  "feedback.error.detail-load",
-  "feedback.error.merged-load",
-  "feedback.error.vote-state-load"
+  "feedback.access.guest-cannot-read"
 ]
