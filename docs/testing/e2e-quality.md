@@ -55,7 +55,7 @@ main・developへのpushと定期実行（schedule）では流さない。マー
 
 merge_groupで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
 
-初回PRでbaseにbaselineとlegacy目録の両方が未導入なら、既存M1の外部承認 `{base, head, digest}` を必要とする。承認されたHEADに含まれる固定祖先 `933c68933c82578e54019f5ca924fbaafcd8c08b` の目録を使い、祖先関係とsmokeキーの固定digestを各jobで検査する。manifestに由来を残し、初回はapp以外の全requiredへ広げる。一方だけの欠落、承認不一致、origin不在、同数のキー入替えは失敗する。承認値の登録は本実装では行わない。
+PRの固定smokeは、静的比較元（イベントのbase）の目録にある app smoke の case の登録と照合し、キーのdigestをmanifestに残す。比較元にbaselineか目録の片方でも無いPRは失敗する。
 
 ### developの全件とリリースの検査
 

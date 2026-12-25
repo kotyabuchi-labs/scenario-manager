@@ -101,7 +101,6 @@ export const prepareChangedVerification = async (input: {
     baselineDigest: baselineDigest(state.baseline),
     registrations: state.registrations,
     pendingItems: state.baseline.items.length,
-    legacyTests: state.legacy.tests.length,
   };
   save('static', staticReport);
   if (result.issues.length > 0) {

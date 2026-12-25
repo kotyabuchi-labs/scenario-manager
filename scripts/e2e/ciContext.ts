@@ -57,7 +57,7 @@ export const readCiLedgers = async (
       parseArtifact(readArtifact(root, ARTIFACTS.legacy), ARTIFACTS.legacy),
     ),
     ...(policy.event === 'pull_request'
-      ? { smokeReference: readCiSmokeReference(root, policy, staticReport) }
+      ? { smokeReference: readCiSmokeReference(root, policy) }
       : {}),
   };
 };

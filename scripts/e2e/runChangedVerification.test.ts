@@ -164,7 +164,6 @@ const prepare = (path: string, forceFull = false) => {
       baselineDigest: 'e'.repeat(64),
       registrations: 55,
       pendingItems: 0,
-      legacyTests: 2,
     },
     checkpoint: vi.fn(async (_phase: string) => snapshot),
   } satisfies Awaited<ReturnType<typeof prepareChangedVerification>>;

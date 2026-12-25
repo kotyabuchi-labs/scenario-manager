@@ -68,7 +68,10 @@ describe('CIの有効計画とowner分割', () => {
       requiredKeys: [],
     });
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
+      input.smokeReference.legacy.registered
+        .filter(({ caseId }) => caseId === APP_SMOKE_CASE)
+        .map(({ key }) => key)
+        .sort(),
     );
     expect(validateCiPartitionManifest({ ...input, manifest })).toEqual({
       manifest,
@@ -284,7 +287,10 @@ describe('CI固定smokeの完全性', () => {
     ]);
     expect(plans['legacy-desktop'].requirements).toEqual([]);
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
+      input.smokeReference.legacy.registered
+        .filter(({ caseId }) => caseId === APP_SMOKE_CASE)
+        .map(({ key }) => key)
+        .sort(),
     );
     const eventPolicy = githubEventPolicySchema.parse({
       ...input.eventPolicy,
