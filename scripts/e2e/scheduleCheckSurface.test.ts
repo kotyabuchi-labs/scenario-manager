@@ -130,9 +130,11 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     .flatMap(({ cases }) => cases)
     .filter(({ fixture: id }) => id === 'feedback-element');
   const [element] = elements;
-  const journey = value.ledger.scenarios
+  // 通しの流れの case は同じ対象を違う variant で確かめるので、契約の条件は両方の case を合わせる
+  const journeys = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
-    .find(({ caseId }) => caseId === 'session-journey');
+    .filter(({ fixture: id }) => id === 'session-journey');
+  const [journey] = journeys;
   if (
     !confirm ||
     !application ||
@@ -209,7 +211,10 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     vote,
     inbox,
     create,
-    journey,
+    {
+      ...journey,
+      executions: journeys.flatMap(({ executions }) => executions),
+    },
     {
       ...element,
       executions: elements.flatMap(({ executions }) => executions),

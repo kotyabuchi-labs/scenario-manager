@@ -25,7 +25,7 @@ import {
   sessionDetailCase,
 } from '../sessionDetailIsolatedPolicy';
 import {
-  SESSION_JOURNEY_CASE,
+  SESSION_JOURNEY_CASES,
   SESSION_JOURNEY_ROLES,
 } from '../sessionJourneyIsolatedPolicy';
 import { fixture as environment } from './environment/ownership';
@@ -79,11 +79,11 @@ const kinds = [
   },
   ...createKinds,
   ...detailKinds,
-  {
-    caseId: SESSION_JOURNEY_CASE.caseId,
-    variant: SESSION_JOURNEY_CASE.variant,
+  ...SESSION_JOURNEY_CASES.map(({ caseId, variant }) => ({
+    caseId,
+    variant,
     projects,
-  },
+  })),
   {
     caseId: SCHEDULE_SUBMIT.caseId,
     variant: SCHEDULE_SUBMIT.variant,
@@ -111,7 +111,7 @@ export const scheduleEvidenceFixture = () => {
   const isElement = (variant: string) => elementCase(variant) !== undefined;
   const isDetail = (variant: string) => variant === SESSION_DETAIL_VARIANT;
   const isJourney = (variant: string) =>
-    variant === SESSION_JOURNEY_CASE.variant;
+    SESSION_JOURNEY_CASES.some((definition) => definition.variant === variant);
   // 投票・通知の受け手・シナリオの登録・ログインが切れた申請の case は、見ている側（observer）の利用者を持たない
   const hasObserver = (variant: string) =>
     (!isElement(variant) || elementCase(variant)?.observer !== undefined) &&
@@ -374,10 +374,10 @@ export const scheduleEvidenceFixture = () => {
       {
         scenarioId: 'session-journey',
         title: '通しの流れ',
-        cases: [
-          {
-            caseId: SESSION_JOURNEY_CASE.caseId,
-            title: '募集から完了まで',
+        cases: SESSION_JOURNEY_CASES.map(
+          ({ caseId, variant, operator, observer }) => ({
+            caseId,
+            title: caseId,
             status: 'implemented',
             layer: 'browser',
             fixture: 'session-journey',
@@ -393,15 +393,15 @@ export const scheduleEvidenceFixture = () => {
               profile: 'isolated',
               project,
               runtime: 'next-production',
-              variant: SESSION_JOURNEY_CASE.variant,
+              variant,
               actorBindings: [
-                { role: 'operator', actor: SESSION_JOURNEY_CASE.operator },
-                { role: 'observer', actor: SESSION_JOURNEY_CASE.observer },
+                { role: 'operator', actor: operator },
+                { role: 'observer', actor: observer },
               ],
             })),
             testBindings: ['main'],
-          },
-        ],
+          }),
+        ),
       },
       {
         scenarioId: 'session-application-failure',

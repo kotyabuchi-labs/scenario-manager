@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AvailabilityTimeBlockInput } from '../../src/app/(main)/sessions/[id]/schedule/availability/interface';
 import type { Database } from '../../src/db/types';
 
-const DAY_MS = 24 * 60 * 60_000;
+export const DAY_MS = 24 * 60 * 60_000;
 const BLOCK_DURATION_MS = 2 * 60 * 60_000;
 const TOKYO_OFFSET_MS = 9 * 60 * 60_000;
 const TIMEZONE = 'Asia/Tokyo';

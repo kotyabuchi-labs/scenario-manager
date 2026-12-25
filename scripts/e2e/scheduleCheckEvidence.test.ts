@@ -730,16 +730,18 @@ describe('フィードバック投票のisolated実行証跡', () => {
       expect(codes(input)).toEqual(['SESSION_JOURNEY_RESOURCES_MISMATCH']);
     });
 
-    it('片方の端末の登録が欠けていれば拒否する', () => {
+    it.each([
+      'session-journey',
+      'session-journey-cancelled',
+    ])('%s の片方の端末の登録が欠けていれば拒否する', (id) => {
       const { ledger, discovery } = fixture();
       const item = ledger.scenarios
         .flatMap(({ cases }) => cases)
-        .find(({ caseId }) => caseId === 'session-journey');
+        .find(({ caseId }) => caseId === id);
       item?.executions.pop();
       discovery.tests = discovery.tests.filter(
         ({ tags, project }) =>
-          !tags.includes('@case:session-journey') ||
-          project !== 'mobile-chrome',
+          !tags.includes(`@case:${id}`) || project !== 'mobile-chrome',
       );
       expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
         '通しの流れ',

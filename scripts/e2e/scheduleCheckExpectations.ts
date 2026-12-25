@@ -24,8 +24,9 @@ import {
   sessionDetailCase,
 } from './sessionDetailIsolatedPolicy';
 import {
-  SESSION_JOURNEY_CASE,
+  SESSION_JOURNEY_CASES,
   SESSION_JOURNEY_FIXTURE,
+  sessionJourneyCase,
 } from './sessionJourneyIsolatedPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -125,7 +126,7 @@ const hasExpectedIsolatedActors = ({
   if (fixture === SESSION_JOURNEY_FIXTURE)
     return isDeepStrictEqual(
       { caseId, variant, operator, observer },
-      SESSION_JOURNEY_CASE,
+      sessionJourneyCase(caseId),
     );
   const detail = sessionDetailCase(caseId);
   if (!isNil(detail))
@@ -173,7 +174,7 @@ const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
   if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
   if (!isNil(feedbackElementCase(caseId))) return FEEDBACK_ELEMENT_FIXTURE;
   if (!isNil(scenarioCreateCase(caseId))) return SCENARIO_CREATE_FIXTURE;
-  if (caseId === SESSION_JOURNEY_CASE.caseId) return SESSION_JOURNEY_FIXTURE;
+  if (!isNil(sessionJourneyCase(caseId))) return SESSION_JOURNEY_FIXTURE;
   return 'schedule';
 };
 
@@ -442,15 +443,16 @@ export const createScheduleExpectations = (
         ).length !== 1
       )
         throw new Error('セッション詳細のcaseの必要条件が不足しています。');
-    if (
-      expected.filter(
-        (entry) =>
-          entry.caseId === SESSION_JOURNEY_CASE.caseId &&
-          entry.test.project === project &&
-          entry.binding === 'main',
-      ).length !== 1
-    )
-      throw new Error('通しの流れのcaseの必要条件が不足しています。');
+    for (const { caseId } of SESSION_JOURNEY_CASES)
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error('通しの流れのcaseの必要条件が不足しています。');
   }
   return expected;
 };

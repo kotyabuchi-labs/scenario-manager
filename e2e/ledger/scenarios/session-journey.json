@@ -1,7 +1,7 @@
 [
   {
     "scenarioId": "session-journey",
-    "title": "セッションの募集から完了までの通しの流れ",
+    "title": "セッションの募集から完了・中止までの通しの流れ",
     "cases": [
       {
         "caseId": "session-journey",
@@ -54,6 +54,72 @@
             "project": "mobile-chrome",
             "runtime": "next-production",
             "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "selection": "full-only"
+      },
+      {
+        "caseId": "session-journey-cancelled",
+        "title": "申請の取り消し・日程の変更・中止が、相手の画面と通知に届く",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-journey",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#cancelSessionAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cancelled",
             "actorBindings": [
               {
                 "role": "operator",

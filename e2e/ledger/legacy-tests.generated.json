@@ -6362,10 +6362,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "ceeb7a6b0827f543605af4d19318cb02836cdb7dd5a85adaa1bd3b863e9ee7db",
+      "fingerprint": "d76a86b2400c9febcf30005069e09152a2a1353efab4d2e2d6bbdd14147ebaec",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "申請の取り消し・日程の変更・中止が、相手の画面と通知に届く"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e9d132ed4696aa904ac9b88c83200847b96f417c9c6689acfb3fb1e012047302",
+      "serialGroup": null,
+      "caseId": "session-journey-cancelled",
+      "variant": "cancelled",
       "binding": "main"
     },
     {
@@ -6872,10 +6889,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "ceeb7a6b0827f543605af4d19318cb02836cdb7dd5a85adaa1bd3b863e9ee7db",
+      "fingerprint": "d76a86b2400c9febcf30005069e09152a2a1353efab4d2e2d6bbdd14147ebaec",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-journey.spec.ts",
+      "titlePath": [
+        "申請の取り消し・日程の変更・中止が、相手の画面と通知に届く"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
+      "profile": "isolated",
+      "fingerprint": "e9d132ed4696aa904ac9b88c83200847b96f417c9c6689acfb3fb1e012047302",
+      "serialGroup": null,
+      "caseId": "session-journey-cancelled",
+      "variant": "cancelled",
       "binding": "main"
     },
     {
