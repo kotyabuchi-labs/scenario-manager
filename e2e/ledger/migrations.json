@@ -334,8 +334,7 @@
           "reason": "時間帯の形が正しくないときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
@@ -899,8 +898,7 @@
           "reason": "プライバシーポリシーへのリンクとメールのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
           "reference": ".claude/requirements/requirements-privacy.md"
         }
-      ],
-      "legacy": []
+      ]
     },
     {
       "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
@@ -1467,10 +1465,7 @@
           "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
           "reference": ".claude/requirements/requirements-scenarios-new.md"
         }
-      ],
-      "legacy": [],
-      "appRetire": [],
-      "deferredLive": []
+      ]
     },
     {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
