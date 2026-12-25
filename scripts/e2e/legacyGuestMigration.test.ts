@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { legacyKey } from './legacy';
-import { checkAppLegacyMoves } from './legacyMigrationAudit';
 import {
   aggregateLegacyResults,
   parseLegacyProjectResults,
 } from './legacyResults';
 import { createLegacySelection } from './legacySelection';
 
-import type { LedgerMigrations } from './ledgerMigrationSchema';
 import type { LegacyManifest } from './legacy';
 import type { LegacyExecution } from './legacyExecutionSchema';
 
@@ -129,81 +127,6 @@ const fixture = () => {
     project: mobile,
   };
 };
-
-const auditFixture = () => {
-  const { legacy: current, execution } = fixture();
-  const replacement = execution.entries.find(
-    (entry) => entry.key === original.key,
-  );
-  if (replacement?.disposition !== 'replacement')
-    throw new Error('移行監査のfixtureがありません。');
-  const comparisonSha = replacement.origin.revision;
-  const base = {
-    ...current,
-    tests: [...current.tests, original],
-    registered: [],
-  };
-  const migrations: LedgerMigrations = {
-    schemaVersion: 1,
-    entries: [
-      {
-        base: comparisonSha,
-        policy: [],
-        legacy: [
-          { from: original.key, to: relocated.key, reason: replacement.reason },
-        ],
-      },
-    ],
-  };
-  return {
-    input: { base, current, comparisonSha, migrations, execution },
-    replacement,
-  };
-};
-
-describe('ゲストapp test移行の双方向監査', () => {
-  it('基準・理由・新旧キーが一致する移行と真正な新規caseを受け入れる', () => {
-    const { input } = auditFixture();
-    expect(checkAppLegacyMoves(input)).toEqual([]);
-  });
-
-  it.each([
-    'reason',
-    'base',
-    'targetKey',
-  ] as const)('%sだけが違う置換を両方向の不一致として拒否する', (field) => {
-    const { input, replacement } = auditFixture();
-    if (field === 'reason') replacement.reason = '異なる移行理由';
-    else if (field === 'base') replacement.origin.revision = '2'.repeat(40);
-    else replacement.replacement.targetKey = registered.key;
-    expect(
-      checkAppLegacyMoves(input).map(({ code, subject }) => [code, subject]),
-    ).toEqual([
-      ['LEGACY_MOVE_PROOF_MISSING', original.key],
-      ['LEGACY_MOVE_EXECUTION_MISSING', original.key],
-    ]);
-  });
-
-  it('移行記録を残したまま移動先を真正な新規caseに偽装しても拒否する', () => {
-    const { input } = auditFixture();
-    const disguised: LegacyExecution['entries'][number] = {
-      key: relocated.key,
-      fingerprint: relocated.fingerprint,
-      disposition: 'registered',
-      registration: {
-        caseId: relocated.caseId,
-        variant: relocated.variant,
-        binding: relocated.binding,
-      },
-    };
-    input.execution.entries = input.execution.entries.map((entry) =>
-      entry.key === original.key ? disguised : entry,
-    );
-    expect(
-      checkAppLegacyMoves(input).map(({ code, subject }) => [code, subject]),
-    ).toEqual([['LEGACY_MOVE_EXECUTION_MISSING', original.key]]);
-  });
-});
 
 const row = (source: Entry, claim?: Registration, skipped = false) => {
   const { project } = source;

@@ -251,7 +251,7 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 
 1. spec: 旧 test を、新しい名前の tag 付き test に書き換える。
 2. `legacy-execution.json` の旧 test の行を、`targetKey` に新しい key を書いた `replacement` にする。
-3. `migrations.json` の `legacy`（比較元の `base` の記録）に、旧 key から新 key への移動を書く。書かないと `REMOVED_LEGACY`、`LEGACY_MOVE_PROOF_MISSING` で止まる。
+3. `migrations.json` の `legacy`（比較元の `base` の記録）に、旧 key から新 key への移動を書く。書かないと `REMOVED_LEGACY` で止まる。
 
 ```json
 { "from": "<旧testのkey>", "to": "<新しいtestのkey>", "reason": "仕様変更のコミットと、新しいtestで何を確かめるか" }
@@ -518,7 +518,7 @@ it(
 | `DUPLICATE_REGISTRATION` | 同じ test・binding が重複 | tag を直す |
 | `NEW_LEGACY`・`CHANGED_LEGACY`・`REMOVED_LEGACY` | 旧 test を足した・直した・消した | 手順2 |
 | `UNKNOWN_ENTRY`・`EXECUTION_MISSING`・`FINGERPRINT_MISMATCH` | `legacy-execution.json` と app の test が合わない | 手順2 |
-| `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
+| `REPLACEMENT_TARGET_MISMATCH`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
 | `UNUSED_DEFERRED_LIVE_MIGRATION`・`DUPLICATE_DEFERRED_LIVE_MIGRATION` | 延期した旧 test の記録が合わない・重複 | 手順2の「延期した旧 test を直す・消す」 |
 | `REMOVED_EXECUTION_ENTRY` | 比較元にあった実行先の行が消えた | test を退役させたなら手順2の「app の test を退役させる」。それ以外は行を戻す |

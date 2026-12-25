@@ -23,7 +23,6 @@ const mocks = vi.hoisted(() => ({
   schedule: vi.fn(),
   integrationExpected: vi.fn(),
   read: vi.fn(),
-  origins: vi.fn(),
   legacy: vi.fn(),
   selection: vi.fn(),
   plan: vi.fn(),
@@ -52,7 +51,6 @@ vi.mock('./integrationExpectations', () => ({
   createIntegrationExpectations: mocks.integrationExpected,
 }));
 vi.mock('./ledgerArtifacts', () => ({ readArtifact: mocks.read }));
-vi.mock('./legacyOrigin', () => ({ verifyLegacyOrigins: mocks.origins }));
 vi.mock('./legacySelection', () => ({
   createLegacySelection: mocks.selection,
 }));
@@ -116,7 +114,6 @@ const fixture = () => {
           },
     ),
   );
-  mocks.origins.mockResolvedValue(undefined);
   mocks.legacy.mockResolvedValue({});
   mocks.selection.mockReturnValue({ entries: [] });
   mocks.plan.mockReturnValue(plan);
@@ -186,7 +183,6 @@ describe('verification準備の失敗境界', () => {
     expect(mocks.validate).toHaveBeenCalledOnce();
     expect(mocks.schedule).toHaveBeenCalledOnce();
     expect(mocks.integrationExpected).toHaveBeenCalledOnce();
-    expect(mocks.origins).toHaveBeenCalledOnce();
     expect(mocks.plan).toHaveBeenCalledOnce();
     expect(mocks.compare).toHaveBeenCalledTimes(2);
 
@@ -289,7 +285,6 @@ describe('verification準備の失敗境界', () => {
     );
     expect(mocks.schedule).toHaveBeenCalledOnce();
     expect(mocks.integrationExpected).toHaveBeenCalledOnce();
-    expect(mocks.origins).toHaveBeenCalledOnce();
   });
 
   it('選択済みlegacyの登録欠落をextra削減として受け入れない', async () => {
@@ -391,7 +386,6 @@ describe('verification準備の失敗境界', () => {
     'ledger',
     'schedule',
     'integration',
-    'origin',
   ])('%s拒否からplanや後続検査へ進まない', async (fault) => {
     fixture();
     if (fault === 'bindings')
@@ -409,8 +403,6 @@ describe('verification準備の失敗境界', () => {
       mocks.integrationExpected.mockImplementation(() => {
         throw new Error('required20 missing');
       });
-    if (fault === 'origin')
-      mocks.origins.mockRejectedValue(new Error('origin invalid'));
     await expect(prepareVerification('fixture-root')).rejects.toThrow();
     expect(mocks.plan).not.toHaveBeenCalled();
     expect(mocks.capture).toHaveBeenCalledTimes(1);
