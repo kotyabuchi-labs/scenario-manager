@@ -237,6 +237,10 @@
   kind: behavior
   status: active
   statement: 投稿すると、サーバーの応答を待たずに、自分のレビューがレビューの一覧に表示され、件数が1増える
+- id: scenarios.review.post.shows-newest
+  kind: behavior
+  status: active
+  statement: 高評価順か低評価順で並べているときに投稿すると、並び順が新着順に変わり、自分のレビューが先頭に表示される
 - id: scenarios.review.post.persists
   kind: behavior
   status: active
@@ -343,6 +347,10 @@
   kind: behavior
   status: active
   statement: レビューの投稿または編集の保存に失敗すると、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした。時間をおいてもう一度お試しください。」と表示され、もう一度送信できる
+- id: scenarios.review.error.save-unknown
+  kind: behavior
+  status: active
+  statement: レビューの投稿または編集の保存で、通信が途切れてサーバーの応答を受け取れないと、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。」と表示される
 - id: scenarios.review.error.already-posted
   kind: behavior
   status: active
@@ -351,6 +359,10 @@
   kind: behavior
   status: active
   statement: レビューの削除に失敗すると、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できませんでした」と表示される
+- id: scenarios.review.error.delete-unknown
+  kind: behavior
+  status: active
+  statement: レビューの削除で、通信が途切れてサーバーの応答を受け取れないと、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください」と表示される
 - id: scenarios.review.error.played-post-failed
   kind: behavior
   status: active
@@ -479,6 +491,16 @@
   reason: 詳細の更新の操作を同じ手触りにするため（.claude/rules/react-rules.md の楽観的更新。2026-12-19 のユーザーの判断）
   rejected:
     - 二重送信の防止だけにして、反映はサーバーの応答を待つ: 詳細のほかの操作と手触りが違う
+- id: scenarios.decision.review-post-newest-first
+  status: accepted
+  decision: 投稿したら並び順を新着順に戻し、投稿したレビューを一覧の先頭に出す
+  reason: 評価順の途中に入ると、投稿できたことが分からないため
+  rejected:
+    - 選んでいる並び順のまま、評価の位置に差し込む: 10件目より後ろに入ると画面に出ない
+- id: scenarios.decision.review-unknown-result
+  status: accepted
+  decision: 応答を受け取れなかったときは「保存できませんでした」と言い切らず、確認できなかったことと、再読み込みで確かめられることを伝える
+  reason: サーバーでは保存や削除が終わっていることがあり、言い切ると、済んでいる操作を利用者がやり直すため
 - id: scenarios.decision.review-sort-tie-break
   status: accepted
   decision: 並びの値（投稿日時・評価）が同じレビューどうしは、レビューの ID の順で並べ、並びを全順序にする

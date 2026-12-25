@@ -1,8 +1,13 @@
-import { useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useOptimistic, useState } from 'react';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { isNil, isNotNil, uniqBy } from 'ramda';
 
-import { reviewListQueryOptions } from '../reviewQueries';
+import { applyReviewChange, type ReviewChange } from '../reviewChange';
+import { reviewListQueryOptions, reviewListsKey } from '../reviewQueries';
 
 import type { ReviewPage, ReviewSortOption } from '../interface';
 
@@ -14,6 +19,11 @@ export const useScenarioReviews = (
   scenarioId: string,
   firstPage: ReviewPage | null,
 ) => {
+  const queryClient = useQueryClient();
+  /** 保存を待つ間だけ、表示に重ねる操作 */
+  const [pendingChange, setPendingChange] = useOptimistic<ReviewChange | null>(
+    null,
+  );
   /** 並び順を選び直すまでは null */
   const [selectedSort, setSelectedSort] = useState<ReviewSortOption | null>(
     null,
@@ -43,16 +53,49 @@ export const useScenarioReviews = (
     setPages(data.pages);
   }
 
+  /** 保存できた操作を、読み込んだレビューに反映する。 */
+  const saveChange = (change: ReviewChange) => {
+    const queryKey = reviewListsKey(scenarioId);
+    setPages((current) => applyReviewChange(current, change));
+    queryClient.setQueriesData<InfiniteData<ReviewPage>>(
+      { queryKey },
+      (current) =>
+        isNil(current)
+          ? undefined
+          : { ...current, pages: applyReviewChange(current.pages, change) },
+    );
+    // 投稿したレビューが先頭に来る並び順にする。
+    if (change.type === 'create') {
+      setSelectedSort((current) => (isNil(current) ? null : 'newest'));
+    }
+    // 読み込みの途中の結果は、いまの操作を含まないことがあるので読み直す。
+    // 評価が変わったレビューの評価順での位置も、画面では決められないので読み直す。
+    void queryClient.invalidateQueries({
+      queryKey,
+      predicate: ({ queryKey: [...key], state }) =>
+        state.fetchStatus === 'fetching' ||
+        (change.type !== 'delete' && key.at(-1) !== 'newest'),
+    });
+  };
+
+  const displayedPages = isNil(pendingChange)
+    ? pages
+    : applyReviewChange(pages, pendingChange);
+
   return {
     sort,
     selectSort: (next: ReviewSortOption) => setSelectedSort(next),
     // 読んでいる間に評価が変わったレビューは、続きにもう一度現れることがある。
     reviews: uniqBy(
       ({ userReviewId }) => userReviewId,
-      pages.flatMap(({ reviews }) => reviews),
+      displayedPages.flatMap(({ reviews }) => reviews),
     ),
     totalCount:
-      pages.map(({ totalCount }) => totalCount).findLast(isNotNil) ?? null,
+      displayedPages.map(({ totalCount }) => totalCount).findLast(isNotNil) ??
+      null,
+    pendingChange,
+    previewChange: (change: ReviewChange) => setPendingChange(change),
+    saveChange,
     hasMore: hasNextPage,
     isReloading: isPending,
     isLoadingMore: isFetchingNextPage,

@@ -1187,6 +1187,18 @@ export type Database = {
         };
         Returns: undefined;
       };
+      create_review: {
+        Args: {
+          p_mark_played: boolean;
+          p_open_comment?: string;
+          p_rating?: number;
+          p_scenario_id: string;
+          p_session_id?: string;
+          p_spoiler_comment?: string;
+          p_user_review_id: string;
+        };
+        Returns: undefined;
+      };
       create_scenario: {
         Args: {
           p_author?: string;

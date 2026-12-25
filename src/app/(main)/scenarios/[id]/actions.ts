@@ -1,15 +1,31 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { isNil } from 'ramda';
 
-import { setFavorite, togglePlayed } from './adapter';
-import { FAVORITE_ERROR_MESSAGE, PLAYED_ERROR_MESSAGE } from './messages';
+import {
+  createReview,
+  deleteReview,
+  setFavorite,
+  togglePlayed,
+  updateReview,
+} from './adapter';
+import {
+  FAVORITE_ERROR_MESSAGE,
+  PLAYED_ERROR_MESSAGE,
+  REVIEW_DELETE_ERROR_MESSAGE,
+  REVIEW_SAVE_ERROR_MESSAGE,
+} from './messages';
+import { reviewFormSchema } from './schema';
 
+import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type { ReviewFormInput } from './schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
 
@@ -48,5 +64,97 @@ export const togglePlayedForCurrentUserAction = async (
   }
 
   revalidatePath(`/scenarios/${scenarioId}`);
+  return ok(undefined);
+};
+
+type ReviewTarget = {
+  scenarioId: string;
+  userReviewId: string;
+};
+
+/** シナリオの詳細と、書いた人のページに出ているレビューを読み直す。 */
+const revalidateReviewPages = (scenarioId: string, userId: string) => {
+  revalidatePath(`/scenarios/${scenarioId}`);
+  revalidatePath(`/users/${userId}`);
+};
+
+/** 評価の範囲と文字数を確かめる。画面の検証を通らない入力は、直せる理由を返す。 */
+const parseReview = (input: ReviewFormInput) => {
+  const parsed = reviewFormSchema.safeParse(input);
+  return parsed.success
+    ? ok(parsed.data)
+    : err({
+        message: parsed.error.issues[0]?.message ?? REVIEW_SAVE_ERROR_MESSAGE,
+      });
+};
+
+/**
+ * 操作した利用者のレビューを投稿する。
+ * ID は、保存を待たずに表示したレビューと同じものにするため、画面で採番する。
+ */
+export const createReviewAction = async (
+  { scenarioId, userReviewId }: ReviewTarget,
+  input: ReviewFormInput,
+  isPlayedMarked: boolean,
+): Promise<Result<void, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  // 形の違う ID が入ると、そのレビューより後ろの「もっと見る」が読めなくなる
+  if (!isValidUlid(userReviewId)) {
+    return err({ message: REVIEW_SAVE_ERROR_MESSAGE });
+  }
+  const review = parseReview(input);
+  if (!review.success) return review;
+
+  const result = await createReview({
+    ...review.data,
+    scenarioId,
+    userReviewId,
+    isPlayedMarked,
+  });
+  if (!result.success) {
+    logger.error`レビューを投稿できませんでした: ${result.error}`;
+    return err(toActionFailure(result.error, REVIEW_SAVE_ERROR_MESSAGE));
+  }
+
+  revalidateReviewPages(scenarioId, viewer.data);
+  return ok(undefined);
+};
+
+/** 操作した利用者が投稿したレビューの内容を置き換える。 */
+export const updateReviewAction = async (
+  { scenarioId, userReviewId }: ReviewTarget,
+  input: ReviewFormInput,
+): Promise<Result<void, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  const review = parseReview(input);
+  if (!review.success) return review;
+
+  const result = await updateReview(userReviewId, review.data, viewer.data);
+  if (!result.success || isNil(result.data)) {
+    logger.error`レビューを編集できませんでした（userReviewId: ${userReviewId}）: ${result.success ? '対象のレビューがありません' : result.error}`;
+    return err({ message: REVIEW_SAVE_ERROR_MESSAGE });
+  }
+
+  revalidateReviewPages(scenarioId, viewer.data);
+  return ok(undefined);
+};
+
+/** 操作した利用者が投稿したレビューを削除する。 */
+export const deleteReviewAction = async ({
+  scenarioId,
+  userReviewId,
+}: ReviewTarget): Promise<Result<void, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+
+  const result = await deleteReview(userReviewId, viewer.data);
+  if (!result.success || !result.data) {
+    logger.error`レビューを削除できませんでした（userReviewId: ${userReviewId}）: ${result.success ? '対象のレビューがありません' : result.error}`;
+    return err({ message: REVIEW_DELETE_ERROR_MESSAGE });
+  }
+
+  revalidateReviewPages(scenarioId, viewer.data);
   return ok(undefined);
 };

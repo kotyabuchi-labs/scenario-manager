@@ -25,6 +25,11 @@ export const Scenario: Story = {
   },
 };
 
+export const Own: Story = {
+  name: 'シナリオ詳細（自分のレビュー）',
+  args: { ...reviewByAuthor, isOwn: true, onEdit: fn(), onDelete: fn() },
+};
+
 export const Profile: Story = {
   name: 'ユーザー詳細',
   args: reviewForScenario,

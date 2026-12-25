@@ -51,6 +51,12 @@ export const reviewCard_actionText = css({
   ml: 'auto',
 });
 
+export const reviewCard_ownActions = css({
+  display: 'flex',
+  gap: '1',
+  ml: 'auto',
+});
+
 export const reviewCard_meta = css({
   m: '0',
   fontSize: 'xs',

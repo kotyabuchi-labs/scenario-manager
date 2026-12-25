@@ -1,0 +1,188 @@
+[
+  {
+    "scenarioId": "scenario-review-write-stories",
+    "title": "レビューの投稿・編集・削除の操作（Storybook）",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-review-post",
+        "title": "シナリオ詳細からレビューのフォームを開き、評価と感想を書いて、プレイ済みにするかを選んで投稿できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:62c3abb21bbdb4d5eac038f5d3abc57b99a1421afdf39e86638a5d7a9177c641",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2ac12285651b80b247db34a7f9944a51b75fc2304e288145a88520febe265c6a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c5d29abd2f619899fc6b0fa39640ee1b9e4beceb220c2ef5b6503fb7b7233a19",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b98e59285f04a057b059d0acc95ce0fcf7239c23cea6fecdc3fe28687a7dc83c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ae12a6568bda0484d747c19d1f83833c83d7bf3c9bd5a64e03c7845c42a4ca14",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fc04826b945a3cf1d2d42d1a4fdfe5e00217b0b06d621f899a76b77dac8dbd23",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:694f45da8b349d2bd858d10a36c501c637f11a3cbd0548a452d6a53d635fb5aa",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:80f51d0c8445840c57c1d1614370d2052ec045c64656298525e9dc75ccb7a7a3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2cf9d5d57666d235888c9856c0459a669416abf89f5532577543c96b8e33e637",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e7f3c37c73ca6afcbf50cf8a15dec1938325e5bca5084665787ad1dce552dec3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:914f2a5051a3b48d4ce1cb076e7310cdefce816ce1c00324fb0b5dfec13bccdc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:736b45779529b5ab88949ca4f5b9f4203d40a54b66cf8d3c4f65384c3e8c24aa",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-review-post-played",
+        "title": "未プレイのシナリオに「プレイ済みにして投稿」でレビューを投稿できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:23c422e5a95ed47e5ac10856b2ac791ff61e7cd449781670a9a5c84efd54c62d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-review-own",
+        "title": "自分のレビューを編集し、確かめてから削除できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:9fa2510053af88dce10eea46cd7958d4dc2f01d6e5bc0e9e22fb8f0844058e15",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b0d0367ce0bf7769f0a190d913765fd10ae3c062f95f15220e9f2ff21ad4073d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:17a5be8a48e9cc12d2310bd9d129c674fd400cf54c09f3aec89d811d5b0f30df",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cb1907857251b5b33f99eafac9e1069c5084566189311ba018c661167aa37bae",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2a847053f65f90cbec7ab5226decf957bf6170f2dbbbf73bb7a08b489509a4f8",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:74f14c329a8160419e0c2545fe1e8e017b4ad8ed64ea5ef8ef47c7618446c107",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-review-guest",
+        "title": "未ログインで「レビューを書く」を押すと、フォームの代わりにログインの案内が開く",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:62c3abb21bbdb4d5eac038f5d3abc57b99a1421afdf39e86638a5d7a9177c641",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "guest-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

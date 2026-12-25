@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { EyeSlash } from '@phosphor-icons/react/ssr';
+import { EyeSlash, PencilSimple, Trash } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -41,6 +41,11 @@ type ReviewCardProps = {
   /** 閲覧している本人の投稿か。本人の投稿には、非表示・再表示のボタンを出さない */
   isOwn?: boolean;
   onToggleHidden?: () => void;
+  /** 自分の投稿の編集・削除。渡したときだけボタンを出す */
+  onEdit?: () => void;
+  onDelete?: () => void;
+  /** 保存中で、編集・削除を受け付けない */
+  isBusy?: boolean;
 };
 
 const REVIEW_ROLE_LABELS = {
@@ -55,6 +60,9 @@ export const ReviewCard = ({
   isHidden = false,
   isOwn = false,
   onToggleHidden,
+  onEdit,
+  onDelete,
+  isBusy = false,
 }: ReviewCardProps) => {
   const [isRevealed, setIsRevealed] = useState(false);
   const spoilerRef = useRef<HTMLParagraphElement>(null);
@@ -122,6 +130,36 @@ export const ReviewCard = ({
                     {isHidden ? '再表示' : '非表示'}
                   </span>
                 </Button>
+              ) : null}
+              {isOwn && onEdit && onDelete ? (
+                <div className={styles.reviewCard_ownActions}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    status="secondary"
+                    size="xs"
+                    className="group"
+                    aria-label="自分のレビューを編集"
+                    aria-disabled={isBusy}
+                    onClick={onEdit}
+                  >
+                    <PencilSimple size={14} aria-hidden="true" />
+                    <span className={underlineLabel}>編集</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    status="danger"
+                    size="xs"
+                    className="group"
+                    aria-label="自分のレビューを削除"
+                    aria-disabled={isBusy}
+                    onClick={onDelete}
+                  >
+                    <Trash size={14} aria-hidden="true" />
+                    <span className={underlineLabel}>削除</span>
+                  </Button>
+                </div>
               ) : null}
             </div>
           ) : (

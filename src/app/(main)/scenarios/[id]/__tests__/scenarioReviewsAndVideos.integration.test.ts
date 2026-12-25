@@ -3,7 +3,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { createReview, deleteReview, updateReview } from '../adapter';
+import { deleteReview, updateReview } from '../adapter';
 import { REVIEW_SORT_OPTIONS } from '../interface';
 import { buildReviewsUrl } from '../reviewQueries';
 
@@ -27,7 +27,7 @@ import type {
 } from '../../../../../../e2e/fixtures/scenarioSearch';
 import type { ReviewCursor, ReviewPage, ReviewSortOption } from '../interface';
 
-/** どちらの表も、画面からの書き込みはまだ無い。表の決まりを、読む画面の契約に結ぶ */
+/** 表の決まりは、読む画面の契約に結ぶ。保存の入口は scenarioReviewSave で確かめる */
 const PAGE = 'page:src/app/(main)/scenarios/(browse)/[id]/page.tsx';
 /** 並び替えと「もっと見る」で、レビューの続きを読む入口 */
 const REVIEWS_ROUTE = 'route:src/app/api/scenarios/[id]/reviews/route.ts';
@@ -330,16 +330,10 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
         SEEDS,
         async (fixture, evidence) => {
           const { first } = scenarioIds(fixture);
-          const { actors, journal } = fixture;
+          const { actors } = fixture;
           const before = await readReviews(first);
           const userId = actors.outsider.identity.appUserId;
 
-          const created = await withIntegrationRequest(
-            actors.anonymous,
-            journal.ownerTag,
-            () => createReview({ scenarioId: first, rating: 3 }, userId),
-          );
-          expect(created.success).toBe(false);
           const inserted = await actors.anonymous.client
             .from('user_reviews')
             .insert({
@@ -388,10 +382,6 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
             withIntegrationRequest(actors.outsider, journal.ownerTag, run);
 
           // まだレビューの無い利用者を名乗っても、投稿できない。
-          const created = await asOutsider(() =>
-            createReview({ scenarioId: first, rating: 1 }, creatorId),
-          );
-          expect(created.success).toBe(false);
           const inserted = await client.from('user_reviews').insert({
             user_review_id: ulid(),
             scenario_id: first,
@@ -402,7 +392,11 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
           for (const userId of [outsiderId, playerId]) {
             expect(
               await asOutsider(() =>
-                updateReview(reviewId, { rating: 1 }, userId),
+                updateReview(
+                  reviewId,
+                  { rating: 1, openComment: null, spoilerComment: null },
+                  userId,
+                ),
               ),
             ).toEqual({ success: true, data: null });
             expect(
@@ -475,20 +469,13 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
         SEEDS,
         async (fixture, evidence) => {
           const { first, second } = scenarioIds(fixture);
-          const { actors, journal } = fixture;
-          const operator = actors['confirmed-player'];
+          const operator = fixture.actors['confirmed-player'];
           const userId = operator.identity.appUserId;
           const before = {
             first: await readReviews(first),
             second: await readReviews(second),
           };
 
-          const created = await withIntegrationRequest(
-            operator,
-            journal.ownerTag,
-            () => createReview({ scenarioId: first, rating: 1 }, userId),
-          );
-          expect(created.success).toBe(false);
           for (const client of [
             operator.client,
             createIntegrationAdminClient(),

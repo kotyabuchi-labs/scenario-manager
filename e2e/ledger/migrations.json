@@ -1755,6 +1755,16 @@
           "reference": "e2e/ledger/scenarios/session-journey.json"
         }
       ]
+    },
+    {
+      "base": "e6c3de7e4d84888a782cebbdd1b36a435dc8591c",
+      "policy": [
+        {
+          "deltaId": "c75d165e89378e617a35893dd2d5c1621a6bb6f2abe5ba8d8be763a6e2b05f42",
+          "reason": "レビューの削除が受け取るのはシナリオとレビューの ID だけで、形を確かめる入力が無いため、入力の検証を対象外にする。無い ID とほかの利用者のレビューの ID を拒否することは、統合テストが確かめる",
+          "reference": "e2e/ledger/contracts/scenario-review-save.json"
+        }
+      ]
     }
   ]
 }
