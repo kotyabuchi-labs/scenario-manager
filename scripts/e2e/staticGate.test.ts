@@ -24,7 +24,6 @@ import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { runLedgerCheck } from './ledgerCheck';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
-import { legacyKey } from './legacy';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
 
 import { execFileSync } from 'node:child_process';
@@ -597,20 +596,57 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
-  it('旧testを消して目録を再生成してもbaseの登録から削除を検出する', async () => {
-    const { root, check } = await createFixture();
+  it('tag の無い app の test は、実行台帳に行があっても無くても止める', async () => {
+    const { root, state, check } = await createFixture();
+    const untagged = state.legacy.tests.filter(
+      ({ profile }) => profile === 'app',
+    );
+    await json(root, 'e2e/ledger/legacy-execution.json', {
+      schemaVersion: 1,
+      entries: untagged.map(({ key, fingerprint }) => ({
+        key,
+        fingerprint,
+        disposition: 'local',
+      })),
+    });
+    expect(
+      (await check(state)).issues.map(({ code, subject }) => ({
+        code,
+        subject,
+      })),
+    ).toEqual(
+      untagged.map(({ key }) => ({ code: 'UNTAGGED_APP_TEST', subject: key })),
+    );
     await write(
       root,
       'specs/main.spec.ts',
-      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });`,
+      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });\ntest('second', () => {});\ntest('third', () => {});`,
     );
-    const state = await collectStaticState(root);
-    save(root, state);
-    expect(
-      (await check(state)).issues.some(
-        (issue) => issue.code === 'REMOVED_LEGACY',
-      ),
-    ).toBe(true);
+    const current = await collectStaticState(root);
+    save(root, current);
+    const added = current.legacy.tests.find(
+      ({ titlePath }) => titlePath.at(-1) === 'third',
+    );
+    expect((await check(current)).issues).toContainEqual(
+      expect.objectContaining({
+        code: 'EXECUTION_MISSING',
+        subject: added?.key,
+      }),
+    );
+  });
+
+  it('比較元にある実行台帳を消すと止める', async () => {
+    const { root, check } = await createFixture();
+    await json(root, 'e2e/ledger/legacy-execution.json', {
+      schemaVersion: 1,
+      entries: [],
+    });
+    const revision = commit(root);
+    const codes = async () =>
+      (await check(undefined, revision)).issues.map(({ code }) => code);
+    expect(await codes()).not.toContain('MISSING_LEGACY_EXECUTION');
+    await rm(join(root, 'e2e/ledger/legacy-execution.json'));
+    expect(await codes()).toContain('MISSING_LEGACY_EXECUTION');
   });
 
   it('行の移動だけなら台帳を更新しなくても通り、base不在は失敗する', async () => {
@@ -694,7 +730,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const { root, before, check } = await createFixture();
     await json(root, ARTIFACTS.migrations, {
       schemaVersion: 1,
-      entries: [{ base: before, policy: [], legacy: [] }],
+      entries: [{ base: before, policy: [] }],
     });
     expect((await check()).issues.map((issue) => issue.code)).toContain(
       'UNRELATED_MIGRATION',
@@ -706,156 +742,33 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     ).toContain('REMOVED_MIGRATION_HISTORY');
   });
 
-  it('appの実行先の削除を、比較元と同じ指紋の記録があるときだけ認める', async () => {
-    const { root, state, check } = await createFixture();
-    const executionOf = ({ legacy }: StaticState) => ({
-      schemaVersion: 1,
-      entries: [
-        ...legacy.tests.map(({ key, fingerprint }) => ({
-          key,
-          fingerprint,
-          disposition: 'local',
-        })),
-        ...legacy.registered.map(
-          ({ key, fingerprint, caseId, variant, binding }) => ({
-            key,
-            fingerprint,
-            disposition: 'registered',
-            registration: { caseId, variant, binding },
-          }),
-        ),
-      ],
-    });
-    // 比較元にだけ、削除した機能の case に登録した旧appのtestがあった状態を作る
-    const source = state.legacy.tests.find(({ profile }) => profile === 'app');
-    expect(source).toBeDefined();
-    if (isNil(source)) return;
-    const titlePath = [...source.titlePath.slice(0, -1), 'third'];
-    const retired = {
-      ...source,
-      titlePath,
-      key: legacyKey(source.profile, { ...source, titlePath }),
-      fingerprint: 'a'.repeat(64),
-      caseId: 'retired-case',
-      variant: 'default',
-      binding: 'main',
-    };
-    const before = structuredClone(state);
-    before.legacy.registered.push(retired);
-    save(root, before);
-    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(before));
-    const revision = commit(root);
-
-    save(root, state);
-    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(state));
-    const after = state;
-    const codes = async () =>
-      (await check(after, revision)).issues.map(({ code, subject }) => ({
-        code,
-        subject,
-      }));
-    expect(await codes()).toContainEqual({
-      code: 'REMOVED_EXECUTION_ENTRY',
-      subject: retired.key,
-    });
-
-    const record = (fingerprint: string) =>
-      json(root, ARTIFACTS.migrations, {
-        schemaVersion: 1,
-        entries: [
-          {
-            base: revision,
-            policy: [],
-            legacy: [],
-            appRetire: [
-              { key: retired.key, fingerprint, reason: '機能の削除' },
-            ],
-          },
-        ],
-      });
-    await record('0'.repeat(64));
-    expect(await codes()).toEqual(
-      expect.arrayContaining([
-        { code: 'UNUSED_APP_RETIRE_MIGRATION', subject: retired.key },
-        { code: 'REMOVED_EXECUTION_ENTRY', subject: retired.key },
-      ]),
-    );
-
-    await record(retired.fingerprint);
-    const issues = await codes();
-    expect(issues).not.toContainEqual({
-      code: 'REMOVED_EXECUTION_ENTRY',
-      subject: retired.key,
-    });
-    expect(issues).not.toContainEqual({
-      code: 'UNUSED_APP_RETIRE_MIGRATION',
-      subject: retired.key,
-    });
-  });
-
-  it('local の旧testの削除を、比較元と同じ指紋の退役の記録があるときだけ認める', async () => {
-    const { root, state, check } = await createFixture();
-    const executionOf = ({ legacy }: StaticState) => ({
-      schemaVersion: 1,
-      entries: legacy.tests.map(({ key, fingerprint }) => ({
-        key,
-        fingerprint,
-        disposition: 'local',
-      })),
-    });
-    const retired = state.legacy.tests.find(
-      ({ titlePath }) => titlePath.at(-1) === 'second',
-    );
-    expect(retired).toBeDefined();
-    if (isNil(retired)) return;
-    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(state));
-    const revision = commit(root);
-
-    // 同じことを別のテストが確かめる想定で、旧testを1件消す
-    await write(
-      root,
-      'specs/main.spec.ts',
-      `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });`,
-    );
-    const after = await collectStaticState(root);
-    save(root, after);
-    await json(root, 'e2e/ledger/legacy-execution.json', executionOf(after));
-    const codes = async () =>
-      (await check(after, revision)).issues.map(({ code, subject }) => ({
-        code,
-        subject,
-      }));
-    expect(await codes()).toEqual(
-      expect.arrayContaining([
-        { code: 'REMOVED_LEGACY', subject: retired.key },
-        { code: 'REMOVED_EXECUTION_ENTRY', subject: retired.key },
-      ]),
-    );
-
+  it('比較元の移行記録にある旧テストの3欄は、消しても履歴の削除と扱わない', async () => {
+    const { root, before, check } = await createFixture();
     await json(root, ARTIFACTS.migrations, {
       schemaVersion: 1,
       entries: [
         {
-          base: revision,
+          base: before,
           policy: [],
           legacy: [],
           appRetire: [
-            {
-              key: retired.key,
-              fingerprint: retired.fingerprint,
-              reason: '別のテストで確かめる',
-            },
+            { key: 'retired', fingerprint: 'a'.repeat(64), reason: '退役' },
           ],
         },
       ],
     });
-    const issues = await codes();
-    for (const code of [
-      'REMOVED_LEGACY',
-      'REMOVED_EXECUTION_ENTRY',
-      'UNUSED_APP_RETIRE_MIGRATION',
-    ])
-      expect(issues).not.toContainEqual({ code, subject: retired.key });
+    const revision = commit(root);
+    await json(root, ARTIFACTS.migrations, {
+      schemaVersion: 1,
+      entries: [{ base: before, policy: [] }],
+    });
+    expect(
+      (await check(undefined, revision)).issues.map((issue) => issue.code),
+    ).not.toContain('REMOVED_MIGRATION_HISTORY');
+    await json(root, ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
+    expect(
+      (await check(undefined, revision)).issues.map((issue) => issue.code),
+    ).toContain('REMOVED_MIGRATION_HISTORY');
   });
 
   it('初期成果物とGit履歴を複製し、ケース間で変更を共有しない', async () => {

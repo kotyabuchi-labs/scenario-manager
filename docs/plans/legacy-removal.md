@@ -52,7 +52,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 1: 使われていない旧基準データの削除
 
 ### Step 1-1. e2e/legacy と固定 digest の検査を消す
-- [ ] 完了
+- [x] 完了（PR #352）
 - 満たす criteria: なし（準備）
 - 消す: `e2e/legacy/`（JSON 3つ）、`scripts/e2e/legacyBaseline.ts`・`legacyUiCompatibility.ts`（とテスト）
 - 直す: `biome.json` の除外、`e2eToolsSourceReaders.ts` の該当2件
@@ -62,7 +62,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 2: replacement の由来の照合と、移動の記録の監査を外す
 
 ### Step 2-1. legacyOrigin・legacyMigrationAudit を消す
-- [ ] 完了
+- [x] 完了（PR #352）
 - 消す: `legacyOrigin.ts`（とテスト）、`legacyMigrationAudit.ts`、`legacyGuestMigration.test.ts` の双方向監査の describe
 - 呼び出しを外す: `staticGate.ts`（`verifyLegacyOrigins`・`checkAppLegacyMoves`）、`runLegacy.ts` の `origin-proof`、`prepareVerification.ts`、各テストの mock
 - docs: howto の「旧 test を case へ移す」B 案
@@ -71,16 +71,16 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 
 ## Batch 3: 履歴の検査・延期・退役と、移行記録の3欄を消す
 
-### Step 3-1. checkLegacy を UNTAGGED_APP_TEST に置き換える
-- [ ] 完了
-- `legacy.ts` から `checkLegacy`・`legacyMigrationSchema` を消し、staticGate で比較元の目録を読む処理を消す。`state.legacy.tests` の各 key を `UNTAGGED_APP_TEST` にする
+### Step 3-1. checkLegacy を消す
+- [x] 完了
+- `legacy.ts` から `checkLegacy`・`legacyMigrationSchema` を消し、staticGate で比較元の目録の中身を読む処理を消す（比較元の目録の有無は、初回導入の判定に使うので Batch 8 まで残す）。tag の無い app の test は、実行台帳に行が無ければ `EXECUTION_MISSING`、`registered`・`replacement` 以外の行で通そうとすると `UNTAGGED_APP_TEST` で止まる。実行台帳に頼らずに止める形は、実行台帳を消す Batch 5 で fixture の app の test に tag を付けるのと一緒に行う
 
 ### Step 3-2. deferredLive と appRetire を消す
-- [ ] 完了
+- [x] 完了
 - 消す: `legacyDeferredLive.ts`・`legacyAppRetire.ts`（とテスト）。`legacyExecution.ts` の `checkBaseline` を消し、比較元の `legacy-execution.json` を読まない
 
 ### Step 3-3. migrations.json の3欄を消す
-- [ ] 完了
+- [x] 完了
 - `ledgerMigrationSchema.ts` を `{base, policy}` にし、データからも3欄を除く。比較元を parse する前に3欄を落とす関数を置き、コメントに「Batch 5 で消す」と書く
 - docs: howto の手順5・退役・延期・disposition の表、`e2e/ledger/README.md`
 
@@ -108,6 +108,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 - [ ] 完了
 - 結果の key を目録の登録 key にし、照合は「選んだ登録が全部 passed」だけにする
 - 消す: `legacyExecution.ts`・`legacyExecutionSchema.ts`（とテスト）、`legacyReplacement.test.ts`、`legacyGuestMigration.test.ts`、`e2e/ledger/legacy-execution.json`、Batch 3 の一時の関数
+- tag の無い app の test を、実行台帳に頼らず `UNTAGGED_APP_TEST` で止め、staticGate.test の fixture の app の test に tag を付ける
 - 失う検査（`REGISTERED_BASELINE_CHANGED`）を、契約の policy 差分と baseline で拾えることを staticGate.test に例で固定する
 
 ### Review Checkpoint: Batch 5（区切りでまとめる（区切り: Batch 6））

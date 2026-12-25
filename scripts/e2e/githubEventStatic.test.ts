@@ -24,7 +24,6 @@ import {
   LedgerRebaselineApprovalError,
   pendingAdditionsDigest,
 } from './ledgerRebaseline';
-import { legacyKey } from './legacy';
 import { ARTIFACTS, checkStaticState, type StaticState } from './staticGate';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState, SURFACE_ARTIFACTS } from './surfaceGate';
@@ -172,7 +171,6 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
               reason: '通信をやめた',
               reference: directory,
             })),
-            legacy: [],
           },
         ],
       }),
@@ -243,7 +241,6 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
               reason: '受け入れ条件の対象変更',
               reference: REQUIREMENTS_FILE_FIXTURE,
             })),
-            legacy: [],
           },
         ],
       }),
@@ -353,7 +350,6 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
               reason: '受け入れ条件の対象変更',
               reference: REQUIREMENTS_FILE_FIXTURE,
             })),
-            legacy: [],
           },
         ],
       }),
@@ -446,7 +442,6 @@ describe(
     type Entry = {
       base: string;
       policy: { deltaId: string; reason: string; reference: string }[];
-      legacy: { from: string; to: string; reason: string }[];
     };
     const first = criterionFixture();
     const second = criterionFixture({ id: 'sample.feature.other' });
@@ -511,7 +506,7 @@ describe(
             return found.delta.id;
           };
           const deltaA = deltaOf(first.id);
-          const recordA = { base: fork, policy: [policy(deltaA)], legacy: [] };
+          const recordA = { base: fork, policy: [policy(deltaA)] };
           setActive([second.id]);
           setEntries([recordA]);
           return { recordA, deltaA, deltaB: deltaOf(second.id) };
@@ -530,73 +525,6 @@ describe(
       expect(issues).toEqual([]);
     });
 
-    it('先に入った PR の旧テストの移動も、後の PR の記録として扱わない', async () => {
-      const fixture = createFixture();
-      const { state, save, write } = fixture;
-      const reason = '新しいテストへ移した';
-      const legacyTest = (title: string, fingerprint: string) => {
-        const test = {
-          profile: 'app',
-          file: 'e2e/fixture.spec.ts',
-          titlePath: [title],
-          project: 'chromium',
-          repeatEachIndex: 0,
-          expectedStatus: 'passed' as const,
-          annotations: [],
-          fingerprint: fingerprint.repeat(64),
-          serialGroup: null,
-        };
-        return { ...test, key: legacyKey('app', test) };
-      };
-      const origin = legacyTest('旧テスト', 'a');
-      const registration = {
-        caseId: 'case',
-        variant: 'default',
-        binding: 'main',
-      };
-      const target = { ...legacyTest('新しいテスト', 'b'), ...registration };
-      const { key, fingerprint } = origin;
-      const setExecution = (entry: unknown) =>
-        write(
-          'e2e/ledger/legacy-execution.json',
-          JSON.stringify({ schemaVersion: 1, entries: [entry] }),
-        );
-      const { issues } = await createSiblingMerge(fixture, {
-        fork: () => {
-          state.legacy.tests = [origin];
-          save(state);
-          setExecution({ key, fingerprint, disposition: 'local' });
-        },
-        developTip: (fork) => {
-          state.legacy.tests = [];
-          state.legacy.registered = [target];
-          save(state);
-          setExecution({
-            key,
-            fingerprint,
-            disposition: 'replacement',
-            reason,
-            origin: { revision: fork, registration: origin },
-            replacement: { ...registration, targetKey: target.key },
-          });
-          write(
-            ARTIFACTS.migrations,
-            JSON.stringify({
-              schemaVersion: 1,
-              entries: [
-                {
-                  base: fork,
-                  policy: [],
-                  legacy: [{ from: key, to: target.key, reason }],
-                },
-              ],
-            }),
-          );
-        },
-      });
-      expect(issues).toEqual([]);
-    });
-
     it('後の PR が自分で縮めた分は、記録が無ければ止める', async () => {
       const { issues } = await createSiblings({
         entries: ({ recordA }) => [recordA],
@@ -609,7 +537,7 @@ describe(
       const { issues } = await createSiblings({
         entries: ({ recordA, deltaB, fork }) => [
           recordA,
-          { base: fork, policy: [policy(deltaB)], legacy: [] },
+          { base: fork, policy: [policy(deltaB)] },
         ],
         isSecondDowngraded: true,
       });
@@ -620,8 +548,8 @@ describe(
       const { issues, fork } = await createSiblings({
         entries: ({ recordA, deltaB, fork }) => [
           recordA,
-          { base: fork, policy: [policy(deltaB)], legacy: [] },
-          { base: fork, policy: [], legacy: [] },
+          { base: fork, policy: [policy(deltaB)] },
+          { base: fork, policy: [] },
         ],
         isSecondDowngraded: true,
       });
@@ -632,7 +560,7 @@ describe(
       const { issues } = await createSiblings({
         entries: ({ recordA, fork }) => [
           recordA,
-          { base: fork, policy: [policy(extra)], legacy: [] },
+          { base: fork, policy: [policy(extra)] },
         ],
       });
       expect(issues).toEqual([['UNUSED_POLICY_MIGRATION', extra]]);
@@ -654,9 +582,7 @@ describe(
 
     it('先に入った PR の記録の削除と、分岐点以外で書いた記録を止める', async () => {
       const { issues, fork, developTip } = await createSiblings({
-        entries: ({ developTip }) => [
-          { base: developTip, policy: [], legacy: [] },
-        ],
+        entries: ({ developTip }) => [{ base: developTip, policy: [] }],
       });
       expect(issues).toEqual([
         ['UNRELATED_MIGRATION', developTip],
@@ -789,22 +715,10 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     ).rejects.toThrow('baselineとlegacy目録の両方');
   });
 
-  it('承認済みの履歴再生から既存の移行記録・契約・旧登録を引き継ぐ', async () => {
+  it('承認済みの履歴再生から既存の移行記録・契約を引き継ぐ', async () => {
     const { root, commit, save, state, write } = createFixture();
     const base = commit('ledger未導入のイベント比較元');
-    const oldTest = {
-      profile: 'app',
-      file: 'e2e/fixture.spec.ts',
-      titlePath: ['維持する旧テスト'],
-      project: 'chromium',
-      repeatEachIndex: 0,
-      expectedStatus: 'passed' as const,
-      annotations: [],
-      fingerprint: 'a'.repeat(64),
-      serialGroup: null,
-    };
-    state.legacy.tests.push({ ...oldTest, key: legacyKey('app', oldTest) });
-    const oldMigration = { base: 'd'.repeat(40), policy: [], legacy: [] };
+    const oldMigration = { base: 'd'.repeat(40), policy: [] };
     const migrations = (entries: unknown[]) =>
       write(
         ARTIFACTS.migrations,
@@ -903,14 +817,11 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
 
     const reduced = structuredClone(state);
     reduced.ledger.contracts = [];
-    reduced.legacy.tests = [];
     save(reduced);
     migrations([oldMigration, { ...oldMigration, base }]);
     expect(
       (await checkWithHistory(reduced)).issues.map(({ code }) => code),
-    ).toEqual(
-      expect.arrayContaining(['MISSING_POLICY_MIGRATION', 'REMOVED_LEGACY']),
-    );
+    ).toContain('MISSING_POLICY_MIGRATION');
     expect(
       (await checkWithHistory(reduced)).issues.map(({ code }) => code),
     ).not.toContain('UNRELATED_MIGRATION');

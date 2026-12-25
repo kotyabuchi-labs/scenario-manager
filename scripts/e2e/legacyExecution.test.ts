@@ -207,9 +207,6 @@ describe('旧登録の実行先集合', () => {
       validateLegacyExecution({ ...input, results: null }),
     ).toThrow();
     expect(() =>
-      validateLegacyExecution({ ...input, baselineExecution: null }),
-    ).toThrow();
-    expect(() =>
       validateLegacyExecution({
         ...input,
         execution: { ...input.execution, extra: true },
@@ -240,104 +237,6 @@ describe('旧登録の実行先集合', () => {
     expect(
       codes(input).filter((code) => code === 'LEGACY_STATE_MISMATCH'),
     ).toHaveLength(2);
-  });
-});
-
-describe('信頼するbaseからの変更', () => {
-  it('localを新skipやdeferredへ変えて理由を付けても拒否する', () => {
-    const input = fixture();
-    const baselineExecution = structuredClone(input.execution);
-    const entry = at(input.execution.entries, 0);
-    input.execution.entries[0] = {
-      ...entry,
-      disposition: 'deferred-live',
-      reason: '後から外部依存と記録',
-    };
-    expect(codes({ ...input, baselineExecution })).toContain('NEW_EXCLUSION');
-    input.execution.entries[0] = {
-      ...entry,
-      disposition: 'existing-skip',
-      reason: '後からskipと記録',
-      expectedAnnotation: { type: 'skip', description: '不足' },
-    };
-    expect(codes({ ...input, baselineExecution })).toContain('NEW_EXCLUSION');
-  });
-
-  it('既存skipの条件変更とfingerprintの同時リベースを拒否する', () => {
-    const input = fixture();
-    const baselineExecution = structuredClone(input.execution);
-    const entry = at(input.execution.entries, 1);
-    if (entry.disposition !== 'existing-skip') throw new Error('fixture不足');
-    entry.expectedAnnotation.description = 'データ不足';
-    at(input.legacy.tests, 0).fingerprint = 'e'.repeat(64);
-    at(input.execution.entries, 0).fingerprint = 'e'.repeat(64);
-    expect(codes({ ...input, baselineExecution })).toEqual(
-      expect.arrayContaining(['NEW_EXCLUSION', 'BASELINE_FINGERPRINT_CHANGED']),
-    );
-  });
-
-  it('baseの重複・対象削除・追加を拒否する', () => {
-    const input = fixture();
-    const baselineExecution = structuredClone(input.execution);
-    baselineExecution.entries.push(
-      structuredClone(at(baselineExecution.entries, 0)),
-    );
-    input.execution.entries.pop();
-    input.execution.entries.push({
-      key: 'new-key',
-      fingerprint: 'e'.repeat(64),
-      disposition: 'local',
-    });
-    expect(codes({ ...input, baselineExecution })).toEqual(
-      expect.arrayContaining([
-        'DUPLICATE_BASELINE',
-        'REMOVED_EXECUTION_ENTRY',
-        'NEW_EXECUTION_ENTRY',
-      ]),
-    );
-  });
-
-  it('延期から置き換えへの変更は、新しい除外として扱わない', () => {
-    const input = fixture();
-    const baselineExecution = structuredClone(input.execution);
-    const deferred = at(input.execution.entries, 3);
-    input.execution.entries[3] = {
-      key: deferred.key,
-      fingerprint: deferred.fingerprint,
-      disposition: 'replacement',
-      reason: '外部依存を外した置き換え',
-      origin: {
-        revision: 'f'.repeat(40),
-        registration: at(input.legacy.tests, 3),
-      },
-      replacement: { caseId: 'case', variant: 'variant', binding: 'main' },
-    };
-    const { legacy, execution } = input;
-    expect(
-      validateLegacyExecution({
-        legacy,
-        execution,
-        baselineExecution,
-      }).issues.map(({ code }) => code),
-    ).not.toContain('NEW_EXCLUSION');
-  });
-
-  it('外部依存の解消によるlocal化は許容し、理由文の改善だけでは条件を変えない', () => {
-    const input = fixture();
-    const baselineExecution = structuredClone(input.execution);
-    const deferred = at(input.execution.entries, 3);
-    input.execution.entries[3] = {
-      key: deferred.key,
-      fingerprint: deferred.fingerprint,
-      disposition: 'local',
-    };
-    const skip = at(input.execution.entries, 1);
-    if (skip.disposition !== 'existing-skip') throw new Error('fixture不足');
-    skip.reason = 'PC専用という理由を詳しく説明';
-    const { legacy, execution } = input;
-    expect(
-      validateLegacyExecution({ legacy, execution, baselineExecution }).issues,
-    ).toEqual([]);
   });
 });
 
@@ -424,7 +323,6 @@ describe('runtimeのskipと失敗', () => {
 
 const withRegistration = () => {
   const input = fixture();
-  const baselineExecution = structuredClone(input.execution);
   const current = {
     ...at(input.legacy.tests, 0),
     titlePath: ['suite', 'new-case'],
@@ -454,7 +352,7 @@ const withRegistration = () => {
     annotations: [],
   });
   input.results.push(result);
-  return { ...input, baselineExecution, current, entry, result };
+  return { ...input, current, entry, result };
 };
 
 describe('新しい通常app caseの登録と結果', () => {
@@ -481,16 +379,6 @@ describe('新しい通常app caseの登録と結果', () => {
     else if (field === 'fingerprint') input.entry.fingerprint = 'c'.repeat(64);
     else input.entry.registration[field] = 'changed';
     expect(codes(input)).toContain('REGISTERED_APP_MISMATCH');
-  });
-
-  it('通常caseを追加する経路で既存の旧keyを分類し直せない', () => {
-    const input = withRegistration();
-    const old = at(input.legacy.tests, 0);
-    input.legacy.tests.shift();
-    Object.assign(input.current, old);
-    Object.assign(input.entry, { key: old.key, fingerprint: old.fingerprint });
-    input.execution.entries.shift();
-    expect(codes(input)).toContain('REGISTERED_BASELINE_CHANGED');
   });
 
   it('通常caseの結果にもclean passと現在fingerprintが必要で、旧fingerprintを受け付けない', () => {
