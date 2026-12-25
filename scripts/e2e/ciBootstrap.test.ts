@@ -173,7 +173,7 @@ describe('PRの固定legacy smoke比較元', () => {
 
   it.each([
     [ARTIFACTS.baseline, /由来/u],
-    [ARTIFACTS.legacy, /比較元/u],
+    [ARTIFACTS.registrations, /比較元/u],
   ] as const)('比較元の片側だけが欠ける場合は失敗する（%s）', async (missing, message) => {
     const { input, policy, report } = setup();
     vi.mocked(readRevisionFile).mockImplementation((_root, _revision, path) =>
@@ -192,7 +192,7 @@ describe('PRの固定legacy smoke比較元', () => {
 
   it.each([
     ARTIFACTS.baseline,
-    ARTIFACTS.legacy,
+    ARTIFACTS.registrations,
   ])('比較元に%sが無ければ固定smokeの比較元を読まない', (missing) => {
     const { input, policy } = setup();
     vi.mocked(readRevisionFile).mockImplementation((_root, _revision, path) =>
@@ -209,7 +209,7 @@ describe('PRの固定legacy smoke比較元', () => {
 
   it('比較元のsmokeに同数の別キーがある場合も拒否する', async () => {
     const { input, policy, report } = setup();
-    const entry = input.smokeReference.legacy.registered.find(
+    const entry = input.smokeReference.legacy.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     if (entry === undefined) throw new Error('fixture不足');
@@ -223,7 +223,7 @@ describe('PRの固定legacy smoke比較元', () => {
 
   it('現行smokeを同数の別キーに置換しても比較元と一致しない', async () => {
     const { input, policy, report } = setup();
-    const entry = input.legacy.registered.find(
+    const entry = input.legacy.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     const smoke = input.fullPlan.requirements.find(

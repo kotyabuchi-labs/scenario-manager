@@ -31,7 +31,7 @@ const setup = () => {
   roots.push(root);
   const files = [
     ...new Set(
-      legacy.registered
+      legacy.tests
         .filter((entry) => entry.profile === 'app')
         .map((entry) => entry.file),
     ),
@@ -118,7 +118,7 @@ describe('旧app specの実bytes差替え検査', () => {
     'e2e/not-a-spec.ts',
   ])('不正path %sを拒否する', (file) => {
     const value = setup();
-    const first = value.manifest.registered[0];
+    const first = value.manifest.tests[0];
     if (!first) throw new Error('登録不足');
     first.file = file;
     first.key = legacyKey(first.profile, first);
@@ -128,7 +128,6 @@ describe('旧app specの実bytes差替え検査', () => {
   it('旧app集合が空の台帳と不正schemaを拒否する', () => {
     const value = setup();
     value.manifest.tests = [];
-    value.manifest.registered = [];
     expect(() => captureLegacySources(value.root, value.manifest)).toThrow();
     expect(() => captureLegacySources(value.root, {})).toThrow();
   });

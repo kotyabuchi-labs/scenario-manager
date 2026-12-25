@@ -94,7 +94,6 @@ const createFixture = () => {
       'scenarios/schedule.json': ledger.scenarios,
     }))
       json(`e2e/ledger/${name}`, value);
-    json(ARTIFACTS.legacy, state.legacy);
     json(ARTIFACTS.registrations, toTestRegistrations(state.legacy));
     json(ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
     if (withBaseline) json(ARTIFACTS.baseline, state.baseline);
@@ -683,7 +682,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
   it('baselineだけ欠落したPRは正確な旧承認でも拒否する', async () => {
     const { root, commit, save, state } = createFixture();
     save(state, false);
-    const base = commit('legacy without baseline');
+    const base = commit('registrations without baseline');
     save(state);
     const head = commit('with baseline');
     const eventPolicy = resolveGithubEventPolicy({
@@ -714,7 +713,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
           digest: baselineDigest(state.baseline),
         }),
       }),
-    ).rejects.toThrow('baselineとlegacy目録の両方');
+    ).rejects.toThrow('baselineと登録目録の両方');
   });
 
   it('承認済みの履歴再生から既存の移行記録・契約を引き継ぐ', async () => {

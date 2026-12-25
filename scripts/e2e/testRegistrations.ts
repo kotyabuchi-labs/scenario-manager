@@ -7,6 +7,10 @@ import {
   legacyManifestSchema,
 } from './legacy';
 
+/** 登録目録の保存先。 */
+export const TEST_REGISTRATIONS_PATH =
+  'e2e/ledger/test-registrations.generated.json';
+
 const text = z.string().trim().min(1);
 
 /** case の tag で結んだ test の登録目録（profile を問わない）。tag の無い test と setup は持たない。 */

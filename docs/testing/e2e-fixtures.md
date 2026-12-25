@@ -39,4 +39,4 @@ Next 16.5.1を検査し、子envはallowlistとlocal URL/anon keyで構成する
 
 ## 共有 seed の app suite
 
-app の test は、すべて case に tag で結び、`legacy-tests.generated.json` の登録として exact key / fingerprint を持つ。runner は登録をそのまま選び、選んだ登録がすべて素の成功で終わったかを照合する。skip・fixme・データ不足・認証不足・前段失敗による skip は、成功に数えず失敗として扱う。外部依存は環境変数を空にするだけでは止まらないので、外部に依存する test は app suite に置かない。
+app の test は、すべて case に tag で結び、`test-registrations.generated.json` の登録として exact key / fingerprint を持つ。runner は登録をそのまま選び、選んだ登録がすべて素の成功で終わったかを照合する。skip・fixme・データ不足・認証不足・前段失敗による skip は、成功に数えず失敗として扱う。外部依存は環境変数を空にするだけでは止まらないので、外部に依存する test は app suite に置かない。
