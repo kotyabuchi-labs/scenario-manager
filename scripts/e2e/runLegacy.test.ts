@@ -9,7 +9,6 @@ import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
 import { buildLegacy, legacyManifestSchema } from './legacy';
-import { verifyLegacyOrigins } from './legacyOrigin';
 import { runLegacyProject } from './legacyProjectRun';
 import { aggregateLegacyResults } from './legacyResults';
 import {
@@ -41,7 +40,6 @@ import type { LegacyExecutionResult } from './legacyExecutionSchema';
 
 vi.mock('./discover', () => ({ discover: vi.fn() }));
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
-vi.mock('./legacyOrigin', () => ({ verifyLegacyOrigins: vi.fn() }));
 vi.mock('./legacySourceGuard', () => ({
   captureLegacySources: vi.fn(),
   assertLegacySources: vi.fn(),
@@ -255,7 +253,6 @@ const setup = async () => {
 };
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(verifyLegacyOrigins).mockResolvedValue(undefined);
   vi.mocked(runLocalCommand).mockResolvedValue('');
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   vi.spyOn(process, 'once');
@@ -362,29 +359,24 @@ describe('legacy実行CLIの引数', () => {
 });
 
 describe('legacy実行の集約と中断', () => {
-  it('origin証明の失敗を保存し、列挙やprojectを起動しない', async () => {
+  it('列挙の失敗を保存し、projectを起動しない', async () => {
     const value = await setup();
-    vi.mocked(verifyLegacyOrigins).mockRejectedValue(
-      new Error('private-origin-error'),
-    );
+    value.control.discoveryFailure = true;
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(verifyLegacyOrigins).toHaveBeenCalledWith(
-      await realpath(value.root),
-      execution,
-    );
-    expect(discover).not.toHaveBeenCalled();
     expect(runLegacyProject).not.toHaveBeenCalled();
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'failed',
-      phase: 'origin-proof',
+      phase: 'discovery',
     });
     expect(JSON.stringify(value.receipt())).not.toContain(
-      'private-origin-error',
+      'private-discovery-error',
     );
     // 公開receiptに出さない原因は、非公開のログで追える
-    expect(value.written(LEGACY_FAILURE_LOG)).toContain('private-origin-error');
+    expect(value.written(LEGACY_FAILURE_LOG)).toContain(
+      'private-discovery-error',
+    );
   });
   it('成功した実行は、前回の失敗のログを残さない', async () => {
     const value = await setup();

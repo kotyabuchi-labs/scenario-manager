@@ -69,7 +69,7 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
 
 - シナリオ1件の詳細の中身と、詳細を開いたときの見出しへのフォーカス（[requirements-scenarios-detail.md](requirements-scenarios-detail.md)）
 - お気に入りの保存の約束（本人だけが保存できる・1利用者1シナリオ1件・再読み込みで残る・失敗したときの表示）。[requirements-scenarios-detail.md](requirements-scenarios-detail.md) の `scenarios.detail.favorite.*`・`scenarios.detail.error.favorite-reverts`
-- 0件のときの「シナリオを登録する」から先のシナリオの登録と取り込み（[requirements-scenario-new.md](requirements-scenario-new.md)）
+- 0件のときの「シナリオを登録する」から先のシナリオの登録（[requirements-scenarios-new.md](requirements-scenarios-new.md)）
 - ホームや FAB のクイック検索（[requirements-fab-redesign.md](requirements-fab-redesign.md)）
 - セッション作成でシナリオを選ぶときの検索（[requirements-session-flow.md](requirements-session-flow.md)）
 
@@ -140,8 +140,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 0件の表示で「条件をリセット」を押すと、検索欄と絞り込みの条件がすべて外れ、条件なしの一覧が表示される
 - id: scenarios.browse.list.empty-register
   kind: behavior
-  status: active
+  status: retired
   statement: 0件の表示で「シナリオを登録する」を押すと、「シナリオを登録」のダイアログが開く
+- id: scenarios.browse.list.empty-register-to-form
+  kind: behavior
+  status: active
+  statement: 0件の表示で「シナリオを登録する」を押すと、登録の画面に移る
 ```
 
 ### 5.2 検索欄
@@ -616,6 +620,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   status: accepted
   decision: 左の絞り込みでできる指定は、すべて検索欄に `キー:値` の文字でも書けるようにする。値の書き方は GitHub の検索に合わせる（複数はカンマ、空白を含む名前は引用符、範囲は 2-4・2-・-4）
   reason: キーボードだけで条件を組み立てたい利用者と、条件を文字で共有したい利用者のため
+- id: scenarios.decision.browse-keyword-words
+  status: accepted
+  decision: シナリオ名を探す言葉は空白で区切り、それぞれを含むものに絞る。引用符で囲んだ言葉も、空白があれば語ごとに分けて探す
+  reason: 名前をうろ覚えでも見つけられるようにするため。語ごとに分けても、囲んだ並びを含むシナリオは必ず結果に残る
+  rejected:
+    - 引用符で囲んだ言葉は並びのまま探す: URL の `q` と検索の関数に語の区切りを別に持たせる作り直しが要り、並びで絞りたい場面はまだ無い
 - id: scenarios.decision.browse-keyword-replaces
   status: accepted
   decision: 検索欄と左の絞り込みは双方向に同期し、正は URL にする。検索欄で Enter を押すと、書いた内容で条件全体を置き換える

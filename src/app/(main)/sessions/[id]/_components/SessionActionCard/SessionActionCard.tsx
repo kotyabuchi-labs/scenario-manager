@@ -7,19 +7,14 @@ import { getAvailableSessionActions } from '../sessionActionsModel';
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
-import { ParticipantStatuses } from '@/db/enum';
+import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 
 import type { SessionActionsProps } from '../SessionActions';
 
-type SessionActionCardProps = Omit<SessionActionsProps, 'placement'> & {
-  confirmedCount: number;
-};
+type SessionActionCardProps = Omit<SessionActionsProps, 'placement'>;
 
 /** 参加者・ゲストの状態と、現在使える操作をまとめて表示する。 */
-export const SessionActionCard = ({
-  confirmedCount,
-  ...actionProps
-}: SessionActionCardProps) => {
+export const SessionActionCard = (actionProps: SessionActionCardProps) => {
   const headingId = useId();
   const { session, userRole, participantStatus, hasAvailabilitySubmission } =
     actionProps;
@@ -52,8 +47,9 @@ export const SessionActionCard = ({
     description = hasAvailabilitySubmission
       ? 'スケジュールは提出済みです。日程の確定をお待ちください'
       : 'スケジュールを提出してください';
+  } else if (session.sessionPhase === SessionPhases.IN_PROGRESS.value) {
+    description = 'セッションは進行中です';
   }
-  const remainingSeats = session.maxParticipantCount - confirmedCount;
 
   return (
     <Card asChild padding="none">
@@ -68,7 +64,9 @@ export const SessionActionCard = ({
           </h2>
           {isGuest && session.maxParticipantCount > 0 ? (
             <p className={styles.card_hint}>
-              {remainingSeats > 0 ? `あと${remainingSeats}人募集中` : '満席'}
+              {session.remainingSeatCount > 0
+                ? `あと${session.remainingSeatCount}人募集中`
+                : '満席'}
             </p>
           ) : null}
           <p className={styles.card_hint}>{description}</p>

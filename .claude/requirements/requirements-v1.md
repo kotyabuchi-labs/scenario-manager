@@ -202,7 +202,7 @@ US-005: ユーザーとして、お気に入りシナリオを管理できる
 ```
 US-101: ユーザーとして、シナリオを検索できる
 US-102: ユーザーとして、シナリオ詳細を閲覧できる
-US-103: → requirements-scenarios-new.md（登録）、requirements-scenarios-import.md（配布ページから読み込む）
+US-103: → requirements-scenarios-new.md
 US-104: シナリオ登録者として、自分が登録したシナリオを編集できる
 US-105: MODERATORとして、任意のシナリオを編集・削除できる
 ```
@@ -522,7 +522,6 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 | シナリオ一覧 | /scenarios | 検索・一覧 |
 | シナリオ詳細 | /scenarios/[id] | 詳細・レビュー（一覧の右ペインにも表示） |
 | シナリオ登録 | /scenarios/new | 新規登録フォーム |
-| シナリオのインポート | /scenarios/import | URL（BOOTH・TALTO）から取り込み |
 | シナリオ編集 | /scenarios/[id]/edit | 未実装（Issue #18） |
 | 募集一覧 | /recruitments | 公開されている募集中のセッション |
 | 募集詳細 | /recruitments/[id] | 募集の詳細・参加申請 |
@@ -576,7 +575,6 @@ US-712: ユーザーとして、検索条件をURLで共有できる
     ├─→ /scenarios
     │      ├─→ 検索 → 結果一覧
     │      ├─→ /scenarios/new → 登録完了 → /scenarios/[id]
-    │      ├─→ /scenarios/import → 取り込み → /scenarios/[id]
     │      └─→ /scenarios/[id]
     │             ├─→ /scenarios/[id]/edit（未実装、Issue #18）
     │             ├─→ セッション作成 → /sessions/new
@@ -655,7 +653,6 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 |------|--------|------|
 | Google OAuth追加 | 中 | Discord以外の選択肢 |
 | タグ提案機能 | 低 | ユーザー提案 → 承認フロー |
-| シナリオインポート | 低 | Boothからの自動取得 |
 | 通知機能 | 中 | セッション招待、日程確定通知 |
 | PWA対応 | 低 | オフライン対応 |
 | 多言語対応 | 低 | 現時点は日本語のみ |

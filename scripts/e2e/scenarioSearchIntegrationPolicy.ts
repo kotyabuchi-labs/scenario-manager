@@ -15,6 +15,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   Record<string, Readonly<Record<string, FixtureActor['kind']>>>
 > = {
   'scenario-search-names': { anonymous: 'anonymous' },
+  'scenario-search-words': { anonymous: 'anonymous' },
   'scenario-search-selections': { anonymous: 'anonymous' },
   'scenario-search-exclusions': { 'confirmed-player': 'confirmed-player' },
   'scenario-search-ranges': { anonymous: 'anonymous' },
@@ -52,7 +53,18 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'scenario-review-guest': { anonymous: 'anonymous' },
   'scenario-review-others': { outsider: 'outsider' },
   'scenario-review-single': { 'confirmed-player': 'confirmed-player' },
+  'scenario-review-rating-range': { 'confirmed-player': 'confirmed-player' },
+  'scenario-review-session-deleted': {
+    'confirmed-player': 'confirmed-player',
+  },
   'scenario-video-order': { anonymous: 'anonymous' },
+  'scenario-video-access': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
   'scenario-video-unique': { 'confirmed-player': 'confirmed-player' },
   'scenario-video-session-deleted': { 'confirmed-player': 'confirmed-player' },
   'scenario-review-video-scenario-deleted': {
@@ -139,6 +151,25 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-cancel-ended': { 'creator-only': 'creator-only' },
   'session-detail-invalid-input': { 'creator-only': 'creator-only' },
   'session-detail-sheet-invalid': { 'confirmed-player': 'confirmed-player' },
+  'session-participation-others-denied': { outsider: 'outsider' },
+  'session-apply-not-recruiting': { outsider: 'outsider' },
+  'session-apply-once': { 'confirmed-player': 'confirmed-player' },
+  'session-close-keeps-pending': { 'creator-only': 'creator-only' },
+  'session-withdraw-phase': { 'confirmed-player': 'confirmed-player' },
+  'session-review-phase': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-review-ended': { 'creator-only': 'creator-only' },
+  'session-reject-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    applicant: 'confirmed-player',
+  },
+  'session-reject-invalid': { 'creator-only': 'creator-only' },
+  'session-self-confirm-denied': { outsider: 'outsider' },
+  'session-review-seats': { 'creator-only': 'creator-only' },
+  'session-review-unlimited': { 'creator-only': 'creator-only' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

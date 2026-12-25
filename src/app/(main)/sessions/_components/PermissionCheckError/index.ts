@@ -1,0 +1,1 @@
+export { PermissionCheckError } from './PermissionCheckError';

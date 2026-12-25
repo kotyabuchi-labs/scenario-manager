@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isNil } from 'ramda';
 
 import { tags } from '../../../_components/ScenarioListPanel/fixtures';
 import { pickNextSession, sortRelatedSessions } from '../../relatedSessions';
@@ -87,6 +88,17 @@ export const detailStoryVariants = {
     },
   },
   loggedOut: { isLoggedIn: false },
+  /** シナリオのほかは、どれも読み込めなかった状態 */
+  loadFailed: {
+    reviews: null,
+    reviewTotalCount: 0,
+    sessions: null,
+    nextSession: null,
+    videos: null,
+    playedCount: null,
+    isFavorite: null,
+    isPlayed: null,
+  },
   played: { isPlayed: true, playedCount: detailStoryArgs.playedCount + 1 },
 } satisfies Record<string, Partial<ScenarioDetailPanelProps>>;
 
@@ -99,8 +111,9 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
   const [playedOverride, setPlayedOverride] = useState<boolean>();
   const isFavorite = favoriteOverride ?? args.isFavorite;
   const isPlayed = playedOverride ?? args.isPlayed;
-  const playedCount =
-    args.playedCount + Number(isPlayed) - Number(args.isPlayed);
+  const playedCount = isNil(args.playedCount)
+    ? null
+    : args.playedCount + Number(isPlayed) - Number(args.isPlayed);
 
   return (
     <ScenarioDetailPanel

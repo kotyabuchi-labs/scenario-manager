@@ -101,10 +101,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'e2e/fixtures の実装と test-results 内の一時 fixture の journal を読む。',
   },
   {
-    file: 'scripts/e2e/legacyBaseline.test.ts',
-    reason: 'e2e/legacy の基準データを読み、一時リポジトリにコピーする。',
-  },
-  {
     file: 'scripts/e2e/legacyContext.test.ts',
     reason:
       'e2e/fixtures の実装と test-results 内の一時 fixture の状態を読む。',
@@ -123,10 +119,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     file: 'scripts/e2e/legacySetup.test.ts',
     reason:
       'e2e/fixtures のモジュールをモックし、e2e/isolatedRuntime の URL を使う。src/ と docs/ は読まない。',
-  },
-  {
-    file: 'scripts/e2e/legacyUiCompatibility.test.ts',
-    reason: 'e2e/legacy の基準データと ui-compatibility.json を読む。',
   },
   {
     file: 'scripts/e2e/nextE2eConfig.test.ts',

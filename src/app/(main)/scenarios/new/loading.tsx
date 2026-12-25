@@ -25,11 +25,6 @@ export default function ScenarioNewLoading() {
               ))}
             </div>
           </div>
-          <div className={creationLayout.creationHint}>
-            <Skeleton width="85%" height={20} withA11y={false} />
-            <Skeleton lines={2} withA11y={false} />
-            <Skeleton variant="rectangle" height={44} withA11y={false} />
-          </div>
         </div>
 
         <div className={creationLayout.creationWorkspaceSurface}>

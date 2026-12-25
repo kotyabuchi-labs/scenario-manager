@@ -119,31 +119,6 @@
         "testBindings": ["main"]
       },
       {
-        "caseId": "storybook-scenario-import-url-submit",
-        "title": "シナリオの取り込みで、対応外のURLを読み込むとエラーを出す",
-        "status": "implemented",
-        "layer": "storybook",
-        "fixture": "page-primary-action-stories",
-        "roles": [],
-        "checks": [
-          {
-            "target": "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021",
-            "aspect": "render",
-            "layer": "storybook"
-          }
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "import-1920",
-            "actorBindings": []
-          }
-        ],
-        "testBindings": ["main"]
-      },
-      {
         "caseId": "storybook-session-workspace-back-links",
         "title": "参加申請管理と日程の確定から、セッション詳細へ戻れる",
         "status": "implemented",

@@ -129,6 +129,22 @@ describe('ProfileNotificationSection', () => {
     },
   );
 
+  it('利用者を確認できずに保存できなかったときは、保存の失敗に理由を続けて表示する', async () => {
+    vi.mocked(updateDiscordDmPreference).mockResolvedValue(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+    const { user, dmSwitch, status } = setup(false);
+
+    await user.click(dmSwitch);
+
+    await waitFor(() =>
+      expect(status).toHaveTextContent(
+        '通知の設定を保存できませんでした。ログインが必要です',
+      ),
+    );
+    await waitFor(() => expect(dmSwitch).not.toBeChecked());
+  });
+
   it('通信が途切れて結果が返らないときも、元の設定に戻して失敗を表示する', async () => {
     vi.mocked(updateDiscordDmPreference).mockRejectedValue(
       new Error('Failed to fetch'),

@@ -29,7 +29,6 @@
 ### 範囲外
 
 - 情報の取扱い（[requirements-privacy.md](requirements-privacy.md)）。問い合わせ先は同じものを使う
-- 配布ページから読み込む機能の説明（Issue #224 で外す）
 - アプリの中の通報の画面。問い合わせで受ける（Issue #25）
 - 表紙の画像の権利の確認（`scenarios.new.submit.image-rights-confirm`、Issue #25）
 

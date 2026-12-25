@@ -19,17 +19,28 @@ import type { UserEvent } from '@testing-library/user-event';
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import type {
+  ScenarioCategoryCounts,
   ScenarioListItem,
   SearchResult,
 } from '@/app/(main)/scenarios/interface';
 
 const SEARCH_API_PATH = '/api/scenarios/search';
 
+const VIEWER_CATEGORY_COUNTS: ScenarioCategoryCounts = {
+  all: 128,
+  fav: 12,
+  played: 34,
+  unplayed: 94,
+};
+
 type SelectScenarios = (query: URLSearchParams) => ScenarioListItem[];
 
 /** 検索 API の代わり。選んだシナリオから、要求された範囲（limit・offset）だけを返す。 */
 const createSearchApi =
-  (select: SelectScenarios): typeof fetch =>
+  (
+    select: SelectScenarios,
+    categoryCounts: ScenarioCategoryCounts,
+  ): typeof fetch =>
   async (input) => {
     const { pathname, searchParams } = new URL(
       String(input),
@@ -46,7 +57,7 @@ const createSearchApi =
         offset + Number(searchParams.get('limit')),
       ),
       totalCount: matched.length,
-      categoryCounts: { all: 128, fav: 12, played: 34, unplayed: 94 },
+      categoryCounts,
     };
     return Response.json(result);
   };
@@ -55,6 +66,8 @@ type SetupScenarioBrowseOptions = {
   searchParams?: string;
   /** 条件に一致するシナリオ。省くと、条件にかかわらず同じ6件 */
   select?: SelectScenarios;
+  /** 分類の件数。省くと、ログイン済みの利用者の件数 */
+  categoryCounts?: ScenarioCategoryCounts;
   /** 詳細を開いて、左に縮めた一覧を出した状態にする */
   isDetailOpen?: boolean;
   /** 一覧と同じ取得結果の保管場所を使って、横に出す画面 */
@@ -70,13 +83,14 @@ type SetupScenarioBrowseOptions = {
 export const setupScenarioBrowse = ({
   searchParams = '',
   select = () => fixtureScenarios,
+  categoryCounts = VIEWER_CATEGORY_COUNTS,
   isDetailOpen = false,
   beside,
   useBrowserHistory = false,
 }: SetupScenarioBrowseOptions = {}) => {
   const user = userEvent.setup();
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
-  const fetcher = vi.fn<typeof fetch>(createSearchApi(select));
+  const fetcher = vi.fn<typeof fetch>(createSearchApi(select, categoryCounts));
   vi.stubGlobal('fetch', fetcher);
   const Wrapper = createQueryTestWrapper({
     queryClient: createTestQueryClient(),

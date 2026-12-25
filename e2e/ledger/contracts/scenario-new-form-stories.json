@@ -26,32 +26,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:cbbd7a8bf1a92727b64ca4ba441dbc2d163fac0113c4adca38334e007db2b021",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxの空のシナリオ登録Storyで案内の「URLから読み込む」のリンクの行き先がシナリオの取り込み（/scenarios/import）になっている。",
-        "basis": [
-          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
-          ".storybook/tests/scenario-new-form.spec.ts",
-          "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "empty-1920",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:7e3da90e34c2b6b21e571192614b11a02ed8930b635a5a5a8ccec06e2c3c9e51",
     "classification": "support",
     "requirements": [
@@ -286,6 +260,110 @@
     "notApplicable": []
   },
   {
+    "target": "surface:b212cad2a8aac6bcaa33139cfba3d8cf4b80b3404bbf2fbc6af7dc65fea14fd2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「プレイ人数」の最小に入力すると、一覧のプレビューの人数の下限になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:156fc150ac2ec2fac72c0a2b7f99cecf5610cdeaea9d6eebb246034801e2e941",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「プレイ人数」の最大に入力すると、一覧のプレビューの人数の上限になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6653d304f6449d62d4e752e8e4a5746c13ec78bb44f2ed236cd10eed4dbdec6f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「プレイ時間」の最小に入力すると、一覧のプレビューの時間の下限になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7b783a81254fc516fdc5f1cdfd81ae3727c33db4f1910066f488e4802634e9cd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のシナリオ登録Storyで「プレイ時間」の最大に入力すると、一覧のプレビューの時間の上限になる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "surface:480f216a387ef28852fae4a1067585bb5cbb6bd21a5e6096236cb9b5122b29f9",
     "classification": "support",
     "requirements": [
@@ -318,33 +396,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のシナリオ登録Storyで「配布URL」が空のうちは読み込みの案内が出ず、読み込める配布ページのURLを入力すると案内が出る。",
-        "basis": [
-          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
-          ".storybook/tests/scenario-new-form.spec.ts",
-          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "empty-1920",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
-    "target": "surface:ac2a9f665547e653306f36e275dd597f736cf0db7df684e84a1c4a7660ab33aa",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxの空のシナリオ登録Storyで「配布URL」に BOOTH のURLを入力すると出る案内の「URLから読み込む」のリンクの行き先が、そのURLを付けた取り込み（/scenarios/import?url=…）になっている。",
+        "expectation": "1920pxの空のシナリオ登録Storyで「配布URL」に入力した文字が欄に入る。",
         "basis": [
           "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
           ".storybook/tests/scenario-new-form.spec.ts",

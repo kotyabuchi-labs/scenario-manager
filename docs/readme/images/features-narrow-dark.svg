@@ -1,43 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="380" height="852" viewBox="0 0 380 852" role="img" font-family="'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
-<title>できること。シナリオを探す：システム・人数・時間・タグで絞り込み、レビューを読んで選べる。BOOTH・TALTOの配布ページのURLから登録、お気に入り・プレイ済みで手元を整理。 セッションを立てる：募集を出して参加申請を受け付け、全員がそろう日程を決められる。スケジュールを重ねておすすめ候補を表示、Discordで提出や開催をリマインド。 遊んだ記録を残す：遊んだセッションを履歴にまとめ、いつでも振り返れる。遊んだセッションと一緒に遊んだ人を一覧、シナリオにプレイ動画とレビューを残せる。 ネタバレから守る：未プレイの人が、うっかり内容を知らないようにする。ネタバレありの感想は押すまで隠す、ネタバレを含むプレイ動画も隠して表示。</title>
-<rect x="1.0" y="1.0" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="875" viewBox="0 0 380 875" role="img" font-family="'Noto Sans JP','Noto Sans CJK JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',-apple-system,'Segoe UI',sans-serif">
+<title>できること。シナリオを探す：システム・人数・時間・タグで絞り込み、レビューを読んで選べる。配布ページのURLやサムネイル画像を添えて登録、お気に入り・プレイ済みで手元を整理。 セッションを立てる：募集を出して参加申請を受け付け、全員がそろう日程を決められる。スケジュールを重ねておすすめ候補を表示、Discordで提出や開催をリマインド。 遊んだ記録を残す：遊んだセッションを履歴にまとめ、いつでも振り返れる。遊んだセッションと一緒に遊んだ人を一覧、シナリオにプレイ動画とレビューを残せる。 ネタバレから守る：未プレイの人が、うっかり内容を知らないようにする。ネタバレありの感想は押すまで隠す、ネタバレを含むプレイ動画も隠して表示。</title>
+<rect x="1.0" y="1.0" width="378.0" height="222.8" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
 <rect x="20.0" y="20.0" width="44.0" height="44.0" rx="10" fill="#1A2B21"/>
 <g transform="translate(30.0 30.0) scale(1.0000)" fill="none" stroke="#88C99E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g>
 <text x="78.0" y="50.0" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">シナリオを探す</text>
 <text x="20.0" y="94.0" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">システム・人数・時間・タグで絞り込み、</text>
 <text x="20.0" y="118.0" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">レビューを読んで選べる</text>
 <circle cx="25.0" cy="141.1" r="3" fill="#88C99E"/>
-<text x="38.0" y="146.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">BOOTH・TALTOの配布ページのURLから登録</text>
-<circle cx="25.0" cy="163.5" r="3" fill="#88C99E"/>
-<text x="38.0" y="168.4" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">お気に入り・プレイ済みで手元を整理</text>
-<rect x="1.0" y="217.4" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
-<rect x="20.0" y="236.4" width="44.0" height="44.0" rx="10" fill="#2A1820"/>
-<g transform="translate(30.0 246.4) scale(1.0000)" fill="none" stroke="#E8A6C1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.5 11 17l4.5-4.5"/></g>
-<text x="78.0" y="266.4" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">セッションを立てる</text>
-<text x="20.0" y="310.4" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">募集を出して参加申請を受け付け、</text>
-<text x="20.0" y="334.4" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">全員がそろう日程を決められる</text>
-<circle cx="25.0" cy="357.5" r="3" fill="#E8A6C1"/>
-<text x="38.0" y="362.4" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">スケジュールを重ねておすすめ候補を表示</text>
+<text x="38.0" y="146.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">配布ページのURLや</text>
+<text x="38.0" y="168.4" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">サムネイル画像を添えて登録</text>
+<circle cx="25.0" cy="185.9" r="3" fill="#88C99E"/>
+<text x="38.0" y="190.8" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">お気に入り・プレイ済みで手元を整理</text>
+<rect x="1.0" y="239.8" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<rect x="20.0" y="258.8" width="44.0" height="44.0" rx="10" fill="#2A1820"/>
+<g transform="translate(30.0 268.8) scale(1.0000)" fill="none" stroke="#E8A6C1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.5 11 17l4.5-4.5"/></g>
+<text x="78.0" y="288.8" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">セッションを立てる</text>
+<text x="20.0" y="332.8" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">募集を出して参加申請を受け付け、</text>
+<text x="20.0" y="356.8" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">全員がそろう日程を決められる</text>
 <circle cx="25.0" cy="379.9" r="3" fill="#E8A6C1"/>
-<text x="38.0" y="384.8" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">Discordで提出や開催をリマインド</text>
-<rect x="1.0" y="433.8" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
-<rect x="20.0" y="452.8" width="44.0" height="44.0" rx="10" fill="#16212B"/>
-<g transform="translate(30.0 462.8) scale(1.0000)" fill="none" stroke="#9DC0DA" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></g>
-<text x="78.0" y="482.8" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">遊んだ記録を残す</text>
-<text x="20.0" y="526.8" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">遊んだセッションを履歴にまとめ、</text>
-<text x="20.0" y="550.8" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">いつでも振り返れる</text>
-<circle cx="25.0" cy="573.9" r="3" fill="#9DC0DA"/>
-<text x="38.0" y="578.8" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">遊んだセッションと一緒に遊んだ人を一覧</text>
+<text x="38.0" y="384.8" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">スケジュールを重ねておすすめ候補を表示</text>
+<circle cx="25.0" cy="402.3" r="3" fill="#E8A6C1"/>
+<text x="38.0" y="407.2" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">Discordで提出や開催をリマインド</text>
+<rect x="1.0" y="456.2" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<rect x="20.0" y="475.2" width="44.0" height="44.0" rx="10" fill="#16212B"/>
+<g transform="translate(30.0 485.2) scale(1.0000)" fill="none" stroke="#9DC0DA" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></g>
+<text x="78.0" y="505.2" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">遊んだ記録を残す</text>
+<text x="20.0" y="549.2" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">遊んだセッションを履歴にまとめ、</text>
+<text x="20.0" y="573.2" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">いつでも振り返れる</text>
 <circle cx="25.0" cy="596.3" r="3" fill="#9DC0DA"/>
-<text x="38.0" y="601.2" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">シナリオにプレイ動画とレビューを残せる</text>
-<rect x="1.0" y="650.2" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
-<rect x="20.0" y="669.2" width="44.0" height="44.0" rx="10" fill="#2A2214"/>
-<g transform="translate(30.0 679.2) scale(1.0000)" fill="none" stroke="#D9B97E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5 19.5 19.5"/></g>
-<text x="78.0" y="699.2" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">ネタバレから守る</text>
-<text x="20.0" y="743.2" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">未プレイの人が、</text>
-<text x="20.0" y="767.2" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">うっかり内容を知らないようにする</text>
-<circle cx="25.0" cy="790.3" r="3" fill="#D9B97E"/>
-<text x="38.0" y="795.2" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">ネタバレありの感想は押すまで隠す</text>
+<text x="38.0" y="601.2" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">遊んだセッションと一緒に遊んだ人を一覧</text>
+<circle cx="25.0" cy="618.7" r="3" fill="#9DC0DA"/>
+<text x="38.0" y="623.6" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">シナリオにプレイ動画とレビューを残せる</text>
+<rect x="1.0" y="672.6" width="378.0" height="200.4" rx="14" fill="#121A15" stroke="#2E3A33" stroke-width="1.5"/>
+<rect x="20.0" y="691.6" width="44.0" height="44.0" rx="10" fill="#2A2214"/>
+<g transform="translate(30.0 701.6) scale(1.0000)" fill="none" stroke="#D9B97E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5 19.5 19.5"/></g>
+<text x="78.0" y="721.6" font-size="19" font-weight="700" fill="#E6EDF3" text-anchor="start">ネタバレから守る</text>
+<text x="20.0" y="765.6" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">未プレイの人が、</text>
+<text x="20.0" y="789.6" font-size="15" font-weight="400" fill="#E6EDF3" text-anchor="start">うっかり内容を知らないようにする</text>
 <circle cx="25.0" cy="812.7" r="3" fill="#D9B97E"/>
-<text x="38.0" y="817.6" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">ネタバレを含むプレイ動画も隠して表示</text>
+<text x="38.0" y="817.6" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">ネタバレありの感想は押すまで隠す</text>
+<circle cx="25.0" cy="835.1" r="3" fill="#D9B97E"/>
+<text x="38.0" y="840.0" font-size="14" font-weight="400" fill="#9DA9A1" text-anchor="start">ネタバレを含むプレイ動画も隠して表示</text>
 </svg>

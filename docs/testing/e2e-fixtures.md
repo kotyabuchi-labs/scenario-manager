@@ -41,4 +41,4 @@ Next 16.5.1を検査し、子envはallowlistとlocal URL/anon keyで構成する
 
 旧25 specの348登録は`legacy-execution.json`でexact key / fingerprintを保持する。初期分類はlocal 319、既存mobile条件skip 9、既存fixme 2、deferred-live 18。setup 1と既にcase登録済みStorybook 8はこの集合に混ぜない。
 
-外部依存は環境変数を空にするだけでは止まらない。固定Booth URLを自動解析するTier 3と、バナーからimport画面へ遷移して解析が始まるcaseも個別に延期する。deferredや既存skipをpassに数えず、データ不足・認証不足・前段失敗による新しいskipは失敗として扱う。local互換runnerと合成seedを接続済みで、上記の実診断から最終受入を進める。
+外部依存は環境変数を空にするだけでは止まらない。deferredや既存skipをpassに数えず、データ不足・認証不足・前段失敗による新しいskipは失敗として扱う。local互換runnerと合成seedを接続済みで、上記の実診断から最終受入を進める。

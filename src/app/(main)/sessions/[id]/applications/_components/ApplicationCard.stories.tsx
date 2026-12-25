@@ -28,6 +28,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     sessionId: '01HSESSION0000000000000001',
+    canReview: true,
     onStatusChange: fn(),
     onSucceeded: fn(),
   },
@@ -123,4 +124,9 @@ export const Spectator: Story = {
     },
     isPlayerSeatFull: true,
   },
+};
+
+export const ReviewClosed: Story = {
+  name: '承認待ち（完了・中止のセッション）',
+  args: { ...Pending.args, canReview: false },
 };

@@ -143,6 +143,52 @@ describe.sequential('シナリオ検索 API の結果', () => {
   );
 
   test(
+    '空白で区切った言葉は、順番や間の文字によらず、すべてをシナリオ名に含むものに絞る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-search-words',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const seeds: ScenarioSeed[] = [
+        { name: '霧に沈む館' },
+        { name: '館と Mist と霧' },
+        { name: '霧の町' },
+        { name: '館の100%の夜' },
+      ];
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'anonymous' }],
+        seeds,
+        async (fixture, evidence) => {
+          const find = (text: string) =>
+            searchByText(fixture, 'anonymous', text);
+          const both = ['霧に沈む館', '館と Mist と霧'];
+          expectFound(await find('霧 館'), both);
+          expectFound(await find('館 霧'), both);
+          expectFound(await find('  霧　　館  '), both);
+          expectFound(await find('霧 館 mist'), ['館と Mist と霧']);
+          expectFound(await find('霧 塔'), []);
+          // 除外の言葉と組み合わせても、残りの言葉をすべて含むものに絞る。
+          expectFound(await find('霧 -mist 館'), ['霧に沈む館']);
+          // 記号は、語ごとに分けてもその文字として探す。
+          expectFound(await find('館 %'), ['館の100%の夜']);
+          // 全角の空白が URL に直接書かれていても、語の区切りとして扱う。
+          expectFound(
+            await searchBy(fixture, 'anonymous', { q: '霧　館' }),
+            both,
+          );
+          completeIntegrationCheck(evidence, SEARCH, 'response');
+        },
+      );
+    },
+  );
+
+  test(
     'システムはどれか、タグはすべてに当てはまるものに絞り、除いたタグを持つものは外す',
     {
       meta: {

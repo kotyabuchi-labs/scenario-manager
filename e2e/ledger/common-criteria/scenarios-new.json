@@ -123,6 +123,13 @@
     }
   },
   {
+    "target": "surface:156fc150ac2ec2fac72c0a2b7f99cecf5610cdeaea9d6eebb246034801e2e941",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
+    }
+  },
+  {
     "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -205,10 +212,24 @@
     ]
   },
   {
+    "target": "surface:6653d304f6449d62d4e752e8e4a5746c13ec78bb44f2ed236cd10eed4dbdec6f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
+    }
+  },
+  {
     "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:7b783a81254fc516fdc5f1cdfd81ae3727c33db4f1910066f488e4802634e9cd",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
     }
   },
   {
@@ -233,10 +254,10 @@
     }
   },
   {
-    "target": "surface:ac2a9f665547e653306f36e275dd597f736cf0db7df684e84a1c4a7660ab33aa",
+    "target": "surface:b212cad2a8aac6bcaa33139cfba3d8cf4b80b3404bbf2fbc6af7dc65fea14fd2",
     "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
     }
   },
   {
@@ -244,13 +265,6 @@
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
-    }
-  },
-  {
-    "target": "surface:cbbd7a8bf1a92727b64ca4ba441dbc2d163fac0113c4adca38334e007db2b021",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
     }
   },
   {

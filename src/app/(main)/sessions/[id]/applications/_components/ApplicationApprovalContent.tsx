@@ -13,6 +13,7 @@ import * as styles from '../styles';
 import { ApplicationCard } from './ApplicationCard';
 import { ApplicationsSidePanel } from './ApplicationsSidePanel';
 
+import { isEndedPhase } from '@/app/(main)/sessions/sessionPhase';
 import {
   BrowsePanel,
   BrowsePanelHeader,
@@ -69,6 +70,7 @@ export const ApplicationApprovalContent = ({
   );
 
   const { status, sort, q } = params;
+  const canReview = !isEndedPhase(summary.sessionPhase);
   const {
     counts,
     items,
@@ -153,6 +155,7 @@ export const ApplicationApprovalContent = ({
                       sessionId={sessionId}
                       optimisticStatus={optimisticStatus}
                       isPlayerSeatFull={isPlayerSeatFull}
+                      canReview={canReview}
                       onStatusChange={(userId, next) =>
                         updateOptimisticStatuses({ userId, status: next })
                       }

@@ -6,7 +6,6 @@ import { scenarioSearchPageSchema } from './schema';
 import {
   getScenarioCategoryCounts,
   searchScenarios,
-  UNKNOWN_CATEGORY_COUNTS,
   withScenarioFavorites,
   withUnknownFavorites,
 } from '@/app/(main)/scenarios/adapter';
@@ -19,13 +18,28 @@ import {
   getCurrentUserId,
 } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { ok } from '@/types/result';
 
-import type { SearchResult } from '@/app/(main)/scenarios/interface';
+import type {
+  ScenarioCategoryCounts,
+  SearchResult,
+} from '@/app/(main)/scenarios/interface';
 
 const logger = getAppLogger(['app', 'scenarios']);
 
 export const dynamic = 'force-dynamic';
+
+/** 件数を取得できなかったときの値。件数は補助的な表示なので、一覧の表示は止めない */
+const createUnavailableCategoryCounts = (
+  requiresLogin: boolean,
+): ScenarioCategoryCounts => {
+  const personalCount = requiresLogin ? null : 'unavailable';
+  return {
+    all: 'unavailable',
+    fav: personalCount,
+    played: personalCount,
+    unplayed: personalCount,
+  };
+};
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -47,6 +61,7 @@ export async function GET(request: NextRequest) {
 
   const viewer = await getCurrentUserId();
   const userId = viewer.success ? viewer.data : null;
+  // 確認に失敗しただけのときは、ログイン済みの人にログインを案内しない。
   const isViewerUnavailable =
     !viewer.success && viewer.error.reason === 'unavailable';
   // 個人の分類は利用者が分からないと絞り込めない。0件の結果に見せず、失敗として返す。
@@ -66,9 +81,7 @@ export async function GET(request: NextRequest) {
 
   // 補助情報の取得に失敗しても検索結果は返す。
   const [categoryCountsResult, scenarios] = await Promise.all([
-    isViewerUnavailable
-      ? ok(UNKNOWN_CATEGORY_COUNTS)
-      : getScenarioCategoryCounts(userId),
+    getScenarioCategoryCounts(userId),
     isViewerUnavailable
       ? withUnknownFavorites(result.data.scenarios)
       : withScenarioFavorites(result.data.scenarios, userId),
@@ -76,11 +89,21 @@ export async function GET(request: NextRequest) {
   if (!categoryCountsResult.success) {
     logger.error`Category counts fetch error: ${categoryCountsResult.error}`;
   }
+  const unavailableCounts = createUnavailableCategoryCounts(
+    isNil(userId) && !isViewerUnavailable,
+  );
+  let categoryCounts: ScenarioCategoryCounts = unavailableCounts;
+  if (categoryCountsResult.success) {
+    const { data } = categoryCountsResult;
+    // 利用者を確認できなかったときは、個人の分類の件数だけが分からない。
+    categoryCounts = isViewerUnavailable
+      ? { ...unavailableCounts, all: data.all }
+      : data;
+  }
+
   return NextResponse.json<SearchResult>({
     ...result.data,
     scenarios,
-    categoryCounts: categoryCountsResult.success
-      ? categoryCountsResult.data
-      : UNKNOWN_CATEGORY_COUNTS,
+    categoryCounts,
   });
 }
