@@ -31,14 +31,10 @@ import { impactRulesSchema } from './impactRulesSchema';
 import { buildInventory } from './inventory';
 import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
-import {
-  dropRetiredLegacyFields,
-  migrationsSchema,
-} from './ledgerMigrationSchema';
+import { migrationsSchema } from './ledgerMigrationSchema';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
 import { buildLegacy } from './legacy';
-import { validateLegacyExecution } from './legacyExecution';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
+import { SKIPPING_ANNOTATIONS } from './legacyResults';
 import {
   findUnknownImpactReferences,
   IMPACT_RULES_PATH,
@@ -73,7 +69,6 @@ export const ARTIFACTS = {
   commonPending: COMMON_PENDING_PATH,
 } as const;
 export { migrationsSchema };
-const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
@@ -357,9 +352,7 @@ export const checkStaticState = async ({
   const previousMigrations = isNil(baseMigrationText)
     ? { schemaVersion: 1 as const, entries: [] }
     : migrationsSchema.parse(
-        dropRetiredLegacyFields(
-          parseArtifact(baseMigrationText, ARTIFACTS.migrations),
-        ),
+        parseArtifact(baseMigrationText, ARTIFACTS.migrations),
       );
   // キューと main push では、PR の分岐点で書いた記録を引く（migrationBase.ts）。
   const migrationBase = resolveMigrationBase({
@@ -455,37 +448,31 @@ export const checkStaticState = async ({
           '変更影響規則が、台帳に無い契約の対象または case を参照しています。',
       })),
     );
-  const currentExecution = readArtifact(root, LEGACY_EXECUTION);
-  if (isNil(currentExecution)) {
-    if (!isNil(readRevisionFile(root, revisions.base, LEGACY_EXECUTION)))
-      issues.push({
-        code: 'MISSING_LEGACY_EXECUTION',
-        subject: LEGACY_EXECUTION,
-        message: '既存の旧テスト実行台帳が必要です。',
-      });
-  } else {
-    const execution = legacyExecutionSchema.parse(
-      parseArtifact(currentExecution, LEGACY_EXECUTION),
-    );
-    issues.push(
-      ...validateLegacyExecution({
-        legacy: state.legacy,
-        execution,
-      }).issues.map(({ key, ...issue }) => ({ ...issue, subject: key })),
-      // tag の無い test を実行台帳の行で通さない。app の test は case の tag で結ぶ。
-      ...execution.entries
-        .filter(
-          ({ disposition }) =>
-            disposition !== 'registered' && disposition !== 'replacement',
-        )
-        .map(({ key }) => ({
-          code: 'UNTAGGED_APP_TEST',
-          subject: key,
-          message:
-            'app の test には case の tag が必要です（docs/testing/e2e-ledger-howto.md の手順1）。',
-        })),
-    );
-  }
+  // tag の無い app の test は case に結ばれず、差分選択からも全件の照合からも外れる。
+  issues.push(
+    ...state.legacy.tests
+      .filter(({ profile }) => profile === 'app')
+      .map(({ key }) => ({
+        code: 'UNTAGGED_APP_TEST',
+        subject: key,
+        message:
+          'app の test には case の tag が必要です（docs/testing/e2e-ledger-howto.md の手順1）。',
+      })),
+    // 共有 seed の app suite は全件を素の成功で照合するので、実行を省く印を付けた登録は流せない。
+    ...state.legacy.registered
+      .filter(
+        ({ profile, expectedStatus, annotations }) =>
+          profile === 'app' &&
+          (expectedStatus !== 'passed' ||
+            annotations.some(({ type }) => SKIPPING_ANNOTATIONS.has(type))),
+      )
+      .map(({ key }) => ({
+        code: 'SKIPPED_APP_TEST',
+        subject: key,
+        message:
+          'app の test に skip・fixme・失敗を期待する印は付けられません。直すか、test を消して契約・case の実行条件を外してください。',
+      })),
+  );
   if (!isBootstrap) {
     const core = issues
       .filter(isNewSourceDiagnostic)

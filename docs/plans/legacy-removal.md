@@ -102,11 +102,11 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 5: legacy-execution.json を消す
 
 ### Step 5-1. テストの過去 fixture を合成の fixture に置き換える
-- [ ] 完了
+- [x] 完了
 - `fixtures/legacyRevision.ts`（過去コミットを読む）を消し、legacySelection・legacyResults・runLegacy・legacySourceGuard のテストを合成の目録にする
 
 ### Step 5-2. runner が目録の登録と結果を照合する
-- [ ] 完了
+- [x] 完了
 - 結果の key を目録の登録 key にし、照合は「選んだ登録が全部 passed」だけにする
 - 消す: `legacyExecution.ts`・`legacyExecutionSchema.ts`（とテスト）、`legacyReplacement.test.ts`、`legacyGuestMigration.test.ts`、`e2e/ledger/legacy-execution.json`、Batch 3 の一時の関数
 - tag の無い app の test を、実行台帳に頼らず `UNTAGGED_APP_TEST` で止め、staticGate.test の fixture の app の test に tag を付ける

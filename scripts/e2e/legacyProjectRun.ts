@@ -49,7 +49,7 @@ import type {
   FixtureCleanup,
 } from '../../e2e/fixtures/fixtureSchema';
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
-import type { LegacyExecutionResult } from './legacyExecutionSchema';
+import type { LegacyResult } from './legacyResults';
 import type { LegacySelectionInput } from './legacySelection';
 import type { VerificationAppBuild } from './verificationAppBuild';
 
@@ -86,7 +86,7 @@ export const runLegacyProject = async (
   const state: {
     phase: string;
     runId?: string;
-    results: LegacyExecutionResult[] | null;
+    results: LegacyResult[] | null;
     cleanup: FixtureCleanup | null;
     actor: FixtureActor | null;
     failurePhases: string[];

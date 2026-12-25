@@ -2,21 +2,15 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { discoveryTestSchema } from './discoverySchema';
-import { legacyKey, legacyManifestSchema } from './legacy';
-import { validateLegacyExecution } from './legacyExecution';
-import {
-  legacyExecutionResultsSchema,
-  legacyExecutionSchema,
-  legacyExecutionTargetKey,
-} from './legacyExecutionSchema';
+import { legacyKey } from './legacy';
 import {
   createLegacySelection,
+  isRegisteredLegacyEntry,
   legacyAppEntries,
   validateLegacyDiscovery,
 } from './legacySelection';
 import { readTestTags } from './testTags';
 
-import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacySelectionInput } from './legacySelection';
 
 // Playwright 1.57は実行時annotationへ宣言位置を付加する。
@@ -90,34 +84,63 @@ const reportSchema = z.object({
 const annotationIdentity = (value: z.infer<typeof annotations>) =>
   JSON.stringify(value.map((entry) => JSON.stringify(entry)).sort());
 
-const checkProject = (
-  input: LegacySelectionInput,
-  results: LegacyExecutionResult[],
-) => {
+/** 成功の結果に付いてはいけない、実行を省く・失敗を期待する印。 */
+export const SKIPPING_ANNOTATIONS = new Set([
+  'skip',
+  'fixme',
+  'fail',
+  'only',
+  'todo',
+]);
+
+/** 選んだ登録ごとの最終結果。retryの生行を重複投入しない。 */
+export const legacyResultSchema = z.strictObject({
+  key: z.string().min(1),
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  status,
+  expectedStatus: status,
+  annotations: discoveryTestSchema.shape.annotations,
+});
+export const legacyResultsSchema = z.array(legacyResultSchema);
+type LegacyResult = z.infer<typeof legacyResultSchema>;
+
+/** 選んだ登録が、重複も過不足も無く、すべて素の成功で終わったかを確かめる。 */
+const checkProject = (input: LegacySelectionInput, results: LegacyResult[]) => {
   const selection = createLegacySelection(input);
-  const legacy = legacyManifestSchema.parse(input.legacy);
-  const execution = legacyExecutionSchema.parse(input.execution);
-  const keys = new Set(selection.keys);
-  const validation = validateLegacyExecution({
-    legacy: {
-      ...legacy,
-      tests: legacy.tests.filter((entry) => keys.has(entry.key)),
-      registered: legacy.registered.filter((entry) => keys.has(entry.key)),
-    },
-    execution: {
-      ...execution,
-      entries: execution.entries.filter((entry) =>
-        keys.has(legacyExecutionTargetKey(entry)),
-      ),
-    },
-    results,
-  });
-  if (validation.issues.length > 0)
+  const entries = new Map(selection.entries.map((entry) => [entry.key, entry]));
+  const issues: string[] = [];
+  const seen = new Set<string>();
+  for (const result of results) {
+    if (seen.has(result.key))
+      issues.push(
+        `DUPLICATE_RESULT ${result.key}: 同じ登録の結果が重複しています。`,
+      );
+    seen.add(result.key);
+    const entry = entries.get(result.key);
+    if (isNil(entry)) {
+      issues.push(`UNKNOWN_RESULT ${result.key}: 選んでいない登録の結果です。`);
+      continue;
+    }
+    if (result.fingerprint !== entry.fingerprint)
+      issues.push(
+        `RESULT_FINGERPRINT_MISMATCH ${result.key}: 実行したtestのfingerprintが一致しません。`,
+      );
+    if (
+      result.status !== 'passed' ||
+      result.expectedStatus !== 'passed' ||
+      result.annotations.some(({ type }) => SKIPPING_ANNOTATIONS.has(type))
+    )
+      issues.push(
+        `RESULT_FAILED ${result.key}: skipやexpected-failureを含まない成功が必要です（status=${result.status}, expectedStatus=${result.expectedStatus}, annotations=${result.annotations.map(({ type }) => type).join(',') || 'なし'}）。`,
+      );
+  }
+  for (const key of entries.keys())
+    if (!seen.has(key))
+      issues.push(`RESULT_MISSING ${key}: 実行すべき登録の結果がありません。`);
+  if (issues.length > 0)
     // どの登録が食い違ったかを、台帳の key と code で示す（テスト名だけで秘密は含まない）
     throw new Error(
-      `project結果が旧test実行先と一致しません。\n${validation.issues
-        .map((issue) => `${issue.code} ${issue.key}: ${issue.message}`)
-        .join('\n')}`,
+      `project結果が選んだ登録と一致しません。\n${issues.join('\n')}`,
     );
 };
 
@@ -127,13 +150,9 @@ const checkProject = (
  */
 export const parseLegacyProjectResults = (
   input: LegacySelectionInput & { report: unknown },
-): LegacyExecutionResult[] => {
+): LegacyResult[] => {
   const selection = createLegacySelection(input);
   const report = reportSchema.parse(input.report);
-  const execution = legacyExecutionSchema.parse(input.execution);
-  const dispositions = new Map(
-    execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
-  );
   const projects = report.config.projects.filter(
     (project) => project.name === input.project,
   );
@@ -141,7 +160,7 @@ export const parseLegacyProjectResults = (
   if (projects.length !== 1 || isNil(project))
     throw new Error('reportのproject設定が一致しません。');
   const entries = new Map(selection.entries.map((entry) => [entry.key, entry]));
-  const results: LegacyExecutionResult[] = [];
+  const results: LegacyResult[] = [];
   let expected = 0;
   let skipped = 0;
   const visit = (
@@ -171,7 +190,7 @@ export const parseLegacyProjectResults = (
       });
       const entry = entries.get(key);
       if (isNil(entry))
-        throw new Error('reportに未選択/未知/deferredの結果があります。');
+        throw new Error('reportに未選択/未知の結果があります。');
       if (
         annotationIdentity(test.annotations) !==
           annotationIdentity(attempt.annotations) ||
@@ -184,33 +203,21 @@ export const parseLegacyProjectResults = (
         );
       if (test.status === 'expected') expected += 1;
       else skipped += 1;
-      const disposition = dispositions.get(key);
-      if (isNil(disposition))
-        throw new Error('reportに実行先が未定義の結果があります。');
       // Playwright 1.57の公式JSON reporterはタグ先頭の@を除去する。
       const tags = readTestTags(spec.tags.map((tag) => `@${tag}`));
-      const claim =
-        disposition.disposition === 'replacement'
-          ? disposition.replacement
-          : disposition.disposition === 'registered'
-            ? disposition.registration
-            : null;
-      if (!isNil(claim)) {
+      if (isRegisteredLegacyEntry(entry)) {
         if (
           isNil(tags) ||
-          tags.caseId !== claim.caseId ||
-          tags.variant !== claim.variant ||
-          tags.binding !== claim.binding
+          tags.caseId !== entry.caseId ||
+          tags.variant !== entry.variant ||
+          tags.binding !== entry.binding
         )
           throw new Error('登録済み結果のcase/variant/bindingが一致しません。');
       } else if (!isNil(tags)) {
-        throw new Error('未移行legacyの結果に予約caseタグがあります。');
+        throw new Error('未登録の結果に予約caseタグがあります。');
       }
       results.push({
-        key: disposition.key,
-        ...(disposition.disposition === 'replacement'
-          ? { originFingerprint: disposition.fingerprint }
-          : {}),
+        key,
         fingerprint: entry.fingerprint,
         status: attempt.status,
         expectedStatus: test.expectedStatus,
@@ -231,16 +238,15 @@ export const parseLegacyProjectResults = (
   return results;
 };
 
-/** 部分project成功を全体成功にせず、全projectの非deferred登録を照合する。 */
+/** 部分project成功を全体成功にせず、projectごとに選んだ登録をすべて照合する。 */
 export const aggregateLegacyResults = (
   input: Omit<LegacySelectionInput, 'project'> & {
     projects: { project: string; results: unknown }[];
     /** CIの固定planから導いた実行project。指定しない場合は従来の全projectを要求する。 */
     verifiedProjects?: readonly string[];
   },
-): LegacyExecutionResult[] => {
+): LegacyResult[] => {
   const { legacy } = validateLegacyDiscovery(input);
-  const execution = legacyExecutionSchema.parse(input.execution);
   const allProjects = new Set(
     legacyAppEntries(legacy).map((entry) => entry.project),
   );
@@ -253,22 +259,19 @@ export const aggregateLegacyResults = (
   )
     throw new Error('集約projectが未知または重複しています。');
   const seen = new Set<string>();
-  const results: LegacyExecutionResult[] = [];
+  const results: LegacyResult[] = [];
   for (const value of input.projects) {
     if (seen.has(value.project) || !expected.has(value.project))
       throw new Error('集約projectが未知または重複しています。');
     seen.add(value.project);
-    const partial = legacyExecutionResultsSchema.parse(value.results);
+    const partial = legacyResultsSchema.parse(value.results);
     checkProject({ ...input, project: value.project }, partial);
     results.push(...partial);
   }
+  // projectごとに選んだ登録をすべて照合したので、全projectが揃えば全体も揃う。
   if (seen.size !== expected.size)
     throw new Error('全projectの結果が揃っていません。');
-  // project毎のcheckProjectは部分でも必須。full時の全体照合はそのまま維持する。
-  if (expected.size === allProjects.size) {
-    const validation = validateLegacyExecution({ legacy, execution, results });
-    if (validation.issues.length > 0)
-      throw new Error('全体結果が旧test実行先と一致しません。');
-  }
   return results;
 };
+
+export type { LegacyResult };

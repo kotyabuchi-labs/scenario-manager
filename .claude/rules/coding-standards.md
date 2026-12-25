@@ -124,7 +124,7 @@ develop のルールセットはマージキューを必須にしている（Mer
 1. PR の CI（E2E verification gate）が通ったら、「Merge when ready」でキューに入れる
 2. キューの CI が落ちたら PR はキューから外れる。原因を直して push し、もう一度キューに入れる
 3. develop を取り込むのは、コンフリクトを解くときと、develop 側の変更が PR に要るときだけ（rebase・force-push はしない）。main は取り込まない（hotfix のブランチと、hotfix を develop に戻す PR を除く）
-4. 台帳の移行記録（`migrations.json` の `base`）と `legacy-execution.json` の `origin.revision` は PR の分岐点（`git merge-base origin/develop HEAD`。hotfix は `origin/main`）で書く。develop を取り込んだら書き直す（`docs/testing/e2e-ledger-howto.md`）
+4. 台帳の移行記録（`migrations.json` の `base`）は PR の分岐点（`git merge-base origin/develop HEAD`。hotfix は `origin/main`）で書く。develop を取り込んだら書き直す（`docs/testing/e2e-ledger-howto.md`）
 5. 対応した Issue は、develop に入った時点で閉じる（PR の本文の `Closes #…` もこのとき効く）。本番に出るのは次のリリース
 
 lefthook の pre-push（`scripts/pre-push-check.mjs`）は、`src`・`e2e`・`scripts/e2e`・`supabase` を変えたブランチで、CI の E2E plan と同じ台帳の静的検査（`pnpm e2e:ledger:check --base <分岐点>`、1〜2分）を流し、台帳の更新忘れなどを push の前に止める（承認値の食い違いだけのときは警告にとどめる）。

@@ -128,7 +128,7 @@ export const prepareVerificationDetails = async (
     root,
     'e2e/ledger/legacy-tests.generated.json',
   );
-  if (isNil(legacyContents)) throw new Error('legacy移行台帳がありません。');
+  if (isNil(legacyContents)) throw new Error('旧suiteの登録目録がありません。');
   const legacy = legacyManifestSchema.parse(JSON.parse(legacyContents));
   const plan = createVerificationPlan({
     ledger,
