@@ -10,7 +10,7 @@
         "basis": [
           ".claude/requirements/requirements-sessions-detail.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
-          "supabase/migrations/20261224234000_add_session_private_field_readers.sql"
+          "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
         ],
         "executions": [
           {
@@ -82,7 +82,7 @@
         "basis": [
           ".claude/requirements/requirements-sessions-detail.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
-          "supabase/migrations/20261224234000_add_session_private_field_readers.sql"
+          "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
         ],
         "executions": [
           {
@@ -161,7 +161,7 @@
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
-          "supabase/migrations/20261224234000_add_session_private_field_readers.sql"
+          "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
         ],
         "executions": [
           {
@@ -233,7 +233,7 @@
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
-          "supabase/migrations/20261224234000_add_session_private_field_readers.sql"
+          "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
         ],
         "executions": [
           {

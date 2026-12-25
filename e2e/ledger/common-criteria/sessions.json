@@ -1220,7 +1220,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
-          "reference": "supabase/migrations/20261224234000_add_session_private_field_readers.sql"
+          "reference": "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
         }
       },
       {
@@ -1304,7 +1304,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
-          "reference": "supabase/migrations/20261224234000_add_session_private_field_readers.sql"
+          "reference": "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
         }
       },
       {
