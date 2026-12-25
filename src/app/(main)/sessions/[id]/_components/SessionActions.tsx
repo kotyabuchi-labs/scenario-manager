@@ -14,6 +14,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isNil } from 'ramda';
 
+import { isSessionFull } from '../../participantCount';
 import { sessionSubpageHref } from '../../routeState';
 import { cancelApplicationAction, updateSessionPhaseAction } from '../actions';
 import * as styles from '../styles';
@@ -322,9 +323,7 @@ export const SessionActions = ({
       <ReopenRecruitingDialog
         sessionId={session.gameSessionId}
         expectedUpdatedAt={session.updatedAt}
-        isFull={
-          session.maxParticipantCount > 0 && session.remainingSeatCount <= 0
-        }
+        isFull={isSessionFull(session)}
         open={openDialog === 'reopenRecruiting'}
         onOpenChange={({ open }) => changeDialog('reopenRecruiting', open)}
       />

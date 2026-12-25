@@ -323,5 +323,205 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:48997bcc87a7d0a3b8bf26bf33c851a5a3492fb083883ba64a8dd19601670865",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyで「参加者を追加」を押すと検索欄にフォーカスのあるダイアログが開き、Escで閉じると押したボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:594a7fa3a9e9ab045a861e1e83c1f4f1c3a8b4eaf0a657fa6ac724f38f96e326",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyの「参加者を追加」のダイアログで、検索欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8856a5b4bd9052cfbf007cb77c747d7c2cd1c9b752733d23312f35961881ccab",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyの「参加者を追加」のダイアログで、検索欄に名前の一部を入れると合う利用者が候補に出て、入力を変えると選択が外れる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:036a7a3b066cb03fc1b1cf5a7d09db8fdb7b39b1e9c1b22af98ed87b1bb5e2a5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyの「参加者を追加」のダイアログで、候補の利用者をクリックかスペースキーで選ぶと、その人が選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8f71fd8e58bf7d78bbe2a9c5fc2e7e5f7d24761dcf4b1908f52e422f1c818fcf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyの「参加者を追加」のダイアログで、「観戦者」を押すと、参加の枠が観戦者に変わる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b551144626e2e2fd3f4c5a16b0f51c5c5732855f234740ef42f902e96ec2f7d0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyの「参加者を追加」のダイアログで、「キャンセル」を押すと閉じ、開き直すと検索欄は空に戻っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c9319fd5fbd0b34afd97fc85945d1c1d8b1bddf356dcccf7a26175e189744e97",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのセッション詳細Storyの「参加者を追加」のダイアログで、利用者を選ばずに送ると選ぶよう伝え、選んで「追加する」を押すと、閉じて追加したことを知らせ、開いたボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5256a7d70e62623f0d0074605e7278babf60dede22a258b98328a84e94c8665f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの利用者の検索に失敗のセッション詳細Storyの「参加者を追加」のダイアログで「再試行」を押すと、失敗の表示が消えて候補が出て、検索欄にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

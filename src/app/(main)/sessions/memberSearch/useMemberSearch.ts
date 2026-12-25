@@ -2,17 +2,19 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { isNil } from 'ramda';
 
 import { searchUsersAction, type UserSummary } from './actions';
+import { MIN_QUERY_LENGTH } from './constants';
 import { MEMBER_SEARCH_FAILED_MESSAGE } from './messages';
 
 import { err } from '@/types/result';
 
 const DEBOUNCE_MS = 300;
-const MIN_QUERY_LENGTH = 2;
 
 /** 利用者を名前で探す。入力が止まるのを待って検索し、入力欄・候補・失敗の状態を持つ。 */
 export const useMemberSearch = () => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<UserSummary[]>([]);
+  // いまの入力で検索し終えたか。候補が無いのが、一致する人がいないためかを見分ける
+  const [isSearched, setIsSearched] = useState(false);
   const [failureMessage, setFailureMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -38,6 +40,7 @@ export const useMemberSearch = () => {
   const search = useCallback(
     (value: string) => {
       setFailureMessage(null);
+      setIsSearched(false);
       startTransition(async () => {
         let result: Awaited<ReturnType<typeof searchUsersAction>>;
         try {
@@ -47,8 +50,10 @@ export const useMemberSearch = () => {
         }
         if (latestQueryRef.current !== value) return;
 
-        if (result.success) showResults(result.data, null);
-        else showResults([], result.error.message);
+        if (result.success) {
+          showResults(result.data, null);
+          setIsSearched(true);
+        } else showResults([], result.error.message);
       });
     },
     [showResults],
@@ -58,6 +63,7 @@ export const useMemberSearch = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     latestQueryRef.current = '';
     setQuery('');
+    setIsSearched(false);
     showResults([], null);
   }, [showResults]);
 
@@ -67,6 +73,7 @@ export const useMemberSearch = () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       latestQueryRef.current = value;
       setQuery(value);
+      setIsSearched(false);
 
       if (value.length < MIN_QUERY_LENGTH) {
         showResults([], null);
@@ -93,6 +100,8 @@ export const useMemberSearch = () => {
     inputRef,
     query,
     results,
+    /** 検索し終えて、一致する利用者がいなかったか */
+    hasNoMatch: isSearched && results.length === 0,
     failureMessage,
     isPending,
     changeQuery,

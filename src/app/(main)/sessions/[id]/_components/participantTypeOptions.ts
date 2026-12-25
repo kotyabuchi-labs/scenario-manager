@@ -26,7 +26,7 @@ const PARTICIPANT_TYPE_OPTIONS: readonly ParticipantTypeOption[] = [
   },
 ];
 
-/** 募集の GM の有無に応じて、参加申請で選べる参加タイプを返す。 */
+/** 募集の GM の有無に応じて、参加申請・参加者の追加で選べる参加タイプを返す。 */
 export const getParticipantTypeOptions = (
   hasKeeper: boolean,
 ): readonly ParticipantTypeOption[] =>

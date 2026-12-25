@@ -109,7 +109,7 @@ it(
         </JotaiProvider>,
       );
       await user.type(
-        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+        screen.getByRole('combobox', { name: '参加者を追加' }),
         member.user_name,
       );
       await user.click(
@@ -119,7 +119,7 @@ it(
       );
       const invited = () =>
         screen.getByRole('button', {
-          name: `${member.nickname}さんの招待を外す`,
+          name: `${member.nickname}さんを外す`,
         });
       expect(invited()).toBeVisible();
       failOnce();

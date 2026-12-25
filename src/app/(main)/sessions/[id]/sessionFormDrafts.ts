@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
+import { userSummarySchema } from '../memberSearch/schema';
 import {
+  addParticipantSchema,
   cancelSessionSchema,
   characterSheetSchema,
   completeSessionSchema,
@@ -60,6 +62,13 @@ export type RemoveParticipantDraft = z.infer<
 
 export const parseRemoveParticipantDraft = (value: unknown) =>
   removeParticipantDraftSchema.safeParse(value).data;
+
+const addParticipantDraftSchema = addParticipantSchema.extend({
+  user: userSummarySchema,
+});
+
+export const parseAddParticipantDraft = (value: unknown) =>
+  addParticipantDraftSchema.safeParse(value).data;
 
 export const parseCancelSessionDraft = (value: unknown) =>
   cancelSessionSchema.safeParse(value).data;

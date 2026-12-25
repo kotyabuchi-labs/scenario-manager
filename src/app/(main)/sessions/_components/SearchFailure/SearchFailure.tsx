@@ -7,7 +7,7 @@ type SearchFailureProps = {
   onRetry: () => void;
 };
 
-/** 作成フォームの中の検索に失敗したことと、同じ条件で検索し直すボタンを出す。 */
+/** フォームの中の検索に失敗したことと、同じ条件で検索し直すボタンを出す。 */
 export const SearchFailure = ({ message, onRetry }: SearchFailureProps) => (
   <div role="alert" className={styles.searchFailure_container}>
     <p>{message}</p>

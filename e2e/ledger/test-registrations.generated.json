@@ -5854,6 +5854,23 @@
     {
       "file": "e2e/isolated/session-detail.spec.ts",
       "titlePath": [
+        "主催者が追加した利用者は、本人が開いた詳細で確定した参加者として出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"主催者が追加した利用者は、本人が開いた詳細で確定した参加者として出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "63620b846665dfb09d4aeb7e85b28b9dbdca571969cb57ca86a4614239c2fd5d",
+      "serialGroup": null,
+      "caseId": "session-detail-add-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
         "募集の締め切りは、再読み込みしても準備中のままで、ほかの利用者は申請できない"
       ],
       "project": "chromium",
@@ -6426,6 +6443,23 @@
       "fingerprint": "3ca4ca40defe3248e2925457ec858198d96a78121acda29200a175d5176a6b8e",
       "serialGroup": null,
       "caseId": "session-detail-remove-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "主催者が追加した利用者は、本人が開いた詳細で確定した参加者として出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"主催者が追加した利用者は、本人が開いた詳細で確定した参加者として出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "63620b846665dfb09d4aeb7e85b28b9dbdca571969cb57ca86a4614239c2fd5d",
+      "serialGroup": null,
+      "caseId": "session-detail-add-persist",
       "variant": "detail",
       "binding": "main"
     },
@@ -9885,6 +9919,23 @@
     {
       "file": ".storybook/tests/session-member-changes.spec.ts",
       "titlePath": [
+        "主催者は利用者を探して選び、参加の枠を決めて参加者に追加できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-member-changes.spec.ts\",[\"主催者は利用者を探して選び、参加の枠を決めて参加者に追加できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6d4d49bfa6a3b17f170d555ad5c48cfe87a8d0dbd82a0419d5afba683b027043",
+      "serialGroup": null,
+      "caseId": "storybook-session-add-participant",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-member-changes.spec.ts",
+      "titlePath": [
         "主催者は参加者のカードのメニューから、メッセージを添えて参加者を外せる"
       ],
       "project": "",
@@ -9917,6 +9968,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-member-changes.spec.ts",
+      "titlePath": [
+        "利用者の検索に失敗したら、「再試行」で候補を出せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-member-changes.spec.ts\",[\"利用者の検索に失敗したら、「再試行」で候補を出せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "42c3ad431f58e635d114391d566ebc04f78f4380253be511a1aa21ce14153db0",
+      "serialGroup": null,
+      "caseId": "storybook-session-add-participant-search-failed",
+      "variant": "search-failed-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-new-form.spec.ts",
       "titlePath": [
         "シナリオを検索ダイアログで探して選び、変更・解除・閉じることができる"
@@ -9944,7 +10012,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"セッション作成の入力欄・切り替え・メンバーの招待・目次を操作でき、入力が募集のプレビューに映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "f59c8f69a10e55abd49ef917b74dfd17b9f6d046e3f4209485c16f7c0bc7b7a8",
+      "fingerprint": "0e29eb9d2368d77b4010ecbceb7a05f57c3c8b8ccb552c920dc2388e0327901e",
       "serialGroup": null,
       "caseId": "storybook-session-new-inputs",
       "variant": "empty-1920",
@@ -9978,7 +10046,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる\"],0]",
       "profile": "storybook",
-      "fingerprint": "ceb2f6b4136602098b9d709eb81b7db9e409ecedb3d74bfb2f15a54cf6b49dd3",
+      "fingerprint": "12d1bfe9abe436bc9b1f5c879e61d253ae9266536cad0205a9ced478fd2111b5",
       "serialGroup": null,
       "caseId": "storybook-session-new-search-failed",
       "variant": "search-failed-1920",

@@ -1,6 +1,6 @@
 import type { UserSummary } from '../actions';
 
-/** メンバー検索で候補に出すユーザー */
+/** 利用者の検索で候補に出すユーザー */
 export const mockUserSummaries: UserSummary[] = [
   {
     user_id: '01J00000000000000000000001',

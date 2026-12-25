@@ -188,7 +188,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "expectation": "1920pxの空のセッション作成Storyで「参加者を追加」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -214,7 +214,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」に名前の一部を入れると、合うメンバーだけが検索結果に出る。",
+        "expectation": "1920pxの空のセッション作成Storyで「参加者を追加」に名前の一部を入れると、合うメンバーだけが検索結果に出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -240,7 +240,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」で下矢印キーを押すと、検索結果の最初の候補が選ばれた状態になる。",
+        "expectation": "1920pxの空のセッション作成Storyで「参加者を追加」で下矢印キーを押すと、検索結果の最初の候補が選ばれた状態になる。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -266,7 +266,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補を押すと、そのメンバーが招待され、招待を外すボタンが出る。",
+        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補を押すと、その人が参加者に加わり、外すボタンが出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -292,7 +292,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補にフォーカスしてEnterを押すと、そのメンバーが招待され、招待を外すボタンが出る。",
+        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補にフォーカスしてEnterを押すと、その人が参加者に加わり、外すボタンが出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",

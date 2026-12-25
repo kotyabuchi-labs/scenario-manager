@@ -107,6 +107,86 @@
             "layer": "storybook"
           }
         ]
+      },
+      {
+        "caseId": "storybook-session-add-participant",
+        "title": "主催者は利用者を探して選び、参加の枠を決めて参加者に追加できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-member-changes-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:48997bcc87a7d0a3b8bf26bf33c851a5a3492fb083883ba64a8dd19601670865",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:594a7fa3a9e9ab045a861e1e83c1f4f1c3a8b4eaf0a657fa6ac724f38f96e326",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8856a5b4bd9052cfbf007cb77c747d7c2cd1c9b752733d23312f35961881ccab",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:036a7a3b066cb03fc1b1cf5a7d09db8fdb7b39b1e9c1b22af98ed87b1bb5e2a5",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8f71fd8e58bf7d78bbe2a9c5fc2e7e5f7d24761dcf4b1908f52e422f1c818fcf",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b551144626e2e2fd3f4c5a16b0f51c5c5732855f234740ef42f902e96ec2f7d0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c9319fd5fbd0b34afd97fc85945d1c1d8b1bddf356dcccf7a26175e189744e97",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-session-add-participant-search-failed",
+        "title": "利用者の検索に失敗したら、「再試行」で候補を出せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-member-changes-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:5256a7d70e62623f0d0074605e7278babf60dede22a258b98328a84e94c8665f",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
       }
     ]
   }

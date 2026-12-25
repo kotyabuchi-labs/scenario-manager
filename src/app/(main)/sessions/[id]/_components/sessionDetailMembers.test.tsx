@@ -2,11 +2,13 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { searchUsersAction } from '../../memberSearch/actions';
 import { mockSession } from '../__mocks__/detailMocks';
-import { removeParticipantAction } from '../actions';
+import { addParticipantAction, removeParticipantAction } from '../actions';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
+  applicant,
   CREATOR_ID,
   createDetail,
   createMember,
@@ -22,6 +24,7 @@ import {
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail } from '../../interface';
+import type { UserSummary } from '../../memberSearch/actions';
 
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -31,6 +34,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('../actions', () => import('@/__tests__/helpers/sessionDetailActions'));
+vi.mock('../../memberSearch/actions', () => ({ searchUsersAction: vi.fn() }));
 vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
   getSessionDetail: vi.fn(),
@@ -302,6 +306,411 @@ describe('参加者を外す', () => {
       expect(messageField(dialog, 'プレイヤーの人')).toHaveValue(
         'ごめんなさい',
       );
+    },
+  );
+});
+
+const ADD_FAILED = '参加者を追加できませんでした';
+const SEAT_FULL =
+  'プレイヤーの席が埋まっています。基本情報の参加上限数を増やすと追加できます';
+const toSummary = (userId: string, nickname: string): UserSummary => ({
+  user_id: userId,
+  user_name: `user-${nickname}`,
+  nickname,
+  image: null,
+});
+const newcomer = toSummary('01HNEWC0MER000000000000001', '代役の人');
+const addButton = () =>
+  region('参加者').queryByRole('button', { name: '参加者を追加' });
+const openAdd = async (user: User) => {
+  await user.click(screen.getByRole('button', { name: '参加者を追加' }));
+  return screen.findByRole('dialog', { name: '参加者を追加' });
+};
+const searchField = (dialog: HTMLElement) =>
+  within(dialog).getByRole('textbox', { name: '利用者を探す' });
+const candidates = (dialog: HTMLElement) =>
+  within(within(dialog).getByRole('radiogroup', { name: '候補' }));
+const seatOption = (dialog: HTMLElement, name: string) =>
+  within(
+    within(dialog).getByRole('radiogroup', { name: '参加の枠' }),
+  ).getByRole('radio', { name });
+const selectNewcomer = async (user: User, dialog: HTMLElement) => {
+  vi.mocked(searchUsersAction).mockResolvedValue(ok([newcomer]));
+  await user.type(searchField(dialog), '代役');
+  await user.click(
+    await within(dialog).findByRole('radio', { name: /代役の人/ }),
+  );
+};
+
+describe('参加者を追加する', () => {
+  it(
+    '終了していないセッションの参加者の欄に「参加者を追加」が出る',
+    { meta: { criteria: ['sessions.participation.add.entry'] } },
+    async () => {
+      for (const viewerId of MANAGERS) {
+        for (const sessionPhase of [
+          'RECRUITING',
+          'PREPARATION',
+          'IN_PROGRESS',
+        ] as const) {
+          await openAs(viewerId, { sessionPhase });
+          expect(addButton()).toBeVisible();
+        }
+        for (const sessionPhase of ['COMPLETED', 'CANCELLED'] as const) {
+          await openAs(viewerId, { sessionPhase });
+          expect(addButton()).toBeNull();
+        }
+      }
+    },
+  );
+
+  it(
+    '参加者を変える操作は、主催者にだけ出る',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.access.member-controls-manager-only',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      for (const viewerId of MANAGERS) {
+        await openAs(viewerId);
+        expect(addButton()).toBeVisible();
+        await user.click(
+          screen.getByRole('button', { name: 'プレイヤーの人の操作' }),
+        );
+        expect(
+          await screen.findByRole('menuitem', { name: '参加者から外す' }),
+        ).toBeVisible();
+      }
+      for (const viewerId of NON_MANAGERS) {
+        await openAs(viewerId);
+        expect(addButton()).toBeNull();
+        expect(menuNames()).toEqual([]);
+      }
+    },
+  );
+
+  it(
+    '2文字以上入れると、一致する利用者が候補に並ぶ',
+    { meta: { criteria: ['sessions.participation.add.search'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(searchUsersAction).mockResolvedValue(ok([newcomer]));
+      await openAsManager();
+      const dialog = await openAdd(user);
+      await waitFor(() => expect(searchField(dialog)).toHaveFocus());
+      await user.type(searchField(dialog), '代');
+      expect(searchUsersAction).not.toHaveBeenCalled();
+      await user.type(searchField(dialog), '役');
+      expect(
+        await within(dialog).findByRole('radio', { name: /代役の人/ }),
+      ).toBeEnabled();
+      expect(searchUsersAction).toHaveBeenCalledExactlyOnceWith('代役');
+      expect(candidates(dialog).getByText('@user-代役の人')).toBeVisible();
+      expect(within(dialog).getByRole('status')).toHaveTextContent(
+        '候補が1人います',
+      );
+    },
+  );
+
+  it(
+    '一致する利用者がいないと、いないことを伝える',
+    { meta: { criteria: ['sessions.participation.add.search-empty'] } },
+    async () => {
+      const user = userEvent.setup();
+      const { respond } = holdResponse(searchUsersAction);
+      await openAsManager();
+      const dialog = await openAdd(user);
+      const empty = '一致する利用者がいません';
+      await user.type(searchField(dialog), '代役');
+      await waitFor(() => expect(searchUsersAction).toHaveBeenCalledOnce());
+      expect(within(dialog).queryByText(empty)).toBeNull();
+      await respond(ok([]));
+      expect(await within(dialog).findByText(empty)).toBeVisible();
+      await user.clear(searchField(dialog));
+      expect(within(dialog).queryByText(empty)).toBeNull();
+    },
+  );
+
+  it(
+    '参加中と申請中の利用者は、状態が添えられて選べない',
+    { meta: { criteria: ['sessions.participation.add.search-status'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(searchUsersAction).mockResolvedValue(
+        ok([
+          toSummary(player.userId, 'プレイヤーの人'),
+          toSummary(applicant.userId, '申請中の人'),
+          newcomer,
+        ]),
+      );
+      await openAsManager();
+      const dialog = await openAdd(user);
+      await user.type(searchField(dialog), 'の人');
+      expect(
+        await within(dialog).findByRole('radio', {
+          name: /プレイヤーの人.*参加中/,
+        }),
+      ).toBeDisabled();
+      expect(
+        candidates(dialog).getByRole('radio', { name: /申請中の人.*申請中/ }),
+      ).toBeDisabled();
+      const free = candidates(dialog).getByRole('radio', { name: /代役の人/ });
+      expect(free).toBeEnabled();
+      expect(free).not.toHaveAccessibleName(/参加中|申請中/);
+    },
+  );
+
+  it(
+    '参加の枠はプレイヤーと観戦者で、GM がいなければ GM も選べる',
+    { meta: { criteria: ['sessions.participation.add.role'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const { overrides, names } of [
+        { overrides: {}, names: ['プレイヤー', '観戦者'] },
+        {
+          overrides: { keeperId: null, keeper: null, participants: [player] },
+          names: ['GM', 'プレイヤー', '観戦者'],
+        },
+      ]) {
+        await openAs(CREATOR_ID, overrides);
+        const dialog = await openAdd(user);
+        await selectNewcomer(user, dialog);
+        for (const name of names) {
+          await user.click(seatOption(dialog, name));
+          expect(seatOption(dialog, name)).toBeChecked();
+        }
+        expect(
+          within(
+            within(dialog).getByRole('radiogroup', { name: '参加の枠' }),
+          ).getAllByRole('radio'),
+        ).toHaveLength(names.length);
+      }
+    },
+  );
+
+  it('利用者を選ばずに追加しようとすると、選ぶよう伝え、入力を変えると選択が外れる', async () => {
+    const user = userEvent.setup();
+    await openAsManager();
+    const dialog = await openAdd(user);
+    await press(user, dialog, '追加する');
+    expect(
+      await within(dialog).findByText('追加する利用者を選んでください'),
+    ).toBeVisible();
+    await waitFor(() => expect(searchField(dialog)).toHaveFocus());
+
+    await selectNewcomer(user, dialog);
+    expect(
+      within(dialog).queryByText('追加する利用者を選んでください'),
+    ).toBeNull();
+    await user.type(searchField(dialog), 'の');
+    await waitFor(() =>
+      expect(searchUsersAction).toHaveBeenLastCalledWith('代役の'),
+    );
+    expect(
+      await within(dialog).findByRole('radio', { name: /代役の人/ }),
+    ).not.toBeChecked();
+    await press(user, dialog, '追加する');
+    expect(
+      await within(dialog).findByText('追加する利用者を選んでください'),
+    ).toBeVisible();
+    expect(addParticipantAction).not.toHaveBeenCalled();
+  });
+
+  it(
+    '追加すると、保存中は押せなくなり、閉じて参加者の欄に加わり、追加したことを伝える',
+    {
+      meta: {
+        criteria: ['sessions.participation.add.done'],
+        commonEvidence: ['session-add-participant-pending'],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const page = await openAsManager();
+      const dialog = await openAdd(user);
+      expect(
+        within(dialog).getByText('申請や承認なしで、すぐに参加が確定します。'),
+      ).toBeVisible();
+      await selectNewcomer(user, dialog);
+      await user.click(seatOption(dialog, '観戦者'));
+      const { respond } = holdResponse(addParticipantAction);
+      await press(user, dialog, '追加する');
+      await user.keyboard('{Escape}');
+      await user.click(within(dialog).getByText('追加しています...'));
+      expect(dialog).toBeVisible();
+      expect(addParticipantAction).toHaveBeenCalledExactlyOnceWith(
+        mockSession.gameSessionId,
+        { userId: newcomer.user_id, participantType: 'SPECTATOR' },
+      );
+      expect(
+        within(dialog).getByRole('button', { name: 'キャンセル' }),
+      ).toBeDisabled();
+
+      await respond(ok(undefined));
+      await page.refresh({
+        participants: [
+          gm,
+          player,
+          createMember('代役の人', { participantType: 'SPECTATOR' }),
+        ],
+      });
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(
+        await screen.findByText('代役の人さんを参加者に追加しました'),
+      ).toBeVisible();
+      expect(region('参加者').getByText('代役の人')).toBeVisible();
+      await waitFor(() => expect(addButton()).toHaveFocus());
+
+      const reopened = await openAdd(user);
+      expect(searchField(reopened)).toHaveValue('');
+      expect(
+        within(reopened).queryByRole('radio', { name: /代役/ }),
+      ).toBeNull();
+    },
+  );
+
+  it(
+    'プレイヤーの席が埋まっていると、プレイヤーを選べず、増やし方を伝える',
+    { meta: { criteria: ['sessions.participation.add.seat-full'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const { maxParticipantCount, remainingSeatCount, isFull } of [
+        { maxParticipantCount: 1, remainingSeatCount: 0, isFull: true },
+        { maxParticipantCount: 2, remainingSeatCount: 1, isFull: false },
+        { maxParticipantCount: 0, remainingSeatCount: 0, isFull: false },
+      ]) {
+        await openAs(CREATOR_ID, { maxParticipantCount, remainingSeatCount });
+        const dialog = await openAdd(user);
+        const seat = seatOption(dialog, 'プレイヤー');
+        if (isFull) {
+          expect(seat).toBeDisabled();
+          expect(seat).not.toBeChecked();
+          expect(seatOption(dialog, '観戦者')).toBeChecked();
+          expect(within(dialog).getByText(SEAT_FULL)).toBeVisible();
+        } else {
+          expect(seat).toBeChecked();
+          expect(within(dialog).queryByText(SEAT_FULL)).toBeNull();
+        }
+      }
+    },
+  );
+
+  it(
+    '追加できなかったときは、開いたまま選んだ利用者と枠を保ってエラーを出す',
+    {
+      meta: {
+        criteria: ['sessions.participation.error.add'],
+        commonEvidence: ['session-add-participant-failure'],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(addParticipantAction).mockResolvedValue(
+        err({ message: ADD_FAILED }),
+      );
+      await openAsManager();
+      const dialog = await openAdd(user);
+      await selectNewcomer(user, dialog);
+      await user.click(seatOption(dialog, '観戦者'));
+      await press(user, dialog, '追加する');
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+        ADD_FAILED,
+      );
+      expect(
+        candidates(dialog).getByRole('radio', { name: /代役の人/ }),
+      ).toBeChecked();
+      expect(seatOption(dialog, '観戦者')).toBeChecked();
+      expect(
+        screen.queryByText('代役の人さんを参加者に追加しました'),
+      ).toBeNull();
+    },
+  );
+
+  it(
+    '追加の応答を受け取れないと、開いたまま選択を保ち、結果が分からないことを伝える',
+    { meta: { commonEvidence: ['session-add-participant-unknown'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(addParticipantAction).mockRejectedValue(
+        new TypeError('Failed to fetch'),
+      );
+      await openAsManager();
+      const dialog = await openAdd(user);
+      await selectNewcomer(user, dialog);
+      await press(user, dialog, '追加する');
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+        '結果を確認できませんでした。ページを再読み込みして、参加者を確かめてください',
+      );
+      expect(document.body).not.toHaveTextContent('Failed to fetch');
+      expect(
+        candidates(dialog).getByRole('radio', { name: /代役の人/ }),
+      ).toBeChecked();
+    },
+  );
+
+  it(
+    '検索に失敗すると、検索欄の近くで伝え、入力を残したまま同じ語で検索し直せる',
+    {
+      meta: {
+        criteria: ['sessions.participation.error.add-search'],
+        commonEvidence: [
+          'session-add-participant-search',
+          'session-add-participant-search-retry',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const unavailable =
+        '利用者を確認できませんでした。時間をおいて再度お試しください';
+      const unregistered =
+        'プロフィールが未登録です。登録してから、もう一度お試しください';
+      for (const { failOnce, detail } of [
+        {
+          failOnce: () =>
+            vi
+              .mocked(searchUsersAction)
+              .mockRejectedValueOnce(new Error('offline')),
+          detail: '時間をおいて再度お試しください',
+        },
+        ...[unavailable, unregistered].map((detail) => ({
+          failOnce: () =>
+            vi
+              .mocked(searchUsersAction)
+              .mockResolvedValueOnce(
+                err({ message: `利用者を検索できませんでした。${detail}` }),
+              ),
+          detail,
+        })),
+      ]) {
+        failOnce();
+        await openAsManager();
+        const dialog = await openAdd(user);
+        await user.type(searchField(dialog), '代役');
+        const alert = await within(dialog).findByRole('alert');
+        expect(searchField(dialog).closest('form')).toContainElement(alert);
+        expect(alert).toHaveTextContent(
+          `利用者を検索できませんでした。${detail}再試行`,
+        );
+        expect(alert).not.toHaveTextContent('offline');
+        expect(
+          within(dialog).queryByText('一致する利用者がいません'),
+        ).toBeNull();
+        expect(searchField(dialog)).toHaveValue('代役');
+
+        vi.mocked(searchUsersAction).mockResolvedValue(ok([newcomer]));
+        await press(user, dialog, '再試行');
+        expect(
+          await within(dialog).findByRole('radio', { name: /代役の人/ }),
+        ).toBeEnabled();
+        expect(searchUsersAction).toHaveBeenLastCalledWith('代役');
+        expect(within(dialog).queryByRole('alert')).toBeNull();
+        expect(searchField(dialog)).toHaveFocus();
+      }
     },
   );
 });

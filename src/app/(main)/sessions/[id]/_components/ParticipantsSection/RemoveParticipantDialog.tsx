@@ -6,7 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 
 import { removeParticipantAction } from '../../actions';
-import { REMOVE_PARTICIPANT_FAILED_MESSAGE } from '../../messages';
+import {
+  KEEPER_LEAVES_WARNING,
+  REMOVE_PARTICIPANT_FAILED_MESSAGE,
+} from '../../messages';
 import {
   ORGANIZER_MESSAGE_MAX_LENGTH,
   type RemoveParticipantValues,
@@ -207,7 +210,7 @@ export const RemoveParticipantDialog = ({
           ) : null}
         </div>
         <p id={noteId} className={styles.dialog_note}>
-          {target?.isKeeper ? <strong>GMがいなくなります。</strong> : null}
+          {target?.isKeeper ? <strong>{KEEPER_LEAVES_WARNING}</strong> : null}
           メッセージを書かなくても、外したことは本人に通知されます。
         </p>
       </form>

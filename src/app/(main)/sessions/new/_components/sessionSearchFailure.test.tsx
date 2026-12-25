@@ -94,7 +94,7 @@ const open = () => {
   return userEvent.setup();
 };
 const memberInput = () =>
-  screen.getByRole('combobox', { name: 'メンバーを招待' });
+  screen.getByRole('combobox', { name: '参加者を追加' });
 const memberOption = () =>
   screen.findByRole('option', { name: new RegExp(member.nickname) });
 

@@ -8,6 +8,7 @@ import { countConfirmedParticipants } from '../../../participantCount';
 import { sessionSubpageHref } from '../../../routeState';
 import { isEndedPhase } from '../../../sessionPhase';
 import * as styles from '../../styles';
+import { AddParticipantDialog } from './AddParticipantDialog';
 import { ParticipantMenu } from './ParticipantMenu';
 import { countPendingCharacterSheets } from './pendingCharacterSheets';
 import {
@@ -34,6 +35,7 @@ type ParticipantsSectionProps = {
   keeperUserId: string | null;
   sessionId: string;
   sessionPhase: SessionPhase;
+  isFull: boolean;
 };
 
 const participantOrder = { KEEPER: 0, PLAYER: 1, SPECTATOR: 2 };
@@ -47,6 +49,7 @@ export const ParticipantsSection = ({
   keeperUserId,
   sessionId,
   sessionPhase,
+  isFull,
 }: ParticipantsSectionProps) => {
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -102,30 +105,40 @@ export const ParticipantsSection = ({
           参加者
         </h2>
         <span className={styles.participants_count}>{countLabel}</span>
-        {isManager && isBeforeSession && (
+        {canChangeMembers && (
           <div className={styles.participants_actions}>
-            <RequestCharacterSheetsButton
+            {isBeforeSession && (
+              <>
+                <RequestCharacterSheetsButton
+                  sessionId={sessionId}
+                  pendingCount={countPendingCharacterSheets(
+                    participants,
+                    currentUserId,
+                  )}
+                />
+                <LinkButton
+                  href={sessionSubpageHref(
+                    'applications',
+                    sessionId,
+                    pathname,
+                    new URLSearchParams(search.toString()),
+                  )}
+                  variant="subtle"
+                  status="secondary"
+                  size="xs"
+                  className="group"
+                >
+                  <Users size={16} aria-hidden="true" />
+                  <span className={underlineLabel}>申請管理</span>
+                </LinkButton>
+              </>
+            )}
+            <AddParticipantDialog
               sessionId={sessionId}
-              pendingCount={countPendingCharacterSheets(
-                participants,
-                currentUserId,
-              )}
+              participants={participants}
+              hasKeeper={keeperUserId !== null}
+              isFull={isFull}
             />
-            <LinkButton
-              href={sessionSubpageHref(
-                'applications',
-                sessionId,
-                pathname,
-                new URLSearchParams(search.toString()),
-              )}
-              variant="subtle"
-              status="secondary"
-              size="xs"
-              className="group"
-            >
-              <Users size={16} aria-hidden="true" />
-              <span className={underlineLabel}>申請管理</span>
-            </LinkButton>
           </div>
         )}
       </div>

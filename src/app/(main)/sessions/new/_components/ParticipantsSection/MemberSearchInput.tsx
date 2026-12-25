@@ -107,7 +107,7 @@ export const MemberSearchInput = ({
     activeIndex >= 0 ? results[activeIndex]?.user_id : undefined;
 
   return (
-    <FormField id={inputId} label="メンバーを招待">
+    <FormField id={inputId} label="参加者を追加">
       <div ref={containerRef} className={styles.memberSearch}>
         <div className={styles.memberSearch_inputWrapper}>
           <Input
@@ -118,7 +118,7 @@ export const MemberSearchInput = ({
             value={query}
             onChange={(e) => changeQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="ユーザー名で検索"
+            placeholder="表示名かユーザーID"
             aria-expanded={isExpanded}
             role="combobox"
             aria-controls={isExpanded ? listboxId : undefined}
@@ -146,7 +146,7 @@ export const MemberSearchInput = ({
           <div
             id={listboxId}
             role="listbox"
-            aria-label="招待するメンバーの検索結果"
+            aria-label="追加する参加者の検索結果"
             className={styles.memberSearch_dropdown}
           >
             {results.map((user, index) => (

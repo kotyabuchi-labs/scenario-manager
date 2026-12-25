@@ -2,6 +2,7 @@ import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
 
 import { mockUserSummaries } from '@/app/(main)/sessions/memberSearch/__mocks__/userSummaries';
+import { MIN_QUERY_LENGTH } from '@/app/(main)/sessions/memberSearch/constants';
 import { ok } from '@/types/result';
 
 import type * as Actions from '../actions';
@@ -10,7 +11,7 @@ import type * as Actions from '../actions';
 export const searchUsersAction = fn<typeof Actions.searchUsersAction>(
   async (query) => {
     await waitForMockAction();
-    if (query.length < 2) return ok([]);
+    if (query.length < MIN_QUERY_LENGTH) return ok([]);
     const needle = query.toLowerCase();
     return ok(
       mockUserSummaries.filter((user) =>

@@ -1,5 +1,6 @@
 'use server';
 
+import { MIN_QUERY_LENGTH } from './constants';
 import { MEMBER_SEARCH_FAILED, MEMBER_SEARCH_FAILED_MESSAGE } from './messages';
 
 import { getCurrentUserId } from '@/lib/currentUser';
@@ -38,7 +39,7 @@ export const searchUsersAction = async (
     });
   }
 
-  if (query.length < 2) {
+  if (query.length < MIN_QUERY_LENGTH) {
     return ok([]);
   }
 

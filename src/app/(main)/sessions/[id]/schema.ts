@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
+import { ADD_PARTICIPANT_USER_REQUIRED_MESSAGE } from './messages';
 
 import { isValidUlid } from '@/lib/validateUlid';
 
@@ -104,7 +105,7 @@ export type WithdrawValues = z.infer<typeof withdrawSchema>;
 
 /** 参加者を加えるバリデーションスキーマ */
 export const addParticipantSchema = z.object({
-  userId: z.string().refine(isValidUlid, '追加する利用者を選んでください'),
+  userId: z.string().refine(isValidUlid, ADD_PARTICIPANT_USER_REQUIRED_MESSAGE),
   participantType: participantTypeSchema,
 });
 

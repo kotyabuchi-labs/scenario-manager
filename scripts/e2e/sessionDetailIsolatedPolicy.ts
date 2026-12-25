@@ -50,6 +50,12 @@ export const SESSION_DETAIL_CASES: Readonly<
   },
   // 参加者を外して再読み込みする（sessions.participation.remove.persists）
   'session-detail-remove-persist': { operator: 'creator-only' },
+  // 参加者を追加したあとに、追加された人が見る（sessions.participation.add.persists）
+  'session-detail-add-persist': {
+    operator: 'creator-only',
+    observer: 'applicant',
+    hasApplicant: true,
+  },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

@@ -191,6 +191,26 @@ export class SessionDetailPage extends BasePage {
     await expect(dialog).toBeHidden();
   }
 
+  /** 「参加者を追加」のダイアログで、ユーザーID で探した人をプレイヤーとして追加する */
+  async addPlayer(userName: string) {
+    await this.participantsSection
+      .getByRole('button', { name: '参加者を追加', exact: true })
+      .click();
+    const dialog = this.page.getByRole('dialog', {
+      name: '参加者を追加',
+      exact: true,
+    });
+    await dialog
+      .getByRole('textbox', { name: '利用者を探す', exact: true })
+      .fill(userName);
+    await dialog.getByText(`@${userName}`, { exact: true }).click();
+    await expect(
+      dialog.getByRole('radio', { name: 'プレイヤー', exact: true }),
+    ).toBeChecked();
+    await dialog.getByRole('button', { name: '追加する', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
     await this.phaseSection

@@ -126,14 +126,14 @@
 
 ### Step 6-1. 参加者を追加するダイアログ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.participation.add.entry`, `sessions.participation.add.search`, `sessions.participation.add.search-status`, `sessions.participation.add.role`, `sessions.participation.add.done`, `sessions.participation.add.persists`, `sessions.participation.add.seat-full`, `sessions.participation.error.add`, `sessions.participation.error.add-search`
 - 対象ファイル: `sessions/[id]/_components/ParticipantsSection/{ParticipantsSection,AddParticipantDialog}.tsx` と Story・テスト・`e2e/isolated/session-detail.spec.ts`・`e2e/pages/`・`scripts/e2e/sessionDetailIsolatedPolicy.ts`
 
 ### Step 6-2. 作成画面の文言
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（モックに合わせる言い換え）
 - 変更内容: 「メンバーを招待」を「参加者を追加」に変え、参加種別の自明な説明（「GMとして回す」など）を消す。招待はのちに別の機能の名前になる

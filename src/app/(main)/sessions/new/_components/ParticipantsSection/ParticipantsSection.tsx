@@ -21,23 +21,13 @@ import type { SessionFormInput } from '../../schema';
 
 type ParticipantsSectionProps = {
   id?: string;
-  /** 招待した人の表示の情報。入力の値は ID だけなので別に受け取る */
+  /** 追加した人の表示の情報。入力の値は ID だけなので別に受け取る */
   memberUsers: UserSummary[];
   onMemberAdd: (user: UserSummary) => void;
 };
 
-const creatorRoleDescriptions = {
-  KEEPER: 'GMとして回す',
-  PLAYER: 'PLとして遊ぶ',
-  SPECTATOR: '見るだけ',
-} satisfies Record<keyof typeof ParticipantTypes, string>;
-
 const creatorRoleItems: RadioGroupItem[] = Object.values(ParticipantTypes).map(
-  ({ label, value }) => ({
-    label,
-    value,
-    description: creatorRoleDescriptions[value],
-  }),
+  ({ label, value }) => ({ label, value }),
 );
 
 export const ParticipantsSection = ({
@@ -118,7 +108,7 @@ export const ParticipantsSection = ({
         </ul>
       ) : (
         <p className={styles.membersEmpty}>
-          メンバーを招待するとここに表示されます
+          追加した参加者がここに表示されます
         </p>
       )}
     </section>

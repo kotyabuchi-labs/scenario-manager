@@ -75,7 +75,7 @@ export const MemberListItem = ({
         />
         <IconButton
           type="button"
-          aria-label={`${user.nickname}さんの招待を外す`}
+          aria-label={`${user.nickname}さんを外す`}
           onClick={onRemove}
           variant="ghost"
           status="secondary"

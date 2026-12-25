@@ -406,14 +406,47 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "主催者（作成者とGM）が準備中・進行中のセッションに参加していない利用者を加えると、申請中を経ずに確定になり、プレイヤーなら席が1つ減り（観戦なら変わらない）、本人にだけ通知が1件できる。辞退した人は前の参加が選んだ枠の確定に戻る。GMのいないセッションにGMとして加えると、その人がGMになり主催者の操作ができる。",
+        "layers": ["browser", "integration"],
+        "expectation": "主催者（作成者とGM）が準備中・進行中のセッションに参加していない利用者を加えると、申請中を経ずに確定になり、プレイヤーなら席が1つ減り（観戦なら変わらない）、本人にだけ通知が1件できる。辞退した人は前の参加が選んだ枠の確定に戻る。GMのいないセッションにGMとして加えると、その人がGMになり主催者の操作ができる。画面では、追加された人が開き直すと参加者の欄に出る。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
-          "supabase/migrations/20261225131000_change_session_members.sql"
+          "supabase/migrations/20261225131000_change_session_members.sql",
+          "e2e/isolated/session-detail.spec.ts"
         ],
         "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
           {
             "profile": "integration",
             "project": "integration",

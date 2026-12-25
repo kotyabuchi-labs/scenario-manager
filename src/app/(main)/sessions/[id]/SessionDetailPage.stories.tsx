@@ -6,6 +6,8 @@ import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
 import { LoginPrompt } from '../_components/LoginPrompt';
 import { SessionsBrowse } from '../_components/SessionsBrowse';
 import ErrorPage from '../error';
+import { searchUsersAction } from '../memberSearch/actions';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../memberSearch/messages';
 import { searchScenariosForSessionAction } from '../new/actions';
 import { SCENARIO_SEARCH_FAILED_MESSAGE } from '../new/searchFailedMessages';
 import sessionsMeta from '../SessionsPage.stories';
@@ -183,6 +185,15 @@ export const ScenarioSearchFailed: Story = {
   beforeEach: () => {
     mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
       err({ message: SCENARIO_SEARCH_FAILED_MESSAGE }),
+    );
+  },
+};
+/** 参加者の追加で、利用者の検索が最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
+export const MemberSearchFailed: Story = {
+  name: '利用者の検索に失敗',
+  beforeEach: () => {
+    mocked(searchUsersAction).mockResolvedValueOnce(
+      err({ message: MEMBER_SEARCH_FAILED_MESSAGE }),
     );
   },
 };

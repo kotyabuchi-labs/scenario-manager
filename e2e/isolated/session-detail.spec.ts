@@ -394,3 +394,41 @@ test(
     await expect(card).toHaveCount(0);
   },
 );
+
+test(
+  '主催者が追加した利用者は、本人が開いた詳細で確定した参加者として出る',
+  {
+    tag: [
+      '@case:session-detail-add-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId, applicantId } = applicationFixture;
+    const page = await (await asActor('creator-only')).newPage();
+    const creator = new SessionDetailPage(page);
+    const applicant = new SessionDetailPage(
+      await (await asActor('applicant')).newPage(),
+    );
+    const ownCard = applicant.participantCard('E2E applicant');
+    await applicant.goto(sessionId);
+    await expect(applicant.participantCard('E2E confirmed-player')).toHaveCount(
+      1,
+    );
+    await expect(ownCard).toHaveCount(0);
+
+    await creator.goto(sessionId);
+    await creator.addPlayer(`e2e_${applicantId.toLowerCase()}`);
+    await expect(
+      page.getByText('E2E applicantさんを参加者に追加しました', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(creator.participantCard('E2E applicant')).toHaveCount(1);
+
+    await applicant.goto(sessionId);
+    await expect(ownCard).toHaveCount(1);
+    await expect(applicant.participateButton).toHaveCount(0);
+  },
+);

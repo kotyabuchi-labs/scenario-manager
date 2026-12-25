@@ -67,7 +67,7 @@
   statement: 作成者でも GM でもない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
 - id: sessions.participation.access.member-controls-manager-only
   kind: behavior
-  status: planned
+  status: active
   statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、作成者と GM のどちらにも表示され、ほかの利用者には表示されない
 - id: sessions.participation.access.private-fields-db
   kind: authorization
@@ -365,31 +365,35 @@
 ```criteria
 - id: sessions.participation.add.entry
   kind: behavior
-  status: planned
+  status: active
   statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、参加者の欄に「参加者を追加」が表示される
 - id: sessions.participation.add.search
   kind: behavior
-  status: planned
+  status: active
   statement: 「参加者を追加」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
+- id: sessions.participation.add.search-empty
+  kind: behavior
+  status: active
+  statement: 「参加者を追加」のダイアログで、入れた文字に一致する利用者がいないと「一致する利用者がいません」が表示される
 - id: sessions.participation.add.search-status
   kind: behavior
-  status: planned
+  status: active
   statement: 「参加者を追加」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」が添えられ、どちらも選べない
 - id: sessions.participation.add.role
   kind: behavior
-  status: planned
+  status: active
   statement: 候補から利用者を選ぶと、参加の枠としてプレイヤーと観戦者を選べ、GM が決まっていないセッションでは GM も選べる
 - id: sessions.participation.add.done
   kind: behavior
-  status: planned
+  status: active
   statement: 利用者と枠を選んで「追加する」を押して成功すると、ダイアログが閉じ、その人が参加者の欄に表示され、「〜さんを参加者に追加しました」が表示される
 - id: sessions.participation.add.persists
   kind: behavior
-  status: planned
+  status: active
   statement: 参加者を追加したあとに追加された人がセッション詳細を開くと、確定した参加者として表示される
 - id: sessions.participation.add.seat-full
   kind: behavior
-  status: planned
+  status: active
   statement: プレイヤーの席が埋まっているときは、「参加者を追加」のダイアログでプレイヤーの枠を選べず、「プレイヤーの席が埋まっています。基本情報の参加上限数を増やすと追加できます」が表示される
 ```
 
@@ -617,11 +621,11 @@
   statement: 参加者を外す操作が失敗すると、確認は開いたまま、入力したメッセージを保ってエラーを表示し、その人は参加者の欄に残る
 - id: sessions.participation.error.add
   kind: behavior
-  status: planned
+  status: active
   statement: 参加者を加える操作が失敗すると、ダイアログは開いたまま、選んだ利用者と枠を保ってエラーを表示する
 - id: sessions.participation.error.add-search
   kind: behavior
-  status: planned
+  status: active
   statement: 「参加者を追加」のダイアログで利用者の検索に失敗すると、検索欄の近くに「利用者を検索できませんでした」と再試行できる案内が表示される
 - id: sessions.participation.error.viewer-check
   kind: behavior

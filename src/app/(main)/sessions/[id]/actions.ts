@@ -25,6 +25,7 @@ import {
   upsertSessionLink,
 } from './adapter';
 import {
+  ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
@@ -475,7 +476,7 @@ export const addParticipantAction = async (
   sessionId: string,
   input: AddParticipantValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = '参加者を追加できませんでした';
+  const failureMessage = ADD_PARTICIPANT_FAILED_MESSAGE;
   if (!isValidUlid(sessionId)) {
     return err({ message: '無効なセッションIDです' });
   }
