@@ -141,11 +141,12 @@ export const Post: Story = {
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'レビューを書く' }),
     );
-    await userEvent.click(await screen.findByRole('radio', { name: '星4つ' }));
+    // 星は押した次の描画でフォーカスを取り、書いている途中だと残りが欄に入らないので、先に書く。
     await userEvent.type(
-      screen.getByRole('textbox', { name: /公開コメント/ }),
+      await screen.findByRole('textbox', { name: /公開コメント/ }),
       '余韻の残る終わり方でした。',
     );
+    await userEvent.click(screen.getByRole('radio', { name: '星4つ' }));
     await userEvent.click(screen.getByRole('button', { name: '投稿する' }));
   },
 };
