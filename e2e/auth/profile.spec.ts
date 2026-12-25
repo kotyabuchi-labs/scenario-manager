@@ -59,12 +59,22 @@ test.describe('プロフィール設定', () => {
     },
   );
 
-  test('アクセシビリティ違反がない', async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules(['color-contrast'])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'アクセシビリティ違反がない',
+    {
+      tag: [
+        '@case:redesign-auth-profile-edit',
+        '@variant:a11y',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules(['color-contrast'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });

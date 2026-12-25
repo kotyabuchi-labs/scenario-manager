@@ -168,6 +168,7 @@ export const card_root = css({
   px: '5.5',
   gap: '3.5',
   borderRadius: '3xl',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const card_header = css({

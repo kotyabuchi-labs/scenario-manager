@@ -4,20 +4,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectApplicationAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
         "aspect": "contract",
         "layer": null,

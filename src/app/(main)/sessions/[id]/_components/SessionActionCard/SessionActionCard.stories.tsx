@@ -37,7 +37,6 @@ const meta = {
     session: mockSession,
     userRole: 'guest',
     currentUserId: viewerId,
-    confirmedCount: 2,
   },
 } satisfies Meta<typeof SessionActionCard>;
 
@@ -61,6 +60,14 @@ export const Participant: Story = {
   args: { userRole: 'participant', participantStatus: 'CONFIRMED' },
 };
 
+export const InProgress: Story = {
+  name: '参加者（進行中）',
+  args: {
+    ...Participant.args,
+    session: { ...mockSession, sessionPhase: 'IN_PROGRESS' },
+  },
+};
+
 export const AvailabilitySubmitted: Story = {
   name: 'スケジュール提出済み',
   args: { ...Participant.args, hasAvailabilitySubmission: true },
@@ -68,5 +75,5 @@ export const AvailabilitySubmitted: Story = {
 
 export const Full: Story = {
   name: '満席',
-  args: { confirmedCount: mockSession.maxParticipantCount },
+  args: { session: { ...mockSession, remainingSeatCount: 0 } },
 };

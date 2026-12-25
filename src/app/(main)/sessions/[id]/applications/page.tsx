@@ -5,6 +5,7 @@ import { isSessionManager } from '../../participantAdapter';
 import { ApplicationApprovalContent } from './_components/ApplicationApprovalContent';
 import { getApplicationSessionSummary, getApplications } from './adapter';
 
+import { PermissionCheckError } from '@/app/(main)/sessions/_components/PermissionCheckError';
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { getPageViewerId } from '@/lib/pageViewerId';
@@ -45,7 +46,12 @@ export default async function ApplicationsPage({
   }
 
   // 認可チェック（GM/作成者のみアクセス可能）
-  const isManager = await isSessionManager(id, currentUserId);
+  let isManager: boolean;
+  try {
+    isManager = await isSessionManager(id, currentUserId);
+  } catch {
+    return <PermissionCheckError />;
+  }
   if (!isManager) {
     redirect(detailReturnTo);
   }
@@ -56,9 +62,9 @@ export default async function ApplicationsPage({
     getApplicationSessionSummary(id),
   ]);
 
-  if (!applicationsResult.success || !summaryResult.success) {
-    notFound();
-  }
+  // 取得の失敗を「見つからない」と区別し、sessions/error.tsx で再試行できるようにする
+  if (!applicationsResult.success) throw applicationsResult.error;
+  if (!summaryResult.success) throw summaryResult.error;
 
   return (
     <ApplicationApprovalContent

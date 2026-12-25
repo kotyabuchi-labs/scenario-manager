@@ -1,7 +1,10 @@
+import { isEndedPhase } from '../../sessionPhase';
+
 import { SchedulePhases, SessionPhases } from '@/db/enum';
 
 import type { Route } from 'next';
 import type { UserRole } from '../../interface';
+import type { SessionPhase } from '../../sessionPhase';
 
 type SessionActionPlacement = 'primary' | 'secondary' | 'menu' | 'card';
 type SessionActionType = 'button' | 'link';
@@ -154,9 +157,7 @@ const getParticipantActions = (
   } else if (participantStatus === 'CONFIRMED') {
     if (
       schedulePhase === SchedulePhases.ADJUSTING.value &&
-      phase !== SessionPhases.IN_PROGRESS.value &&
-      phase !== SessionPhases.COMPLETED.value &&
-      phase !== SessionPhases.CANCELLED.value
+      phase !== SessionPhases.IN_PROGRESS.value
     ) {
       actions.push({
         id: 'schedule-respond',
@@ -169,21 +170,15 @@ const getParticipantActions = (
       });
     }
 
-    if (
-      phase === SessionPhases.RECRUITING.value ||
-      schedulePhase === SchedulePhases.ADJUSTING.value ||
-      phase === SessionPhases.PREPARATION.value
-    ) {
-      actions.push({
-        id: 'withdraw',
-        placement: 'card',
-        type: 'button',
-        label: '辞退する',
-        icon: 'sign-out',
-        variant: 'danger',
-        dialog: 'withdraw',
-      });
-    }
+    actions.push({
+      id: 'withdraw',
+      placement: 'card',
+      type: 'button',
+      label: '辞退する',
+      icon: 'sign-out',
+      variant: 'danger',
+      dialog: 'withdraw',
+    });
   }
 
   return actions;
@@ -208,19 +203,14 @@ const getGuestActions = (phase: string): SessionActionDescriptor[] => {
 };
 
 const getAvailableSessionActions = (
-  phase: string,
+  phase: SessionPhase,
   schedulePhase: string,
   role: UserRole,
   participantStatus?: string,
   sessionId?: string,
   hasAvailabilitySubmission = false,
 ): SessionActionDescriptor[] => {
-  if (
-    phase === SessionPhases.COMPLETED.value ||
-    phase === SessionPhases.CANCELLED.value
-  ) {
-    return [];
-  }
+  if (isEndedPhase(phase)) return [];
 
   switch (role) {
     case 'manager':

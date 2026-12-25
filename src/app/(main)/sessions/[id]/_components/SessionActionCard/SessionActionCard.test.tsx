@@ -33,7 +33,6 @@ const props = {
   session: mockSession,
   userRole: 'guest',
   currentUserId: '01HPLAYER000000000000000001',
-  confirmedCount: 2,
 } satisfies SessionActionCardProps;
 
 describe('SessionActionCard', () => {
@@ -75,7 +74,7 @@ describe('SessionActionCard', () => {
     render(
       <SessionActionCard
         {...props}
-        confirmedCount={mockSession.maxParticipantCount}
+        session={{ ...mockSession, remainingSeatCount: 0 }}
       />,
     );
 

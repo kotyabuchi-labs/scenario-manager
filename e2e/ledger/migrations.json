@@ -1680,7 +1680,34 @@
       "deferredLive": []
     },
     {
-      "base": "df6948556a2419818cdeecca7b690632cb977e63",
+      "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
+          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
+          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
+          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
+        }
+      ]
+    },
+    {
+      "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",
       "policy": [
         {
           "deltaId": "0023a89f54262910c18789979b07637182bac0fa030e80cf8d3a277b8a63cd87",
@@ -2459,7 +2486,7 @@
       ]
     },
     {
-      "base": "2117c6c52c342956a1e2af5825b2259a88922d05",
+      "base": "259149654e2d8681384e92bd274044d885a7fe0b",
       "policy": [
         {
           "deltaId": "02bb769e6a9f967ca241fe30916104965cde2aa7822ea7589bbcc1ffc30fc48b",
@@ -2482,29 +2509,19 @@
       "deferredLive": []
     },
     {
-      "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
+      "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
       "policy": [],
       "legacy": [],
       "appRetire": [
         {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
+          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
+          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
         },
         {
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-          "reason": "SessionForm.test.tsx の「募集文 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、募集文だけ入れて送ると実際の検証（zodResolver）で「セッション名を入力してください」が出て送信されないことを確かめている（エラーを渡す行を壊すと落ちることを確認）。文言は schema.test.ts も確かめている"
-        },
-        {
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-          "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-          "reason": "SessionForm.test.tsx の「セッション名 だけ入れて送ると、空の欄の検証メッセージを出し、送信しない」（この PR で足した）が、セッション名だけ入れて送ると「募集文を入力してください」が出て送信されないことを確かめている。文言は schema.test.ts も確かめている"
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
+          "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
+          "reason": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx の「一覧のカードで投票して取り消すと、票数が1増えてから元に戻る」（この PR で足した）が、一覧のカードで投票と取り消しをして票数が元に戻ることを確かめる。投票の保存と権限は統合テストと詳細の投票の case が確かめている"
         }
       ]
     }

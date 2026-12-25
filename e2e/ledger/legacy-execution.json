@@ -1539,11 +1539,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-      "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧カードに投票ボタンが表示される\"],0]",
       "fingerprint": "0b925a5c3fbe8cf11dd8cd73344e4f020c68b3eedc8630a740315cd6015001a0",
       "disposition": "replacement",
@@ -1773,7 +1768,28 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "フィードバック一覧の axe の検査は、ほかの層に代わりが無い（Storybook の a11y は todo で強制していない）。消さずに一覧の case に結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/feedback.spec.ts",
+          "titlePath": ["フィードバック一覧", "アクセシビリティ違反がない"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "redesign-feedback-list",
+        "variant": "a11y",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"カードをクリックすると詳細ページに遷移する\"],0]",
@@ -2022,7 +2038,28 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "ホームの axe の検査は、ほかの層に代わりが無い（Storybook の a11y は todo で強制していない）。消さずにホームの case に結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/home.spec.ts",
+          "titlePath": ["ホームダッシュボード", "アクセシビリティ違反がない"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "redesign-home-sections",
+        "variant": "a11y",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクティビティをタブで絞り込める\"],0]",
@@ -2254,7 +2291,28 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "プロフィール設定の axe の検査は、ほかの層に代わりが無い（Storybook の a11y は todo で強制していない）。消さずにプロフィール設定の case に結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/profile.spec.ts",
+          "titlePath": ["プロフィール設定", "アクセシビリティ違反がない"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "redesign-auth-profile-edit",
+        "variant": "a11y",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
@@ -3069,7 +3127,32 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
       "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "直列の後のテスト「おすすめ候補を選択して日程を確定できる」は、ここで提出したスケジュールからおすすめ候補を作るので、消せない。同じ case の前提の手順として結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "スケジュール提出",
+            "スケジュールを追加して保存できる"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
+          "profile": "app",
+          "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-confirm-recommendation",
+        "variant": "submit-availability",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
@@ -5107,11 +5190,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
-      "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
-      "disposition": "local"
-    },
-    {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧カードに投票ボタンが表示される\"],0]",
       "fingerprint": "0b925a5c3fbe8cf11dd8cd73344e4f020c68b3eedc8630a740315cd6015001a0",
       "disposition": "replacement",
@@ -5341,7 +5419,28 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "フィードバック一覧の axe の検査は、ほかの層に代わりが無い（Storybook の a11y は todo で強制していない）。消さずに一覧の case に結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/feedback.spec.ts",
+          "titlePath": ["フィードバック一覧", "アクセシビリティ違反がない"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "f7e94732644239e1f71421e08192335d1aabb63fd74015ca07c2eb062785bb50",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "redesign-feedback-list",
+        "variant": "a11y",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"カードをクリックすると詳細ページに遷移する\"],0]",
@@ -5590,7 +5689,28 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "ホームの axe の検査は、ほかの層に代わりが無い（Storybook の a11y は todo で強制していない）。消さずにホームの case に結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/home.spec.ts",
+          "titlePath": ["ホームダッシュボード", "アクセシビリティ違反がない"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "f2c3171fcf58190d102e938fb0c9272ebc65843ea6163638230a93bc718d9682",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "redesign-home-sections",
+        "variant": "a11y",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"アクティビティをタブで絞り込める\"],0]",
@@ -5812,7 +5932,28 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "プロフィール設定の axe の検査は、ほかの層に代わりが無い（Storybook の a11y は todo で強制していない）。消さずにプロフィール設定の case に結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/profile.spec.ts",
+          "titlePath": ["プロフィール設定", "アクセシビリティ違反がない"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "redesign-auth-profile-edit",
+        "variant": "a11y",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
@@ -6617,7 +6758,32 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
       "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "直列の後のテスト「おすすめ候補を選択して日程を確定できる」は、ここで提出したスケジュールからおすすめ候補を作るので、消せない。同じ case の前提の手順として結び、CI で流す。",
+      "origin": {
+        "revision": "00830e33556da43c3c04471d8db79e6f8881e3dc",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "スケジュール提出",
+            "スケジュールを追加して保存できる"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
+          "profile": "app",
+          "fingerprint": "6dc2c5e0b26b8084dc9f2dd357808cfbc35a6f79cc3c12852a5c1517367328d8",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-confirm-recommendation",
+        "variant": "submit-availability",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
