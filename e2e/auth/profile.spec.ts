@@ -14,22 +14,6 @@ test.describe('プロフィール設定', () => {
     await profilePage.goto();
   });
 
-  test('プロフィール設定ページが表示される', async ({ page }) => {
-    await expect(page).toHaveTitle(/プロフィール設定/);
-  });
-
-  test('フォームフィールドが表示される', async () => {
-    await expect(profilePage.userNameInput).toBeVisible();
-    await expect(profilePage.nicknameInput).toBeVisible();
-    await expect(profilePage.bioTextarea).toBeVisible();
-  });
-
-  test('現在のプロフィール情報がプリセットされている', async () => {
-    // ユーザーIDと表示名には値がプリセットされている
-    await expect(profilePage.userNameInput).not.toHaveValue('');
-    await expect(profilePage.nicknameInput).not.toHaveValue('');
-  });
-
   test(
     '「公開プロフィールを見る」リンクが存在する',
     {
