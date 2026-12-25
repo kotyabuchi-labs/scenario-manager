@@ -83,6 +83,9 @@ test(
         startAt: shared.startAt,
         endAt: gmFreeUntil,
       });
+      await expect(
+        gm.getByText('募集を締め切りました。準備フェーズに移行しました'),
+      ).toBeVisible();
       await expect(currentPhase).toHaveText('2準備中');
     });
 
@@ -272,6 +275,9 @@ test(
     await test.step('GMがセッションを取り消す', async () => {
       await gmDetail.goto(session.sessionId);
       await gmDetail.cancelSession('体調不良のため');
+      await expect(gmDetail.phaseSection).toContainText(
+        'このセッションはキャンセルされました。',
+      );
     });
 
     await test.step('PLが中止の通知を受け取る', async () => {
