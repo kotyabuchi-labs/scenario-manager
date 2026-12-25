@@ -6,9 +6,9 @@
 .opt[aria-pressed="true"]{background:#fafbfa;border-color:#dfe4e0}
 /* 選んでいる要素の枠と札。重ねた要素だけに出す（見本は1件に付けておく） */
 .pk .pk-tag{display:none}
-.pk.on,.picks .pk:hover,.picks .pk:focus-within{outline:2px solid #26593b;outline-offset:3px}
-.pk.on::after,.picks .pk:hover::after,.picks .pk:focus-within::after{content:"";position:absolute;inset:0;border-radius:24px;background:rgba(38,89,59,.08);pointer-events:none}
-.pk.on .pk-tag,.picks .pk:hover .pk-tag,.picks .pk:focus-within .pk-tag{display:flex}
+.pk.on,.picks .pk:hover,.picks .pk:has(:focus-visible){outline:2px solid #26593b;outline-offset:3px}
+.pk.on::after,.picks .pk:hover::after,.picks .pk:has(:focus-visible)::after{content:"";position:absolute;inset:0;border-radius:24px;background:rgba(38,89,59,.08);pointer-events:none}
+.pk.on .pk-tag,.picks .pk:hover .pk-tag,.picks .pk:has(:focus-visible) .pk-tag{display:flex}
 .pk-tag{position:absolute;right:-5px;bottom:calc(100% + 5px);z-index:2;height:26px;padding:0 10px;border-radius:9px;background:#26593b;color:#ffffff;font-size:12px;font-weight:600;align-items:center;gap:8px;white-space:nowrap}
 .picks:hover .pk.on:not(:hover){outline:none}
 .picks:hover .pk.on:not(:hover)::after{content:none}
