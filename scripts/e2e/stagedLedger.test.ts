@@ -246,7 +246,7 @@ describe('ステージ済み台帳の軽量検査', { timeout: 30_000 }, () => {
       `${LEDGER}/pending-baseline.json`,
       `${LEDGER}/criteria-pending/fixture.json`,
       `${LEDGER}/common-criteria-pending.json`,
-      `${LEDGER}/legacy-tests.generated.json`,
+      `${LEDGER}/test-registrations.generated.json`,
     ];
     for (const path of paths) write(path, '{');
     git(['add', '--', ...paths]);

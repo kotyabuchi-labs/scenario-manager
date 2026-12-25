@@ -80,6 +80,7 @@ describe('旧testのexact選択', () => {
     'status',
     'annotation',
     'setup',
+    'untagged',
     'profile',
   ] as const)('現在discoveryの%s差異を拒否する', (mode) => {
     const value = input();
@@ -100,12 +101,20 @@ describe('旧testのexact選択', () => {
       setup.key = legacyKey('app', setup);
       value.currentLegacy.setups = [setup];
     }
+    if (mode === 'untagged') {
+      const { caseId, variant, binding, ...entry } = first;
+      const untagged = { ...entry, titlePath: ['tag の無い test'] };
+      untagged.key = legacyKey('app', untagged);
+      value.currentLegacy.tests = [untagged];
+    }
     if (mode === 'profile') {
       first.profile = 'storybook';
       first.key = legacyKey(first.profile, first);
     }
     expect(() => validateLegacyDiscovery(value)).toThrow(
-      mode === 'setup' || mode === 'profile' ? '旧app登録全体だけ' : undefined,
+      mode === 'setup' || mode === 'untagged' || mode === 'profile'
+        ? 'tag で結んだ app の登録だけ'
+        : undefined,
     );
   });
 
@@ -118,7 +127,7 @@ describe('旧testのexact選択', () => {
     'project',
   ] as const)('test-listに正確に表現できない%sを拒否する', (mode) => {
     const value = input();
-    const first = value.legacy.registered[0];
+    const first = value.legacy.tests[0];
     if (!first) throw new Error('fixtureが空です。');
     if (mode === 'separator') first.titlePath = ['a › b', 'test'];
     if (mode === 'newline') first.titlePath = ['a\nb', 'test'];

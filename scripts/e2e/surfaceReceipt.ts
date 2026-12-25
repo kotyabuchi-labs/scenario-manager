@@ -10,7 +10,6 @@ import { gitShaSchema } from './gitObjects';
 import { inventoryV1Schema } from './inventorySchema';
 import { parseArtifact } from './ledgerArtifacts';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
-import { legacyManifestSchema } from './legacy';
 import {
   readSurfaceMigrationHistoryAtRevision,
   readSurfaceStateAtRevision,
@@ -140,7 +139,6 @@ export const assertSurfaceReceipt = ({
   )
     throw new Error('CI初期UI移行の由来が一致しません。');
   inventoryV1Schema.parse(read(origin.observationBaseSha, artifacts.inventory));
-  legacyManifestSchema.parse(read(origin.observationBaseSha, artifacts.legacy));
   const oldCore = baselineSchema.parse(
     read(origin.observationBaseSha, artifacts.baseline),
   );

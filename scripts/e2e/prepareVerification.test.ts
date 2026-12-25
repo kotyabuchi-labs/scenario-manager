@@ -91,14 +91,8 @@ const fixture = () => {
   mocks.schedule.mockReturnValue([]);
   mocks.integrationExpected.mockReturnValue([]);
   mocks.read.mockImplementation((_root: string, path: string) =>
-    path.endsWith('legacy-tests.generated.json')
-      ? JSON.stringify({
-          schemaVersion: 1,
-          tests: [],
-          registered: [],
-          setups: [],
-          groups: [],
-        })
+    path.endsWith('test-registrations.generated.json')
+      ? JSON.stringify({ schemaVersion: 1, tests: [], groups: [] })
       : undefined,
   );
   mocks.plan.mockReturnValue(plan);

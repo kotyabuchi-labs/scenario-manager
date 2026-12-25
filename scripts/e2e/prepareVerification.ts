@@ -9,11 +9,14 @@ import { createIntegrationExpectations } from './integrationExpectations';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
-import { legacyManifestSchema } from './legacy';
 import { validateLedger } from './requirements';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
 import { loadProductAndStorySources } from './source';
 import { withSurfaceNodes } from './surfaceProjection';
+import {
+  TEST_REGISTRATIONS_PATH,
+  testRegistrationsSchema,
+} from './testRegistrations';
 import { createVerificationPlan } from './verificationPlan';
 
 import type { Ledger } from '../../e2e/ledger/schema';
@@ -124,12 +127,9 @@ export const prepareVerificationDetails = async (
     ledger,
     integration,
   );
-  const legacyContents = readArtifact(
-    root,
-    'e2e/ledger/legacy-tests.generated.json',
-  );
-  if (isNil(legacyContents)) throw new Error('旧suiteの登録目録がありません。');
-  const legacy = legacyManifestSchema.parse(JSON.parse(legacyContents));
+  const legacyContents = readArtifact(root, TEST_REGISTRATIONS_PATH);
+  if (isNil(legacyContents)) throw new Error('test の登録目録がありません。');
+  const legacy = testRegistrationsSchema.parse(JSON.parse(legacyContents));
   const plan = createVerificationPlan({
     ledger,
     discoveries,

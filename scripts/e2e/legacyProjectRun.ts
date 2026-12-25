@@ -153,8 +153,6 @@ export const runLegacyProject = async (
             shouldSeedScenarioFilterTag: selection.entries.some(
               (entry) =>
                 entry.file === 'e2e/scenarios/filter.spec.ts' &&
-                'caseId' in entry &&
-                typeof entry.caseId === 'string' &&
                 SCENARIO_FILTER_TAG_CASES.has(entry.caseId),
             ),
           });

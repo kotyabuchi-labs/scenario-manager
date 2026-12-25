@@ -58,7 +58,6 @@ const revisions = { base, head };
 const artifacts = {
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
-  legacy: 'e2e/ledger/legacy-tests.generated.json',
 };
 const source = { file: 'src/app/page.tsx', line: 1, column: 1 };
 const inventory = inventorySchema.parse({
