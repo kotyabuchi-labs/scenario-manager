@@ -6,6 +6,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { withdrawFromSessionAction } from '../../actions';
 import { saveAvailabilityTimeBlocksAction } from '../availability/actions';
 import { confirmScheduleTimeBlocksAction } from '../confirm/actions';
+import { findLastSavedAt, toLastSavedAtArgument } from '../scheduleConflict';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -40,6 +41,7 @@ const NAME = '卓';
 const INSUFFICIENT_PRIVILEGE = '42501';
 const CHECK_VIOLATION = '23514';
 const WRONG_PHASE = '22023';
+const SAVED_ELSEWHERE = 'PT409';
 
 const LOGIN_REQUIRED = {
   message: 'ログインが必要です',
@@ -75,6 +77,18 @@ const rangesOf = (rows: readonly { start_at: string; end_at: string }[]) =>
     startAt: new Date(start_at).toISOString(),
     endAt: new Date(end_at).toISOString(),
   }));
+
+/** 画面を開いたときに読む、最後の保存日時。 */
+const openedWith = (rows: readonly { updated_at: string }[]) =>
+  findLastSavedAt(rows.map(({ updated_at }) => ({ updatedAt: updated_at })));
+
+const CONFLICT = {
+  success: false,
+  error: {
+    message:
+      'ほかの画面で先に保存されています。ページを開き直して、最新の内容を確かめてください',
+  },
+};
 
 /** セッションの行・参加者に、提出されたスケジュールと確定した日程を足して、作成者の JWT で読み直す。 */
 const scheduleReader = (
@@ -116,6 +130,7 @@ const submitByRpc = (
   sessionId: string,
   userId: string,
   timeBlocks: readonly AvailabilityTimeBlockInput[],
+  lastSavedAt?: string | null,
 ) =>
   actors[operator].client.rpc('replace_availability_time_blocks', {
     p_session_id: sessionId,
@@ -124,6 +139,10 @@ const submitByRpc = (
       availabilityTimeBlockId: ulid(),
       ...timeBlock,
     })),
+    // 省くと、先に保存されていないかを確かめない
+    ...(lastSavedAt === undefined
+      ? {}
+      : { p_last_saved_at: toLastSavedAtArgument(lastSavedAt) }),
   });
 
 /** 提出されたスケジュールの表に直接書き込もうとして、3つとも権限で拒否されることを確かめる。 */
@@ -226,10 +245,18 @@ describe.sequential('スケジュールの提出の規則', () => {
             expect(others).toHaveLength(2);
 
             for (const timeBlocks of [[SAVED, CHANGED], [CHANGED], []]) {
+              const lastSavedAt = openedWith(
+                (await read()).availability.filter(
+                  ({ user_id }) => user_id === userId,
+                ),
+              );
               vi.mocked(revalidatePath).mockClear();
               expect(
                 await as(variant, () =>
-                  saveAvailabilityTimeBlocksAction(sessionId, { timeBlocks }),
+                  saveAvailabilityTimeBlocksAction(sessionId, {
+                    timeBlocks,
+                    lastSavedAt,
+                  }),
                 ),
               ).toMatchObject({ success: true });
               const saved = await read();
@@ -286,6 +313,7 @@ describe.sequential('スケジュールの提出の規則', () => {
             await as('anonymous', () =>
               saveAvailabilityTimeBlocksAction(sessionId, {
                 timeBlocks: [CHANGED],
+                lastSavedAt: openedWith(initial.availability),
               }),
             ),
           ).toEqual({ success: false, error: LOGIN_REQUIRED });
@@ -330,6 +358,7 @@ describe.sequential('スケジュールの提出の規則', () => {
               await as('outsider', () =>
                 saveAvailabilityTimeBlocksAction(sessionId, {
                   timeBlocks: [CHANGED],
+                  lastSavedAt: openedWith(initial.availability),
                 }),
               ),
             ).toEqual({
@@ -442,6 +471,7 @@ describe.sequential('スケジュールの提出の規則', () => {
               await as('confirmed-player', () =>
                 saveAvailabilityTimeBlocksAction(sessionId, {
                   timeBlocks: [CHANGED],
+                  lastSavedAt: openedWith(initial.availability),
                 }),
               ),
             ).toEqual({
@@ -685,6 +715,7 @@ describe.sequential('日程の確定の規則', () => {
               await as(variant, () =>
                 confirmScheduleTimeBlocksAction(sessionId, {
                   timeBlocks: [CHANGED],
+                  lastSavedAt: openedWith(initial.schedule),
                 }),
               ),
             ).toEqual({
@@ -760,6 +791,7 @@ describe.sequential('日程の確定の規則', () => {
                 await as(variant, () =>
                   confirmScheduleTimeBlocksAction(sessionId, {
                     timeBlocks: [CHANGED],
+                    lastSavedAt: openedWith(initial.schedule),
                   }),
                 ),
               ).toEqual({
@@ -818,6 +850,7 @@ describe.sequential('日程の確定の規則', () => {
             await as('creator-only', () =>
               confirmScheduleTimeBlocksAction(sessionId, {
                 timeBlocks: [CHANGED, earliest, SAVED],
+                lastSavedAt: openedWith(initial.schedule),
               }),
             ),
           ).toMatchObject({ success: true });
@@ -894,6 +927,7 @@ describe.sequential('時間帯の形と置き換えの不変条件', () => {
               await adjusting.as('creator-only', () =>
                 saveAvailabilityTimeBlocksAction(adjusting.sessionId, {
                   timeBlocks: [SAVED, broken],
+                  lastSavedAt: openedWith(initial.adjusting.availability),
                 }),
               ),
             ).toMatchObject({ success: false });
@@ -901,6 +935,7 @@ describe.sequential('時間帯の形と置き換えの不変条件', () => {
               await preparing.as('creator-only', () =>
                 confirmScheduleTimeBlocksAction(preparing.sessionId, {
                   timeBlocks: [SAVED, broken],
+                  lastSavedAt: openedWith(initial.preparing.schedule),
                 }),
               ),
             ).toMatchObject({ success: false });
@@ -948,6 +983,179 @@ describe.sequential('時間帯の形と置き換えの不変条件', () => {
           }
           completeIntegrationCheck(evidence, SUBMIT, 'validation');
           completeIntegrationCheck(evidence, CONFIRM, 'validation');
+          completeIntegrationCheck(evidence, CONFIRM_RPC, 'atomicity');
+        },
+      );
+    },
+  );
+});
+
+describe.sequential('ほかの画面で先に保存されていたとき', () => {
+  test(
+    '提出画面を開いたあとに別の画面で保存されていたら、後の保存は記録されず、先に保存したスケジュールが残る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-schedule-submit-conflict',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const EMPTY = 'まだ提出していない卓';
+      await withSessions(
+        context,
+        'confirmed-player',
+        [
+          {
+            session_name: NAME,
+            participants: [KEEPER, PLAYER],
+            availability: [submitted('confirmed-player')],
+          },
+          { session_name: EMPTY, participants: [KEEPER, PLAYER] },
+        ],
+        async (fixture, evidence) => {
+          const userId = fixture.actors['confirmed-player'].identity.appUserId;
+          const LATER = block('2099-01-12', '13:00', '17:00');
+          for (const name of [NAME, EMPTY]) {
+            const { sessionId, read, as } = scheduleReader(fixture, name);
+            const save = (
+              timeBlocks: AvailabilityTimeBlockInput[],
+              lastSavedAt: string | null,
+            ) =>
+              saveAvailabilityTimeBlocksAction(sessionId, {
+                timeBlocks,
+                lastSavedAt,
+              });
+            const opened = openedWith((await read()).availability);
+
+            expect(
+              await as('confirmed-player', () => save([CHANGED], opened)),
+            ).toMatchObject({ success: true });
+            const first = await read();
+            // 空にする保存も、先の保存を消さない。
+            for (const timeBlocks of [[LATER], []]) {
+              vi.mocked(revalidatePath).mockClear();
+              expect(
+                await as('confirmed-player', () => save(timeBlocks, opened)),
+              ).toEqual(CONFLICT);
+              expect(await read()).toEqual(first);
+              expect(revalidatePath).not.toHaveBeenCalled();
+            }
+
+            // 同じ内容を開いた保存がいくつ重なっても、通るのは1つだけ。
+            const reopened = openedWith(first.availability);
+            const days = [12, 13, 14, 15, 16, 17, 18, 19].map((day) =>
+              block(`2099-01-${day}`, '13:00', '17:00'),
+            );
+            const results = await Promise.all(
+              days.map((day) =>
+                submitByRpc(
+                  fixture,
+                  'confirmed-player',
+                  sessionId,
+                  userId,
+                  [day],
+                  reopened,
+                ),
+              ),
+            );
+            const winners = days.filter((_, index) =>
+              isNil(results[index]?.error),
+            );
+            expect(winners).toHaveLength(1);
+            expect(
+              results.flatMap(({ error }) => (isNil(error) ? [] : error.code)),
+            ).toEqual(days.slice(1).map(() => SAVED_ELSEWHERE));
+            const second = await read();
+            expect(rangesOf(second.availability)).toEqual(winners);
+
+            // すべて消したあとも、消す前に開いた画面からは保存できない。
+            const beforeClear = openedWith(second.availability);
+            expect(
+              await as('confirmed-player', () => save([], beforeClear)),
+            ).toMatchObject({ success: true });
+            expect(
+              await as('confirmed-player', () => save([LATER], beforeClear)),
+            ).toEqual(CONFLICT);
+            expect((await read()).availability).toEqual([]);
+          }
+          completeIntegrationCheck(evidence, SUBMIT, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '確定画面を開いたあとに別の主催者が確定していたら、後の確定は保存されず、先に確定した日程が残る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-schedule-confirm-conflict',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const CONFIRMED = '日程が確定した卓';
+      await withSessions(
+        context,
+        'creator-only',
+        [
+          {
+            session_name: NAME,
+            session_phase: 'PREPARATION',
+            participants: [KEEPER, PLAYER],
+          },
+          {
+            session_name: CONFIRMED,
+            session_phase: 'PREPARATION',
+            participants: [KEEPER, PLAYER],
+            ...CONFIRMED_SCHEDULE,
+          },
+        ],
+        async (fixture, evidence) => {
+          const LATER = block('2099-01-12', '13:00', '17:00');
+          for (const name of [NAME, CONFIRMED]) {
+            const { sessionId, read, as } = scheduleReader(fixture, name);
+            const confirm = (
+              timeBlock: AvailabilityTimeBlockInput,
+              lastSavedAt: string | null,
+            ) =>
+              confirmScheduleTimeBlocksAction(sessionId, {
+                timeBlocks: [timeBlock],
+                lastSavedAt,
+              });
+            const opened = openedWith((await read()).schedule);
+
+            expect(
+              await as('keeper-only', () => confirm(CHANGED, opened)),
+            ).toMatchObject({ success: true });
+            const first = await read();
+            vi.mocked(revalidatePath).mockClear();
+            expect(
+              await as('creator-only', () => confirm(LATER, opened)),
+            ).toEqual(CONFLICT);
+            expect(await read()).toEqual(first);
+            expect(revalidatePath).not.toHaveBeenCalled();
+
+            // 開き直した2つの確定が重なっても、通るのは1つだけ。
+            const reopened = openedWith(first.schedule);
+            const results = await as('creator-only', () =>
+              Promise.all([confirm(SAVED, reopened), confirm(LATER, reopened)]),
+            );
+            expect(results.filter(({ success }) => success)).toHaveLength(1);
+            expect(results).toContainEqual(CONFLICT);
+            const winner = results[0].success ? SAVED : LATER;
+            const second = await read();
+            expect(rangesOf(second.schedule)).toEqual([winner]);
+            expect(Date.parse(second.session.schedule_date ?? '')).toBe(
+              Date.parse(winner.startAt),
+            );
+          }
+          completeIntegrationCheck(evidence, CONFIRM, 'persist');
           completeIntegrationCheck(evidence, CONFIRM_RPC, 'atomicity');
         },
       );

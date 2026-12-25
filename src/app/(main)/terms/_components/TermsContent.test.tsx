@@ -57,6 +57,20 @@ describe('TermsContent', () => {
   );
 
   it(
+    'ログイン・利用登録・シナリオの登録の手続を続けると、同意したことになると表示する',
+    { meta: { criteria: ['terms.content.consent-scenes'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('本規約への同意').getByText(
+          /ログイン、利用登録またはシナリオの登録の画面で.*手続を続けることにより、本規約に同意する/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
     '権利者の許諾なく文章や画像を登録してはならないことを表示する',
     { meta: { criteria: ['terms.content.copyright'] } },
     () => {
@@ -65,6 +79,20 @@ describe('TermsContent', () => {
       expect(
         getSection('禁止事項').getByText(
           /権利者の許諾を得ずに.*文章、画像その他の著作物を登録/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '掲載物の権利の持ち主と、外で使うときは法令で認められる場合を除き許諾が要ることを表示する',
+    { meta: { criteria: ['terms.content.rights'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('本サービスの内容および料金').getByText(
+          /運営者または各権利者に帰属します。.*法令で認められる場合を除き、権利者の許諾なく、.*本サービスの外で利用してはなりません/,
         ),
       ).toBeVisible();
     },

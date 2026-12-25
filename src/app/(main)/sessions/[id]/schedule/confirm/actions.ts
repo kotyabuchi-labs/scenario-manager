@@ -60,7 +60,7 @@ export const confirmScheduleTimeBlocksAction = async (
     const result = await replaceConfirmedScheduleTimeBlocks(
       sessionId,
       userId,
-      parsed.data.timeBlocks,
+      parsed.data,
     );
     if (!result.success) {
       return err(toActionFailure(result.error, failureMessage));

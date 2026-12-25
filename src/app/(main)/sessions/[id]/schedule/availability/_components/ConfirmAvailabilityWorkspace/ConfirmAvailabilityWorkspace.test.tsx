@@ -303,9 +303,10 @@ describe('日程の確定の作業面', () => {
     expect(editor).toHaveAttribute('aria-busy', 'false');
     expect(selection).toHaveAttribute('aria-busy', 'false');
 
-    expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith([
-      { startAt: expect.any(String), endAt: expect.any(String) },
-    ]);
+    expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith(
+      [{ startAt: expect.any(String), endAt: expect.any(String) }],
+      expect.any(String),
+    );
     expect(await bar.findByText('確定日程を保存しました。')).toBe(
       bar.getByRole('status'),
     );

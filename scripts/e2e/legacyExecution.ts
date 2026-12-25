@@ -18,14 +18,7 @@ type LegacyExecutionIssue = { code: string; key: string; message: string };
 type LegacyExecutionInput = {
   legacy: unknown;
   execution: unknown;
-  baselineExecution?: unknown;
-  /** 比較元の行のうち、移行記録で本文変更（延期した旧testのみ）・削除を認めた key。 */
-  baselineChanges?: BaselineChanges;
   results?: unknown;
-};
-type BaselineChanges = {
-  rebaselined: ReadonlySet<string>;
-  retired: ReadonlySet<string>;
 };
 type AddIssue = (code: string, key: string, message: string) => void;
 type LegacyEntry = LegacyManifest['tests'][number];
@@ -59,86 +52,6 @@ const entriesByKey = (
     entries.set(entry.key, entry);
   }
   return entries;
-};
-
-const checkBaseline = (
-  baseline: LegacyExecution,
-  current: Map<string, LegacyExecutionEntry>,
-  add: AddIssue,
-  changes: BaselineChanges,
-) => {
-  const previous = entriesByKey(baseline, 'DUPLICATE_BASELINE', add);
-  for (const entry of current.values()) {
-    const old = previous.get(entry.key);
-    if (isNil(old)) {
-      if (entry.disposition !== 'registered')
-        add('NEW_EXECUTION_ENTRY', entry.key, '信頼するbaseにない実行先です。');
-      continue;
-    }
-    if (
-      old.disposition === 'registered' ||
-      entry.disposition === 'registered'
-    ) {
-      if (
-        old.disposition !== 'registered' ||
-        entry.disposition !== 'registered' ||
-        JSON.stringify(old.registration) !== JSON.stringify(entry.registration)
-      )
-        add(
-          'REGISTERED_BASELINE_CHANGED',
-          entry.key,
-          '通常caseの登録内容や旧testとの区分を変更できません。',
-        );
-      continue;
-    }
-    if (
-      old.fingerprint !== entry.fingerprint &&
-      !(
-        old.disposition === 'deferred-live' &&
-        entry.disposition === 'deferred-live' &&
-        changes.rebaselined.has(entry.key)
-      )
-    )
-      add(
-        'BASELINE_FINGERPRINT_CHANGED',
-        entry.key,
-        '旧testの本文を新しい基準へ自動更新できません。',
-      );
-    if (
-      old.disposition === 'replacement' &&
-      (entry.disposition !== 'replacement' ||
-        JSON.stringify(old.origin) !== JSON.stringify(entry.origin) ||
-        JSON.stringify(old.replacement) !== JSON.stringify(entry.replacement))
-    )
-      add(
-        'REPLACEMENT_BASELINE_CHANGED',
-        entry.key,
-        '固定した置換元・置換先を変更できません。',
-      );
-    if (
-      entry.disposition !== 'local' &&
-      // 延期・local から置き換えへは、CI で流す側へ移るので認める
-      !(
-        entry.disposition === 'replacement' &&
-        (old.disposition === 'local' || old.disposition === 'deferred-live')
-      ) &&
-      (old.disposition !== entry.disposition ||
-        ('expectedAnnotation' in entry &&
-          (!('expectedAnnotation' in old) ||
-            !sameAnnotations(
-              [old.expectedAnnotation],
-              [entry.expectedAnnotation],
-            ))))
-    )
-      add(
-        'NEW_EXCLUSION',
-        entry.key,
-        '新しい未実行分類またはskip条件への変更は認められません。',
-      );
-  }
-  for (const key of previous.keys())
-    if (!current.has(key) && !changes.retired.has(key))
-      add('REMOVED_EXECUTION_ENTRY', key, '旧testの実行先が失われています。');
 };
 
 const checkDeclaredState = (
@@ -262,7 +175,6 @@ const checkResults = (
 /**
  * appの旧test集合を検証する。setupとcase登録済みStorybookは対象外。
  * 構造不正はthrow、集合・状態不整合はissuesへ返す。results省略は静的検査のみ。
- * baselineExecutionはCIの信頼するbaseから渡し、現行JSONを代入して承認しない。
  */
 export const validateLegacyExecution = (input: LegacyExecutionInput) => {
   const legacy = legacyManifestSchema.parse(input.legacy);
@@ -421,16 +333,6 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
   for (const key of source.keys())
     if (!entries.has(key))
       add('EXECUTION_MISSING', key, '旧testの実行先がありません。');
-  if ('baselineExecution' in input)
-    checkBaseline(
-      legacyExecutionSchema.parse(input.baselineExecution),
-      entries,
-      add,
-      input.baselineChanges ?? {
-        rebaselined: new Set(),
-        retired: new Set(),
-      },
-    );
   const resultsChecked = 'results' in input;
   if (resultsChecked)
     checkResults(

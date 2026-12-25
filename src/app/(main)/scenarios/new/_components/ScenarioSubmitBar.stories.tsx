@@ -25,7 +25,7 @@ export const Default: Story = {
     await expect(
       canvas.getByRole('button', { name: '登録する' }),
     ).toHaveAccessibleDescription(
-      'シナリオ名・ゲームシステム・ハンドアウト形式を入力してください',
+      /^シナリオ名・ゲームシステム・ハンドアウト形式を入力してください/,
     );
   },
 };

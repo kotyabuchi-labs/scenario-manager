@@ -276,6 +276,7 @@ describe('スケジュールの提出画面', () => {
         timeBlocks: [
           { startAt: toUtc('12-12T13:00'), endAt: toUtc('12-12T16:00') },
         ],
+        lastSavedAt: null,
       });
 
       response.resolve(ok([SAVED_ROW]));
@@ -287,6 +288,15 @@ describe('スケジュールの提出画面', () => {
       // 保存したあとに時間帯を変えると、また押せる
       await user.click(day(/^12\/12 .*を削除$/));
       expect(saveButton()).toBeEnabled();
+
+      // 続けて保存するときは、いまの保存を最後の保存として送る
+      await user.click(saveButton());
+      await waitFor(() =>
+        expect(saveAction).toHaveBeenLastCalledWith(sessionId, {
+          timeBlocks: [],
+          lastSavedAt: SAVED_ROW.updatedAt,
+        }),
+      );
     },
   );
 

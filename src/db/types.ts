@@ -1278,7 +1278,12 @@ export type Database = {
         Returns: undefined;
       };
       replace_availability_time_blocks: {
-        Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
+        Args: {
+          p_last_saved_at?: string;
+          p_session_id: string;
+          p_time_blocks: Json;
+          p_user_id: string;
+        };
         Returns: {
           availability_time_block_id: string;
           created_at: string;
@@ -1298,6 +1303,7 @@ export type Database = {
       replace_confirmed_schedule_time_blocks: {
         Args: {
           p_actor_user_id: string;
+          p_last_saved_at?: string;
           p_schedule_date: string;
           p_session_id: string;
           p_time_blocks: Json;

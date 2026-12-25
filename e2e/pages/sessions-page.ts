@@ -107,6 +107,28 @@ export class SessionsPage extends BasePage {
       .waitFor();
   }
 
+  /** 開いている画面から、メニューのリンクで個人の一覧へ移る。読み込み済みの一覧を持ったまま移れる */
+  async openPersonalFromMenu() {
+    await this.page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'セッション', exact: true })
+      .filter({ visible: true })
+      .click();
+    await expect(this.page).toHaveURL(
+      ({ pathname }) => pathname === '/sessions',
+    );
+  }
+
+  /** 個人の一覧の区画（「参加予定」など）の中の、1つのセッションのカード */
+  upcomingCard(section: '参加予定' | '日程調整・募集中', sessionName: string) {
+    return this.listPane
+      .getByRole('region', { name: section, exact: true })
+      .getByRole('article')
+      .filter({
+        has: this.page.getByRole('link', { name: sessionName, exact: true }),
+      });
+  }
+
   /** 狭い画面ではシートを開いて履歴リンクを表示する。 */
   async showHistoryLink() {
     const link = this.page

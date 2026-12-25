@@ -40,13 +40,18 @@ test(
       exact: true,
     });
 
-    await test.step('一覧に戻る・キャンセルのリンクの行き先', async () => {
+    await test.step('一覧に戻る・キャンセル・利用規約のリンクの行き先', async () => {
       await expect(
         sidebar.getByRole('link', { name: '一覧に戻る', exact: true }),
       ).toHaveAttribute('href', '/scenarios');
       await expect(
         form.getByRole('link', { name: 'キャンセル', exact: true }),
       ).toHaveAttribute('href', '/scenarios');
+      const terms = form.getByRole('link', {
+        name: /^利用規約\s*（新しいタブで開く）$/,
+      });
+      await expect(terms).toHaveAttribute('href', '/terms');
+      await expect(terms).toHaveAttribute('target', '_blank');
     });
 
     await test.step('目次の項目を押すと、その節まで表示が移り、今いる節になる', async () => {
@@ -88,7 +93,7 @@ test(
       const submit = form.getByRole('button', { name: '登録する' });
       await expect(submit).toHaveAttribute('aria-disabled', 'true');
       await expect(submit).toHaveAccessibleDescription(
-        'シナリオ名・ゲームシステム・ハンドアウト形式を入力してください',
+        /^シナリオ名・ゲームシステム・ハンドアウト形式を入力してください/,
       );
 
       await form
@@ -111,7 +116,7 @@ test(
       await handout.locator('label').filter({ hasText: '秘匿' }).click();
       await expect(handout.getByRole('radio', { name: /秘匿/ })).toBeChecked();
       await expect(submit).toHaveAccessibleDescription(
-        '必須項目はすべて入力済みです',
+        /^必須項目はすべて入力済みです/,
       );
       await expect(submit).not.toHaveAttribute('aria-disabled', 'true');
     });

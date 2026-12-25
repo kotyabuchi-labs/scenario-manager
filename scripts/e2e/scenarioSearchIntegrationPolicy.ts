@@ -201,6 +201,10 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   },
   'session-schedule-confirm-date': { 'creator-only': 'creator-only' },
   'session-schedule-grid-atomic': { 'creator-only': 'creator-only' },
+  'session-schedule-submit-conflict': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-conflict': { 'creator-only': 'creator-only' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */
