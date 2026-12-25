@@ -4,14 +4,14 @@ import { z } from 'zod';
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
 import {
-  assertNoLeftoverLegacyState,
-  withLegacyContext,
-} from '../../e2e/fixtures/legacyContext';
-import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
+  assertNoLeftoverSharedSeedState,
+  withSharedSeedContext,
+} from '../../e2e/fixtures/sharedSeedContext';
+import { prepareSharedSeed } from '../../e2e/fixtures/sharedSeedPrepare';
 import {
-  cleanupLegacyPreferences,
-  cleanupLegacySessions,
-} from '../../e2e/fixtures/legacySessionCleanup';
+  cleanupSharedSeedPreferences,
+  cleanupSharedSeedSessions,
+} from '../../e2e/fixtures/sharedSeedSessionCleanup';
 import {
   localCommandEnvironment,
   runLocalCommand,
@@ -48,7 +48,7 @@ import type {
   FixtureActor,
   FixtureCleanup,
 } from '../../e2e/fixtures/fixtureSchema';
-import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
+import type { SharedSeedProject } from '../../e2e/fixtures/sharedSeedSchema';
 import type { LegacyResult } from './legacyResults';
 import type { LegacySelectionInput } from './legacySelection';
 import type { VerificationAppBuild } from './verificationAppBuild';
@@ -62,12 +62,16 @@ const SCENARIO_FILTER_TAG_CASES = new Set([
   'scenario-filter-controls-layout',
 ]);
 
-type LegacyProgress = { project: LegacyProject; phase: string; runId?: string };
+type LegacyProgress = {
+  project: SharedSeedProject;
+  phase: string;
+  runId?: string;
+};
 
 /** projectごとに空DB・actor・stateを作り、借りたビルドで起動したappの終了と環境の後始末を待つ。 */
 export const runLegacyProject = async (
   root: string,
-  input: LegacySelectionInput & { project: LegacyProject },
+  input: LegacySelectionInput & { project: SharedSeedProject },
   appBuild: VerificationAppBuild,
   signal: AbortSignal,
   onProgress?: (value: LegacyProgress) => void,
@@ -109,7 +113,7 @@ export const runLegacyProject = async (
       // 表示失敗で所有stackの後始末を中断しない。
     }
   };
-  assertNoLeftoverLegacyState(root);
+  assertNoLeftoverSharedSeedState(root);
   await verification?.checkpoint('before-environment');
   const environment = await probeEnvironment(
     root,
@@ -146,10 +150,10 @@ export const runLegacyProject = async (
           journal = await createFixtureJournal(connection, {
             project: input.project,
             workerIndex: 0,
-            caseId: 'legacy-suite',
+            caseId: 'shared-seed-suite',
             retry: 0,
           });
-          const seed = await prepareLegacySeed(connection, journal, {
+          const seed = await prepareSharedSeed(connection, journal, {
             shouldSeedScenarioFilterTag: selection.entries.some(
               (entry) =>
                 entry.file === 'e2e/scenarios/filter.spec.ts' &&
@@ -157,7 +161,7 @@ export const runLegacyProject = async (
             ),
           });
           state.actor = seed.actor.identity;
-          await withLegacyContext(
+          await withSharedSeedContext(
             connection,
             journal,
             seed.actor,
@@ -198,7 +202,7 @@ export const runLegacyProject = async (
                           cli,
                           'test',
                           '--config',
-                          'playwright.legacy-local.config.ts',
+                          'playwright.shared-seed.config.ts',
                           '--test-list',
                           listFile,
                         ],
@@ -211,8 +215,8 @@ export const runLegacyProject = async (
                               ? {}
                               : verificationEnvironment(verification.context)),
                             SCENARIO_E2E_CREDENTIALS: credentialsFile,
-                            SCENARIO_E2E_LEGACY_CONTEXT: contextFile,
-                            SCENARIO_E2E_LEGACY_PROJECT: input.project,
+                            SCENARIO_E2E_SHARED_SEED_CONTEXT: contextFile,
+                            SCENARIO_E2E_SHARED_SEED_PROJECT: input.project,
                           },
                           signal: app.signal,
                           onClose: verification?.onExit,
@@ -254,8 +258,8 @@ export const runLegacyProject = async (
               } finally {
                 progress('ui-cleanup');
                 for (const cleanup of [
-                  cleanupLegacySessions,
-                  cleanupLegacyPreferences,
+                  cleanupSharedSeedSessions,
+                  cleanupSharedSeedPreferences,
                 ]) {
                   try {
                     await cleanup(connection, context);

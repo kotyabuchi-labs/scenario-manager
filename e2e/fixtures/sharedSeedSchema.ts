@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { fixtureActorSchema, fixtureOwnerSchema } from './fixtureSchema';
 
-export const LEGACY_STATE_FILE = 'e2e/.auth/user.json';
+export const SHARED_SEED_STATE_FILE = 'e2e/.auth/user.json';
 
-export const legacyProjectSchema = z.enum([
+export const sharedSeedProjectSchema = z.enum([
   'chromium',
   'mobile-chrome',
   'chromium-auth',
@@ -16,19 +16,19 @@ export const legacyProjectSchema = z.enum([
  * ログインの構成は共有の利用者とテスト間の順序に頼るため1本ずつ流す。
  * 2 は CI（4 vCPU）で Next と Supabase を同じ機械に載せたまま流せる数（isolated と同じ）。
  */
-export const LEGACY_WORKERS = {
+export const SHARED_SEED_WORKERS = {
   chromium: 2,
   'mobile-chrome': 2,
   'chromium-auth': 1,
   'mobile-chrome-auth': 1,
-} as const satisfies Record<z.infer<typeof legacyProjectSchema>, number>;
+} as const satisfies Record<z.infer<typeof sharedSeedProjectSchema>, number>;
 
-export const legacyContextSchema = z.strictObject({
+export const sharedSeedContextSchema = z.strictObject({
   schemaVersion: z.literal(1),
   owner: fixtureOwnerSchema.extend({
-    project: legacyProjectSchema,
+    project: sharedSeedProjectSchema,
     workerIndex: z.literal(0),
-    caseId: z.literal('legacy-suite'),
+    caseId: z.literal('shared-seed-suite'),
     retry: z.literal(0),
   }),
   ownerTag: z.string().regex(/^[a-f0-9]{64}$/),
@@ -39,6 +39,6 @@ export const legacyContextSchema = z.strictObject({
   stateHash: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
-type LegacyProject = z.infer<typeof legacyProjectSchema>;
-type LegacyContext = z.infer<typeof legacyContextSchema>;
-export type { LegacyProject, LegacyContext };
+type SharedSeedProject = z.infer<typeof sharedSeedProjectSchema>;
+type SharedSeedContext = z.infer<typeof sharedSeedContextSchema>;
+export type { SharedSeedProject, SharedSeedContext };

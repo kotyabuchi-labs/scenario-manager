@@ -6,13 +6,13 @@ import {
   fixtureResourceKey,
   legacyFilterTagName,
 } from '../../e2e/fixtures/fixtureSchema';
-import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
+import { prepareSharedSeed } from '../../e2e/fixtures/sharedSeedPrepare';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
 
 afterEach(() => vi.unstubAllGlobals());
 
 const setup = () => {
-  const context = fixtureContext(0, 'legacy-suite');
+  const context = fixtureContext(0, 'shared-seed-suite');
   const api = mockFixtureApi(context.events);
   // 既存fixture APIへ、seedが既存所有行を更新するPATCHだけを追加する。
   const patch: NonNullable<typeof api.controls.intercept> = ({
@@ -41,10 +41,10 @@ const setup = () => {
   return { ...context, api, patch };
 };
 
-describe('legacy suiteのproject所有seed', () => {
+describe('共有 seed のproject所有seed', () => {
   it('4actor・参加session・21シナリオ・未投票feedbackを一意namespaceで作る', async () => {
     const value = setup();
-    const result = await prepareLegacySeed(value.connection, value.journal);
+    const result = await prepareSharedSeed(value.connection, value.journal);
     expect(result.journal).toBe(value.journal);
     expect(result.actor).toBe(result.actors['creator-only']);
     expect(result.namespace).toBe(`legacy-${value.journal.ownerTag}`);
@@ -110,7 +110,7 @@ describe('legacy suiteのproject所有seed', () => {
     const value = setup();
     const unrelated = { tag_id: 'other-id', name: '別タグ' };
     value.api.rows.set('tags', [unrelated]);
-    const result = await prepareLegacySeed(value.connection, value.journal, {
+    const result = await prepareSharedSeed(value.connection, value.journal, {
       shouldSeedScenarioFilterTag: true,
     });
     const name = legacyFilterTagName(value.journal.ownerTag);
@@ -161,7 +161,7 @@ describe('legacy suiteのproject所有seed', () => {
       return value.patch(request);
     };
     await expect(
-      prepareLegacySeed(value.connection, value.journal, {
+      prepareSharedSeed(value.connection, value.journal, {
         shouldSeedScenarioFilterTag: true,
       }),
     ).rejects.toThrow('作成');
@@ -199,7 +199,7 @@ describe('legacy suiteのproject所有seed', () => {
       });
     value.journal.snapshot = () => snapshot;
     await expect(
-      prepareLegacySeed(value.connection, value.journal),
+      prepareSharedSeed(value.connection, value.journal),
     ).rejects.toThrow('所有journal');
     expect(value.api.requests).toEqual([]);
   });
@@ -231,7 +231,7 @@ describe('legacy suiteのproject所有seed', () => {
       return value.patch(request);
     };
     await expect(
-      prepareLegacySeed(value.connection, value.journal),
+      prepareSharedSeed(value.connection, value.journal),
     ).rejects.toThrow('作成');
     const last = value.journal.snapshot().resources.at(-1);
     expect(last).toMatchObject({
@@ -250,7 +250,7 @@ describe('legacy suiteのproject所有seed', () => {
       await original(resource);
     });
     await expect(
-      prepareLegacySeed(value.connection, value.journal),
+      prepareSharedSeed(value.connection, value.journal),
     ).rejects.toThrow('reserve failed');
     expect(value.api.rows.get('feedbacks')).toBeUndefined();
     expect(value.api.rows.get('scenarios')).toHaveLength(21);

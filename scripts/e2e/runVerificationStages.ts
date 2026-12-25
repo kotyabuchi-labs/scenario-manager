@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import { toPublicEnvironmentFailure } from './environmentStartFailure';
 import { planGateRun, reportGateStage, reportGateStep } from './gateQueue';
 import { readArtifact } from './ledgerArtifacts';
@@ -53,7 +53,7 @@ export const runVerificationStages = async (input: {
     { id: 'integration', profile: 'integration', kind: 'integration' as const },
     { id: 'storybook', profile: 'storybook', kind: 'storybook' as const },
     { id: 'isolated', profile: 'isolated', kind: 'schedule' as const },
-    ...legacyProjectSchema.options.map((project) => ({
+    ...sharedSeedProjectSchema.options.map((project) => ({
       id: `app-${project}`,
       profile: 'app',
       kind: 'legacy' as const,
@@ -298,22 +298,23 @@ export const runVerificationStages = async (input: {
 
       if (hasLegacy && !isNil(appBuild)) {
         announce('app', dockerSignal);
-        const selectedProjects = legacyProjectSchema.options.filter((project) =>
-          selectedDefinitions.some(
-            (definition) =>
-              'project' in definition && definition.project === project,
-          ),
+        const selectedProjects = sharedSeedProjectSchema.options.filter(
+          (project) =>
+            selectedDefinitions.some(
+              (definition) =>
+                'project' in definition && definition.project === project,
+            ),
         );
         const legacy = await runLegacy(root, [], {
           appBuild,
-          ...(selectedProjects.length === legacyProjectSchema.options.length
+          ...(selectedProjects.length === sharedSeedProjectSchema.options.length
             ? {}
             : { verifiedProjects: selectedProjects }),
           verification: (project) =>
             hooksFor(stageFor(`app-${project}`), dockerSignal),
         });
         const expectedStatus =
-          selectedProjects.length === legacyProjectSchema.options.length
+          selectedProjects.length === sharedSeedProjectSchema.options.length
             ? 'passed'
             : 'verified-subset-passed';
         const hasCompleteLegacyResult =

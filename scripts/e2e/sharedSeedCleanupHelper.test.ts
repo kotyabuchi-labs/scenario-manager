@@ -15,7 +15,7 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co');
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'synthetic-service-role');
   vi.stubEnv('SCENARIO_E2E_RUN_ID', undefined);
-  vi.stubEnv('SCENARIO_E2E_LEGACY_CONTEXT', undefined);
+  vi.stubEnv('SCENARIO_E2E_SHARED_SEED_CONTEXT', undefined);
   vi.stubEnv('SCENARIO_E2E_CREDENTIALS', undefined);
 });
 afterEach(() => {

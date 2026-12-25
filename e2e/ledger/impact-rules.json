@@ -110,7 +110,7 @@
         { "kind": "directory", "path": "e2e/pages" },
         { "kind": "directory", "path": "src/__tests__/helpers" },
         { "kind": "file", "path": "playwright.fixture-check.config.ts" },
-        { "kind": "file", "path": "playwright.legacy-local.config.ts" }
+        { "kind": "file", "path": "playwright.shared-seed.config.ts" }
       ]
     },
     {

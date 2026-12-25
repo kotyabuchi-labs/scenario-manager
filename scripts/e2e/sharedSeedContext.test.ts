@@ -3,15 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCaseActors } from '../../e2e/fixtures/actors';
 import { fixtureOwnerTag } from '../../e2e/fixtures/fixtureManifest';
 import {
-  assertLegacyState,
-  assertNoLeftoverLegacyState,
-  LEGACY_STATE_FILE,
-  legacyAdmin,
-  legacyContextFromEnvironment,
-  readLegacyContext,
-  withLegacyContext,
-} from '../../e2e/fixtures/legacyContext';
-import { legacyContextSchema } from '../../e2e/fixtures/legacySchema';
+  assertNoLeftoverSharedSeedState,
+  assertSharedSeedState,
+  readSharedSeedContext,
+  SHARED_SEED_STATE_FILE,
+  sharedSeedAdmin,
+  sharedSeedContextFromEnvironment,
+  withSharedSeedContext,
+} from '../../e2e/fixtures/sharedSeedContext';
+import { sharedSeedContextSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import { writeEnvironmentCredentials } from './environmentCredentials';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
 
@@ -35,7 +35,7 @@ const setup = async () => {
   roots.push(root);
   const { connection, journal: memoryJournal } = fixtureContext(
     0,
-    'legacy-suite',
+    'shared-seed-suite',
   );
   connection.manifest.repoRoot = root;
   connection.manifest.worktreeRoot = root;
@@ -95,8 +95,8 @@ const setup = async () => {
     journal,
     api,
     actor,
-    stateFile: join(value.root, LEGACY_STATE_FILE),
-    contextFile: join(value.workdir, 'legacy-context.private.json'),
+    stateFile: join(value.root, SHARED_SEED_STATE_FILE),
+    contextFile: join(value.workdir, 'shared-seed-context.private.json'),
   };
 };
 afterEach(() => {
@@ -109,7 +109,7 @@ afterEach(() => {
   }
 });
 
-describe('legacy専用state/contextの所有権と後始末', () => {
+describe('共有 seed 専用の state/contextの所有権と後始末', () => {
   it('実credentialsと固定contextを読め、operation完了まで両fileを保持し返値を返す', async () => {
     const value = await setup();
     let entered = () => {};
@@ -120,17 +120,17 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     const waiting = new Promise<void>((resolve) => {
       finish = resolve;
     });
-    const running = withLegacyContext(
+    const running = withSharedSeedContext(
       value.connection,
       value.journal,
       value.actor,
       async (file, context) => {
         expect(file).toBe(value.contextFile);
         expect(
-          readLegacyContext(value.root, value.credentials, file).context,
+          readSharedSeedContext(value.root, value.credentials, file).context,
         ).toEqual(context);
-        expect(() => assertLegacyState(value.root, context)).not.toThrow();
-        expect(legacyContextSchema.safeParse(context).success).toBe(true);
+        expect(() => assertSharedSeedState(value.root, context)).not.toThrow();
+        expect(sharedSeedContextSchema.safeParse(context).success).toBe(true);
         expect(
           (await readFile(file, 'utf8')).includes(
             value.connection.serviceRoleKey,
@@ -157,11 +157,11 @@ describe('legacy専用state/contextの所有権と後始末', () => {
 
   it('残ったstateがあれば、消さずに削除の手順を示して止める', async () => {
     const value = await setup();
-    expect(() => assertNoLeftoverLegacyState(value.root)).not.toThrow();
+    expect(() => assertNoLeftoverSharedSeedState(value.root)).not.toThrow();
     mkdirSync(dirname(value.stateFile));
     writeFileSync(value.stateFile, 'existing-private-state');
-    expect(() => assertNoLeftoverLegacyState(value.root)).toThrow(
-      `${LEGACY_STATE_FILE} が既にあります。`,
+    expect(() => assertNoLeftoverSharedSeedState(value.root)).toThrow(
+      `${SHARED_SEED_STATE_FILE} が既にあります。`,
     );
     expect(readFileSync(value.stateFile, 'utf8')).toBe(
       'existing-private-state',
@@ -174,13 +174,13 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     writeFileSync(value.stateFile, 'existing-private-state');
     const operation = vi.fn(async () => {});
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
         operation,
       ),
-    ).rejects.toThrow('legacy実行');
+    ).rejects.toThrow('共有 seed の実行');
     expect(operation).not.toHaveBeenCalled();
     expect(
       (await readFile(value.stateFile, 'utf8')) === 'existing-private-state',
@@ -193,13 +193,13 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     writeFileSync(value.contextFile, 'existing-private-context');
     const operation = vi.fn(async () => {});
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
         operation,
       ),
-    ).rejects.toThrow('legacy実行');
+    ).rejects.toThrow('共有 seed の実行');
     expect(operation).not.toHaveBeenCalled();
     expect(existsSync(value.stateFile)).toBe(false);
     expect(
@@ -210,7 +210,7 @@ describe('legacy専用state/contextの所有権と後始末', () => {
 
   it('operationが失敗しても両fileを削除し生のprivate errorを表題へ出さない', async () => {
     const value = await setup();
-    const running = withLegacyContext(
+    const running = withSharedSeedContext(
       value.connection,
       value.journal,
       value.actor,
@@ -218,7 +218,7 @@ describe('legacy専用state/contextの所有権と後始末', () => {
         throw new Error('private-operation-value');
       },
     );
-    await expect(running).rejects.toThrow('legacy実行');
+    await expect(running).rejects.toThrow('共有 seed の実行');
     expect(existsSync(value.stateFile) || existsSync(value.contextFile)).toBe(
       false,
     );
@@ -232,14 +232,14 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     const file = kind === 'state' ? value.stateFile : value.contextFile;
     const other = kind === 'state' ? value.contextFile : value.stateFile;
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
         async (_file, context) => {
           await writeFile(file, 'modified-private-value');
           if (kind === 'state')
-            expect(() => assertLegacyState(value.root, context)).toThrow(
+            expect(() => assertSharedSeedState(value.root, context)).toThrow(
               '変更',
             );
         },
@@ -258,7 +258,7 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     const value = await setup();
     const file = kind === 'state' ? value.stateFile : value.contextFile;
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
@@ -306,7 +306,7 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     }
     const operation = vi.fn(async () => {});
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
@@ -345,7 +345,7 @@ describe('legacy専用state/contextの所有権と後始末', () => {
     if (kind === 'retry') value.journal.owner.retry = 1;
     const operation = vi.fn(async () => {});
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
@@ -359,7 +359,7 @@ describe('legacy専用state/contextの所有権と後始末', () => {
   });
 });
 
-describe('legacy読取設定とactor本人確認', () => {
+describe('共有 seed の読取設定とactor本人確認', () => {
   it.each([
     'tag',
     'lease',
@@ -368,7 +368,7 @@ describe('legacy読取設定とactor本人確認', () => {
     'malformed',
   ] as const)('読取contextの%s不整合を拒否する', async (kind) => {
     const value = await setup();
-    await withLegacyContext(
+    await withSharedSeedContext(
       value.connection,
       value.journal,
       value.actor,
@@ -384,7 +384,7 @@ describe('legacy読取設定とactor本人確認', () => {
           else if (kind === 'malformed') writeFileSync(file, '{invalid');
           else writeFileSync(file, JSON.stringify(changed));
           expect(() =>
-            readLegacyContext(
+            readSharedSeedContext(
               value.root,
               value.credentials,
               kind === 'path' ? join(value.workdir, 'other.json') : file,
@@ -399,25 +399,27 @@ describe('legacy読取設定とactor本人確認', () => {
 
   it('専用runのcontext/credentials欠落を通常helperへfallbackしない', () => {
     vi.stubEnv('SCENARIO_E2E_RUN_ID', '012345abcdef');
-    vi.stubEnv('SCENARIO_E2E_LEGACY_CONTEXT', undefined);
-    expect(() => legacyContextFromEnvironment()).toThrow('legacy設定');
-    vi.stubEnv('SCENARIO_E2E_LEGACY_CONTEXT', '/nonexistent-context');
+    vi.stubEnv('SCENARIO_E2E_SHARED_SEED_CONTEXT', undefined);
+    expect(() => sharedSeedContextFromEnvironment()).toThrow(
+      '共有 seed 専用の設定',
+    );
+    vi.stubEnv('SCENARIO_E2E_SHARED_SEED_CONTEXT', '/nonexistent-context');
     vi.stubEnv('SCENARIO_E2E_CREDENTIALS', undefined);
-    expect(() => legacyContextFromEnvironment()).toThrow('接続設定');
-    vi.stubEnv('SCENARIO_E2E_LEGACY_CONTEXT', undefined);
+    expect(() => sharedSeedContextFromEnvironment()).toThrow('接続設定');
+    vi.stubEnv('SCENARIO_E2E_SHARED_SEED_CONTEXT', undefined);
     vi.stubEnv('SCENARIO_E2E_RUN_ID', undefined);
-    expect(legacyContextFromEnvironment()).toBeUndefined();
+    expect(sharedSeedContextFromEnvironment()).toBeUndefined();
   });
 
   it('本人のAuth UUIDとapp ULIDを実SDK経由で照合する', async () => {
     const value = await setup();
-    await withLegacyContext(
+    await withSharedSeedContext(
       value.connection,
       value.journal,
       value.actor,
       async (_file, context) => {
         await expect(
-          legacyAdmin(value.connection, context),
+          sharedSeedAdmin(value.connection, context),
         ).resolves.toBeDefined();
         const requests = value.api.requests.slice(-2);
         expect(requests[0]?.url.pathname).toBe(
@@ -439,7 +441,7 @@ describe('legacy読取設定とactor本人確認', () => {
     'dbError',
   ] as const)('%s取り違え/エラーを拒否する', async (kind) => {
     const value = await setup();
-    await withLegacyContext(
+    await withSharedSeedContext(
       value.connection,
       value.journal,
       value.actor,
@@ -481,9 +483,9 @@ describe('legacy読取設定とactor本人確認', () => {
           }
           return original?.(request);
         };
-        await expect(legacyAdmin(value.connection, context)).rejects.toThrow(
-          '本人確認',
-        );
+        await expect(
+          sharedSeedAdmin(value.connection, context),
+        ).rejects.toThrow('本人確認');
       },
     );
   });

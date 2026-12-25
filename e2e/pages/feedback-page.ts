@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
+import { sharedSeedContextFromEnvironment } from '../fixtures/sharedSeedContext';
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -67,7 +67,7 @@ export class FeedbackPage extends BasePage {
 
   /** 隔離runnerでは、この実行が所有するseedの投稿だけを選ぶ。 */
   getCardLinkForLegacySeed() {
-    const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+    const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
     return ownerTag
       ? this.feedbackCards.getByRole('link', {
           name: `legacy-${ownerTag} feedback`,

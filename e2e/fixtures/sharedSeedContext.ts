@@ -7,7 +7,10 @@ import {
 } from '../../scripts/e2e/environmentCredentials';
 import { ISOLATED_BASE_URL } from '../isolatedRuntime';
 import { fixtureOwnerTag } from './fixtureManifest';
-import { LEGACY_STATE_FILE, legacyContextSchema } from './legacySchema';
+import {
+  SHARED_SEED_STATE_FILE,
+  sharedSeedContextSchema,
+} from './sharedSeedSchema';
 
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
@@ -26,11 +29,11 @@ import type { FixtureConnection } from '../../scripts/e2e/environmentCredentials
 import type { Database } from '../../src/db/types';
 import type { CaseActors } from './actors';
 import type { FixtureJournal } from './fixtureManifest';
-import type { LegacyContext } from './legacySchema';
+import type { SharedSeedContext } from './sharedSeedSchema';
 
-export { LEGACY_STATE_FILE } from './legacySchema';
+export { SHARED_SEED_STATE_FILE } from './sharedSeedSchema';
 
-const CONTEXT_FILE = 'legacy-context.private.json';
+const CONTEXT_FILE = 'shared-seed-context.private.json';
 const MAX_CONTEXT_BYTES = 16 * 1024;
 const hash = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -38,7 +41,7 @@ const hash = (value: string) =>
 const plainPath = (root: string, file: string) => {
   const physicalRoot = realpathSync(root);
   if (physicalRoot !== resolve(root))
-    throw new Error('legacy作業directoryがsymlinkです。');
+    throw new Error('共有 seed の作業directoryがsymlinkです。');
   const target = resolve(physicalRoot, file);
   const local = relative(physicalRoot, target);
   if (
@@ -47,65 +50,67 @@ const plainPath = (root: string, file: string) => {
     local === '..' ||
     local.startsWith(`..${sep}`)
   )
-    throw new Error('legacy設定が作業directory外です。');
+    throw new Error('共有 seed の設定が作業directory外です。');
   let cursor = physicalRoot;
   for (const segment of local.split(sep)) {
     cursor = join(cursor, segment);
     const stat = lstatSync(cursor);
     if (stat.isSymbolicLink() || realpathSync(cursor) !== cursor)
-      throw new Error('legacy設定のpathが置換されています。');
+      throw new Error('共有 seed の設定のpathが置換されています。');
   }
   return target;
 };
 
 /** 所有環境の秘密設定と固定pathを照合し、既存cloud設定へfallbackしない。 */
-export const readLegacyContext = (
+export const readSharedSeedContext = (
   root: string,
   credentialsFile: string,
   contextFile: string,
 ) => {
   const connection = readEnvironmentCredentials(root, credentialsFile);
   if (resolve(contextFile) !== join(connection.manifest.workdir, CONTEXT_FILE))
-    throw new Error('legacy設定の保存先が一致しません。');
+    throw new Error('共有 seed の設定の保存先が一致しません。');
   const file = plainPath(connection.manifest.worktreeRoot, contextFile);
   const stat = lstatSync(file);
   if (!stat.isFile() || stat.size > MAX_CONTEXT_BYTES)
-    throw new Error('legacy設定の形式が不正です。');
-  let context: LegacyContext;
+    throw new Error('共有 seed の設定の形式が不正です。');
+  let context: SharedSeedContext;
   try {
-    context = legacyContextSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+    context = sharedSeedContextSchema.parse(
+      JSON.parse(readFileSync(file, 'utf8')),
+    );
   } catch {
-    throw new Error('legacy設定を検証できません。');
+    throw new Error('共有 seed の設定を検証できません。');
   }
   if (
     !isDeepStrictEqual(context.owner.lease, connection.lease) ||
     context.ownerTag !== fixtureOwnerTag(context.owner)
   )
-    throw new Error('legacy設定の所有者が一致しません。');
+    throw new Error('共有 seed の設定の所有者が一致しません。');
   return { connection, context };
 };
 
 /** 旧helperが専用runnerから起動された場合だけ所有設定を取得する。 */
-export const legacyContextFromEnvironment = () => {
-  const file = process.env.SCENARIO_E2E_LEGACY_CONTEXT;
+export const sharedSeedContextFromEnvironment = () => {
+  const file = process.env.SCENARIO_E2E_SHARED_SEED_CONTEXT;
   if (isNil(file)) {
     if (!isNil(process.env.SCENARIO_E2E_RUN_ID))
-      throw new Error('専用legacy設定がありません。');
+      throw new Error('共有 seed 専用の設定がありません。');
     return undefined;
   }
   const credentials = process.env.SCENARIO_E2E_CREDENTIALS;
   if (isNil(credentials)) throw new Error('専用接続設定がありません。');
-  return readLegacyContext(process.cwd(), credentials, file);
+  return readSharedSeedContext(process.cwd(), credentials, file);
 };
 
 /** cleanup前に、合成actorのUUID/ULIDとAuth側のowner tagを再確認する。 */
-export const legacyAdmin = async (
+export const sharedSeedAdmin = async (
   connection: FixtureConnection,
-  context: LegacyContext,
+  context: SharedSeedContext,
 ) => {
   assertFixtureConnection(connection);
   if (!isDeepStrictEqual(context.owner.lease, connection.lease))
-    throw new Error('legacy接続の所有者が一致しません。');
+    throw new Error('共有 seed の接続の所有者が一致しません。');
   const client = createClient<Database>(
     connection.manifest.apiUrl,
     connection.serviceRoleKey,
@@ -131,45 +136,48 @@ export const legacyAdmin = async (
     auth.data.user?.app_metadata.e2e_fixture_owner !== context.ownerTag ||
     user.data?.auth_user_id !== context.actor.authUserId
   )
-    throw new Error('legacy actorの本人確認に失敗しました。');
+    throw new Error('共有 seed のactorの本人確認に失敗しました。');
   return client;
 };
 
-export const legacySessionPrefix = (context: LegacyContext) =>
+export const sharedSeedSessionPrefix = (context: SharedSeedContext) =>
   `[E2E:${context.ownerTag.slice(0, 12)}]`;
 
 /** 認証stateの保存値をそのrunで作成したhashと照合する。 */
-export const assertLegacyState = (root: string, context: LegacyContext) => {
-  const file = plainPath(root, LEGACY_STATE_FILE);
+export const assertSharedSeedState = (
+  root: string,
+  context: SharedSeedContext,
+) => {
+  const file = plainPath(root, SHARED_SEED_STATE_FILE);
   if (hash(readFileSync(file, 'utf8')) !== context.stateHash)
-    throw new Error('legacy認証stateが変更されています。');
+    throw new Error('共有 seed の認証stateが変更されています。');
 };
 
 /**
  * 前の実行が同じ場所に残したログイン状態があれば、DB を起動する前に止める。
  * 別の実行が使っている可能性があるため、消さずに利用者へ判断を任せる。
  */
-export const assertNoLeftoverLegacyState = (root: string) => {
-  const file = join(root, LEGACY_STATE_FILE);
+export const assertNoLeftoverSharedSeedState = (root: string) => {
+  const file = join(root, SHARED_SEED_STATE_FILE);
   if (isNil(lstatSync(file, { throwIfNoEntry: false }))) return;
   throw new Error(
-    `${LEGACY_STATE_FILE} が既にあります。前の実行が残したログイン状態です。このworktreeでほかの E2E が動いていないことを確かめてから削除してください。`,
+    `${SHARED_SEED_STATE_FILE} が既にあります。前の実行が残したログイン状態です。このworktreeでほかの E2E が動いていないことを確かめてから削除してください。`,
   );
 };
 
 /** 固定stateを排他的に作り、app/worker終了後に同一fileだけを破棄する。 */
-export const withLegacyContext = async <T>(
+export const withSharedSeedContext = async <T>(
   connection: FixtureConnection,
   journal: FixtureJournal,
   actor: CaseActors['creator-only'],
-  operation: (file: string, context: LegacyContext) => Promise<T>,
+  operation: (file: string, context: SharedSeedContext) => Promise<T>,
 ): Promise<T> => {
   assertFixtureConnection(connection);
   const root = connection.manifest.worktreeRoot;
-  const stateFile = join(root, LEGACY_STATE_FILE);
+  const stateFile = join(root, SHARED_SEED_STATE_FILE);
   const contextFile = join(connection.manifest.workdir, CONTEXT_FILE);
   const state = `${JSON.stringify(actor.storageState(ISOLATED_BASE_URL))}\n`;
-  const context = legacyContextSchema.parse({
+  const context = sharedSeedContextSchema.parse({
     schemaVersion: 1,
     owner: journal.owner,
     ownerTag: journal.ownerTag,
@@ -181,7 +189,7 @@ export const withLegacyContext = async <T>(
     !isDeepStrictEqual(context.owner.lease, connection.lease) ||
     context.ownerTag !== fixtureOwnerTag(context.owner)
   )
-    throw new Error('legacy journalと接続の所有者が一致しません。');
+    throw new Error('共有 seed のjournalと接続の所有者が一致しません。');
   plainPath(root, 'e2e');
   await mkdir(dirname(stateFile), { recursive: true, mode: 0o700 });
   plainPath(root, dirname(stateFile));
@@ -202,7 +210,7 @@ export const withLegacyContext = async <T>(
       (!isNil(file.contents) &&
         (await readFile(file.file, 'utf8')) !== file.contents)
     )
-      throw new Error('legacy秘密fileの所有者が変わっています。');
+      throw new Error('共有 seed の秘密fileの所有者が変わっています。');
     await unlink(file.file);
   };
   const failures: unknown[] = [];
@@ -245,8 +253,8 @@ export const withLegacyContext = async <T>(
   if (failures.length > 0)
     throw new AggregateError(
       failures,
-      'legacy実行または秘密fileの後始末に失敗しました。',
+      '共有 seed の実行または秘密fileの後始末に失敗しました。',
     );
-  if (isNil(result)) throw new Error('legacy実行結果がありません。');
+  if (isNil(result)) throw new Error('共有 seed の実行結果がありません。');
   return result.value;
 };

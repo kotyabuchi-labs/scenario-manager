@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import { discover } from './discover';
 import { runLocalCommand } from './environmentCommands';
 import { appFixture } from './fixtures/isolatedApp';
@@ -233,8 +233,8 @@ beforeEach(() => {
     'SCENARIO_E2E_BUILD_ID',
     'SCENARIO_E2E_RUN_ID',
     'SCENARIO_E2E_CREDENTIALS',
-    'SCENARIO_E2E_LEGACY_CONTEXT',
-    'SCENARIO_E2E_LEGACY_PROJECT',
+    'SCENARIO_E2E_SHARED_SEED_CONTEXT',
+    'SCENARIO_E2E_SHARED_SEED_PROJECT',
   ])
     vi.stubEnv(key, undefined);
 });
@@ -290,7 +290,7 @@ describe('legacy実行の結果の案内', () => {
 describe('legacy実行CLIの引数', () => {
   it('引数なしは4project、--projectは単独診断を指定する', () => {
     expect(parseLegacyArguments([])).toEqual({
-      projects: legacyProjectSchema.options,
+      projects: sharedSeedProjectSchema.options,
     });
     expect(parseLegacyArguments(['--project', 'chromium-auth'])).toEqual({
       projects: ['chromium-auth'],
@@ -299,7 +299,7 @@ describe('legacy実行CLIの引数', () => {
   it('--specは単独でも--projectとの組み合わせでも指定でき、Windowsの区切りも受け付ける', () => {
     expect(parseLegacyArguments(['--spec', 'e2e\\auth\\home.spec.ts'])).toEqual(
       {
-        projects: legacyProjectSchema.options,
+        projects: sharedSeedProjectSchema.options,
         spec: 'e2e/auth/home.spec.ts',
       },
     );
@@ -369,7 +369,7 @@ describe('legacy実行の集約と中断', () => {
       .mock.calls.map((call) => call[2]);
     const appBuild = builds[0];
     if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
-    expect(builds).toHaveLength(legacyProjectSchema.options.length);
+    expect(builds).toHaveLength(sharedSeedProjectSchema.options.length);
     expect(builds.every((build) => build === appBuild)).toBe(true);
     expect(runLocalCommand).toHaveBeenCalledExactlyOnceWith(
       'node',
@@ -416,7 +416,9 @@ describe('legacy実行の集約と中断', () => {
       onExit: () => {},
     }));
     const result = await runLegacy(value.root, [], { appBuild, verification });
-    expect(verification.mock.calls.flat()).toEqual(legacyProjectSchema.options);
+    expect(verification.mock.calls.flat()).toEqual(
+      sharedSeedProjectSchema.options,
+    );
     expect(
       vi.mocked(runLegacyProject).mock.calls.map((call) => call[5]),
     ).toEqual(verification.mock.results.map(({ value }) => value));
@@ -439,7 +441,7 @@ describe('legacy実行の集約と中断', () => {
     expect(value.events).toEqual([
       'discover',
       'build',
-      ...legacyProjectSchema.options.flatMap((project) => [
+      ...sharedSeedProjectSchema.options.flatMap((project) => [
         `start:${project}`,
         `closed:${project}`,
       ]),
@@ -447,7 +449,7 @@ describe('legacy実行の集約と中断', () => {
     expect(discover).toHaveBeenCalledWith({
       root: await realpath(value.root),
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     });
     expect(validateLegacyDiscovery).toHaveBeenCalledWith(
       expect.objectContaining({ currentLegacy: value.currentLegacy }),
@@ -457,11 +459,11 @@ describe('legacy実行の集約と中断', () => {
         .mocked(createLegacySelection)
         .mock.calls.slice(0, 4)
         .map(([input]) => input.project),
-    ).toEqual(legacyProjectSchema.options);
+    ).toEqual(sharedSeedProjectSchema.options);
     expect(aggregateLegacyResults).toHaveBeenCalledOnce();
     expect(value.receipt()).toMatchObject({
       status: 'passed',
-      requestedProjects: legacyProjectSchema.options,
+      requestedProjects: sharedSeedProjectSchema.options,
     });
   });
 
@@ -504,7 +506,7 @@ describe('legacy実行の集約と中断', () => {
         .mocked(createLegacySelection)
         .mock.calls.slice(0, 4)
         .map(([input]) => input.project),
-    ).toEqual(legacyProjectSchema.options);
+    ).toEqual(sharedSeedProjectSchema.options);
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({
       status: 'partial-passed',
@@ -734,8 +736,8 @@ describe('legacy実行の集約と中断', () => {
     'SCENARIO_E2E_BUILD_ID',
     'SCENARIO_E2E_RUN_ID',
     'SCENARIO_E2E_CREDENTIALS',
-    'SCENARIO_E2E_LEGACY_CONTEXT',
-    'SCENARIO_E2E_LEGACY_PROJECT',
+    'SCENARIO_E2E_SHARED_SEED_CONTEXT',
+    'SCENARIO_E2E_SHARED_SEED_PROJECT',
   ])('既存runの%sを継承した起動を拒否する', async (key) => {
     const value = await setup();
     vi.stubEnv(key, 'existing-private-value');

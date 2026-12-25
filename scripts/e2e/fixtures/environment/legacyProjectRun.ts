@@ -6,13 +6,13 @@ import {
   createFixtureJournal,
   fixtureOwnerTag,
 } from '../../../../e2e/fixtures/fixtureManifest';
-import { withLegacyContext } from '../../../../e2e/fixtures/legacyContext';
-import { legacyContextSchema } from '../../../../e2e/fixtures/legacySchema';
-import { prepareLegacySeed } from '../../../../e2e/fixtures/legacySeed';
+import { withSharedSeedContext } from '../../../../e2e/fixtures/sharedSeedContext';
+import { prepareSharedSeed } from '../../../../e2e/fixtures/sharedSeedPrepare';
+import { sharedSeedContextSchema } from '../../../../e2e/fixtures/sharedSeedSchema';
 import {
-  cleanupLegacyPreferences,
-  cleanupLegacySessions,
-} from '../../../../e2e/fixtures/legacySessionCleanup';
+  cleanupSharedSeedPreferences,
+  cleanupSharedSeedSessions,
+} from '../../../../e2e/fixtures/sharedSeedSessionCleanup';
 import { runLocalCommand } from '../../environmentCommands';
 import {
   readEnvironmentCredentials,
@@ -57,7 +57,7 @@ export const setupLegacyProjectRun = async () => {
   const root = await realpath(value.root);
   const appBuild = createVerificationAppBuild(root);
   const disposeBuild = vi.spyOn(appBuild, 'dispose');
-  const { journal: memory } = fixtureContext(0, 'legacy-suite');
+  const { journal: memory } = fixtureContext(0, 'shared-seed-suite');
   const owner = {
     ...memory.owner,
     project: 'chromium-auth',
@@ -67,7 +67,7 @@ export const setupLegacyProjectRun = async () => {
   mockFixtureApi();
   const actors = await createCaseActors(connection, journal);
   const actor = actors['creator-only'];
-  const context = legacyContextSchema.parse({
+  const context = sharedSeedContextSchema.parse({
     schemaVersion: 1,
     owner,
     ownerTag: journal.ownerTag,
@@ -76,7 +76,7 @@ export const setupLegacyProjectRun = async () => {
     stateHash: 'a'.repeat(64),
   });
   const credentials = join(workdir, 'connection.private.json');
-  const contextFile = join(workdir, 'legacy-context.private.json');
+  const contextFile = join(workdir, 'shared-seed-context.private.json');
   writeFileSync(
     join(workdir, 'runtime.json'),
     JSON.stringify({ ...value.runtime, dockerHost: 'unix:///local.sock' }),
@@ -126,7 +126,7 @@ export const setupLegacyProjectRun = async () => {
     events.push('journal');
     return journal;
   });
-  vi.mocked(prepareLegacySeed, { partial: true }).mockImplementation(
+  vi.mocked(prepareSharedSeed, { partial: true }).mockImplementation(
     async () => {
       events.push('seed');
       if (control.seedFailure) throw new Error('private-seed-error');
@@ -142,7 +142,7 @@ export const setupLegacyProjectRun = async () => {
     if (control.credentialsReadFailure) throw new Error('private-read-error');
     return connection;
   });
-  vi.mocked(withLegacyContext).mockImplementation(
+  vi.mocked(withSharedSeedContext).mockImplementation(
     async (_connection, _journal, _actor, operation) => {
       events.push('context-open');
       try {
@@ -181,8 +181,10 @@ export const setupLegacyProjectRun = async () => {
     if (tool === 'supabase') return '{}';
     events.push('browser');
     expect(options.env.SCENARIO_E2E_CREDENTIALS === credentials).toBe(true);
-    expect(options.env.SCENARIO_E2E_LEGACY_CONTEXT === contextFile).toBe(true);
-    expect(options.env.SCENARIO_E2E_LEGACY_PROJECT).toBe(input.project);
+    expect(options.env.SCENARIO_E2E_SHARED_SEED_CONTEXT === contextFile).toBe(
+      true,
+    );
+    expect(options.env.SCENARIO_E2E_SHARED_SEED_PROJECT).toBe(input.project);
     expect(args).toContain('--test-list');
     const list = args.at(-1);
     if (!list) throw new Error('選択fileがありません。');
@@ -209,14 +211,14 @@ export const setupLegacyProjectRun = async () => {
       throw new Error('private-invalid-results');
     return results;
   });
-  vi.mocked(cleanupLegacySessions).mockImplementation(async () => {
+  vi.mocked(cleanupSharedSeedSessions).mockImplementation(async () => {
     events.push('ui-cleanup');
     expect(events).toContain('app-close');
     expect(events).not.toContain('context-close');
     if (control.uiFailure) throw new Error('private-ui-cleanup');
   });
   // 設定行の後始末も、app 終了後・context 破棄前に、UI 行の後始末に続けて行う
-  vi.mocked(cleanupLegacyPreferences).mockImplementation(async () => {
+  vi.mocked(cleanupSharedSeedPreferences).mockImplementation(async () => {
     expect(events.at(-1)).toBe('ui-cleanup');
   });
   vi.mocked(cleanupFixture).mockImplementation(async () => {

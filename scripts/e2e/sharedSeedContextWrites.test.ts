@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createCaseActors } from '../../e2e/fixtures/actors';
 import { fixtureOwnerTag } from '../../e2e/fixtures/fixtureManifest';
-import { withLegacyContext } from '../../e2e/fixtures/legacyContext';
+import { withSharedSeedContext } from '../../e2e/fixtures/sharedSeedContext';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
 
 import { existsSync } from 'node:fs';
@@ -40,7 +40,10 @@ const setup = async () => {
   await mkdir(resolve('test-results'), { recursive: true });
   const root = await mkdtemp(join(resolve('test-results'), 'legacy-writes-'));
   roots.push(root);
-  const { connection, journal: memory } = fixtureContext(0, 'legacy-suite');
+  const { connection, journal: memory } = fixtureContext(
+    0,
+    'shared-seed-suite',
+  );
   connection.manifest.repoRoot = root;
   connection.manifest.worktreeRoot = root;
   connection.lease.worktreeRoot = root;
@@ -66,11 +69,11 @@ const setup = async () => {
     journal,
     actor: actors['creator-only'],
     state: join(root, 'e2e', '.auth', 'user.json'),
-    context: join(workdir, 'legacy-context.private.json'),
+    context: join(workdir, 'shared-seed-context.private.json'),
   };
 };
 
-describe('legacy秘密fileの書込途中失敗', () => {
+describe('共有 seed の秘密fileの書込途中失敗', () => {
   it.each([
     ['state', 'partial'],
     ['context', 'partial'],
@@ -112,13 +115,13 @@ describe('legacy秘密fileの書込途中失敗', () => {
     });
     const operation = vi.fn(async () => {});
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,
         operation,
       ),
-    ).rejects.toThrow('legacy実行');
+    ).rejects.toThrow('共有 seed の実行');
     expect(operation).not.toHaveBeenCalled();
     expect(close).toHaveBeenCalledOnce();
     expect(existsSync(value.state) || existsSync(value.context)).toBe(false);
@@ -153,7 +156,7 @@ describe('legacy秘密fileの書込途中失敗', () => {
       return handle;
     });
     await expect(
-      withLegacyContext(
+      withSharedSeedContext(
         value.connection,
         value.journal,
         value.actor,

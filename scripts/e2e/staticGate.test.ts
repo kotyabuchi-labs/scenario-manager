@@ -240,7 +240,7 @@ const seedFixture = async (root: string) => {
   );
   await write(
     root,
-    'playwright.legacy-local.config.ts',
+    'playwright.shared-seed.config.ts',
     `export default { testDir: './specs' };`,
   );
   await write(root, 'specs/main.spec.ts', APP_SPEC);

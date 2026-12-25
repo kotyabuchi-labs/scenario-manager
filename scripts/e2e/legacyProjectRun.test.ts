@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
 import {
-  assertNoLeftoverLegacyState,
-  withLegacyContext,
-} from '../../e2e/fixtures/legacyContext';
-import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
-import { cleanupLegacyPreferences } from '../../e2e/fixtures/legacySessionCleanup';
+  assertNoLeftoverSharedSeedState,
+  withSharedSeedContext,
+} from '../../e2e/fixtures/sharedSeedContext';
+import { prepareSharedSeed } from '../../e2e/fixtures/sharedSeedPrepare';
+import { cleanupSharedSeedPreferences } from '../../e2e/fixtures/sharedSeedSessionCleanup';
 import { runLocalCommand } from './environmentCommands';
 import { probeEnvironment } from './environmentProbe';
 import {
@@ -28,16 +28,16 @@ vi.mock('../../e2e/fixtures/fixtureManifest', async (original) => ({
   ...(await original<typeof import('../../e2e/fixtures/fixtureManifest')>()),
   createFixtureJournal: vi.fn(),
 }));
-vi.mock('../../e2e/fixtures/legacyContext', () => ({
-  assertNoLeftoverLegacyState: vi.fn(),
-  withLegacyContext: vi.fn(),
+vi.mock('../../e2e/fixtures/sharedSeedContext', () => ({
+  assertNoLeftoverSharedSeedState: vi.fn(),
+  withSharedSeedContext: vi.fn(),
 }));
-vi.mock('../../e2e/fixtures/legacySeed', () => ({
-  prepareLegacySeed: vi.fn(),
+vi.mock('../../e2e/fixtures/sharedSeedPrepare', () => ({
+  prepareSharedSeed: vi.fn(),
 }));
-vi.mock('../../e2e/fixtures/legacySessionCleanup', () => ({
-  cleanupLegacyPreferences: vi.fn(),
-  cleanupLegacySessions: vi.fn(),
+vi.mock('../../e2e/fixtures/sharedSeedSessionCleanup', () => ({
+  cleanupSharedSeedPreferences: vi.fn(),
+  cleanupSharedSeedSessions: vi.fn(),
 }));
 vi.mock('./playwrightSourceMaps', () => ({
   playwrightSourceMapOptions: vi.fn(async () => ({
@@ -101,7 +101,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       new AbortController().signal,
     );
     expect(result.status).toBe('passed');
-    expect(prepareLegacySeed).toHaveBeenCalledExactlyOnceWith(
+    expect(prepareSharedSeed).toHaveBeenCalledExactlyOnceWith(
       value.connection,
       value.journal,
       { shouldSeedScenarioFilterTag: expected },
@@ -346,7 +346,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       value.connection,
       value.journal,
     );
-    expect(withLegacyContext).not.toHaveBeenCalled();
+    expect(withSharedSeedContext).not.toHaveBeenCalled();
     expect(value.events.slice(-2)).toEqual([
       'fixture-cleanup',
       'environment-close',
@@ -363,7 +363,7 @@ describe('legacy projectの障害伝播と後始末', () => {
 
   it('前の実行のログイン状態が残っていれば、環境を起動せずに止める', async () => {
     const value = await setup();
-    vi.mocked(assertNoLeftoverLegacyState).mockImplementationOnce(() => {
+    vi.mocked(assertNoLeftoverSharedSeedState).mockImplementationOnce(() => {
       throw new Error('e2e/.auth/user.json が既にあります。');
     });
     await expect(
@@ -374,7 +374,7 @@ describe('legacy projectの障害伝播と後始末', () => {
         new AbortController().signal,
       ),
     ).rejects.toThrow('e2e/.auth/user.json が既にあります。');
-    expect(assertNoLeftoverLegacyState).toHaveBeenCalledWith(value.root);
+    expect(assertNoLeftoverSharedSeedState).toHaveBeenCalledWith(value.root);
     expect(probeEnvironment).not.toHaveBeenCalled();
   });
 
@@ -426,7 +426,7 @@ describe('legacy projectの障害伝播と後始末', () => {
       failurePhases: ['browser', 'evidence', 'ui-cleanup'],
     });
     // セッションの後始末が失敗しても、設定行の後始末は行う
-    expect(cleanupLegacyPreferences).toHaveBeenCalledOnce();
+    expect(cleanupSharedSeedPreferences).toHaveBeenCalledOnce();
     expect(value.events.slice(-5)).toEqual([
       'app-close',
       'ui-cleanup',
@@ -492,9 +492,9 @@ describe('legacy projectの障害伝播と後始末', () => {
   it('実contextと同じAggregateError包装でも記録済み失敗を重複しない', async () => {
     const value = await setup();
     value.control.report = 'invalid';
-    const operation = vi.mocked(withLegacyContext).getMockImplementation();
+    const operation = vi.mocked(withSharedSeedContext).getMockImplementation();
     if (!operation) throw new Error('context mockがありません。');
-    vi.mocked(withLegacyContext).mockImplementation(async (...args) => {
+    vi.mocked(withSharedSeedContext).mockImplementation(async (...args) => {
       try {
         return await operation(...args);
       } catch (error) {
@@ -530,10 +530,10 @@ describe('legacy projectの障害伝播と後始末', () => {
     'close',
   ] as const)('contextの%sで発生した別の失敗を省略しない', async (phase) => {
     const value = await setup();
-    const operation = vi.mocked(withLegacyContext).getMockImplementation();
+    const operation = vi.mocked(withSharedSeedContext).getMockImplementation();
     if (!operation) throw new Error('context mockがありません。');
     if (phase === 'close') value.control.report = 'invalid';
-    vi.mocked(withLegacyContext).mockImplementation(async (...args) => {
+    vi.mocked(withSharedSeedContext).mockImplementation(async (...args) => {
       if (phase === 'close') {
         // context後始末が、既知のoperation失敗とは別のerrorを返すケース。
         const operationError = await operation(...args).catch(

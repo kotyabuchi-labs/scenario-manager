@@ -226,7 +226,7 @@ export const fixtureManifestSchema = z
         (resource.kind === 'session_links' &&
           has('game_sessions', resource.sessionId)) ||
         (resource.kind === 'tags' &&
-          ((manifest.owner.caseId === 'legacy-suite' &&
+          ((manifest.owner.caseId === 'shared-seed-suite' &&
             resource.name === legacyFilterTagName(manifest.ownerTag)) ||
             (ISOLATED_PROJECTS.includes(manifest.owner.project) &&
               resource.name === scenarioCreateTagName(manifest.ownerTag)) ||

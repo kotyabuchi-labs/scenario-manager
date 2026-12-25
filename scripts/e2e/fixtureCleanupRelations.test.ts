@@ -40,7 +40,7 @@ const setup = () => {
 
 const tagId = '01J00000000000000000000008';
 const setupWithTag = () => {
-  const value = createCleanupFixture('legacy-suite');
+  const value = createCleanupFixture('shared-seed-suite');
   mocks.createClient.mockReturnValue(value.client);
   const name = legacyFilterTagName(value.journal.ownerTag);
   value.manifest.resources.push(

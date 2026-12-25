@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIXTURE_PARENT_REFERENCES } from '../../e2e/fixtures/fixtureCleanupRelations';
 import { fixtureOwnerTag } from '../../e2e/fixtures/fixtureManifest';
 import {
-  cleanupLegacyPreferences,
-  cleanupLegacySession,
-  cleanupLegacySessions,
-} from '../../e2e/fixtures/legacySessionCleanup';
-import { LEGACY_SESSION_CHILDREN } from '../../e2e/fixtures/legacySessionResources';
+  cleanupSharedSeedPreferences,
+  cleanupSharedSeedSession,
+  cleanupSharedSeedSessions,
+} from '../../e2e/fixtures/sharedSeedSessionCleanup';
+import { SHARED_SEED_SESSION_CHILDREN } from '../../e2e/fixtures/sharedSeedSessionResources';
 import { EXPECTED_ENVIRONMENT_CATALOG } from './environmentCatalogExpected';
 import { fixture } from './fixtures/environment/ownership';
 
@@ -16,12 +16,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 
-import type { LegacyContext } from '../../e2e/fixtures/legacySchema';
+import type { SharedSeedContext } from '../../e2e/fixtures/sharedSeedSchema';
 
 const mocks = vi.hoisted(() => ({ admin: vi.fn() }));
-vi.mock('../../e2e/fixtures/legacyContext', () => ({
-  legacyAdmin: mocks.admin,
-  legacySessionPrefix: (context: LegacyContext) =>
+vi.mock('../../e2e/fixtures/sharedSeedContext', () => ({
+  sharedSeedAdmin: mocks.admin,
+  sharedSeedSessionPrefix: (context: SharedSeedContext) =>
     `[E2E:${context.ownerTag.slice(0, 12)}]`,
 }));
 const roots: string[] = [];
@@ -37,7 +37,7 @@ const OTHER = '01J00000000000000000000999';
 const START = '2026-11-05T00:00:00.000Z';
 const CREATED = '2026-11-05T00:01:00.000Z';
 const OLD = '2026-11-04T23:59:00.000Z';
-const tables = Object.keys(LEGACY_SESSION_CHILDREN);
+const tables = Object.keys(SHARED_SEED_SESSION_CHILDREN);
 type Query = {
   table: string;
   filters: Record<string, unknown>;
@@ -73,10 +73,10 @@ const setup = async () => {
     lease: base.lease,
     project: 'chromium' as const,
     workerIndex: 0 as const,
-    caseId: 'legacy-suite' as const,
+    caseId: 'shared-seed-suite' as const,
     retry: 0 as const,
   };
-  const context: LegacyContext = {
+  const context: SharedSeedContext = {
     schemaVersion: 1,
     owner,
     ownerTag: fixtureOwnerTag(owner),
@@ -98,7 +98,9 @@ const setup = async () => {
   const rows = new Map<string, Record<string, unknown>[]>([
     ['game_sessions', [session]],
   ]);
-  for (const [table, definition] of Object.entries(LEGACY_SESSION_CHILDREN)) {
+  for (const [table, definition] of Object.entries(
+    SHARED_SEED_SESSION_CHILDREN,
+  )) {
     const row: Record<string, unknown> = {
       session_id: ID,
       created_at: CREATED,
@@ -214,7 +216,7 @@ const setup = async () => {
   };
   mocks.admin.mockResolvedValue(client);
   const receipts = async () => {
-    const directory = join(root, 'legacy-cleanup');
+    const directory = join(root, 'shared-seed-cleanup');
     const files = await readdir(directory);
     return Promise.all(
       files.map(async (file) =>
@@ -251,7 +253,7 @@ describe('local専用UI session cleanup', () => {
         ? `${naive}+00:00`
         : naive;
     }
-    await cleanupLegacySession(value.connection, value.context, ID);
+    await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.deleted).toHaveLength(10);
     expect(value.deleted.at(-1)?.filters.created_at).toBe(naive);
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
@@ -286,7 +288,7 @@ describe('local専用UI session cleanup', () => {
     value.controls.hook = (query) => {
       if (query.deleting && !checked) {
         checked = true;
-        const directory = join(value.root, 'legacy-cleanup');
+        const directory = join(value.root, 'shared-seed-cleanup');
         const file = readdirSync(directory)[0];
         if (isNil(file)) throw new Error('削除前の記録がありません。');
         const snapshots = readFileSync(join(directory, file), 'utf8')
@@ -307,7 +309,7 @@ describe('local専用UI session cleanup', () => {
         ).toBe(true);
       }
     };
-    await cleanupLegacySession(value.connection, value.context, ID);
+    await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.deleted).toHaveLength(10);
     expect(value.deleted.at(-1)?.table).toBe('game_sessions');
     for (const query of value.deleted.filter(
@@ -348,7 +350,7 @@ describe('local専用UI session cleanup', () => {
     if (fault === 'old') value.session.created_at = OLD;
     if (fault === 'keeper') value.session.keeper_id = OTHER;
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('observe-session');
     expect(value.deleted).toEqual([]);
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
@@ -358,7 +360,7 @@ describe('local専用UI session cleanup', () => {
 
   it('GM の参加の行を消して GM が空になっても、session まで削除する', async () => {
     const value = await setup();
-    await cleanupLegacySession(value.connection, value.context, ID);
+    await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.rows.get('game_sessions')).toEqual([]);
     expect(value.deleted.at(-1)?.filters).toMatchObject({ keeper_id: null });
   });
@@ -372,7 +374,7 @@ describe('local専用UI session cleanup', () => {
         ]);
     };
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('delete:session_participants');
     expect(value.rows.get('game_sessions')).toHaveLength(1);
   });
@@ -380,7 +382,7 @@ describe('local専用UI session cleanup', () => {
   it('keeper=nullの所有sessionも削除できる', async () => {
     const value = await setup();
     Reflect.set(value.session, 'keeper_id', null);
-    await cleanupLegacySession(value.connection, value.context, ID);
+    await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.deleted.at(-1)?.filters).toMatchObject({ keeper_id: null });
   });
 
@@ -390,7 +392,7 @@ describe('local専用UI session cleanup', () => {
     if (isNil(child)) throw new Error('fixture不足');
     child.created_at = OLD;
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow(`observe:${table}`);
     expect(value.deleted).toEqual([]);
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
@@ -402,7 +404,7 @@ describe('local専用UI session cleanup', () => {
   });
 
   it.each(
-    Object.entries(LEGACY_SESSION_CHILDREN).filter(
+    Object.entries(SHARED_SEED_SESSION_CHILDREN).filter(
       ([, value]) => !isNil(value.owner),
     ),
   )('%sの未知actor子を削除前に拒否する', async (table, definition) => {
@@ -411,7 +413,7 @@ describe('local専用UI session cleanup', () => {
     if (isNil(child) || isNil(definition.owner)) throw new Error('fixture不足');
     child[definition.owner] = OTHER;
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('observe:');
     expect(value.deleted).toEqual([]);
   });
@@ -422,7 +424,7 @@ describe('local専用UI session cleanup', () => {
     const notification = value.rows.get('notifications')?.[0];
     if (isNil(notification)) throw new Error('fixture不足');
     notification.recipient_id = OTHER;
-    await cleanupLegacySession(value.connection, value.context, ID);
+    await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.deleted.map((entry) => entry.table)).toContain(
       'notifications',
     );
@@ -436,7 +438,7 @@ describe('local専用UI session cleanup', () => {
         ? matches.map((row) => ({ ...row, session_id: OTHER }))
         : undefined;
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('observe:session_links');
     expect(value.deleted).toEqual([]);
   });
@@ -451,7 +453,7 @@ describe('local専用UI session cleanup', () => {
     if (fault === 'delete') value.controls.deleteErrors.add('session_links');
     if (fault === 'remaining') value.controls.noOp.add('session_links');
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('cleanup');
     expect(value.deleted.some((entry) => entry.table === 'game_sessions')).toBe(
       false,
@@ -473,7 +475,7 @@ describe('local専用UI session cleanup', () => {
         value.session.created_by_id = OTHER;
     };
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('delete:session_links');
     expect(value.deleted).toEqual([]);
   });
@@ -491,7 +493,7 @@ describe('local専用UI session cleanup', () => {
         ]);
     };
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('delete:game_sessions');
     expect(value.deleted).toHaveLength(9);
   });
@@ -499,11 +501,11 @@ describe('local専用UI session cleanup', () => {
   it('不存在は再実行として成功し、観測エラーは不在にしない', async () => {
     const value = await setup();
     value.rows.set('game_sessions', []);
-    await cleanupLegacySession(value.connection, value.context, ID);
+    await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.deleted).toEqual([]);
     value.controls.errors.add('game_sessions');
     await expect(
-      cleanupLegacySession(value.connection, value.context, ID),
+      cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('observe-session');
   });
 
@@ -520,7 +522,7 @@ describe('local専用UI session cleanup', () => {
       session_name: 'legacy-seed-session',
     };
     value.rows.get('game_sessions')?.push(foreign, seed);
-    await cleanupLegacySessions(value.connection, value.context);
+    await cleanupSharedSeedSessions(value.connection, value.context);
     expect(value.rows.get('game_sessions')).toEqual([foreign, seed]);
     expect(value.observed[0]?.filters).toEqual({ created_by_id: ACTOR });
   });
@@ -530,7 +532,7 @@ describe('local専用UI session cleanup', () => {
     const own = { scenario_id: ID, user_id: ACTOR, is_played: false };
     const foreign = { scenario_id: ID, user_id: OTHER, is_played: true };
     value.rows.set('user_scenario_preferences', [own, foreign]);
-    await cleanupLegacyPreferences(value.connection, value.context);
+    await cleanupSharedSeedPreferences(value.connection, value.context);
     expect(value.rows.get('user_scenario_preferences')).toEqual([foreign]);
     expect(value.deleted.at(-1)).toMatchObject({
       table: 'user_scenario_preferences',
@@ -541,9 +543,12 @@ describe('local専用UI session cleanup', () => {
   it('設定行を消せなければ失敗にし、DBの本文を出さない', async () => {
     const value = await setup();
     value.controls.deleteErrors.add('user_scenario_preferences');
-    const failure = cleanupLegacyPreferences(value.connection, value.context);
+    const failure = cleanupSharedSeedPreferences(
+      value.connection,
+      value.context,
+    );
     await expect(failure).rejects.toThrow(
-      'legacy設定行の後始末に失敗しました。',
+      '共有 seed の設定行の後始末に失敗しました。',
     );
     await expect(failure).rejects.not.toThrow('private-db-error');
   });
@@ -551,14 +556,14 @@ describe('local専用UI session cleanup', () => {
   it('偽ownerTagと不正session IDはadmin接続前に拒否する', async () => {
     const value = await setup();
     await expect(
-      cleanupLegacySession(
+      cleanupSharedSeedSession(
         value.connection,
         { ...value.context, ownerTag: 'b'.repeat(64) },
         ID,
       ),
     ).rejects.toThrow('所有identity');
     await expect(
-      cleanupLegacySession(value.connection, value.context, 'invalid'),
+      cleanupSharedSeedSession(value.connection, value.context, 'invalid'),
     ).rejects.toThrow();
     expect(mocks.admin).not.toHaveBeenCalled();
   });

@@ -3,13 +3,13 @@ import { z } from 'zod';
 
 import { inspectFixtureReferences } from './fixtureCleanupRelations';
 import { fixtureOwnerTag } from './fixtureManifest';
-import { legacyAdmin, legacySessionPrefix } from './legacyContext';
-import { legacyContextSchema } from './legacySchema';
-import { LEGACY_SESSION_CHILDREN } from './legacySessionResources';
+import { sharedSeedAdmin, sharedSeedSessionPrefix } from './sharedSeedContext';
+import { sharedSeedContextSchema } from './sharedSeedSchema';
+import { SHARED_SEED_SESSION_CHILDREN } from './sharedSeedSessionResources';
 import {
-  legacyTimestampAtOrAfter,
-  legacyTimestampSchema,
-} from './legacyTimestamp';
+  sharedSeedTimestampAtOrAfter,
+  sharedSeedTimestampSchema,
+} from './sharedSeedTimestamp';
 
 import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, open, realpath } from 'node:fs/promises';
@@ -17,19 +17,20 @@ import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import type { FixtureConnection } from '../../scripts/e2e/environmentCredentials';
-import type { LegacyContext } from './legacySchema';
-import type { LegacySessionChildTable } from './legacySessionResources';
+import type { SharedSeedContext } from './sharedSeedSchema';
+import type { SharedSeedSessionChildTable } from './sharedSeedSessionResources';
 
 const sessionSchema = z.object({
   game_session_id: z.ulid(),
   created_by_id: z.ulid(),
   keeper_id: z.ulid().nullable(),
   session_name: z.string(),
-  created_at: legacyTimestampSchema,
+  created_at: sharedSeedTimestampSchema,
 });
-const childTableSchema = z.custom<LegacySessionChildTable>(
+const childTableSchema = z.custom<SharedSeedSessionChildTable>(
   (value) =>
-    typeof value === 'string' && Object.hasOwn(LEGACY_SESSION_CHILDREN, value),
+    typeof value === 'string' &&
+    Object.hasOwn(SHARED_SEED_SESSION_CHILDREN, value),
 );
 const targetSchema = z.object({
   table: z.union([z.literal('game_sessions'), childTableSchema]),
@@ -40,43 +41,43 @@ const targetSchema = z.object({
 type Target = z.infer<typeof targetSchema>;
 
 /** 名前だけで所有と認めず、専用接続・actor・日時も毎回照合する。 */
-const assertContext = (context: LegacyContext) => {
-  const value = legacyContextSchema.parse(context);
+const assertContext = (context: SharedSeedContext) => {
+  const value = sharedSeedContextSchema.parse(context);
   if (value.ownerTag !== fixtureOwnerTag(value.owner))
-    throw new Error('legacy cleanupの所有identityが不正です。');
+    throw new Error('共有 seed のcleanupの所有identityが不正です。');
   return value;
 };
 
 const readSession = async (
   connection: FixtureConnection,
-  context: LegacyContext,
+  context: SharedSeedContext,
   sessionId: string,
 ) => {
-  const admin = await legacyAdmin(connection, context);
+  const admin = await sharedSeedAdmin(connection, context);
   const result = await admin
     .from('game_sessions')
     .select('game_session_id,created_by_id,keeper_id,session_name,created_at')
     .eq('game_session_id', sessionId)
     .maybeSingle();
   if (!isNil(result.error))
-    throw new Error('legacy sessionの観測に失敗しました。');
+    throw new Error('共有 seed のsessionの観測に失敗しました。');
   if (isNil(result.data)) return null;
   const row = sessionSchema.parse(result.data);
   if (
     row.game_session_id !== sessionId ||
     row.created_by_id !== context.actor.appUserId ||
-    !row.session_name.startsWith(legacySessionPrefix(context)) ||
-    !legacyTimestampAtOrAfter(row.created_at, context.startedAt) ||
+    !row.session_name.startsWith(sharedSeedSessionPrefix(context)) ||
+    !sharedSeedTimestampAtOrAfter(row.created_at, context.startedAt) ||
     (!isNil(row.keeper_id) && row.keeper_id !== context.actor.appUserId)
   )
-    throw new Error('legacy sessionの所有条件が一致しません。');
+    throw new Error('共有 seed のsessionの所有条件が一致しません。');
   return row;
 };
 
 /** 呼出ごとのappend-only記録をsyncし、worker間でseed journalを共有更新しない。 */
 const openReceipt = async (
   connection: FixtureConnection,
-  context: LegacyContext,
+  context: SharedSeedContext,
   sessionId: string,
 ) => {
   const workdir = resolve(connection.manifest.workdir);
@@ -84,15 +85,15 @@ const openReceipt = async (
     (await realpath(workdir)) !== workdir ||
     (await lstat(workdir)).isSymbolicLink()
   )
-    throw new Error('legacy cleanupの保存先が不正です。');
-  const directory = join(workdir, 'legacy-cleanup');
+    throw new Error('共有 seed のcleanupの保存先が不正です。');
+  const directory = join(workdir, 'shared-seed-cleanup');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const directoryStat = await lstat(directory, { bigint: true });
   if (
     directoryStat.isSymbolicLink() ||
     (await realpath(directory)) !== directory
   )
-    throw new Error('legacy cleanupの保存先が不正です。');
+    throw new Error('共有 seed のcleanupの保存先が不正です。');
   const path = join(directory, `${sessionId}.${randomUUID()}.jsonl`);
   const handle = await open(path, 'wx', 0o600);
   const fileStat = await handle
@@ -117,7 +118,7 @@ const openReceipt = async (
       currentFile.dev !== fileStat.dev ||
       currentFile.ino !== fileStat.ino
     )
-      throw new Error('legacy cleanupの記録先が置換されています。');
+      throw new Error('共有 seed のcleanupの記録先が置換されています。');
     await handle.writeFile(
       `${JSON.stringify({
         schemaVersion: 1,
@@ -136,14 +137,14 @@ const openReceipt = async (
 };
 
 /** 全子の所有確認・計画保存を終えてから、exact identityで一行ずつ削除する。 */
-export const cleanupLegacySession = async (
+export const cleanupSharedSeedSession = async (
   connection: FixtureConnection,
-  rawContext: LegacyContext,
+  rawContext: SharedSeedContext,
   rawSessionId: string,
 ) => {
   const context = assertContext(rawContext);
   const sessionId = z.ulid().parse(rawSessionId);
-  await legacyAdmin(connection, context);
+  await sharedSeedAdmin(connection, context);
   const receipt = await openReceipt(connection, context, sessionId);
   const targets: Target[] = [];
   let failure = 'observe-session';
@@ -166,28 +167,31 @@ export const cleanupLegacySession = async (
         status: 'pending',
       }),
     );
-    const admin = await legacyAdmin(connection, context);
-    for (const table of Object.keys(LEGACY_SESSION_CHILDREN)) {
+    const admin = await sharedSeedAdmin(connection, context);
+    for (const table of Object.keys(SHARED_SEED_SESSION_CHILDREN)) {
       const parsedTable = childTableSchema.parse(table);
-      const definition = LEGACY_SESSION_CHILDREN[parsedTable];
+      const definition = SHARED_SEED_SESSION_CHILDREN[parsedTable];
       failure = `observe:${parsedTable}`;
       const result = await admin
         .from(parsedTable)
         .select(Object.keys(definition.schema.shape).join(','))
         .eq('session_id', sessionId);
       if (!isNil(result.error) || !Array.isArray(result.data))
-        throw new Error('legacy子行の観測に失敗しました。');
+        throw new Error('共有 seed の子行の観測に失敗しました。');
       for (const raw of result.data) {
         const row = z
           .record(z.string(), z.string())
           .parse(definition.schema.parse(raw));
         if (
           row.session_id !== sessionId ||
-          !legacyTimestampAtOrAfter(row.created_at ?? '', context.startedAt) ||
+          !sharedSeedTimestampAtOrAfter(
+            row.created_at ?? '',
+            context.startedAt,
+          ) ||
           (!isNil(definition.owner) &&
             row[definition.owner] !== context.actor.appUserId)
         )
-          throw new Error('legacy子行の所有条件が一致しません。');
+          throw new Error('共有 seed の子行の所有条件が一致しません。');
         const primary = Object.fromEntries(
           definition.primary.map((key) => [key, row[key]]),
         );
@@ -226,8 +230,10 @@ export const cleanupLegacySession = async (
           expectedSession,
         )
       )
-        throw new Error('legacy sessionの所有者が削除前に変更されています。');
-      const currentAdmin = await legacyAdmin(connection, context);
+        throw new Error(
+          '共有 seed のsessionの所有者が削除前に変更されています。',
+        );
+      const currentAdmin = await sharedSeedAdmin(connection, context);
       if (target.table === 'game_sessions') {
         const references = await inspectFixtureReferences(currentAdmin, {
           kind: 'game_sessions',
@@ -235,7 +241,7 @@ export const cleanupLegacySession = async (
           createdBy: context.actor.appUserId,
         });
         if (references.length > 0)
-          throw new Error('legacy sessionの参照が残っています。');
+          throw new Error('共有 seed のsessionの参照が残っています。');
         let query = currentAdmin
           .from('game_sessions')
           .delete()
@@ -245,7 +251,7 @@ export const cleanupLegacySession = async (
           : query.eq('keeper_id', expectedSession.keeper_id);
         const deleted = await query;
         if (!isNil(deleted.error))
-          throw new Error('legacy sessionの削除に失敗しました。');
+          throw new Error('共有 seed のsessionの削除に失敗しました。');
       } else {
         const table = childTableSchema.parse(target.table);
         const deleted = await currentAdmin
@@ -253,7 +259,7 @@ export const cleanupLegacySession = async (
           .delete()
           .match(target.identity);
         if (!isNil(deleted.error))
-          throw new Error('legacy子行の削除に失敗しました。');
+          throw new Error('共有 seed の子行の削除に失敗しました。');
       }
       const remaining = await currentAdmin
         .from(target.table)
@@ -261,7 +267,7 @@ export const cleanupLegacySession = async (
         .match(target.primary)
         .maybeSingle();
       if (!isNil(remaining.error) || !isNil(remaining.data))
-        throw new Error('legacy削除後の行が残っています。');
+        throw new Error('共有 seed の削除後の行が残っています。');
       if (
         target.table === 'session_participants' &&
         target.identity.user_id === expectedSession.keeper_id
@@ -273,7 +279,7 @@ export const cleanupLegacySession = async (
     await receipt.save('passed', targets, null);
   } catch {
     await receipt.save('failed', targets, failure);
-    throw new Error(`legacy session cleanupに失敗しました: ${failure}`);
+    throw new Error(`共有 seed のsession cleanupに失敗しました: ${failure}`);
   } finally {
     await receipt.close();
   }
@@ -284,41 +290,41 @@ export const cleanupLegacySession = async (
  * 専用 actor は run ごとに作るので、その actor の設定行はすべてこの run が UI で作ったもの。
  * 残すと seed のシナリオを参照し続け、seed の後始末が止まる。
  */
-export const cleanupLegacyPreferences = async (
+export const cleanupSharedSeedPreferences = async (
   connection: FixtureConnection,
-  rawContext: LegacyContext,
+  rawContext: SharedSeedContext,
 ) => {
   const context = assertContext(rawContext);
-  const admin = await legacyAdmin(connection, context);
+  const admin = await sharedSeedAdmin(connection, context);
   const result = await admin
     .from('user_scenario_preferences')
     .delete()
     .eq('user_id', context.actor.appUserId);
   if (!isNil(result.error))
-    throw new Error('legacy設定行の後始末に失敗しました。');
+    throw new Error('共有 seed の設定行の後始末に失敗しました。');
 };
 
 /** 候補取得はcreatorとprefixの積で限定し、削除は各sessionの所有検査へ委譲する。 */
-export const cleanupLegacySessions = async (
+export const cleanupSharedSeedSessions = async (
   connection: FixtureConnection,
-  rawContext: LegacyContext,
+  rawContext: SharedSeedContext,
 ) => {
   const context = assertContext(rawContext);
-  const admin = await legacyAdmin(connection, context);
+  const admin = await sharedSeedAdmin(connection, context);
   const result = await admin
     .from('game_sessions')
     .select('game_session_id')
     .eq('created_by_id', context.actor.appUserId)
-    .like('session_name', `${legacySessionPrefix(context)}%`);
+    .like('session_name', `${sharedSeedSessionPrefix(context)}%`);
   if (!isNil(result.error) || !Array.isArray(result.data))
-    throw new Error('legacy session一覧の観測に失敗しました。');
+    throw new Error('共有 seed のsession一覧の観測に失敗しました。');
   const ids = z
     .array(z.object({ game_session_id: z.ulid() }))
     .parse(result.data);
   const failures: unknown[] = [];
   for (const { game_session_id: id } of ids) {
     try {
-      await cleanupLegacySession(connection, context, id);
+      await cleanupSharedSeedSession(connection, context, id);
     } catch (error) {
       failures.push(error);
     }
@@ -326,6 +332,6 @@ export const cleanupLegacySessions = async (
   if (failures.length > 0)
     throw new AggregateError(
       failures,
-      'legacy sessionの後始末が完了しませんでした。',
+      '共有 seed のsessionの後始末が完了しませんでした。',
     );
 };

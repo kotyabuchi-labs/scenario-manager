@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import {
   APP_SMOKE_CASE,
   type CiSmokeReference,
@@ -211,7 +211,7 @@ const partitionPlans = (
     test,
   }: VerificationPlan['requirements'][number]): CiShardId => {
     if (profile === 'app') {
-      const project = legacyProjectSchema.parse(test.project);
+      const project = sharedSeedProjectSchema.parse(test.project);
       return project === 'chromium' || project === 'chromium-auth'
         ? 'legacy-desktop'
         : 'legacy-mobile';

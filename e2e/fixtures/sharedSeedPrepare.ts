@@ -20,7 +20,7 @@ const MIN_PLAYTIME = 120;
 const MAX_PLAYTIME = 240;
 
 /** 親が先に保持したjournalへ記録するため、作成途中の失敗も同じ所有範囲で回収できる。 */
-export const prepareLegacySeed = async (
+export const prepareSharedSeed = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
   { shouldSeedScenarioFilterTag = false } = {},
@@ -33,12 +33,12 @@ export const prepareLegacySeed = async (
     manifest.ownerTag !== journal.ownerTag ||
     manifest.ownerTag !== fixtureOwnerTag(manifest.owner) ||
     manifest.owner.workerIndex !== 0 ||
-    manifest.owner.caseId !== 'legacy-suite' ||
+    manifest.owner.caseId !== 'shared-seed-suite' ||
     manifest.owner.retry !== 0 ||
     manifest.resources.length !== 0 ||
     !isNil(manifest.cleanup)
   )
-    throw new Error('legacy seedの所有journalが不正です。');
+    throw new Error('共有 seed の所有journalが不正です。');
   const namespace = `legacy-${journal.ownerTag}`;
   const actors = await createCaseActors(connection, journal);
   const actor = actors['creator-only'];
@@ -76,7 +76,7 @@ export const prepareLegacySeed = async (
     scenario.data.created_by_id !== creator ||
     scenario.data.name !== scenarioValues.name
   )
-    throw new Error('legacy seedのシナリオ設定に失敗しました。');
+    throw new Error('共有 seed のシナリオ設定に失敗しました。');
   const sessionName = `${namespace} session`;
   const updatedSession = await admin
     .from('game_sessions')
@@ -94,7 +94,7 @@ export const prepareLegacySeed = async (
     updatedSession.data.created_by_id !== creator ||
     updatedSession.data.session_name !== sessionName
   )
-    throw new Error('legacy seedのセッション設定に失敗しました。');
+    throw new Error('共有 seed のセッション設定に失敗しました。');
   for (let index = 0; index < ADDITIONAL_SCENARIOS; index += 1) {
     const id = ulid();
     const resource: FixtureResource = {
@@ -125,7 +125,7 @@ export const prepareLegacySeed = async (
       created.data?.scenario_id !== id ||
       created.data.created_by_id !== creator
     )
-      throw new Error('legacy seedの追加シナリオ作成に失敗しました。');
+      throw new Error('共有 seed の追加シナリオ作成に失敗しました。');
     await journal.record(resource);
   }
   if (shouldSeedScenarioFilterTag) {
@@ -149,7 +149,7 @@ export const prepareLegacySeed = async (
       created.data?.tag_id !== tag.id ||
       created.data.name !== tag.name
     )
-      throw new Error('legacy seedの絞り込みタグの作成に失敗しました。');
+      throw new Error('共有 seed の絞り込みタグの作成に失敗しました。');
     await journal.record(tag);
     const link: FixtureResource = {
       kind: 'scenario_tags',
@@ -171,7 +171,7 @@ export const prepareLegacySeed = async (
       linked.data?.scenario_id !== link.scenarioId ||
       linked.data.tag_id !== link.tagId
     )
-      throw new Error('legacy seedの絞り込みタグ付与の作成に失敗しました。');
+      throw new Error('共有 seed の絞り込みタグ付与の作成に失敗しました。');
     await journal.record(link);
   }
   const feedbackId = ulid();
@@ -202,7 +202,7 @@ export const prepareLegacySeed = async (
     feedback.data.user_id !== creator ||
     feedback.data.vote_count !== 0
   )
-    throw new Error('legacy seedのフィードバック作成に失敗しました。');
+    throw new Error('共有 seed のフィードバック作成に失敗しました。');
   await journal.record(feedbackResource);
   return { journal, actors, actor, session, namespace };
 };

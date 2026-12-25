@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import { runLocalCommand } from './environmentCommands';
 import { acquireEnvironmentLock } from './environmentLock';
 import { captureInputs } from './fingerprint';
@@ -30,7 +30,7 @@ import {
 import { realpath } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
+import type { SharedSeedProject } from '../../e2e/fixtures/sharedSeedSchema';
 import type { prepareVerification } from './prepareVerification';
 import type { runIsolatedCheck } from './runIsolatedCheck';
 import type { runLegacy } from './runLegacy';
@@ -74,7 +74,7 @@ const setup = () => {
     ['integration', 'integration', 'integration'],
     ['storybook', 'storybook', 'storybook'],
     ['isolated', 'isolated', 'chromium-auth'],
-    ...legacyProjectSchema.options.map((project) => [
+    ...sharedSeedProjectSchema.options.map((project) => [
       `app-${project}`,
       'app',
       project,
@@ -234,7 +234,7 @@ const setup = () => {
       return result();
     },
   );
-  const legacyResult = (project: LegacyProject) => ({
+  const legacyResult = (project: SharedSeedProject) => ({
     project,
     status: 'passed',
     runId: '123456abcdef',
@@ -243,7 +243,7 @@ const setup = () => {
   });
   mocks.legacy.mockImplementation(
     async (_root: string, _args: string[], { verification }: LegacyOptions) => {
-      const projects = legacyProjectSchema.options.map((project) => {
+      const projects = sharedSeedProjectSchema.options.map((project) => {
         closeAndSave(verification(project));
         return legacyResult(project);
       });
@@ -718,7 +718,7 @@ describe('Storybookの列とDocker側の列の並行', () => {
             results: null,
           };
         }
-        const projects = legacyProjectSchema.options.map((project) => {
+        const projects = sharedSeedProjectSchema.options.map((project) => {
           fixture.closeAndSave(verification(project));
           return fixture.legacyResult(project);
         });
@@ -1040,7 +1040,7 @@ describe('検証内の本番ビルド共有', () => {
         { appBuild, verification }: LegacyOptions,
       ) => {
         const projects = [];
-        for (const project of legacyProjectSchema.options) {
+        for (const project of sharedSeedProjectSchema.options) {
           const status = await buildAndRun(
             appBuild,
             verification(project),

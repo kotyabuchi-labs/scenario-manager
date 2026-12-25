@@ -1,29 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ISOLATED_BASE_URL } from '../../e2e/isolatedRuntime';
-import legacySetup from './legacySetup';
+import sharedSeedSetup from './sharedSeedSetup';
 
 import type { FullConfig } from '@playwright/test';
 
-vi.mock('../../e2e/fixtures/legacyContext', () => ({
-  assertLegacyState: vi.fn(),
-  legacyAdmin: vi.fn(async () => undefined),
-  legacyContextFromEnvironment: vi.fn(),
+vi.mock('../../e2e/fixtures/sharedSeedContext', () => ({
+  assertSharedSeedState: vi.fn(),
+  sharedSeedAdmin: vi.fn(async () => undefined),
+  sharedSeedContextFromEnvironment: vi.fn(),
 }));
 
-const { legacyAdmin, legacyContextFromEnvironment } = await import(
-  '../../e2e/fixtures/legacyContext'
+const { sharedSeedAdmin, sharedSeedContextFromEnvironment } = await import(
+  '../../e2e/fixtures/sharedSeedContext'
 );
 
 const RUN_ID = 'a1b2c3d4e5f6';
 
 const useProject = (project: string) => {
   vi.stubEnv('SCENARIO_E2E_RUN_ID', RUN_ID);
-  vi.stubEnv('SCENARIO_E2E_LEGACY_PROJECT', project);
-  vi.mocked(legacyContextFromEnvironment).mockReturnValue({
+  vi.stubEnv('SCENARIO_E2E_SHARED_SEED_PROJECT', project);
+  vi.mocked(sharedSeedContextFromEnvironment).mockReturnValue({
     connection: { manifest: { runId: RUN_ID, worktreeRoot: '/repo' } },
     context: { owner: { project } },
-  } as unknown as ReturnType<typeof legacyContextFromEnvironment>);
+  } as unknown as ReturnType<typeof sharedSeedContextFromEnvironment>);
 };
 
 const configFor = (project: string, workers: number) =>
@@ -34,21 +34,21 @@ const configFor = (project: string, workers: number) =>
     ],
   }) as unknown as FullConfig;
 
-describe('legacySetup の接続先', () => {
+describe('sharedSeedSetup の接続先', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => vi.unstubAllEnvs());
 
   it('専用runnerの外から直接流すと、アプリの接続設定を使わず通信前に止める', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co');
-    vi.mocked(legacyContextFromEnvironment).mockReturnValue(undefined);
-    await expect(legacySetup(configFor('chromium', 2))).rejects.toThrow(
+    vi.mocked(sharedSeedContextFromEnvironment).mockReturnValue(undefined);
+    await expect(sharedSeedSetup(configFor('chromium', 2))).rejects.toThrow(
       'test:e2e:legacy:local',
     );
-    expect(legacyAdmin).not.toHaveBeenCalled();
+    expect(sharedSeedAdmin).not.toHaveBeenCalled();
   });
 });
 
-describe('legacySetup の worker 数', () => {
+describe('sharedSeedSetup の worker 数', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => vi.unstubAllEnvs());
 
@@ -57,7 +57,9 @@ describe('legacySetup の worker 数', () => {
     'mobile-chrome',
   ])('未ログインの構成 %s は worker 2 で流せる', async (project) => {
     useProject(project);
-    await expect(legacySetup(configFor(project, 2))).resolves.toBeUndefined();
+    await expect(
+      sharedSeedSetup(configFor(project, 2)),
+    ).resolves.toBeUndefined();
   });
 
   it.each([
@@ -65,8 +67,8 @@ describe('legacySetup の worker 数', () => {
     'mobile-chrome',
   ])('未ログインの構成 %s を worker 1 で流すと止める', async (project) => {
     useProject(project);
-    await expect(legacySetup(configFor(project, 1))).rejects.toThrow(
-      'legacy実行条件と所有環境が一致しません。',
+    await expect(sharedSeedSetup(configFor(project, 1))).rejects.toThrow(
+      '共有 seed の実行条件と所有環境が一致しません。',
     );
   });
 
@@ -75,7 +77,9 @@ describe('legacySetup の worker 数', () => {
     'mobile-chrome-auth',
   ])('ログインの構成 %s は worker 1 で流せる', async (project) => {
     useProject(project);
-    await expect(legacySetup(configFor(project, 1))).resolves.toBeUndefined();
+    await expect(
+      sharedSeedSetup(configFor(project, 1)),
+    ).resolves.toBeUndefined();
   });
 
   it.each([
@@ -83,8 +87,8 @@ describe('legacySetup の worker 数', () => {
     'mobile-chrome-auth',
   ])('ログインの構成 %s を worker 2 で流すと止める', async (project) => {
     useProject(project);
-    await expect(legacySetup(configFor(project, 2))).rejects.toThrow(
-      'legacy実行条件と所有環境が一致しません。',
+    await expect(sharedSeedSetup(configFor(project, 2))).rejects.toThrow(
+      '共有 seed の実行条件と所有環境が一致しません。',
     );
   });
 });

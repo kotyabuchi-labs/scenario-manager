@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import { discover } from './discover';
 import { summarizeEnvironmentFailure } from './environmentDiagnostic';
 import { writeFailureLog } from './failureLog';
@@ -23,7 +23,7 @@ import { join, posix, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
+import type { SharedSeedProject } from '../../e2e/fixtures/sharedSeedSchema';
 import type { LegacyProgress } from './legacyProjectRun';
 import type { LegacyResult } from './legacyResults';
 import type { VerificationAppBuild } from './verificationAppBuild';
@@ -36,14 +36,14 @@ const LOCAL_VARIABLES = [
   'SCENARIO_E2E_BUILD_ID',
   'SCENARIO_E2E_RUN_ID',
   'SCENARIO_E2E_CREDENTIALS',
-  'SCENARIO_E2E_LEGACY_CONTEXT',
-  'SCENARIO_E2E_LEGACY_PROJECT',
+  'SCENARIO_E2E_SHARED_SEED_CONTEXT',
+  'SCENARIO_E2E_SHARED_SEED_PROJECT',
 ];
 
 /** 指定project・specだけの診断実行はfull-suite成功として扱わない。 */
 export const parseLegacyArguments = (
   args: string[],
-): { projects: LegacyProject[]; spec?: string } => {
+): { projects: SharedSeedProject[]; spec?: string } => {
   const { values } = parseArgs({
     args,
     options: {
@@ -59,8 +59,8 @@ export const parseLegacyArguments = (
     );
   return {
     projects: isNil(project)
-      ? [...legacyProjectSchema.options]
-      : [legacyProjectSchema.parse(project)],
+      ? [...sharedSeedProjectSchema.options]
+      : [sharedSeedProjectSchema.parse(project)],
     ...(isNil(spec)
       ? {}
       : { spec: posix.normalize(spec.replaceAll('\\', '/')) }),
@@ -96,8 +96,8 @@ export const runLegacy = async (
   args: string[] = [],
   options: {
     appBuild?: VerificationAppBuild;
-    verification?: (project: LegacyProject) => VerificationStageHooks;
-    verifiedProjects?: readonly LegacyProject[];
+    verification?: (project: SharedSeedProject) => VerificationStageHooks;
+    verifiedProjects?: readonly SharedSeedProject[];
   } = {},
 ) => {
   if (
@@ -108,14 +108,14 @@ export const runLegacy = async (
       new Set(options.verifiedProjects).size !==
         options.verifiedProjects.length ||
       options.verifiedProjects.some(
-        (project) => !legacyProjectSchema.safeParse(project).success,
+        (project) => !sharedSeedProjectSchema.safeParse(project).success,
       ))
   )
     throw new Error('検証projectの指定が不正です。');
   const { projects: requested, spec } = isNil(options.verifiedProjects)
     ? parseLegacyArguments(args)
     : {
-        projects: legacyProjectSchema.options.filter((project) =>
+        projects: sharedSeedProjectSchema.options.filter((project) =>
           options.verifiedProjects?.includes(project),
         ),
       };
@@ -191,14 +191,14 @@ export const runLegacy = async (
       await discover({
         root: worktreeRoot,
         profile: 'app',
-        config: 'playwright.legacy-local.config.ts',
+        config: 'playwright.shared-seed.config.ts',
       }),
     ]);
     assertLegacySources(worktreeRoot, sources);
     const input = { legacy, currentLegacy };
     validateLegacyDiscovery(input);
     // 一部projectの診断でも、全projectの登録を選べることを先に確認する。
-    const selections = legacyProjectSchema.options.map((project) =>
+    const selections = sharedSeedProjectSchema.options.map((project) =>
       createLegacySelection({ ...input, project }),
     );
     // specを持たないprojectは流すものが無いので、記録する対象からも外す。
@@ -246,7 +246,10 @@ export const runLegacy = async (
     }
     controller.signal.throwIfAborted();
     state.phase = 'aggregate';
-    if (isNil(spec) && projects.length === legacyProjectSchema.options.length) {
+    if (
+      isNil(spec) &&
+      projects.length === sharedSeedProjectSchema.options.length
+    ) {
       state.results = aggregateLegacyResults({
         ...input,
         projects: state.projects,

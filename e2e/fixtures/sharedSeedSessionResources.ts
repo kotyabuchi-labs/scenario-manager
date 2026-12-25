@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
-import { legacyTimestampSchema } from './legacyTimestamp';
+import { sharedSeedTimestampSchema } from './sharedSeedTimestamp';
 
 import type { Database } from '../../src/db/types';
 
 const common = {
   session_id: z.ulid(),
-  created_at: legacyTimestampSchema,
+  created_at: sharedSeedTimestampSchema,
 };
 const user = { ...common, user_id: z.ulid() };
 type ChildTable = {
@@ -27,7 +27,7 @@ type Definition = {
 };
 
 /** 生成DB型で列名を検査し、本文を含まない所有identityだけを収集する。 */
-export const LEGACY_SESSION_CHILDREN = {
+export const SHARED_SEED_SESSION_CHILDREN = {
   session_links: {
     primary: ['link_id'],
     owner: null,
@@ -86,5 +86,5 @@ export const LEGACY_SESSION_CHILDREN = {
   },
 } as const satisfies Definition;
 
-type LegacySessionChildTable = keyof typeof LEGACY_SESSION_CHILDREN;
-export type { LegacySessionChildTable };
+type SharedSeedSessionChildTable = keyof typeof SHARED_SEED_SESSION_CHILDREN;
+export type { SharedSeedSessionChildTable };
