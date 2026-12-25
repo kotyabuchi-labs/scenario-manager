@@ -183,7 +183,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
 
           expect(reviewTotalCount).toBe(4);
           expect(
-            reviews.map(({ userId, role, rating }) => ({
+            reviews?.map(({ userId, role, rating }) => ({
               userId,
               role,
               rating,
@@ -580,7 +580,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
         ],
         async (fixture, evidence) => {
           const { videos } = await openDetail(fixture, 'anonymous', '一つ目');
-          expect(videos.map(({ createdAt }) => createdAt)).toEqual(
+          expect(videos?.map(({ createdAt }) => createdAt)).toEqual(
             Array.from({ length: VIDEO_LIMIT }, (_, index) =>
               minute(VIDEO_LIMIT - index),
             ),
@@ -630,7 +630,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
             ).toEqual(expected);
 
             const { videos } = await openDetail(fixture, variant, '一つ目');
-            expect(videos.map(({ sessionId }) => sessionId).sort()).toEqual(
+            expect(videos?.map(({ sessionId }) => sessionId).sort()).toEqual(
               expected,
             );
             completeIntegrationCheck(evidence, PAGE, 'authorization');

@@ -19,7 +19,6 @@
   "scenarios.review.list.empty",
   "scenarios.review.list.first-page",
   "scenarios.review.list.line-breaks",
-  "scenarios.review.list.load-failed",
   "scenarios.review.list.load-more",
   "scenarios.review.list.loading-more",
   "scenarios.review.list.more-failed",

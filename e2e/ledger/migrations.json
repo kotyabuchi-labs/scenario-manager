@@ -1667,6 +1667,19 @@
       ]
     },
     {
+      "base": "0f6f935d2d2f50745e43bd6cf281c7454becb0b9",
+      "policy": [
+        {
+          "deltaId": "1e9a8fa74a46bb928e1013b98954a8a7b2a44fb6f2efcf0197ee9c44b789a293",
+          "reason": "シナリオの詳細の読み込みに失敗したときの文言を、要件どおり「シナリオを読み込めませんでした」に直したので、期待する文言を合わせた。",
+          "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
+        }
+      ],
+      "legacy": [],
+      "appRetire": [],
+      "deferredLive": []
+    },
+    {
       "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
       "policy": [],
       "legacy": [],

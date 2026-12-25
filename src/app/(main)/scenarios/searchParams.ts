@@ -98,7 +98,7 @@ export const getEncodedListSearchQuery = (
     'https://scenario-manager.invalid',
   ).search.slice(1);
 
-/** 個人の分類を条件に含み、分類件数を利用できない場合はログインを案内する。 */
+/** ログインしないと使えない分類を条件に含む場合はログインを案内する。 */
 export const requiresCategoryLogin = (
   { is, notIs }: FilterParams,
   counts?: ScenarioCategoryCounts,

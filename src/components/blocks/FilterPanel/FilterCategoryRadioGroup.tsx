@@ -5,7 +5,10 @@ import { isNil } from 'ramda';
 import { RadioGroup } from '@/components/elements/radio-group';
 
 import type { MouseEventHandler } from 'react';
-import type { ScenarioCategoryCounts } from '@/app/(main)/scenarios/interface';
+import type {
+  ScenarioCategoryCount,
+  ScenarioCategoryCounts,
+} from '@/app/(main)/scenarios/interface';
 import type { ScenarioCategory } from '@/app/(main)/scenarios/searchParams';
 
 type FilterCategoryRadioGroupProps = {
@@ -17,9 +20,11 @@ type FilterCategoryRadioGroupProps = {
 
 const COUNT_UNIT = '件';
 
-/** 件数があれば行の右端に出す（未ログインの個人の分類などで件数が無いときは出さない） */
-const toCount = (count: number | null) =>
-  isNil(count) ? {} : { count: { value: count, unit: COUNT_UNIT } };
+/** 件数があれば行の右端に出す（未ログインの個人の分類や、取得の失敗で件数が無いときは出さない） */
+const toCount = (count: ScenarioCategoryCount) =>
+  isNil(count) || count === 'unavailable'
+    ? {}
+    : { count: { value: count, unit: COUNT_UNIT } };
 
 /** シナリオ分類を1つ選ぶラジオグループ */
 export const FilterCategoryRadioGroup = ({

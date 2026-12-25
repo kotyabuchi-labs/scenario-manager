@@ -77,17 +77,16 @@ describe('GET /api/scenarios/search', () => {
 
   it.each(
     Object.entries(failViewer),
-  )('%sでは一覧を返し、お気に入りと分類の件数を「確認できなかった」にする', async (_, fail) => {
+  )('%sでは一覧を返し、お気に入りと個人の分類の件数を「確認できなかった」にする', async (_, fail) => {
     fail();
 
     expect(await search()).toMatchObject({
       status: 200,
       body: {
         scenarios: [{ isFavorite: null }],
-        categoryCounts: { all: null, fav: null },
+        categoryCounts: { all: 1, fav: 'unavailable' },
       },
     });
-    expect(getScenarioCategoryCounts).not.toHaveBeenCalled();
   });
 
   it(
