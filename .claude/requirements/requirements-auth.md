@@ -133,7 +133,7 @@
 - id: auth.signup.open
   kind: behavior
   status: active
-  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーのページを除く。[requirements-privacy.md](requirements-privacy.md) の 5.2）
+  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーと利用規約のページを除く。[requirements-privacy.md](requirements-privacy.md) と [requirements-terms.md](requirements-terms.md) の 5.2）
 - id: auth.signup.finish
   kind: behavior
   status: active

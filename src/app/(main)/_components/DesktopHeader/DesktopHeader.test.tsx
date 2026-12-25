@@ -99,6 +99,7 @@ describe('DesktopHeader', () => {
     ['/users/u_1', 'ユーザー'],
     ['/about', 'サービスについて'],
     ['/privacy', 'プライバシーポリシー'],
+    ['/terms', '利用規約'],
     ['/profile', '設定'],
     ['/sessions/example/schedule/availability', 'セッション'],
     ['/sessions/example/schedule/confirm', 'セッション'],

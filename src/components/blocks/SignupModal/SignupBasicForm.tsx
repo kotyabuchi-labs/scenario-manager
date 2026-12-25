@@ -5,7 +5,7 @@ import * as styles from './styles';
 import { UserNameStatusMessage } from './UserNameStatusMessage';
 import { useUserNameCheck } from './useUserNameCheck';
 
-import { PrivacyPolicyNote } from '@/components/blocks/PrivacyPolicyNote';
+import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
@@ -58,6 +58,8 @@ export const SignupBasicForm = ({
       <p className={styles.intro}>
         はじめに、あなたのプロフィールを設定しましょう
       </p>
+      {/* 背の低い画面でも、スクロールせずに「次へ」を押す前に目に入るよう、入力欄より先に置く */}
+      <PolicyNote />
       <Avatar
         {...(avatarUrl ? { src: avatarUrl } : {})}
         alt="アバター"
@@ -125,7 +127,6 @@ export const SignupBasicForm = ({
           {...register('nickname')}
         />
       </FormField>
-      <PrivacyPolicyNote />
     </form>
   );
 };

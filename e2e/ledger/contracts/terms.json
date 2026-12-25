@@ -1,0 +1,134 @@
+[
+  {
+    "target": "page:src/app/(main)/terms/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "利用規約をPCとスマホで開くと、未ログインでもログインの案内を出さずに見出しと「禁止事項」の項目が表示され、横にはみ出さない。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/app/(main)/terms/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:aa1a0e090f49a8f49c0f0a4fea5494356a04431e90f0fb57268cd70a17d9e59c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "利用規約の「お問い合わせ窓口」のメールアドレスがPCとスマホで表示され、その宛先でメールを書き始めるリンクになっている。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/components/blocks/PolicyDocument/PolicyDocument.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:20c9d2690e53733dd29e7f5071a9980eac55d027bac49c02093cd93e62e0bda6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「サービスについて」の「利用規約を見る」がPCとスマホで表示され、リンク先が利用規約のページである。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/app/(main)/about/_components/AboutContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f28aec63e6862499b53a1194be30c6f7f238c2c53987067b1ce4e93ecab87b72",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "トップのフッターの「利用規約」がPCとスマホで表示され、リンク先が利用規約のページである。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/app/_components/landing/LandingFooter.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

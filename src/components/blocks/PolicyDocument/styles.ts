@@ -1,6 +1,6 @@
 import { css } from '@/styled-system/css';
 
-export const privacy_article = css({
+export const policy_article = css({
   display: 'flex',
   flexDirection: 'column',
   gap: { base: '8', lg: '9' },
@@ -9,14 +9,14 @@ export const privacy_article = css({
   color: 'text.body',
 });
 
-export const privacy_enactedOn = css({
+export const policy_enactedOn = css({
   color: 'text.secondary',
   fontSize: 'sm',
 });
 
-export const privacy_text = css({ fontSize: 'md', lineHeight: 'relaxed' });
+export const policy_text = css({ fontSize: 'md', lineHeight: 'relaxed' });
 
-export const privacy_list = css({
+export const policy_list = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '2',
@@ -26,7 +26,7 @@ export const privacy_list = css({
   lineHeight: 'relaxed',
 });
 
-export const privacy_mail = css({
+export const policy_mail = css({
   alignSelf: 'flex-start',
   borderRadius: 'sm',
   color: 'text.title',

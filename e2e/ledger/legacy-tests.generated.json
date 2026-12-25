@@ -11120,6 +11120,40 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/terms-page.spec.ts",
+      "titlePath": [
+        "利用規約と、そこへ移るリンクを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "serialGroup": null,
+      "caseId": "storybook-terms-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/terms-page.spec.ts",
+      "titlePath": [
+        "利用規約と、そこへ移るリンクを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "serialGroup": null,
+      "caseId": "storybook-terms-page",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/user-history-filter.spec.ts",
       "titlePath": [
         "遊んだセッションの役割は、矢印キーだけでも、押しても選べる（desktop-1920）"

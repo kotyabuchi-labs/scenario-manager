@@ -1,0 +1,132 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { TermsContent } from './TermsContent';
+
+const getSection = (name: string) =>
+  within(screen.getByRole('region', { name }));
+
+describe('TermsContent', () => {
+  it(
+    '15の節を決まった順に表示する',
+    { meta: { criteria: ['terms.content.sections'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        screen.getByRole('heading', { level: 1, name: '利用規約' }),
+      ).toBeVisible();
+      expect(
+        screen
+          .getAllByRole('heading', { level: 2 })
+          .map((heading) => heading.textContent),
+      ).toEqual([
+        '本規約への同意',
+        '利用資格およびアカウント',
+        '本サービスの内容および料金',
+        'Discord Botの利用',
+        '登録情報の取扱い',
+        '禁止事項',
+        '権利侵害のお申し出',
+        '利用者間のやり取り',
+        '登録情報の削除および利用の制限',
+        '本サービスの変更、停止および終了',
+        '退会',
+        '保証および責任の範囲',
+        '本規約の変更',
+        '準拠法および管轄',
+        'お問い合わせ窓口',
+      ]);
+    },
+  );
+
+  it(
+    '13歳未満は利用できないことと、未成年者に保護者の同意が要ることを表示する',
+    { meta: { criteria: ['terms.content.age'] } },
+    () => {
+      render(<TermsContent />);
+
+      const eligibility = getSection('利用資格およびアカウント');
+      expect(
+        eligibility.getByText(/13歳未満の方は、本サービスを利用できません/),
+      ).toBeVisible();
+      expect(
+        eligibility.getByText(/未成年の方は.*法定代理人の同意を得た/),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '権利者の許諾なく文章や画像を登録してはならないことを表示する',
+    { meta: { criteria: ['terms.content.copyright'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('禁止事項').getByText(
+          /権利者の許諾を得ずに.*文章、画像その他の著作物を登録/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '権利を侵害されたと考える人が、掲載の削除を求める方法を表示する',
+    { meta: { criteria: ['terms.content.takedown'] } },
+    () => {
+      render(<TermsContent />);
+
+      const takedown = getSection('権利侵害のお申し出');
+      expect(
+        takedown.getByText(/お問い合わせ窓口に.*お申し出ください/),
+      ).toBeVisible();
+      expect(takedown.getByText(/掲載されているページのURL/)).toBeVisible();
+    },
+  );
+
+  it(
+    'セッション用のチャンネルが自動で削除されることを表示する',
+    { meta: { criteria: ['terms.content.bot-deletion'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('Discord Botの利用').getByText(
+          /終了または中止したセッション用のチャンネルを、.*7日が経過した後に自動で削除します/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '賠償の上限は重大な過失を除く過失に限り、故意と重大な過失には当てはめないことを表示する',
+    { meta: { criteria: ['terms.content.liability'] } },
+    () => {
+      render(<TermsContent />);
+
+      const liability = getSection('保証および責任の範囲');
+      expect(
+        liability.getByText(
+          /^運営者の過失（重大な過失を除きます）による.*合計5,000円を上限とします。$/,
+        ),
+      ).toBeVisible();
+      expect(
+        liability.getByText(
+          /^運営者の故意または重大な過失により.*上限の定めは適用しません。$/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '問い合わせ先のメールアドレスを、メールを書き始められるリンクで表示する',
+    { meta: { criteria: ['terms.content.contact-mail'] } },
+    () => {
+      render(<TermsContent />);
+
+      const link = getSection('お問い合わせ窓口').getByRole('link');
+      expect(link).toHaveTextContent(/^[^@\s]+@[^@\s]+\.[^@\s]+$/);
+      expect(link).toHaveAttribute('href', `mailto:${link.textContent}`);
+    },
+  );
+});

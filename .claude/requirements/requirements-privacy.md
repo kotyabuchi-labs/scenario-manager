@@ -27,7 +27,7 @@
 
 ### 範囲外
 
-- 利用規約と、権利者からの掲載の取り下げの求め（[requirements-scenarios-import.md](requirements-scenarios-import.md)）。問い合わせ先は同じものを使う
+- 利用規約と、権利者からの掲載の削除の求め（[requirements-terms.md](requirements-terms.md)）。問い合わせ先は同じものを使う
 - 利用者が画面から退会する操作（Issue #328）
 
 ## 4. 利用者の流れ

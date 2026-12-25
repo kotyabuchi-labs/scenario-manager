@@ -1476,6 +1476,37 @@
       ]
     },
     {
+      "base": "6cca4deb1b1492ee86fb243a40cb0683d2702c9f",
+      "policy": [
+        {
+          "deltaId": "0c3be2605ef14f72e17dfb20b08fdc9acb0fb446fd80b5d4c21c23e2a763ded4",
+          "reason": "「サービスについて」に利用規約のリンクを並べて足したため、プライバシーポリシーのリンクの surface の ID が変わった。契約は新しい ID に付け替え、PC とスマホで表示とリンク先を確かめる期待は同じ。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        },
+        {
+          "deltaId": "2b079935be218d1b1c16ec21dedbd18c6ff8cd233fd728d3e3a5c4732451c4fe",
+          "reason": "メールのリンクを、利用規約と共用する部品（PolicyDocument）に移したため surface の ID が変わった。契約は新しい ID に付け替え、期待と確かめ方は同じ。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        },
+        {
+          "deltaId": "2fd176c05b5ab2daf772c82d26a09b0b18e9c2c1e27bd932840efd26b8e8d8db",
+          "reason": "「サービスについて」に同じ形のリンクを足したため、フィードバックのリンクの surface の ID が変わった。契約は新しい ID に付け替え、期待と確かめ方は同じ。",
+          "reference": ".claude/requirements/requirements-terms.md"
+        },
+        {
+          "deltaId": "8bc78ac634eee62261a286b622e9bc198fed6d3ad9c65b45274d897fad522867",
+          "reason": "フィードバックのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
+          "reference": ".claude/requirements/requirements-terms.md"
+        },
+        {
+          "deltaId": "c8d6cb662c2b87f3c45102689426474c206718a519f2c598e081b5e31931dfdd",
+          "reason": "プライバシーポリシーへのリンクとメールのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
       "policy": [
         {

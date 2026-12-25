@@ -170,7 +170,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 
 ### 5.4 利用規約と削除の要請
 
-読み込んだ情報の権利者が掲載に気づいて対応を求められるようにする（計画 scenario-auto-import（6a40b053） の「利用規約・通報機能」）。利用規約のページそのものは、ランディング・about の文書が正本。表紙の画像の権利の確認は [requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.submit.image-rights-confirm`。
+読み込んだ情報の権利者が掲載に気づいて対応を求められるようにする（計画 scenario-auto-import（6a40b053） の「利用規約・通報機能」）。利用規約のページと、権利者からの掲載の削除の求めは [requirements-terms.md](requirements-terms.md) が正本。表紙の画像の権利の確認は [requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.submit.image-rights-confirm`。
 
 ```criteria
 - id: scenarios.import.rights.copyright-note
@@ -180,7 +180,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 - id: scenarios.import.rights.terms-link
   kind: behavior
   status: planned
-  statement: 読み込む画面の著作権の注記に、利用規約へのリンクが表示され、押すと利用規約の「著作権者の許諾なく画像・文章を登録しない」の項が表示される
+  statement: 読み込む画面の著作権の注記に、利用規約へのリンクが表示され、押すと利用規約の「禁止事項」の節が表示される
 - id: scenarios.import.rights.takedown-contact
   kind: behavior
   status: planned
@@ -344,7 +344,7 @@ BOOTH・TALTO に配布ページがあるシナリオを、URL を貼るだけ�
 - id: scenarios.decision.import-rights
   status: accepted
   decision: 利用規約への案内・削除の要請の窓口・表紙の画像の権利の確認は、決まっているが後で作る（planned）
-  reason: 利用規約のページと、BOOTH・TALTO の運営元への事前の連絡が済んでから一緒に出すため（2026-12-19 ユーザー判断）
+  reason: 利用規約（/terms、2026-12-25 に作成）と、BOOTH・TALTO の運営元への事前の連絡が済んでから一緒に出すため（2026-12-19 ユーザー判断）
 ```
 
 ## 10. 未決定事項

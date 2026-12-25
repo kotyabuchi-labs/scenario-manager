@@ -1,0 +1,1 @@
+export { PolicyNote } from './PolicyNote';
