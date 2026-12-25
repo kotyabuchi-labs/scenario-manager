@@ -241,6 +241,10 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/components/blocks/SignupModal/__tests__/actions.test.ts",
+      "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、初回の登録Actionの失敗の理由と記録を検証する。"
+    },
+    {
       "path": "src/app/(main)/_components/DiscordDmPrompt/__tests__/actions.test.ts",
       "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、DM通知の確認への回答Actionの失敗の理由と記録を検証する。"
     },
