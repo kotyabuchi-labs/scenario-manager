@@ -57,6 +57,20 @@ describe('TermsContent', () => {
   );
 
   it(
+    'ログイン・利用登録・シナリオの登録の手続を続けると、同意したことになると表示する',
+    { meta: { criteria: ['terms.content.consent-scenes'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('本規約への同意').getByText(
+          /ログイン、利用登録またはシナリオの登録の画面で.*手続を続けることにより、本規約に同意する/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
     '権利者の許諾なく文章や画像を登録してはならないことを表示する',
     { meta: { criteria: ['terms.content.copyright'] } },
     () => {
