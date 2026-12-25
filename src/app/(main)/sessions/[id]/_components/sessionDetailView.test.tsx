@@ -32,6 +32,7 @@ import type { SessionDetail, SessionLink } from '../../interface';
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => `/sessions/${mockSession.gameSessionId}`,

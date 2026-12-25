@@ -155,7 +155,7 @@ describe('verification準備の失敗境界', () => {
     expect(mocks.discover).toHaveBeenCalledExactlyOnceWith({
       root: 'fixture-root',
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     });
     expect(mocks.integration).not.toHaveBeenCalled();
     expect(mocks.validate).toHaveBeenCalledOnce();
@@ -274,7 +274,7 @@ describe('verification準備の失敗境界', () => {
     expect(mocks.discover).toHaveBeenCalledWith({
       root: 'fixture-root',
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     });
   });
 

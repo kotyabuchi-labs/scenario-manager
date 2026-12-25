@@ -6,12 +6,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { cancelSessionAction } from '../actions';
 import { type CancelSessionValues, cancelSessionSchema } from '../schema';
+import { parseCancelSessionDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 type CancelSessionDialogProps = {
   sessionId: string;
@@ -42,6 +45,14 @@ export const CancelSessionDialog = ({
       reason: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-cancel:${sessionId}`,
+    parse: parseCancelSessionDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
 
   const handleExitComplete = () => {
     reset();
@@ -55,11 +66,16 @@ export const CancelSessionDialog = ({
     startTransition(async () => {
       const result = await cancelSessionAction(sessionId, data);
 
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('セッションを取り消せませんでした', data);
+        return;
+      }
       if (!result.success) {
         setServerError(result.error.message);
         return;
       }
 
+      removeDraft();
       markSessionListsDirty();
       onOpenChange({ open: false });
     });

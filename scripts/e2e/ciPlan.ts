@@ -67,7 +67,6 @@ export const planCiVerification = async (
   const partitionInput = {
     ...context,
     ...(await readCiLedgers(root, context.eventPolicy, staticReport, binding, {
-      bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
       inventory: selection.inventory,

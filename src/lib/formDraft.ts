@@ -61,12 +61,17 @@ export const saveFormDraft = (name: string, userId: string, value: unknown) => {
   }
 };
 
-/** 本人が残した入力を取り出す。取り出したものは画面が持つので、ブラウザーからは消す。中身は使う側で検証する。 */
+/**
+ * 本人が残した入力を取り出す。取り出したものは画面が持つので、ブラウザーからは消す。中身は使う側で検証する。
+ * 残したあとにページを読み直していなければ、まだログインし直していないので渡さない。
+ * ここで渡して消すと、このあとログインしたときに戻せない。
+ */
 export const takeFormDraft = (name: string, userId: string): unknown => {
   try {
     const key = `${DRAFT_KEY_PREFIX}${name}`;
     const stored = readStoredDraft(key);
     if (isNil(stored) || stored.userId !== userId) return undefined;
+    if (stored.savedAt >= performance.timeOrigin) return undefined;
     removeKeys([key]);
     return stored.value;
   } catch {

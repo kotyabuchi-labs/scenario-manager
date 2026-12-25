@@ -118,7 +118,7 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 | `src/db/enum.ts`・`src/db/helpers.ts` | enum・行の型を使っているとき |
 | `scripts/e2e/environmentCatalogExpected.ts`（catalog の期待値） | 必ず。値の取り方は下 |
 | `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
-| `e2e/fixtures/legacySessionResources.ts` と `scripts/e2e/legacySessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
+| `e2e/fixtures/sharedSeedSessionResources.ts` と `scripts/e2e/sharedSeedSessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
 
 マイグレーションを書いたら、次の順で確かめる。
 

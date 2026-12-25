@@ -32,7 +32,7 @@ describe('findRepositoryRootAccess', () => {
     'new URL(`../../${REQUIREMENTS_DIR}/${VOTE_FILE}`, import.meta.url);',
     'new URL(`./${unknownPath}`, import.meta.url);',
     "await import('../../vitest.setup');",
-    "vi.mock('../../e2e/fixtures/legacyContext', factory);",
+    "vi.mock('../../e2e/fixtures/sharedSeedContext', factory);",
     "await vi.importActual<typeof moduleType>('../../vitest.setup');",
     "vi.doMock('../../next.config', factory);",
   ])('ルートを参照する書き方を拾う (%s)', (source) => {

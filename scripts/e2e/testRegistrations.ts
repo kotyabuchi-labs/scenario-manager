@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 import {
-  type LegacyManifest,
-  legacyEntrySchema,
-  legacyKey,
-  legacyManifestSchema,
-} from './legacy';
+  type DiscoveredRegistrations,
+  discoveredRegistrationsSchema,
+  registrationEntrySchema,
+  registrationKey,
+} from './testRegistrationDiscovery';
 
 /** 登録目録の保存先。 */
 export const TEST_REGISTRATIONS_PATH =
@@ -18,9 +18,13 @@ export const testRegistrationsSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
     tests: z.array(
-      legacyEntrySchema.extend({ caseId: text, variant: text, binding: text }),
+      registrationEntrySchema.extend({
+        caseId: text,
+        variant: text,
+        binding: text,
+      }),
     ),
-    groups: legacyManifestSchema.shape.groups,
+    groups: discoveredRegistrationsSchema.shape.groups,
   })
   .superRefine(({ tests }, context) => {
     const keys = new Set<string>();
@@ -30,7 +34,7 @@ export const testRegistrationsSchema = z
           code: 'custom',
           message: `登録identity重複: ${entry.key}`,
         });
-      if (entry.key !== legacyKey(entry.profile, entry))
+      if (entry.key !== registrationKey(entry.profile, entry))
         context.addIssue({
           code: 'custom',
           message: `登録identityがフィールドと一致しません: ${entry.key}`,
@@ -40,11 +44,11 @@ export const testRegistrationsSchema = z
   });
 
 /** 列挙した目録から、tag で結んだ登録と serial suite だけを取り出す。 */
-export const toTestRegistrations = (legacy: LegacyManifest) =>
+export const toTestRegistrations = (registrations: DiscoveredRegistrations) =>
   testRegistrationsSchema.parse({
     schemaVersion: 1,
-    tests: legacy.registered,
-    groups: legacy.groups,
+    tests: registrations.registered,
+    groups: registrations.groups,
   });
 
 type TestRegistrations = z.infer<typeof testRegistrationsSchema>;

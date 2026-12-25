@@ -7,6 +7,7 @@ import { Warning } from '@phosphor-icons/react/ssr';
 
 import { withdrawFromSessionAction } from '../actions';
 import { type WithdrawValues, withdrawSchema } from '../schema';
+import { parseWithdrawDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
@@ -14,6 +15,8 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 type WithdrawDialogProps = {
   sessionId: string;
@@ -59,6 +62,14 @@ export const WithdrawDialog = ({
       reason: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-withdraw:${sessionId}`,
+    parse: parseWithdrawDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
 
   const { ref: registerReasonRef, ...reasonField } = register('reason');
   const reasonLength = useWatch({ control, name: 'reason' }).length;
@@ -79,11 +90,16 @@ export const WithdrawDialog = ({
     startTransition(async () => {
       const result = await withdrawFromSessionAction(sessionId, data);
 
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('辞退できませんでした', data);
+        return;
+      }
       if (!result.success) {
         setServerError(result.error.message);
         return;
       }
 
+      removeDraft();
       markSessionListsDirty();
       reset();
       onOpenChange({ open: false });

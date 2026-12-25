@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -10,6 +10,7 @@ import {
   BULK_REJECT_REASON_MAX_LENGTH,
   type BulkRejectValues,
   bulkRejectSchema,
+  parseBulkRejectDraft,
 } from '../schema';
 import * as styles from '../styles';
 import { UNKNOWN_OUTCOME } from '../unknownOutcome';
@@ -19,6 +20,8 @@ import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 type BulkRejectControlProps = {
@@ -51,6 +54,7 @@ export const BulkRejectControl = ({
   const reasonId = useId();
   const countId = `${reasonId}-count`;
   const errorId = `${reasonId}-error`;
+  const openButtonRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   // 閉じる動きの途中で「0 件」に変わらないよう、開いたときの件数を出す
   const [targetCount, setTargetCount] = useState(pendingCount);
@@ -67,6 +71,16 @@ export const BulkRejectControl = ({
   });
   const reasonLength = useWatch({ control, name: 'reason' }).length;
 
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-bulk-reject:${sessionId}`,
+    parse: parseBulkRejectDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      setTargetCount(pendingCount);
+      setIsOpen(pendingCount > 0);
+    },
+  });
+
   const handleOpen = () => {
     if (isReviewing) return;
     setTargetCount(pendingCount);
@@ -81,10 +95,19 @@ export const BulkRejectControl = ({
       onStart();
       try {
         const result = await rejectAllApplicationsAction(sessionId, values);
+        if (!result.success && isLoginExpired(result.error)) {
+          keepDraftForLogin(
+            '承認待ちの申請を拒否できませんでした',
+            values,
+            openButtonRef,
+          );
+          return;
+        }
         if (!result.success) {
           onFailed(result.error.message);
           return;
         }
+        removeDraft();
         markSessionListsDirty();
         reset();
         onSucceeded(`${result.data} 件の申請を拒否しました`);
@@ -98,6 +121,7 @@ export const BulkRejectControl = ({
     <>
       {pendingCount > 0 ? (
         <Button
+          ref={openButtonRef}
           type="button"
           size="sm"
           variant="subtle"

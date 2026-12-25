@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
@@ -12,6 +13,7 @@ import { canLeave } from '@/lib/leaveGuard';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { createDbClient } from '@/lib/supabase/server';
 
+import type { ComponentType, PropsWithChildren } from 'react';
 import type { Tables } from '@/db/types';
 import type { TableName } from './scheduleDb';
 
@@ -68,6 +70,8 @@ type OpenOptions = {
   phase?: Tables<'game_sessions'>['session_phase'];
   schedulePhase?: Tables<'game_sessions'>['schedule_phase'];
   failing?: readonly TableName[];
+  /** ログインの案内など、アプリの外枠が置く部品で画面を包む */
+  Wrapper?: ComponentType<PropsWithChildren>;
 };
 
 const createDb = ({
@@ -139,15 +143,19 @@ export const openSchedulePage = async (
   options: OpenOptions = {},
 ) => {
   cleanup();
-  const load = (loadOptions: OpenOptions) => {
-    const { viewerId = HOST } = loadOptions;
+  const load = async (loadOptions: OpenOptions) => {
+    const { viewerId = HOST, Wrapper = Fragment } = loadOptions;
     vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
     vi.mocked(createDbClient).mockResolvedValue(
       createDb(loadOptions) as unknown as Awaited<
         ReturnType<typeof createDbClient>
       >,
     );
-    return pages[page]({ params: Promise.resolve({ id: sessionId }) });
+    return (
+      <Wrapper>
+        {await pages[page]({ params: Promise.resolve({ id: sessionId }) })}
+      </Wrapper>
+    );
   };
   const view = await renderRoute(() => load(options), SessionsErrorPage);
   return {

@@ -132,6 +132,7 @@ describe('UI観測の保存・必須化・影響選択の境界', () => {
     const migration = surfaceMigrationFixture();
     expect(() =>
       checkSurfacePending({
+        isSiteChanged: () => false,
         base: { migration, pending: oldPending },
         head: { migration, pending: currentPending },
         current: currentPending,

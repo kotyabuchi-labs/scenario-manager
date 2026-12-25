@@ -7,7 +7,9 @@ import { PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateMemoAction } from '../actions';
+import { MEMO_FAILED_MESSAGE } from '../messages';
 import { type SessionMemoValues, sessionMemoSchema } from '../schema';
+import { parseMemoDraft } from '../sessionFormDrafts';
 import * as styles from '../styles';
 import { useFocusOnSaveError } from './useFocusOnSaveError';
 
@@ -15,6 +17,8 @@ import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 type GMNotesSectionProps = {
@@ -48,6 +52,15 @@ export const GMNotesSection = ({
     },
   });
 
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-memo:${sessionId}`,
+    parse: parseMemoDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      setIsEditing(true);
+    },
+  });
+
   const watchedMemo = watch('memo');
 
   const onSubmit = (data: SessionMemoValues) => {
@@ -58,14 +71,21 @@ export const GMNotesSection = ({
       try {
         const result = await updateMemoAction(sessionId, data.memo);
         if (result.success) markSessionListsDirty();
-        if (!result.success) {
+        if (!result.success && isLoginExpired(result.error)) {
+          keepDraftForLogin(
+            'GMメモを保存できませんでした',
+            data,
+            saveButtonRef,
+          );
+        } else if (!result.success) {
           setServerError(result.error.message);
         } else {
+          removeDraft();
           setIsEditing(false);
           reset({ memo: data.memo });
         }
       } catch {
-        setServerError('メモの更新に失敗しました');
+        setServerError(MEMO_FAILED_MESSAGE);
       }
     });
   };

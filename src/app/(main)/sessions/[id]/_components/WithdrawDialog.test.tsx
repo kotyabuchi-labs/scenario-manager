@@ -7,6 +7,7 @@ import { WithdrawDialog } from './WithdrawDialog';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../actions', () => ({
   withdrawFromSessionAction: vi.fn(),
 }));

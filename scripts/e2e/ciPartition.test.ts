@@ -1,12 +1,12 @@
 import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
-import { APP_SMOKE_CASE } from './ciBootstrap';
 import {
   createCiPartitionManifest,
   isEmptyPlan,
   validateCiPartitionManifest,
 } from './ciPartition';
+import { APP_SMOKE_CASE } from './ciSmokeReference';
 import {
   ciPartitionFixture,
   directGapFixture,
@@ -14,44 +14,10 @@ import {
   mergeQueueFixture,
 } from './fixtures/ciPartition';
 import { githubEventPolicySchema } from './githubEventSchema';
-import { legacyKey } from './legacy';
+import { registrationKey } from './testRegistrationDiscovery';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 describe('CIの有効計画とowner分割', () => {
-  it('履歴移行digestはmanifest自身を信用せず検証済み静的証跡と照合する', () => {
-    const input = ciPartitionFixture();
-    const surfaceMigrationHistoryDigest = 'd'.repeat(64);
-    const { manifest } = createCiPartitionManifest({
-      ...input,
-      surfaceMigrationHistoryDigest,
-    });
-    expect(() =>
-      validateCiPartitionManifest({
-        ...input,
-        manifest,
-        surfaceMigrationHistoryDigest,
-      }),
-    ).not.toThrow();
-    for (const expected of [undefined, 'e'.repeat(64)])
-      expect(() =>
-        validateCiPartitionManifest({
-          ...input,
-          manifest,
-          ...(isNil(expected)
-            ? {}
-            : { surfaceMigrationHistoryDigest: expected }),
-        }),
-      ).toThrow('分割と一致しません');
-    const { surfaceMigrationHistoryDigest: _saved, ...missing } = manifest;
-    expect(() =>
-      validateCiPartitionManifest({
-        ...input,
-        manifest: missing,
-        surfaceMigrationHistoryDigest,
-      }),
-    ).toThrow('分割と一致しません');
-  });
-
   it('PRの文書のみの変更では固定Storybookだけを流し、legacy-localを空にする', () => {
     const input = ciPartitionFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
@@ -266,7 +232,7 @@ describe('CI固定smokeの完全性', () => {
     if (row === undefined || smoke === undefined)
       throw new Error('fixture不足');
     row.titlePath = ['別の既存test'];
-    row.key = legacyKey(row.profile, row);
+    row.key = registrationKey(row.profile, row);
     smoke.test.titlePath = row.titlePath;
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
@@ -347,6 +313,6 @@ describe('CI固定smokeの完全性', () => {
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
     );
-    expect(() => createCiPartitionManifest(input)).toThrow(/legacy smoke/u);
+    expect(() => createCiPartitionManifest(input)).toThrow(/app smoke/u);
   });
 });

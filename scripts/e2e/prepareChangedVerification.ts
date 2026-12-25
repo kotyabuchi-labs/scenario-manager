@@ -23,8 +23,6 @@ import { recordStaticLedgerFailure } from './staticLedgerFailure';
 import { surfaceSelectionBaseline } from './surfacePending';
 import { resolveRevisions } from './trustedRevision';
 
-import { join } from 'node:path';
-
 /** 全体整合を検査した後で、固定された旧・現ソースから実行集合を選ぶ。 */
 export const prepareChangedVerification = async (input: {
   root: string;
@@ -78,11 +76,6 @@ export const prepareChangedVerification = async (input: {
       root,
       state,
       revisions,
-      directory: join(root, prefix, 'surface-migration'),
-      ...(input.signal ? { signal: input.signal } : {}),
-      ...(env.E2E_LEDGER_BOOTSTRAP_APPROVAL
-        ? { bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL }
-        : {}),
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
     });
   } catch (error) {

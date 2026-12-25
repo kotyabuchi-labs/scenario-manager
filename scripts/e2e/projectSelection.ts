@@ -1,12 +1,12 @@
 import { isNil } from 'ramda';
 
-import { legacyKey } from './legacy';
 import {
   type SelectionDecision,
   type SelectionReason,
   selectionDecisionSchema,
   selectionReason,
 } from './selectionSchema';
+import { registrationKey } from './testRegistrationDiscovery';
 import { digestVerificationPlan } from './verificationPlanDigest';
 import {
   type VerificationPlan,
@@ -161,7 +161,7 @@ export const projectSelection = (input: {
     throw new Error('実行対象の業務登録がありません。');
   if (runsLegacy) {
     const keys = new Set(
-      appRows.map(({ profile, test }) => legacyKey(profile, test)),
+      appRows.map(({ profile, test }) => registrationKey(profile, test)),
     );
     for (const group of legacy.groups) {
       if (!group.testKeys.some((key) => keys.has(key))) continue;

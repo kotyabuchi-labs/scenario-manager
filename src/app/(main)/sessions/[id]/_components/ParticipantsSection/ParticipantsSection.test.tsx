@@ -8,6 +8,7 @@ import { ParticipantsSection } from './ParticipantsSection';
 
 import { SessionPhases } from '@/db/enum';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ refresh: vi.fn() }),

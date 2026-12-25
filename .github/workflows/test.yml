@@ -46,7 +46,6 @@ jobs:
         id: verify
         run: pnpm e2e:ci plan
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           # 承認の配列を渡し、比較元と比べて増えた保留の集合の digest と照合する。
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
@@ -95,21 +94,17 @@ jobs:
           CHECKS: ${{ matrix.checks }}
 
   fixtures:
-    name: E2E policy fixtures (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    # Linux の検査は quality の test:e2e-tools が全件を流すので、ここは Windows だけ。
+    name: E2E policy fixtures (Windows)
+    runs-on: windows-latest
     timeout-minutes: 15
     # キューでは流さない。最終ゲートは、このときだけ skipped を正常とする。
     if: github.event_name != 'merge_group'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
     steps:
       - *checkout
       - *setup
-      # Windowsではpathや改行の差が出る抽出・選択・分割の検査に絞る。
+      # pathや改行の差が出る抽出・選択・分割の検査に絞る。
       - name: Check events, extraction and selection without runtime owners
-        if: runner.os == 'Windows'
         run: >-
           pnpm test:e2e-tools
           scripts/e2e/githubEvent.test.ts
@@ -122,33 +117,16 @@ jobs:
           scripts/e2e/sourceIndex.test.ts
           scripts/e2e/extractors/
           scripts/e2e/selection.test.ts
-          scripts/e2e/ciBootstrap.test.ts
+          scripts/e2e/ciSmokeReference.test.ts
           scripts/e2e/surfaceInventory.test.ts
           scripts/e2e/surfacePolicy.test.ts
           scripts/e2e/surfaceSelection.test.ts
           scripts/e2e/surfaceMigration.test.ts
-          scripts/e2e/surfaceMigrationOrigin.test.ts
-          scripts/e2e/surfaceMigrationReplay.test.ts
-          scripts/e2e/surfaceMigrationReplayProcess.test.ts
-          scripts/e2e/surfaceHistoryCheck.test.ts
           scripts/e2e/surfaceGate.test.ts
           scripts/e2e/ledgerSurfaceRefresh.test.ts
           scripts/e2e/surfaceReceipt.test.ts
           scripts/e2e/ciPartition.test.ts
           scripts/e2e/ciPartitionAggregate.test.ts
-      # 固定履歴の再生をイベントの初回承認とは独立に検査する。
-      - name: Verify fixed surface migration history natively
-        id: surface_history
-        if: runner.os == 'Linux'
-        run: pnpm exec tsx scripts/e2e/surfaceHistoryCheck.ts
-      - name: Upload safe surface history result
-        if: ${{ always() && runner.os == 'Linux' && steps.surface_history.outputs.history_written == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-surface-history-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/quality/surface-history-check.json
-          if-no-files-found: error
-          retention-days: 7
 
   e2e-integration:
     name: E2E integration
@@ -178,7 +156,6 @@ jobs:
       - id: verify
         run: pnpm e2e:ci shard integration
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -222,7 +199,6 @@ jobs:
       - id: verify
         run: pnpm e2e:ci shard isolated
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -260,7 +236,6 @@ jobs:
       - id: verify
         run: pnpm e2e:ci shard storybook
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -300,7 +275,6 @@ jobs:
       - id: verify
         run: pnpm e2e:ci shard legacy-desktop
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -340,7 +314,6 @@ jobs:
       - id: verify
         run: pnpm e2e:ci shard legacy-mobile
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
@@ -409,7 +382,6 @@ jobs:
         if: ${{ always() && steps.setup.outcome == 'success' }}
         run: pnpm e2e:ci aggregate
         env:
-          E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
           CI_PLANNER_RESULT: ${{ needs.planner.result }}
           CI_INTEGRATION_RESULT: ${{ needs.e2e-integration.result }}

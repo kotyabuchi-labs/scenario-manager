@@ -499,7 +499,7 @@
 | コメント | 必須（空白だけは不可）、1000文字まで | 入力欄の下に理由を出す。サーバーも受け付けない |
 | 運営メモ | 2000文字まで | 理由を出す。サーバーも受け付けない |
 
-失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言を、それ以外（DB や通信の失敗）は固定の文言を出す（`feedback.decision.error-message-policy`）。
+失敗の表示は、利用者が対処できる理由（上限・入力・投稿の状態）はその理由の文言を、それ以外（DB や通信の失敗）は固定の文言を出し、ログインが切れていたときはログインの案内を開く（`feedback.decision.error-message-policy`）。
 
 ```criteria
 - id: feedback.validation.post-required
@@ -573,7 +573,7 @@
 - id: feedback.error.admin-save-failed
   kind: behavior
   status: active
-  statement: 運営の「管理者設定」の保存に失敗すると「保存に失敗しました」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
+  statement: 運営の「管理者設定」の保存にログインが切れていたこと以外の理由で失敗すると「保存に失敗しました」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
 - id: feedback.error.list-fetch-failed
   kind: behavior
   status: active
@@ -741,7 +741,7 @@
   reason: 運営がまとめて回答や整理をするときに止まらないようにするため
 - id: feedback.decision.error-message-policy
   status: accepted
-  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
+  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
   reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため
   rejected:
     - サーバーが返した文をそのまま出す: DB の生のエラー文が出る

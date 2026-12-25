@@ -5,6 +5,7 @@ import { Plus } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
+import { parseLinkDraft } from '../../sessionFormDrafts';
 import * as pageStyles from '../../styles';
 import { getLinkLabels } from './getLinkLabels';
 import { LinkFormDialog } from './LinkFormDialog';
@@ -13,6 +14,8 @@ import { LinkItem } from './LinkItem';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Button } from '@/components/elements/button/button';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionLink, UserRole } from '../../../interface';
@@ -64,14 +67,29 @@ export const ToolsSection = ({
   const [editingLink, setEditingLink] = useState<SessionLink | undefined>(
     undefined,
   );
+  /** ログインし直したあとに戻す入力 */
+  const [draft, setDraft] = useState<SessionLinkValues>();
   const [serverError, setServerError] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingLink, setDeletingLink] = useState<SessionLink | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-link:${sessionId}`,
+    parse: parseLinkDraft,
+    onRestore: ({ linkId, ...values }) => {
+      // 編集していたリンクが、その間に削除されていたら、追加として戻す
+      const target = links.find((link) => link.linkId === linkId);
+      setEditingLink(target);
+      setDraft(isNil(target) ? values : { ...values, linkId });
+      setDialogOpen(true);
+    },
+  });
+
   /** 追加ボタン押下 */
   const handleOpenAdd = () => {
     setEditingLink(undefined);
+    setDraft(undefined);
     setServerError(null);
     setDialogOpen(true);
   };
@@ -79,6 +97,7 @@ export const ToolsSection = ({
   /** 編集ボタン押下 */
   const handleEdit = (link: SessionLink) => {
     setEditingLink(link);
+    setDraft(undefined);
     setServerError(null);
     setDialogOpen(true);
   };
@@ -119,9 +138,12 @@ export const ToolsSection = ({
       const result = await upsertLinkAction(sessionId, data);
 
       if (result.success) markSessionListsDirty();
-      if (!result.success) {
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('リンクを保存できませんでした', data);
+      } else if (!result.success) {
         setServerError(result.error.message);
       } else {
+        removeDraft();
         setDialogOpen(false);
       }
     });
@@ -205,6 +227,7 @@ export const ToolsSection = ({
         open={dialogOpen}
         onOpenChange={handleOpenChange}
         editingLink={editingLink}
+        draft={draft}
         onSubmit={handleAddOrUpdate}
         isPending={isPending}
         serverError={serverError}

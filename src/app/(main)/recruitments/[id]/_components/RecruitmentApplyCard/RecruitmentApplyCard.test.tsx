@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fn } from 'storybook/test';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,10 +11,21 @@ import {
 import * as stories from './RecruitmentApplyCard.stories';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ActionFailure } from '@/lib/actionFailure';
 
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: 'viewer' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('@/app/(main)/sessions/listQueries', () => ({
   markSessionListsDirty: vi.fn(),
 }));
@@ -227,4 +238,66 @@ describe('募集詳細の参加申請カード', () => {
       await screen.findByRole('heading', { name: '参加を申請する' }),
     ).toHaveFocus();
   });
+
+  it(
+    'ログインが切れていたら案内を開き、ログインし直すと入力が戻って申請できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const onApply = vi
+        .fn<RecruitmentApplyCardProps['onApply']>()
+        .mockResolvedValueOnce(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        )
+        .mockResolvedValueOnce(ok(undefined));
+      const open = () =>
+        render(
+          <JotaiProvider>
+            <SystemMessage />
+            <AuthPromptProvider>
+              <RecruitmentApplyCard {...createProps()} onApply={onApply} />
+            </AuthPromptProvider>
+          </JotaiProvider>,
+        );
+      const message = () =>
+        screen.getByRole('textbox', { name: /^GMへのメッセージ/ });
+      const apply = () =>
+        user.click(screen.getByRole('button', { name: /として申請する$/ }));
+      const page = open();
+      await user.click(screen.getByRole('radio', { name: /^観戦/ }));
+      await user.type(message(), 'よろしくお願いします');
+      await apply();
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、参加を申請できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(message()).toHaveValue('よろしくお願いします');
+      expect(screen.queryByRole('alert')).toBeNull();
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: '観戦者として申請する' }),
+        ).toHaveFocus(),
+      );
+
+      page.unmount();
+      open();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(message()).toHaveValue('よろしくお願いします');
+      await apply();
+      await waitFor(() => expect(onApply).toHaveBeenCalledTimes(2));
+      const [first, second] = onApply.mock.calls;
+      expect(second).toEqual(first);
+    },
+  );
 });

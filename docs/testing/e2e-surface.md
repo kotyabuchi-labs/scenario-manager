@@ -42,7 +42,7 @@ UIの既定観点は `render`。保存や認可の既存Action/RPC契約は引�
 
 ## v1からの初期移行
 
-UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration.json` に保存している。移行を作り直す仕組みは無く、比較元に v1 の台帳だけがあれば検査は止まる。以下は移行したときの条件の記録。
+UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration.json` に保存している。移行を作り直す仕組みも、移行したときの履歴を再生する仕組みも無い。比較元に UI 不足と移行記録が無ければ、どのイベントでも検査は止まる。以下は移行したときの条件の記録。
 
 移行の比較元は M3 受入後の v1 祖先 `8bbfed403163222a566589e56f4c83854219e56f`。移行では同じextractorで旧版と現在を再観測し、旧版のcore投影が保存済みv1と完全一致することを確認した。package・lock・Pandaの由来とGit/input snapshotも固定し、途中変更や再現できない入力を許さなかった。旧テストを現在の登録で代用しない。
 
@@ -52,8 +52,6 @@ UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration
 - coreの `pending-baseline.json` とUI不足は分ける。UI不足を既存exceptionへ移しても、UI側の増加検査からは除外しない。
 
 保存先は `surface-pending.json` / `surface-migration.json`（抽出した目録はコミットしない）。あわせて登録済みtestの本文fingerprintを当時の目録（`legacy-tests.generated.json`。今は消して `test-registrations.generated.json` に移した）へ同期した。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。無条件のv2初期化経路はない。
-
-初回公開のevent baseに台帳がない場合は、既存M1の外部bootstrap承認に加え、固定v1祖先がHEADの祖先であることを確認する。承認値を移行ファイルに書いて代用できない。この初回取り込みでは固定祖先を保持する必要がある。通常v2の比較やdispatchから初期化経路へ戻ることはできない。
 
 ## 導入後の変更
 
