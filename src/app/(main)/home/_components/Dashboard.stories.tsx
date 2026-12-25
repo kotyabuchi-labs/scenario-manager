@@ -1,12 +1,8 @@
-import { startTransition, useRef, useState } from 'react';
-import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { useRouter } from 'next/navigation';
-
 import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
-import { waitForMockAction } from '../../../../../.storybook/mocks/actionDelay';
+import { RetryRecovers } from '../../../../../.storybook/components/RetryRecovers';
 import HomeLoading from '../loading';
 import {
   mockActivities,
@@ -22,33 +18,6 @@ import { HomeGuest } from './HomeGuest';
 import { HomeUnavailable } from './HomeUnavailable';
 
 import type { Meta, StoryObj } from '@storybook/react';
-
-type RetryRecoversProps = {
-  failed: React.ReactNode;
-  recovered: React.ReactNode;
-};
-
-/** 「再試行」の1回目はもう一度失敗し、2回目でサーバーから取り直せた画面に変わる。 */
-const RetryRecovers = ({ failed, recovered }: RetryRecoversProps) => {
-  const router = useRouter();
-  const hasRetried = useRef(false);
-  const [isRecovered, setIsRecovered] = useState(false);
-
-  const refresh = () => {
-    if (hasRetried.current) {
-      setIsRecovered(true);
-      return;
-    }
-    hasRetried.current = true;
-    startTransition(() => waitForMockAction());
-  };
-
-  return (
-    <AppRouterContext value={{ ...router, refresh }}>
-      {isRecovered ? recovered : failed}
-    </AppRouterContext>
-  );
-};
 
 const meta = {
   title: 'Pages/Home/ホーム',

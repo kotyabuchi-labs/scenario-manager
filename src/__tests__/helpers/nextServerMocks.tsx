@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react';
 
 type NavigationHandlers = {
   push: (href: string) => void;
+  /** サーバーで描画し直す。取り直しを確かめない画面では省ける */
+  refresh?: () => void;
   /** リンクを押したときの移動 */
   follow: (href: string) => void;
   revalidatePath: (path: string, type?: 'layout' | 'page') => void;
@@ -25,7 +27,7 @@ export const handleNavigation = (next: NavigationHandlers) => {
 
 const router = {
   push: (href: string) => handlers.push(href),
-  refresh: () => undefined,
+  refresh: () => handlers.refresh?.(),
 };
 
 /** `next/navigation` のうち、いまの URL（window.location）と画面の移動に関わる部分の代わり。 */

@@ -135,6 +135,54 @@
         ]
       },
       {
+        "caseId": "feedback-vote-closed",
+        "title": "対応が終わった投稿に、DB を直接呼んでも投票も取り消しもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.vote.access.closed-rejected"]
+      },
+      {
         "caseId": "feedback-vote-single",
         "title": "同じ利用者は、どの経路からも同じ投稿に2票目を入れられない",
         "status": "implemented",

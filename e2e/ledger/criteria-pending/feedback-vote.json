@@ -1,5 +1,3 @@
 [
-  "feedback.vote.access.closed-rejected",
-  "feedback.vote.access.guest-cannot-read",
-  "feedback.vote.display.closed-count-only"
+  "feedback.vote.access.guest-cannot-read"
 ]
