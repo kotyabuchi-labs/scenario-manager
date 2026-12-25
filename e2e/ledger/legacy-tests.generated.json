@@ -9356,7 +9356,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenario-new-form.spec.ts\",[\"シナリオ登録の入力欄・選択・タグ・サムネイル・目次を操作でき、入力が一覧のプレビューに映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "e640dc64669083bc7602460101807abea6cd43c301e0256c5b1c8cc9d3252f3c",
+      "fingerprint": "c363baaaaabe841b3d2037e875ec375c4bf53c7dd8b362d19c0f5bc9febd477d",
       "serialGroup": null,
       "caseId": "storybook-scenario-new-inputs",
       "variant": "empty-1920",

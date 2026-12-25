@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { Check } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
+import { ScenarioTermsNote } from './ScenarioTermsNote';
 import * as styles from './styles';
 
 import { CreationSubmitNote } from '@/components/blocks/CreationLayout';
@@ -21,6 +22,7 @@ export const ScenarioSubmitBar = ({
   isSubmitting,
 }: ScenarioSubmitBarProps) => {
   const noteId = useId();
+  const termsNoteId = useId();
   const hasMissingFields = missingFields.length > 0;
 
   return (
@@ -34,6 +36,7 @@ export const ScenarioSubmitBar = ({
         }
         isInvalid={isSubmitted && hasMissingFields}
       />
+      <ScenarioTermsNote id={termsNoteId} />
       <Button asChild size="md" variant="ghost" status="secondary">
         <Link href="/scenarios">キャンセル</Link>
       </Button>
@@ -42,7 +45,7 @@ export const ScenarioSubmitBar = ({
         size="md"
         status="primary"
         aria-disabled={hasMissingFields || undefined}
-        aria-describedby={noteId}
+        aria-describedby={`${noteId} ${termsNoteId}`}
         disabled={isSubmitting}
         loading={isSubmitting}
         loadingText="登録中..."

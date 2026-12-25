@@ -22,6 +22,11 @@
             "layer": "storybook"
           },
           {
+            "target": "surface:39eb614603615e44340b0f457c8547121514201b5ab3347294d4c2504581f74a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "surface:165341e71749ce217b743a2265f7879842eb1bb6bf613a90a197c8dc710108ef",
             "aspect": "render",
             "layer": "storybook"
