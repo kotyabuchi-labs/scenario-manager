@@ -151,6 +151,20 @@ export class SessionDetailPage extends BasePage {
     await expect(dialog).toBeHidden();
   }
 
+  /** 「セッションの操作」のメニューと確認のダイアログで、募集を再開する */
+  async reopenRecruiting() {
+    await this.clickMoreActionsMenu();
+    await this.page
+      .getByRole('menuitem', { name: '募集を再開する', exact: true })
+      .click();
+    const dialog = this.page.getByRole('alertdialog', {
+      name: '募集を再開しますか？',
+      exact: true,
+    });
+    await dialog.getByRole('button', { name: '再開する', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 参加者のカード */
   participantCard(name: string) {
     return this.participantsSection.getByRole('listitem').filter({

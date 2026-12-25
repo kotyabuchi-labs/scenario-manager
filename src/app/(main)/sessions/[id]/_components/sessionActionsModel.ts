@@ -14,6 +14,7 @@ type SessionActionIcon =
   | 'prohibit'
   | 'sign-out'
   | 'user-plus'
+  | 'megaphone'
   | 'x-circle';
 
 type SessionActionDescriptor = {
@@ -29,7 +30,8 @@ type SessionActionDescriptor = {
     | 'cancelApplication'
     | 'cancelSession'
     | 'complete'
-    | 'closeRecruiting';
+    | 'closeRecruiting'
+    | 'reopenRecruiting';
   href?: Route<string>;
 };
 
@@ -106,6 +108,16 @@ const getManagerActions = (
         href: `/sessions/${sessionId}/schedule/availability` as Route,
       });
     }
+
+    actions.push({
+      id: 'reopen-recruiting',
+      placement: 'menu',
+      type: 'button',
+      label: '募集を再開する',
+      icon: 'megaphone',
+      variant: 'secondary',
+      dialog: 'reopenRecruiting',
+    });
   }
 
   if (phase === SessionPhases.IN_PROGRESS.value) {

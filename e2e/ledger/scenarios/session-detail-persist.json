@@ -213,6 +213,57 @@
         "satisfies": ["sessions.detail.phase.close-recruiting-persists"]
       },
       {
+        "caseId": "session-detail-reopen-persist",
+        "title": "募集を再開すると、参加していない利用者がまた参加を申請できる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.phase.reopen-persists"]
+      },
+      {
         "caseId": "session-detail-not-found",
         "title": "存在しないセッションの詳細を開くと、見つからないことを示すページが出る",
         "status": "implemented",

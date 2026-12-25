@@ -30,6 +30,11 @@ export const SESSION_DETAIL_CASES: Readonly<
     operator: 'creator-only',
     observer: 'applicant',
   },
+  // 募集の再開をほかの利用者が見る（sessions.detail.phase.reopen-persists）
+  'session-detail-reopen-persist': {
+    operator: 'creator-only',
+    observer: 'applicant',
+  },
   // 存在しないセッションを開く（sessions.detail.view.not-found）
   'session-detail-not-found': { operator: 'applicant' },
   // 申請を承認したあとに、申請者が見る（sessions.participation.review.approve-persists）

@@ -150,6 +150,37 @@
         "satisfies": ["sessions.participation.rule.pending-kept-on-close"]
       },
       {
+        "caseId": "session-reopen-keeps",
+        "title": "募集を再開しても、参加者・承認待ちの申請・確定した日程・提出されたスケジュールは変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.detail.rule.reopen-keeps"]
+      },
+      {
         "caseId": "session-withdraw-phase",
         "title": "申請中か確定の参加者は、完了・中止でなければどの状態のセッションでも辞退できる",
         "status": "implemented",

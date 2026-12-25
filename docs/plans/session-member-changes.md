@@ -95,7 +95,7 @@
 
 ### Step 4-1. 募集の再開
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.detail.phase.reopen-entry`, `sessions.detail.phase.reopen-recruiting`, `sessions.detail.phase.reopen-full-note`, `sessions.detail.phase.reopen-persists`, `sessions.detail.rule.phase-transitions-reopen`, `sessions.detail.rule.reopen-keeps`, `sessions.detail.error.reopen-dialog`
 - 対象ファイル: `sessions/[id]/actions.ts`・`sessionPhase.ts`・`_components/{sessionActionsModel.ts,SessionActions.tsx}`
@@ -103,9 +103,9 @@
 
 ### Review Checkpoint: Batch 4（区切り）
 
-- [ ] この Batch の criteria の受け入れテスト・`pnpm check`・軽い検査
-- [ ] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow`
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] この Batch の criteria の受け入れテスト・`pnpm check`・軽い検査
+- [ ] `pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow`（クラウドの環境では起動できない。型・unit・統合・isolated・Storybook・台帳の検査を別々に流して代え、残りは CI で確かめる）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 5: 利用者の検索を共有する
 

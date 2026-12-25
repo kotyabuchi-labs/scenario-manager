@@ -163,6 +163,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-apply-not-recruiting': { outsider: 'outsider' },
   'session-apply-once': { 'confirmed-player': 'confirmed-player' },
   'session-close-keeps-pending': { 'creator-only': 'creator-only' },
+  'session-reopen-keeps': { 'creator-only': 'creator-only' },
   'session-withdraw-phase': { 'confirmed-player': 'confirmed-player' },
   'session-approve-role-changed': { 'creator-only': 'creator-only' },
   'session-private-fields': {

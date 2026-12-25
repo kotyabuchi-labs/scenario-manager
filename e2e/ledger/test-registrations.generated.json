@@ -5871,6 +5871,23 @@
     {
       "file": "e2e/isolated/session-detail.spec.ts",
       "titlePath": [
+        "募集を再開すると、参加していない利用者がまた参加を申請できる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-detail.spec.ts\",[\"募集を再開すると、参加していない利用者がまた参加を申請できる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "22250243f0501e4482f58297e48ad051664636e16acb5e93874405dc1db234a2",
+      "serialGroup": null,
+      "caseId": "session-detail-reopen-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
         "参加者が保存したキャラシの URL は、主催者が開いた詳細のカードにリンクで出る"
       ],
       "project": "chromium",
@@ -6426,6 +6443,23 @@
       "fingerprint": "cadc640841a767440d35ee8f888ee8a4ea59a4953d60a81e79a86f84bf3ecb14",
       "serialGroup": null,
       "caseId": "session-detail-close-recruiting-persist",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-detail.spec.ts",
+      "titlePath": [
+        "募集を再開すると、参加していない利用者がまた参加を申請できる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-detail.spec.ts\",[\"募集を再開すると、参加していない利用者がまた参加を申請できる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "22250243f0501e4482f58297e48ad051664636e16acb5e93874405dc1db234a2",
+      "serialGroup": null,
+      "caseId": "session-detail-reopen-persist",
       "variant": "detail",
       "binding": "main"
     },
@@ -9862,6 +9896,23 @@
       "fingerprint": "685c9cc845d0d53ef55442c95c0685976c6f8eb469827fc544d32b48d655fa24",
       "serialGroup": null,
       "caseId": "storybook-session-remove-participant",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-member-changes.spec.ts",
+      "titlePath": [
+        "主催者は準備中のセッションの操作のメニューから、募集を再開できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-member-changes.spec.ts\",[\"主催者は準備中のセッションの操作のメニューから、募集を再開できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e48768cb9ee8227df3053a820f08c8f940b600829155e79fc7d9c783fd434cf5",
+      "serialGroup": null,
+      "caseId": "storybook-session-reopen-recruiting",
       "variant": "manager-1920",
       "binding": "main"
     },

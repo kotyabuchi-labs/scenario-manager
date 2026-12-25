@@ -205,6 +205,39 @@ test(
 );
 
 test(
+  '募集を再開すると、参加していない利用者がまた参加を申請できる',
+  {
+    tag: [
+      '@case:session-detail-reopen-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId } = applicationFixture;
+    const creatorPage = await (await asActor('creator-only')).newPage();
+    const creator = new SessionDetailPage(creatorPage);
+    const other = new SessionDetailPage(
+      await (await asActor('applicant')).newPage(),
+    );
+    const currentPhase = creator.phaseSection.locator('[aria-current="step"]');
+    await creator.goto(sessionId);
+    await creator.closeRecruiting();
+    await expect(currentPhase).toContainText('準備中');
+    await other.goto(sessionId);
+    await expect(other.participateButton).toHaveCount(0);
+
+    await creator.reopenRecruiting();
+    await expect(currentPhase).toContainText('募集中');
+
+    await creatorPage.reload();
+    await expect(currentPhase).toContainText('募集中');
+    await other.goto(sessionId);
+    await expect(other.participateButton).toBeVisible();
+  },
+);
+
+test(
   '存在しないセッションの詳細を開くと、見つからないことを示すページが出る',
   {
     tag: ['@case:session-detail-not-found', '@variant:detail', '@binding:main'],

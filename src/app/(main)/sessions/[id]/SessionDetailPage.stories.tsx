@@ -188,6 +188,16 @@ export const ScenarioSearchFailed: Story = {
 };
 export const Empty: Story = { ...EmptyContent, name: '空' };
 export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+/** 募集の再開が最初の1回だけ失敗する主催者。閉じて開き直すとエラーが消える。 */
+export const ReopenRecruitingFailed: Story = {
+  ...PreparationContent,
+  name: '募集の再開に失敗',
+  beforeEach: () => {
+    mocked(updateSessionPhaseAction).mockResolvedValueOnce(
+      err({ message: 'フェーズの変更に失敗しました' }),
+    );
+  },
+};
 export const MultipleDates: Story = {
   ...MultipleDatesContent,
   name: '複数日程',

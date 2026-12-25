@@ -3969,5 +3969,239 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:c3eaafaba0313c9e5ed74010e5c3d01c6fbbe3d5d96fe2f9be6bbd5a518813fb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:307196d4d22fdc9271178ebef021c39cecd8c75233e0368d3feffcb0be33b310",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:7c12e76fc96b0b79e78f3a312ef1cf337218d07a5750ab9538abf93557fb5c23",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:69644dba88e4450d8323caa356f14c5cdd74e92ef8face8aaf9019b58541a08d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "募集を再開する操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-reopen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンによる固定の更新で、入力フォームの送信を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-reopen-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-reopen-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して募集中になったかを確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-reopen-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:f5e5011ead76acc93c4dd67bd780b360946de07ef0f98dbf73ddaaf7f32c93a6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:23f966e079523d56464e5e43471b5ecbeb5f13ae328dd8b22ca535431080e13c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:faafb4095fac35022a663ed8420b6784556928b1f4fcbaba0d715cf144a140b7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:8ef1a1e458ce730482622f554b2cc47b038e9b432f30293341526f1dacf5e94a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンによる固定の更新で、入力フォームの送信を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      }
+    ]
   }
 ]

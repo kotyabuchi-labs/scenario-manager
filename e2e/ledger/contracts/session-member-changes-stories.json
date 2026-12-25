@@ -123,5 +123,205 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:c3eaafaba0313c9e5ed74010e5c3d01c6fbbe3d5d96fe2f9be6bbd5a518813fb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで募集の再開の確認を開いてEscを押すと、閉じてメニューのボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:307196d4d22fdc9271178ebef021c39cecd8c75233e0368d3feffcb0be33b310",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで募集の再開に失敗してエラーが出た確認を閉じ、開き直すと、エラーが消えている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7c12e76fc96b0b79e78f3a312ef1cf337218d07a5750ab9538abf93557fb5c23",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで募集の再開の確認の「キャンセル」を押すと閉じ、再開の知らせは出ない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:69644dba88e4450d8323caa356f14c5cdd74e92ef8face8aaf9019b58541a08d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで募集の再開の確認の「再開する」を押すと閉じ、「募集を再開しました」が表示される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f5e5011ead76acc93c4dd67bd780b360946de07ef0f98dbf73ddaaf7f32c93a6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで、横の案内には募集を再開する操作を出さず、確認を開く入口は進行状況の欄のメニューの1つだけにする。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:23f966e079523d56464e5e43471b5ecbeb5f13ae328dd8b22ca535431080e13c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで、横の案内には募集を再開する操作を出さず、確認を開く入口は進行状況の欄のメニューの1つだけにする。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:faafb4095fac35022a663ed8420b6784556928b1f4fcbaba0d715cf144a140b7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで、横の案内には募集を再開する操作を出さず、確認を開く入口は進行状況の欄のメニューの1つだけにする。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8ef1a1e458ce730482622f554b2cc47b038e9b432f30293341526f1dacf5e94a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの準備中の主催者のセッション詳細Storyで、横の案内には募集を再開する操作を出さず、確認を開く入口は進行状況の欄のメニューの1つだけにする。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

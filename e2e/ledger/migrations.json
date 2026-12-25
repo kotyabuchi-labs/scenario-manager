@@ -1637,6 +1637,16 @@
       ]
     },
     {
+      "base": "84c526ec9f0bd6cb2f44a8b93526b77e7e566add",
+      "policy": [
+        {
+          "deltaId": "fd69aaea8df02c80fd39dac9c66f1e42a431152aa3f37bb39a4428d0053a6be3",
+          "reason": "準備中から募集中に戻す操作（募集の再開）を足したので、変えられるフェーズの約束を sessions.detail.rule.phase-transitions-reopen に置き換えた。確かめていた2件の case は新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md#sessions.decision.detail-reopen"
+        }
+      ]
+    },
+    {
       "base": "652ef55a10fff16031747f8aef2e234d151d461b",
       "policy": [
         {

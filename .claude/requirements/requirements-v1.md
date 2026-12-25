@@ -223,7 +223,7 @@ US-105: MODERATORとして、任意のシナリオを編集・削除できる
 
 ### 6.2 セッションフェーズ
 
-フェーズの遷移は [requirements-sessions-detail.md](requirements-sessions-detail.md) の `sessions.detail.rule.phase-transitions`・`sessions.detail.rule.auto-start` に移した。
+フェーズの遷移は [requirements-sessions-detail.md](requirements-sessions-detail.md) の `sessions.detail.rule.phase-transitions-reopen`・`sessions.detail.rule.auto-start` に移した。
 
 ### 6.3 参加者管理
 
