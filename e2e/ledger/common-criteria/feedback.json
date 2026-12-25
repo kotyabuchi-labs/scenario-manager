@@ -1,83 +1,5 @@
 [
   {
-    "target": "action:src/app/(main)/feedback/actions.ts#checkRateLimitAction",
-    "criteria": [
-      {
-        "id": "common.error.action-reason",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.atomic-operation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.auth-distinction",
-        "conditions": []
-      },
-      {
-        "id": "common.error.authorization-unknown",
-        "conditions": []
-      },
-      {
-        "id": "common.error.destructive-compensation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.diagnostic-log",
-        "conditions": []
-      },
-      {
-        "id": "common.error.precondition-read",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.read-result",
-        "conditions": []
-      },
-      {
-        "id": "common.error.retry-duplicate",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
-        "conditions": []
-      },
-      {
-        "id": "common.error.write-result",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.zero-affected",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/feedback/actions.ts"
-        }
-      }
-    ]
-  },
-  {
     "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",
     "criteria": [
       {
@@ -219,22 +141,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "投票の存在確認後、追加または削除の片方を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/app/(main)/feedback/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {
@@ -409,22 +320,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "画像保存とフィードバックINSERT、失敗時の画像削除を要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/components/blocks/FeedbackModal/actions.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {
@@ -478,22 +378,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "フィードバックのUPDATEを要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/app/(main)/feedback/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {
@@ -503,6 +392,391 @@
       {
         "id": "common.error.zero-affected",
         "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "api:src/app/api/feedback/elements/[feedbackId]/image/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "conditions": [
+          {
+            "id": "not-moderator",
+            "expectation": "運営でない利用者には、画像があることを知らせないため、403ではなく404を返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image",
+                "variants": ["creator-only", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-internal",
+        "notApplicable": {
+          "reason": "失敗しうる処理は認証・DB・画像の保存先への問い合わせだけで、その失敗は api-unavailable で503として確かめる。ほかに中断しうる内部処理がない",
+          "reference": "src/app/api/feedback/elements/[feedbackId]/image/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": [
+          {
+            "id": "malformed-id",
+            "expectation": "投稿のIDの形が正しくない呼び出しに400を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-invalid-id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-not-found",
+        "conditions": [
+          {
+            "id": "no-image",
+            "expectation": "要素の画像が付いていない投稿に404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-none"
+              }
+            ]
+          },
+          {
+            "id": "missing-object",
+            "expectation": "保存先に画像が無いとき404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-missing-object"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-rate-limited"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image",
+                "variants": ["anonymous"]
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-element-image-signed-out"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "投稿に画像があるかの確認に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-db-failure"
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "画像の保存先が応答しないとき503を返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-element-image-unregistered"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインを、ほかの理由と別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-element-image-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインと別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "no-profile",
+            "expectation": "利用者情報の不存在を、取得の失敗と別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-element-image-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗を、不存在と別の結果にする",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "lookup-failure",
+            "expectation": "運営でも、認証・利用者情報・要素の行のどれかの確認に失敗したら、画像の取得を行わず失敗を返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗の原因をログに残す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗をログに残す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-element-image-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "投稿に画像があるかの確認の失敗を、投稿のIDと原因とともにログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-lookup-failure"
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先からの取得の失敗を、投稿のIDと原因とともにログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "画像の有無の確認の失敗を、画像が無いこと（404）と別の結果（503）にする",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-lookup-failure"
+              },
+              {
+                "unit": "feedback-element-image-db-failure"
+              },
+              {
+                "unit": "feedback-element-image-none"
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先の失敗を、保存先に画像が無いこと（404）と別の結果（503）にする",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              },
+              {
+                "unit": "feedback-element-image-missing-object"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者の確認の失敗では、決まった文言だけを返す",
+            "evidence": [
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "画像の有無の確認の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-db-failure"
+              },
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先の失敗では、保存先のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-element-image-storage-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "lookup-failure",
+            "expectation": "運営でも、認証・利用者情報・要素の行のどれかの確認に失敗したら、画像を返さない",
+            "evidence": [
+              {
+                "case": "feedback-element-image-moderator",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "not-moderator",
+            "expectation": "閲覧の権限が無い利用者には、画像を返さない",
+            "evidence": [
+              {
+                "case": "feedback-element-image",
+                "variants": ["anonymous", "creator-only", "outsider"]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -530,11 +804,41 @@
       },
       {
         "id": "common.error.api-not-found",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "unreferenced",
+            "expectation": "どの投稿にも添付されていないキーには404を返す",
+            "evidence": [
+              {
+                "case": "auth-feedback-screenshot-unreferenced",
+                "variants": ["unreferenced-key"]
+              }
+            ]
+          },
+          {
+            "id": "object-missing",
+            "expectation": "投稿から参照されていても、保存先に画像が無ければ404を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-object-missing"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-rate-limit",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、画像を読まずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-rate-limited"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unauthenticated",
@@ -552,28 +856,150 @@
           {
             "id": "expired-session",
             "expectation": "セッションが失効している呼び出しに401を返す",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-expired-session"
+              }
+            ]
           }
         ]
       },
       {
         "id": "common.error.api-unavailable",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照の取得に失敗したとき 503 を返す",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-reference-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unregistered",
-        "notApplicable": {
-          "reason": "認証済み利用者と投稿からの画像参照を確認する配信API。アプリ利用者IDの登録状態は参照しない",
-          "reference": "src/app/api/feedback/screenshots/[...key]/route.ts"
-        }
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-screenshot-unregistered"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.auth-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインを、ほかの失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-screenshot-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "利用者情報が無いことを、取得の失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-screenshot-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインと分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗を、未登録と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.authorization-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.diagnostic-log",
@@ -585,11 +1011,73 @@
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "storage-unavailable",
+            "expectation": "保存先からの読み取りに失敗したとき、応答にエラーの中身を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-storage-failure"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、応答にエラーの中身を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照を確かめられないとき、応答にエラーの中身を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-reference-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.visibility-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-screenshot-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "reference-unavailable",
+            "expectation": "投稿からの参照の取得に失敗したとき、画像を読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "feedback-screenshot-reference-failure"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -634,19 +1122,98 @@
       },
       {
         "id": "common.error.api-rate-limit",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、検索せずに429を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-rate-limited"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unauthenticated",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "no-session",
+            "expectation": "セッションの無い呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "expired-session",
+            "expectation": "セッションが失効している呼び出しに401を返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-search-signed-out"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unavailable",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "一覧の取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.api-unregistered",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "no-profile",
+            "expectation": "初回の登録を終えていない人の呼び出しに403と未登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-search-unregistered"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.atomic-operation",
@@ -657,11 +1224,85 @@
       },
       {
         "id": "common.error.auth-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインを、ほかの失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-signed-out"
+              },
+              {
+                "unit": "feedback-search-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "利用者情報が無いことを、取得の失敗と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-unregistered"
+              },
+              {
+                "unit": "feedback-search-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインと分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得の失敗を、未登録と分けて返す",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.authorization-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.destructive-compensation",
@@ -683,7 +1324,17 @@
       },
       {
         "id": "common.error.read-result",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "一覧の取得の失敗を、0件の成功と分けて返す",
+            "evidence": [
+              {
+                "unit": "feedback-search-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.retry-duplicate",
@@ -694,11 +1345,55 @@
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、応答に障害の文面を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "data-unavailable",
+            "expectation": "一覧の取得に失敗したとき、応答にDBのエラーの文面を含めない",
+            "evidence": [
+              {
+                "unit": "feedback-search-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.visibility-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせに失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-auth-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "profile-unavailable",
+            "expectation": "利用者情報の取得に失敗したとき、データを読まずに拒否する",
+            "evidence": [
+              {
+                "unit": "current-user-profile-unavailable"
+              },
+              {
+                "unit": "feedback-search-unavailable"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.write-result",
@@ -915,6 +1610,134 @@
     ]
   },
   {
+    "target": "rpc:create_feedback",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "element-violation",
+            "expectation": "要素が制約に違反すると、投稿のINSERTのあとで失敗する。RPCの失敗後に投稿も残らない",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createFeedbackAction が分ける",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない（ログインの情報が無い）呼び出しでは、投稿を保存しない",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一トランザクションで投稿と要素を足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が投稿のIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-create-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "保存の前に存在・状態・重複を読む処理がない。IDの重複・本人・形式は、保存と同じトランザクションの制約とポリシーで確かめる",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "same-id",
+            "expectation": "同じ投稿のIDでもう一度呼んでも拒否され、投稿も要素も1件のままになる",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-create-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "element-violation",
+            "expectation": "投稿を保存できても要素を保存できなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "feedback-create-rpc",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+        }
+      }
+    ]
+  },
+  {
     "target": "surface:0418dc06bd61951fca3ca694ec97bb28908d5160d8f15119a3dba2f13d064d94",
     "criteria": [
       {
@@ -1048,11 +1871,100 @@
     }
   },
   {
+    "target": "surface:0f9de2ccc43521307daf039438cbf934607dd921b2a45f4bf7e46b2e33403a11",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
     "target": "surface:1987193088739ebe896be82137ac2a8d3dc26e9394451f2b96267d181d5c6556",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
     }
+  },
+  {
+    "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "画像の読み込みで、更新を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "一覧・件数・ログインや登録の状態を扱わない。詳細の取得の失敗は詳細のページで、画像の認可の失敗は画像の API で扱う",
+          "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+        }
+      }
+    ]
   },
   {
     "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
@@ -1257,7 +2169,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -1268,7 +2190,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で続きの取得が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -1286,15 +2223,50 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗したとき、0件の文も「すべて表示しました」の文も出ない",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、取得できなかったことと「再試行」が出て、押すと続きが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗しても、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -1390,7 +2362,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行にも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -1401,7 +2383,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で再試行が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -1419,7 +2416,22 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "縮めた一覧を一度も取得できていないまま再試行に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
@@ -1438,7 +2450,26 @@
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-retry-failed",
+            "expectation": "続きの取得の再試行にも失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "refetch-failed",
+            "expectation": "表示済みの一覧の取り直しと、その再試行に失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-refetch-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -1519,6 +2550,13 @@
     ]
   },
   {
+    "target": "surface:3f90aa2c544c7dc1f2da5dedad6d179640417eb63915f2ac927624de23b32148",
+    "exempt": {
+      "reason": "文字列をクリップボードに写すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
+  },
+  {
     "target": "surface:42d539b9de2fec2494ac4296ffefa7a71f984c6f80dfde9513e83ce0be067210",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -1589,6 +2627,13 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "surface:4740835cf9d2f5bbbdc12c1156defad5efa8a261ed89825fec2f6e3957a3d612",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
   },
   {
     "target": "surface:4bbbb903722e5d68028eb7cd9e6484bdf6e03993f600c3b551abeaacad37b08e",
@@ -1901,6 +2946,20 @@
     }
   },
   {
+    "target": "surface:84a76d2c5a93ea730fe2ce6983617a2032264530f54846512f8ad406eb551a27",
+    "exempt": {
+      "reason": "別タブでリンク先を開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:886cbea796f54db7c284ded20b96aac5c4abe34e48b6ce8b5942c866ef39d93b",
+    "exempt": {
+      "reason": "別タブでリンク先を開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackContextInfo.tsx"
+    }
+  },
+  {
     "target": "surface:8ef4dbdd7ffc96f2b6a60d1e740a424a308e8300cf5ad02674bf527648597200",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -1954,7 +3013,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行にも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -1965,7 +3034,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で再試行が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -1983,7 +3067,27 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "一覧を一度も取得できていないまま再試行に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          },
+          {
+            "id": "count-unavailable",
+            "expectation": "狭い画面で一覧を一度も取得できていないとき、絞り込みのシートは「0件を表示」と出さない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
@@ -2002,7 +3106,26 @@
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-retry-failed",
+            "expectation": "続きの取得の再試行にも失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-load-more-retry-failure"
+              }
+            ]
+          },
+          {
+            "id": "refetch-failed",
+            "expectation": "表示済みの一覧の取り直しと、その再試行に失敗したとき、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-list-refetch-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -2289,7 +3412,17 @@
     "criteria": [
       {
         "id": "common.error.announce",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.input-preserve",
@@ -2300,7 +3433,22 @@
       },
       {
         "id": "common.error.login-prompt",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の障害で続きの取得が503になっても、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、ログインの案内は出ず、取得の失敗と「再試行」が出る",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.optimistic-rollback",
@@ -2318,15 +3466,50 @@
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗したとき、0件の文は出ず、取得の失敗が出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "user-info-unavailable",
+            "expectation": "利用者情報の問い合わせに失敗したとき、「自分の投稿だけ」の一覧は0件にならず、投票ボタンは未投票として表示されない",
+            "evidence": []
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗すると、取得できなかったことと「再試行」が出て、押すと続きが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.refresh-preserve",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの取得に失敗しても、表示済みの投稿は残り、取得に失敗したことが出る",
+            "evidence": [
+              {
+                "unit": "feedback-compact-list-load-more-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-message",
@@ -2344,6 +3527,13 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "surface:e5c3fcee72aa4eeeec4193c738d96fa59fe3bbad41740674d9635d7e37ce18ea",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
   },
   {
     "target": "surface:e6f410f8aaa385fd7aa87759316c72c15b7431c9fd7af98293a9e5360e9791db",

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,7 +52,7 @@ type PlayValues = Partial<
     Tables['game_sessions']['Row'],
     'session_name' | 'session_phase' | 'scheduled_at'
   >
-> & { scenario?: null };
+> & { scenario?: ReturnType<typeof scenarioOf> | null };
 
 /** 遊んだセッション1件。role は本人の役割で、参加者は本人とほかの1人と、辞退した1人。 */
 const playRow = (
@@ -101,7 +101,10 @@ const playRow = (
   ...values,
 });
 type ReviewValues = Partial<
-  Pick<Tables['user_reviews']['Row'], 'user_id' | 'rating' | 'spoiler_comment'>
+  Pick<
+    Tables['user_reviews']['Row'],
+    'user_id' | 'rating' | 'spoiler_comment' | 'created_at'
+  >
 > & {
   session?: Pick<
     Tables['game_sessions']['Row'],
@@ -137,7 +140,7 @@ const recruitmentRow = (id: string) => ({
   remaining_seat_count: 3,
   schedule_date: null,
   schedule_phase: 'ADJUSTING',
-  created_by_id: USER_ID,
+  created_by_id: OTHER_ID,
   creator: { nickname: 'しおり' },
 });
 
@@ -149,7 +152,7 @@ type DbRows = {
   /** 取得に失敗させるデータ */
   failing?: Source;
 };
-type Source = 'user' | 'history' | 'reviews' | 'recruitments';
+type Source = 'user' | 'history' | 'plays' | 'reviews' | 'recruitments';
 
 const sourceOf = ({ pathname, searchParams }: URL): Source | null => {
   switch (pathname.replace('/rest/v1/', '')) {
@@ -158,9 +161,10 @@ const sourceOf = ({ pathname, searchParams }: URL): Source | null => {
     case 'user_reviews':
       return 'reviews';
     case 'game_sessions':
-      return searchParams.has('profile_participant.user_id')
-        ? 'history'
-        : 'recruitments';
+      if (!searchParams.has('profile_participant.user_id'))
+        return 'recruitments';
+      // 回数を数える問い合わせは、一覧と違って開催日時で分けない
+      return searchParams.has('schedule_date') ? 'history' : 'plays';
     default:
       return null;
   }
@@ -189,6 +193,16 @@ const mockDb = ({
         return reviews.filter((row) => matches(url, 'user_id', row.user_id));
       case 'recruitments':
         return recruitments;
+      case 'plays':
+        return history
+          .filter((row) => matches(url, 'session_phase', row.session_phase))
+          .map(({ keeper_id, scenario, participants }) => ({
+            keeper_id,
+            scenario,
+            profile_participant: participants.filter(
+              ({ user_id }) => user_id === USER_ID,
+            ),
+          }));
       case 'history': {
         const isUndecided = url.searchParams.get('schedule_date') === 'is.null';
         return history
@@ -202,7 +216,8 @@ const mockDb = ({
                 participant.participant_status,
               ),
             ),
-          }));
+          }))
+          .slice(0, Number(url.searchParams.get('limit')));
       }
       default:
         return [];
@@ -270,6 +285,7 @@ const setUp = () => {
   Element.prototype.scrollIntoView = vi.fn();
 };
 const tearDown = () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 };
 beforeEach(setUp);
@@ -336,7 +352,11 @@ describe('プロフィールの面', () => {
 
   it(
     '自己紹介が空か空白だけなら、まだ無いことを表示する',
-    { meta: { criteria: ['users.profile.bio-empty'] } },
+    {
+      meta: {
+        criteria: ['users.profile.bio-empty', 'profile.update.bio-cleared'],
+      },
+    },
     () =>
       forEachCase([null, '', ' \n　'], async (bio) => {
         await openPage({ user: { bio } });
@@ -365,6 +385,23 @@ describe('プロフィールの面', () => {
   );
 
   it(
+    'プロフィール画像の読み込みに失敗すると、代替テキストを保ったまま表示名の最初の1文字を表示する',
+    { meta: { criteria: ['users.profile.avatar-load-error'] } },
+    async () => {
+      await openPage({ user: { image: AVATAR } });
+
+      fireEvent.error(profile().getByAltText('しおりのプロフィール画像'));
+
+      const avatar = profile().getByRole('img', {
+        name: 'しおりのプロフィール画像',
+      });
+      expect(avatar).toHaveTextContent(/^し$/u);
+      expect(avatar.querySelector('img')).toBeNull();
+      expect(profile().queryByAltText('しおりのプロフィール画像')).toBeNull();
+    },
+  );
+
+  it(
     '書いたレビューの件数を表示する',
     { meta: { criteria: ['users.profile.review-count'] } },
     async () => {
@@ -381,6 +418,38 @@ describe('プロフィールの面', () => {
         profile().getByText('レビュー').parentElement?.querySelector('dd')
           ?.textContent,
       ).toBe('3');
+    },
+  );
+
+  it(
+    'GM と PL の回数に、完了したセッションだけを、一覧の100件を超えた分も入れて表示する',
+    { meta: { criteria: ['users.profile.stats'] } },
+    async () => {
+      await openPage({
+        history: [
+          ...Array.from({ length: 101 }, (_, index) =>
+            playRow(`PL${index}`, '2026-11-02T03:00:00', 'PLAYER'),
+          ),
+          playRow('GM', '2026-11-01T03:00:00', 'KEEPER'),
+          playRow('観戦', '2026-11-01T03:00:00', 'SPECTATOR'),
+          playRow('中止のPL', '2026-11-01T03:00:00', 'PLAYER', {
+            session_phase: 'CANCELLED',
+          }),
+          playRow('中止のGM', '2026-11-01T03:00:00', 'KEEPER', {
+            session_phase: 'CANCELLED',
+          }),
+        ],
+      });
+
+      for (const [label, count] of [
+        ['GM', '1'],
+        ['PL', '101'],
+      ])
+        expect(
+          profile()
+            .getByText(label ?? '', { selector: 'dt' })
+            .parentElement?.querySelector('dd')?.textContent,
+        ).toBe(count);
     },
   );
 
@@ -408,6 +477,44 @@ describe('プロフィールの面', () => {
   );
 
   it(
+    '「よく遊ぶシステム」に、完了したセッションの多い順、同じ回数なら名前順で、最大3つを表示する',
+    { meta: { criteria: ['users.profile.frequent-systems'] } },
+    async () => {
+      const play = (
+        systemName: string,
+        index: number,
+        session_phase: 'COMPLETED' | 'CANCELLED' = 'COMPLETED',
+      ) =>
+        playRow(
+          `${systemName}${index}${session_phase}`,
+          '2026-11-01T03:00:00',
+          'PLAYER',
+          { session_phase, scenario: scenarioOf(systemName) },
+        );
+      await openPage({
+        history: [
+          // 一覧に出る100件を超えた分も数える
+          ...Array.from({ length: 102 }, (_, index) => play('い', index)),
+          ...Array.from({ length: 101 }, (_, index) => play('あ', index)),
+          play('え', 1),
+          play('う', 1),
+          play('え', 2, 'CANCELLED'),
+          play('え', 3, 'CANCELLED'),
+        ],
+      });
+
+      expect(
+        Array.from(
+          profile()
+            .getByText('よく遊ぶシステム')
+            .parentElement?.querySelectorAll('li') ?? [],
+          ({ textContent }) => textContent,
+        ),
+      ).toEqual(['い', 'あ', 'う']);
+    },
+  );
+
+  it(
     '登録した年月と最終ログインの日を、日本時間で表示する',
     {
       meta: {
@@ -415,11 +522,37 @@ describe('プロフィールの面', () => {
       },
     },
     async () => {
+      vi.useFakeTimers({
+        now: new Date('2026-12-10T03:00:00Z'),
+        toFake: ['Date'],
+      });
       // どちらも UTC では前日（前月）にあたる時刻
       await openPage();
       expect(
         profile().getByText('2026年11月から利用・最終ログイン 12月3日'),
       ).toBeVisible();
+    },
+  );
+
+  it(
+    '最終ログインが今年でなければ年も表示し、今年かどうかは日本時間で決める',
+    { meta: { criteria: ['users.profile.last-login-year'] } },
+    async () => {
+      // 日本時間では 2027年1月1日 0:30
+      const now = new Date('2026-12-31T15:30:00Z');
+      await forEachCase(
+        [
+          ['2026-12-31T14:59:00', '2026年12月31日'],
+          ['2026-12-31T15:00:00', '1月1日'],
+        ] as const,
+        async ([lastlogin_at, date]) => {
+          vi.useFakeTimers({ now, toFake: ['Date'] });
+          await openPage({ user: { lastlogin_at } });
+          expect(
+            profile().getByText(`2026年11月から利用・最終ログイン ${date}`),
+          ).toBeVisible();
+        },
+      );
     },
   );
 
@@ -445,6 +578,24 @@ describe('主催中の募集', () => {
       const recruitments = section('主催中の募集');
       expect(recruitments.getByText('主催中の募集はありません')).toBeVisible();
       expect(recruitments.getByText('0')).toBeVisible();
+    },
+  );
+
+  it(
+    '募集のカードを、件数と一緒に表示する',
+    { meta: { criteria: ['users.recruitments.list'] } },
+    async () => {
+      await openPage({
+        recruitments: [recruitmentRow('募集の卓'), recruitmentRow('次の卓')],
+      });
+
+      const recruitments = section('主催中の募集');
+      expect(recruitments.getByText('2')).toBeVisible();
+      expect(
+        recruitments
+          .getAllByRole('heading', { level: 3 })
+          .map(({ textContent }) => textContent),
+      ).toEqual(['募集の卓', '次の卓']);
     },
   );
 
@@ -540,6 +691,29 @@ describe('遊んだセッション', () => {
           expect(row(name).queryByText(/時間|分/)).toBeNull();
         else expect(row(name).getByText(duration)).toBeVisible();
       }
+    },
+  );
+
+  it(
+    '100件を超えるときだけ、新しい100件を表示していることを一覧の下に表示する',
+    { meta: { criteria: ['users.history.limit-notice'] } },
+    async () => {
+      const message = '新しい100件を表示しています';
+      const rows = Array.from({ length: 101 }, (_, index) =>
+        playRow(`卓${index}`, '2026-11-01T03:00:00', 'PLAYER'),
+      );
+      await openPage({ history: rows });
+      expect(historyTitles()).toHaveLength(100);
+      const last = history().getAllByRole('link').at(-1);
+      expect(last?.compareDocumentPosition(history().getByText(message))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+
+      await forEachCase([100, 1, 0], async (count) => {
+        await openPage({ history: rows.slice(0, count) });
+        expect(historyTitles()).toHaveLength(count);
+        expect(history().queryByText(message)).toBeNull();
+      });
     },
   );
 
@@ -675,6 +849,58 @@ describe('遊んだセッション', () => {
 });
 
 describe('書いたレビュー', () => {
+  it(
+    '件数と、シナリオ名・評価・書いた日付・本文を表示する',
+    { meta: { criteria: ['users.reviews.list'] } },
+    async () => {
+      vi.useFakeTimers({
+        now: new Date('2026-12-10T03:00:00Z'),
+        toFake: ['Date'],
+      });
+      await openPage({
+        reviews: [reviewRow('一'), reviewRow('二', { rating: 2 })],
+      });
+
+      expect(reviews().getByText('2')).toBeVisible();
+      const cards = reviews()
+        .getAllByRole('article')
+        .map((card) => within(card));
+      for (const [index, name, rating] of [
+        [0, '一', 4],
+        [1, '二', 2],
+      ] as const) {
+        const card = cards[index];
+        expect(card?.getByRole('link')).toHaveTextContent(`${name}のシナリオ`);
+        expect(
+          card?.getByRole('img', { name: `評価 ${rating} / 5` }),
+        ).toBeVisible();
+        expect(card?.getByText('11月9日')).toBeVisible();
+        expect(card?.getByText(`${name}の感想`)).toBeVisible();
+      }
+    },
+  );
+
+  it(
+    '書いた日が今年でなければ年も表示し、今年かどうかは日本時間で決める',
+    { meta: { criteria: ['users.reviews.date-year'] } },
+    async () => {
+      // 日本時間では 2027年1月1日 0:30
+      vi.useFakeTimers({
+        now: new Date('2026-12-31T15:30:00Z'),
+        toFake: ['Date'],
+      });
+      await openPage({
+        reviews: [
+          reviewRow('今年', { created_at: '2026-12-31T15:00:00' }),
+          reviewRow('去年', { created_at: '2026-12-31T14:59:00' }),
+        ],
+      });
+
+      expect(reviews().getByText('1月1日')).toBeVisible();
+      expect(reviews().getByText('2026年12月31日')).toBeVisible();
+    },
+  );
+
   it(
     '役割は、GM だったセッションなら GM、ほかは PL とし、セッションの無いレビューには出さない',
     { meta: { criteria: ['users.reviews.role'] } },
@@ -828,7 +1054,7 @@ describe('題名と、開けなかったとき', () => {
     { meta: { criteria: ['users.page.load-error'] } },
     () =>
       forEachCase(
-        ['user', 'history', 'recruitments', 'reviews'] as const,
+        ['user', 'history', 'plays', 'recruitments', 'reviews'] as const,
         async (failing) => {
           await openPage({ failing });
           expect(

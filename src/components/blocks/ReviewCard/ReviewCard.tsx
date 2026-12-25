@@ -12,7 +12,7 @@ import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { Rating } from '@/components/elements/rating';
-import { formatMonthDayJst } from '@/lib/formatters';
+import { formatCompactDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -121,7 +121,9 @@ export const ReviewCard = ({
                   ? `${REVIEW_ROLE_LABELS[header.role]}・`
                   : null}
                 <time dateTime={header.createdAt}>
-                  {formatMonthDayJst(withUtcOffsetFallback(header.createdAt))}
+                  {formatCompactDateJst(
+                    withUtcOffsetFallback(header.createdAt),
+                  )}
                 </time>
               </p>
             </div>

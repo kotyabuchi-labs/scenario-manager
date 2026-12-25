@@ -4,15 +4,15 @@ import { GET } from '../route';
 
 import { err, ok } from '@/types/result';
 
-const { getUser, getScreenshot, isScreenshotKeyReferenced } = vi.hoisted(
-  () => ({
-    getUser: vi.fn(),
+const { getCurrentUserId, getScreenshot, isScreenshotKeyReferenced } =
+  vi.hoisted(() => ({
+    getCurrentUserId: vi.fn(),
     getScreenshot: vi.fn(),
     isScreenshotKeyReferenced: vi.fn(),
-  }),
-);
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  }));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/currentUser')>()),
+  getCurrentUserId,
 }));
 vi.mock('@/app/(main)/feedback/adapter', () => ({
   isScreenshotKeyReferenced,
@@ -34,8 +34,8 @@ const request = (key: string[]) =>
 describe('GET /api/feedback/screenshots/[...key]', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
-    isScreenshotKeyReferenced.mockResolvedValue(true);
+    getCurrentUserId.mockResolvedValue(ok('user-1'));
+    isScreenshotKeyReferenced.mockResolvedValue(ok(true));
   });
 
   it('参照されている画像を、短い非公開のキャッシュ指定を付けて返す', async () => {
@@ -69,7 +69,9 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   });
 
   it('未ログインには 401 を返し、キーもストレージも見ない', async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getCurrentUserId.mockResolvedValue(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
 
     const response = await request(['feedback-screenshots', `${FILE}.png`]);
 
@@ -83,7 +85,7 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect((await request(['other', `${FILE}.png`])).status).toBe(404);
     expect(isScreenshotKeyReferenced).not.toHaveBeenCalled();
 
-    isScreenshotKeyReferenced.mockResolvedValue(false);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(false));
     expect(
       (await request(['feedback-screenshots', `${FILE}.png`])).status,
     ).toBe(404);

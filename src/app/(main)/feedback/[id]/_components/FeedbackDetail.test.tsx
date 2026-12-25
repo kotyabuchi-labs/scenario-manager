@@ -44,6 +44,91 @@ const getCurrentStep = () =>
     { current: 'step' },
   );
 
+const APP_VERSION = '5e895ce0123456789abcdef0123456789abcdef0';
+
+describe('送ったときの情報', () => {
+  const renderContext = (context: Partial<typeof mockFeedbackDetail>) => {
+    render(detail(true, { ...mockFeedbackDetail, ...context }));
+    return within(getAdminSection());
+  };
+  const getValue = (
+    admin: ReturnType<typeof renderContext>,
+    label: 'ページ' | 'ブラウザ' | 'コミット',
+  ) => {
+    const value = admin.getByText(label, { selector: 'dt' }).nextElementSibling;
+    if (!(value instanceof HTMLElement)) throw new Error(`${label}の値がない`);
+    return value;
+  };
+
+  it(
+    '運営には、送ったときのページの URL とブラウザの情報を表示する',
+    { meta: { criteria: ['feedback.admin.context'] } },
+    () => {
+      const pageUrl = 'https://example.com/recruitments?q=%E5%A4%9C';
+      const browserInfo = 'Mozilla/5.0 Chrome/143.0.0.0 | 1920x1080';
+      const admin = renderContext({ pageUrl, browserInfo });
+
+      const link = within(getValue(admin, 'ページ')).getByRole('link', {
+        name: `${pageUrl}（別タブで開く）`,
+      });
+      expect(link).toHaveTextContent(pageUrl);
+      expect(link).toHaveAttribute('href', pageUrl);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(getValue(admin, 'ブラウザ')).toHaveTextContent(browserInfo);
+    },
+  );
+
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,<p>x</p>',
+    '/recruitments',
+  ])('ページが %s のときは、リンクにせず文字だけを表示する', (pageUrl) => {
+    const page = getValue(renderContext({ pageUrl }), 'ページ');
+
+    expect(page).toHaveTextContent(pageUrl);
+    expect(within(page).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('ページとブラウザの記録が無いときは「不明」と表示する', () => {
+    const admin = renderContext({ pageUrl: null, browserInfo: null });
+
+    expect(getValue(admin, 'ページ')).toHaveTextContent(/^不明$/);
+    expect(getValue(admin, 'ブラウザ')).toHaveTextContent(/^不明$/);
+  });
+
+  it(
+    'コミット ID の先頭7文字を、GitHub のコミットを開くリンクとして表示する',
+    { meta: { criteria: ['feedback.admin.app-version'] } },
+    () => {
+      const commit = getValue(
+        renderContext({ appVersion: APP_VERSION }),
+        'コミット',
+      );
+
+      const link = within(commit).getByRole('link', {
+        name: '5e895ce（別タブで開く）',
+      });
+      expect(commit).toHaveTextContent(/^5e895ce$/);
+      expect(link).toHaveAttribute(
+        'href',
+        `https://github.com/kotyabuchi-labs/scenario-manager/commit/${APP_VERSION}`,
+      );
+    },
+  );
+
+  it(
+    'コミット ID の記録が無い投稿では「不明」と表示する',
+    { meta: { criteria: ['feedback.admin.app-version-unknown'] } },
+    () => {
+      const commit = getValue(renderContext({ appVersion: null }), 'コミット');
+
+      expect(commit).toHaveTextContent(/^不明$/);
+      expect(within(commit).queryByRole('link')).not.toBeInTheDocument();
+    },
+  );
+});
+
 describe('フィードバック詳細のスクリーンショット', () => {
   it('添付があれば画像とリンクを表示する', () => {
     const screenshotUrl =
@@ -149,10 +234,9 @@ describe('フィードバック詳細の管理者設定', () => {
     );
     expect(getCurrentStep()).toHaveTextContent('対応中');
     expect(note).toHaveValue('次のメモ');
-    expect(admin.getByRole('alert')).toBeEmptyDOMElement();
   });
 
-  it('保存に失敗するとアラートで通知し、表示とフォームを保存前に戻す', async () => {
+  it('保存に失敗すると通知し、表示とフォームを保存前に戻す', async () => {
     const user = userEvent.setup();
     vi.mocked(updateStatusAction).mockResolvedValue(
       err(new Error('更新に失敗')),
@@ -169,7 +253,7 @@ describe('フィードバック詳細の管理者設定', () => {
 
     expect(
       await admin.findByText('管理者設定を保存できませんでした'),
-    ).toHaveAttribute('role', 'alert');
+    ).toHaveAttribute('aria-live', 'polite');
     expect(admin.queryByText('保存しました')).not.toBeInTheDocument();
     await waitFor(() => expect(getCurrentStep()).toHaveTextContent('対応予定'));
     expect(admin.getByRole('radio', { name: /^対応予定$/ })).toHaveAttribute(

@@ -9,16 +9,14 @@ import { join } from 'node:path';
 import type { Dirent } from 'node:fs';
 
 /** 鍵の形式を変えたら上げる。古い記録は使い回さない。 */
-export const BUILD_KEY_SCHEMA_VERSION = 1;
+export const BUILD_KEY_SCHEMA_VERSION = 2;
 
-export const BUILD_TARGETS = ['next', 'storybook'] as const;
-type BuildTarget = (typeof BUILD_TARGETS)[number];
 /** 鍵の計算と判断が読む環境変数。process.env もそのまま渡せる。 */
 type BuildEnvironment = Readonly<Record<string, string | undefined>>;
 
-// アプリのビルドが読む入力。spec・品質ゲートのscripts・文書は含めない。
-const SHARED_DIRECTORIES = ['src', 'public', 'styled-system', 'patches'];
-const SHARED_FILES = [
+// Storybookのビルドが読む入力。spec・品質ゲートのscripts・文書は含めない。
+const DIRECTORIES = ['src', 'public', 'styled-system', 'patches', '.storybook'];
+const FILES = [
   'package.json',
   'pnpm-lock.yaml',
   'tsconfig.json',
@@ -27,20 +25,17 @@ const SHARED_FILES = [
   'next.config.ts',
   // lockfileの宣言ではなく、実際に入っている依存の状態。
   'node_modules/.pnpm/lock.yaml',
+  // .storybook/main.ts が検証モードのために import するファイル。
+  'scripts/e2e/storybookVerificationWorkspace.ts',
+  'scripts/e2e/verificationContext.ts',
 ];
-const STORYBOOK_DIRECTORY = '.storybook';
 // Storybookのテストとその設定・結果はビルドの入力ではない。
-const STORYBOOK_EXCLUDED = new Set([
+const EXCLUDED = new Set([
   '.storybook/tests',
   '.storybook/test-results',
   '.storybook/playwright.config.ts',
 ]);
-// .storybook/main.ts が検証モードのために import するファイル。
-const STORYBOOK_FILES = [
-  'scripts/e2e/storybookVerificationWorkspace.ts',
-  'scripts/e2e/verificationContext.ts',
-];
-// Nextがビルド時に読むdotenv。値はhashにだけ使い、記録しない。
+// Storybook（Next の設定を使う）がビルド時に読むdotenv。値はhashにだけ使い、記録しない。
 const ENV_FILES = [
   '.env',
   '.env.local',
@@ -48,7 +43,7 @@ const ENV_FILES = [
   '.env.production.local',
 ];
 const ENV_PREFIX = /^(?:NEXT_PUBLIC_|STORYBOOK_)/;
-const ENV_KEYS = new Set(['SCENARIO_E2E_BUILD', 'NODE_ENV']);
+const ENV_KEYS = new Set(['NODE_ENV']);
 const SKIPPED_NAMES = new Set(['node_modules', '.git']);
 
 const sha256 = (value: Buffer | string) =>
@@ -112,23 +107,11 @@ const hashEnvironment = async (root: string, env: BuildEnvironment) => {
  * ビルド結果を決める入力のdigestを返す。
  * 環境変数とdotenvの値はdigestにだけ混ぜ、戻り値から復元できない形にする。
  */
-export const computeBuildKey = async (
-  root: string,
-  target: BuildTarget,
-  env: BuildEnvironment,
-) => {
+export const computeBuildKey = async (root: string, env: BuildEnvironment) => {
   const files: FileHash[] = [];
-  const directories =
-    target === 'storybook'
-      ? [...SHARED_DIRECTORIES, STORYBOOK_DIRECTORY]
-      : SHARED_DIRECTORIES;
-  for (const directory of directories)
-    await hashDirectory(root, directory, STORYBOOK_EXCLUDED, files);
-  const singles =
-    target === 'storybook'
-      ? [...SHARED_FILES, ...STORYBOOK_FILES]
-      : SHARED_FILES;
-  for (const path of singles) {
+  for (const directory of DIRECTORIES)
+    await hashDirectory(root, directory, EXCLUDED, files);
+  for (const path of FILES) {
     const contents = await readIfFile(root, path);
     if (!isNil(contents)) files.push({ path, sha256: sha256(contents) });
   }
@@ -136,7 +119,6 @@ export const computeBuildKey = async (
   return sha256(
     JSON.stringify({
       schemaVersion: BUILD_KEY_SCHEMA_VERSION,
-      target,
       node: process.version,
       platform: process.platform,
       files,
@@ -145,4 +127,4 @@ export const computeBuildKey = async (
   );
 };
 
-export type { BuildEnvironment, BuildTarget };
+export type { BuildEnvironment };

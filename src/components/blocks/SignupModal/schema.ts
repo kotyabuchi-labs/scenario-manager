@@ -1,34 +1,24 @@
 import { z } from 'zod';
 
-import { userNameSchema } from '@/lib/userName';
-
-export const SIGNUP_DETAILS_MAX_LENGTH = 500;
+import {
+  bioSchema,
+  nicknameSchema,
+  PROFILE_TEXT_MAX_LENGTH,
+  userNameSchema,
+} from '@/lib/profileFields';
 
 export const signupFormSchema = z.object({
-  userName: z
-    .string()
-    .min(1, 'ユーザーIDを入力してください')
-    .pipe(userNameSchema),
-  nickname: z
-    .string()
-    .min(1, '表示名を入力してください')
-    .max(50, '表示名は50文字以内で入力してください'),
+  userName: userNameSchema,
+  nickname: nicknameSchema,
 });
 
 export const signupStep2Schema = z.object({
-  bio: z
-    .string()
-    .max(
-      SIGNUP_DETAILS_MAX_LENGTH,
-      `自己紹介は${SIGNUP_DETAILS_MAX_LENGTH}文字以内で入力してください`,
-    )
-    .optional()
-    .default(''),
+  bio: bioSchema.optional().default(''),
   favoriteScenarios: z
     .string()
     .max(
-      SIGNUP_DETAILS_MAX_LENGTH,
-      `${SIGNUP_DETAILS_MAX_LENGTH}文字以内で入力してください`,
+      PROFILE_TEXT_MAX_LENGTH,
+      `${PROFILE_TEXT_MAX_LENGTH}文字以内で入力してください`,
     )
     .optional()
     .default(''),

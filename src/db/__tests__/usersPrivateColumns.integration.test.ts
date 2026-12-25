@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
@@ -6,7 +5,7 @@ import { getCurrentUser } from '../currentUser';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
-  readIntegrationConnection,
+  createIntegrationAdminClient,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
@@ -14,7 +13,6 @@ import { updateUserProfile } from '@/app/(main)/profile/adapter';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import type { Database } from '@/db/types';
 
 const RPC = 'rpc:get_current_user';
 const PRIVATE_COLUMNS = [
@@ -32,13 +30,7 @@ type Fixture = NotificationIntegrationFixture;
 
 /** 正解と比べるため、RLS と列の権限を通さずに利用者の行を読む。 */
 const readUser = async (userId: string) => {
-  const connection = readIntegrationConnection();
-  const admin = createClient<Database>(
-    connection.manifest.apiUrl,
-    connection.serviceRoleKey,
-    { auth: { autoRefreshToken: false, persistSession: false } },
-  );
-  const { data } = await admin
+  const { data } = await createIntegrationAdminClient()
     .from('users')
     .select('*')
     .eq('user_id', userId)
@@ -152,18 +144,16 @@ describe.sequential('利用者の公開しない列の利用者JWT境界', () =>
           });
 
           // 認証の ID で本人を絞る更新のポリシーは、その列を読めなくても効く
-          const profile = { userName: own.user_name, bio: '自己紹介' };
+          const profile = { nickname: '変更後の名前', bio: '自己紹介' };
           expect(
             await asOutsider(() =>
               updateUserProfile(own.user_id, {
                 ...profile,
-                nickname: '変更後の名前',
+                userName: own.user_name,
               }),
             ),
-          ).toEqual({
-            success: true,
-            data: { ...profile, nickname: '変更後の名前' },
-          });
+          ).toEqual({ success: true, data: undefined });
+          expect(await readUser(own.user_id)).toMatchObject(profile);
           completeIntegrationCheck(evidence, RPC, 'response');
         },
       );

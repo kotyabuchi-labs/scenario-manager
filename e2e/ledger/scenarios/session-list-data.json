@@ -1,0 +1,321 @@
+[
+  {
+    "scenarioId": "session-list-data",
+    "title": "セッション一覧の表示データ",
+    "cases": [
+      {
+        "caseId": "session-list-guest",
+        "title": "ログインしていない呼び出しは、一覧・次の開催・カレンダー・スケジュールのどれも拒否する",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "api:src/app/api/sessions/calendar/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.list.access.anon-list-denied",
+          "sessions.list.access.anon-next-denied",
+          "sessions.list.access.anon-calendar-denied",
+          "sessions.list.access.anon-availability-denied"
+        ]
+      },
+      {
+        "caseId": "session-list-scope",
+        "title": "一覧には、自分が作成者・GM・辞退していない参加者のセッションだけが並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.list.access.list-involved-only",
+          "sessions.list.scope.involved-only",
+          "sessions.list.scope.pending-applicant",
+          "sessions.list.scope.spectator",
+          "sessions.list.scope.withdrawn-excluded"
+        ]
+      },
+      {
+        "caseId": "session-list-groups",
+        "title": "開催日の有無と状態で区画に分け、完了・取り消したセッションは出さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.list.scope.active-phases-only",
+          "sessions.list.scope.past-date-kept",
+          "sessions.list.group.scheduled-section",
+          "sessions.list.group.unscheduled-section",
+          "sessions.list.group.adjusting",
+          "sessions.list.group.recruiting"
+        ]
+      },
+      {
+        "caseId": "session-list-order",
+        "title": "開催日順は開催日と開始時刻の早い順・作成の古い順、登録日順は作成の新しい順に並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.list.sort.default-date",
+          "sessions.list.sort.same-day-by-time",
+          "sessions.list.sort.unscheduled-oldest-first",
+          "sessions.list.sort.created-desc"
+        ]
+      },
+      {
+        "caseId": "session-list-participant-count",
+        "title": "カードの人数は、参加が確定した GM と PL だけを数える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.list.card.participant-count"]
+      },
+      {
+        "caseId": "session-list-next",
+        "title": "次の開催は、作成者・GM か参加が確定した、今日以降で最も早いセッションになる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/upcoming/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.list.side.next-upcoming",
+          "sessions.list.side.next-upcoming-excludes-pending"
+        ]
+      },
+      {
+        "caseId": "session-list-availability-own",
+        "title": "カレンダーに重ねるスケジュールは、自分が出したものだけを返す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.list.access.availability-own-only"]
+      }
+    ]
+  }
+]

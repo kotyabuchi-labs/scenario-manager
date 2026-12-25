@@ -1,7 +1,7 @@
 [
   {
     "scenarioId": "session-history-detail-stories",
-    "title": "完了したセッションの詳細から関連する画面へ移る",
+    "title": "過去のセッションの一覧と詳細から関連する画面へ移る",
     "cases": [
       {
         "caseId": "storybook-session-history-detail-links",
@@ -70,6 +70,31 @@
             "project": "",
             "runtime": "storybook",
             "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-history-empty",
+        "title": "参加履歴が無い過去のセッションでは公開卓を探すリンクだけを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-history-detail-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:b3e508a93f088d18d25a633e2d7548b76c6b9d62f22e9069cc9aff7d54a798ab",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1280",
             "actorBindings": []
           }
         ],

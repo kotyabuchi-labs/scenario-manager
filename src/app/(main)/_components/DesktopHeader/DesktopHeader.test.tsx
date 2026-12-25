@@ -8,14 +8,18 @@ import {
   createQueryTestWrapper,
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
+import { logout } from '@/app/(auth)/logout/actions';
 import { checkRateLimitAction } from '@/components/blocks/FeedbackModal/actions';
-import { ok } from '@/types/result';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { err, ok } from '@/types/result';
 
 import type { AuthContextType } from '@/context/auth-context';
 
 const mockPathname = vi.fn(() => '/scenarios');
 vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
+  unstable_rethrow: vi.fn(),
 }));
 
 const loggedOutAuth: AuthContextType = {
@@ -24,6 +28,7 @@ const loggedOutAuth: AuthContextType = {
   isLoading: false,
   isAuthenticated: false,
   isNewUser: false,
+  isUnavailable: false,
   setUser: vi.fn(),
   clearUser: vi.fn(),
 };
@@ -50,6 +55,7 @@ vi.mock('@/hooks/useDiscordAuth', () => ({
   useDiscordAuth: () => ({ login: mockLogin }),
 }));
 
+vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('@/components/blocks/FeedbackModal/actions', () => ({
   checkRateLimitAction: vi.fn(),
   createFeedbackAction: vi.fn(),
@@ -77,7 +83,7 @@ describe('DesktopHeader', () => {
 
   it('header 要素に現在のセクション名を出す', () => {
     mockPathname.mockReturnValue('/scenarios/01HKEEPER00000000000000001');
-    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader />);
     const banner = screen.getByRole('banner');
     expect(within(banner).getByText('シナリオ')).toBeVisible();
   });
@@ -97,7 +103,7 @@ describe('DesktopHeader', () => {
     ['/sessions/example/schedule/confirm', 'セッション'],
   ])('%s の区分名に %s を表示する', (pathname, label) => {
     mockPathname.mockReturnValue(pathname);
-    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader />);
     expect(within(screen.getByRole('banner')).getByText(label)).toBeVisible();
   });
 
@@ -110,7 +116,7 @@ describe('DesktopHeader', () => {
   ])('%s では %s から作成フォームを開ける', (pathname, name) => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
-    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader />);
     expect(screen.getByRole('link', { name })).toHaveAttribute(
       'href',
       '/sessions/new',
@@ -124,7 +130,7 @@ describe('DesktopHeader', () => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
     const user = userEvent.setup();
-    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader />);
     await user.click(screen.getByRole('button', { name: 'シナリオを登録' }));
     const dialog = within(
       await screen.findByRole('dialog', { name: 'シナリオを登録' }),
@@ -145,7 +151,7 @@ describe('DesktopHeader', () => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
     const user = userEvent.setup();
-    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader />);
     await user.click(
       screen.getByRole('button', { name: 'フィードバックを送る' }),
     );
@@ -165,7 +171,7 @@ describe('DesktopHeader', () => {
   ])('%s では区分の主な操作を表示しない', (pathname) => {
     mockPathname.mockReturnValue(pathname);
     mockUseAuth.mockReturnValue(loggedInAuth);
-    renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+    renderHeader(<DesktopHeader />);
     expect(
       screen.queryByRole('link', { name: PRIMARY_ACTION_NAME }),
     ).toBeNull();
@@ -184,7 +190,7 @@ describe('DesktopHeader', () => {
       '/feedback/example',
     ])('%s では区分の主な操作を表示しない', (pathname) => {
       mockPathname.mockReturnValue(pathname);
-      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader />);
       expect(
         screen.queryByRole('link', { name: PRIMARY_ACTION_NAME }),
       ).toBeNull();
@@ -201,9 +207,7 @@ describe('DesktopHeader', () => {
       () => {
         for (const pathname of ['/scenarios', '/scenarios/example']) {
           mockPathname.mockReturnValue(pathname);
-          const { unmount } = renderHeader(
-            <DesktopHeader onLogout={vi.fn()} />,
-          );
+          const { unmount } = renderHeader(<DesktopHeader />);
           expect(
             screen.getByRole('button', { name: 'ログイン' }),
           ).toBeVisible();
@@ -215,7 +219,7 @@ describe('DesktopHeader', () => {
 
     it('ログインボタンを出し、押すとログインを始める', async () => {
       const user = userEvent.setup();
-      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader />);
       await user.click(screen.getByRole('button', { name: 'ログイン' }));
       expect(mockLogin).toHaveBeenCalledTimes(1);
       expect(
@@ -227,7 +231,7 @@ describe('DesktopHeader', () => {
       '通知のボタンを出さない',
       { meta: { criteria: ['notifications.access.guest-no-bell'] } },
       () => {
-        renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+        renderHeader(<DesktopHeader />);
         expect(
           screen.queryByRole('button', { name: /^通知/ }),
         ).not.toBeInTheDocument();
@@ -241,12 +245,12 @@ describe('DesktopHeader', () => {
     });
 
     it('通知のボタンを出す', () => {
-      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader />);
       expect(screen.getByRole('button', { name: /^通知/ })).toBeInTheDocument();
     });
 
     it('ログインボタンの代わりにユーザーメニューのアバターを出す', () => {
-      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader />);
       expect(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       ).toBeInTheDocument();
@@ -257,7 +261,7 @@ describe('DesktopHeader', () => {
 
     it('アバターを押すとプロフィール設定とログアウトのメニューが開く', async () => {
       const user = userEvent.setup();
-      renderHeader(<DesktopHeader onLogout={vi.fn()} />);
+      renderHeader(<DesktopHeader />);
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       );
@@ -270,16 +274,84 @@ describe('DesktopHeader', () => {
     });
 
     it('ログアウトを選ぶとログアウト処理を呼ぶ', async () => {
-      const onLogout = vi.fn(async () => {});
+      vi.mocked(logout).mockResolvedValue(ok(undefined));
       const user = userEvent.setup();
-      renderHeader(<DesktopHeader onLogout={onLogout} />);
+      renderHeader(<DesktopHeader />);
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       );
       await user.click(
         await screen.findByRole('menuitem', { name: 'ログアウト' }),
       );
-      expect(onLogout).toHaveBeenCalledTimes(1);
+      expect(logout).toHaveBeenCalledTimes(1);
     });
+
+    const LOGOUT_FAILED =
+      'ログアウトに失敗しました。時間をおいてもう一度お試しください';
+    const selectLogout = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(
+        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+      );
+      await user.click(
+        await screen.findByRole('menuitem', { name: 'ログアウト' }),
+      );
+    };
+
+    it(
+      'ログアウトに失敗すると、内部の事情を出さずに読み上げられる文で知らせる',
+      {
+        meta: {
+          commonEvidence: [
+            'header-logout-failure-announced',
+            'header-logout-failure-message',
+          ],
+        },
+      },
+      async () => {
+        for (const fail of [
+          () => vi.mocked(logout).mockResolvedValue(err(null)),
+          () =>
+            vi
+              .mocked(logout)
+              .mockRejectedValue(new Error('TypeError: Failed to fetch')),
+        ]) {
+          fail();
+          const user = userEvent.setup();
+          const { unmount } = renderHeader(
+            <JotaiProvider>
+              <DesktopHeader />
+              <SystemMessage />
+            </JotaiProvider>,
+          );
+          await selectLogout(user);
+
+          const [alert] = await screen.findAllByRole('alert');
+          expect(alert).toHaveTextContent(LOGOUT_FAILED);
+          expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+          unmount();
+        }
+      },
+    );
+
+    it(
+      '応答が返るまで、もう一度ログアウトを選べない',
+      { meta: { commonEvidence: ['header-logout-pending'] } },
+      async () => {
+        const response =
+          Promise.withResolvers<Awaited<ReturnType<typeof logout>>>();
+        vi.mocked(logout).mockReset().mockReturnValue(response.promise);
+        const user = userEvent.setup({ pointerEventsCheck: 0 });
+        renderHeader(<DesktopHeader />);
+
+        await selectLogout(user);
+        await selectLogout(user);
+
+        expect(
+          screen.getByRole('menuitem', { name: 'ログアウト' }),
+        ).toHaveAttribute('aria-disabled', 'true');
+        expect(logout).toHaveBeenCalledOnce();
+        response.resolve(ok(undefined));
+      },
+    );
   });
 });

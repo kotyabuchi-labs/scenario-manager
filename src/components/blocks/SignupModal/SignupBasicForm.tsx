@@ -1,11 +1,14 @@
-import { CheckCircle } from '@phosphor-icons/react/ssr';
+import { useWatch } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
+import { UserNameStatusMessage } from './UserNameStatusMessage';
+import { useUserNameCheck } from './useUserNameCheck';
 
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
+import { USER_NAME_RULE } from '@/lib/profileFields';
 
 import type { ComponentProps } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -16,8 +19,6 @@ type SignupBasicFormProps = {
   formId: string;
   onSubmit: ComponentProps<'form'>['onSubmit'];
   avatarUrl: string | undefined;
-  isCheckingUserName: boolean;
-  userNameAvailable: boolean | undefined;
 };
 
 export const SignupBasicForm = ({
@@ -25,20 +26,25 @@ export const SignupBasicForm = ({
   formId,
   onSubmit,
   avatarUrl,
-  isCheckingUserName,
-  userNameAvailable,
 }: SignupBasicFormProps) => {
   const {
+    control,
     register,
     formState: { errors },
   } = form;
+  const { status, checkUserName } = useUserNameCheck(
+    useWatch({ control, name: 'userName' }),
+  );
   const userNameId = `${formId}-username`;
   const userNameHintId = `${userNameId}-hint`;
-  const userNameUnavailableId = `${userNameId}-unavailable`;
+  const userNameStatusId = `${userNameId}-status`;
+  const userNameErrorId = `${userNameId}-error`;
   const nicknameId = `${formId}-nickname`;
-  const isUserNameUnavailable =
-    !isCheckingUserName && userNameAvailable === false;
+  const nicknameErrorId = `${nicknameId}-error`;
   const hasUserNameError = !isNil(errors.userName);
+  // 登録を押して分かった重複などのエラーがあるときは、同じ内容を2つ並べない
+  const userNameStatus = hasUserNameError ? undefined : status;
+  const isUserNameTaken = userNameStatus === 'taken';
   const hasNicknameError = !isNil(errors.nickname);
 
   return (
@@ -63,40 +69,38 @@ export const SignupBasicForm = ({
         required
         requiredText="必須"
         error={errors.userName}
+        errorId={userNameErrorId}
       >
-        <Input
-          id={userNameId}
-          type="text"
-          size="lg"
-          focusStyle="field"
-          placeholder="例: taro_trpg"
-          required
-          hasError={hasUserNameError}
-          aria-invalid={hasUserNameError || isUserNameUnavailable}
-          aria-describedby={
-            isUserNameUnavailable
-              ? `${userNameHintId} ${userNameUnavailableId}`
-              : userNameHintId
-          }
-          {...register('userName')}
-        />
-        <span id={userNameHintId} className={styles.fieldHint}>
-          英数字・アンダースコア・ドット（2〜32文字）
-        </span>
-        {isCheckingUserName && (
-          <output className={styles.fieldHint}>確認中...</output>
-        )}
-        {!isCheckingUserName && userNameAvailable === true && (
-          <output className={styles.usernameStatusAvailable}>
-            <CheckCircle size={14} aria-hidden />
-            使用可能
-          </output>
-        )}
-        {isUserNameUnavailable && (
-          <output id={userNameUnavailableId} className={styles.errorText}>
-            このユーザーIDは既に使用されています
-          </output>
-        )}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: 押す操作ではなく、中の欄からフォーカスが外れたことを受け取るだけ */}
+        <div onBlur={checkUserName}>
+          <Input
+            id={userNameId}
+            type="text"
+            size="lg"
+            focusStyle="field"
+            placeholder="例: taro_trpg"
+            required
+            hasError={hasUserNameError}
+            aria-invalid={hasUserNameError || isUserNameTaken}
+            aria-describedby={[
+              userNameHintId,
+              hasUserNameError && userNameErrorId,
+              isUserNameTaken && userNameStatusId,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            {...register('userName')}
+          />
+        </div>
+        <div>
+          <p id={userNameHintId} className={styles.fieldHint}>
+            {USER_NAME_RULE}
+          </p>
+          <UserNameStatusMessage
+            id={userNameStatusId}
+            status={userNameStatus}
+          />
+        </div>
       </FormField>
 
       <FormField
@@ -105,6 +109,7 @@ export const SignupBasicForm = ({
         required
         requiredText="必須"
         error={errors.nickname}
+        errorId={nicknameErrorId}
       >
         <Input
           id={nicknameId}
@@ -115,6 +120,7 @@ export const SignupBasicForm = ({
           required
           hasError={hasNicknameError}
           aria-invalid={hasNicknameError}
+          aria-describedby={hasNicknameError ? nicknameErrorId : undefined}
           {...register('nickname')}
         />
       </FormField>

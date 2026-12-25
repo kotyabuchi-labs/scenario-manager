@@ -36,12 +36,6 @@ type UserRow = Pick<
   'user_id' | 'discord_account_id' | 'discord_dm_enabled'
 >;
 
-/** 送信結果の記録1件 */
-type NotificationLogEntry = Pick<
-  Tables['discord_notification_log']['Insert'],
-  'notification_key' | 'is_delivered'
->;
-
 /** 通知の宛先 */
 type NotificationTarget =
   | { kind: 'channel'; channelId: string }
@@ -58,7 +52,6 @@ export type {
   AvailabilityRow,
   GuildRow,
   NotificationJob,
-  NotificationLogEntry,
   NotificationTarget,
   ParticipantRow,
   ScenarioRow,

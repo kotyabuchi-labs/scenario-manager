@@ -1,46 +1,75 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { updateProfile } from '../actions';
-import { updateUserProfile } from '../adapter';
 
-import { getCurrentUser } from '@/db/currentUser';
-import { err } from '@/types/result';
+const { getUser, save } = vi.hoisted(() => ({
+  getUser: vi.fn(),
+  save: vi.fn(),
+}));
 
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'auth-user' } } }) },
+  createClient: vi.fn(),
+  createDbClient: async () => ({
+    from: () => ({
+      update: () => ({ eq: () => ({ select: () => ({ single: save }) }) }),
+    }),
   }),
 }));
-vi.mock('@/db/currentUser', () => ({ getCurrentUser: vi.fn() }));
-vi.mock('../adapter', () => ({
-  saveDiscordDmPreference: vi.fn(),
-  updateUserProfile: vi.fn(),
-}));
+vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: getUser }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-const input = { userName: 'taro.trpg', nickname: '太郎', bio: '' };
+const INPUT = { userName: 'taro', nickname: '太郎', bio: '' };
 
-describe('updateProfile', () => {
+describe('updateProfile の失敗', () => {
   beforeEach(() => {
-    vi.mocked(getCurrentUser).mockResolvedValue({
-      success: true,
-      data: { userId: 'user-1' },
-    } as Awaited<ReturnType<typeof getCurrentUser>>);
+    vi.resetAllMocks();
+    getUser.mockResolvedValue({ success: true, data: '01HUSER' });
   });
 
-  it(
-    '重複以外の失敗では DB の文を返さず、決まった文言を返す',
-    {
-      meta: { criteria: ['profile.update.failure'] },
-    },
-    async () => {
-      vi.mocked(updateUserProfile).mockResolvedValue(
-        err(new Error('duplicate key value violates check constraint')),
-      );
+  const expectFixedMessage = async (
+    error: object,
+    message: string,
+    field?: 'userName',
+  ) => {
+    save.mockResolvedValue({ data: null, error });
+    expect(await updateProfile(INPUT)).toEqual({
+      success: false,
+      error: field ? { message, field } : { message },
+    });
+  };
 
-      await expect(updateProfile(input)).resolves.toEqual(
-        err({ message: 'プロフィールの更新に失敗しました' }),
+  it(
+    'DB の失敗は、DB の文言を返さずに決まった文言で返す',
+    { meta: { criteria: ['profile.update.failure'] } },
+    async () => {
+      await expectFixedMessage(
+        { code: '57014', message: 'canceling statement due to timeout' },
+        'プロフィールの更新に失敗しました',
       );
     },
   );
+
+  it('一意制約の違反は、ユーザーIDの重複だけをそうと伝える', async () => {
+    const duplicate = (constraint: string) => ({
+      code: '23505',
+      message: `duplicate key value violates unique constraint "${constraint}"`,
+    });
+    await expectFixedMessage(
+      duplicate('users_user_name_unique'),
+      'このユーザーIDは既に使用されています',
+      'userName',
+    );
+    await expectFixedMessage(
+      duplicate('users_auth_user_id_unique'),
+      'プロフィールの更新に失敗しました',
+    );
+  });
+
+  it('規則に合わない値は、保存せずにその理由を返す', async () => {
+    expect(await updateProfile({ ...INPUT, userName: 'a' })).toEqual({
+      success: false,
+      error: { message: 'ユーザーIDは2文字以上で入力してください' },
+    });
+    expect(save).not.toHaveBeenCalled();
+  });
 });

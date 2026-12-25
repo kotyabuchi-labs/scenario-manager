@@ -5,7 +5,9 @@ import {
   createGuildChannel,
   deleteChannel,
   isForbidden,
+  isOutcomeUnknown,
   isRateLimited,
+  listGuildChannels,
 } from '../discordApi';
 import { CLOSED_PHASES } from './constants';
 import { fetchGuildAccess, fetchGuildMemberIds } from './guildAccess';
@@ -21,6 +23,7 @@ import {
   fetchSetupGuildIds,
   fetchUserDiscordId,
   recordCategory,
+  recordCategoryName,
   releaseCreationLock,
 } from './repository';
 import { appIdSchema, createSessionChannelsInputSchema } from './schema';
@@ -212,44 +215,113 @@ const loadCreationContext = async (
   });
 };
 
-/** 作成したチャンネルを消す（子チャンネル → カテゴリの順）。後片付けなので失敗はログのみ */
+/** 作成の途中経過。失敗したときに片付けるカテゴリを覚えておく */
+type CreationProgress = {
+  categoryId: string | null;
+  isCategoryRecorded: boolean;
+  /** 作成の応答が届かず、カテゴリを作れたか分からない */
+  isCategoryUnconfirmed: boolean;
+};
+
+/**
+ * 失敗したその場で消すチャンネル数の上限。これを超える分は定期処理に任せる。
+ * 作成に使った残りで、Workers 無料プランのサブリクエスト上限（50/回）に収め、
+ * 利用者への返信の分を残すため
+ */
+const MAX_IMMEDIATE_DELETIONS = 8;
+
+/**
+ * 作ったカテゴリと、その中のチャンネルをすべて消せたら true。
+ * 作成の応答だけが届かなかったチャンネルも消すため、中身は Discord に問い合わせる
+ */
 const deleteCreated = async (
   env: DiscordBotEnv,
+  guildId: string,
   categoryId: string,
-  channels: StoredChannel[],
-): Promise<void> => {
-  for (const channelId of [
-    ...channels.map((c) => c.channel_id).reverse(),
-    categoryId,
-  ]) {
+): Promise<boolean> => {
+  const listed = await listGuildChannels(env, guildId);
+  if (!listed.success) {
+    logger.warn`作成途中のチャンネルを確認できません: ${categoryId} ${listed.error}`;
+    return false;
+  }
+  const childIds = listed.data
+    .filter(({ parentId }) => parentId === categoryId)
+    .map(({ id }) => id);
+  if (childIds.length + 1 > MAX_IMMEDIATE_DELETIONS) return false;
+  // 子チャンネルが残っているうちにカテゴリを消すと、残りを追えなくなるため最後に消す
+  for (const channelId of [...childIds, categoryId]) {
     const deleted = await deleteChannel(env, channelId);
     if (!deleted.success) {
       logger.warn`作成途中のチャンネルを削除できません: ${channelId} ${deleted.error}`;
+      return false;
     }
+  }
+  return true;
+};
+
+/**
+ * 作成をやめる。作ったものを片付けられたら、すぐ再試行できるように作成中の記録を消す。
+ * 片付けきれなければ、定期処理が続きを片付けられるように、カテゴリの記録を残す
+ */
+const abandonCreation = async (
+  env: DiscordBotEnv,
+  { sessionId, guildId }: CreateSessionChannelsInput,
+  progress: CreationProgress,
+  now: Date,
+): Promise<void> => {
+  const { categoryId, isCategoryRecorded, isCategoryUnconfirmed } = progress;
+  // 作る前に記録した名前で、定期処理が探して片付ける
+  if (isCategoryUnconfirmed) return;
+  if (!isNil(categoryId)) {
+    const recorded = await recordCategory(env, sessionId, categoryId, now);
+    if (!recorded.success) {
+      logger.error`片付けるカテゴリの記録に失敗: ${sessionId} ${categoryId} ${recorded.error}`;
+      // 作成完了の記録が済んでいるかもしれないので消さない。作成中のままなら定期処理が片付ける
+      if (isCategoryRecorded) return;
+    }
+    if (!(await deleteCreated(env, guildId, categoryId))) return;
+  }
+  const released = await releaseCreationLock(env, sessionId);
+  if (!released.success) {
+    logger.error`作成中の記録の消去に失敗: ${sessionId} ${released.error}`;
   }
 };
 
-/** レイアウトどおりに作成する。途中で失敗したら作ったものを消す */
+/** レイアウトどおりに作成する */
 const createChannels = async (
   env: DiscordBotEnv,
   input: CreateSessionChannelsInput,
   layout: ChannelLayout,
+  progress: CreationProgress,
   now: Date,
 ): Promise<Result<{ categoryId: string; channels: StoredChannel[] }>> => {
+  // 作った後の記録も片付けもできなかったときに、定期処理が探せるように、先に名前を残す
+  const named = await recordCategoryName(
+    env,
+    input.sessionId,
+    layout.categoryName,
+    now,
+  );
+  if (!named.success) return named;
   const category = await createGuildChannel(env, input.guildId, {
     name: layout.categoryName,
     type: ChannelType.GuildCategory,
     permission_overwrites: layout.categoryOverwrites,
   });
-  if (!category.success) return category;
-  // 記録できなくても作成は続ける（途中で打ち切られたときの後片付けの手掛かりが減るだけ）
+  if (!category.success) {
+    progress.isCategoryUnconfirmed = isOutcomeUnknown(category.error);
+    return category;
+  }
+  progress.categoryId = category.data;
+  // 途中で打ち切られても定期処理が片付けられるよう、記録できてから中身を作る
   const recorded = await recordCategory(
     env,
     input.sessionId,
     category.data,
     now,
   );
-  if (!recorded.success) logger.warn`カテゴリの記録に失敗: ${recorded.error}`;
+  if (!recorded.success) return recorded;
+  progress.isCategoryRecorded = true;
 
   const channels: StoredChannel[] = [];
   for (const spec of layout.channels) {
@@ -259,10 +331,7 @@ const createChannels = async (
       parent_id: category.data,
       permission_overwrites: spec.permissionOverwrites,
     });
-    if (!created.success) {
-      await deleteCreated(env, category.data, channels);
-      return created;
-    }
+    if (!created.success) return created;
     channels.push({
       channel_id: created.data,
       name: spec.name,
@@ -275,11 +344,12 @@ const createChannels = async (
   return ok({ categoryId: category.data, channels });
 };
 
-/** ロック取得後の作成本体。失敗時の後片付け（チャンネル削除・ロック解放）までを行う */
+/** ロック取得後の作成本体。失敗したときの片付けは呼び出し側が行う */
 const createAndRecord = async (
   env: DiscordBotEnv,
   input: CreateSessionChannelsInput,
   context: CreationContext,
+  progress: CreationProgress,
   now: Date,
 ): Promise<Result<CreatedSessionChannels, ChannelError>> => {
   const resolved = resolveMemberSets(
@@ -299,10 +369,7 @@ const createAndRecord = async (
     input.guildId,
     candidates,
   );
-  if (!guildMembers.success) {
-    await releaseCreationLock(env, input.sessionId);
-    return err(toChannelError(guildMembers.error));
-  }
+  if (!guildMembers.success) return err(toChannelError(guildMembers.error));
   const isInGuild = (id: string) =>
     id === context.requesterDiscordId || guildMembers.data.has(id);
 
@@ -327,10 +394,9 @@ const createAndRecord = async (
     spectatorDiscordUserIds: granted.spectators,
   });
 
-  const created = await createChannels(env, input, layout, now);
+  const created = await createChannels(env, input, layout, progress, now);
   if (!created.success) {
     logger.warn`チャンネル作成に失敗: ${input.sessionId} ${created.error}`;
-    await releaseCreationLock(env, input.sessionId);
     return err(toChannelError(created.error));
   }
   // 次回以降の同期で差分を取るため、権限を付けた人とカテゴリ名を記録する
@@ -345,10 +411,8 @@ const createAndRecord = async (
     now,
   );
   if (!saved.success) {
-    // 記録できないとチャンネルを追跡・削除できなくなるため、作ったものを消して失敗にする
+    // 記録できないとチャンネルの同期も削除もできないため、失敗にする
     logger.error`作成記録の保存に失敗: ${input.sessionId} ${saved.error}`;
-    await deleteCreated(env, created.data.categoryId, created.data.channels);
-    await releaseCreationLock(env, input.sessionId);
     return err(UNAVAILABLE);
   }
 
@@ -398,12 +462,17 @@ export const createSessionChannels = async (
   if (!lock.success) return err(UNAVAILABLE);
   if (lock.data !== 'ACQUIRED') return err(LOCK_ERRORS[lock.data]);
 
+  const progress: CreationProgress = {
+    categoryId: null,
+    isCategoryRecorded: false,
+    isCategoryUnconfirmed: false,
+  };
+  let result: Result<CreatedSessionChannels, ChannelError> = err(UNAVAILABLE);
   try {
-    return await createAndRecord(env, input, context.data, now);
+    result = await createAndRecord(env, input, context.data, progress, now);
   } catch (e) {
-    // 想定外の例外でもロックを残さず、すぐ再試行できるようにする
     logger.error`チャンネル作成で例外: ${input.sessionId} ${e}`;
-    await releaseCreationLock(env, input.sessionId);
-    return err(UNAVAILABLE);
   }
+  if (!result.success) await abandonCreation(env, input, progress, now);
+  return result;
 };

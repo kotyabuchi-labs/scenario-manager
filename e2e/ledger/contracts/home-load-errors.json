@@ -1,0 +1,206 @@
+[
+  {
+    "target": "surface:0832b3afff9978998e151c37fb7a765acca2d9e90fcc157dad79be15dd2d4334",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「最近のアクティビティ」の区画に「アクティビティを取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/ActivityTimeline.tsx",
+          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-load-errors.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0dc8e1cff5c3820f1f0d76058fc640c60c38353d300aafdfe2fb9fcf7eda69d2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「新着おすすめシナリオ」の区画に「新着おすすめシナリオを取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/NewScenarios.tsx",
+          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-load-errors.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:27f8cfacf5809cafbc6370f0615af5ec51b3c952e258e4ddb293f6514177f8af",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「ホームを表示できませんでした」の区画に「利用者情報を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/HomeUnavailable.tsx",
+          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-load-errors.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6d8f30242d5dc4dacd43f71dd2d1391688057dd1dce832d18f7bf7fc2831a56b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「セッションカレンダー」の区画に「開催日程を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/HomeCalendar.tsx",
+          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-load-errors.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8f9d03064de1393161389a8d932a080790bb15c3d6ddbc15d9b5d697539060a4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「あなたの番」の区画に「返事や提出が必要な卓を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
+          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-load-errors.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fd2494ce59a583a9f77eb084e0da0aea65ac9afe41726f62fd08d59382a203e3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「予定されているセッション」の区画に「日程を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "basis": [
+          "src/app/(main)/home/_components/UpcomingSessions.tsx",
+          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/app/(main)/home/_components/Dashboard.stories.tsx",
+          ".storybook/tests/home-load-errors.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

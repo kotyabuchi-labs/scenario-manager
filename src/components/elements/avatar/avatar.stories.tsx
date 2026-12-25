@@ -56,6 +56,18 @@ export const WithFallback: Story = {
 };
 
 /**
+ * 画像の読み込みに失敗すると、画像が無いときと同じ代わりの表示になる
+ */
+export const LoadError: Story = {
+  name: '読み込み失敗',
+  args: {
+    src: 'data:image/png;base64,',
+    alt: 'ユーザーアバター',
+    initial: '山',
+  },
+};
+
+/**
  * サイズ: xs（24px）
  */
 export const SizeXs: Story = {

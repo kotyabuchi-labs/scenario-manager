@@ -1,0 +1,226 @@
+[
+  {
+    "target": "action:src/app/(main)/profile/actions.ts#updateProfile",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人が呼ぶと表示名・ユーザーID・自己紹介が本人の行に保存され、プロフィール設定と自分の利用者のページの表示データに出る。自己紹介を空にすると空で保存される。ほかの利用者の行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/app/(main)/profile/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと unauthenticated で拒否される。ログイン中の利用者が DB を直接呼んでも、他人の行と、自分の権限・認証の ID・Discord のアカウント ID は書き換えられない。どの利用者の行も変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/app/(main)/profile/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者が使っているユーザーIDを渡すと「このユーザーIDは既に使用されています」のerrを返し、DB の直接の書き込みも 23505 で拒否される。大文字と小文字だけが違うユーザーIDは保存できる。長さや文字の種類が規則に合わない値は、DB を直接書き込んでも23514で拒否され、元の値のまま変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/app/(main)/profile/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/components/blocks/SignupModal/actions.ts#registerUser",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "利用者の行が無い本人が呼ぶと一般の利用者として1行作られ、入れた値が自分の利用者のページの表示データに出る。もう一度呼ぶと失敗し、2人目は作られない。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと拒否され、利用者は作られない。ログイン中の利用者が DB を直接呼んでも、本人のもの以外の Discord のアカウント ID や、一般以外の権限を持つ行は作れない。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者が使っているユーザーIDを渡すと、ユーザーIDの欄のエラーとして「このユーザーIDは既に使用されています」を返し、利用者は作られない。長さや文字の種類が規則に合わない値は、DB を直接書き込んでも23514で拒否され、利用者は作られない。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "利用者の行がまだ無い本人が、ほかの利用者のユーザーIDを渡すと使えない、誰も使っていないユーザーIDや大文字と小文字だけが違うユーザーIDを渡すと使えると返る。",
+        "basis": [
+          ".claude/requirements/requirements-profile.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "authorization",
+        "reason": "使われているユーザーIDは利用者のページで誰でも見られる情報で、見る人による違いが無い。",
+        "reference": "supabase/migrations/20261223120000_restrict_users_private_columns.sql"
+      },
+      {
+        "aspect": "validation",
+        "reason": "何も保存しない確認で、規則に合わない値は問い合わせずに失敗にする。登録のときの規則は registerUser が確かめる。",
+        "reference": "src/components/blocks/SignupModal/actions.ts"
+      }
+    ]
+  }
+]

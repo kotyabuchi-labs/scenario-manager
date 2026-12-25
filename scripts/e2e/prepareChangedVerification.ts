@@ -1,8 +1,9 @@
-import { isNil } from 'ramda';
+import { countBy, isNil } from 'ramda';
 
 import { baselineDigest } from './baseline';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
 import { captureInputs, compareInputs } from './fingerprint';
+import { isFullPlanExecution } from './githubEventSchema';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
 import { mergeImpactGraphs } from './impactGraph';
 import { writeArtifact } from './ledgerArtifacts';
@@ -13,6 +14,7 @@ import {
   prepareVerificationDetails,
   type StaticCollection,
 } from './prepareVerification';
+import { writeProgressStderr } from './progressStderr';
 import { projectSelection, selectImpacts } from './select';
 import { selectedPreparation } from './selectedPreparation';
 import { selectionReason } from './selectionSchema';
@@ -53,7 +55,11 @@ export const prepareChangedVerification = async (input: {
   const eventPolicy =
     revisions.mode === 'ci' ? revisions.eventPolicy : undefined;
   const forceFull =
-    input.forceFull || eventPolicy?.execution === 'full-required';
+    input.forceFull || isFullPlanExecution(eventPolicy?.execution);
+  // 直接関係だけの選択は、shard に分けて流す CI の計画だけが使う。
+  const isDirect =
+    (input.deferRunnerSelection ?? false) &&
+    eventPolicy?.execution === 'direct-plus-smoke';
   save('static', { status: 'running', ...revisions });
   let state: Awaited<ReturnType<typeof collectStaticState>> | undefined;
   let sharedCollection: StaticCollection | undefined;
@@ -99,8 +105,17 @@ export const prepareChangedVerification = async (input: {
     legacyTests: state.legacy.tests.length,
   };
   save('static', staticReport);
-  if (result.issues.length > 0)
+  if (result.issues.length > 0) {
+    // 原因をCIのログから読めるよう、コードごとの件数だけを出す。対象と本文は証跡に残す。
+    writeProgressStderr(
+      `[e2e-static] ${JSON.stringify({
+        failure: 'STATIC_LEDGER_ISSUES',
+        artifactPath: `${prefix}/static.json`,
+        issueCounts: countBy(({ code }) => code, result.issues),
+      })}\n`,
+    );
     throw new Error('変更選択前の全体静的検査に失敗しました。');
+  }
   input.signal?.throwIfAborted();
   input.onPhase?.('collection');
   const prepared = await prepareVerificationDetails(
@@ -138,15 +153,17 @@ export const prepareChangedVerification = async (input: {
       null,
     ledger: prepared.ledger,
   });
-  const proof = forceFull
-    ? null
-    : await provePandaOutputs({
-        root,
-        directory: join(root, prefix, 'panda'),
-        capture,
-        inputs: prepared.inputs,
-        ...(input.signal ? { signal: input.signal } : {}),
-      });
+  // 直接関係だけの選択は、styles を変えたかどうかで証明の成否と選ぶケースが揺れないよう、証明を使わない。
+  const proof =
+    forceFull || isDirect
+      ? null
+      : await provePandaOutputs({
+          root,
+          directory: join(root, prefix, 'panda'),
+          capture,
+          inputs: prepared.inputs,
+          ...(input.signal ? { signal: input.signal } : {}),
+        });
   save('generated-inputs', proof);
   const unversioned = new Set(
     capture.snapshot.reasons
@@ -159,8 +176,11 @@ export const prepareChangedVerification = async (input: {
       : [];
   let graph: ReturnType<typeof mergeImpactGraphs>;
   try {
+    // static-only は選択の結果を使わないので、時間のかかる依存グラフを作らない。
     graph = mergeImpactGraphs(
-      buildSnapshotInventories(capture, provenUnversionedPaths),
+      eventPolicy?.execution === 'static-only'
+        ? null
+        : buildSnapshotInventories(capture, provenUnversionedPaths),
     );
   } catch {
     // 現行依存で旧graphを再現できない場合、由来を偽装せず全件へ戻す。
@@ -176,6 +196,7 @@ export const prepareChangedVerification = async (input: {
     baseline: surfaceSelectionBaseline(state.baseline, state.surfacePending),
     provenUnversionedPaths,
     ...(forceFull ? { forceFull: true } : {}),
+    isDirect,
   };
   let decision = selectImpacts(selectionInput);
   let effective = projectSelection({
@@ -231,6 +252,7 @@ export const prepareChangedVerification = async (input: {
     revisions,
     eventPolicy,
     prepared,
+    inventory: state.inventory,
     capture,
     graph,
     rules,

@@ -81,10 +81,11 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのプロフィール設定Storyで表示名を入力すると「未保存の変更があります」が出る。",
+        "expectation": "1920pxのプロフィール設定Storyで表示名を入力すると「未保存の変更があります」が出る。見え方の面と編集の面は、1920pxでは左右に、390pxでは上下に並び、390pxでは更新の段が画面の下に固定される。",
         "basis": [
           "src/app/(main)/profile/ProfilePage.stories.tsx",
-          ".storybook/tests/page-primary-actions.spec.ts"
+          ".storybook/tests/page-primary-actions.spec.ts",
+          ".storybook/tests/profile-settings.spec.ts"
         ],
         "executions": [
           {
@@ -92,6 +93,20 @@
             "project": "",
             "runtime": "storybook",
             "variant": "profile-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
             "actorBindings": []
           }
         ]
@@ -256,10 +271,11 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのプロフィール設定Storyで「自己紹介」に入力すると、左の見え方の自己紹介が入力した文になり、欄の下の文字数が入力した文字数になる。",
+        "expectation": "1920pxのプロフィール設定Storyで「自己紹介」に入力すると、左の見え方の自己紹介が入力した文になり、欄の下の文字数が入力した文字数になる。501文字にすると、欄の下にエラーの文言が出て、文字数がエラーの色になる。",
         "basis": [
           "src/app/(main)/profile/ProfilePage.stories.tsx",
-          ".storybook/tests/page-primary-actions.spec.ts"
+          ".storybook/tests/page-primary-actions.spec.ts",
+          ".storybook/tests/profile-settings.spec.ts"
         ],
         "executions": [
           {
@@ -267,6 +283,13 @@
             "project": "",
             "runtime": "storybook",
             "variant": "profile-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "bio-error-1920",
             "actorBindings": []
           }
         ]

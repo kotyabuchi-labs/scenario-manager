@@ -29,7 +29,7 @@ import {
   githubEventPolicySchema,
 } from './githubEventSchema';
 import { impactRulesSchema } from './impactRulesSchema';
-import { buildInventory, serializeInventory } from './inventory';
+import { buildInventory } from './inventory';
 import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { migrationsSchema } from './ledgerMigrationSchema';
@@ -67,6 +67,7 @@ import type { CommonSources } from './commonCriteria';
 import type { StaticCollection } from './prepareVerification';
 
 export const ARTIFACTS = {
+  // コミットしていた頃の目録の場所。UI初期移行の観測元（過去のコミット）を読むときだけ使う。
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
@@ -97,18 +98,20 @@ export const collectStaticState = async (
     integrationResult,
   ] = await Promise.allSettled([
     loadLedgerWithLocations(root),
-    discover({ root, profile: 'app', config: 'playwright.config.ts' }),
+    discover({
+      root,
+      profile: 'app',
+      config: 'playwright.legacy-local.config.ts',
+    }),
     discover({
       root,
       profile: 'storybook',
       config: '.storybook/playwright.config.ts',
-      setupProjects: [],
     }),
     discover({
       root,
       profile: 'isolated',
       config: 'playwright.isolated.config.ts',
-      setupProjects: [],
     }),
     discoverIntegration({ root }),
   ]);
@@ -228,18 +231,13 @@ export const checkStaticState = async ({
   )
     throw new Error('UI差分のbase/headが固定入力と一致しません。');
   const issues: LedgerIssue[] = [];
-  for (const [file, expected] of [
-    [ARTIFACTS.inventory, serializeInventory(state.inventory)],
-    [ARTIFACTS.legacy, serialize(state.legacy)],
-  ] as const) {
-    if (readArtifact(root, file) !== expected)
-      issues.push({
-        code: 'STALE_ARTIFACT',
-        subject: file,
-        message:
-          '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
-      });
-  }
+  if (readArtifact(root, ARTIFACTS.legacy) !== serialize(state.legacy))
+    issues.push({
+      code: 'STALE_ARTIFACT',
+      subject: ARTIFACTS.legacy,
+      message:
+        '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
+    });
   const head = baselineSchema.parse(
     parseArtifact(readArtifact(root, ARTIFACTS.baseline), ARTIFACTS.baseline),
   );
@@ -397,6 +395,9 @@ export const checkStaticState = async ({
     head: revisions.head,
     policy,
   });
+  const previousEntries = new Set(
+    previousMigrations.entries.map((entry) => serialize(entry)),
+  );
   const bases = new Set<string>();
   for (const entry of migrations.entries) {
     if (bases.has(entry.base))
@@ -406,12 +407,7 @@ export const checkStaticState = async ({
         message: '同じbaseの移行記録が重複しています',
       });
     bases.add(entry.base);
-    if (
-      entry.base !== migrationBase &&
-      !previousMigrations.entries.some(
-        (old) => serialize(old) === serialize(entry),
-      )
-    )
+    if (entry.base !== migrationBase && !previousEntries.has(serialize(entry)))
       issues.push({
         code: 'UNRELATED_MIGRATION',
         subject: entry.base,
@@ -430,8 +426,11 @@ export const checkStaticState = async ({
         message: '既存の移行記録は保持してください',
       });
   }
+  // 比較元にある記録は、同じ分岐点から先に入った別の PR のもの。その縮小は比較元の台帳に
+  // 反映済みで差分が残らないため、検査中の変更の記録として照合しない。
   const migration = migrations.entries.find(
-    (entry) => entry.base === migrationBase,
+    (entry) =>
+      entry.base === migrationBase && !previousEntries.has(serialize(entry)),
   );
   // 初回でも既存の契約・旧testが存在すれば比較を省略しない。
   const policyDeltas = [

@@ -1,9 +1,10 @@
-import { preload } from 'react-dom';
 import { isNil } from 'ramda';
 
 import { buildFeedbackSearchUrl } from './feedbackSearchUrl';
 import { getFeedbackAuth } from './getFeedbackAuth';
 import { loadFeedbackSearchParams } from './searchParams';
+
+import { InitialFetchPreload } from '@/components/elements/InitialFetchPreload';
 
 import type { Metadata } from 'next';
 import type { SearchParams } from 'nuqs/server';
@@ -22,9 +23,5 @@ export default async function FeedbackPage({
   if (isNil(user)) return null;
 
   const params = await loadFeedbackSearchParams(searchParams);
-  preload(buildFeedbackSearchUrl(params, 0), {
-    as: 'fetch',
-    crossOrigin: 'anonymous',
-  });
-  return null;
+  return <InitialFetchPreload urls={[buildFeedbackSearchUrl(params, 0)]} />;
 }

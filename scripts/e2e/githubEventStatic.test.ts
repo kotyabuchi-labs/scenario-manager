@@ -25,7 +25,6 @@ import {
   surfaceLedgerFixture,
 } from './fixtures/surfaceLedger';
 import { parseGithubEvent, resolveGithubEventPolicy } from './githubEvent';
-import { serializeInventory } from './inventory';
 import {
   LedgerRebaselineApprovalError,
   pendingAdditionsDigest,
@@ -100,7 +99,6 @@ const createFixture = () => {
       'scenarios/schedule.json': ledger.scenarios,
     }))
       json(`e2e/ledger/${name}`, value);
-    repo.write(ARTIFACTS.inventory, serializeInventory(state.inventory));
     json(ARTIFACTS.legacy, state.legacy);
     json(ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
     if (withBaseline) json(ARTIFACTS.baseline, state.baseline);
@@ -412,6 +410,263 @@ const resolvePush = (
   };
 };
 
+/**
+ * 同じ分岐点から出た PR A が先に main に入り、main を取り込んでいない PR B をマージした履歴を作る。
+ * 検査は組の親・マージ後のツリー・分岐点だけを読むので、B の変更は merged でマージ後の形に書く。
+ * 同じコミットを、キュー（merge_group）と main への push の両方で検査する。
+ */
+const createSiblingMerge = async <T>(
+  { root, git, state, commit }: ReturnType<typeof createFixture>,
+  write: {
+    fork: () => void;
+    main: (fork: string) => T | Promise<T>;
+    merged?: (input: { fork: string; main: string; written: T }) => void;
+  },
+) => {
+  write.fork();
+  const fork = commit('分岐点');
+  const written = await write.main(fork);
+  const main = commit('PR A が先に入った main');
+  git('checkout', '--quiet', '--detach', fork);
+  const prHead = commit('PR B');
+  git('checkout', '--quiet', '--detach', main);
+  git('merge', '--quiet', '--no-ff', '--no-commit', '-s', 'ours', prHead);
+  write.merged?.({ fork, main, written });
+  const head = commit('PR B をマージ');
+  const inspect = async (eventPolicy: ReturnType<typeof resolveMergeGroup>) => {
+    const { issues } = await checkStaticState({
+      root,
+      state,
+      revisions: { base: main, head, eventPolicy },
+    });
+    return issues.map(({ code, subject }) => [code, subject]);
+  };
+  const issues = {
+    mergeGroup: await inspect(resolveMergeGroup(root, main, head)),
+    push: await inspect(resolvePush(root, main, head).eventPolicy),
+  };
+  return { issues, fork, main, written };
+};
+
+describe(
+  '同じ分岐点の PR が先に main に入ったときの移行記録',
+  // 1件の中で3回検査するので、ほかより長く待つ。
+  { timeout: 60_000 },
+  () => {
+    type Entry = {
+      base: string;
+      policy: { deltaId: string; reason: string; reference: string }[];
+      legacy: { from: string; to: string; reason: string }[];
+    };
+    const first = criterionFixture();
+    const second = criterionFixture({ id: 'sample.feature.other' });
+    const policy = (deltaId: string) => ({
+      deltaId,
+      reason: '受け入れ条件の対象変更',
+      reference: REQUIREMENTS_FILE_FIXTURE,
+    });
+    const extra = 'f'.repeat(64);
+    const expectBoth = (issues: unknown, expected: unknown[]) =>
+      expect(issues).toEqual({ mergeGroup: expected, push: expected });
+
+    /** PR A は first を下げて分岐点で記録を書く。PR B の変更は引数で決める。 */
+    const createSiblings = async ({
+      entries,
+      isSecondDowngraded = false,
+    }: {
+      entries: (input: {
+        recordA: Entry;
+        deltaB: string;
+        fork: string;
+        main: string;
+      }) => Entry[];
+      isSecondDowngraded?: boolean;
+    }) => {
+      const fixture = createFixture();
+      const { root, state, save, write } = fixture;
+      const setActive = (ids: string[]) => {
+        write(
+          REQUIREMENTS_FILE_FIXTURE,
+          behaviorRequirementsFixture(
+            [first, second].map((criterion) =>
+              ids.includes(criterion.id)
+                ? criterion
+                : { ...criterion, status: 'planned' },
+            ),
+          ),
+        );
+        writeCriteriaPending(root, ids.length ? { sample: ids } : {});
+        state.criteriaState.requirements = readRequirements(root);
+      };
+      const setEntries = (entries: Entry[]) =>
+        write(
+          ARTIFACTS.migrations,
+          JSON.stringify({ schemaVersion: 1, entries }),
+        );
+      return createSiblingMerge(fixture, {
+        fork: () => {
+          save(state);
+          setActive([first.id, second.id]);
+        },
+        main: async (fork) => {
+          setActive([]);
+          const { criteriaCoverage } = await checkStaticState({
+            root,
+            state,
+            revisions: { base: fork, head: fork },
+          });
+          const deltaOf = (id: string) => {
+            const found = criteriaCoverage.downgraded.find(
+              (entry) => entry.id === id,
+            );
+            if (!found) throw new Error(`降格の差分がありません: ${id}`);
+            return found.delta.id;
+          };
+          const deltaA = deltaOf(first.id);
+          const recordA = { base: fork, policy: [policy(deltaA)], legacy: [] };
+          setActive([second.id]);
+          setEntries([recordA]);
+          return { recordA, deltaA, deltaB: deltaOf(second.id) };
+        },
+        merged: ({ fork, main, written }) => {
+          if (isSecondDowngraded) setActive([]);
+          setEntries(entries({ ...written, fork, main }));
+        },
+      });
+    };
+
+    it('台帳を変えていない PR は、先に入った PR の記録で止まらない', async () => {
+      const { issues } = await createSiblings({
+        entries: ({ recordA }) => [recordA],
+      });
+      expectBoth(issues, []);
+    });
+
+    it('先に入った PR の旧テストの移動も、後の PR の記録として扱わない', async () => {
+      const fixture = createFixture();
+      const { state, save, write } = fixture;
+      const reason = '新しいテストへ移した';
+      const legacyTest = (title: string, fingerprint: string) => {
+        const test = {
+          profile: 'app',
+          file: 'e2e/fixture.spec.ts',
+          titlePath: [title],
+          project: 'chromium',
+          repeatEachIndex: 0,
+          expectedStatus: 'passed' as const,
+          annotations: [],
+          fingerprint: fingerprint.repeat(64),
+          serialGroup: null,
+        };
+        return { ...test, key: legacyKey('app', test) };
+      };
+      const origin = legacyTest('旧テスト', 'a');
+      const registration = {
+        caseId: 'case',
+        variant: 'default',
+        binding: 'main',
+      };
+      const target = { ...legacyTest('新しいテスト', 'b'), ...registration };
+      const { key, fingerprint } = origin;
+      const setExecution = (entry: unknown) =>
+        write(
+          'e2e/ledger/legacy-execution.json',
+          JSON.stringify({ schemaVersion: 1, entries: [entry] }),
+        );
+      const { issues } = await createSiblingMerge(fixture, {
+        fork: () => {
+          state.legacy.tests = [origin];
+          save(state);
+          setExecution({ key, fingerprint, disposition: 'local' });
+        },
+        main: (fork) => {
+          state.legacy.tests = [];
+          state.legacy.registered = [target];
+          save(state);
+          setExecution({
+            key,
+            fingerprint,
+            disposition: 'replacement',
+            reason,
+            origin: { revision: fork, registration: origin },
+            replacement: { ...registration, targetKey: target.key },
+          });
+          write(
+            ARTIFACTS.migrations,
+            JSON.stringify({
+              schemaVersion: 1,
+              entries: [
+                {
+                  base: fork,
+                  policy: [],
+                  legacy: [{ from: key, to: target.key, reason }],
+                },
+              ],
+            }),
+          );
+        },
+      });
+      expectBoth(issues, []);
+    });
+
+    it('後の PR が自分で縮めた分は、記録が無ければ止める', async () => {
+      const { issues } = await createSiblings({
+        entries: ({ recordA }) => [recordA],
+        isSecondDowngraded: true,
+      });
+      expectBoth(issues, [['MISSING_POLICY_MIGRATION', second.id]]);
+    });
+
+    it('後の PR が同じ分岐点で書いた記録は、重複として止める', async () => {
+      const { issues, fork } = await createSiblings({
+        entries: ({ recordA, deltaB, fork }) => [
+          recordA,
+          { base: fork, policy: [policy(deltaB)], legacy: [] },
+        ],
+        isSecondDowngraded: true,
+      });
+      expectBoth(issues, [['DUPLICATE_MIGRATION_BASE', fork]]);
+    });
+
+    it('後の PR が足した余分な記録は、使われない記録として止める', async () => {
+      const { issues, fork } = await createSiblings({
+        entries: ({ recordA, fork }) => [
+          recordA,
+          { base: fork, policy: [policy(extra)], legacy: [] },
+        ],
+      });
+      expectBoth(issues, [
+        ['DUPLICATE_MIGRATION_BASE', fork],
+        ['UNUSED_POLICY_MIGRATION', extra],
+      ]);
+    });
+
+    it('先に入った PR の記録への書き足しは、履歴の変更として止める', async () => {
+      const { issues, fork, written } = await createSiblings({
+        entries: ({ recordA }) => [
+          { ...recordA, policy: [...recordA.policy, policy(extra)] },
+        ],
+      });
+      // UNUSED_POLICY_MIGRATION は delta の ID 順に並ぶ。extra は末尾になる値にしている。
+      expectBoth(issues, [
+        ['REMOVED_MIGRATION_HISTORY', fork],
+        ['UNUSED_POLICY_MIGRATION', written.deltaA],
+        ['UNUSED_POLICY_MIGRATION', extra],
+      ]);
+    });
+
+    it('先に入った PR の記録の削除と、分岐点以外で書いた記録を止める', async () => {
+      const { issues, fork, main } = await createSiblings({
+        entries: ({ main }) => [{ base: main, policy: [], legacy: [] }],
+      });
+      expectBoth(issues, [
+        ['UNRELATED_MIGRATION', main],
+        ['REMOVED_MIGRATION_HISTORY', fork],
+      ]);
+    });
+  },
+);
+
 const renderDiagnostic = {
   category: 'render-diagnostic',
   entry: { kind: 'product', id: 'page:src/app/page.tsx' },
@@ -625,7 +880,9 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       baselineDigest: digest,
     };
     expect(
-      assertCiStaticReport(root, report, revisions.eventPolicy, binding),
+      assertCiStaticReport(root, report, revisions.eventPolicy, binding, {
+        inventory: state.inventory,
+      }),
     ).toMatchObject({
       historicalComparison: 'baseline-not-introduced',
     });
@@ -635,6 +892,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
         { ...report, historicalComparison: 'unavailable' },
         revisions.eventPolicy,
         binding,
+        { inventory: state.inventory },
       ),
     ).toThrow('由来');
   });

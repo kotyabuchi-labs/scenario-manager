@@ -93,6 +93,10 @@ export const semanticTokens = {
       // subtle より一段濃い地（選択中の項目の強調など）
       subtleStrong: { value: '{colors.accent.200}' },
       subtleHover: { value: '{colors.accent.50}' },
+      // 選んでいる範囲に重ねる半透明の色。下の内容を透かす
+      tint: {
+        value: 'color-mix(in oklch, {colors.accent.500} 8%, transparent)',
+      },
       // 淡い地の上でも読める濃さにするため、塗りより一段暗いホバーの段を使う
       text: { value: '{colors.accent.600}' },
       textOnPrimary: { value: '{colors.white}' },

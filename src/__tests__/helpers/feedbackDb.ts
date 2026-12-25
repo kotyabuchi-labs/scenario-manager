@@ -1,0 +1,365 @@
+import { AuthSessionMissingError } from '@supabase/supabase-js';
+import { isNil } from 'ramda';
+import { vi } from 'vitest';
+
+import type {
+  FeedbackDetail,
+  FeedbackWithUser,
+} from '@/app/(main)/feedback/interface';
+import type { UserRole } from '@/context';
+import type { Database } from '@/db/types';
+
+type Row = Record<string, unknown>;
+type Viewer = { userId: string; role: UserRole; nickname: string };
+type Post = FeedbackWithUser &
+  Partial<Pick<FeedbackDetail, 'comments' | 'statusHistory'>>;
+type TableName = 'feedbacks' | 'feedback_votes' | 'feedback_comments';
+type FeedbackDbState = {
+  /** 閲覧者。null なら未ログイン */
+  viewer: Viewer | null;
+  tables: Record<TableName, Row[]>;
+  /** 要求の一部を差し替える。`undefined` を返した要求は、下の DB の代わりが答える */
+  respond?: (
+    request: Request,
+  ) => Response | undefined | Promise<Response | undefined>;
+};
+
+const DB_URL = 'https://supabase.example.test';
+const EMPTY: FeedbackDbState = {
+  viewer: null,
+  tables: { feedbacks: [], feedback_votes: [], feedback_comments: [] },
+};
+let state = EMPTY;
+
+const isTableName = (name: string): name is TableName => name in EMPTY.tables;
+
+const toSnakeKeys = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(toSnakeKeys);
+  if (typeof value !== 'object' || isNil(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`),
+      toSnakeKeys(item),
+    ]),
+  );
+};
+
+/** テストごとの投稿と閲覧者を入れる。投稿の hasVoted は、閲覧者の票として入れる。 */
+export const seedFeedbackDb = ({
+  posts,
+  viewer,
+  respond,
+}: { posts: Post[] } & Pick<FeedbackDbState, 'viewer' | 'respond'>) => {
+  state = {
+    viewer,
+    tables: {
+      feedbacks: posts.map(
+        ({ comments: _comments, hasVoted: _hasVoted, ...post }) =>
+          toSnakeKeys({ statusHistory: [], ...post }) as Row,
+      ),
+      feedback_votes: posts.flatMap(({ feedbackId, hasVoted }) =>
+        hasVoted && !isNil(viewer)
+          ? [{ feedback_id: feedbackId, user_id: viewer.userId }]
+          : [],
+      ),
+      feedback_comments: posts.flatMap(({ comments = [] }) =>
+        comments.map((comment) => toSnakeKeys(comment) as Row),
+      ),
+    },
+    ...(isNil(respond) ? {} : { respond }),
+  };
+};
+
+/** 画面を開いたまま、ログインの期限だけが切れた状態にする */
+export const expireSession = () => {
+  state = { ...state, viewer: null };
+};
+
+/** 件数だけの照会（行を求めない `.limit(0)`）か */
+export const isCountRequest = ({ url }: Request) =>
+  new URL(url).searchParams.get('limit') === '0';
+
+/** 引用符で囲んだ ilike の条件（`"%語%"`）を、大文字と小文字を分けずに調べる。 */
+const matchesIlike = (value: unknown, quoted: string) => {
+  const pattern = quoted
+    .slice(1, -1)
+    .replace(/\\(["\\])/g, '$1')
+    .replace(/\\?[\s\S]/g, (token) => {
+      if (token === '%') return '.*';
+      if (token === '_') return '.';
+      return (token.at(-1) ?? '').replace(/[\\^$.*+?()[\]{}|]/, '\\$&');
+    });
+  return new RegExp(`^${pattern}$`, 'is').test(String(value));
+};
+
+const matchesCondition = (value: unknown, condition: string) => {
+  const separator = condition.indexOf('.');
+  const operator = condition.slice(0, separator);
+  const operand = condition.slice(separator + 1);
+  if (operator === 'eq') return String(value) === operand;
+  if (operator === 'gte') return String(value) >= operand;
+  if (operator === 'in') {
+    return operand.slice(1, -1).split(',').includes(String(value));
+  }
+  if (operator === 'ilike') return matchesIlike(value, operand);
+  throw new Error(`想定していない条件です: ${condition}`);
+};
+
+const RESERVED_PARAMS = ['select', 'order', 'offset', 'limit', 'columns'];
+
+/** PostgREST の条件を満たす行を返す。使っていない書き方は、黙って無視せずに失敗させる。 */
+const selectRows = (rows: Row[], params: URLSearchParams) =>
+  rows.filter((row) =>
+    [...params].every(([key, condition]) => {
+      if (RESERVED_PARAMS.includes(key) || key.endsWith('.order')) return true;
+      if (key !== 'or') return matchesCondition(row[key], condition);
+      const alternatives = [
+        ...condition.matchAll(/(\w+)\.(ilike\."(?:[^"\\]|\\.)*")/g),
+      ];
+      if (`(${alternatives.map(([text]) => text).join(',')})` !== condition) {
+        throw new Error(`想定していない条件です: ${condition}`);
+      }
+      return alternatives.some(([, column = '', alternative = '']) =>
+        matchesCondition(row[column], alternative),
+      );
+    }),
+  );
+
+const compareValues = (left: unknown, right: unknown) =>
+  typeof left === 'number' && typeof right === 'number'
+    ? left - right
+    : String(left) < String(right)
+      ? -1
+      : Number(String(left) > String(right));
+
+const sortRows = (rows: Row[], order: string | null) => {
+  const keys = order?.split(',').map((key) => key.split('.')) ?? [];
+  return rows.toSorted((left, right) => {
+    for (const [column = '', direction] of keys) {
+      const result = compareValues(left[column], right[column]);
+      if (result !== 0) return direction === 'desc' ? -result : result;
+    }
+    return 0;
+  });
+};
+
+const countPosts = () => {
+  const groups = Object.groupBy(
+    state.tables.feedbacks,
+    ({ category, status }) => `${category}/${status}`,
+  );
+  return Object.entries(groups).map(([key, rows = []]) => {
+    const [category, status] = key.split('/');
+    return { category, status, total: rows.length };
+  });
+};
+
+const addToCount = (
+  feedbackId: unknown,
+  column: 'vote_count' | 'comment_count',
+  step: number,
+) => {
+  const { tables } = state;
+  tables.feedbacks = tables.feedbacks.map((post) =>
+    post.feedback_id === feedbackId
+      ? { ...post, [column]: Number(post[column]) + step }
+      : post,
+  );
+};
+
+/** 列の既定値と、投稿者の結合を足した行を作る。 */
+const buildInsertedRow = (table: TableName, values: Row): Row => {
+  if (table === 'feedback_votes') return values;
+  const now = new Date().toISOString();
+  const { userId, nickname } = state.viewer ?? {};
+  const common = {
+    created_at: now,
+    updated_at: now,
+    user: { user_id: userId, nickname, image: null },
+  };
+  if (table === 'feedback_comments') return { ...common, ...values };
+  return {
+    ...common,
+    status: 'NEW',
+    priority: null,
+    admin_note: null,
+    merged_into_id: null,
+    vote_count: 0,
+    comment_count: 0,
+    status_history: [],
+    ...values,
+  };
+};
+
+const insertRow = (table: TableName, values: Row) => {
+  const inserted = buildInsertedRow(table, values);
+  state.tables[table] = [...state.tables[table], inserted];
+  if (table === 'feedback_votes') {
+    addToCount(values.feedback_id, 'vote_count', 1);
+  }
+  if (table === 'feedback_comments') {
+    addToCount(values.feedback_id, 'comment_count', 1);
+  }
+  return [inserted];
+};
+
+/** 投稿を作る関数。引数の `p_` を外した名前が、そのまま列の名前になる。要素は投稿の列ではないので持たない。 */
+const createPost = async (request: Request) => {
+  const { p_element: _element, ...args } = (await request.json()) as Row;
+  const values = Object.fromEntries(
+    Object.entries(args).map(([name, value]) => [
+      name.replace(/^p_/, ''),
+      value,
+    ]),
+  );
+  insertRow('feedbacks', { ...values, user_id: state.viewer?.userId });
+};
+
+const updatePosts = (matched: Row[], values: Row) => {
+  const changedAt = new Date().toISOString();
+  const updated = new Map(
+    matched.map((post) => [
+      post,
+      {
+        ...post,
+        ...values,
+        updated_at: changedAt,
+        status_history:
+          isNil(values.status) || values.status === post.status
+            ? post.status_history
+            : [
+                ...(post.status_history as Row[]),
+                { status: values.status, changed_at: changedAt },
+              ],
+      },
+    ]),
+  );
+  const { tables } = state;
+  tables.feedbacks = tables.feedbacks.map((post) => updated.get(post) ?? post);
+  return [...updated.values()];
+};
+
+const deleteRows = (table: TableName, matched: Row[]) => {
+  const { tables } = state;
+  tables[table] = tables[table].filter((row) => !matched.includes(row));
+  if (table === 'feedback_votes') {
+    for (const { feedback_id } of matched) {
+      addToCount(feedback_id, 'vote_count', -1);
+    }
+  }
+  return matched;
+};
+
+/** 書き込み。票数・コメント数・状態の履歴は、本物の DB のトリガーと同じく書き込みに合わせて変える。 */
+const writeRows = async (
+  request: Request,
+  table: TableName,
+  matched: Row[],
+) => {
+  if (request.method === 'DELETE') return deleteRows(table, matched);
+  const values = (await request.json()) as Row;
+  if (request.method === 'POST') return insertRow(table, values);
+  if (request.method === 'PATCH' && table === 'feedbacks') {
+    return updatePosts(matched, values);
+  }
+  throw new Error(`想定していない要求です: ${request.method} ${table}`);
+};
+
+const respondWithRows = (request: Request, rows: Row[]) => {
+  if (request.headers.get('accept')?.includes('vnd.pgrst.object')) {
+    return rows.length === 1
+      ? Response.json(rows[0])
+      : Response.json(
+          {
+            code: 'PGRST116',
+            message: 'Cannot coerce the result to a single JSON object',
+            details: `The result contains ${rows.length} rows`,
+          },
+          { status: 406 },
+        );
+  }
+  return Response.json(rows);
+};
+
+const answer = async (request: Request): Promise<Response> => {
+  const { pathname, searchParams } = new URL(request.url);
+  const name = pathname.replace('/rest/v1/', '');
+  const { viewer, tables } = state;
+  if (name === 'rpc/get_current_user') {
+    return Response.json(
+      isNil(viewer) ? [] : [{ user_id: viewer.userId, role: viewer.role }],
+    );
+  }
+  if (name === 'rpc/count_feedbacks_by_category_and_status') {
+    return Response.json(countPosts());
+  }
+  if (name === 'rpc/create_feedback') {
+    await createPost(request);
+    return new Response(null, { status: 204 });
+  }
+  if (!isTableName(name)) {
+    throw new Error(`想定していない要求です: ${request.method} ${name}`);
+  }
+  const matched = selectRows(tables[name], searchParams);
+  if (request.method !== 'GET') {
+    return respondWithRows(request, await writeRows(request, name, matched));
+  }
+  const historyOrder = searchParams.get('status_history.order');
+  const sorted = sortRows(matched, searchParams.get('order')).map((row) =>
+    isNil(historyOrder)
+      ? row
+      : {
+          ...row,
+          status_history: sortRows(row.status_history as Row[], historyOrder),
+        },
+  );
+  const offset = Number(searchParams.get('offset') ?? 0);
+  const limit = Number(searchParams.get('limit') ?? sorted.length);
+  return Response.json(sorted.slice(offset, offset + limit), {
+    headers: { 'content-range': `${offset}-*/${sorted.length}` },
+  });
+};
+
+const buildClient = async () => {
+  const { createClient } = await vi.importActual<
+    typeof import('@supabase/supabase-js')
+  >('@supabase/supabase-js');
+  const client = createClient<Database>(DB_URL, 'test-key', {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        return (await state.respond?.(request)) ?? answer(request);
+      },
+    },
+  });
+  client.auth.getUser = async () =>
+    ({
+      data: { user: isNil(state.viewer) ? null : { id: 'auth-user' } },
+      error: isNil(state.viewer) ? new AuthSessionMissingError() : null,
+    }) as Awaited<ReturnType<typeof client.auth.getUser>>;
+  return client;
+};
+
+let client: ReturnType<typeof buildClient> | undefined;
+const createDbClient = () => {
+  client ??= buildClient();
+  return client;
+};
+
+/**
+ * `@/lib/supabase/server` の代わり。クエリは本物の SDK で組み立て、応答だけをメモリ上の投稿から返す。
+ * 呼び出すテストで `vi.mock('@/lib/supabase/server', async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer)` とする。
+ */
+export const supabaseServer = { createClient: createDbClient, createDbClient };
+
+/** `@/lib/supabase/client` の代わり。ログイン状態は変わらない。 */
+export const supabaseBrowser = {
+  createClient: () => ({
+    auth: {
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: () => undefined } },
+      }),
+    },
+  }),
+};

@@ -86,18 +86,20 @@ export const fieldHint = css({
   color: 'text.secondary',
 });
 
-export const usernameStatusAvailable = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1.5',
-  color: 'text.success',
-  fontSize: 'xs-plus',
-  fontWeight: 'semibold',
-});
-
-export const errorText = css({
-  color: 'text.error',
-  fontSize: 'xs-plus',
+export const userNameStatus = cva({
+  // 欄を離れたときに行が増えて「次へ」の位置がずれないよう、結果の高さを空けておく
+  base: { display: 'flex', alignItems: 'center', gap: '1.5', minH: '5' },
+  variants: {
+    status: {
+      checking: { color: 'text.secondary', fontSize: 'xs' },
+      available: {
+        color: 'text.success',
+        fontSize: 'xs-plus',
+        fontWeight: 'semibold',
+      },
+      taken: { color: 'text.error', fontSize: 'xs-plus' },
+    },
+  },
 });
 
 export const charCounter = css({
@@ -121,81 +123,6 @@ export const footerActions = css({
   justifyContent: 'flex-end',
   gap: '2',
   ms: 'auto',
-});
-
-export const notificationIntro = css({
-  display: 'grid',
-  gap: '1',
-  fontSize: 'supporting',
-  color: 'text.secondary',
-});
-
-export const notificationQuestion = css({
-  fontSize: 'bodyCompact',
-  fontWeight: 'semibold',
-  color: 'text.title',
-  outline: 'none',
-});
-
-export const noticeList = css({
-  px: '3.5',
-  py: '1',
-  listStyle: 'none',
-  rounded: '2xl-plus',
-  bg: 'bg.sunken',
-});
-
-export const notice = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3.5',
-  px: '1',
-  py: '3',
-  '& + &': {
-    borderTopWidth: 'hairline',
-    borderTopStyle: 'solid',
-    borderTopColor: 'border.divider',
-  },
-});
-
-export const noticeIcon = css({
-  display: 'grid',
-  placeItems: 'center',
-  flexShrink: '0',
-  boxSize: '10',
-  rounded: 'xl',
-  bg: 'bg.muted',
-  color: 'text.body',
-});
-
-export const noticeText = css({
-  display: 'grid',
-  gap: '0.5',
-  fontSize: 'xs',
-  color: 'text.body',
-});
-
-export const noticeTitle = css({
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
-export const notificationNote = css({
-  display: 'flex',
-  gap: '2',
-  fontSize: 'supporting',
-  lineHeight: 'supporting',
-  color: 'text.body',
-});
-
-export const notificationNoteIcon = css({
-  flexShrink: '0',
-  mt: '1',
-});
-
-export const notificationNoteStrong = css({
-  fontWeight: 'semibold',
 });
 
 export const completion = css({

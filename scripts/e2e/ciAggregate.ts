@@ -11,6 +11,8 @@ import {
   ciPartitionManifestSchema,
   ciShardIdSchema,
 } from './ciPartitionSchema';
+import { buildInventory } from './inventory';
+import { loadProductAndStorySources } from './source';
 
 import type { CiProgress } from './ciDiagnostics';
 import type { CiShardId } from './ciPartitionSchema';
@@ -25,7 +27,7 @@ export const aggregateCiVerification = async (
   onProgress?.({ phase: 'aggregate' });
   // shardのjobは、空の計画でskipした場合を集約側で作り直した計画と照合する。
   if (
-    [env.CI_PLANNER_RESULT, env.CI_FIXTURES_RESULT, env.CI_QUALITY_RESULT].some(
+    [env.CI_PLANNER_RESULT, env.CI_QUALITY_RESULT].some(
       (result) => result !== 'success',
     )
   )
@@ -40,12 +42,28 @@ export const aggregateCiVerification = async (
   };
   onProgress?.({ phase: 'context' });
   const context = await readCiContext(root, env);
+  onProgress?.({ phase: 'aggregate' });
+  // fixturesを流さないのはdevelopのキューだけ。jobの条件が崩れて両者がずれたら、どちらの向きでも失敗にする。
+  if (
+    env.CI_FIXTURES_RESULT !==
+    (context.eventPolicy.execution === 'static-only' ? 'skipped' : 'success')
+  )
+    throw new Error('CIの必須jobが成功していません。');
   onProgress?.({ phase: 'inputs' });
   const initial = await captureCiInputs(root, context.eventPolicy);
   onProgress?.({ phase: 'manifest' });
   const manifest = ciPartitionManifestSchema.parse(
     readCiArtifact(root, 'plan/manifest.json'),
   );
+  if (
+    initial.inputs.digest !== manifest.inputsDigest ||
+    initial.snapshot.digest !== manifest.snapshotDigest
+  )
+    throw new Error('CI aggregateのcheckoutがplannerと一致しません。');
+  onProgress?.({ phase: 'collection' });
+  // plannerの成果物を使わず、照合済みのcheckoutから独立に抽出する。
+  const inventory = buildInventory(...loadProductAndStorySources(root));
+  onProgress?.({ phase: 'manifest' });
   const ledgers = await readCiLedgers(
     root,
     context.eventPolicy,
@@ -55,13 +73,9 @@ export const aggregateCiVerification = async (
       bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
+      inventory,
     },
   );
-  if (
-    initial.inputs.digest !== manifest.inputsDigest ||
-    initial.snapshot.digest !== manifest.snapshotDigest
-  )
-    throw new Error('CI aggregateのcheckoutがplannerと一致しません。');
   const shard = (id: CiShardId) => ({
     envelope: readCiArtifact(root, `${id}/envelope.json`),
     verification: {

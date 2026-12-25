@@ -57,7 +57,7 @@ export const SaveFailed: Story = {
     await userEvent.click(canvas.getByRole('radio', { name: /^未設定$/ }));
     await userEvent.click(canvas.getByRole('button', { name: /^保存$/ }));
     const result = await canvas.findByText('管理者設定を保存できませんでした');
-    await expect(result).toHaveAttribute('role', 'alert');
+    await expect(result).toHaveAttribute('aria-live', 'polite');
     await expect(
       canvas.getByRole('radio', { name: /^対応予定$/ }),
     ).toHaveAttribute('aria-checked', 'true');

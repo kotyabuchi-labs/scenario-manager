@@ -2635,6 +2635,24 @@
       "binding": "main"
     },
     {
+      "file": "e2e/users/detail.spec.ts",
+      "titlePath": [
+        "利用者のページ",
+        "存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/users/detail.spec.ts\",[\"利用者のページ\",\"存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える\"],0]",
+      "profile": "app",
+      "fingerprint": "922b31d198940229ebc2e4f794be367dfecdcfdc40bf4474c4ba4d7f49bb62f5",
+      "serialGroup": null,
+      "caseId": "user-detail-not-found",
+      "variant": "not-found",
+      "binding": "main"
+    },
+    {
       "file": "e2e/auth/feedback-detail-author.spec.ts",
       "titlePath": [
         "削除確認は合言葉で有効になり、Escapeとキャンセルの後も投稿を表示できる"
@@ -3274,7 +3292,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
       "profile": "app",
-      "fingerprint": "70e8bb477a822781153288d2faf7517011d8ce59cd24bc608d7e296a1e290cc2",
+      "fingerprint": "8fe883d82d26985f713fefd6c739f585d6f76ab2ca2a0e8de8345b22ce9c7634",
       "serialGroup": "serial:adab298719503e0c74469049909758ab9edeb2117d3233b169651424ac313f3e",
       "caseId": "redesign-auth-profile-edit",
       "variant": "empty-user-id",
@@ -3292,7 +3310,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"表示名を変更して送信すると成功メッセージが表示される\"],0]",
       "profile": "app",
-      "fingerprint": "c68686fa192d2560d38a4285cd269c465ee715ea215adb3f0b7d304118bb6501",
+      "fingerprint": "f8a778d9575fec64af4529045a4c3fcab4d4c2eac6ccc920001af9eba278254b",
       "serialGroup": "serial:adab298719503e0c74469049909758ab9edeb2117d3233b169651424ac313f3e",
       "caseId": "redesign-auth-profile-edit",
       "variant": "display-name",
@@ -5564,6 +5582,24 @@
       "binding": "main"
     },
     {
+      "file": "e2e/users/detail.spec.ts",
+      "titlePath": [
+        "利用者のページ",
+        "存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/users/detail.spec.ts\",[\"利用者のページ\",\"存在しない利用者のページは、題名と画面の両方で、見つからないことを伝える\"],0]",
+      "profile": "app",
+      "fingerprint": "922b31d198940229ebc2e4f794be367dfecdcfdc40bf4474c4ba4d7f49bb62f5",
+      "serialGroup": null,
+      "caseId": "user-detail-not-found",
+      "variant": "not-found",
+      "binding": "main"
+    },
+    {
       "file": "e2e/auth/feedback-detail-author.spec.ts",
       "titlePath": [
         "削除確認は合言葉で有効になり、Escapeとキャンセルの後も投稿を表示できる"
@@ -6185,7 +6221,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
       "profile": "app",
-      "fingerprint": "70e8bb477a822781153288d2faf7517011d8ce59cd24bc608d7e296a1e290cc2",
+      "fingerprint": "8fe883d82d26985f713fefd6c739f585d6f76ab2ca2a0e8de8345b22ce9c7634",
       "serialGroup": "serial:ef1c203acb7dace8c9f01bacb9a5409b191cd14c01ce9fe7006f0fc2150bb061",
       "caseId": "redesign-auth-profile-edit",
       "variant": "empty-user-id",
@@ -6203,7 +6239,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"表示名を変更して送信すると成功メッセージが表示される\"],0]",
       "profile": "app",
-      "fingerprint": "c68686fa192d2560d38a4285cd269c465ee715ea215adb3f0b7d304118bb6501",
+      "fingerprint": "f8a778d9575fec64af4529045a4c3fcab4d4c2eac6ccc920001af9eba278254b",
       "serialGroup": "serial:ef1c203acb7dace8c9f01bacb9a5409b191cd14c01ce9fe7006f0fc2150bb061",
       "caseId": "redesign-auth-profile-edit",
       "variant": "display-name",
@@ -7345,6 +7381,91 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-decline",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-accept",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1dfb09f278497768ab3f9bede899743a23464f18e1cbfa9a019a37badbfb5975",
+      "serialGroup": null,
+      "caseId": "dm-prompt-signed-out",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/feedback-element.spec.ts",
+      "titlePath": [
+        "投稿者とほかの利用者が要素つきの投稿を開いても、選んだ要素の情報は渡されない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/feedback-element.spec.ts\",[\"投稿者とほかの利用者が要素つきの投稿を開いても、選んだ要素の情報は渡されない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ec0b2fea5a4fa8b1aca0b755c4295e3c964b1bcb6dd01588ba0c6ac3ded7e042",
+      "serialGroup": null,
+      "caseId": "feedback-element-hidden",
+      "variant": "element-hidden",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/feedback-element.spec.ts",
+      "titlePath": [
+        "運営が要素つきの投稿を開くと、選ばれた要素の情報が表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/feedback-element.spec.ts\",[\"運営が要素つきの投稿を開くと、選ばれた要素の情報が表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cda8e81e80ed60ce1b89cfafc8eb362f51809174cb553e197f6e4a9a52b6345f",
+      "serialGroup": null,
+      "caseId": "feedback-element-moderator",
+      "variant": "element-moderator",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/feedback-vote.spec.ts",
       "titlePath": [
         "同じ投稿を再読み込みして投票と取り消しを確認できる"
@@ -7396,6 +7517,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/notification-bell.spec.ts",
+      "titlePath": [
+        "通知が6件以上あると、パネルには新しい順に5件だけが並ぶ"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/notification-bell.spec.ts\",[\"通知が6件以上あると、パネルには新しい順に5件だけが並ぶ\"],0]",
+      "profile": "isolated",
+      "fingerprint": "2c6390919a3cb2ee94eebff74a64a25fa55d4e98b9d3393b2a557d52cd962edf",
+      "serialGroup": null,
+      "caseId": "notification-bell-panel-latest-five",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/notifications.spec.ts",
       "titlePath": [
         "通知の行を押して移ったあと、通知の画面を開き直しても既読のまま"
@@ -7426,6 +7564,40 @@
       "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
       "serialGroup": null,
       "caseId": "profile-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/profile-logout.spec.ts",
+      "titlePath": [
+        "PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-logout.spec.ts\",[\"PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "2e8a06588b37a3f641e2a8a441457d0d15d6a23a3403f650ca290201d0de295c",
+      "serialGroup": null,
+      "caseId": "header-logout",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/profile-logout.spec.ts",
+      "titlePath": [
+        "プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-logout.spec.ts\",[\"プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "8c9e25ff6c423400a5cd8a267e38c3da21dfc28577f02d961e20a3dc38138990",
+      "serialGroup": null,
+      "caseId": "profile-logout",
       "variant": "recipient",
       "binding": "main"
     },
@@ -7634,6 +7806,91 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-decline",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "serialGroup": null,
+      "caseId": "dm-prompt-accept",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/discord-dm-prompt.spec.ts",
+      "titlePath": [
+        "確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1dfb09f278497768ab3f9bede899743a23464f18e1cbfa9a019a37badbfb5975",
+      "serialGroup": null,
+      "caseId": "dm-prompt-signed-out",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/feedback-element.spec.ts",
+      "titlePath": [
+        "投稿者とほかの利用者が要素つきの投稿を開いても、選んだ要素の情報は渡されない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/feedback-element.spec.ts\",[\"投稿者とほかの利用者が要素つきの投稿を開いても、選んだ要素の情報は渡されない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ec0b2fea5a4fa8b1aca0b755c4295e3c964b1bcb6dd01588ba0c6ac3ded7e042",
+      "serialGroup": null,
+      "caseId": "feedback-element-hidden",
+      "variant": "element-hidden",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/feedback-element.spec.ts",
+      "titlePath": [
+        "運営が要素つきの投稿を開くと、選ばれた要素の情報が表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/feedback-element.spec.ts\",[\"運営が要素つきの投稿を開くと、選ばれた要素の情報が表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "cda8e81e80ed60ce1b89cfafc8eb362f51809174cb553e197f6e4a9a52b6345f",
+      "serialGroup": null,
+      "caseId": "feedback-element-moderator",
+      "variant": "element-moderator",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/feedback-vote.spec.ts",
       "titlePath": [
         "同じ投稿を再読み込みして投票と取り消しを確認できる"
@@ -7698,6 +7955,23 @@
       "fingerprint": "e4a662d0d89bbef7d731f9f87963df4d4a977a29cdd596ac890c250b12c2048a",
       "serialGroup": null,
       "caseId": "profile-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/profile-logout.spec.ts",
+      "titlePath": [
+        "プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/profile-logout.spec.ts\",[\"プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "8c9e25ff6c423400a5cd8a267e38c3da21dfc28577f02d961e20a3dc38138990",
+      "serialGroup": null,
+      "caseId": "profile-logout",
       "variant": "recipient",
       "binding": "main"
     },
@@ -7984,7 +8258,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/detail-card-actions.spec.ts\",[\"フィードバック詳細でコメントを送り、運営は管理者設定を保存し、重複は統合先へ案内する\"],0]",
       "profile": "storybook",
-      "fingerprint": "6d57fc11bc0a1ac68fec722f29481bb0f63d55dbb1ea925adefff79bb903d3fa",
+      "fingerprint": "026ec4367e3574255ff76e4d2803551c2eab65e34ab22443ffb3cffdba7dbc65",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-card-actions",
       "variant": "feedback-1920",
@@ -8144,6 +8418,40 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/discord-dm-consent.spec.ts",
+      "titlePath": [
+        "DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/discord-dm-consent.spec.ts\",[\"DM確認が開いている間、TabとShift+Tabで背後のページへフォーカスが移らない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6d90fdba85758637c4db632d2e097cf1c9aba0f3748b3ab0325001bf4b89bb5a",
+      "serialGroup": null,
+      "caseId": "storybook-dm-consent-focus",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/discord-dm-consent.spec.ts",
+      "titlePath": [
+        "スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/discord-dm-consent.spec.ts\",[\"スマホでもDM確認の説明を最後まで読め、どちらの回答も押せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f20ecfd7d2587c9926365ebba9c23a4dfcd575e2e73a2596b01379a79700ab3b",
+      "serialGroup": null,
+      "caseId": "storybook-dm-consent-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/feedback-browse-operations.spec.ts",
       "titlePath": [
         "スマホのフィードバック一覧で絞り込みのシートを開き、条件を変えてから一覧に戻れる"
@@ -8195,6 +8503,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/feedback-browse-operations.spec.ts",
+      "titlePath": [
+        "投票ボタンの押せる範囲は、一覧でも詳細でも幅・高さとも44px以上"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-browse-operations.spec.ts\",[\"投票ボタンの押せる範囲は、一覧でも詳細でも幅・高さとも44px以上\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7c421b7ae42b558575e6453ddce3240ed02a6db253e93ee803adce0fcc46a68d",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-vote-target-size",
+      "variant": "vote-target-size",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/feedback-detail-operations.spec.ts",
       "titlePath": [
         "コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる"
@@ -8205,7 +8530,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"コメント欄に書いて送ると一覧に出て、送れたら入力欄が空になる\"],0]",
       "profile": "storybook",
-      "fingerprint": "fc485f00df15c28c45956783d810dd2ec1d90d1f1bce5bb48dfb722ea0561d4d",
+      "fingerprint": "a0b17b6c1c367c9d23a627189b8a260ccafeb7a3f4fd4fb80246d958a9f51a56",
       "serialGroup": null,
       "caseId": "storybook-feedback-comment-input",
       "variant": "no-comments-1920",
@@ -8222,7 +8547,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"スマホの詳細の「一覧に戻る」は一覧へのリンクになる\"],0]",
       "profile": "storybook",
-      "fingerprint": "8107cfc3fc480ff07481d62471b580569c27f87962c2b088ada46dd288417bfa",
+      "fingerprint": "185b47331a8352a96c35ccac0090a8a9946e94f5321f53089bb57a26c8b38f68",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-back-link",
       "variant": "detail-back-390",
@@ -8239,7 +8564,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"作者が編集ダイアログで種類と入力を変えられ、削除確認は入力で確定を押せるようになり、閉じきると入力が空に戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "802ce4e7de297d76e4488316abea8b8b0beff05d1b2ced9b27ac94e2dfb78f43",
+      "fingerprint": "976da160ff226116bcfc51a6f489a8add38cdcc827cfef008c9df8cdebf00f07",
       "serialGroup": null,
       "caseId": "storybook-feedback-author-actions",
       "variant": "author-actions-1920",
@@ -8256,7 +8581,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"添付画像を読み込めないときは代わりの文を出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "5d0274b7879f7679c6c7a20acdeda3925fb1d4511a88da56d49ac964a4252376",
+      "fingerprint": "d80c6819a5bbf0a4225b28eb743facb3297e5036669960c2c8023a69be059bb5",
       "serialGroup": null,
       "caseId": "storybook-feedback-screenshot-load-error",
       "variant": "screenshot-error-1920",
@@ -8273,7 +8598,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"統合された投稿は、それぞれの詳細へのリンクになる\"],0]",
       "profile": "storybook",
-      "fingerprint": "7d7c35e8f615bf057f9c301ef767dddbb57f07d545fce8241df021968ba2c104",
+      "fingerprint": "58e4d3f252d89fb5e4f28852c1fadd3afe6a320b0d387410aa40fb61555d363a",
       "serialGroup": null,
       "caseId": "storybook-feedback-merged-links",
       "variant": "merged-1920",
@@ -8290,7 +8615,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"詳細を開いた縮めた一覧で、行のリンクと絞り込みのシートを使える\"],0]",
       "profile": "storybook",
-      "fingerprint": "b16f857cee964f5298e8cd41633a36c883100e117fd83723107375de1426d8d4",
+      "fingerprint": "85f9d0b96bec72113e68ef99157a4348ad98e2d261b476bec70b9adf61c78178",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-compact-list",
       "variant": "detail-list-1920",
@@ -8307,7 +8632,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"詳細を開いた縮めた一覧の取得に失敗したら再試行で出し、「もっと見る」で続きを読み込む\"],0]",
       "profile": "storybook",
-      "fingerprint": "47636fc8e426a6b88fa9d13159c165f83bd9ec98f6fad33469bf478235ff9105",
+      "fingerprint": "7620c2e0891847585f9c7cb8075d0eb47000bcae94d45def01845b236dd557bf",
       "serialGroup": null,
       "caseId": "storybook-feedback-detail-list-retry-load-more",
       "variant": "detail-list-retry-1920",
@@ -8324,9 +8649,26 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"運営が管理者設定でステータス・優先度・運営メモを変えて保存できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "ac979b3ccfb50515ebe2089603e236b5bc30cf322146604de97af9ec66fed55b",
+      "fingerprint": "7a6c33f9a9e0dbebd932c62b7d8a0b62e20a7ec81162f6738bb5c9c03d8d3931",
       "serialGroup": null,
       "caseId": "storybook-feedback-admin-settings",
+      "variant": "moderator-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-detail-operations.spec.ts",
+      "titlePath": [
+        "運営は「送ったときの情報」から、ページと GitHub のコミットを別タブで開ける"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-detail-operations.spec.ts\",[\"運営は「送ったときの情報」から、ページと GitHub のコミットを別タブで開ける\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e04e6ada65abd17eaf9a4715dd2e3fecaa92490a58ccbe4cff9d9894bfadb9d8",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-detail-context-links",
       "variant": "moderator-1920",
       "binding": "main"
     },
@@ -8341,10 +8683,199 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-edit-dialog.spec.ts\",[\"作者が編集を閉じ、削除確認をキャンセルすると入力が初期化される\"],0]",
       "profile": "storybook",
-      "fingerprint": "5d05e8034ee42c23095fe8fb9a69461af63413f5b3b3d872acd1f7a313ae5237",
+      "fingerprint": "4ddd181fd03c1d73528c2b7eec57092f7450097b51e36a9439f890724640f7e7",
       "serialGroup": null,
       "caseId": "storybook-feedback-author-dialog-dismissal",
       "variant": "author-dialogs-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-admin.spec.ts",
+      "titlePath": [
+        "運営の管理者設定に、選んだ時点の要素の画像が全体の収まる大きさで表示される"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-admin.spec.ts\",[\"運営の管理者設定に、選んだ時点の要素の画像が全体の収まる大きさで表示される\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8c97c48259f4c77cd10d7cce8ef14ba04acfd8aa68e6261ec9d6cdcee2066879",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-image",
+      "variant": "moderator-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-admin.spec.ts",
+      "titlePath": [
+        "運営は、選ばれた要素の CSS セレクタをコピーできる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-admin.spec.ts\",[\"運営は、選ばれた要素の CSS セレクタをコピーできる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "acca2201b0c910965103c8b744d448d5ea89ffff3ab79cf34239fb92b7c64fe1",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-copy",
+      "variant": "moderator-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-admin.spec.ts",
+      "titlePath": [
+        "選んだ時点の画像を読み込めないときは、代わりの文と要素のほかの情報が出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-admin.spec.ts\",[\"選んだ時点の画像を読み込めないときは、代わりの文と要素のほかの情報が出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f1501932895214b9017f67382ea68ea6c56fb325b68a970744ae86840f4af533",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-image-error",
+      "variant": "moderator-image-error-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "「画面の要素を選ぶ」で元の画面と案内が出て、キャンセルか Esc で書きかけのままダイアログに戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"「画面の要素を選ぶ」で元の画面と案内が出て、キャンセルか Esc で書きかけのままダイアログに戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2cf1d77fc4824fd1b4d39654dff707304a0eb40b377c9f25145172327840c7c8",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-start-cancel",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "キーボードだけで、Tab で移った要素に枠が付き、Enter でその要素が選ばれる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"キーボードだけで、Tab で移った要素に枠が付き、Enter でその要素が選ばれる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9726b7d2f72b1840b777b7fb6e8e2a0595e1bcbbedd186c00d3a4eab9d93de0d",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-keyboard",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "スマホ",
+        "「案内を上へ移す」を押すと案内が上に移り、隠れていた下のナビの項目を選べる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"「案内を上へ移す」を押すと案内が上に移り、隠れていた下のナビの項目を選べる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "fae933c2d29fc03e040051739149adae961e2f9416140280ae13e8c1782b15ca",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-guide-move",
+      "variant": "pick-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "スマホ",
+        "タップした要素に枠が付き、別の要素をタップすると枠が移り、「この要素を選ぶ」で決まる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"タップした要素に枠が付き、別の要素をタップすると枠が移り、「この要素を選ぶ」で決まる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "5257f9a2170ef2d759a107ffdfe9397de80ca9686b0c508f0078eb1d07c83ab1",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-touch",
+      "variant": "pick-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "マウスを重ねた要素に枠と文言か種類が出て、スクロールしても枠が要素に付いていく"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"マウスを重ねた要素に枠と文言か種類が出て、スクロールしても枠が要素に付いていく\"],0]",
+      "profile": "storybook",
+      "fingerprint": "623626cbc932dbb641bab542696c60de808564f3e70aad67c5a788c0f4c7585e",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-hover",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d5b12af20dfb08879c5d38ff0a2a11c5bd7fcae89c469ee5eceec7b776ef7a1f",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-privacy",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "要素をクリックすると選ばれ、画面の移動もボタンの操作も起きずに書きかけのダイアログへ戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"要素をクリックすると選ばれ、画面の移動もボタンの操作も起きずに書きかけのダイアログへ戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "87fd06dcff236e748ce0d5eb3034048045719879fdab1660c76c1d677c0045d6",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-click",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "選んだ要素の見た目・文言・種類・運営だけに届く注意書きが出て、大きい要素は縮めて全体が、長い文言は80文字までが出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"選んだ要素の見た目・文言・種類・運営だけに届く注意書きが出て、大きい要素は縮めて全体が、長い文言は80文字までが出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "694ae9ef74ff4a3207d73e329ce0fd97aea972ae868180b4d6272c596e6c5416",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-selected",
+      "variant": "pick-1920",
       "binding": "main"
     },
     {
@@ -8362,6 +8893,74 @@
       "serialGroup": null,
       "caseId": "storybook-feedback-screenshot-popup",
       "variant": "screenshot-popup",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-activity.spec.ts",
+      "titlePath": [
+        "ホームの最近のアクティビティを1920pxで種類ごとに絞り込む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-activity.spec.ts\",[\"ホームの最近のアクティビティを1920pxで種類ごとに絞り込む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c898a637c08eaae0f8386c27650856c98a57b21639a3cd51852d5fe127ec1e3e",
+      "serialGroup": null,
+      "caseId": "storybook-home-activity-filter",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-activity.spec.ts",
+      "titlePath": [
+        "ホームの最近のアクティビティを390pxで種類ごとに絞り込む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-activity.spec.ts\",[\"ホームの最近のアクティビティを390pxで種類ごとに絞り込む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c898a637c08eaae0f8386c27650856c98a57b21639a3cd51852d5fe127ec1e3e",
+      "serialGroup": null,
+      "caseId": "storybook-home-activity-filter",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-load-errors.spec.ts",
+      "titlePath": [
+        "ホームの取得の失敗と再試行を1920pxで確認する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-load-errors.spec.ts\",[\"ホームの取得の失敗と再試行を1920pxで確認する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a508c6dfe201d6e9874f8a582c38c1aa246d850a1df8c7fb3578139738773f36",
+      "serialGroup": null,
+      "caseId": "storybook-home-load-error-retry",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/home-load-errors.spec.ts",
+      "titlePath": [
+        "ホームの取得の失敗と再試行を390pxで確認する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/home-load-errors.spec.ts\",[\"ホームの取得の失敗と再試行を390pxで確認する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a508c6dfe201d6e9874f8a582c38c1aa246d850a1df8c7fb3578139738773f36",
+      "serialGroup": null,
+      "caseId": "storybook-home-load-error-retry",
+      "variant": "mobile",
       "binding": "main"
     },
     {
@@ -8511,7 +9110,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"シナリオの取り込みで、対応外のURLを読み込むとエラーを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "2ed95ff9d2327d42619d46fbf3cc999eb3a8e3651b97123e32876d1b2160b11f",
+      "fingerprint": "73b463a676640dbbafe52174e7cee5803aef0660d4f026bc9f53c2657c1b6e17",
       "serialGroup": null,
       "caseId": "storybook-scenario-import-url-submit",
       "variant": "import-1920",
@@ -8528,7 +9127,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"スケジュールの提出で時間帯を追加して保存する\"],0]",
       "profile": "storybook",
-      "fingerprint": "d764e72789b558d8100d5c12a1bafd46c49aa7cb96f503cd7f3a5d19475ed99d",
+      "fingerprint": "fafbb98709507c86289addffd0c36b6d546a4fafae9ff631335dd9e3de3b4215",
       "serialGroup": null,
       "caseId": "storybook-availability-submit",
       "variant": "availability-1920",
@@ -8545,7 +9144,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"スマホのスケジュールの提出で、他の人のスケジュールを開いて閉じる\"],0]",
       "profile": "storybook",
-      "fingerprint": "4ef12e78fd6c5391a1d6a5a948bcc742a027adb24d7d6913dc00abbf7f3805f1",
+      "fingerprint": "39e84ee5496197b3ed03a08a48f2c5ea4f130fc8b5b848e2e33983c901a443af",
       "serialGroup": null,
       "caseId": "storybook-availability-mobile-sidebar",
       "variant": "availability-390",
@@ -8562,7 +9161,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールの入力が左の見え方と文字数に映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "4ccbc0452374b4346dbe0a35fd51124b7e9e702792159d5cc7d920a8e884be45",
+      "fingerprint": "6c8800bcb2cf1e9b07cf42e1def1f4ce0a5dbd3110b1e6a29b57d66238acf199",
       "serialGroup": null,
       "caseId": "storybook-profile-form-fields",
       "variant": "profile-1920",
@@ -8579,7 +9178,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールを編集して取り消し、更新し、ログアウトする\"],0]",
       "profile": "storybook",
-      "fingerprint": "a416f738e9181ca40e8dab3a74c9fbd17250c93abbe61f9e1523155ab4771c1a",
+      "fingerprint": "a24496c1eafe5b4797c706d266a1ab317b419d9ab05db074d7d26173982ea91a",
       "serialGroup": null,
       "caseId": "storybook-profile-form-actions",
       "variant": "profile-1920",
@@ -8596,7 +9195,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"作者がフィードバックを編集して更新し、削除を確定する\"],0]",
       "profile": "storybook",
-      "fingerprint": "9f79dab864d08d25d3d8c2ac4e74fbf6dca096a1cf75ec36d2c4c6c202f82f50",
+      "fingerprint": "8721a01e1f2d16d04eaa402daa59c98ecc68827dc437e5567d704db2b8142ed6",
       "serialGroup": null,
       "caseId": "storybook-feedback-author-confirm",
       "variant": "author-confirm-1920",
@@ -8613,7 +9212,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"参加申請管理と日程の確定から、セッション詳細へ戻れる\"],0]",
       "profile": "storybook",
-      "fingerprint": "3017e54a0e3250dfb2a04c3eed3a623a3e2732f8fa1af61fc370677f58167aee",
+      "fingerprint": "7a2b5578e515c24dbc7427513f581f0eeb3e8a7ce2fc6cc738eeb4aed54eaa87",
       "serialGroup": null,
       "caseId": "storybook-session-workspace-back-links",
       "variant": "workspace-1920",
@@ -8630,7 +9229,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"未ログインのセッション一覧・履歴・ホームからログインを案内する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8a8fb9017f996bf7381bc26a2a76b5297ed17748127d814dd69eda76412f5944",
+      "fingerprint": "a719b5abc2dc46c59a45f04ac471eb070b80c69478ecb9db5b913ef804bb0d4b",
       "serialGroup": null,
       "caseId": "storybook-guest-login-prompts",
       "variant": "guest-1920",
@@ -9266,6 +9865,57 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/profile-settings.spec.ts",
+      "titlePath": [
+        "PC のプロフィール設定は、見え方の面を左、編集の面を右に並べる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/profile-settings.spec.ts\",[\"PC のプロフィール設定は、見え方の面を左、編集の面を右に並べる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1aae74ee350490c9e3206c5abfeaf51ad9c7ea948ee85eee1a47603fbe85d24b",
+      "serialGroup": null,
+      "caseId": "storybook-profile-layout-desktop",
+      "variant": "layout-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/profile-settings.spec.ts",
+      "titlePath": [
+        "スマホのプロフィール設定は、見え方のあとに編集を並べ、更新の段を画面の下に固定する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/profile-settings.spec.ts\",[\"スマホのプロフィール設定は、見え方のあとに編集を並べ、更新の段を画面の下に固定する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e15e20b9abf29e4c6cb1046f2f79b1f5a16b026ff62fc1baef4762975319b393",
+      "serialGroup": null,
+      "caseId": "storybook-profile-layout-mobile",
+      "variant": "layout-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/profile-settings.spec.ts",
+      "titlePath": [
+        "自己紹介が500文字を超えると、エラーの文言が出て、文字数がエラーの色になる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/profile-settings.spec.ts\",[\"自己紹介が500文字を超えると、エラーの文言が出て、文字数がエラーの色になる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "850c833a871758c18109a7aa7ee8575208a8de73a7f19a3d3519c7cd7239bd37",
+      "serialGroup": null,
+      "caseId": "storybook-profile-bio-error",
+      "variant": "bio-error-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/recruitment-compact-filter.spec.ts",
       "titlePath": [
         "募集詳細の左の絞り込みは、Tab で詳細へ移っても閉じず、適用できない理由を見える位置に出す"
@@ -9693,15 +10343,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "3ルートのエラーと再試行を1920pxで確認する"
+        "5画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"3ルートのエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"5画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8eed2402197835951331b49721aa9f7cd6fb3e6c7df9d32e3121eaa871c92823",
+      "fingerprint": "10371989ab5173c70d7576573e388028c14d267796e1aa59a538389605d33b8f",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9710,15 +10360,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "3ルートのエラーと再試行を390pxで確認する"
+        "5画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"3ルートのエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"5画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8eed2402197835951331b49721aa9f7cd6fb3e6c7df9d32e3121eaa871c92823",
+      "fingerprint": "10371989ab5173c70d7576573e388028c14d267796e1aa59a538389605d33b8f",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",
@@ -10407,6 +11057,23 @@
     {
       "file": ".storybook/tests/session-history-detail.spec.ts",
       "titlePath": [
+        "参加履歴が無い過去のセッションでは公開卓を探すリンクだけを出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-history-detail.spec.ts\",[\"参加履歴が無い過去のセッションでは公開卓を探すリンクだけを出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "cdd772cabe35f8c19b26e30594a8c61a2a74c45bff97cff8b15b93b388f9c277",
+      "serialGroup": null,
+      "caseId": "storybook-session-history-empty",
+      "variant": "empty-1280",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-history-detail.spec.ts",
+      "titlePath": [
         "完了したセッションの詳細はGM・シナリオ・セッション詳細へのリンクを出す（desktop-1920）"
       ],
       "project": "",
@@ -10662,15 +11329,15 @@
     {
       "file": ".storybook/tests/sessions-browse.spec.ts",
       "titlePath": [
-        "参加予定が空のときは公開卓を探すリンクを出す"
+        "参加予定が空のときは公開卓を探すリンクと作成のリンクを出す"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"参加予定が空のときは公開卓を探すリンクを出す\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"参加予定が空のときは公開卓を探すリンクと作成のリンクを出す\"],0]",
       "profile": "storybook",
-      "fingerprint": "c6c90e9518d0a1ff61e6204a5b7a6d8ae846f82ddef940a47bc8e6de09ee2906",
+      "fingerprint": "63f171da5a58f01b2035c9356ff38284e525345942a52364add0d26ae93477c1",
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-empty",
       "variant": "empty-1920",
@@ -10694,22 +11361,7 @@
       "binding": "main"
     }
   ],
-  "setups": [
-    {
-      "file": "e2e/auth.setup.ts",
-      "titlePath": [
-        "テストユーザーで認証"
-      ],
-      "project": "auth-setup",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"auth-setup\",\"e2e/auth.setup.ts\",[\"テストユーザーで認証\"],0]",
-      "profile": "app",
-      "fingerprint": "04e1e65d54ba02836e47b2b4941a19916996692beab67d810e672a9f14f2d731",
-      "serialGroup": null
-    }
-  ],
+  "setups": [],
   "groups": [
     {
       "id": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",

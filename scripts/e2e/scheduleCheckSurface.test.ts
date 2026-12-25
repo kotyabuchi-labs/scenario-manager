@@ -82,6 +82,10 @@ export async function cancelApplicationAction() {}`,
     'src/app/(main)/scenarios/new/page.tsx',
     'export default function ScenarioNewPage() { return <main>登録</main> }',
   );
+  fixture.write(
+    'src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx',
+    'export function FeedbackElementInfo() { return <section>選ばれた要素</section> }',
+  );
   const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
   fixture.write(
     votePage,
@@ -112,7 +116,20 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   const create = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
     .find(({ fixture: id }) => id === 'scenario-create');
-  if (!confirm || !application || !vote || !voteTarget || !inbox || !create)
+  // 要素つきの投稿は case ごとに開く人が違うので、契約の条件は両方の case を合わせる
+  const elements = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .filter(({ fixture: id }) => id === 'feedback-element');
+  const [element] = elements;
+  if (
+    !confirm ||
+    !application ||
+    !vote ||
+    !voteTarget ||
+    !inbox ||
+    !create ||
+    !element
+  )
     throw new Error('隔離検査のfixtureがありません');
 
   // 投票の合成ルートだけ、厳密な本番契約が要求する固定IDへ差し替える。
@@ -161,23 +178,36 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     { id: 'feedback-vote', actors: ['creator-only', 'outsider'] },
     { id: 'notification-inbox', actors: ['applicant', 'keeper-only'] },
     { id: 'scenario-create', actors: ['creator-only'] },
+    {
+      id: 'feedback-element',
+      actors: ['creator-only', 'outsider', 'moderator'],
+    },
   );
-  value.ledger.contracts = [confirm, application, vote, inbox, create].flatMap(
-    (item) =>
-      item.checks.map(({ target, aspect }) => ({
-        target,
-        classification: aspect === 'render' ? 'support' : 'write',
-        requirements: [
-          {
-            aspect,
-            layers: ['browser'],
-            expectation: '操作結果を照合する',
-            basis: ['docs/fixture.md'],
-            executions: item.executions,
-          },
-        ],
-        notApplicable: [],
-      })),
+  value.ledger.contracts = [
+    confirm,
+    application,
+    vote,
+    inbox,
+    create,
+    {
+      ...element,
+      executions: elements.flatMap(({ executions }) => executions),
+    },
+  ].flatMap((item) =>
+    item.checks.map(({ target, aspect }) => ({
+      target,
+      classification: aspect === 'render' ? 'support' : 'write',
+      requirements: [
+        {
+          aspect,
+          layers: ['browser'],
+          expectation: '操作結果を照合する',
+          basis: ['docs/fixture.md'],
+          executions: item.executions,
+        },
+      ],
+      notApplicable: [],
+    })),
   );
   // ログインが切れた申請は、往復の case と同じ申請の Action の契約に権限の観点を足す
   const signedOut = value.ledger.scenarios
@@ -205,7 +235,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(8);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(9);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(

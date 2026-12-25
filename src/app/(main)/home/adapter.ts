@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { isNil } from 'ramda';
 
 import {
   ParticipantStatuses,
@@ -32,17 +33,18 @@ import type {
  */
 export const getDashboardUser = cache(
   async (): Promise<
-    Result<{ nickname: string; image: string | null; userId: string }>
+    Result<{ nickname: string; image: string | null; userId: string } | null>
   > => {
     try {
       const supabase = await createDbClient();
       const { data, error } = await selectCurrentUser(supabase)
         .select('user_id, nickname, image')
-        .single();
+        .maybeSingle();
 
       if (error) {
         return err(new Error(error.message));
       }
+      if (isNil(data)) return ok(null);
 
       return ok({
         nickname: data.nickname,

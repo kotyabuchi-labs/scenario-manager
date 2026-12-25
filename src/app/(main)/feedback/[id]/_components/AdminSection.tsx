@@ -4,13 +4,17 @@ import { useId, useRef, useState, useTransition } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LockSimple } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { updateStatusAction } from '../../actions';
 import { ADMIN_NOTE_MAX_LENGTH, adminSectionSchema } from '../schema';
+import { FeedbackContextInfo } from './FeedbackContextInfo';
+import { FeedbackElementInfo } from './FeedbackElementInfo';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
+import { Divider } from '@/components/elements/Divider';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Textarea } from '@/components/elements/textarea/textarea';
 import { ToggleGroup } from '@/components/elements/toggle-group';
@@ -24,6 +28,11 @@ const statusItems = Object.values(FeedbackStatuses).map(({ value, label }) => ({
   item: label,
   label,
 }));
+
+const SAVE_RESULT_MESSAGES = {
+  success: '保存しました',
+  error: '管理者設定を保存できませんでした',
+};
 
 const UNSET_PRIORITY = 'unset';
 
@@ -39,7 +48,14 @@ const priorityItems = [
 type AdminSectionProps = {
   feedback: Pick<
     FeedbackDetail,
-    'feedbackId' | 'status' | 'priority' | 'adminNote'
+    | 'feedbackId'
+    | 'status'
+    | 'priority'
+    | 'adminNote'
+    | 'pageUrl'
+    | 'browserInfo'
+    | 'appVersion'
+    | 'element'
   >;
   onOptimisticSave: (values: AdminSectionFormValues) => void;
 };
@@ -53,9 +69,9 @@ export const AdminSection = ({
   const noteId = useId();
   const isSavingRef = useRef(false);
   const [isPending, startTransition] = useTransition();
-  const [saveResult, setSaveResult] = useState<'success' | 'error' | null>(
-    null,
-  );
+  const [saveResult, setSaveResult] = useState<
+    keyof typeof SAVE_RESULT_MESSAGES | null
+  >(null);
   const {
     control,
     register,
@@ -176,18 +192,13 @@ export const AdminSection = ({
           </FormField>
 
           <div className={styles.adminSection_actions}>
-            <div>
-              <div aria-live="polite" className={styles.adminSection_result()}>
-                {saveResult === 'success' ? '保存しました' : null}
-              </div>
-              <div
-                role="alert"
-                className={styles.adminSection_result({ isError: true })}
-              >
-                {saveResult === 'error'
-                  ? '管理者設定を保存できませんでした'
-                  : null}
-              </div>
+            <div
+              aria-live="polite"
+              className={styles.adminSection_result({
+                isError: saveResult === 'error',
+              })}
+            >
+              {isNil(saveResult) ? null : SAVE_RESULT_MESSAGES[saveResult]}
             </div>
             <Button
               type="submit"
@@ -199,6 +210,15 @@ export const AdminSection = ({
             </Button>
           </div>
         </form>
+
+        <Divider className={styles.adminSection_divider} />
+        <FeedbackContextInfo context={feedback} />
+        {isNil(feedback.element) ? null : (
+          <>
+            <Divider className={styles.adminSection_divider} />
+            <FeedbackElementInfo element={feedback.element} />
+          </>
+        )}
       </section>
     </Card>
   );

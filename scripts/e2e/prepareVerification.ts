@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
+import { createCiCheckError } from './ciCheckFailure';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { bindDiscovery } from './discoveryBindings';
@@ -71,11 +72,11 @@ export type StaticCollection = {
   integration: IntegrationCollection;
 };
 
-/** 同一planner内・静的検査で採取済みの共通入力だけ再利用する。
+/** 同じ固定入力から採取済みの一覧だけを再利用する。
  * appは静的検査と実行時のconfigが異なるため、常に再列挙する。 */
 export const prepareVerificationDetails = async (
   root: string,
-  shared?: { inputs: InputFingerprint; collection: StaticCollection },
+  shared?: { inputs: InputFingerprint; collection: Partial<StaticCollection> },
 ) => {
   const inputs = await captureInputs(root);
   if (
@@ -84,28 +85,25 @@ export const prepareVerificationDetails = async (
       (paths) => paths.length > 0,
     )
   )
-    throw new Error('静的検査中に実行入力が変化しました。');
+    throw createCiCheckError('inputs-changed');
   const results = await Promise.allSettled([
     loadLedger(root),
     discover({
       root,
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
-      setupProjects: [],
     }),
     shared?.collection.isolated ??
       discover({
         root,
         profile: 'isolated',
         config: 'playwright.isolated.config.ts',
-        setupProjects: [],
       }),
     shared?.collection.storybook ??
       discover({
         root,
         profile: 'storybook',
         config: '.storybook/playwright.config.ts',
-        setupProjects: [],
       }),
     shared?.collection.integration ?? discoverIntegration({ root }),
   ]);

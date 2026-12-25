@@ -7,11 +7,13 @@ import { ISOLATED_BASE_URL } from '../isolatedRuntime';
 import {
   createApplicationActors,
   createCaseActors,
+  createFeedbackElementActors,
   createFeedbackVoteActors,
   createNotificationInboxActors,
   createScenarioCreateActors,
 } from './actors';
 import { closeActorContexts } from './closeActorContexts';
+import { createFeedbackElementFixture } from './feedbackElement';
 import { createFeedbackVoteFixture } from './feedbackVote';
 import { cleanupFixture } from './fixtureCleanup';
 import { createFixtureJournal } from './fixtureManifest';
@@ -199,6 +201,28 @@ export const feedbackVoteTest = withActors(createFeedbackVoteActors).extend<{
   ) => {
     await use(
       await createFeedbackVoteFixture(
+        fixtureConnection,
+        fixtureJournal,
+        actors,
+      ),
+    );
+  },
+});
+
+/** 画面の要素を添えた投稿を、投稿者・ほかの利用者・運営の独立contextで開く。 */
+export const feedbackElementTest = withActors(
+  createFeedbackElementActors,
+).extend<{
+  feedbackElementFixture: Awaited<
+    ReturnType<typeof createFeedbackElementFixture>
+  >;
+}>({
+  feedbackElementFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    await use(
+      await createFeedbackElementFixture(
         fixtureConnection,
         fixtureJournal,
         actors,

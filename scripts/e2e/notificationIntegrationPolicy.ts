@@ -22,8 +22,15 @@ type NotificationCaseDefinition = {
   session: 'created' | 'rpc';
   /** セッションの参加者になる actor の組。 */
   participants: readonly FixtureActor['kind'][];
-  /** fixture が作るフィードバック。投稿者は creator-only、投票は outsider、公式コメントは moderator。 */
-  feedback: { vote: boolean; officialComment: boolean } | null;
+  /**
+   * case が終わったときに残るフィードバック。投稿者は creator-only、投票は outsider、公式コメントは moderator。
+   * element は、画面から選んだ要素が付いた投稿か。
+   */
+  feedback: {
+    vote: boolean;
+    officialComment: boolean;
+    element?: boolean;
+  } | null;
   /** 運営が状態を変え、状態の履歴ができてよいか。 */
   statusHistory: boolean;
 };
@@ -51,13 +58,20 @@ const REMIND_SESSION = {
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
 
-/** 利用者の行だけを見る case（DM通知の設定、公開しない列）のセッション。 */
+/** セッションの中身に触れない case（DM通知の設定、公開しない列、通知の削除）のセッション。 */
 const USER_ROW_SESSION = {
   session: 'created',
   participants: ['creator-only', 'keeper-only', 'confirmed-player'],
   feedback: null,
   statusHistory: false,
 } as const satisfies Omit<NotificationCaseDefinition, 'operators'>;
+
+/** フィードバックの作成と要素の case のセッション。投稿は Action・RPC か fixture が作る。 */
+const FEEDBACK_SESSION = {
+  session: 'created',
+  participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+  statusHistory: false,
+} as const satisfies Omit<NotificationCaseDefinition, 'operators' | 'feedback'>;
 
 // 台帳と実登録を同時に減らしても、受入済みの条件を削減しない。通知のcaseを足す Step で行を足す。
 export const NOTIFICATION_CASES: Readonly<
@@ -85,11 +99,33 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: null,
     statusHistory: false,
   },
+  // 作成者がプレイヤーになり、キーパーと承認済み参加者の2人を GM として招待する。
+  'session-create-invited-keeper': {
+    operators: { 'invited-keepers': 'creator-only' },
+    session: 'rpc',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: null,
+    statusHistory: false,
+  },
+  // 作成者でない GM が辞退する。GM の枠で申請中の人の行は fixture が作る。
+  'session-keeper-withdrawal': {
+    operators: { 'keeper-vacates': 'keeper-only' },
+    session: 'created',
+    participants: [
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'applicant',
+    ],
+    feedback: null,
+    statusHistory: false,
+  },
   // 申請者が申請し、作成者に参加申請が届いた通知ができる。申請者の参加の行は Action が作る。
   'notifications-create-application-received': {
     operators: {
       'notify-creator': 'applicant',
       'notify-creator-on-reapply': 'applicant',
+      'notify-creator-keeper-once': 'applicant',
     },
     session: 'created',
     participants: [
@@ -136,7 +172,10 @@ export const NOTIFICATION_CASES: Readonly<
   },
   // 確定した参加者が辞退し、作成者に辞退の通知ができる。
   'notifications-create-participant-withdrawn': {
-    operators: { 'notify-creator-on-withdrawal': 'confirmed-player' },
+    operators: {
+      'notify-creator-on-withdrawal': 'confirmed-player',
+      'no-self-notice-on-keeper-withdrawal': 'keeper-only',
+    },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: null,
@@ -231,6 +270,101 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: false,
   },
+  // フィードバックの作成と、要素の読み書きの権限。
+  'feedback-create-all-or-nothing': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-element-text-limits': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-element-image-limits': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-app-version': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-app-version-format': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-defaults': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-create-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-direct': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-limit': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-elements-read': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-elements-write-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-elements-one-per-post': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-rpc': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-create-rpc-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-create-rpc-shared-screenshot': {
+    operators: {
+      outsider: [
+        { role: 'operator', actor: 'outsider' },
+        { role: 'co-operator', actor: 'creator-only' },
+      ],
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
   // フィードバックの削除。fixture は投稿者の投稿を作る（受付中でない投稿は variant で状態を変えて作る）。
   'feedback-delete': {
     operators: { 'creator-only': 'creator-only' },
@@ -253,6 +387,190 @@ export const NOTIFICATION_CASES: Readonly<
   },
   'feedback-delete-invalid': {
     operators: { 'malformed-id': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  // 状態の履歴の件数と、運営以外が表を直接書き換えたときの拒否。
+  'feedback-status-history': {
+    operators: { history: 'moderator' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'feedback-status-direct-deny': {
+    operators: { 'creator-only': 'creator-only', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  // コメント数と、運営以外が運営のコメントを直接作ったときの拒否。
+  'feedback-comment-count': {
+    operators: { count: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-comment-official-deny': {
+    operators: { 'creator-only': 'creator-only', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  // 票・公式のコメント・履歴のある投稿の削除。履歴は、準備で運営が状態を変えて戻したときにできる。
+  'feedback-delete-children': {
+    operators: { 'delete-with-children': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: true },
+    statusHistory: true,
+  },
+  // 投票。fixture は outsider の票を作る。ほかの利用者の票は、終わるまでに消える。
+  'feedback-vote-toggle': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-deny': {
+    operators: { anonymous: 'anonymous' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-invalid': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-others': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-single': {
+    operators: { outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-user-deleted': {
+    operators: { applicant: 'applicant' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  // 画像と要素の付いた投稿の削除と、要素の画像の取得。投稿は Action が作る。
+  'feedback-delete-images': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-delete-image-failed': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-element-image': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-element-image-moderator': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-screenshot-login': {
+    operators: { anonymous: 'anonymous' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-screenshot-member': {
+    operators: { outsider: 'outsider' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
+  'feedback-screenshot-unreferenced': {
+    operators: { unreferenced: 'outsider' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-screenshot-deleted': {
+    operators: { 'deleted-post': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-comment-limit': {
+    operators: { outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-vote-count-direct': {
+    operators: {
+      applicant: 'applicant',
+      'creator-only': 'creator-only',
+      moderator: 'moderator',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-save': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'feedback-edit-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      outsider: 'outsider',
+      moderator: 'moderator',
+      closed: 'creator-only',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-direct-closed': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: false,
+  },
+  'feedback-edit-direct-others': {
+    operators: { moderator: 'moderator', outsider: 'outsider' },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },
@@ -287,6 +605,27 @@ export const NOTIFICATION_CASES: Readonly<
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },
     statusHistory: true,
+  },
+  // 対象のセッション・コメントが消えると通知も消える。準備で参加者が辞退し、運営が状態を変えて公式のコメントを書く。
+  'notifications-lifecycle-target-deleted': {
+    operators: {
+      'session-deleted': 'creator-only',
+      'comment-deleted': 'creator-only',
+    },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  // 受け手の利用者が消えると、その人あての通知も消える。
+  'notifications-lifecycle-recipient-deleted': {
+    operators: { 'recipient-deleted': 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // 作られてから180日を過ぎた通知を消す。
+  'notifications-lifecycle-retention': {
+    operators: { 'expired-only': 'outsider' },
+    ...USER_ROW_SESSION,
   },
   // 通知の要約の読み出し。準備で運営が状態を変え、投稿者あての通知を1件作る。
   'notifications-summary-read': {
@@ -469,6 +808,19 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  // 最終ログインの記録。セッションは使わない
+  'users-login-record': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'users-login-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'users-login-unregistered': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   // Discord DM通知の設定。セッションは使わないが、fixture の既定の参加者のまま作る
   'profile-dm-save': {
     operators: { 'creator-only': 'creator-only' },
@@ -488,6 +840,122 @@ export const NOTIFICATION_CASES: Readonly<
   },
   'profile-dm-atomic': {
     operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  // プロフィールの更新と初回の登録。登録の case は利用者の行を消し、終わりに戻す
+  'profile-update-persists': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-update-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-update-direct-deny': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-user-name-unique': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'profile-input-rules': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-input-rules': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-persists': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-user-name-check': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-own-account': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  // Discord Bot の通知とチャンネル作成。Bot は GM のセッションを、管理用の接続で読み書きする
+  'discord-channel-recovery': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-notification-prerequisite': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-delivery-record': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  // 登録済みで未回答の利用者の、DM通知の確認への回答
+  'dm-answer-save': {
+    operators: {
+      'accept-and-decline': [
+        { role: 'operator', actor: 'creator-only' },
+        { role: 'co-operator', actor: 'outsider' },
+      ],
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-concurrent': {
+    operators: {
+      'several-tabs': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-account-switch': {
+    operators: {
+      'switched-account': [
+        { role: 'operator', actor: 'outsider' },
+        { role: 'co-operator', actor: 'creator-only' },
+      ],
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-guest-deny': {
+    operators: {
+      anonymous: 'anonymous',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-unregistered-deny': {
+    operators: {
+      unregistered: 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-own-only': {
+    operators: {
+      outsider: 'outsider',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-invalid': {
+    operators: {
+      'not-boolean': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-atomic': {
+    operators: {
+      'null-answer': 'creator-only',
+    },
+    ...USER_ROW_SESSION,
+  },
+  'dm-answer-unavailable': {
+    operators: {
+      'auth-outage': 'creator-only',
+      'lookup-outage': 'creator-only',
+    },
     ...USER_ROW_SESSION,
   },
   // プレイヤーがキャラシを登録済みで始め、外したあとにもう一度促す

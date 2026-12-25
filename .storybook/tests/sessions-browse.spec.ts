@@ -263,7 +263,7 @@ test(
 );
 
 test(
-  '参加予定が空のときは公開卓を探すリンクを出す',
+  '参加予定が空のときは公開卓を探すリンクと作成のリンクを出す',
   {
     tag: [
       '@case:storybook-sessions-browse-empty',
@@ -276,6 +276,11 @@ test(
     await expect(
       section(page, '参加予定').getByRole('link', { name: '公開卓を探す' }),
     ).toHaveAttribute('href', '/recruitments');
+    await expect(
+      section(page, '参加予定').getByRole('link', {
+        name: 'セッションを作成する',
+      }),
+    ).toHaveAttribute('href', '/sessions/new');
   },
 );
 

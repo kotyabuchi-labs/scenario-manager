@@ -222,10 +222,20 @@ const fullAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   allowedExtraTests: fullPlan.allowedExtraTests,
 });
 
+/** app（旧 E2E の環境）以外の全件。develop 向けの PR で、関係するケースを絞れないときに使う。 */
+const nonAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
+  schemaVersion: 1,
+  requirements: fullPlan.requirements.filter(
+    ({ profile }) => profile !== 'app',
+  ),
+  allowedExtraTests: [],
+});
+
 const partitionPlans = (
   plan: VerificationPlan,
   fullPlan: VerificationPlan,
   ledger: Ledger,
+  isStaticOnly: boolean,
 ) => {
   const keys = [...plan.requirements, ...plan.allowedExtraTests].map(
     ({ key }) => key,
@@ -235,9 +245,10 @@ const partitionPlans = (
   if (
     new Set(keys).size !== keys.length ||
     plan.allowedExtraTests.some(({ profile }) => profile !== 'app') ||
-    !plan.requirements.some(
-      ({ profile, kind }) => profile !== 'app' && kind === 'business',
-    ) ||
+    (!isStaticOnly &&
+      !plan.requirements.some(
+        ({ profile, kind }) => profile !== 'app' && kind === 'business',
+      )) ||
     (!isEmptyPlan(legacy) &&
       (!isDeepStrictEqual(legacy, fullAppPlan(fullPlan)) ||
         !legacy.requirements.some(({ kind }) => kind === 'business')))
@@ -334,7 +345,11 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
     ? null
     : selectionDecisionSchema.parse(input.changeDecision);
   const fullPlanDigest = digestVerificationPlan(fullPlan);
-  let plan = fullPlan;
+  const isStaticOnly = eventPolicy.execution === 'static-only';
+  const isDirect = eventPolicy.execution === 'direct-plus-smoke';
+  let plan: VerificationPlan = isStaticOnly
+    ? { schemaVersion: 1, requirements: [], allowedExtraTests: [] }
+    : fullPlan;
   let fixedSmoke: CiPartitionManifest['fixedSmoke'] = {
     requiredCaseIds: [],
     legacyKeys: [],
@@ -349,6 +364,9 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       changeDecision.snapshotDigest !== snapshotDigest
     )
       throw new Error('PRの差分判断がイベントまたはsnapshotと一致しません。');
+    // 絞った選択をmain向けのPRに使わせない（逆も受け付けない）。
+    if ((changeDecision.mode === 'direct') !== isDirect)
+      throw new Error('PRの差分判断が実行方針と一致しません。');
     const reference = input.smokeReference;
     if (isNil(reference))
       throw new Error('静的比較元のlegacy smokeを取得できません。');
@@ -387,7 +405,9 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       throw new Error('全件CI計画にrunnerの追加fallbackは指定できません。');
     plan =
       reference.isBootstrap || input.runnerSelectionFallback
-        ? fullPlan
+        ? isDirect
+          ? nonAppPlan(fullPlan)
+          : fullPlan
         : effective.plan;
     projectionReasons = [...effective.reasons];
     if (reference.isBootstrap)
@@ -399,7 +419,7 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
   } else if (!isNil(changeDecision) || input.runnerSelectionFallback)
     throw new Error('全件イベントに差分判断を指定できません。');
 
-  const plans = partitionPlans(plan, fullPlan, input.ledger);
+  const plans = partitionPlans(plan, fullPlan, input.ledger, isStaticOnly);
   // legacy-localが空でも、app業務登録と移行目録の対応は全件で照合する。
   assertAppRegistrations(fullAppPlan(fullPlan), input.legacy);
   const describe = (id: CiShardId) => ({

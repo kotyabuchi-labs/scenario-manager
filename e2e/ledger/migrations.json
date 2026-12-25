@@ -807,6 +807,17 @@
       "legacy": []
     },
     {
+      "base": "28f647e20b02663766017886508e9a05f06e2509",
+      "policy": [
+        {
+          "deltaId": "458491710224a8f77f35e7942ac7d26daddb1a11729bfc1a02c80a2d7b2fea11",
+          "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
       "policy": [
         {
@@ -1133,6 +1144,178 @@
           "deltaId": "f6184ed29b785728c46f83537c8eecf315cff11c6f737d76da40f12a4dc528c7",
           "reason": "ユーザー詳細の目次のボタンと編集リンクの契約に、PC・スマホの並びを確かめる実行条件と期待を書き足した。今までの開閉・リンク先の期待はそのまま残し、確かめる範囲を狭めていない。",
           "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "acbf483b3647aa3da8f3fc75e8293caeb515bf9c",
+      "policy": [
+        {
+          "deltaId": "2036383d212f6ac5b12662093c77fec66a68d49ca98056e3a89095d7c3277920",
+          "reason": "新しい関数の契約で、RLS を適用外とした。対象の行は引数ではなく呼んだ人の認証から決め、本人の行だけが変わることは persist で確かめる。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
+        },
+        {
+          "deltaId": "31167b66c83d2e55d2fda606ebe9042a5fdf7110cd6d666acade74129ca4b4c4",
+          "reason": "新しい関数の契約で、atomicity を適用外とした。書き込みは1文だけで、途中まで保存された状態にならない。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261224100000_record_current_user_login.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "92f666483eb529ef1ef91c2790c82c9955df3f76",
+      "policy": [
+        {
+          "deltaId": "61c999609e204ee13da91c40b006b7df7163eeab2326dbe8f0eee319801be212",
+          "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
+          "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        },
+        {
+          "deltaId": "80341e5e1934aa761095dfe474ec0656e50da9c5ff71141d6ecc5e0106747611",
+          "reason": "空の案内のボタンを並べる枠を足して画面の操作の ID が変わったため、同じ確認を新しい ID に付け替えた。",
+          "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "15d30c41d63ee00ddc38c9cbbf16951205defa94",
+      "policy": [
+        {
+          "deltaId": "795e6821605fe4e8161c557fd01fd280d6678debe2810c69b1c41145c7821cb9",
+          "reason": "投稿の削除を「画像を保存先から消せたときだけ投稿を消す」順に変え、統合テストでメモリー上のバケットを使えるようにしたため、観測していなかった画像の削除を期待に加える。",
+          "reference": ".claude/requirements/requirements-feedback.md#feedback.decision.delete-images-first"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
+      "policy": [
+        {
+          "deltaId": "10e3ba5ea637fab3182ede5e3cee15ea327f1defd86e8848108529f5f1cf0ee1",
+          "reason": "コメントの契約に、投稿のコメント数がコメントの件数と同じになることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-comment.json"
+        },
+        {
+          "deltaId": "4ddee7ce3c2607bcb3ff360f11204db7116fc231a141eee63a29ba2118ff4d35",
+          "reason": "投稿の契約に、運営だけが使う項目が空のまま保存されることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "4e4ea7e31b2ec775706f2bcee1b83f2b2cb7327b3a568f2c4c64636309725307",
+          "reason": "状態の変更の契約に、状態が変わるたびに履歴が1件残ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-status.json"
+        },
+        {
+          "deltaId": "70d44e1a6a778f532126981e3ed23b7b762e3731cacd995d2548298660aff721",
+          "reason": "投稿の契約に、種類・題名・詳細の正しくない投稿を理由別に拒否することの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "a51f0623e9e8977eecc7e0d6d6349a94e8d0d4b82ad942a030f7f7f185a2281f",
+          "reason": "投稿の削除の契約に、票・コメント・状態の履歴も消えることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
+        },
+        {
+          "deltaId": "a8cb09d8a28bfc7d88933dea28e8a40d41be3c09a16b18f68d6883cda2b789ed",
+          "reason": "投稿の削除の権限の契約に、DB を直接呼んだときの拒否の期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
+      "policy": [
+        {
+          "deltaId": "1b4331f03e244eabda9ddc350b899736d4d0ea67e71be5656d3f850dfefb8771",
+          "reason": "コメントの RLS の契約に、件数の上限を DB でも守ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-comment.json"
+        },
+        {
+          "deltaId": "66244639957a6d6a2c44f4c97894a378dbcdaa750b727ba6c5e96af031317b1f",
+          "reason": "投稿の RLS の契約に、件数の上限を DB でも守ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-create.json"
+        },
+        {
+          "deltaId": "66e3ffb19c064815c7a29dffdbfb64d28f393830dd5d03929c657df0588c0dbf",
+          "reason": "投票の RLS の契約に、票数を直接書き換えられないことの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-vote-data.json"
+        },
+        {
+          "deltaId": "910a0de3ebffdcc63d4858ebd8435d7b2bf022c49a6518ead06ab9ebd41a0c4c",
+          "reason": "投稿の削除の権限の契約に、受付中でない投稿の削除を DB でも断ることの期待を書き足した。今までの保存・削除・拒否の期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/feedback-delete.json"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "1849aae65f7debb94b8d95ebf4ad064b329ee1a9",
+      "policy": [
+        {
+          "deltaId": "e1c1c75e719e1028af7088939d6454c9ee83dceee3a4f49e48677a23f93e8886",
+          "reason": "投票ボタンの描画の契約に、押せる範囲の大きさの期待と、それを測る実行を書き足した。今ある期待と実行はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "7c0bf8a7ec04eb8b7008d30c9a1a4d263face3af",
+      "policy": [
+        {
+          "deltaId": "3e15e1df5d35d6ae30cbc95135d19cab96c21143307f23fcb1b129f735a97385",
+          "reason": "参加申請の通知を GM にも作るようにしたので、GM の分を期待に足した。作成者への通知などの期待は残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224120000_notify_session_keeper.sql"
+        },
+        {
+          "deltaId": "6667d32def80b5e548c93ff72dd908d5966d8eef5a32ba52291ccaf7d1e5ab9c",
+          "reason": "自己紹介の上限を超えたときの表示の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".storybook/tests/profile-settings.spec.ts"
+        },
+        {
+          "deltaId": "71807c3602ae466542686b98dd68c3643f22af88b6262847062001da223e8018",
+          "reason": "対象が削除されたあとと、保存の期間を過ぎたあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "73f4fa0585ecaed18aab5319a042978fdf12299704a7758ca5c18bdbb338e448",
+          "reason": "新しい契約で、authorization を適用外とした。呼んだ人自身のログインを消すだけで、ほかの利用者を指す引数を受け取らない。今ある契約は減らしていない。",
+          "reference": "src/app/(auth)/logout/actions.ts"
+        },
+        {
+          "deltaId": "845b228c4af7a9120e285b7c53a5d9be356f8349e9a0e866408b12dc3920d404",
+          "reason": "新しい契約で、validation を適用外とした。引数を受け取らないので、規則に合わない入力が無い。今ある契約は減らしていない。",
+          "reference": "src/app/(auth)/logout/actions.ts"
+        },
+        {
+          "deltaId": "b45bfb580a38c5d845cc4570bdf40b00ee32ab848b6f6dd81c4405e37aba393f",
+          "reason": "GM として招待した人を主催者にするようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
+        },
+        {
+          "deltaId": "b71f462e2b0cbe0262c92c7d8d21fd09ae25b829e3961eb008c59c7b382bf610",
+          "reason": "新しい契約で、validation を適用外とした。何も保存しない確認で、規則に合わない値は問い合わせずに失敗にする。登録のときの規則は registerUser が確かめる。今ある契約は減らしていない。",
+          "reference": "src/components/blocks/SignupModal/actions.ts"
+        },
+        {
+          "deltaId": "d7650b9317357cf3dea21045ed70ca134764c96875425088e4722353a02c28ab",
+          "reason": "PC とスマホの並びの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".storybook/tests/profile-settings.spec.ts"
+        },
+        {
+          "deltaId": "ea67949553428aa9b75adf6bc10ab971e3dece2ef687e500abeba32694fa9144",
+          "reason": "新しい契約で、authorization を適用外とした。使われているユーザーIDは利用者のページで誰でも見られる情報で、見る人による違いが無い。今ある契約は減らしていない。",
+          "reference": "supabase/migrations/20261223120000_restrict_users_private_columns.sql"
+        },
+        {
+          "deltaId": "ef9c9eae802fadc645bc33749a5f4f30ab993dab640554d032f17c7ddd7642fd",
+          "reason": "辞退の通知を GM にも作り、GM の辞退で主催者を空にするようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224130000_invited_keeper_manages_session.sql"
         }
       ],
       "legacy": []

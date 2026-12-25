@@ -5,16 +5,21 @@ on:
     branches: [main, develop, feat/ui-local-test-prerequisite]
   # マージキュー（計画 merge-queue（655031a3））。組の親と PR をマージしたコミットを全件で検査する。
   # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
+  # develop のキューは、台帳の静的検査・lint・型だけを確かめる（scripts/e2e/githubEventSchema.ts の static-only）。
   merge_group:
     types: [checks_requested]
-  push:
-    branches: [develop]
-  schedule:
-    - cron: '30 18 * * 0'
+  # develop の全件（full-test-kick.yml が6時間ごとに起動する）と、hotfix の全件。
+  # 全件をここだけにすると、run の成功がそのまま「その SHA で全件が通った」証拠になる（release-gate.yml が使う）。
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# 同じ PR に新しい push が来たら、古い実行を止めて runner を空ける。
+# PR 以外（マージキュー・定期実行など）は実行ごとに別の group にして、互いに止めない。
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # マージキューの組が、PR の CI で既に全件を通ったものと同じ検査になるなら、重い検査を省く。
@@ -22,8 +27,8 @@ jobs:
   # PR の CI は普段は差分で絞った実行なので、多くの組は従来どおり全件を流す。判断できないときも全件に倒す。
   reuse:
     name: Merge queue reuse
-    # merge_group 以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
-    if: github.event_name == 'merge_group'
+    # main のキュー以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
+    if: github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -119,7 +124,7 @@ jobs:
   # 最終ゲートがこのjobの成功を要求する。各検査は `pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で流し、
   # 全検査のpackage scriptが固定コマンドであることも照合する。
   quality:
-    name: Quality (${{ matrix.check }})
+    name: Quality (${{ matrix.checks }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: reuse
@@ -127,21 +132,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ['check:ci', typecheck, 'test:unit', 'test:e2e-tools']
+        # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
+        # develop のキューは lint と型だけ流し、残りは PR の CI と全件の定期実行に任せる。
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop' && '["check:ci typecheck"]' || '["check:ci typecheck", "test:unit", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup
-      - name: Run ${{ matrix.check }}
-        run: pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$CHECK"
+      # 前の検査が落ちても残りを流し、1回の実行で全部の指摘を出す。
+      - name: Run ${{ matrix.checks }}
+        run: |
+          status=0
+          for check in $CHECKS; do
+            pnpm exec tsx scripts/e2e/qualityCheckCli.ts "$check" || status=1
+          done
+          exit "$status"
         env:
-          CHECK: ${{ matrix.check }}
+          CHECKS: ${{ matrix.checks }}
 
   fixtures:
     name: E2E policy fixtures (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     needs: reuse
-    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
+    # develop のキューでは流さない。最終ゲートは、このときだけ skipped を正常とする。
+    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' && !(github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop') }}
     strategy:
       fail-fast: false
       matrix:
@@ -217,10 +231,6 @@ jobs:
           binary="$(command -v supabase)"
           test "$(head -c 4 "$binary" | od -An -tx1 | tr -d '[:space:]')" = 7f454c46
           test "$(supabase --version)" = 2.75.0
-      # 起動のときに取らせると、レジストリの混雑で理由が残らないまま落ちる。
-      - &pull-supabase-images
-        name: Pull Supabase images
-        run: bash scripts/ci/pull-supabase-images.sh
       - id: verify
         run: pnpm e2e:ci shard integration
         env:
@@ -263,7 +273,6 @@ jobs:
       - *download-plan
       - *setup-supabase
       - *verify-supabase
-      - *pull-supabase-images
       - &install-chromium
         run: pnpm exec playwright install --with-deps chromium
       - id: verify
@@ -343,7 +352,6 @@ jobs:
       - *download-plan
       - *setup-supabase
       - *verify-supabase
-      - *pull-supabase-images
       - *install-chromium
       - id: verify
         run: pnpm e2e:ci shard legacy-desktop
@@ -384,7 +392,6 @@ jobs:
       - *download-plan
       - *setup-supabase
       - *verify-supabase
-      - *pull-supabase-images
       - *install-chromium
       - id: verify
         run: pnpm e2e:ci shard legacy-mobile
@@ -414,7 +421,9 @@ jobs:
 
   e2e-aggregate:
     name: E2E verification gate
-    if: ${{ always() }}
+    # PR の実行を止めたときは飛ばす。always() だと、止めた実行がこの job の runner を待つ間、次の push の実行が始まらない。
+    # PR 以外では、止められても必ず合否を出す（飛ばした必須 check が合格とみなされ、main に入るのを防ぐ）。
+    if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [reuse, planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-legacy-desktop, e2e-legacy-mobile]

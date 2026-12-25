@@ -3,8 +3,8 @@
 import { useId, useState } from 'react';
 import { isNil } from 'ramda';
 
-import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
+import { SectionLoadError } from './SectionLoadError';
 
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
 
@@ -24,10 +24,7 @@ export const HomeCalendar = ({ today, markedDates }: HomeCalendarProps) => {
         <h2 id={headingId} className={styles.sidebarHeading}>
           セッションカレンダー
         </h2>
-        {/* biome-ignore lint/a11y/useSemanticElements: カレンダーの取得結果を段落で通知する */}
-        <p role="status" className={styles.emptyStateText}>
-          {SECTION_LOAD_ERROR}
-        </p>
+        <SectionLoadError subject="開催日程" />
       </section>
     );
   }

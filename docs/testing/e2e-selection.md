@@ -34,6 +34,18 @@ pnpm e2e:verify:changed --base HEAD --all
 
 判定できない変更は全件へ拡大するか失敗する。変更パスが未知だから、またはグラフ構築に失敗したからという理由で0件にはしない。Playwright の有効なタイトルが test-list の形式で表現できない場合は専用理由を保存して無絞り込みの全件へ戻す。登録IDの不一致は失敗のままにする。
 
+### develop向けのPR
+
+baseがdevelopのPRのCIだけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` とmain向けのPRは、上の手順のまま。
+
+- 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録とlegacy-localは流さない。
+- 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。
+- 次のときはapp以外の全件を流す。依存グラフを作れない・不完全、`isEnvironment` を付けた規則（fixture・DBのスキーマ・runnerの設定など）に当たる変更、setupのテストの変更、タイトルをtest-listの形式で表せないとき。
+- page object（`e2e/pages/`）・テストの補助コード（`src/__tests__/helpers/` など）・Storybookのモックは依存グラフに載らない。これらだけを変えると、使っているテストは選ばれずsmokeだけになり、壊れは後の全件で見つかる。直したら、使っているテストを手元で流す。
+- plannerの出力の `selection` に、選んだ件数と、後の全件に回した理由のコードが出る。
+- 規則を `e2e/ledger/impact-rules.json` に足すときは、壊すとほぼ全部のテストが落ちる環境そのものにだけ `isEnvironment: true` を付ける。
+- PandaCSSの生成物の由来の証明は使わない。`src/styles/` を変えたかどうかで証明の成否が変わり、選ぶケースが揺れるため。
+
 ## 実行範囲の読み方
 
 `full-required` は**登録済み必須ケース全件**を意味する。Batch 11 の実行集合は必須55登録、追加 legacy312登録であり、app の必須18登録は legacy-local330登録の内数である。55と330をそのまま足さない。

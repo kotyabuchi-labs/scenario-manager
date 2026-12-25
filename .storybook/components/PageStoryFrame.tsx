@@ -29,7 +29,7 @@ export const PageStoryFrame = ({
         <SystemMessage />
         <MainLayoutContent
           isAuthenticated={Boolean(user)}
-          onLogout={async () => {}}
+          discordDmPrompt={null}
         >
           {children}
         </MainLayoutContent>

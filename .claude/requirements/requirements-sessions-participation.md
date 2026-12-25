@@ -164,7 +164,7 @@
 - id: sessions.participation.apply.reapply-after-withdraw
   kind: behavior
   status: active
-  statement: 辞退した利用者は、そのセッションが募集中なら、もう一度参加申請できる
+  statement: 辞退した利用者は、そのセッションが募集中で、自分が読み出せるセッションなら、もう一度参加申請できる
 ```
 
 ### 5.2 申請の取り消し
@@ -390,7 +390,7 @@
 - id: sessions.participation.rule.reject-allows-reapply
   kind: invariant
   status: active
-  statement: 申請を拒否された利用者は、そのセッションが募集中ならもう一度申請できる
+  statement: 申請を拒否された利用者は、そのセッションが募集中で、自分が読み出せるセッションならもう一度申請できる
 - id: sessions.participation.rule.withdraw-not-ended
   kind: invariant
   status: active
@@ -541,7 +541,7 @@
 ```decisions
 - id: sessions.decision.participation-withdraw-status
   status: accepted
-  decision: 辞退は参加を消さずに辞退済みの状態にし、理由を残す。辞退した人は、募集中なら同じ参加を申請中に戻して申請し直せる
+  decision: 辞退は参加を消さずに辞退済みの状態にし、理由を残す。辞退した人は、募集中で、セッションを読み出せるなら（`sessions.access.*`）、同じ参加を申請中に戻して申請し直せる
   reason: 主催者が辞退の理由を確かめられるようにするため。参加は利用者ごとに1件なので、再申請は新しく作らず状態を戻す
   rejected:
     - 辞退で参加を消す: 理由が残らず、辞退があったことを主催者が追えない
@@ -581,7 +581,7 @@
     - GM の枠の申請をやめる: GM を募集する卓を作れない
 - id: sessions.decision.participation-reject-delete
   status: accepted
-  decision: 拒否は申請を消し、記録を残さない。拒否された人は、募集中なら申請し直せる
+  decision: 拒否は申請を消し、記録を残さない。拒否された人は、募集中で、セッションを読み出せるなら（`sessions.access.*`）申請し直せる
   reason: 2026-12-19 にユーザーが決めた。拒否の理由の多くは席や構成の都合で、申請し直しを止める理由が無い
   rejected:
     - 拒否を記録して申請し直しを止める: 都合で断った人が次の機会に申請できない
@@ -665,5 +665,5 @@
 
 | 項目 | 選択肢 | 決める時期 |
 |------|-------|-----------|
-| フォロワーのみのセッションで辞退した人と拒否された人が申請し直せるか（作成者でも GM でもない人は詳細を見られなくなり、申請の入口に届かない。拒否された人は記録が残らない） | 辞退した人を関係者として扱い続ける / 申請し直せない | フォローの仕組みを作るとき |
+| フォロワーのみのセッションで辞退した人と拒否された人が申請し直せるようにするか。今は、作成者でも GM でもない人はセッションを読み出せなくなり、申請し直せない（[requirements-sessions.md](requirements-sessions.md) の `sessions.access.followers-only-apply-denied`） | 辞退した人を関係者として扱い続ける / 今のまま申請し直せない | フォローの仕組みを作るとき |
 | 取り下げと再申請を繰り返したときの申請の通知 | [requirements-notifications.md](requirements-notifications.md) の 10 で扱う | 同左 |

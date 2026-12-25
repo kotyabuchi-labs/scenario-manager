@@ -1,0 +1,158 @@
+[
+  {
+    "target": "surface:e5c3fcee72aa4eeeec4193c738d96fa59fe3bbad41740674d9635d7e37ce18ea",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "要素を選んでいる間に「キャンセル」を押すと案内が消え、書きかけの種類・題名・詳細・スクリーンショットが残った送るダイアログに戻る。要素は添えられない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-picker.spec.ts",
+          "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4740835cf9d2f5bbbdc12c1156defad5efa8a261ed89825fec2f6e3957a3d612",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxで要素をタップしたあとに「この要素を選ぶ」を押すと、最後に枠が付いた要素の文言が「選んだ要素」に出た送るダイアログに戻る。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-picker.spec.ts",
+          "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0f9de2ccc43521307daf039438cbf934607dd921b2a45f4bf7e46b2e33403a11",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのセッション一覧で「案内を上へ移す」を押すと、案内が下のナビに重なる位置から画面の上半分に移り、ボタンの名前が「案内を下へ移す」に変わる。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-picker.spec.ts",
+          "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/FeedbackModal/elementPicker/ElementHighlight.tsx#ElementHighlight",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "マウスを重ねた要素をちょうど囲む枠と、文言（無ければ種類）の札が出る。内側の領域をスクロールしても枠が要素に付いていき、案内に重ねると枠が消える。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-picker.spec.ts",
+          "src/components/blocks/FeedbackModal/elementPicker/ElementHighlight.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/FeedbackModal/ElementField.tsx#ElementField",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "ボタン・リンク・押せないボタンをクリックすると、「選んだ要素」にその文言と種類が出る。「選んだ要素を外す」を押すと入口のボタンに戻る。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-picker.spec.ts",
+          "src/components/blocks/FeedbackModal/ElementField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/components/blocks/FeedbackModal/elementPicker/ElementPicker.tsx#ElementPicker",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "案内のキャンセルから Tab を押すと画面の先頭の操作部品から順に枠が移り、Enter でその要素が選ばれる。Esc では選ばずにダイアログへ戻る。",
+        "basis": [
+          ".claude/requirements/requirements-feedback-element.md",
+          ".storybook/tests/feedback-element-picker.spec.ts",
+          "src/components/blocks/FeedbackModal/elementPicker/ElementPicker.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

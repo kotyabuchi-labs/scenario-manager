@@ -1,6 +1,9 @@
+import { AuthApiError, AuthSessionMissingError } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '../[...key]/route';
+
+import { err, ok } from '@/types/result';
 
 const { getUser, isScreenshotKeyReferenced, getCloudflareContext, get } =
   vi.hoisted(() => ({
@@ -11,7 +14,14 @@ const { getUser, isScreenshotKeyReferenced, getCloudflareContext, get } =
   }));
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  createClient: async () => ({
+    auth: { getUser },
+    rpc: () => ({
+      select: () => ({
+        maybeSingle: async () => ({ data: { user_id: 'user-1' }, error: null }),
+      }),
+    }),
+  }),
 }));
 vi.mock('@/app/(main)/feedback/adapter', () => ({ isScreenshotKeyReferenced }));
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext }));
@@ -28,14 +38,17 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     getUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
-    isScreenshotKeyReferenced.mockResolvedValue(true);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(true));
     getCloudflareContext.mockReturnValue({
       env: { FEEDBACK_SCREENSHOTS: { get } },
     });
   });
 
   it('未ログインなら401を返し、DBやR2にアクセスしない', async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
 
     const response = await requestScreenshot();
 
@@ -44,6 +57,23 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect(isScreenshotKeyReferenced).not.toHaveBeenCalled();
     expect(getCloudflareContext).not.toHaveBeenCalled();
   });
+
+  it(
+    'ログインの期限が切れていれば401を返し、DBやR2にアクセスしない',
+    { meta: { commonEvidence: ['feedback-screenshot-expired-session'] } },
+    async () => {
+      getUser.mockResolvedValue({
+        data: { user: null },
+        error: new AuthApiError('expired', 400, 'session_expired'),
+      });
+
+      const response = await requestScreenshot();
+
+      expect(response.status).toBe(401);
+      expect(isScreenshotKeyReferenced).not.toHaveBeenCalled();
+      expect(getCloudflareContext).not.toHaveBeenCalled();
+    },
+  );
 
   it('スクリーンショット領域外のキーでは404を返し、DBやR2にアクセスしない', async () => {
     const response = await requestScreenshot(
@@ -56,7 +86,7 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
   });
 
   it('キーを参照するフィードバックが無ければ404を返し、R2にアクセスしない', async () => {
-    isScreenshotKeyReferenced.mockResolvedValue(false);
+    isScreenshotKeyReferenced.mockResolvedValue(ok(false));
 
     const response = await requestScreenshot();
 
@@ -64,6 +94,24 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect(isScreenshotKeyReferenced).toHaveBeenCalledExactlyOnceWith(KEY);
     expect(getCloudflareContext).not.toHaveBeenCalled();
   });
+
+  it(
+    '投稿からの参照を確かめられなければ503と決まった文言を返し、R2にアクセスしない',
+    { meta: { commonEvidence: ['feedback-screenshot-reference-failure'] } },
+    async () => {
+      isScreenshotKeyReferenced.mockResolvedValue(
+        err(new Error('relation feedbacks does not exist')),
+      );
+
+      const response = await requestScreenshot();
+
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({
+        error: '画像を取得できませんでした。時間をおいて再度お試しください',
+      });
+      expect(getCloudflareContext).not.toHaveBeenCalled();
+    },
+  );
 
   it('参照があると保存したContent-Typeと画像本文を200で返す', async () => {
     const bytes = new Uint8Array([17, 29, 255]);
@@ -99,21 +147,30 @@ describe('GET /api/feedback/screenshots/[...key]', () => {
     expect(response.headers.get('content-type')).toBe(contentType);
   });
 
-  it('参照先の画像がR2に無ければ404を返す', async () => {
-    get.mockResolvedValue(null);
+  it(
+    '参照先の画像がR2に無ければ404を返す',
+    { meta: { commonEvidence: ['feedback-screenshot-object-missing'] } },
+    async () => {
+      get.mockResolvedValue(null);
 
-    const response = await requestScreenshot();
+      const response = await requestScreenshot();
 
-    expect(response.status).toBe(404);
-    expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
-  });
+      expect(response.status).toBe(404);
+      expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
+    },
+  );
 
-  it('R2で読み取りに失敗したら500を返す', async () => {
-    get.mockRejectedValue(new Error('R2への接続に失敗'));
+  it(
+    'R2で読み取りに失敗したら、エラーの中身を含まない500を返す',
+    { meta: { commonEvidence: ['feedback-screenshot-storage-failure'] } },
+    async () => {
+      get.mockRejectedValue(new Error('R2への接続に失敗'));
 
-    const response = await requestScreenshot();
+      const response = await requestScreenshot();
 
-    expect(response.status).toBe(500);
-    expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
-  });
+      expect(response.status).toBe(500);
+      expect(await response.text()).toBe('');
+      expect(get).toHaveBeenCalledExactlyOnceWith(KEY);
+    },
+  );
 });

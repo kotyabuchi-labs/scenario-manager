@@ -22,12 +22,12 @@ const rejected = (catalog: EnvironmentCatalog, subject: string) => {
 describe('固定catalogとのschema再現性', () => {
   it('移行済みの固定metadataとの一致を確認し、認可は未検証とする', () => {
     const catalog = fixture();
-    expect(catalog.tables).toHaveLength(21);
-    expect(catalog.columns).toHaveLength(192);
-    expect(catalog.constraints).toHaveLength(78);
-    expect(catalog.policies).toHaveLength(48);
-    expect(catalog.functions).toHaveLength(27);
-    expect(catalog.triggers).toHaveLength(10);
+    expect(catalog.tables).toHaveLength(22);
+    expect(catalog.columns).toHaveLength(202);
+    expect(catalog.constraints).toHaveLength(89);
+    expect(catalog.policies).toHaveLength(50);
+    expect(catalog.functions).toHaveLength(36);
+    expect(catalog.triggers).toHaveLength(15);
     const report = checkEnvironmentCatalog(catalog);
     expect(report.schemaParityPassed).toBe(true);
     expect(report.issues).toEqual([]);
@@ -158,6 +158,13 @@ describe('固定catalogとのschema再現性', () => {
       subject: 'triggers:',
       change: (c: EnvironmentCatalog) => {
         c.triggers.pop();
+      },
+    },
+    {
+      title: '定期処理',
+      subject: 'scheduledJobs:',
+      change: (c: EnvironmentCatalog) => {
+        c.scheduledJobs.pop();
       },
     },
   ])('$titleが1件不足すれば拒否する', ({ subject, change }) => {

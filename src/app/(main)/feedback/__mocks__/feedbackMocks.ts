@@ -23,6 +23,7 @@ export const exampleFeedback: FeedbackWithUser = {
   hasVoted: false,
   user: { userId: 'user-minato', nickname: 'みなと', image: null },
   adminNote: null,
+  appVersion: null,
   browserInfo: null,
   pageUrl: null,
   priority: null,

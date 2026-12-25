@@ -1,0 +1,85 @@
+[
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、チャンネルの作成を途中で失敗させる（中のチャンネルを作れない・カテゴリの応答が届かない・カテゴリを記録できない・完了の記録の応答が届かない）。その場でチャンネルと記録がすべて消えるか、作成途中の記録が残って定期処理がチャンネルと記録をすべて消し、同じセッションで作り直せる。",
+        "basis": [
+          ".claude/requirements/requirements-discord.md",
+          "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。",
+        "basis": [
+          ".claude/requirements/requirements-discord.md",
+          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、セッション・参加者・スケジュール・利用者・送信記録のどれか1つの取得を失敗させるとDMを1通も送らず、すべて取得できればスケジュールを出していない人にだけ送る。",
+        "basis": [
+          ".claude/requirements/requirements-discord.md",
+          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

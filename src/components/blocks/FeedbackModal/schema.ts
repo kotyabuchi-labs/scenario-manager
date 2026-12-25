@@ -1,11 +1,17 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
-import { FeedbackCategories } from '@/db/enum';
+import { extractValues, FeedbackCategories } from '@/db/enum';
 import {
-  FEEDBACK_SCREENSHOT_MAX_SIZE,
-  FEEDBACK_SCREENSHOT_TYPES,
-} from '@/lib/storage/feedbackScreenshotRules';
+  FEEDBACK_ELEMENT_LABEL_MAX_LENGTH,
+  FEEDBACK_ELEMENT_SELECTOR_MAX_LENGTH,
+  FeedbackElementKinds,
+} from '@/lib/feedbackElement';
+import {
+  FEEDBACK_ELEMENT_IMAGE_MAX_SIZE,
+  FEEDBACK_IMAGE_TYPES,
+} from '@/lib/storage/feedbackImageRules';
+import { FEEDBACK_SCREENSHOT_MAX_SIZE } from '@/lib/storage/feedbackScreenshotRules';
 
 export const feedbackTextSchema = z.object({
   category: z.enum(
@@ -21,13 +27,49 @@ export const feedbackTextSchema = z.object({
   ),
   title: z
     .string()
+    .trim()
     .min(1, 'タイトルを入力してください')
     .max(100, 'タイトルは100文字以内で入力してください'),
   description: z
     .string()
+    .trim()
     .min(1, '詳細を入力してください')
     .max(2000, '詳細は2000文字以内で入力してください'),
 });
+
+/** 1文字以上、上限以下か。DB の char_length と同じく、絵文字も1文字と数える */
+const isFilledUpTo = (value: string, maxLength: number) => {
+  const { length } = [...value];
+  return length > 0 && length <= maxLength;
+};
+
+/** 画面から選んだ要素と、選んだ時点の見た目の画像 */
+const feedbackElementSchema = z.object({
+  label: z
+    .string()
+    .refine((value) => isFilledUpTo(value, FEEDBACK_ELEMENT_LABEL_MAX_LENGTH))
+    .nullable(),
+  kind: z.enum(extractValues(FeedbackElementKinds)),
+  selector: z
+    .string()
+    .refine((value) =>
+      isFilledUpTo(value, FEEDBACK_ELEMENT_SELECTOR_MAX_LENGTH),
+    ),
+  positionX: z.number().int(),
+  positionY: z.number().int(),
+  width: z.number().int().min(0),
+  height: z.number().int().min(0),
+  image: z
+    .instanceof(File)
+    .refine(
+      ({ type, size }) =>
+        FEEDBACK_IMAGE_TYPES.some((allowed) => allowed === type) &&
+        size <= FEEDBACK_ELEMENT_IMAGE_MAX_SIZE,
+    )
+    .nullable(),
+});
+
+export type FeedbackElement = z.infer<typeof feedbackElementSchema>;
 
 export const feedbackFormSchema = feedbackTextSchema
   .extend({
@@ -37,11 +79,12 @@ export const feedbackFormSchema = feedbackTextSchema
       })
       .nullable()
       .optional(),
+    element: feedbackElementSchema.nullable().optional(),
   })
   .superRefine(({ screenshot }, context) => {
     if (isNil(screenshot)) return;
 
-    if (!FEEDBACK_SCREENSHOT_TYPES.some((type) => type === screenshot.type)) {
+    if (!FEEDBACK_IMAGE_TYPES.some((type) => type === screenshot.type)) {
       context.addIssue({
         code: 'custom',
         path: ['screenshot'],
@@ -79,4 +122,12 @@ const truncatedText = (maxLength: number) =>
 export const feedbackContextSchema = z.object({
   pageUrl: truncatedText(PAGE_URL_MAX_LENGTH),
   browserInfo: truncatedText(BROWSER_INFO_MAX_LENGTH),
+  /** 送った人が開いていた画面のコミット ID。正しくない値でも、送信は拒まない */
+  appVersion: z
+    .string()
+    .regex(/^[0-9a-f]{40}$/)
+    .nullable()
+    .catch(null),
 });
+
+export type FeedbackContext = z.infer<typeof feedbackContextSchema>;

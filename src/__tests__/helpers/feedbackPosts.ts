@@ -1,0 +1,74 @@
+import { isNil } from 'ramda';
+
+import { imageFile } from './imageFile';
+import { withIntegrationRequest } from './integrationRequest';
+
+import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
+
+import type { NotificationActors } from '../../../e2e/fixtures/actors';
+import type { NotificationIntegrationFixture } from './integrationFixture';
+
+/** その利用者が投稿したフィードバックを、本人のJWTで読む。 */
+export const readOwnPosts = async ({
+  client,
+  identity,
+}: NotificationActors['creator-only']) => {
+  const { data, error } = await client
+    .from('feedbacks')
+    .select('*')
+    .eq('user_id', identity.appUserId);
+  if (!isNil(error) || isNil(data))
+    throw new Error('利用者JWTによる投稿の観測に失敗しました');
+  return data;
+};
+
+/** 投稿に付いた要素を、運営のJWTで読む。要素を読めるのは運営だけ。 */
+export const readElementsAsModerator = async (
+  { moderator }: NotificationActors,
+  feedbackIds: readonly string[],
+) => {
+  const { data, error } = await moderator.client
+    .from('feedback_elements')
+    .select('*')
+    .in('feedback_id', [...feedbackIds]);
+  if (!isNil(error) || isNil(data))
+    throw new Error('運営のJWTによる要素の観測に失敗しました');
+  return data;
+};
+
+/** 投稿者（creator-only）として、スクリーンショットと画像つきの要素を付けて投稿する。 */
+export const sendPostWithImages = async (
+  { actors, journal }: NotificationIntegrationFixture,
+  elementImage = imageFile('image/webp'),
+) => {
+  const formData = new FormData();
+  formData.set('category', 'BUG');
+  formData.set('title', '申請のボタンが押せない');
+  formData.set('description', '押しても何も起きません。');
+  formData.set('screenshot', imageFile('image/png'));
+  const author = actors['creator-only'];
+  const result = await withIntegrationRequest(author, journal.ownerTag, () =>
+    createFeedbackAction(formData, {
+      label: '申請する',
+      kind: 'BUTTON',
+      selector: 'main > button',
+      positionX: 120,
+      positionY: 340,
+      width: 160,
+      height: 44,
+      image: elementImage,
+    }),
+  );
+  if (!result.success) throw new Error(result.error.message);
+  const { feedbackId } = result.data;
+  const post = (await readOwnPosts(author)).find(
+    ({ feedback_id }) => feedback_id === feedbackId,
+  );
+  if (isNil(post?.screenshot_url))
+    throw new Error('画像つきの投稿が保存されていません');
+  return {
+    feedbackId,
+    screenshotKey: post.screenshot_url,
+    imageKeys: [`feedback-elements/${feedbackId}`, post.screenshot_url],
+  };
+};

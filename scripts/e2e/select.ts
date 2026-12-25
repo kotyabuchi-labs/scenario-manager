@@ -29,6 +29,8 @@ type SelectInput = {
   baseline: PendingBaseline;
   provenUnversionedPaths?: readonly string[];
   forceFull?: boolean;
+  /** develop 向けの PR。直接関係するケースだけを選び、広げるべき理由は定期の全件に回す。 */
+  isDirect?: boolean;
 };
 
 const normalized = (reasons: SelectionReason[]) =>
@@ -39,6 +41,11 @@ const normalized = (reasons: SelectionReason[]) =>
 /** 固定された差分・graph・全登録から、必要な業務ケースと選択根拠を求める。 */
 export const selectImpacts = (input: SelectInput) => {
   const { snapshot, graph, rules, fullPlan, ledger, legacy, baseline } = input;
+  const isDirect = input.isDirect ?? false;
+  // app（旧 E2E の環境）は全部流すか流さないかしか選べないので、直接関係だけの選択では対象にしない。
+  const candidates = fullPlan.requirements.filter(
+    ({ profile }) => !isDirect || profile !== 'app',
+  );
   const paths = new Set<string>();
   const typeChanges = new Set<string>();
   for (const change of snapshot.changedPaths) {
@@ -55,14 +62,20 @@ export const selectImpacts = (input: SelectInput) => {
   const coverageGaps: SelectionReason[] = [];
   let isFull = false;
   let mayAffectUnregistered = false;
-  const widen = (reason: SelectionReason, broad = false) => {
+  const widenAll = (reason: SelectionReason, broad = false) => {
     isFull = true;
     mayAffectUnregistered ||= broad;
     reasons.push(reason);
   };
+  // 直接関係だけの選択では、広げるべき理由を残すだけにして定期の全件に回す。
+  const widen = (reason: SelectionReason, broad = false) => {
+    mayAffectUnregistered ||= broad;
+    if (isDirect) coverageGaps.push(reason);
+    else widenAll(reason);
+  };
   const gap = (reason: SelectionReason) => {
     coverageGaps.push(reason);
-    widen(reason);
+    if (!isDirect) widenAll(reason);
   };
   const allCases = ledger.scenarios.flatMap(({ cases }) => cases);
   const caseById = new Map(allCases.map((item) => [item.caseId, item]));
@@ -71,7 +84,7 @@ export const selectImpacts = (input: SelectInput) => {
     ? [rules.current]
     : [rules.current, rules.base];
 
-  if (input.forceFull) widen(selectionReason('FORCED_FULL'));
+  if (input.forceFull) widenAll(selectionReason('FORCED_FULL'));
   if (isNil(rules.base)) widen(selectionReason('MISSING_BASE_RULES'));
   else if (JSON.stringify(rules.base) !== JSON.stringify(rules.current))
     widen(selectionReason('RULES_CHANGED'), true);
@@ -92,9 +105,10 @@ export const selectImpacts = (input: SelectInput) => {
     if (changedPaths.length > 0)
       widen(selectionReason(reason.code, { changedPaths }), true);
   }
-  if (graph.isUnavailable) widen(selectionReason('GRAPH_UNAVAILABLE'), true);
+  // 依存を追跡できなければ、選んだケースを信用できない。
+  if (graph.isUnavailable) widenAll(selectionReason('GRAPH_UNAVAILABLE'), true);
   else if (graph.hasErrors || graph.hasUnlocatedDiagnostic)
-    widen(selectionReason('GRAPH_INCOMPLETE'), true);
+    widenAll(selectionReason('GRAPH_INCOMPLETE'), true);
 
   for (const path of [...paths].sort()) {
     const changedPaths = [path];
@@ -115,7 +129,7 @@ export const selectImpacts = (input: SelectInput) => {
     for (const rule of availableRules.flatMap(({ alwaysFull }) => alwaysFull)) {
       if (!matching(rule.paths)) continue;
       isClassified = true;
-      widen(
+      (rule.isEnvironment ? widenAll : widen)(
         selectionReason('BROAD_CHANGE', { changedPaths, ruleIds: [rule.id] }),
         true,
       );
@@ -127,7 +141,7 @@ export const selectImpacts = (input: SelectInput) => {
         continue;
       isClassified = true;
       // 既存DB suiteと全browser依存を証明できるまで、登録済必須全件へ広げる。
-      widen(
+      (rule.isEnvironment ? widenAll : widen)(
         selectionReason('DATABASE_WIDE', { changedPaths, ruleIds: [rule.id] }),
         true,
       );
@@ -182,7 +196,7 @@ export const selectImpacts = (input: SelectInput) => {
         changedPaths,
         caseIds: isNil(caseId) ? [] : [caseId],
       });
-      if (isNil(caseId)) widen(reason, true);
+      if (isNil(caseId)) widenAll(reason, true);
       else {
         selectedCases.add(caseId);
         reasons.push(reason);
@@ -293,9 +307,7 @@ export const selectImpacts = (input: SelectInput) => {
   if (
     !isDocsOnly &&
     !isFull &&
-    !fullPlan.requirements.some(
-      ({ claim }) => !isNil(claim) && caseIds.has(claim.caseId),
-    )
+    !candidates.some(({ claim }) => !isNil(claim) && caseIds.has(claim.caseId))
   )
     widen(
       selectionReason('NO_REQUIRED_CASE', { changedPaths: [...paths] }),
@@ -306,13 +318,31 @@ export const selectImpacts = (input: SelectInput) => {
   if (mayAffectUnregistered && legacy.tests.length > 0)
     gap(selectionReason('LEGACY_UNMIGRATED', { changedPaths: [...paths] }));
 
-  const requested = fullPlan.requirements.filter(
-    ({ claim }) =>
-      !isDocsOnly && (isFull || (!isNil(claim) && caseIds.has(claim.caseId))),
-  );
+  const isRequested = ({ claim }: VerificationPlan['requirements'][number]) =>
+    !isDocsOnly && (isFull || (!isNil(claim) && caseIds.has(claim.caseId)));
+  const requested = candidates.filter(isRequested);
+  if (isDirect) {
+    const deferred = fullPlan.requirements.filter(
+      (row) => row.profile === 'app' && isRequested(row),
+    );
+    if (deferred.length > 0)
+      coverageGaps.push(
+        selectionReason('APP_DEFERRED', {
+          caseIds: deferred.flatMap(({ claim }) =>
+            isNil(claim) ? [] : [claim.caseId],
+          ),
+        }),
+      );
+  }
   return selectionDecisionSchema.parse({
     schemaVersion: 1,
-    mode: isFull ? 'full-required' : isDocsOnly ? 'docs-only' : 'partial',
+    mode: isDirect
+      ? 'direct'
+      : isFull
+        ? 'full-required'
+        : isDocsOnly
+          ? 'docs-only'
+          : 'partial',
     snapshotDigest: snapshot.digest,
     base: snapshot.base,
     head: snapshot.head,
@@ -330,8 +360,9 @@ export const selectImpacts = (input: SelectInput) => {
     coverageGaps: normalized(coverageGaps),
     coverageStatus: coverageGaps.length > 0 ? 'insufficient' : 'no-known-gaps',
     legacyPolicy:
-      requested.some(({ profile }) => profile === 'app') ||
-      coverageGaps.some(({ code }) => code === 'LEGACY_UNMIGRATED')
+      !isDirect &&
+      (requested.some(({ profile }) => profile === 'app') ||
+        coverageGaps.some(({ code }) => code === 'LEGACY_UNMIGRATED'))
         ? 'legacy-local'
         : 'omit',
   });

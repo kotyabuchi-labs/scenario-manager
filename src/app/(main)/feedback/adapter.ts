@@ -1,14 +1,26 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import {
+  COMMENT_LIMIT_MESSAGE,
+  COMMENTS_PER_HOUR,
+  isLimitExceeded,
+  POST_LIMIT_MESSAGE,
+  POSTS_PER_DAY,
+} from './limits';
+
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
-import { deleteScreenshot } from '@/lib/storage/feedbackScreenshots';
+import { getTokyoDate } from '@/lib/sessionSchedule';
+import { elementImageKey } from '@/lib/storage/feedbackElementImages';
+import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
+import { isScreenshotKey } from '@/lib/storage/feedbackScreenshots';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
-import type { Database } from '@/db/types';
+import type { Database, Tables } from '@/db/types';
 
 type FeedbackCategory = Database['public']['Enums']['feedback_category'];
 type FeedbackStatus = Database['public']['Enums']['feedback_status'];
@@ -19,6 +31,7 @@ import type {
   CommentWithUser,
   FeedbackCounts,
   FeedbackDetail,
+  FeedbackElementDetail,
   FeedbackSearchParams,
   FeedbackSearchResult,
   FeedbackSortOption,
@@ -60,6 +73,16 @@ const toScreenshotUrl = (
   return `/api/feedback/screenshots/${encodedKey}`;
 };
 
+/** 添えられた要素の行を、画像を取得するための URL を付けて返す */
+const toElementDetail = ({
+  feedback_id: feedbackId,
+  has_image: hasImage,
+  ...element
+}: Tables<'feedback_elements'>): FeedbackElementDetail => ({
+  ...camelCaseKeys(element),
+  imageUrl: hasImage ? `/api/feedback/elements/${feedbackId}/image` : null,
+});
+
 /** Supabase行をキャメルケースに変換しFeedbackDetailとして返す */
 const toFeedbackDetail = (
   row: Pick<FeedbackTableRow, 'screenshot_url'> & Record<string, unknown>,
@@ -67,6 +90,7 @@ const toFeedbackDetail = (
   hasVoted: boolean,
   mergedFeedbacks: MergedFeedback[],
   statusHistory: FeedbackDetail['statusHistory'],
+  element: FeedbackDetail['element'],
 ): FeedbackDetail => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
@@ -76,6 +100,7 @@ const toFeedbackDetail = (
     hasVoted,
     mergedFeedbacks,
     statusHistory,
+    element,
   } as unknown as FeedbackDetail;
 };
 
@@ -238,7 +263,7 @@ export const getFeedbackById = async (
     const { data, error } = await supabase
       .from('feedbacks')
       .select(
-        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at)',
+        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at), element:feedback_elements(*)',
       )
       .order('changed_at', {
         ascending: true,
@@ -287,7 +312,7 @@ export const getFeedbackById = async (
       toCommentWithUser(c),
     );
 
-    const { status_history, ...feedback } = data;
+    const { status_history, element, ...feedback } = data;
     return ok(
       toFeedbackDetail(
         feedback,
@@ -295,6 +320,8 @@ export const getFeedbackById = async (
         hasVoted,
         mergedFeedbacks,
         camelCaseRows(status_history),
+        // 運営以外には、DB が要素の行を返さない
+        isNil(element) ? null : toElementDetail(element),
       ),
     );
   } catch (e) {
@@ -371,6 +398,9 @@ export const createFeedbackComment = async (
     });
 
     if (error) {
+      if (isLimitExceeded(error)) {
+        return err(userFacingError(COMMENT_LIMIT_MESSAGE));
+      }
       return err(new Error(error.message));
     }
 
@@ -447,7 +477,8 @@ export const updateFeedbackStatus = async (
 
 const logger = getAppLogger(['app', 'feedback']);
 
-const lookupScreenshotReference = async (
+/** キーを参照しているフィードバックがあるかを確認する。 */
+export const isScreenshotKeyReferenced = async (
   key: string,
 ): Promise<Result<boolean>> => {
   try {
@@ -457,40 +488,54 @@ const lookupScreenshotReference = async (
       .select('feedback_id')
       .eq('screenshot_url', key)
       .limit(1);
-
-    if (!isNil(error)) return err(new Error(error.message));
-    return ok((data?.length ?? 0) > 0);
+    if (!isNil(error)) throw error;
+    return ok(!isNil(data) && data.length > 0);
   } catch (error) {
-    return err(
-      error instanceof Error
-        ? error
-        : new Error('スクリーンショットの参照を確認できませんでした'),
-    );
+    logger.error`スクリーンショットの参照を確認できませんでした: ${error}`;
+    return err(new Error('スクリーンショットの参照を確認できませんでした'));
   }
 };
 
 /**
- * キーを参照しているフィードバックがあるかを確認する。
- * #33 で添付列が増えたら、この関数が使う検索条件に加える。
+ * 投稿に、保存済みの要素の画像があるか。
+ * 要素の行は RLS で運営だけが読めるので、運営以外には無いと答える。画像を見せる相手も、このポリシーで決まる。
  */
-export const isScreenshotKeyReferenced = async (
-  key: string,
-): Promise<boolean> => {
-  const reference = await lookupScreenshotReference(key);
-  if (!reference.success) {
-    logger.warn`スクリーンショットの参照を確認できませんでした: ${reference.error}`;
-    return false;
+export const hasElementImage = async (
+  feedbackId: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedback_elements')
+      .select('has_image')
+      .eq('feedback_id', feedbackId)
+      .maybeSingle();
+    if (!isNil(error)) throw error;
+    return ok(data?.has_image ?? false);
+  } catch (error) {
+    logger.error`要素の画像の有無を確認できませんでした（feedbackId: ${feedbackId}）: ${error}`;
+    return err(new Error('要素の画像を確認できませんでした'));
   }
-  return reference.data;
 };
 
 /**
- * フィードバック行から添付キーを集める。
- * #33 で添付列が増えたら、この関数で集める対象に加える。
+ * 投稿に付いた画像のキーを集める。
+ * 要素の行は投稿者には読めないので、画像の有無を見ずに、投稿の ID から決まるキーを必ず入れる。
  */
-const collectScreenshotKeys = (
-  row: Pick<FeedbackTableRow, 'screenshot_url'>,
-): string[] => (isNil(row.screenshot_url) ? [] : [row.screenshot_url]);
+const collectImageKeys = (
+  feedbackId: string,
+  screenshotKey: string | null,
+): string[] => {
+  const keys = [elementImageKey(feedbackId)];
+  if (isNil(screenshotKey)) return keys;
+  // screenshot_url は投稿者が DB に直接書ける。ほかの投稿の要素の画像などを指していたら消さない。
+  // ほかの投稿のスクリーンショットは一意索引で指せないので、参照が残っていないかは確かめない
+  if (!isScreenshotKey(screenshotKey)) {
+    logger.warn`スクリーンショットのキーの形が正しくないため、画像を消しません（feedbackId: ${feedbackId}）`;
+    return keys;
+  }
+  return [...keys, screenshotKey];
+};
 
 /**
  * フィードバックを削除する（投稿者本人 & ステータス NEW のみ）
@@ -516,34 +561,24 @@ export const deleteFeedback = async (
     if (feedback.status !== 'NEW')
       return err(new Error('受付中のフィードバックのみ削除できます'));
 
-    // ON DELETE CASCADE により関連データ（投票・コメント）は自動削除される
+    // 画像を先に消す。投稿を先に消すと、画像を消せなかったときに、残った画像をたどれなくなる
+    const images = await deleteFeedbackImages(
+      collectImageKeys(feedbackId, feedback.screenshot_url),
+    );
+    if (!images.success) return images;
+
+    // この間に状態が変わっていたら DB が消させず、画像の無い投稿が残る。投票・コメント・要素などは一緒に消える
     const { data: deletedFeedback, error } = await supabase
       .from('feedbacks')
       .delete()
       .eq('feedback_id', feedbackId)
       .eq('user_id', userId)
-      .eq('status', 'NEW')
-      .select('screenshot_url')
+      .select('feedback_id')
       .maybeSingle();
 
     if (!isNil(error)) return err(new Error(error.message));
     if (isNil(deletedFeedback)) {
       return err(new Error('フィードバックの削除に失敗しました'));
-    }
-
-    for (const key of collectScreenshotKeys(deletedFeedback)) {
-      // 他のフィードバックが参照している画像は削除しない。
-      const reference = await lookupScreenshotReference(key);
-      if (!reference.success) {
-        logger.warn`削除後のスクリーンショットの参照を確認できませんでした: ${reference.error}`;
-        continue;
-      }
-      if (reference.data) continue;
-
-      const deleted = await deleteScreenshot(key);
-      if (!deleted.success) {
-        logger.warn`スクリーンショットを削除できませんでした: ${deleted.error}`;
-      }
     }
     return ok(undefined);
   } catch (e) {
@@ -552,6 +587,11 @@ export const deleteFeedback = async (
     );
   }
 };
+
+const NOT_EDITABLE_MESSAGE =
+  '受付中または検討中のフィードバックのみ編集できます';
+/** 権限が足りないときの PostgreSQL のエラーコード */
+const INSUFFICIENT_PRIVILEGE = '42501';
 
 /**
  * フィードバックを更新する（投稿者本人 & ステータス NEW/TRIAGED のみ）
@@ -572,13 +612,11 @@ export const updateFeedback = async (
       .maybeSingle();
 
     if (isNil(feedback))
-      return err(new Error('フィードバックが見つかりません'));
+      return err(userFacingError('フィードバックが見つかりません'));
     if (feedback.user_id !== userId)
-      return err(new Error('編集権限がありません'));
+      return err(userFacingError('編集権限がありません'));
     if (feedback.status !== 'NEW' && feedback.status !== 'TRIAGED')
-      return err(
-        new Error('受付中または検討中のフィードバックのみ編集できます'),
-      );
+      return err(userFacingError(NOT_EDITABLE_MESSAGE));
 
     // TRIAGED で編集した場合は NEW にリセット
     const newStatus = feedback.status === 'TRIAGED' ? 'NEW' : feedback.status;
@@ -593,6 +631,11 @@ export const updateFeedback = async (
       })
       .eq('feedback_id', feedbackId);
 
+    // 上で投稿者と状態を確かめたあとに状態が変わると、DB が断る
+    if (error?.code === INSUFFICIENT_PRIVILEGE) {
+      logger.warn`フィードバックの更新を DB が断りました: ${error}`;
+      return err(userFacingError(NOT_EDITABLE_MESSAGE));
+    }
     if (error) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
@@ -606,32 +649,73 @@ export const updateFeedback = async (
   }
 };
 
+/** 投稿と、付いていれば要素を、1つのトランザクションで保存する。 */
+export const createFeedback = async (
+  args: Database['public']['Functions']['create_feedback']['Args'],
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.rpc('create_feedback', args);
+    if (isNil(error)) return ok(undefined);
+    return err(
+      isLimitExceeded(error)
+        ? userFacingError(POST_LIMIT_MESSAGE)
+        : new Error(error.message),
+    );
+  } catch (e) {
+    return err(
+      e instanceof Error ? e : new Error('フィードバックの保存に失敗しました'),
+    );
+  }
+};
+
+/** 投稿が保存されているかを確かめる。 */
+export const isFeedbackSaved = async (
+  feedbackId: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedbacks')
+      .select('feedback_id')
+      .eq('feedback_id', feedbackId)
+      .maybeSingle();
+    return isNil(error) ? ok(!isNil(data)) : err(new Error(error.message));
+  } catch (e) {
+    return err(
+      e instanceof Error
+        ? e
+        : new Error('フィードバックを確認できませんでした'),
+    );
+  }
+};
+
 /**
- * フィードバック投稿のレート制限チェック（DB方式: 1日10件）
+ * フィードバック投稿のレート制限チェック（DB方式: 日本時間の1日に10件）
  */
 export const checkFeedbackRateLimit = async (
   userId: string,
 ): Promise<Result<{ isLimited: boolean; remaining: number }>> => {
   try {
     const supabase = await createDbClient();
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const startOfToday = new Date(
+      `${getTokyoDate()}T00:00:00+09:00`,
+    ).toISOString();
 
-    const { count, error } = await supabase
+    const { count, error, status } = await supabase
       .from('feedbacks')
-      .select('feedback_id', { count: 'exact', head: true })
+      .select('feedback_id', { count: 'exact' })
+      .limit(0)
       .eq('user_id', userId)
-      .gte('created_at', oneDayAgo);
+      .gte('created_at', startOfToday);
 
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    const used = count ?? 0;
-    const maxPerDay = 10;
+    // 応答の本文が空の失敗では message も空になるので、status を添える
+    if (!isNil(error)) return err(new Error(`${status} ${error.message}`));
+    if (isNil(count)) return err(new Error('投稿の件数を取得できませんでした'));
 
     return ok({
-      isLimited: used >= maxPerDay,
-      remaining: Math.max(0, maxPerDay - used),
+      isLimited: count >= POSTS_PER_DAY,
+      remaining: Math.max(0, POSTS_PER_DAY - count),
     });
   } catch (e) {
     return err(
@@ -650,22 +734,22 @@ export const checkCommentRateLimit = async (
     const supabase = await createDbClient();
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
 
-    const { count, error } = await supabase
+    const { count, error, status } = await supabase
       .from('feedback_comments')
-      .select('comment_id', { count: 'exact', head: true })
+      .select('comment_id', { count: 'exact' })
+      .limit(0)
       .eq('user_id', userId)
       .gte('created_at', oneHourAgo);
 
-    if (error) {
-      return err(new Error(error.message));
+    // 応答の本文が空の失敗では message も空になるので、status を添える
+    if (!isNil(error)) return err(new Error(`${status} ${error.message}`));
+    if (isNil(count)) {
+      return err(new Error('コメントの件数を取得できませんでした'));
     }
 
-    const used = count ?? 0;
-    const maxPerHour = 20;
-
     return ok({
-      isLimited: used >= maxPerHour,
-      remaining: Math.max(0, maxPerHour - used),
+      isLimited: count >= COMMENTS_PER_HOUR,
+      remaining: Math.max(0, COMMENTS_PER_HOUR - count),
     });
   } catch (e) {
     return err(

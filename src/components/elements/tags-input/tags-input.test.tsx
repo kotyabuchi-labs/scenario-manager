@@ -213,6 +213,19 @@ describe('TagsInput', () => {
       expect(handleValueChange).toHaveBeenCalled();
     });
 
+    it('入力欄から離れると、サジェストをすぐに閉じる', async () => {
+      const user = userEvent.setup();
+      render(<WithSuggestions />);
+
+      await user.type(screen.getByRole('textbox'), '探');
+      expect(screen.getByRole('button', { name: '探索' })).toBeInTheDocument();
+      await user.tab();
+
+      expect(
+        screen.queryByRole('button', { name: '探索' }),
+      ).not.toBeInTheDocument();
+    });
+
     // TGI-16: Escapeでサジェストを閉じる
     it('Escapeでサジェストを閉じる', async () => {
       const user = userEvent.setup();
@@ -263,5 +276,12 @@ describe('TagsInput', () => {
 
       expect(listbox).toHaveAttribute('aria-expanded', 'true');
     });
+  });
+
+  it('入れたタグに、利用者が書いた内容の印を付ける', () => {
+    render(<WithTags />);
+    for (const tag of screen.getAllByRole('option')) {
+      expect(tag).toHaveAttribute('data-user-value');
+    }
   });
 });

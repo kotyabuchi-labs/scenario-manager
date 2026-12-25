@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 
+import { SamplePage } from './__mocks__/SamplePage';
 import {
   checkRateLimitAction,
   createFeedbackAction,
@@ -163,11 +164,10 @@ export const SubmitError: Story = {
   name: '送信失敗',
   beforeEach: () => {
     mocked(createFeedbackAction).mockResolvedValueOnce(
-      err(
-        new Error(
+      err({
+        message:
           'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
-        ),
-      ),
+      }),
     );
   },
   play: async (context) => {
@@ -175,6 +175,25 @@ export const SubmitError: Story = {
     const dialog = within(await getDialog(context.canvasElement));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
       'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+    );
+  },
+};
+
+export const LimitReachedOnSubmit: Story = {
+  name: '送るときに投稿上限',
+  beforeEach: () => {
+    mocked(createFeedbackAction).mockResolvedValueOnce(
+      err({
+        message:
+          '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+      }),
+    );
+  },
+  play: async (context) => {
+    await submitFeedback(context);
+    const dialog = within(await getDialog(context.canvasElement));
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(
+      '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
     );
   },
 };
@@ -214,6 +233,34 @@ export const Interactive: Story = {
         />
       </>
     );
+  },
+};
+
+export const PickElement: Story = {
+  name: '画面の要素を選ぶ',
+  // ダイアログを隠す間に、親へ閉じる通知が届いても選び続けられるかを見るため、開閉を持たせる
+  render: (args) => {
+    const [open, setOpen] = useState(true);
+
+    return (
+      <>
+        <SamplePage />
+        <Button onClick={() => setOpen(true)}>送るダイアログを開く</Button>
+        <FeedbackModal
+          {...args}
+          open={open}
+          onOpenChange={({ open: nextOpen }) => setOpen(nextOpen)}
+        />
+      </>
+    );
+  },
+};
+
+export const PickElementMobile: Story = {
+  ...PickElement,
+  name: '画面の要素を選ぶ（スマホ）',
+  globals: {
+    viewport: { value: 'smartphone390', isRotated: false },
   },
 };
 

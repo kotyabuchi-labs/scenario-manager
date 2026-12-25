@@ -10,15 +10,11 @@ import { UserMenu } from './UserMenu';
 import { NotificationBell } from '@/components/blocks/NotificationBell';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
-
-type DesktopHeaderProps = {
-  /** ユーザーメニューの「ログアウト」で呼ぶ Server Action */
-  onLogout: () => Promise<void>;
-};
 
 const SECTION_LABELS = new Map([
   ['home', 'ホーム'],
@@ -34,9 +30,10 @@ const SECTION_LABELS = new Map([
 /**
  * PC のアプリヘッダー。左に区分名、右に配色の切り替え・区分の主な操作・ユーザー操作を置く。
  */
-export const DesktopHeader = ({ onLogout }: DesktopHeaderProps) => {
+export const DesktopHeader = () => {
   const pathname = usePathname();
-  const { user, discordMeta, isLoading, isAuthenticated } = useAuth();
+  const { user, discordMeta, isLoading, isAuthenticated, isUnavailable } =
+    useAuth();
   const { login } = useDiscordAuth();
 
   const [section = '', page, ...subpages] = pathname.split('/').filter(Boolean);
@@ -82,8 +79,9 @@ export const DesktopHeader = ({ onLogout }: DesktopHeaderProps) => {
           <UserMenu
             displayName={user?.nickname ?? discordMeta?.displayName ?? 'ゲスト'}
             avatarUrl={user?.avatar ?? discordMeta?.avatarUrl ?? null}
-            onLogout={onLogout}
           />
+        ) : isUnavailable ? (
+          <ViewerUnavailable />
         ) : (
           <Button
             variant="solid"

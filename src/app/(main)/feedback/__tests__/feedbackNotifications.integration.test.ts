@@ -1,4 +1,3 @@
-import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
 import {
@@ -8,6 +7,7 @@ import {
 } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import { feedbackIdOf } from '@/__tests__/helpers/integrationFeedback';
 import {
   readNotifications,
   withNotificationIntegrationFixture,
@@ -36,11 +36,6 @@ const USERS = [
 ] as const satisfies readonly NotificationUser[];
 
 type Fixture = NotificationIntegrationFixture;
-
-const feedbackIdOf = ({ feedback }: Fixture) => {
-  if (isNil(feedback)) throw new Error('fixtureのフィードバックがありません');
-  return feedback.feedbackId;
-};
 
 /** 全利用者の通知を、利用者ごとのJWTで読み直す。 */
 const readAll = async (fixture: Fixture) =>

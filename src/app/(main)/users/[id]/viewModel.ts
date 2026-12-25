@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import {
+  getCompletedPlays,
   getHostedRecruitments,
   getUserById,
   getUserPlayRecords,
@@ -8,7 +9,7 @@ import {
 } from './adapter';
 import { getPlayStats, groupPlayRecordsByMonth } from './playStats';
 
-import { formatMonthDayJst, formatYearMonthJst } from '@/lib/formatters';
+import { formatCompactDateJst, formatYearMonthJst } from '@/lib/formatters';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { ok, type Result } from '@/types/result';
@@ -22,7 +23,11 @@ type UserViewModel = {
   memberSince: string;
   lastLoginDate: string | null;
   playStats: ReturnType<typeof getPlayStats>;
-  playHistory: ReturnType<typeof groupPlayRecordsByMonth>;
+  playHistory: {
+    months: ReturnType<typeof groupPlayRecordsByMonth>;
+    /** 上限を超えたので、新しい分だけを months に入れているか */
+    isLimited: boolean;
+  };
   hostedRecruitments: PublicSession[];
   reviews: UserReview[];
   reviewCount: number;
@@ -32,17 +37,20 @@ type UserViewModel = {
 export const getUserViewModel = async (
   userId: string,
 ): Promise<Result<UserViewModel | null>> => {
-  const [user, records, recruitments, reviews, viewerId] = await Promise.all([
-    getUserById(userId),
-    getUserPlayRecords(userId),
-    getHostedRecruitments(userId),
-    getUserReviews(userId),
-    getPageViewerId(),
-  ]);
+  const [user, history, plays, recruitments, reviews, viewerId] =
+    await Promise.all([
+      getUserById(userId),
+      getUserPlayRecords(userId),
+      getCompletedPlays(userId),
+      getHostedRecruitments(userId),
+      getUserReviews(userId),
+      getPageViewerId(),
+    ]);
 
   if (!user.success) return user;
   if (isNil(user.data)) return ok(null);
-  if (!records.success) return records;
+  if (!history.success) return history;
+  if (!plays.success) return plays;
   if (!recruitments.success) return recruitments;
   if (!reviews.success) return reviews;
 
@@ -54,9 +62,12 @@ export const getUserViewModel = async (
     memberSince: formatYearMonthJst(withUtcOffsetFallback(createdAt)),
     lastLoginDate: isNil(lastloginAt)
       ? null
-      : formatMonthDayJst(withUtcOffsetFallback(lastloginAt)),
-    playStats: getPlayStats(records.data),
-    playHistory: groupPlayRecordsByMonth(records.data),
+      : formatCompactDateJst(withUtcOffsetFallback(lastloginAt)),
+    playStats: getPlayStats(plays.data),
+    playHistory: {
+      months: groupPlayRecordsByMonth(history.data.records),
+      isLimited: history.data.isLimited,
+    },
     hostedRecruitments: recruitments.data,
     reviews: reviews.data,
     reviewCount: reviews.data.length,

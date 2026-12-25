@@ -83,7 +83,6 @@
   "sessions.participation.rule.keeper-approval-replaces",
   "sessions.participation.rule.keeper-replaced-creator-stays",
   "sessions.participation.rule.keeper-replaced-leaves",
-  "sessions.participation.rule.keeper-withdraw-vacates",
   "sessions.participation.rule.one-per-user",
   "sessions.participation.rule.pending-kept-on-close",
   "sessions.participation.rule.reject-allows-reapply",

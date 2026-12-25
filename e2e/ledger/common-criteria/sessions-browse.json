@@ -1596,7 +1596,14 @@
     }
   },
   {
-    "target": "surface:ee1f4ab9ba462141994b85c654ce79079a99623bc6faf0fbdea565775fcd2842",
+    "target": "surface:41866d5b80def078f17a46dab32b65de5bee9bd4ef7c6717c69a34fd2abe55d3",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"
+    }
+  },
+  {
+    "target": "surface:09391f0414899752e6d0efde1b1b4501f0578d3c4ab492ea48fac95047ee01b8",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/sessions/_components/EmptyState/EmptyState.tsx"

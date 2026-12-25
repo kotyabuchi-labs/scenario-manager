@@ -177,6 +177,7 @@ export const TagsInput = ({
             role="option"
             aria-selected="true"
             className={styles.tagsInputItem}
+            data-user-value
           >
             {tag}
             {!disabled && (
@@ -204,7 +205,7 @@ export const TagsInput = ({
           onFocus={() =>
             setShowSuggestions(inputValue.length > 0 && suggestions.length > 0)
           }
-          onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+          onBlur={() => setShowSuggestions(false)}
           placeholder={tags.length === 0 ? placeholder : ''}
           disabled={
             disabled || (maxTags !== undefined && tags.length >= maxTags)
@@ -217,6 +218,8 @@ export const TagsInput = ({
               <button
                 key={suggestion}
                 type="button"
+                // 押した時点で入力欄からフォーカスが外れると、クリックの前に一覧が閉じてしまう。
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleAddTag(suggestion)}
                 className={styles.tagsInputSuggestionItem}
               >

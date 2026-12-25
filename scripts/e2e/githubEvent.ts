@@ -10,6 +10,7 @@ import {
   githubPullRequestSchema,
   githubPushBootstrapApprovalSchema,
   githubPushSchema,
+  mergeGroupExecution,
 } from './githubEventSchema';
 import {
   assertGitCommit,
@@ -81,6 +82,7 @@ export const parseGithubEvent = (input: {
       event: 'pull_request' as const,
       head: head.sha,
       base: base.sha,
+      baseRef: base.ref,
     };
   }
   if (input.name === 'push') {
@@ -185,7 +187,10 @@ export const resolveGithubEventPolicy = ({
       ...common,
       staticBase: { kind: 'comparison', sha: forkPoint },
       impactBase: forkPoint,
-      execution: 'changed-plus-smoke',
+      execution:
+        event.baseRef === 'develop'
+          ? 'direct-plus-smoke'
+          : 'changed-plus-smoke',
     });
   }
   const full = { ...common, impactBase: null, execution: 'full-required' };
@@ -195,6 +200,7 @@ export const resolveGithubEventPolicy = ({
     gitRead(root, ['merge-base', '--is-ancestor', base, head]);
     return githubEventPolicySchema.parse({
       ...full,
+      execution: mergeGroupExecution(event.eventRef),
       staticBase: { kind: 'comparison', sha: base },
     });
   }

@@ -6,11 +6,14 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "投稿者が受付中（NEW）の投稿を消すと、投稿者の新規リクエストから投稿が読めなくなる。一覧の再検証を確認する。スクリーンショットの削除は、fixtureの投稿に画像が無いため観測しない。Action境界の観測とする。通知のfixtureでは、運営が状態を変えて受付中に戻し、公式のコメントを書いて投稿者に状態の通知とコメントの通知を作ったあと、投稿者が投稿を消すと、それらの通知がすべて消え、どの利用者のJWTからも通知が読めないことを確認する。",
+        "expectation": "投稿者が受付中（NEW）の投稿を消すと、投稿者の新規リクエストから投稿が読めなくなる。一覧の再検証を確認する。スクリーンショットと要素の画像が付いた投稿を2件送って1件を消すと、消した投稿の要素の行と画像2枚だけが無くなり、もう1件の分は残る。バケットの削除が失敗すると、投稿・要素・画像はそのまま残って失敗を返し、もう一度消すとすべて無くなる。バケットはメモリー上の代わりを使う。Action境界の観測とする。通知のfixtureでは、運営が状態を変えて受付中に戻し、公式のコメントを書いて投稿者に状態の通知とコメントの通知を作ったあと、投稿者が投稿を消すと、それらの通知がすべて消え、どの利用者のJWTからも通知が読めないことを確認する。票・公式のコメント・状態の履歴のある投稿を消すと、その投稿の行に加えて、票・コメント・履歴がすべて消える。",
         "basis": [
           "docs/plans/notifications.md#step-17-1-deletefeedbackaction-の契約とテスト",
           "src/app/(main)/feedback/actions.ts:171",
-          "src/app/(main)/feedback/adapter.ts:498"
+          "src/app/(main)/feedback/adapter.ts:498",
+          ".claude/requirements/requirements-feedback.md",
+          ".claude/requirements/requirements-feedback-vote.md",
+          ".claude/requirements/requirements-feedback-element.md"
         ],
         "executions": [
           {
@@ -36,17 +39,30 @@
                 "actor": "creator-only"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "delete-with-children",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
           }
         ]
       },
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "投稿者本人だけが、受付中の投稿だけを消せる。投稿者は成功し、匿名はログイン要求、非参加者と運営は削除権限なし、投稿者でも受付中でない投稿は受付中のみ削除可能として拒否する。拒否時は投稿を保持して再検証を要求しない。",
+        "expectation": "投稿者本人だけが、受付中の投稿だけを消せる。投稿者は成功し、匿名はログイン要求、非参加者と運営は削除権限なし、投稿者でも受付中でない投稿は受付中のみ削除可能として拒否する。拒否時は投稿を保持して再検証を要求しない。投稿者でない人は、DB を直接呼んでも投稿を消せない。投稿者でも、受付中でない投稿は DB を直接呼んでも消せない。",
         "basis": [
           "docs/plans/notifications.md#step-17-1-deletefeedbackaction-の契約とテスト",
           "src/app/(main)/feedback/actions.ts:171",
-          "src/app/(main)/feedback/adapter.ts:498"
+          "src/app/(main)/feedback/adapter.ts:498",
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
         ],
         "executions": [
           {

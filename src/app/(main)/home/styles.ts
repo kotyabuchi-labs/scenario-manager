@@ -1,4 +1,4 @@
-import { css, cx } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 
 export const srOnly = css({ srOnly: true });
 
@@ -308,6 +308,22 @@ export const emptyState = css({
 
 export const emptyStateIcon = css({
   fontSize: '3xl',
+});
+
+export const loadError = cva({
+  base: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '3',
+    fontSize: 'sm',
+    color: 'text.secondary',
+  },
+  variants: {
+    align: {
+      center: { alignItems: 'center', py: '6', textAlign: 'center' },
+      start: { alignItems: 'flex-start' },
+    },
+  },
 });
 
 export const emptyStateText = css({

@@ -5,7 +5,7 @@ import { ProfilePage } from '../pages/profile-page';
 /**
  * プロフィール編集のE2Eテスト（認証必須・DB書き込みあり）
  *
- * テストユーザーのユーザーIDが日本語（Zodスキーマの英数字制約に違反）の場合、
+ * テストユーザーのユーザーIDが日本語（ユーザーIDの規則に違反）の場合、
  * 有効な値に一時修正してから送信する。
  */
 test.describe('プロフィール編集', () => {
@@ -34,8 +34,8 @@ test.describe('プロフィール編集', () => {
       const originalUserName = await profilePage.userNameInput.inputValue();
       const originalNickname = await profilePage.nicknameInput.inputValue();
 
-      // ユーザーIDが英数字のみでない場合、有効な値に修正
-      const isValidUserName = /^[a-zA-Z0-9_]{3,30}$/.test(originalUserName);
+      // ユーザーIDが規則に合わない場合、有効な値に修正
+      const isValidUserName = /^[a-zA-Z0-9_.]{2,32}$/.test(originalUserName);
       if (!isValidUserName) {
         await profilePage.userNameInput.clear();
         await profilePage.userNameInput.fill('e2e_test_user');

@@ -1,10 +1,9 @@
-import { isNil } from 'ramda';
-
 import { getAllSystems, getAllTags } from '../adapter';
 import { ScenarioForm } from './_components';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
-import { createClient } from '@/lib/supabase/server';
+import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
+import { getCurrentUserId } from '@/lib/currentUser';
 
 export const metadata = {
   title: 'シナリオ登録',
@@ -13,12 +12,11 @@ export const metadata = {
 
 export default async function ScenarioNewPage() {
   // 認証チェック
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (isNil(authUser)) {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success && viewer.error.reason === 'unavailable') {
+    return <ViewerUnavailablePage title={metadata.title} />;
+  }
+  if (!viewer.success && viewer.error.reason === 'unauthenticated') {
     return (
       <LoginRequired
         title={metadata.title}

@@ -25,7 +25,7 @@ export const Default: Story = {
   name: '既定',
   args: {
     size: 'md',
-    loadingLabel: 'Loading...',
+    loadingLabel: '読み込み中',
   },
   render: (args) => <Spinner {...args} />,
 };

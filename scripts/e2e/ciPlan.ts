@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import {
   assertCiUnchanged,
   captureCiInputs,
@@ -80,6 +82,7 @@ export const planCiVerification = async (
       bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
+      inventory: selection.inventory,
     })),
     snapshotDigest: initial.snapshot.digest,
     inputsDigest: initial.inputs.digest,
@@ -129,5 +132,20 @@ export const planCiVerification = async (
     head: context.eventPolicy.head,
     // 空のshardは最終ゲートが計画を作り直して照合する。
     activeShards,
+    // 緑でも全件を確かめたとは限らないので、選んだ範囲と回した分をジョブのログで分かるようにする。
+    selection: isNil(manifest.changeDecision)
+      ? null
+      : {
+          mode: manifest.changeDecision.mode,
+          requiredCount: manifest.shards.flatMap(
+            ({ requiredKeys }) => requiredKeys,
+          ).length,
+          coverageStatus: manifest.changeDecision.coverageStatus,
+          coverageGapCodes: [
+            ...new Set(
+              manifest.changeDecision.coverageGaps.map(({ code }) => code),
+            ),
+          ].sort(),
+        },
   };
 };

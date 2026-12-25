@@ -45,6 +45,16 @@ describe('ProfileNotificationSection', () => {
     },
   );
 
+  it('画面を開いたまま別の場所で設定が変わり、画面が取り直されたら、いまの設定を示す', () => {
+    const { rerender } = render(
+      <ProfileNotificationSection discordDmEnabled={false} />,
+    );
+
+    rerender(<ProfileNotificationSection discordDmEnabled />);
+
+    expect(screen.getByRole('switch')).toBeChecked();
+  });
+
   it('切り替えるとその場で表示を変え、切り替え先の設定を保存する', async () => {
     vi.mocked(updateDiscordDmPreference).mockResolvedValue(ok(undefined));
     const { user, dmSwitch, status } = setup(false);

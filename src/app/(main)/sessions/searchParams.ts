@@ -68,8 +68,8 @@ export const upcomingSearchParamsParsers = {
   upcomingSort:
     parseAsStringLiteral(upcomingSortOptions).withDefault('date_asc'),
   view: parseAsStringLiteral(['list', 'calendar'] as const).withDefault('list'),
-  month: parseAsString,
-  day: parseAsString,
+  month: parseAsString.withOptions({ history: 'replace' }),
+  day: parseAsString.withOptions({ history: 'replace' }),
   availability: parseAsBoolean.withDefault(false).withOptions({
     history: 'replace',
   }),

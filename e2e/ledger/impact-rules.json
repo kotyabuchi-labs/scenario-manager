@@ -121,32 +121,37 @@
     },
     {
       "id": "test-infrastructure",
-      "reason": "収集・環境・fixture・台帳・依存解決の共通入力は全profileに影響する。",
+      "reason": "収集・台帳・補助コードの共通入力は全profileに影響する。",
       "paths": [
         { "kind": "directory", "path": ".github" },
-        { "kind": "file", "path": ".storybook/main.ts" },
-        { "kind": "file", "path": ".storybook/preview.ts" },
-        { "kind": "file", "path": ".storybook/playwright.config.ts" },
-        { "kind": "file", "path": ".storybook/vitest.setup.ts" },
         { "kind": "file", "path": ".storybook/AgentationCanvas.tsx" },
         { "kind": "file", "path": ".storybook/storybookAgentationPaths.ts" },
         { "kind": "directory", "path": "scripts" },
         { "kind": "directory", "path": "e2e/ledger" },
-        { "kind": "directory", "path": "e2e/fixtures" },
         { "kind": "directory", "path": "e2e/helpers" },
         { "kind": "directory", "path": "e2e/pages" },
         { "kind": "directory", "path": "src/__tests__/helpers" },
-        { "kind": "file", "path": "e2e/auth.setup.ts" },
+        { "kind": "file", "path": "playwright.fixture-check.config.ts" },
+        { "kind": "file", "path": "playwright.legacy-local.config.ts" }
+      ]
+    },
+    {
+      "id": "test-environment",
+      "reason": "fixture・依存・runner の設定はテストの環境そのもので、関係するケースを1件ずつ決められず、壊すとほぼ全部が落ちる。",
+      "isEnvironment": true,
+      "paths": [
+        { "kind": "file", "path": ".storybook/main.ts" },
+        { "kind": "file", "path": ".storybook/preview.ts" },
+        { "kind": "file", "path": ".storybook/playwright.config.ts" },
+        { "kind": "file", "path": ".storybook/vitest.setup.ts" },
+        { "kind": "directory", "path": "e2e/fixtures" },
         { "kind": "file", "path": "e2e/devices.ts" },
         { "kind": "file", "path": "e2e/isolatedRuntime.ts" },
         { "kind": "file", "path": "package.json" },
         { "kind": "file", "path": "pnpm-lock.yaml" },
         { "kind": "file", "path": "tsconfig.json" },
         { "kind": "file", "path": "next.config.ts" },
-        { "kind": "file", "path": "playwright.config.ts" },
-        { "kind": "file", "path": "playwright.fixture-check.config.ts" },
         { "kind": "file", "path": "playwright.isolated.config.ts" },
-        { "kind": "file", "path": "playwright.legacy-local.config.ts" },
         { "kind": "file", "path": "vitest.config.ts" },
         { "kind": "file", "path": "vitest.integration.collect.config.ts" },
         { "kind": "file", "path": "vitest.integration.config.ts" },
@@ -159,13 +164,20 @@
   ],
   "databaseWide": [
     {
-      "id": "database-runtime",
-      "reason": "migration、seed、型、共通clientはRPC・RLSとDBを使う画面の共通境界である。",
+      "id": "database-schema",
+      "reason": "migration と seed はテストの DB を作る入力で、RPC・RLS と DB を使う画面のすべてに影響する。",
+      "isEnvironment": true,
       "paths": [
         { "kind": "directory", "path": "supabase" },
-        { "kind": "directory", "path": "src/db" },
-        { "kind": "directory", "path": "src/lib/supabase" },
         { "kind": "directory", "path": "src/lib/seeds-data" }
+      ]
+    },
+    {
+      "id": "database-client",
+      "reason": "DB の型と共通 client は、RPC・RLS と DB を使う画面の共通境界である。",
+      "paths": [
+        { "kind": "directory", "path": "src/db" },
+        { "kind": "directory", "path": "src/lib/supabase" }
       ]
     }
   ],

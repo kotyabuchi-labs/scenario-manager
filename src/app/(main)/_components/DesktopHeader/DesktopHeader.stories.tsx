@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { DesktopHeader } from './DesktopHeader';
 
@@ -32,7 +32,6 @@ const meta = {
     backgrounds: { disable: true },
     nextjs: { appDirectory: true, navigation: { pathname: '/scenarios' } },
   },
-  args: { onLogout: fn(async () => {}) },
   decorators: [
     (Story) => (
       <div style={{ padding: '24px', background: 'var(--colors-bg-page)' }}>
@@ -120,4 +119,16 @@ export const ScheduleSubmit: Story = {
       navigation: { pathname: '/sessions/example/schedule/availability' },
     },
   },
+};
+
+/** 利用者を確認できなかったとき。ログインのボタンの代わりに知らせと再試行を出す。 */
+export const Unavailable: Story = {
+  name: '利用者を確認できない',
+  decorators: [
+    (Story) => (
+      <AuthProvider initialIsUnavailable>
+        <Story />
+      </AuthProvider>
+    ),
+  ],
 };

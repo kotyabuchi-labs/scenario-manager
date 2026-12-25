@@ -54,7 +54,7 @@ export declare function useForm(): {
   setError(name: string, error: { message: string }): void;
 };`,
   'node_modules/next/navigation.d.ts':
-    'export declare function useRouter(): { refresh(): void };',
+    'export declare function useRouter(): { refresh(): void }; export declare function unstable_rethrow(error: unknown): void;',
 };
 
 const reactLibrary = {
@@ -612,6 +612,28 @@ import { save } from './actions';
 ${declaration}
 const handler = () => {
   setTimeout(${callback}, 100);
+};
+const observed = [handler];`);
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('Nextの合図を投げ直すunstable_rethrowを、到達先のない処理として通す', () => {
+    const resolution = resolutionOf(`
+import { unstable_rethrow } from 'next/navigation';
+import { save } from './actions';
+const handler = async () => {
+  try { await save(); } catch (error) { unstable_rethrow(error); }
+};
+const observed = [handler];`);
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('自作のunstable_rethrowは未解決に残す', () => {
+    const resolution = resolutionOf(`
+import { save } from './actions';
+declare function unstable_rethrow(error: unknown): void;
+const handler = async () => {
+  try { await save(); } catch (error) { unstable_rethrow(error); }
 };
 const observed = [handler];`);
     expect(resolution).toMatchObject({ kind: 'unresolved' });

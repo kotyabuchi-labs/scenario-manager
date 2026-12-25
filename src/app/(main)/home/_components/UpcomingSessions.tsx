@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { Calendar, CaretRight, Clock, Plus } from '@phosphor-icons/react/ssr';
 
-import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
+import { SectionLoadError } from './SectionLoadError';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
@@ -52,7 +52,7 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
       />
 
       {!upcoming ? (
-        <p className={styles.emptyStateText}>{SECTION_LOAD_ERROR}</p>
+        <SectionLoadError subject="日程" />
       ) : upcoming.sessions.length === 0 ? (
         <div className={styles.emptyState}>
           <Calendar className={styles.emptyStateIcon} aria-hidden="true" />

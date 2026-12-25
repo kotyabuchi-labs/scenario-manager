@@ -40,7 +40,7 @@ export const ProfilePreview = ({
           プロフィール設定
         </h1>
         <h2 className={styles.preview_subtitle}>ほかの人からの見え方</h2>
-        <div className={styles.preview_card}>
+        <div className={styles.preview_card} data-user-value>
           <Avatar
             size="xl"
             src={avatar ?? ''}

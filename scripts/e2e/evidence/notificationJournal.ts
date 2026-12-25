@@ -24,6 +24,7 @@ const SESSION_KINDS = new Set<FixtureResource['kind']>([
   'game_sessions',
   'session_participants',
   'game_schedule_time_blocks',
+  'session_availability_time_blocks',
   // 操作でトリガーが作る。件数は数えない。
   'notifications',
 ]);
@@ -31,6 +32,7 @@ const FEEDBACK_KINDS = new Set<FixtureResource['kind']>([
   'feedbacks',
   'feedback_votes',
   'feedback_comments',
+  'feedback_elements',
 ]);
 
 /**
@@ -62,6 +64,9 @@ export const checkNotificationJournal = (
     users.find((user) => user.kind === kind)?.appUserId;
   const userIds = new Set<string>(users.map(({ appUserId }) => appUserId));
   const creator = idOf('creator-only');
+  const operatesAsCreator = input.actorBindings.some(
+    ({ actor }) => actor === 'creator-only',
+  );
   const sessions = resources.flatMap((resource) =>
     resource.kind === 'game_sessions' ? [resource] : [],
   );
@@ -77,7 +82,8 @@ export const checkNotificationJournal = (
           resource.createdBy !== creator) ||
         (resource.kind === 'feedbacks' && resource.userId !== creator) ||
         ((resource.kind === 'session_participants' ||
-          resource.kind === 'game_schedule_time_blocks') &&
+          resource.kind === 'game_schedule_time_blocks' ||
+          resource.kind === 'session_availability_time_blocks') &&
           resource.sessionId !== sessionId),
     ) ||
     expectedParticipants.some(isNil) ||
@@ -97,6 +103,7 @@ export const checkNotificationJournal = (
   const children = resources.flatMap((resource) =>
     resource.kind === 'feedback_votes' ||
     resource.kind === 'feedback_comments' ||
+    resource.kind === 'feedback_elements' ||
     resource.kind === 'feedback_status_history'
       ? [resource]
       : [],
@@ -126,6 +133,7 @@ export const checkNotificationJournal = (
       voters,
       feedback?.vote === true ? [idOf('outsider')] : [],
     ) ||
+    count('feedback_elements') !== (feedback?.element === true ? 1 : 0) ||
     // Action がサーバーで作ったコメントは数えないので、公式コメントは1件以上を求める。
     (feedback?.officialComment === true && official.length === 0) ||
     // 数えない行も、作った人・受け取った人はこの case の利用者に限る。
@@ -135,13 +143,16 @@ export const checkNotificationJournal = (
           !userIds.has(resource.userId)) ||
         (resource.kind === 'game_schedule_time_blocks' &&
           !userIds.has(resource.createdBy)) ||
+        (resource.kind === 'session_availability_time_blocks' &&
+          !userIds.has(resource.userId)) ||
         (resource.kind === 'notifications' &&
           (!userIds.has(resource.recipientId) ||
             (!isNil(resource.actorId) && !userIds.has(resource.actorId)))) ||
-        // 状態を変えるのは運営だけ。退会で null になる。
+        // 状態を変えるのは運営と、検討中の投稿を直した投稿者だけ。退会で null になる。
         (resource.kind === 'feedback_status_history' &&
           !isNil(resource.changedBy) &&
-          resource.changedBy !== idOf('moderator')),
+          resource.changedBy !== idOf('moderator') &&
+          !(resource.changedBy === creator && operatesAsCreator)),
     )
   )
     add('FIXTURE_RESOURCES_MISMATCH');

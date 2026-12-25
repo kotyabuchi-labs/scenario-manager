@@ -225,7 +225,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.access.no-direct-create"]
+        "satisfies": [
+          "notifications.access.no-content-edit",
+          "notifications.access.no-direct-create"
+        ]
       }
     ]
   }

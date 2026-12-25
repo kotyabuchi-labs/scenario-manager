@@ -19,8 +19,9 @@ import { createVerificationAppBuildScope } from './verificationAppBuild';
 
 import { existsSync, rmSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
 import type { LegacyExecutionResult } from './legacyExecutionSchema';
@@ -39,12 +40,31 @@ const LOCAL_VARIABLES = [
   'SCENARIO_E2E_LEGACY_PROJECT',
 ];
 
-/** 指定projectだけの診断実行はfull-suite成功として扱わない。 */
-export const parseLegacyArguments = (args: string[]): LegacyProject[] => {
-  if (args.length === 0) return [...legacyProjectSchema.options];
-  if (args.length !== 2 || args[0] !== '--project')
-    throw new Error('使用法: runLegacy.ts [--project <project>]');
-  return [legacyProjectSchema.parse(args[1])];
+/** 指定project・specだけの診断実行はfull-suite成功として扱わない。 */
+export const parseLegacyArguments = (
+  args: string[],
+): { projects: LegacyProject[]; spec?: string } => {
+  const { values } = parseArgs({
+    args,
+    options: {
+      project: { type: 'string', multiple: true },
+      spec: { type: 'string', multiple: true },
+    },
+  });
+  const [project, ...otherProjects] = values.project ?? [];
+  const [spec, ...otherSpecs] = values.spec ?? [];
+  if (otherProjects.length > 0 || otherSpecs.length > 0)
+    throw new Error(
+      '使用法: runLegacy.ts [--project <project>] [--spec <e2e/….spec.ts>]',
+    );
+  return {
+    projects: isNil(project)
+      ? [...legacyProjectSchema.options]
+      : [legacyProjectSchema.parse(project)],
+    ...(isNil(spec)
+      ? {}
+      : { spec: posix.normalize(spec.replaceAll('\\', '/')) }),
+  };
 };
 
 /** 手元で流したときに、結果と原因を読む場所を示す。 */
@@ -55,8 +75,10 @@ export const describeLegacyResult = (
     projects: { project: string; status: string; runId?: string }[];
   },
 ) => {
+  const partial =
+    result.status === 'partial-passed' ? '（一部だけの実行）' : '';
   const lines = [
-    `旧 E2E: ${result.status === 'failed' ? '失敗' : '成功'}`,
+    `旧 E2E: ${result.status === 'failed' ? '失敗' : '成功'}${partial}`,
     ...result.projects.map(({ project, status, runId }) => {
       const workdir = `test-results/environments/run-${runId ?? '?'}`;
       const log = `${workdir}/legacy-failure.log`;
@@ -90,11 +112,14 @@ export const runLegacy = async (
       ))
   )
     throw new Error('検証projectの指定が不正です。');
-  const projects = isNil(options.verifiedProjects)
+  const { projects: requested, spec } = isNil(options.verifiedProjects)
     ? parseLegacyArguments(args)
-    : legacyProjectSchema.options.filter((project) =>
-        options.verifiedProjects?.includes(project),
-      );
+    : {
+        projects: legacyProjectSchema.options.filter((project) =>
+          options.verifiedProjects?.includes(project),
+        ),
+      };
+  let projects = requested;
   const worktreeRoot = await realpath(root);
   const controller = new AbortController();
   const interrupt = () => controller.abort();
@@ -133,6 +158,7 @@ export const runLegacy = async (
           schemaVersion: 1,
           stage: 'legacy-local',
           requestedProjects: projects,
+          ...(isNil(spec) ? {} : { spec }),
           ...state,
         },
         null,
@@ -169,15 +195,27 @@ export const runLegacy = async (
         root: worktreeRoot,
         profile: 'app',
         config: 'playwright.legacy-local.config.ts',
-        setupProjects: [],
       }),
     ]);
     assertLegacySources(worktreeRoot, sources);
     const input = { legacy, execution, currentLegacy };
     validateLegacyDiscovery(input);
     // 一部projectの診断でも移行台帳と全projectの登録対応を先に確認する。
-    for (const project of legacyProjectSchema.options)
-      createLegacySelection({ ...input, project });
+    const selections = legacyProjectSchema.options.map((project) =>
+      createLegacySelection({ ...input, project }),
+    );
+    // specを持たないprojectは流すものが無いので、記録する対象からも外す。
+    if (!isNil(spec)) {
+      projects = requested.filter((project) =>
+        selections.some(
+          (selection) =>
+            selection.project === project &&
+            selection.entries.some(({ file }) => file === spec),
+        ),
+      );
+      if (projects.length === 0)
+        throw new Error(`指定したspecを流すprojectがありません: ${spec}`);
+    }
     writeArtifact(
       worktreeRoot,
       DISCOVERY,
@@ -193,7 +231,7 @@ export const runLegacy = async (
       announce({ project, phase: 'environment' });
       const result = await runLegacyProject(
         worktreeRoot,
-        { ...input, project },
+        { ...input, project, spec },
         buildScope.appBuild,
         controller.signal,
         announce,
@@ -211,7 +249,7 @@ export const runLegacy = async (
     }
     controller.signal.throwIfAborted();
     state.phase = 'aggregate';
-    if (projects.length === legacyProjectSchema.options.length) {
+    if (isNil(spec) && projects.length === legacyProjectSchema.options.length) {
       state.results = aggregateLegacyResults({
         ...input,
         projects: state.projects,

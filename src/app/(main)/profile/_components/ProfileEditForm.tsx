@@ -9,9 +9,11 @@ import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
 import { ProfileFormFooter } from './ProfileFormFooter';
 import { ProfileNotificationSection } from './ProfileNotificationSection';
+import { PROFILE_SAVE_FAILED_MESSAGE } from './schema';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { ComponentProps } from 'react';
 import type { UserRow } from '@/db/helpers';
@@ -85,19 +87,28 @@ export const ProfileEditForm = ({
           if (result.success) {
             reset(values);
             setFeedback({ success: true });
-          } else if (isNil(result.error.field)) {
-            setFeedback({ success: false, message: result.error.message });
-          } else {
+          } else if (!('reason' in result.error) && result.error.field) {
             setError(
               result.error.field,
               { message: result.error.message },
               { shouldFocus: true },
             );
+          } else {
+            setFeedback({
+              success: false,
+              message:
+                'reason' in result.error
+                  ? saveFailureMessage(
+                      PROFILE_SAVE_FAILED_MESSAGE,
+                      result.error,
+                    )
+                  : result.error.message,
+            });
           }
         } catch {
           setFeedback({
             success: false,
-            message: 'プロフィールの更新に失敗しました',
+            message: PROFILE_SAVE_FAILED_MESSAGE,
           });
         }
       });

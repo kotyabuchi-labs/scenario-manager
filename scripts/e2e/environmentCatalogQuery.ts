@@ -78,6 +78,9 @@ SELECT jsonb_build_object(
     JOIN pg_namespace pn ON pn.oid = p.pronamespace
     WHERE NOT t.tgisinternal AND (c.oid IN (SELECT oid FROM owned_tables)
       OR (n.nspname = 'auth' AND pn.nspname = 'public'))), '[]'::jsonb),
+  'scheduledJobs', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+    'name', jobname, 'schedule', schedule, 'command', command, 'active', active
+  ) ORDER BY jobname) FROM cron.job), '[]'::jsonb),
   'auth', jsonb_build_object(
     'usersIdType', (SELECT format_type(a.atttypid, a.atttypmod) FROM pg_attribute a
       WHERE a.attrelid = to_regclass('auth.users') AND a.attname = 'id' AND NOT a.attisdropped),

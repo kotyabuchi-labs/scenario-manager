@@ -6,6 +6,8 @@ import { expect, it } from 'vitest';
 import { systems, tags } from './fixtures';
 import { ScenarioListPreview } from './ScenarioListPreview';
 
+import { describeElement } from '@/components/blocks/FeedbackModal/elementPicker/describeElement';
+
 import type { ScenarioFormInput } from './schema';
 
 const previewUrl = 'blob:http://localhost/cover';
@@ -73,4 +75,15 @@ it('未入力の表示からフォームの値を反映し、blob URL の画像�
   expect(
     preview.getByText('シナリオ一覧ではこのように表示されます。'),
   ).toBeVisible();
+});
+
+it('フィードバックに添える要素の文言に、入力中のシナリオ名を入れない', async () => {
+  const user = userEvent.setup();
+  const { container } = render(<TestForm />);
+  await user.type(
+    screen.getByRole('textbox', { name: '入力するシナリオ名' }),
+    '深海より還る声',
+  );
+  expect(screen.getByRole('heading', { name: '深海より還る声' })).toBeVisible();
+  expect(describeElement(container).label).not.toContain('深海より還る声');
 });

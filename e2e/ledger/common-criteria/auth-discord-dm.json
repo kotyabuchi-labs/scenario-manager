@@ -1,0 +1,361 @@
+[
+  {
+    "target": "action:src/app/(main)/_components/DiscordDmPrompt/actions.ts#answerDiscordDm",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "already-answered",
+            "expectation": "回答済みなら、already-answeredと、設定を確認できる場所を返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-already-answered"
+              }
+            ]
+          },
+          {
+            "id": "signed-out",
+            "expectation": "未ログインなら、viewer-changedと、ログインが必要なことを返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "save-failure",
+            "expectation": "DBの失敗なら、failedと、もう一度試す案内を返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "SQL の書き込みは1文だけで、途中まで保存された状態にならない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインなら、ログインが必要なことを返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-signed-out"
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "未登録なら、登録が必要なことを返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-unregistered"
+              }
+            ]
+          },
+          {
+            "id": "auth-unavailable",
+            "expectation": "認証の問い合わせの失敗を、未ログインとせず、確認できないこととして返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-auth-unavailable"
+              }
+            ]
+          },
+          {
+            "id": "lookup-unavailable",
+            "expectation": "利用者情報の取得の失敗を、未登録とせず、確認できないこととして返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-lookup-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "auth-outage",
+            "expectation": "認証の問い合わせに失敗すると、本人の行を変えない",
+            "evidence": [
+              {
+                "case": "dm-answer-unavailable",
+                "variants": ["auth-outage"]
+              }
+            ]
+          },
+          {
+            "id": "lookup-outage",
+            "expectation": "利用者情報の取得に失敗すると、本人の行を変えない",
+            "evidence": [
+              {
+                "case": "dm-answer-unavailable",
+                "variants": ["lookup-outage"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "save-failure",
+            "expectation": "保存の失敗で、DM通知の確認への回答であることと原因が記録に残る",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-failure-log"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "auth-outage",
+            "expectation": "認証の問い合わせに失敗すると、本人の行を変えない",
+            "evidence": [
+              {
+                "case": "dm-answer-unavailable",
+                "variants": ["auth-outage"]
+              }
+            ]
+          },
+          {
+            "id": "lookup-outage",
+            "expectation": "利用者情報の取得に失敗すると、本人の行を変えない",
+            "evidence": [
+              {
+                "case": "dm-answer-unavailable",
+                "variants": ["lookup-outage"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "already-saved",
+            "expectation": "保存されたあとに同じ操作をやり直しても、受信設定も回答日時も変わらない",
+            "evidence": [
+              {
+                "case": "dm-answer-concurrent",
+                "variants": ["several-tabs"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "save-failure",
+            "expectation": "DBのエラー文も通信のエラー文も返さない",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "save-failure",
+            "expectation": "DBが失敗を返しても、通信が途切れても、成功を返さない",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-answered",
+            "expectation": "回答済みで行が変わらなければ、失敗を返す",
+            "evidence": [
+              {
+                "unit": "discord-dm-answer-already-answered"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:answer_current_user_discord_dm",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "SQL の書き込みは1文だけで、途中まで保存された状態にならない",
+          "reference": "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "未ログインなら42501を返す",
+            "evidence": [
+              {
+                "case": "dm-answer-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "未登録ならP0002を返す",
+            "evidence": [
+              {
+                "case": "dm-answer-unregistered-deny",
+                "variants": ["unregistered"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-viewer",
+            "expectation": "本人を決められない呼び出しでは、どの利用者の行も変えない",
+            "evidence": [
+              {
+                "case": "dm-answer-guest-deny",
+                "variants": ["anonymous"]
+              },
+              {
+                "case": "dm-answer-unregistered-deny",
+                "variants": ["unregistered"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "notApplicable": {
+          "reason": "失敗は呼び出し元のActionに返し、記録はActionが残す",
+          "reference": "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "未回答であることは、別に読み取らず、保存するUPDATEの条件で確かめる",
+          "reference": "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "already-saved",
+            "expectation": "保存されたあとにもう一度呼ぶとfalseを返し、受信設定も回答日時も変えない",
+            "evidence": [
+              {
+                "case": "dm-answer-concurrent",
+                "variants": ["several-tabs"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "notApplicable": {
+          "reason": "利用者向けの応答はActionが作り、RPCのエラー文は渡さない",
+          "reference": "supabase/migrations/20261224123719_answer_current_user_discord_dm.sql"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "null-answer",
+            "expectation": "保存に失敗すると、23502のエラーを返す",
+            "evidence": [
+              {
+                "case": "dm-answer-atomic",
+                "variants": ["null-answer"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-answered",
+            "expectation": "回答済みで行が変わらなければfalseを返す",
+            "evidence": [
+              {
+                "case": "dm-answer-concurrent",
+                "variants": ["several-tabs"]
+              }
+            ]
+          },
+          {
+            "id": "unregistered",
+            "expectation": "本人の行が無ければP0002を返す",
+            "evidence": [
+              {
+                "case": "dm-answer-unregistered-deny",
+                "variants": ["unregistered"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

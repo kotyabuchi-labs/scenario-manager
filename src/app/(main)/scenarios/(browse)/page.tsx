@@ -1,7 +1,7 @@
-import { preload } from 'react-dom';
-
 import { buildScenarioSearchUrl } from '../listQuery';
 import { searchParamsCache } from '../searchParams';
+
+import { InitialFetchPreload } from '@/components/elements/InitialFetchPreload';
 
 import type { SearchParams as NuqsSearchParams } from 'nuqs/server';
 
@@ -16,9 +16,7 @@ type PageProps = {
 
 export default async function ScenariosPage({ searchParams }: PageProps) {
   const { sort, ...filter } = await searchParamsCache.parse(searchParams);
-  preload(buildScenarioSearchUrl(filter, sort, 0), {
-    as: 'fetch',
-    crossOrigin: 'anonymous',
-  });
-  return null;
+  return (
+    <InitialFetchPreload urls={[buildScenarioSearchUrl(filter, sort, 0)]} />
+  );
 }

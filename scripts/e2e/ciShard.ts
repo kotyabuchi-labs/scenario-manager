@@ -21,8 +21,10 @@ import {
   ciShardEnvelopeSchema,
 } from './ciPartitionSchema';
 import { validateCiShardArtifacts } from './ciShardArtifacts';
+import { buildInventory } from './inventory';
 import { prepareVerificationDetails } from './prepareVerification';
 import { selectedPreparation } from './selectedPreparation';
+import { loadProductAndStorySources } from './source';
 import { digestVerificationPlan } from './verificationPlanDigest';
 import { loadVerificationArtifacts } from './verificationReceipt';
 import { hasReleasedStageResources } from './verificationRelease';
@@ -56,6 +58,9 @@ export const runCiShard = async (
     initial.inputs.digest !== rawManifest.inputsDigest
   )
     throw new Error('CI workerのイベント・入力がplannerと一致しません。');
+  onProgress?.({ phase: 'collection' });
+  // 固定checkoutから1回だけ抽出し、静的証跡の照合と登録の列挙で使う。
+  const inventory = buildInventory(...loadProductAndStorySources(root));
   onProgress?.({ phase: 'manifest' });
   const { manifest, plans } = validateCiPartitionManifest({
     manifest: rawManifest,
@@ -68,6 +73,7 @@ export const runCiShard = async (
         bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
         ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
         inputs: initial.inputs,
+        inventory,
       },
     )),
   });
@@ -75,7 +81,10 @@ export const runCiShard = async (
   if (isEmptyPlan(plans[shard]))
     throw new Error(`plannerが空のshardを実行しようとしました: ${shard}`);
   onProgress?.({ phase: 'collection' });
-  const prepared = await prepareVerificationDetails(root);
+  const prepared = await prepareVerificationDetails(root, {
+    inputs: initial.inputs,
+    collection: { inventory },
+  });
   // どの比較で外れたかだけを固定名で残し、digestの値や差分は公開診断に出さない。
   if (prepared.inputs.digest !== manifest.inputsDigest)
     throw createCiCheckError('inputs-digest');

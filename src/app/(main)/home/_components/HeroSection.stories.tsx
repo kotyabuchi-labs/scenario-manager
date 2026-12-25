@@ -57,3 +57,8 @@ export const NoSession: Story = {
   name: 'セッションなし',
   args: { nextSession: null },
 };
+
+export const ScheduleLoadError: Story = {
+  name: '日程の取得失敗',
+  args: { nextSession: 'unavailable' },
+};

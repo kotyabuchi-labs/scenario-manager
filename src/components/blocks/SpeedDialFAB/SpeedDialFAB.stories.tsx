@@ -1,5 +1,7 @@
 import { SpeedDialFAB } from './SpeedDialFAB';
 
+import { AuthProvider } from '@/context';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -9,6 +11,13 @@ const meta = {
     layout: 'centered',
   },
   tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <AuthProvider>
+        <Story />
+      </AuthProvider>
+    ),
+  ],
 } satisfies Meta<typeof SpeedDialFAB>;
 
 export default meta;

@@ -34,6 +34,7 @@ const mockUseAuth = vi.fn<() => AuthContextType>(() => ({
   isLoading: false,
   isAuthenticated: false,
   isNewUser: false,
+  isUnavailable: false,
   setUser: vi.fn(),
   clearUser: vi.fn(),
 }));
@@ -80,6 +81,7 @@ const loggedIn: AuthContextType = {
   isLoading: false,
   isAuthenticated: true,
   isNewUser: false,
+  isUnavailable: false,
   setUser: vi.fn(),
   clearUser: vi.fn(),
 };
@@ -192,6 +194,7 @@ describe('GlobalHeader', () => {
         isLoading: false,
         isAuthenticated: true,
         isNewUser: false,
+        isUnavailable: false,
         setUser: vi.fn(),
         clearUser: vi.fn(),
       });
@@ -242,6 +245,7 @@ describe('GlobalHeader', () => {
         isLoading: false,
         isAuthenticated: true,
         isNewUser: false,
+        isUnavailable: false,
         setUser: vi.fn(),
         clearUser: vi.fn(),
       });
@@ -265,6 +269,7 @@ describe('GlobalHeader', () => {
         isLoading: false,
         isAuthenticated: true,
         isNewUser: false,
+        isUnavailable: false,
         setUser: vi.fn(),
         clearUser: vi.fn(),
       });
@@ -326,6 +331,7 @@ describe('GlobalHeader', () => {
         isLoading: false,
         isAuthenticated: true,
         isNewUser: false,
+        isUnavailable: false,
         setUser: vi.fn(),
         clearUser: vi.fn(),
       });

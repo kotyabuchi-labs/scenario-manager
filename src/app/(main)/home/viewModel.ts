@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { withScenarioFavorites } from '../scenarios/adapter';
 import {
   getDashboardUser,
@@ -9,6 +11,7 @@ import {
 } from './adapter';
 import { getHomeCalendarRange } from './date';
 
+import { isAuthUnavailable } from '@/lib/authError';
 import { getAppLogger } from '@/lib/logger';
 import { formatSessionDateLong, getTokyoDate } from '@/lib/sessionSchedule';
 import { createClient } from '@/lib/supabase/server';
@@ -51,12 +54,15 @@ export const getHomeViewModel = async () => {
   const supabase = await createClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
+  if (isAuthUnavailable(error)) return { kind: 'unavailable' } as const;
   if (!user) return { kind: 'guest' } as const;
 
   const dbUser = await getDashboardUser();
   if (!dbUser.success) return { kind: 'unavailable' } as const;
+  if (isNil(dbUser.data)) return { kind: 'guest' } as const;
 
   const { userId, nickname } = dbUser.data;
   const today = getTokyoDate();
@@ -94,7 +100,10 @@ export const getHomeViewModel = async () => {
       todayLabel: formatSessionDateLong(today),
       todos: todos.success ? todos.data : null,
       upcoming: upcomingSessions,
-      nextSession: getNextSessionView(upcomingSessions?.sessions[0], today),
+      // 予定が無いこと（null）と、取得できなかったことを分ける
+      nextSession: isNil(upcomingSessions)
+        ? ('unavailable' as const)
+        : getNextSessionView(upcomingSessions.sessions[0], today),
       scenarios: scenarios.success ? scenarios.data : null,
       activities: activity.success ? activity.data : null,
       calendarDates: calendar.success ? calendar.data : null,

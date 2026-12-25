@@ -3,18 +3,25 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import { feedbackPrioritySchema, feedbackStatusSchema } from './[id]/schema';
+import {
+  adminSectionSchema,
+  feedbackPrioritySchema,
+  feedbackStatusSchema,
+} from './[id]/schema';
 import {
   checkCommentRateLimit,
-  checkFeedbackRateLimit,
   createFeedbackComment,
   deleteFeedback,
   toggleFeedbackVote,
   updateFeedbackStatus,
 } from './adapter';
+import { COMMENT_LIMIT_MESSAGE } from './limits';
+import { COMMENT_FAILED_MESSAGE, VOTE_FAILED_MESSAGE } from './messages';
 
 import { Roles } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
+import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { type CurrentUserFailure, getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
@@ -38,26 +45,34 @@ const getAuthUser = async () => {
   return user;
 };
 
+/** ログインや登録で直せる理由はその文言を、障害はその操作の固定の文言を返す */
+const toViewerFailure = (
+  { reason, message }: CurrentUserFailure,
+  fallback: string,
+): ActionFailure => ({
+  message: reason === 'unavailable' ? fallback : message,
+});
+
 /**
  * 投票をトグルする
  */
 export const toggleVoteAction = async (
   feedbackId: string,
-): Promise<Result<{ hasVoted: boolean }>> => {
+): Promise<Result<{ hasVoted: boolean }, ActionFailure>> => {
   if (!isValidUlid(feedbackId)) {
-    return err(new Error('無効なフィードバックIDです'));
+    return err({ message: '無効なフィードバックIDです' });
   }
 
-  const user = await getAuthUser();
-  if (isNil(user)) {
-    return err(new Error('ログインが必要です'));
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err(toViewerFailure(viewer.error, VOTE_FAILED_MESSAGE));
   }
 
-  const result = await toggleFeedbackVote(feedbackId, user.user_id);
+  const result = await toggleFeedbackVote(feedbackId, viewer.data);
 
   if (!result.success) {
     logger.error`投票トグル失敗: ${result.error}`;
-    return err(result.error);
+    return err({ message: VOTE_FAILED_MESSAGE });
   }
 
   revalidatePath('/feedback');
@@ -71,44 +86,56 @@ export const toggleVoteAction = async (
 export const createCommentAction = async (
   feedbackId: string,
   content: string,
-): Promise<Result<{ commentId: string }>> => {
+): Promise<Result<{ commentId: string }, ActionFailure>> => {
   if (!isValidUlid(feedbackId)) {
-    return err(new Error('無効なフィードバックIDです'));
+    return err({ message: '無効なフィードバックIDです' });
   }
 
-  const user = await getAuthUser();
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err(toViewerFailure(viewer.error, COMMENT_FAILED_MESSAGE));
+  }
+  const { data: user, error } = await selectCurrentUser(await createClient())
+    .select('role')
+    .maybeSingle();
   if (isNil(user)) {
-    return err(new Error('ログインが必要です'));
+    logger.error`コメントを送る利用者の権限を確認できませんでした: ${error}`;
+    return err({ message: COMMENT_FAILED_MESSAGE });
   }
 
   // サーバーサイドバリデーション
   const trimmed = content.trim();
   if (trimmed.length === 0) {
-    return err(new Error('コメントを入力してください'));
+    return err({ message: 'コメントを入力してください' });
   }
   if (trimmed.length > 1000) {
-    return err(new Error('コメントは1000文字以内で入力してください'));
-  }
-
-  // レート制限チェック
-  const rateLimitResult = await checkCommentRateLimit(user.user_id);
-  if (rateLimitResult.success && rateLimitResult.data.isLimited) {
-    return err(
-      new Error('コメントの投稿上限に達しました。しばらくお待ちください。'),
-    );
+    return err({ message: 'コメントは1000文字以内で入力してください' });
   }
 
   const isOfficial = user.role === Roles.MODERATOR.value;
+
+  // レート制限チェック（MODERATORは対象外）
+  if (!isOfficial) {
+    const rateLimitResult = await checkCommentRateLimit(viewer.data);
+    if (!rateLimitResult.success) {
+      logger.error`コメントの件数を確認できませんでした: ${rateLimitResult.error}`;
+      return err({ message: COMMENT_FAILED_MESSAGE });
+    }
+    if (rateLimitResult.data.isLimited) {
+      return err({ message: COMMENT_LIMIT_MESSAGE });
+    }
+  }
+
   const result = await createFeedbackComment(
     feedbackId,
-    user.user_id,
+    viewer.data,
     trimmed,
     isOfficial,
   );
 
   if (!result.success) {
     logger.error`コメント作成失敗: ${result.error}`;
-    return err(result.error);
+    return err(toActionFailure(result.error, COMMENT_FAILED_MESSAGE));
   }
 
   revalidatePath(`/feedback/${feedbackId}`);
@@ -147,11 +174,18 @@ export const updateStatusAction = async (
     return err(new Error('無効な優先度です'));
   }
 
+  const parsedNote = adminSectionSchema.shape.adminNote
+    .optional()
+    .safeParse(adminNote);
+  if (!parsedNote.success) {
+    return err(new Error('無効な運営メモです'));
+  }
+
   const result = await updateFeedbackStatus(
     feedbackId,
     parsedStatus.data,
     parsedPriority.data,
-    adminNote,
+    parsedNote.data,
   );
 
   if (!result.success) {
@@ -188,32 +222,4 @@ export const deleteFeedbackAction = async (
 
   revalidatePath('/feedback');
   return ok(undefined);
-};
-
-/**
- * フィードバック投稿のレート制限チェック
- */
-export const checkRateLimitAction = async (): Promise<
-  Result<{ isLimited: boolean; remaining: number }>
-> => {
-  const user = await getAuthUser();
-  if (isNil(user)) {
-    return err(new Error('ログインが必要です'));
-  }
-
-  // MODERATORはレート制限対象外
-  if (user.role === Roles.MODERATOR.value) {
-    return ok({ isLimited: false, remaining: 999 });
-  }
-
-  const result = await checkFeedbackRateLimit(user.user_id);
-
-  if (!result.success) {
-    return err(result.error);
-  }
-
-  return ok({
-    isLimited: result.data.isLimited,
-    remaining: result.data.remaining,
-  });
 };

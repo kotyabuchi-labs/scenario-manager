@@ -77,6 +77,43 @@ export const setSessionNotificationsCreatedAt = async (
     throw new Error('作成日時を書き換える通知がありません');
 };
 
+/** 操作の間に同じログインで作られた行を消し、fixture が作った行に戻す。 */
+const restoreUserRow = async (
+  row: Database['public']['Tables']['users']['Row'],
+) => {
+  const admin = createIntegrationAdminClient();
+  const cleared = await admin
+    .from('users')
+    .delete()
+    .eq('auth_user_id', row.auth_user_id);
+  if (!isNil(cleared.error)) throw cleared.error;
+  const { error } = await admin.from('users').insert(row);
+  if (!isNil(error)) throw error;
+};
+
+/**
+ * 利用者の行だけを消した状態で操作し、終わったら fixture が作った行に戻す。
+ */
+export const withUserRowRemoved = async (
+  userId: string,
+  operation: () => Promise<void>,
+) => {
+  const admin = createIntegrationAdminClient();
+  const removed = await admin
+    .from('users')
+    .delete()
+    .eq('user_id', userId)
+    .select('*')
+    .single();
+  const row = removed.data;
+  if (isNil(row)) throw removed.error;
+  try {
+    await operation();
+  } finally {
+    await restoreUserRow(row);
+  }
+};
+
 /** 利用者JWTで親・子の全保存値を読み、拒否前後の正確な同値を確認できるようにする。 */
 export const readIntegrationSchedule = async (
   client: CaseActors['creator-only']['client'],
@@ -292,6 +329,33 @@ type NotificationIntegrationFixture = Awaited<
 
 type NotificationUser = Exclude<keyof NotificationActors, 'anonymous'>;
 
+/** fixture の利用者全員の行を、他人の行が変わっていないことまで見るため RLS を通さずに読む。 */
+export const readFixtureUsers = async ({
+  actors,
+}: NotificationIntegrationFixture) => {
+  const ids = Object.values(actors).flatMap(({ identity }) =>
+    identity.kind === 'anonymous' ? [] : [identity.appUserId],
+  );
+  const { data, error } = await createIntegrationAdminClient()
+    .from('users')
+    .select('*')
+    .in('user_id', ids)
+    .order('user_id');
+  if (!isNil(error) || data?.length !== ids.length)
+    throw new Error('fixtureの利用者の行を読み取れませんでした');
+  return data;
+};
+
+/** 本人の行と、それ以外の利用者の行に分ける。 */
+export const splitFixtureUsers = (
+  users: Awaited<ReturnType<typeof readFixtureUsers>>,
+  userId: string,
+) => {
+  const own = users.find(({ user_id }) => user_id === userId);
+  if (isNil(own)) throw new Error('本人の行がありません');
+  return { own, others: users.filter((user) => user !== own) };
+};
+
 /**
  * 利用者JWTで、本人に見える通知を新しい順に読む。RLSで本人の通知だけが返る。
  * 1つの操作で作った通知は作成日時が同じになる。その間の並びに意味は無く、IDで並べて毎回同じ順にするだけ。
@@ -332,11 +396,11 @@ export const sessionNotice = (
 /** 受け手のほかの利用者に見える通知を、利用者ごとのJWTで読んで1つの配列にまとめる。 */
 export const readOtherUsersNotifications = async (
   actors: NotificationActors,
-  recipient: NotificationUser,
+  ...recipients: NotificationUser[]
 ) => {
   const users = (Object.keys(actors) as (keyof NotificationActors)[]).filter(
     (kind): kind is NotificationUser =>
-      kind !== 'anonymous' && kind !== recipient,
+      kind !== 'anonymous' && !recipients.some((user) => user === kind),
   );
   const notifications = await Promise.all(
     users.map((kind) => readNotifications(actors[kind])),

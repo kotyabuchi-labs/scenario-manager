@@ -35,6 +35,8 @@ export const projectSelection = (input: {
     (decision.mode === 'full-required' && requested.size !== byKey.size)
   )
     throw new Error('変更選択と全件検証planが一致しません。');
+  if (decision.mode === 'direct' && decision.legacyPolicy !== 'omit')
+    throw new Error('直接関係だけの選択にlegacy-localは指定できません。');
   if (decision.mode === 'docs-only') {
     if (
       requested.size > 0 ||
@@ -48,6 +50,14 @@ export const projectSelection = (input: {
     if (!additions?.runLegacyLocal && !additions?.mandatoryCaseIds.length)
       return null;
   }
+
+  // 直接関係するケースが無い PR は、固定 smoke を足すまで流すものが無い。
+  if (
+    decision.mode === 'direct' &&
+    requested.size === 0 &&
+    !additions?.mandatoryCaseIds.length
+  )
+    return null;
 
   const selected = new Set(requested);
   const appRows = fullPlan.requirements.filter(
@@ -143,6 +153,12 @@ export const projectSelection = (input: {
   const requirements = fullPlan.requirements.filter(({ key }) =>
     selected.has(key),
   );
+  // case や依存をたどって広げた先に app があると、旧 E2E が全件流れる。
+  if (
+    decision.mode === 'direct' &&
+    requirements.some(({ profile }) => profile === 'app')
+  )
+    throw new Error('直接関係だけの選択にappの登録は指定できません。');
   if (!requirements.some(({ kind }) => kind === 'business'))
     throw new Error('実行対象の業務登録がありません。');
   const allowedExtraTests = runsLegacy ? fullPlan.allowedExtraTests : [];
