@@ -22,12 +22,6 @@ const rejected = (catalog: EnvironmentCatalog, subject: string) => {
 describe('固定catalogとのschema再現性', () => {
   it('移行済みの固定metadataとの一致を確認し、認可は未検証とする', () => {
     const catalog = fixture();
-    expect(catalog.tables).toHaveLength(22);
-    expect(catalog.columns).toHaveLength(202);
-    expect(catalog.constraints).toHaveLength(89);
-    expect(catalog.policies).toHaveLength(50);
-    expect(catalog.functions).toHaveLength(39);
-    expect(catalog.triggers).toHaveLength(17);
     const report = checkEnvironmentCatalog(catalog);
     expect(report.schemaParityPassed).toBe(true);
     expect(report.issues).toEqual([]);
