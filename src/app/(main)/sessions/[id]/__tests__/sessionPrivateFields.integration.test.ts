@@ -32,31 +32,37 @@ const VIEWERS = [
   {
     variant: 'anonymous',
     isManager: false,
+    rows: ['keeper-only', 'confirmed-player'],
     values: [],
   },
   {
     variant: 'creator-only',
     isManager: true,
+    rows: PARTICIPANTS,
     values: PARTICIPANTS,
   },
   {
     variant: 'keeper-only',
     isManager: true,
+    rows: PARTICIPANTS,
     values: PARTICIPANTS,
   },
   {
     variant: 'confirmed-player',
     isManager: false,
+    rows: ['keeper-only', 'confirmed-player'],
     values: ['confirmed-player'],
   },
   {
     variant: 'outsider',
     isManager: false,
+    rows: PARTICIPANTS,
     values: ['outsider'],
   },
 ] as const satisfies readonly {
   variant: string;
   isManager: boolean;
+  rows: readonly Participant[];
   values: readonly Participant[];
 }[];
 
@@ -64,7 +70,7 @@ const byUserId = (a: { user_id: string }, b: { user_id: string }) =>
   a.user_id.localeCompare(b.user_id);
 
 describe.sequential('主催者・本人だけに見せる値の読み出し', () => {
-  for (const { variant, isManager, values } of VIEWERS)
+  for (const { variant, isManager, rows, values } of VIEWERS)
     test(
       `主催者だけの値・主催者と本人だけの値を、関数が見てよい人にだけ返す（${variant}）`,
       {
@@ -139,6 +145,7 @@ describe.sequential('主催者・本人だけに見せる値の読み出し', ()
               );
             }
 
+            // 画面には、申請中の人を主催者と本人にだけ渡す。
             const detail = await as(variant, () =>
               loadSessionDetailView(sessionId),
             );
@@ -156,13 +163,15 @@ describe.sequential('主催者・本人だけに見せる値の読み出し', ()
                 }))
                 .sort(byUserId),
             ).toEqual(
-              PARTICIPANTS.map((actor) => ({
-                user_id: idOf(actor),
-                characterSheetUrl: values.some((own) => own === actor)
-                  ? valuesOf(actor).character_sheet_url
-                  : null,
-                hasCharacterSheet: true,
-              })).sort(byUserId),
+              rows
+                .map((actor) => ({
+                  user_id: idOf(actor),
+                  characterSheetUrl: values.some((own) => own === actor)
+                    ? valuesOf(actor).character_sheet_url
+                    : null,
+                  hasCharacterSheet: true,
+                }))
+                .sort(byUserId),
             );
 
             if (isManager) {
