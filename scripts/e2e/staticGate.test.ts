@@ -659,7 +659,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
       pull_request: {
         base: {
           sha: before,
-          ref: 'main',
+          ref: 'develop',
           repo: { full_name: 'owner/repository' },
         },
         head: { sha: base },

@@ -1,13 +1,14 @@
 // lefthook の pre-push から呼ぶ。CI で落ちるまで気づけない台帳の静的検査
 // （CI の E2E plan と同じ。台帳の更新忘れなど）を、push の前に確かめる。
-// main の取り込みはマージキューが代わりに検査するので求めない（計画 merge-queue（655031a3））。
+// develop の取り込みはマージキューが代わりに検査するので求めない（計画 merge-queue（655031a3））。
 // 標準入力には git が「<local ref> <local sha> <remote ref> <remote sha>」を1行ずつ渡す。
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 
 const ZERO_SHA = /^0+$/;
 const BRANCH_PREFIX = 'refs/heads/';
-const MAIN_REF = 'refs/heads/main';
+// main・develop 自体と、main に向けるブランチ（全件テストと Release Gate が確かめる）は対象にしない
+const SKIPPED_REF = /^refs\/heads\/(?:main$|develop$|release\/|hotfix\/)/;
 // 台帳の抽出対象。ここに変更が無いブランチは台帳の検査を飛ばす
 const LEDGER_INPUTS = ['src/', 'e2e/', 'scripts/e2e/', 'supabase/'];
 const REPORT_PATH = 'test-results/quality/static-gate.json';
@@ -25,7 +26,7 @@ const stop = (message) => {
   process.exit(1);
 };
 
-// ブランチの削除・タグ・main 自体への push は確かめない
+// ブランチの削除とタグは確かめない
 const targets = readFileSync(0, 'utf8')
   .split('\n')
   .map((line) => line.trim().split(/\s+/))
@@ -35,23 +36,23 @@ const targets = readFileSync(0, 'utf8')
     ({ localSha, remoteRef }) =>
       !ZERO_SHA.test(localSha) &&
       remoteRef.startsWith(BRANCH_PREFIX) &&
-      remoteRef !== MAIN_REF,
+      !SKIPPED_REF.test(remoteRef),
   );
 if (targets.length === 0) process.exit(0);
 
-// 比較元（PR の分岐点）を決めるため、最新の origin/main を取得する
+// 比較元（PR の分岐点）を決めるため、最新の origin/develop を取得する
 try {
-  execFileSync('git', ['fetch', '--quiet', 'origin', 'main'], {
+  execFileSync('git', ['fetch', '--quiet', 'origin', 'develop'], {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
 } catch {
   stop(
-    'origin/main を取得できなかったため push を止めました。ネットワークを確かめてから push し直してください。\n',
+    'origin/develop を取得できなかったため push を止めました。ネットワークを確かめてから push し直してください。\n',
   );
 }
 
 const touchesLedger = targets.some(({ localSha }) =>
-  git(['diff', '--name-only', `origin/main...${localSha}`])
+  git(['diff', '--name-only', `origin/develop...${localSha}`])
     .split('\n')
     .some((path) => LEDGER_INPUTS.some((prefix) => path.startsWith(prefix))),
 );
@@ -69,7 +70,7 @@ if (targets.some(({ localSha }) => localSha !== head)) {
 process.stderr.write('台帳の静的検査を流しています（1〜2分）…\n');
 rmSync(REPORT_PATH, { force: true });
 // CI の PR と同じく、分岐点（merge-base）と比べる
-const forkPoint = git(['merge-base', 'origin/main', head]);
+const forkPoint = git(['merge-base', 'origin/develop', head]);
 const result = spawnSync(
   'pnpm',
   ['-s', 'e2e:ledger:check', '--base', forkPoint],

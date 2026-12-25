@@ -7,7 +7,7 @@ E2E（Playwright）と UT（Vitest）を**グリーンに保つ**ための、こ
 
 ## 1. 共通品質ゲートと実行範囲
 
-標準入口は `pnpm quality:changed --base <比較元ref>`。手元では計画の区切りで `--no-shadow` を付けて流し、全件の検査は PR の CI に任せる（`plan-mode.md` の「品質ゲートは区切りでまとめる」）。readonly lint → 型 → pure/unit/tools → 全体の静的台帳検査 → 関連runner → 保存receipt再照合の順で実行する。比較元・HEAD・index・working bytesを固定し、途中変更は失敗にする。検査前の整形には `pnpm check`、検査自体には変更しない `check:ci` を使う。
+標準入口は `pnpm quality:changed --base <比較元ref>`。手元では計画の区切りで `--no-shadow` を付けて流し、全件の検査は develop の6時間ごとの全件に任せる（PR の CI が流すのは、変更に直接関係するテストだけ。page object・テストの補助コード・Storybook のモックだけを変えたときは使うテストが選ばれないので、手元で流す。`plan-mode.md` の「品質ゲートは区切りでまとめる」）。readonly lint → 型 → pure/unit/tools → 全体の静的台帳検査 → 関連runner → 保存receipt再照合の順で実行する。比較元・HEAD・index・working bytesを固定し、途中変更は失敗にする。検査前の整形には `pnpm check`、検査自体には変更しない `check:ci` を使う。
 
 | コマンド | 用途 |
 |---------|------|

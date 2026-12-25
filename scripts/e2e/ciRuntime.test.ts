@@ -13,7 +13,7 @@ import {
 import { createCiPartitionManifest } from './ciPartition';
 import { runCiShard } from './ciShard';
 import { assertCiStaticReport } from './ciStaticReport';
-import { developQueueFixture } from './fixtures/ciPartition';
+import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciRuntimeFixture,
   ciRuntimeSkippedLegacyFixture,
@@ -83,25 +83,19 @@ const inventory = inventoryFixture();
 const artifacts = new Map<string, unknown>();
 let setup = ciRuntimeFixture();
 
-beforeEach(() => {
-  vi.resetAllMocks();
-  setup = ciRuntimeFixture();
-  const { context, initial, ledgers, prepared, fixture } = setup;
-  artifacts.clear();
-  artifacts.set('plan/manifest.json', fixture.manifest);
-  const baseline = { schemaVersion: 1 as const, items: [] };
-  const { eventPolicy } = context;
-  const base =
-    eventPolicy.staticBase.kind === 'push-bootstrap'
-      ? eventPolicy.head
-      : eventPolicy.staticBase.sha;
+const baseline = { schemaVersion: 1 as const, items: [] };
+
+const setStaticArtifact = ({
+  context: { eventPolicy },
+  fixture: { manifest },
+}: typeof setup | ReturnType<typeof ciRuntimeSkippedLegacyFixture>) =>
   artifacts.set('plan/static.json', {
-    workflow: fixture.manifest.workflow,
-    snapshotDigest: fixture.manifest.snapshotDigest,
-    inputsDigest: fixture.manifest.inputsDigest,
+    workflow: manifest.workflow,
+    snapshotDigest: manifest.snapshotDigest,
+    inputsDigest: manifest.inputsDigest,
     status: 'passed',
     mode: 'ci',
-    base,
+    base: eventPolicy.staticBase.sha,
     head: eventPolicy.head,
     eventPolicy,
     issues: [],
@@ -109,6 +103,14 @@ beforeEach(() => {
     baselineDigest: baselineDigest(baseline),
     ...surface.receipt,
   });
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  setup = ciRuntimeFixture();
+  const { context, initial, ledgers, prepared, fixture } = setup;
+  artifacts.clear();
+  artifacts.set('plan/manifest.json', fixture.manifest);
+  setStaticArtifact(setup);
   vi.mocked(readArtifact).mockImplementation((_root, path) =>
     path === ARTIFACTS.baseline ? JSON.stringify(baseline) : undefined,
   );
@@ -150,6 +152,7 @@ describe('CI worker', () => {
   it('plannerが空にしたshardは実行せずに拒否する', async () => {
     const skipped = ciRuntimeSkippedLegacyFixture();
     artifacts.set('plan/manifest.json', skipped.fixture.manifest);
+    setStaticArtifact(skipped);
     vi.mocked(readCiContext).mockResolvedValue(skipped.context);
     vi.mocked(captureCiInputs).mockResolvedValue(skipped.initial);
     vi.mocked(prepareVerificationDetails).mockResolvedValue(skipped.prepared);
@@ -258,14 +261,14 @@ describe('CI worker', () => {
       ...(kind === 'collection'
         ? {
             discoveries: prepared.discoveries.filter(
-              ({ profile }) => profile !== 'isolated',
+              ({ profile }) => profile !== 'app',
             ),
           }
         : {
             plan: {
               ...prepared.plan,
               requirements: prepared.plan.requirements.filter(
-                ({ profile }) => profile !== 'isolated',
+                ({ profile }) => profile !== 'app',
               ),
             },
           }),
@@ -469,7 +472,7 @@ describe('CI aggregate', () => {
     ['failure', false],
     ['cancelled', false],
   ] as const)('developのキューはfixturesが飛ばされたときだけ合格にする (%s)', async (fixtures, isAccepted) => {
-    const queue = developQueueFixture();
+    const queue = mergeQueueFixture();
     const { manifest } = createCiPartitionManifest(queue);
     artifacts.set('plan/manifest.json', manifest);
     vi.mocked(readCiLedgers).mockResolvedValue(setup.ledgers);

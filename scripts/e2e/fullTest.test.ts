@@ -20,7 +20,6 @@ const run = (value: Record<string, unknown> = {}) => ({
 });
 const decide = (value: Record<string, unknown> = {}) =>
   decideKick({
-    defaultBranch: 'develop',
     head: 'new',
     runs: [run()],
     now,
@@ -35,10 +34,6 @@ describe('全件テストを流す時期の判定', () => {
 
   it('一度も流していなければ流す', () => {
     expect(decide({ runs: [] })).toBe(true);
-  });
-
-  it('既定のブランチがdevelopになるまでは流さない', () => {
-    expect(decide({ defaultBranch: 'main' })).toBe(false);
   });
 
   it.each(['queued', 'in_progress'])('ほかの全件が%sなら流さない', (status) => {
@@ -85,7 +80,6 @@ describe('全件テストの起動', () => {
     const github = {
       rest: {
         repos: {
-          get: async () => ({ data: { default_branch: 'develop' } }),
           getBranch: async () => ({ data: { commit: { sha: 'new' } } }),
         },
         actions: { listWorkflowRuns, createWorkflowDispatch },
