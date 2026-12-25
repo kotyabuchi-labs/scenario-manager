@@ -4,7 +4,7 @@ import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
 import { extractRoutes } from './extractors/routes';
-import { inventorySchema, inventoryV1Schema } from './inventorySchema';
+import { inventorySchema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
 import { loadProductAndStorySources } from './source';
 import { createSourceIndex } from './sourceIndex';
@@ -21,7 +21,7 @@ import {
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { Inventory, InventoryV1 } from './inventorySchema';
+import type { Inventory } from './inventorySchema';
 import type { SourceContext } from './source';
 
 /** 手元で見るための書き出し先。検査は毎回抽出し直し、このファイルを読まない。 */
@@ -51,28 +51,6 @@ export const serializeInventory = (input: Inventory) => {
   );
   inventory.surfaceAnalysis.storyReferences.sort((a, b) => compare(a.id, b.id));
   return `${stringify(inventory, { maxLength: INVENTORY_LINE_LENGTH })}\n`;
-};
-
-/** 新しいUI観測を既存coreへ混ぜず、保存v1との厳格な比較に使う。 */
-export const projectInventoryV1 = (inventory: Inventory): InventoryV1 =>
-  inventoryV1Schema.parse({
-    schemaVersion: 1,
-    extractorVersion: '1',
-    source: inventory.source,
-    nodes: inventory.nodes,
-    edges: inventory.edges,
-    diagnostics: inventory.diagnostics,
-  });
-
-export const serializeInventoryV1 = (input: InventoryV1) => {
-  const inventory = inventoryV1Schema.parse(input);
-  inventory.source.files.sort((a, b) => compare(a.path, b.path));
-  inventory.nodes.sort((a, b) => compare(a.id, b.id));
-  inventory.edges.sort((a, b) => compare(JSON.stringify(a), JSON.stringify(b)));
-  inventory.diagnostics.sort((a, b) =>
-    compare(JSON.stringify(a), JSON.stringify(b)),
-  );
-  return `${JSON.stringify(inventory, null, 2)}\n`;
 };
 
 /** 解析結果を台帳向けの入口一覧に組み立てる。 */

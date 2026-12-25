@@ -150,8 +150,6 @@ const prepare = (path: string, forceFull = false) => {
     rules: fixture.rules,
     decision,
     effective,
-    proof: null,
-    provenUnversionedPaths: [],
     staticReport: {
       ...surfaceLedgerFixture().receipt,
       status: 'passed',

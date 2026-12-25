@@ -93,8 +93,6 @@ const selectionFixture = () => {
     rules,
     decision,
     effective: null,
-    proof: null,
-    provenUnversionedPaths: [],
     staticReport: {
       ...surfaceLedgerFixture().receipt,
       ...revisions,
