@@ -6,6 +6,7 @@ import { pickNextSession, sortRelatedSessions } from '../../relatedSessions';
 import { getScenarioDetailSections } from '../../sections';
 import {
   reviewFixtures,
+  reviewPageOf,
   scenarioFixture,
   sessionFixtures,
   videoFixture,
@@ -36,11 +37,12 @@ export const detailStoryArgs = {
   sections: getScenarioDetailSections(scenario),
   sessions: sortRelatedSessions(sessionFixtures, storyDate),
   nextSession: pickNextSession(sessionFixtures, storyDate),
-  reviews: reviewFixtures.map((review) => ({
-    ...review,
-    scenarioId: scenario.scenarioId,
-  })),
-  reviewTotalCount: reviewFixtures.length,
+  reviewPage: reviewPageOf(
+    reviewFixtures.map((review) => ({
+      ...review,
+      scenarioId: scenario.scenarioId,
+    })),
+  ),
   videos: [
     {
       ...videoFixture,
@@ -73,8 +75,7 @@ export const detailStoryVariants = {
   noImage: { scenario: { ...scenario, scenarioImageUrl: null } },
   noReviews: {
     scenario: { ...scenario, avgRating: null, reviewCount: 0 },
-    reviews: [],
-    reviewTotalCount: 0,
+    reviewPage: reviewPageOf([]),
   },
   noSessions: { sessions: [], nextSession: null },
   longContent: {
@@ -90,8 +91,7 @@ export const detailStoryVariants = {
   loggedOut: { isLoggedIn: false },
   /** シナリオのほかは、どれも読み込めなかった状態 */
   loadFailed: {
-    reviews: null,
-    reviewTotalCount: 0,
+    reviewPage: null,
     sessions: null,
     nextSession: null,
     videos: null,

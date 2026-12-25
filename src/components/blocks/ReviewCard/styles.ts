@@ -5,6 +5,7 @@ export const reviewCard = css({
   py: '5',
   px: '5.5',
   minW: '0',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const reviewCard_header = css({

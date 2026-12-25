@@ -19,6 +19,7 @@ import {
 import * as adapter from '../adapter';
 import {
   reviewFixture,
+  reviewPageOf,
   scenarioFixture,
   videoFixture,
 } from './ScenarioDetailPanel/fixtures';
@@ -115,7 +116,7 @@ const buildDetail = ({
     ok({ ...scenarioFixture, ...scenario }),
   );
   vi.mocked(adapter.getScenarioReviews).mockResolvedValue(
-    ok({ reviews, totalCount: reviews.length }),
+    ok(reviewPageOf(reviews)),
   );
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
   vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(ok(videos));
