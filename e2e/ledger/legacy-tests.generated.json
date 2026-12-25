@@ -6938,6 +6938,23 @@
     {
       "file": "e2e/isolated/scenario-create.spec.ts",
       "titlePath": [
+        "合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/scenario-create.spec.ts\",[\"合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている\"],0]",
+      "profile": "isolated",
+      "fingerprint": "4994258fb3cf207491a85da66284acec60aa20bf470cba584570baf302b4f067",
+      "serialGroup": null,
+      "caseId": "scenario-create-entry",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
         "登録したシナリオが一覧に出て、詳細に入力した内容がすべて表示される"
       ],
       "project": "chromium",
@@ -7391,6 +7408,23 @@
       "fingerprint": "cc49b31305eb53c2545f28294b708f2d0d5c3a6292bd24394622003d8b76e7f2",
       "serialGroup": null,
       "caseId": "scenario-create-cancel",
+      "variant": "creator",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/scenario-create.spec.ts",
+      "titlePath": [
+        "合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/scenario-create.spec.ts\",[\"合うシナリオが無い一覧の登録ダイアログから登録ページ・読み込みページへ移ると、ダイアログが閉じている\"],0]",
+      "profile": "isolated",
+      "fingerprint": "4994258fb3cf207491a85da66284acec60aa20bf470cba584570baf302b4f067",
+      "serialGroup": null,
+      "caseId": "scenario-create-entry",
       "variant": "creator",
       "binding": "main"
     },
@@ -10450,7 +10484,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenarios-browse.spec.ts\",[\"シナリオ一覧の空・取得の失敗・未ログインの状態で、登録・再試行・ログインの案内を操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "5c20754eda93217245c1ff8f795b10af5658ca75c76fe17d7c6ed6536212c42f",
+      "fingerprint": "12da0cd4f47d8fa6a1f94d5dc73dc67cf5fa53bd909b81cc47b4d96acb851a33",
       "serialGroup": null,
       "caseId": "storybook-scenarios-browse-states",
       "variant": "states-1920",

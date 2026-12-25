@@ -66,8 +66,8 @@ export const ScenarioCard = ({
           </span>
         </div>
 
-        {/* お気に入りボタン */}
-        {!isPreview && (
+        {/* お気に入りボタン（状態を確認できなかったときは、未登録に見せないよう出さない） */}
+        {!isPreview && !isNil(scenario.isFavorite) && (
           <ScenarioFavoriteButton
             scenarioId={scenarioId}
             name={scenario.name}
