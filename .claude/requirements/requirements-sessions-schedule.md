@@ -56,7 +56,7 @@
   statement: 確定した参加者でも主催者でもない利用者がスケジュールの提出の操作を実行すると「承認済み参加者または主催者のみ提出可能です」のエラーを返し、スケジュールは記録されない
 - id: sessions.schedule.access.reschedule-manager-only
   kind: authorization
-  status: active
+  status: planned
   statement: 主催者でない利用者が日程の再調整を始める操作を実行すると、DB を直接呼んだ場合も拒否され、日程は確定のまま残る
 - id: sessions.schedule.access.submit-own-only
   kind: authorization
@@ -351,35 +351,35 @@
 ```criteria
 - id: sessions.schedule.reschedule.start
   kind: behavior
-  status: active
+  status: planned
   statement: 主催者が、確定済みの日程について理由（任意）を添えて再調整を始めると、セッションは日程の調整中に戻り、確定した参加者が提出画面を開けるようになる
 - id: sessions.schedule.reschedule.keep-submissions
   kind: behavior
-  status: active
+  status: planned
   statement: 再調整を始めても、参加者が前に提出したスケジュールは残り、提出画面を開くと前の時間帯が表示された状態から直せる
 - id: sessions.schedule.reschedule.candidates
   kind: behavior
-  status: active
+  status: planned
   statement: 再調整中に主催者が確定画面を開くと、参加者が出し直したスケジュールからおすすめ候補が作り直され、主催者は日程を確定し直せる
 - id: sessions.schedule.reschedule.entry
   kind: behavior
-  status: active
+  status: planned
   statement: 日程が確定済みの、募集中・準備中・進行中のセッションの詳細では、主催者に「日程を調整し直す」が表示される
 - id: sessions.schedule.reschedule.confirm
   kind: behavior
-  status: active
+  status: planned
   statement: 「日程を調整し直す」を押すと、確定した日程が取り消されることと、参加者に通知が届くことと、任意の理由の欄を示す確認が開き、「キャンセル」を押すと日程は確定のまま残る
 - id: sessions.schedule.reschedule.played-choice
   kind: behavior
-  status: active
+  status: planned
   statement: 開始時刻を過ぎた日程があるセッションで「日程を調整し直す」の確認を開くと、開始時刻を過ぎた日程が並び、遊んだ日程として残すものを選べる。開いた時点ではどれも選ばれていない
 - id: sessions.schedule.reschedule.played-preselected
   kind: behavior
-  status: active
+  status: planned
   statement: 遊んだ日程を残して再調整を始めたあとに確定画面を開くと、残した日程が「選択中の日程」に選ばれている
 - id: sessions.schedule.reschedule.future-hint
   kind: behavior
-  status: active
+  status: planned
   statement: 再調整中の提出画面で、前に提出した時間帯がすべて過ぎているときは、新しいスケジュールを追加するよう促す案内が表示される
 ```
 
@@ -392,23 +392,23 @@
   statement: スケジュールと日程の時間帯は、DB を直接呼んだ場合も含めどの経路から作っても、開始が終了より前で、開始と終了がどちらも30分単位の時刻になる
 - id: sessions.schedule.rule.reschedule-clears-dates
   kind: invariant
-  status: active
+  status: planned
   statement: 再調整を始めると、遊んだ日程として残したものを除き、確定した日程はすべて無くなる
 - id: sessions.schedule.rule.reschedule-phase
   kind: invariant
-  status: active
+  status: planned
   statement: 日程の再調整は、日程が確定済みの募集中・準備中・進行中のセッションで受け付け、募集中と準備中のフェーズは変わらず、進行中は準備中に戻る
 - id: sessions.schedule.rule.reschedule-rejected
   kind: invariant
-  status: active
+  status: planned
   statement: 完了か中止のセッションと、日程が確定していないセッションでの再調整は「今の状態ではこの操作はできません」のエラーになり、日程とフェーズは変わらない
 - id: sessions.schedule.rule.reschedule-no-auto-start
   kind: invariant
-  status: active
+  status: planned
   statement: 再調整中のセッションは、残した日程の開始時刻が過ぎていても、日程を確定し直すまで進行中にならない
 - id: sessions.schedule.rule.reschedule-atomic
   kind: invariant
-  status: active
+  status: planned
   statement: 再調整の開始では、日程の取り消し・フェーズの変更・参加者への通知の作成が、すべて成功するか、すべて起きないかのどちらかになる
 - id: sessions.schedule.replace.atomic
   kind: invariant
@@ -496,7 +496,7 @@
   statement: 時間が重なる日程を含めて確定の操作を実行すると「確定日程同士が重複しています」のエラーを返し、確定しない。終わりと始まりが接するだけの日程は重なりとしない
 - id: sessions.schedule.validation.reschedule-reason-max
   kind: constraint
-  status: active
+  status: planned
   statement: 再調整の理由は任意で200文字まで。201文字以上の理由を送ると、サーバーが受け付けず、日程は確定のまま残る
 ```
 
@@ -525,7 +525,7 @@
   statement: 日程の確定に失敗すると「日程を確定できませんでした。」に続けて理由が表示され、「選択中の日程」は選んだまま残り、もう一度確定できる
 - id: sessions.schedule.error.reschedule-failed
   kind: behavior
-  status: active
+  status: planned
   statement: 再調整の開始に失敗すると、確認は開いたまま、理由と選んだ日程を保ってエラーを表示し、日程は確定のまま表示される
 - id: sessions.schedule.error.conflict
   kind: behavior

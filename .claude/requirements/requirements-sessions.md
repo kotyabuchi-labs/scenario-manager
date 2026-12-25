@@ -22,7 +22,8 @@
 | 公開範囲 | 見られる利用者 | 見られない利用者 |
 |---------|---------------|-----------------|
 | 全体公開 | 未ログインを含む全員 | — |
-| フォロワーのみ | 関係者 | 未ログイン、関係のないログイン済みの利用者、辞退した参加者 |
+| フォロワーのみ | 関係者と、GM（決まっていなければ作成者）をフォローしている利用者 | 未ログイン、関係もフォローもしていない利用者 |
+| URLを知っている人だけ | 関係者と、URL を開いた人（未ログインを含む） | URL を知らない人（一覧・検索・ほかの利用者のページには出ない） |
 
 ```criteria
 - id: sessions.access.public-anyone
@@ -68,29 +69,94 @@
 - id: sessions.access.followers-can-view
   kind: authorization
   status: planned
-  statement: 主催者をフォローしている利用者は、その主催者のフォロワーのみのセッションを読み出せる
+  statement: GM（GM が決まっていなければ作成者）をフォローしているログイン済みの利用者は、その人のフォロワーのみのセッションを読み出せる
+- id: sessions.access.followers-only-unrelated-denied
+  kind: authorization
+  status: planned
+  statement: ログイン済みの利用者が、関係者でも、GM（GM が決まっていなければ作成者）のフォロワーでもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
+- id: sessions.access.followers-only-unrelated-not-found
+  kind: behavior
+  status: planned
+  statement: 関係者でもフォロワーでもない利用者が、フォロワーのみのセッションの詳細・募集の詳細・履歴の詳細の URL を開くと、存在しない URL と同じ「見つからない」画面が表示され、セッションの名前や内容は表示されない
+- id: sessions.access.followers-apply
+  kind: authorization
+  status: planned
+  statement: フォロワーのみのセッションに、GM（GM が決まっていなければ作成者）のフォロワーは参加を申請できる
+- id: sessions.access.unfollow-denied
+  kind: authorization
+  status: planned
+  statement: フォローをやめた利用者が、関係者でないフォロワーのみのセッションを読み出そうとすると、1件も返らない
+- id: sessions.access.link-only-open
+  kind: authorization
+  status: planned
+  statement: URL を知っている人だけのセッションは、そのセッションの ID を指定すれば、未ログインの利用者も1件だけ読み出せる
+- id: sessions.access.link-only-enumerate-denied
+  kind: authorization
+  status: planned
+  statement: 関係者でない利用者（未ログインを含む）が、ID を指定せずにセッション・参加者・リンクを読み出しても、URL を知っている人だけのセッションのものは1件も返らない
+- id: sessions.access.link-only-apply
+  kind: authorization
+  status: planned
+  statement: ログイン済みの利用者は、URL を知っている人だけのセッションの ID を指定して参加を申請できる
+- id: sessions.access.link-only-page
+  kind: behavior
+  status: planned
+  statement: 未ログインの利用者が、URL を知っている人だけのセッションの募集の詳細の URL を開くと、全体公開の募集と同じ内容が表示される
+- id: sessions.access.link-only-unlisted
+  kind: behavior
+  status: planned
+  statement: URL を知っている人だけのセッションは、募集の一覧・シナリオの詳細・ほかの利用者のページのどれにも、関係者でない利用者には出ない
+- id: sessions.access.link-only-noindex
+  kind: behavior
+  status: planned
+  statement: URL を知っている人だけのセッションのページは、検索エンジンに載せないよう指定されている
 ```
 
 ## 3. 範囲
 
 ### 対象
 
-- セッションの公開範囲（全体公開・フォロワーのみ）ごとの、読み出せる利用者
+- セッションの公開範囲（全体公開・フォロワーのみ・URL を知っている人だけ）ごとの、読み出せる利用者
+- 公開範囲を選ぶ入力
 
 ### 範囲外
 
-- 公開範囲を選ぶ入力（作成の文書が持つ）
 - 関係者だけに見せる項目（キャラクターシートの URL、主催者のメモなど）の出し分け。セッションを見られる人のうち誰に見せるかは、詳細の文書が持つ（[requirements-sessions-detail.md](requirements-sessions-detail.md) の ## 2）
-- フォローの仕組み（`sessions.access.followers-can-view` は planned）
+- フォローする・やめる操作とフォロー中の募集の見つけ方（[requirements-users-follow.md](requirements-users-follow.md)）
 
 ## 4. 利用者の流れ
 
 1. 利用者がセッションの URL を開く、または一覧を検索する
-2. 全体公開なら誰でも見られる。フォロワーのみなら、関係者だけが見られ、それ以外の人には存在しないものとして扱う
+2. 全体公開なら誰でも見られる。フォロワーのみなら、関係者とフォロワーだけが見られ、それ以外の人には存在しないものとして扱う。URL を知っている人だけなら、URL を開いた人は見られるが、一覧や検索には出ない
 
 ## 5. 機能要件
 
-この文書は画面をまたぐ権限だけを持つため、画面の操作は各画面の文書に書く。
+公開範囲の選び方だけを書く。ほかの画面の操作は各画面の文書に書く。
+
+### 5.1 公開範囲を選ぶ
+
+```criteria
+- id: sessions.visibility.choices
+  kind: behavior
+  status: planned
+  statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、それぞれに誰が見られるかの説明が付く
+- id: sessions.visibility.default
+  kind: behavior
+  status: planned
+  statement: セッションの作成画面を開くと、公開範囲は「全体公開」が選ばれている
+- id: sessions.visibility.created
+  kind: behavior
+  status: planned
+  statement: 主催者が公開範囲を選んでセッションを作成すると、詳細の基本情報に選んだ公開範囲が表示される
+- id: sessions.visibility.changed
+  kind: behavior
+  status: planned
+  statement: 主催者が基本情報の編集で公開範囲を変えて保存すると、再読み込みしても変えた公開範囲が表示される
+- id: sessions.visibility.copy-link
+  kind: behavior
+  status: planned
+  statement: 主催者が URL を知っている人だけの募集中のセッションの詳細を開くと、募集の URL をコピーするボタンが表示され、押すと募集の詳細の URL がクリップボードに入り、コピーしたことが表示される
+```
 
 ## 6. 業務ルールと不変条件
 
@@ -129,6 +195,25 @@
   rejected:
     - 全体公開と同じに扱う: 作成者が限定したつもりの募集を誰でも見られる
     - 作成者だけに見せる: 申請中・参加中の人が自分のセッションを開けなくなる
+- id: sessions.decision.access-three-scopes
+  status: accepted
+  decision: 公開範囲は、全体公開・フォロワーのみ・URL を知っている人だけの3つから、セッションごとに選ぶ
+  reason: 2026-12-25 にユーザーが決めた（Issue 386）。フォロワーのみは、いつも遊ぶ人に募集を見つけてもらうため、URL を知っている人だけは、登録前の友人も含めて声をかけた相手にだけ見せるために使い、役割が違う
+  rejected:
+    - URL を知っている人だけにする: フォロワーに募集を見つけてもらえない
+    - フォロワーのみにする: URL を送った友人が、登録とフォローを済ませるまで見られない
+- id: sessions.decision.access-follower-of
+  status: accepted
+  decision: フォロワーのみのセッションを見られるのは GM のフォロワーにする。GM が決まっていないセッションでは、作成者のフォロワーにする
+  reason: 募集の主催として画面に出る人と、フォローする相手をそろえる。GM が代わると見られる人も代わる
+  rejected:
+    - 作成者と GM の両方のフォロワー: 誰に見えるかを主催者が見通しにくい
+- id: sessions.decision.access-link-only-by-id
+  status: accepted
+  decision: URL を知っている人だけのセッションは、ID を指定した読み出しだけを DB で許し、条件での一覧の読み出しには返さない
+  reason: 一覧の画面から外すだけでは、API を直接呼べばまとめて読み出せる
+  rejected:
+    - 画面の一覧から外すだけにする: URL を知らない人にも読める
 - id: sessions.decision.access-db-enforced
   status: accepted
   decision: 公開範囲は DB の読み出しの権限（行の単位）で守り、画面の側でも同じ条件で見つからないとして扱う。セッションに付く参加者とリンクも、セッションを読み出せる人にだけ返す。参加の申請も、セッションを読み出せる人だけができる
@@ -154,4 +239,4 @@
 
 | 論点 | 選択肢 | 決める時期 |
 |------|-------|-----------|
-| フォローの仕組み | フォロー関係のテーブルを作り、フォロワーにも見せる | フォローの機能の要件定義のとき |
+| 広まった URL を無効にして作り直せるようにするか | URL を作り直す操作を足す / 公開範囲の変更で対応する | 使われ方を見てから |

@@ -224,9 +224,9 @@ GM（募集したセッションの作成者）:
 | 日程が確定した | 日程 | 「セッション名」の日程が決まりました | 確定している日程の日時 | セッション詳細 |
 | セッションが中止された | 中止 | 「セッション名」が中止になりました | なし | セッション詳細 |
 | シナリオが決まった・変わった | シナリオ | 「セッション名」のシナリオが決まりました | シナリオ名 | セッション詳細 |
-| GM が交代した | 参加者 | 「セッション名」の GM が交代しました | なし | 全体公開ならセッション詳細。フォロワーのみなら移らない |
-| 参加者から外された | 参加者 | 「セッション名」の参加者から外れました | 主催者が書いた理由（書いたとき） | 全体公開ならセッション詳細。フォロワーのみなら移らない |
-| 承認待ちの申請がまとめて断られた | 参加申請 | 「セッション名」への参加申請は見送りになりました | 主催者が書いた理由（書いたとき） | 全体公開ならセッション詳細。フォロワーのみなら移らない |
+| GM が交代した | 参加者 | 「セッション名」の GM が交代しました | なし | 本人が今も見られるならセッション詳細。見られないなら移らない |
+| 参加者から外された | 参加者 | 「セッション名」の参加者から外れました | 主催者が書いた理由（書いたとき） | 本人が今も見られるならセッション詳細。見られないなら移らない |
+| 承認待ちの申請がまとめて断られた | 参加申請 | 「セッション名」への参加申請は見送りになりました | 主催者が書いた理由（書いたとき） | 本人が今も見られるならセッション詳細。見られないなら移らない |
 | キャラシの登録の依頼 | キャラシ提出 | 「セッション名」のキャラシを登録してください | なし | セッション詳細 |
 | フィードバックの状態が変わった | フィードバック | 「題名」が〜になりました | なし | フィードバックの詳細 |
 | 運営がコメントした | フィードバック | 「題名」に運営がコメントしました | そのコメントの先頭 | フィードバックの詳細 |
@@ -255,7 +255,7 @@ GM（募集したセッションの作成者）:
   statement: 日程が調整中の「深海卓」で申請が承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュールを出してください」と表示される
 - id: notifications.display.schedule-requested-on-reschedule
   kind: behavior
-  status: active
+  status: planned
   statement: 「深海卓」の日程の再調整が始まった通知は、1行目に「「深海卓」の日程を調整し直します。スケジュールを出してください」、主催者が理由を書いたときは2行目にその理由が表示される
 - id: notifications.display.date-confirmed
   kind: behavior
@@ -275,7 +275,7 @@ GM（募集したセッションの作成者）:
   statement: 「深海卓」の GM が交代した通知は、1行目に「「深海卓」の GM が交代しました」と表示され、2行目は表示されない
 - id: notifications.display.participant-removed
   kind: behavior
-  status: active
+  status: planned
   statement: 「深海卓」の参加者から外された通知は、1行目に「「深海卓」の参加者から外れました」、主催者が理由を書いたときは2行目にその理由が表示される
 - id: notifications.display.bulk-rejected
   kind: behavior
@@ -321,13 +321,21 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 全体公開のセッションの、一括拒否の通知か GM が交代した通知を押すと、そのセッションの詳細に移る
+- id: notifications.link.left-session-link-only
+  kind: behavior
+  status: planned
+  statement: URL を知っている人だけのセッションの、一括拒否・GM の交代・参加者から外された通知を押すと、そのセッションの詳細に移る
+- id: notifications.link.left-session-follower
+  kind: behavior
+  status: planned
+  statement: フォロワーのみのセッションの、一括拒否・GM の交代・参加者から外された通知を、そのセッションを見られるフォロワーが押すと、そのセッションの詳細に移る
 - id: notifications.link.left-session-followers-only
   kind: behavior
   status: active
   statement: フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知を押しても、ほかの画面に移らず通知の一覧のまま残る
 - id: notifications.link.participant-removed
   kind: behavior
-  status: active
+  status: planned
   statement: 全体公開のセッションの参加者から外された通知を押すと、そのセッションの詳細に移る
 - id: notifications.link.feedback
   kind: behavior
@@ -387,7 +395,7 @@ GM（募集したセッションの作成者）:
   statement: 承認される前の申請を申請者が取り下げても、通知は作られない
 - id: notifications.create.schedule-requested-on-reschedule
   kind: invariant
-  status: active
+  status: planned
   statement: 確定していた日程の再調整が始まると、確定した参加者それぞれに、スケジュールの提出を依頼する通知が1件ずつ作られる
 - id: notifications.create.date-confirmed
   kind: invariant
@@ -403,7 +411,7 @@ GM（募集したセッションの作成者）:
   statement: GM の枠の申請の承認で GM が置き換わると、前の GM に、GM が交代した通知が1件作られる
 - id: notifications.create.participant-removed
   kind: invariant
-  status: active
+  status: planned
   statement: 主催者が確定した参加者を外すと、外された人に、参加者から外された通知が1件作られ、辞退の通知は誰にも作られない
 - id: notifications.create.no-notice-on-scenario-cleared
   kind: invariant
