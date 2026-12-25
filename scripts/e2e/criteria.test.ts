@@ -216,6 +216,77 @@ describe('readRequirements', () => {
   });
 
   it.each([
+    ['ファイルの終わりまで閉じが無い decisions', 9, 'decisions', decision, 22],
+    [
+      '次の囲みまで閉じが無い criteria',
+      5,
+      'criteria',
+      `${criterion}\n\n${block('text', '例')}`,
+      14,
+    ],
+  ])('%s を報告する', (_case, section, name, body, line) => {
+    const { root, write } = fixture();
+    write(document({ [section]: `${FENCE}${name}\n${body}` }));
+    const { files, entries, problems } = readRequirements(root);
+
+    expect(files).toMatchObject([{ legacy: false }]);
+    expect(entries).toEqual([]);
+    expect(problems).toEqual([
+      {
+        file: `${REQUIREMENTS_DIR}/${VOTE_FILE}`,
+        line,
+        message: `${name} ブロックの閉じの ${FENCE} が無い`,
+      },
+    ]);
+  });
+
+  it('閉じの無いブロックだけを報告し、続くブロックは読む', () => {
+    const { root, write } = fixture();
+    write(
+      document({
+        5: `${FENCE}criteria\n${criterion}`,
+        9: block('decisions', decision),
+      }),
+    );
+    const { entries, problems } = readRequirements(root);
+
+    expect(problems).toEqual([
+      expect.objectContaining({
+        line: 14,
+        message: `criteria ブロックの閉じの ${FENCE} が無い`,
+      }),
+    ]);
+    expect(entries.map(({ id }) => id)).toEqual([
+      'feedback.decision.vote-button',
+    ]);
+  });
+
+  it('改行が CRLF のブロックを読む', () => {
+    const { root, write } = fixture();
+    write(document().replaceAll('\n', '\r\n'));
+
+    expect(readRequirements(root)).toMatchObject({
+      problems: [],
+      entries: [{ id: 'feedback.vote.add' }],
+    });
+  });
+
+  it('criteria と decisions の件数をファイルごとに数える', () => {
+    const { root, write } = fixture();
+    const second = criterion.replace('vote.add', 'vote.remove');
+    write(
+      document({
+        5: block('criteria', `${criterion}\n${second}`),
+        9: block('decisions', decision),
+      }),
+    );
+
+    expect(readRequirements(root).files).toMatchObject([
+      { criteriaCount: 2, decisionCount: 1 },
+    ]);
+  });
+
+  it.each([
     ['知らない入口の種類', 'scope: [api]'],
     ['同じ種類の重複', 'scope: [screen, screen]'],
     ['空の配列', 'scope: []'],
