@@ -60,6 +60,7 @@ export const ScenarioDetailActions = ({
     onSetFavorite,
   });
   const played = usePreferenceToggle({
+    operation: `played:${scenarioId}`,
     value: isPlayed ?? false,
     onToggle: () => onTogglePlayed(),
     onSaved: () => void invalidateScenarioLists(queryClient),

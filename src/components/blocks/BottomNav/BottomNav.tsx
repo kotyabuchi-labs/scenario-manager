@@ -8,10 +8,9 @@ import { isNil } from 'ramda';
 
 import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
-import { ScenarioRegisterDialog } from '../ScenarioRegisterDialog';
 import { isNavItemActive, MAIN_NAV_ITEMS } from '../SideMenu/navItems';
 import { SpeedDialPanel } from '../SpeedDialFAB/SpeedDialPanel';
-import { shareCurrentPage } from '../SpeedDialFAB/share';
+import { SHARE_OPERATION, shareCurrentPage } from '../SpeedDialFAB/share';
 import { useSpeedDial } from '../SpeedDialFAB/useSpeedDial';
 import * as styles from './styles';
 
@@ -33,8 +32,7 @@ export const BottomNav = () => {
   // クイック操作を開いている間は縮めない
   const isCollapsed = collapsed && !isOpen;
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
   const { isAuthenticated: isAuthenticatedNow } = useAuth();
   const openAuthPrompt = useAuthPrompt();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -69,27 +67,19 @@ export const BottomNav = () => {
     setIsFeedbackOpen(details.open);
   };
 
-  const handleScenarioRegister = () => {
-    handleActionClose();
-    setIsScenarioRegisterOpen(true);
-  };
-
-  const handleScenarioRegisterOpenChange = (details: { open: boolean }) => {
-    setIsScenarioRegisterOpen(details.open);
-  };
-
   const handleShare = useCallback(async () => {
     shouldRestoreFocusRef.current = false;
     close();
+    clearOperation(SHARE_OPERATION);
     try {
       const result = await shareCurrentPage();
       if (result === 'clipboard') {
-        addMessage('success', 'リンクをコピーしました');
+        addMessage('success', 'リンクをコピーしました', SHARE_OPERATION);
       }
     } catch {
-      addMessage('danger', 'シェアに失敗しました');
+      addMessage('danger', 'シェアに失敗しました', SHARE_OPERATION);
     }
-  }, [close, addMessage]);
+  }, [close, addMessage, clearOperation]);
 
   const handleScroll = useCallback(() => {
     const currentY = window.scrollY;
@@ -222,7 +212,6 @@ export const BottomNav = () => {
               isAuthenticated={isAuthenticatedNow}
               onClose={handleActionClose}
               onFeedbackOpen={handleFeedbackOpen}
-              onScenarioRegister={handleScenarioRegister}
               onShare={handleShare}
             />
           </section>
@@ -246,10 +235,6 @@ export const BottomNav = () => {
       <FeedbackModal
         open={isFeedbackOpen}
         onOpenChange={handleFeedbackOpenChange}
-      />
-      <ScenarioRegisterDialog
-        open={isScenarioRegisterOpen}
-        onOpenChange={handleScenarioRegisterOpenChange}
       />
     </>
   );

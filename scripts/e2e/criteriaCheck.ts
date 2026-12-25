@@ -23,7 +23,7 @@ const shown = files.filter(
   ({ file }) => targets.size === 0 || targets.has(basename(file)),
 );
 
-for (const { file, legacy, count, counts } of shown) {
+for (const { file, legacy, criteriaCount, decisionCount, counts } of shown) {
   const name = basename(file);
   if (legacy) {
     process.stdout.write(
@@ -32,7 +32,9 @@ for (const { file, legacy, count, counts } of shown) {
     continue;
   }
   const summary = [...counts].map(([key, n]) => `${key}=${n}`).join(' ');
-  process.stdout.write(`- ${name}: ${count} 件（${summary}）\n`);
+  process.stdout.write(
+    `- ${name}: criteria ${criteriaCount} 件・decisions ${decisionCount} 件（${summary}）\n`,
+  );
 }
 
 const messages = problems
@@ -45,7 +47,6 @@ const messages = problems
   .map(({ file, line, message }) => `${basename(file)}:${line} ${message}`);
 for (const name of targets) {
   if (shown.some(({ file }) => basename(file) === name)) continue;
-  process.stdout.write(`- ${name}: 0 件（）\n`);
   messages.push(`${name}: ${REQUIREMENTS_DIR} に無い`);
 }
 

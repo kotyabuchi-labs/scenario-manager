@@ -2,7 +2,7 @@ import {
   AuthRetryableFetchError,
   AuthSessionMissingError,
 } from '@supabase/supabase-js';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -237,13 +237,16 @@ describe('アカウントの欄', () => {
         await screen.findByText(/^ログアウトに失敗しました/),
       ).toBeVisible();
       expect(nickname()).toHaveValue('あかね');
-      vi.mocked(logout).mockRejectedValue(new Error('Failed to fetch'));
+      const retry = Promise.withResolvers<never>();
+      vi.mocked(logout).mockReturnValue(retry.promise);
       await user.click(button);
       await waitFor(() =>
-        expect(screen.getAllByText(/^ログアウトに失敗しました/)).toHaveLength(
-          2,
-        ),
+        expect(screen.queryByText(/^ログアウトに失敗しました/)).toBeNull(),
       );
+      await act(async () => retry.reject(new Error('Failed to fetch')));
+      expect(
+        await screen.findByText(/^ログアウトに失敗しました/),
+      ).toBeVisible();
       expect(logout).toHaveBeenCalledTimes(2);
     },
   );

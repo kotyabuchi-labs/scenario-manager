@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: '既定',
   args: {
-    selectedDates: [new Date(2026, 11, 6)],
+    selectedDates: [new Date('2026-12-06T00:00+09:00')],
     onSelect: () => {},
     disabled: [],
     days: {

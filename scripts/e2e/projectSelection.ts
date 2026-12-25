@@ -158,12 +158,10 @@ export const projectSelection = (input: {
     throw new Error('直接関係だけの選択にappの登録は指定できません。');
   if (!requirements.some(({ kind }) => kind === 'business'))
     throw new Error('実行対象の業務登録がありません。');
-  const allowedExtraTests = runsLegacy ? fullPlan.allowedExtraTests : [];
   if (runsLegacy) {
-    const keys = new Set([
-      ...appRows.map(({ profile, test }) => legacyKey(profile, test)),
-      ...allowedExtraTests.map(({ legacy }) => legacy.key),
-    ]);
+    const keys = new Set(
+      appRows.map(({ profile, test }) => legacyKey(profile, test)),
+    );
     for (const group of legacy.groups) {
       if (!group.testKeys.some((key) => keys.has(key))) continue;
       if (group.testKeys.some((key) => !keys.has(key)))
@@ -178,7 +176,6 @@ export const projectSelection = (input: {
   const plan = verificationPlanSchema.parse({
     schemaVersion: 1,
     requirements,
-    allowedExtraTests,
   });
   return {
     plan,
@@ -188,7 +185,6 @@ export const projectSelection = (input: {
       .filter(({ kind }) => kind !== 'business')
       .map(({ key }) => key)
       .sort(),
-    legacyExtraKeys: allowedExtraTests.map(({ key }) => key).sort(),
     reasons,
     selectionDigest: digestVerificationPlan(plan),
   };

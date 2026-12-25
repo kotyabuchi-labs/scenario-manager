@@ -33,7 +33,7 @@
 
 | # | 項目 | アイコン | アクション | 認証 |
 |---|------|---------|----------|------|
-| 1 | シナリオ登録 | `BookOpenText` | ScenarioRegisterDialog表示（手動/インポート選択） | 必須 |
+| 1 | シナリオ登録 | `BookOpenText` | `/scenarios/new` へ遷移 | 必須 |
 | 2 | セッション募集 | `CalendarPlus` | `/sessions/new` へ遷移 | 必須 |
 | 3 | シナリオ検索 | `MagnifyingGlass` | 検索モーダル表示 | 不要 |
 | 4 | シェア | `ShareNetwork` | URLコピー / Web Share API | 不要 |
@@ -85,10 +85,7 @@
 
 ### 2.5 シナリオ登録
 
-- 既存の `ScenarioRegisterDialog` を再利用
-- 2つの選択肢を表示:
-  - 「手動で入力」→ `/scenarios/new`
-  - 「URLからインポート」→ `/scenarios/import`
+[requirements-scenarios-new.md](requirements-scenarios-new.md) の `scenarios.new.entry.quick-action-to-form`
 
 ### 2.6 セッション募集
 
@@ -214,7 +211,7 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 - [ ] シナリオ検索: 文字入力で結果が表示される
 - [ ] シナリオ検索: 結果タップでシナリオ詳細に遷移する
 - [ ] シェア（デスクトップ）: URLがクリップボードにコピーされる
-- [ ] シナリオ登録: ダイアログが表示される
+- [ ] シナリオ登録: `/scenarios/new` に遷移する
 - [ ] セッション募集: `/sessions/new` に遷移する
 - [ ] フィードバック: FeedbackModalが表示される
 
@@ -251,7 +248,7 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 
 - Speed Dial FABコンポーネント
 - 5項目のメニュー（認証状態による出し分け）
-- シナリオ登録（既存ダイアログ再利用）
+- シナリオ登録（ページ遷移）
 - セッション募集（ページ遷移）
 - フィードバック（既存モーダル再利用）
 - シェア（URLコピー + Web Share API）

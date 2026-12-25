@@ -35,7 +35,7 @@ export const ABOUT_FEATURES = [
 export const ABOUT_SECTIONS = {
   features: { id: 'sec-what', label: 'できること' },
   contact: { id: 'sec-contact', label: 'ご意見・不具合の報告' },
-  privacy: { id: 'sec-privacy', label: 'プライバシー' },
+  policies: { id: 'sec-policies', label: '利用規約とプライバシー' },
   copyright: { id: 'sec-copyright', label: '権利表記' },
 } as const;
 
@@ -47,8 +47,8 @@ export const ABOUT_INTRO =
 export const ABOUT_FEEDBACK =
   '要望や不具合は「みんなのフィードバック」から送れます。同じ要望には投票でき、対応の状況もそこで確かめられます。';
 
-export const ABOUT_PRIVACY =
-  '集める情報と使いみち、削除を求める方法を、プライバシーポリシーにまとめています。';
+export const ABOUT_POLICIES =
+  '利用の条件と禁止していることは利用規約に、集める情報と使いみち、削除を求める方法はプライバシーポリシーにまとめています。';
 
 export const ABOUT_RIGHTS_NOTE =
   '各シナリオの著作権は、それぞれの作者に帰属します。ゲームシステム名は各権利者の商標または登録商標です。';

@@ -69,7 +69,7 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
 
 - シナリオ1件の詳細の中身と、詳細を開いたときの見出しへのフォーカス（[requirements-scenarios-detail.md](requirements-scenarios-detail.md)）
 - お気に入りの保存の約束（本人だけが保存できる・1利用者1シナリオ1件・再読み込みで残る・失敗したときの表示）。[requirements-scenarios-detail.md](requirements-scenarios-detail.md) の `scenarios.detail.favorite.*`・`scenarios.detail.error.favorite-reverts`
-- 0件のときの「シナリオを登録する」から先のシナリオの登録と取り込み（[requirements-scenario-new.md](requirements-scenario-new.md)）
+- 0件のときの「シナリオを登録する」から先のシナリオの登録（[requirements-scenarios-new.md](requirements-scenarios-new.md)）
 - ホームや FAB のクイック検索（[requirements-fab-redesign.md](requirements-fab-redesign.md)）
 - セッション作成でシナリオを選ぶときの検索（[requirements-session-flow.md](requirements-session-flow.md)）
 
@@ -140,8 +140,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 0件の表示で「条件をリセット」を押すと、検索欄と絞り込みの条件がすべて外れ、条件なしの一覧が表示される
 - id: scenarios.browse.list.empty-register
   kind: behavior
-  status: active
+  status: retired
   statement: 0件の表示で「シナリオを登録する」を押すと、「シナリオを登録」のダイアログが開く
+- id: scenarios.browse.list.empty-register-to-form
+  kind: behavior
+  status: active
+  statement: 0件の表示で「シナリオを登録する」を押すと、登録の画面に移る
 ```
 
 ### 5.2 検索欄

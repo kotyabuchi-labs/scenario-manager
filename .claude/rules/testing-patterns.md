@@ -36,7 +36,7 @@ PC だけ・スマホだけの画面の isolated の test は、`e2e/projectTags
 - E2E・統合テストは、専用の環境を作る上のコマンドからだけ流す。`.env` の接続先（本番の Supabase）でアプリを起動してテストを流す設定やコマンド、`.env` の鍵で DB に接続するテスト用のヘルパーを足さない（以前の `test:e2e` は本番にテスト用のデータを書き込んでいた）。旧 E2E の設定（`playwright.legacy-local.config.ts`）を直接指定しても、専用の環境の外では globalSetup（`scripts/e2e/legacySetup.ts`）が止める。
 - `quality:changed` の `test:e2e-tools` は、差分が `src/`・`docs/` だけ（src の削除・リネーム、依存の入力の変更、`styled-system/` 以外の版管理外の入力を除く）なら、`src/` を読むと宣言したテスト（`scripts/e2e/e2eToolsSourceReaders.ts` の `SOURCE_READING_TESTS`）と、変えたファイルを import でたどるテストに絞る（`vitest related`）。ほかの差分・`--all`・空の差分は全件。receipt の `e2eTools.scope` で区別し、絞った成功を全件の成功と扱わない。CI は常に全件。リポジトリのルートを参照する e2e-tools のテストを足したら、同じファイルの2つの一覧のどちらかに理由を添えて載せる（載せないとテストが落ちる）。
 - `test-results/quality/changed.json` は最新品質サマリー。照合にはunique ID配下のplan/receipt/inputs-start/inputs-endを使い、latestの成功を流用しない。
-- skip/fixme/xfail/retry後成功/中断/登録不足/cleanup不足は必須caseの成功にしない。legacyの既存例外は明示目録の一致だけを確認し、requiredの成功件数に混ぜない。deferred-liveと旧integrationは未実行として残す。
+- skip/fixme/xfail/retry後成功/中断/登録不足/cleanup不足は必須caseの成功にしない（共有 seed の app suite も同じ）。旧integrationは未実行として残す。
 - docs-onlyは独立NoOp証明が成立した場合だけ許す。unknownな変更や未解決の依存は全requiredへ戻し、未検証領域の存在を表示する。
 - hookの台帳検査はindexのJSONだけが対象。未stageのtestやTS型検査をcommit内容の証明にしない。通常の `git add` → `git commit` を使う。別indexを使うpath限定commitは明示的に拒否する。CIの全体ゲートは省略しない。
 
@@ -72,7 +72,7 @@ UIリデザインで**最も壊れるのがセレクタ**。次を守ると stal
 ## 4. 外部ネットワーク依存テスト
 
 - **Server Action 経由のサーバー側 fetch は `page.route()` で傍受できない**（ブラウザ層ではないため）。
-- 外部サイト（TALTO/BOOTH）にアクセスするテストは、既定の実行に入れない。既定の決定論性と外部非依存を保つため。`import.spec.ts` の Tier2・Tier3 は台帳で `deferred-live` とし、どのコマンドも流さない（実際のサイトでの解析は手で確かめる）。
+- 外部サイトにアクセスするテストは、既定の実行に入れない。既定の決定論性と外部非依存を保つため。
 
 ---
 

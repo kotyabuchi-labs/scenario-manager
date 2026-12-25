@@ -60,7 +60,7 @@ describe('ScenarioForm', () => {
 
     expect(submit).not.toHaveAttribute('aria-disabled');
     expect(status).toBeEmptyDOMElement();
-    expect(submit).toHaveAccessibleDescription('必須項目はすべて入力済みです');
+    expect(submit).toHaveAccessibleDescription(/^必須項目はすべて入力済みです/);
     expect(toc.getByRole('link', { name: '完了基本必須' })).toBeInTheDocument();
   });
 
@@ -98,15 +98,12 @@ describe('ScenarioForm', () => {
     });
   });
 
-  it('シナリオ一覧と配布ページの読み込み画面へのリンクを表示する', () => {
+  it('シナリオ一覧へのリンクを表示する', () => {
     render(<ScenarioForm systems={systems} tags={tags} />);
 
     expect(screen.getByRole('link', { name: 'キャンセル' })).toHaveAttribute(
       'href',
       '/scenarios',
     );
-    expect(
-      screen.getByRole('link', { name: 'URLから読み込む' }),
-    ).toHaveAttribute('href', '/scenarios/import');
   });
 });

@@ -837,13 +837,14 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "作成者と GM が進行中のセッションを1000文字の完了メモを付けて完了にすると、COMPLETED になり、完了日時と完了メモが残る。参加者とリンクの行は変わらず、詳細と一覧を再検証する。",
+        "layers": ["browser", "integration"],
+        "expectation": "作成者と GM が進行中のセッションを1000文字の完了メモを付けて完了にすると、COMPLETED になり、完了日時と完了メモが残る。参加者とリンクの行は変わらず、詳細と一覧を再検証する。確定した日程のいちばん早い開始時刻を過ぎた募集中と準備中のセッションは、定期処理の関数で進行中になり、そのまま完了にできる。開始前・日程が未定・完了・中止のセッションは変わらない。ブラウザーでは、作成者でもあるGMがメモを付けずに完了にしたあと、GMと参加者の履歴の両方にそのセッションが出ることを確認する。",
         "basis": [
           ".claude/requirements/requirements-sessions-detail.md",
           "src/app/(main)/sessions/[id]/actions.ts",
           "src/app/(main)/sessions/[id]/adapter.ts",
-          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+          "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql",
+          "supabase/migrations/20261224211000_start_due_sessions.sql"
         ],
         "executions": [
           {
@@ -867,6 +868,38 @@
               {
                 "role": "operator",
                 "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

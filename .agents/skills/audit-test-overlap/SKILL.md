@@ -12,7 +12,7 @@ description: Scenario Managerのテストを読み取りだけで棚卸しし、
 ## 候補を拾う
 
 - `e2e/ledger/scenarios/` と `contracts/` から、対象・観点・検査層・実行条件（profile・project・runtime・variant・役割とactor）が同じケースを照合する。このうち複数ケースが参照する組み合わせは候補の手掛かり。検査する操作や期待結果が同じとは限らない。
-- 台帳に紐づく登録だけでは、既存のlegacy extrasや下位テストの重複を拾えない。対象のspec、既存のlegacy目録、page object、beforeEach・fixtureを確認し、同じ画面遷移・検索・初期化を別testごとに行う箇所を探す。
+- 台帳に紐づく登録だけでは、case に結んだ app の登録どうしや下位テストの重複を拾えない。対象のspec、既存のlegacy目録、page object、beforeEach・fixtureを確認し、同じ画面遷移・検索・初期化を別testごとに行う箇所を探す。
 - 近いVitest・Storybook・実DBテストも読み、同じ機能の見た目、業務ルール、実接続を区別する。ファイル名・タイトル・類似コード・同じ要件タグだけで重複と判定しない。
 
 ## 統合できるか見極める

@@ -57,6 +57,18 @@ export const createIntegrationAdminClient = () => {
   );
 };
 
+/** DB の定期処理が呼ぶ関数を、時刻を待たずに動かす。いつ動かすかは environmentCatalog が確かめる。 */
+export const runScheduledFunction = async (
+  name: 'purge_expired_notifications' | 'start_due_sessions',
+) => {
+  const { manifest, serviceRoleKey } = readIntegrationConnection();
+  // 内部の関数なので生成した型には無い
+  const { error } = await createClient(manifest.apiUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  }).rpc(name);
+  expect(error).toBeNull();
+};
+
 /**
  * セッションの通知の作成日時を書き換える。日付で数える制限の境目を確かめるために使う。
  * 利用者には作成日時を変える権限が無いので、管理用の接続で RLS を通さずに書き換える。
@@ -457,21 +469,36 @@ export const integrationTimeBlocks = (
     ).toISOString(),
   }));
 
-/** 拒否試験の旧値は、権限のある利用者JWTによる実RPCで準備・再読取する。 */
+/**
+ * 拒否試験の旧値は、権限のある利用者JWTによる実RPCで準備・再読取する。
+ * RPCは準備中の卓しか確定しないので、ほかの状態の卓は、確定の間だけ準備中にする。
+ */
 export const seedIntegrationSchedule = async (fixture: IntegrationFixture) => {
-  const old = integrationTimeBlocks(fixture.session.timeBlock);
-  const result = await fixture.actors['creator-only'].client.rpc(
+  const { sessionId, creatorId, timeBlock } = fixture.session;
+  const { client } = fixture.actors['creator-only'];
+  const old = integrationTimeBlocks(timeBlock);
+  const {
+    session: { session_phase: phase },
+  } = await fixture.snapshot();
+  const setPhase = async (session_phase: typeof phase) => {
+    const { error } = await client
+      .from('game_sessions')
+      .update({ session_phase })
+      .eq('game_session_id', sessionId);
+    if (!isNil(error)) throw new Error('卓の状態のJWT準備に失敗しました');
+  };
+  if (phase !== 'PREPARATION') await setPhase('PREPARATION');
+  const result = await client.rpc(
     'replace_confirmed_schedule_time_blocks',
-    scheduleRpcArguments(
-      fixture.session.sessionId,
-      fixture.session.creatorId,
-      old,
-    ),
+    scheduleRpcArguments(sessionId, creatorId, old),
   );
   if (!isNil(result.error)) throw new Error('旧確定枠のJWT準備に失敗しました');
+  if (phase !== 'PREPARATION') await setPhase(phase);
   const snapshot = await fixture.snapshot();
-  // recruiting phaseを拒否するAction試験でも、RPC自体にはphase制約を追加しない
-  if (snapshot.blocks.length !== old.length)
+  if (
+    snapshot.blocks.length !== old.length ||
+    snapshot.session.session_phase !== phase
+  )
     throw new Error('旧確定枠の再読取が一致しません');
   return snapshot;
 };

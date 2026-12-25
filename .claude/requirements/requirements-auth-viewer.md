@@ -32,7 +32,7 @@
 - 利用者を確認できない理由の分け方と、理由ごとの文言
 - ログインを必要とするデータの取得の応答
 - 障害のときの初回の登録のダイアログの扱い
-- シナリオとセッションの作成ページ・シナリオの読み込みページ・シナリオの詳細で、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
+- シナリオとセッションの作成ページ・シナリオの詳細で、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
 
 ### 範囲外
 
@@ -75,7 +75,7 @@
   statement: 認証または利用者情報の取得に失敗した利用者がシナリオかセッションの作成ページを開くと、ログインの案内も入力欄も出ず、利用者を確認できなかった旨と再試行が表示される
 - id: auth.viewer.import-page-unavailable
   kind: behavior
-  status: active
+  status: retired
   statement: 認証または利用者情報の取得に失敗した利用者がシナリオを配布ページから読み込むページを開くと、ログインの案内も URL の欄も出ず、利用者を確認できなかった旨と再試行が表示される
 - id: auth.viewer.scenario-detail-unavailable
   kind: behavior
@@ -121,7 +121,7 @@
     - 未ログインの人と同じ表示にする: 関係者に限定公開のセッションが見つからないと伝えることにもなる
 - id: auth.decision.viewer-reason-after-failure
   status: accepted
-  decision: お気に入り・プレイ済み・通知の既読の保存に失敗し、理由が利用者の確認にあるときは、「〇〇できませんでした」に続けて理由を出す
+  decision: お気に入り・プレイ済み・通知の既読・プロフィール・Discord DM通知の設定の保存に失敗し、理由が利用者の確認にあるときは、「〇〇できませんでした」に続けて理由を出す
   reason: ログインが切れているときに原因が分からず、同じ操作を繰り返すことになるため。スケジュールの保存と日程の確定の失敗の表示と同じ形にそろえる
 ```
 

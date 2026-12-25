@@ -71,6 +71,9 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'confirmed-player': 'confirmed-player',
   },
   'scenario-create-saves': { 'creator-only': 'creator-only' },
+  'scenario-create-atomic': { 'creator-only': 'creator-only' },
+  'scenario-create-limit': { 'creator-only': 'creator-only' },
+  'scenario-create-limit-moderator': { 'creator-only': 'creator-only' },
   'scenario-create-guest': { anonymous: 'anonymous' },
   'scenario-image-upload': { 'creator-only': 'creator-only' },
   'scenario-create-duplicate': { 'creator-only': 'creator-only' },
@@ -147,6 +150,8 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   },
   'session-detail-seats': { 'creator-only': 'creator-only' },
   'session-detail-scenario-phase': { 'creator-only': 'creator-only' },
+  'session-phase-transitions': { 'creator-only': 'creator-only' },
+  'session-phase-auto-start': { 'creator-only': 'creator-only' },
   'session-detail-stale': { 'keeper-only': 'keeper-only' },
   'session-cancel-ended': { 'creator-only': 'creator-only' },
   'session-detail-invalid-input': { 'creator-only': 'creator-only' },
@@ -156,6 +161,13 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-apply-once': { 'confirmed-player': 'confirmed-player' },
   'session-close-keeps-pending': { 'creator-only': 'creator-only' },
   'session-withdraw-phase': { 'confirmed-player': 'confirmed-player' },
+  'session-approve-role-changed': { 'creator-only': 'creator-only' },
+  'session-keeper-approval': { 'creator-only': 'creator-only' },
+  'session-keeper-replaced': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-keeper-replaced-creator': { 'creator-only': 'creator-only' },
   'session-review-phase': {
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',
@@ -170,6 +182,38 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-self-confirm-denied': { outsider: 'outsider' },
   'session-review-seats': { 'creator-only': 'creator-only' },
   'session-review-unlimited': { 'creator-only': 'creator-only' },
+  'session-schedule-submit': {
+    'creator-only': 'creator-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-submit-guest': { anonymous: 'anonymous' },
+  'session-schedule-submit-non-member': { outsider: 'outsider' },
+  'session-schedule-submit-others-denied': {
+    'creator-only': 'creator-only',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-submit-phase': { 'confirmed-player': 'confirmed-player' },
+  'session-schedule-read-guest': { anonymous: 'anonymous' },
+  'session-schedule-read-non-member': { outsider: 'outsider' },
+  'session-schedule-withdrawn-kept': { 'confirmed-player': 'confirmed-player' },
+  'session-schedule-deleted-with-owner': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-guest': { anonymous: 'anonymous' },
+  'session-schedule-confirm-non-manager': {
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-phase': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-schedule-confirm-date': { 'creator-only': 'creator-only' },
+  'session-schedule-grid-atomic': { 'creator-only': 'creator-only' },
+  'session-schedule-submit-conflict': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-schedule-confirm-conflict': { 'creator-only': 'creator-only' },
 };
 
 /** case・variant に対応する、役割と actor の組を返す。台帳の execution の actorBindings と比べる。 */

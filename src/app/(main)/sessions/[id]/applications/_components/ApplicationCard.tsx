@@ -19,7 +19,10 @@ import { Card } from '@/components/elements/card/card';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
 import type { Route } from 'next';
-import type { ApplicationWithUser } from '../interface';
+import type {
+  ApplicationSessionSummary,
+  ApplicationWithUser,
+} from '../interface';
 
 type ApplicationCardProps = {
   application: ApplicationWithUser;
@@ -30,9 +33,15 @@ type ApplicationCardProps = {
   isPlayerSeatFull?: boolean;
   /** 承認・拒否を受け付けるセッションか（完了・中止では受け付けない） */
   canReview: boolean;
+  /** 今の GM。GM の枠の申請を承認する前に、入れ替わることを確かめる */
+  keeper: ApplicationSessionSummary['keeper'];
   onStatusChange?: (userId: string, status: 'CONFIRMED' | 'REJECTED') => void;
   onSucceeded?: (message: string) => void;
 };
+
+// 送ったあとに応答を受け取れず、保存されたか分からないとき
+const UNKNOWN_OUTCOME =
+  '結果を確認できませんでした。ページを再読み込みして、申請の状態を確かめてください';
 
 /** 申請者・申請文と、承認待ちなら承認・拒否の操作を表示する。 */
 export const ApplicationCard = ({
@@ -41,6 +50,7 @@ export const ApplicationCard = ({
   optimisticStatus,
   isPlayerSeatFull = false,
   canReview,
+  keeper,
   onStatusChange,
   onSucceeded,
 }: ApplicationCardProps) => {
@@ -48,6 +58,7 @@ export const ApplicationCard = ({
   const errorId = useId();
   const [error, setError] = useState<string | null>(null);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [isReplaceDialogOpen, setIsReplaceDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const cardRef = useRef<HTMLElement>(null);
 
@@ -62,31 +73,45 @@ export const ApplicationCard = ({
   const displayName = user.nickname || user.userName;
   const isApproveBlocked = participantType === 'PLAYER' && isPlayerSeatFull;
 
+  const replacedKeeper =
+    participantType === 'KEEPER' && keeper?.userId !== userId ? keeper : null;
+
   const run = (
     status: 'CONFIRMED' | 'REJECTED',
-    action: typeof approveApplicationAction,
+    action: () => ReturnType<typeof approveApplicationAction>,
     successMessage: string,
   ) => {
     setError(null);
     startTransition(async () => {
       onStatusChange?.(userId, status);
-      const result = await action(sessionId, userId);
-      if (!result.success) {
-        setError(result.error.message);
-        return;
+      try {
+        const result = await action();
+        if (!result.success) {
+          setError(result.error.message);
+          return;
+        }
+        markSessionListsDirty();
+        onSucceeded?.(successMessage);
+      } catch {
+        setError(UNKNOWN_OUTCOME);
       }
-      markSessionListsDirty();
-      onSucceeded?.(successMessage);
     });
   };
 
   const handleApprove = () => {
-    if (isApproveBlocked || isPending) return;
+    if (isPending) return;
+    setIsReplaceDialogOpen(false);
     run(
       'CONFIRMED',
-      approveApplicationAction,
+      () => approveApplicationAction(sessionId, userId, participantType),
       `${displayName}さんの申請を承認しました`,
     );
+  };
+
+  const handleApproveClick = () => {
+    if (isApproveBlocked || isPending) return;
+    if (isNil(replacedKeeper)) handleApprove();
+    else setIsReplaceDialogOpen(true);
   };
 
   const handleReject = () => {
@@ -94,7 +119,7 @@ export const ApplicationCard = ({
     setIsRejectDialogOpen(false);
     run(
       'REJECTED',
-      rejectApplicationAction,
+      () => rejectApplicationAction(sessionId, userId),
       `${displayName}さんの申請を拒否しました`,
     );
   };
@@ -159,7 +184,7 @@ export const ApplicationCard = ({
               type="button"
               size="sm"
               className="group"
-              onClick={handleApprove}
+              onClick={handleApproveClick}
               aria-disabled={isApproveBlocked || isPending || undefined}
               aria-describedby={isApproveBlocked ? noteId : undefined}
               aria-label={`${displayName}の申請を承認する`}
@@ -194,6 +219,17 @@ export const ApplicationCard = ({
           onOpenChange={({ open }) => setIsRejectDialogOpen(open)}
           onConfirm={handleReject}
         />
+        {isNil(replacedKeeper) ? null : (
+          <ConfirmDialog
+            tone="negative"
+            open={isReplaceDialogOpen}
+            title="GMが入れ替わります"
+            description={`今のGMの${replacedKeeper.nickname || replacedKeeper.userName}さんは参加から外れ、${displayName}さんが新しいGMになります。`}
+            confirmLabel="承認する"
+            onOpenChange={({ open }) => setIsReplaceDialogOpen(open)}
+            onConfirm={handleApprove}
+          />
+        )}
       </article>
     </Card>
   );

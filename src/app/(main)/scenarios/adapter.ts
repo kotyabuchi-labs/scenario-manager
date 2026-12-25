@@ -1,7 +1,15 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import {
+  SCENARIO_CREATE_FAILED_MESSAGE,
+  SCENARIO_LIMIT_MESSAGE,
+} from './createFailedMessage';
+import { MINUTES_PER_HOUR } from './playtimeUnits';
+
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
+import { isLimitExceeded } from '@/lib/supabase/limitExceeded';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -25,8 +33,6 @@ type SearchScenariosResult = {
 
 type PreferenceUserId =
   Database['public']['Tables']['user_scenario_preferences']['Row']['user_id'];
-
-const MINUTES_PER_HOUR = 60;
 
 const PREFERENCE_COLUMNS = {
   userId: 'user_id',
@@ -413,59 +419,53 @@ export const checkDistributeUrlDuplicate = async (params: {
   }
 };
 
-/**
- * シナリオを作成する
- */
+/** シナリオとタグを、操作した利用者のものとして1つのトランザクションで保存する。 */
 export const createScenario = async (
   input: CreateScenarioInput,
-  userId: string,
 ): Promise<Result<{ scenarioId: string }>> => {
   try {
     const supabase = await createDbClient();
-
-    const normalizedDistributeUrl = !isNil(input.distributeUrl)
-      ? input.distributeUrl.replace(/\/+$/, '')
-      : null;
-
     const scenarioId = ulid();
+    const {
+      author,
+      description,
+      minPlayer,
+      maxPlayer,
+      minPlaytime,
+      maxPlaytime,
+      scenarioImageUrl,
+      distributeUrl,
+      tagIds,
+    } = input;
 
-    const { error: insertError } = await supabase.from('scenarios').insert({
-      scenario_id: scenarioId,
-      name: input.name,
-      scenario_system_id: input.scenarioSystemId,
-      handout_type: input.handoutType,
-      author: input.author ?? null,
-      description: input.description ?? null,
-      min_player: input.minPlayer ?? null,
-      max_player: input.maxPlayer ?? null,
-      min_playtime: input.minPlaytime ?? null,
-      max_playtime: input.maxPlaytime ?? null,
-      scenario_image_url: input.scenarioImageUrl ?? null,
-      distribute_url: normalizedDistributeUrl,
-      created_by_id: userId,
-      source_type: input.sourceType ?? 'manual',
-      source_url: input.sourceUrl ?? null,
-      source_fetched_at: input.sourceFetchedAt ?? null,
+    const { error } = await supabase.rpc('create_scenario', {
+      p_scenario_id: scenarioId,
+      p_name: input.name,
+      p_scenario_system_id: input.scenarioSystemId,
+      p_handout_type: input.handoutType,
+      ...(isNil(author) ? {} : { p_author: author }),
+      ...(isNil(description) ? {} : { p_description: description }),
+      ...(isNil(minPlayer) ? {} : { p_min_player: minPlayer }),
+      ...(isNil(maxPlayer) ? {} : { p_max_player: maxPlayer }),
+      ...(isNil(minPlaytime) ? {} : { p_min_playtime: minPlaytime }),
+      ...(isNil(maxPlaytime) ? {} : { p_max_playtime: maxPlaytime }),
+      ...(isNil(scenarioImageUrl)
+        ? {}
+        : { p_scenario_image_url: scenarioImageUrl }),
+      ...(isNil(distributeUrl)
+        ? {}
+        : { p_distribute_url: distributeUrl.replace(/\/+$/, '') }),
+      p_tag_ids: tagIds,
     });
-
-    if (insertError) {
-      return err(new Error(insertError.message));
-    }
-
-    // タグがある場合は紐付け
-    if (!isNil(input.tagIds) && input.tagIds.length > 0) {
-      await supabase.from('scenario_tags').insert(
-        input.tagIds.map((tagId) => ({
-          scenario_id: scenarioId,
-          tag_id: tagId,
-        })),
-      );
-    }
-
-    return ok({ scenarioId });
+    if (isNil(error)) return ok({ scenarioId });
+    return err(
+      isLimitExceeded(error)
+        ? userFacingError(SCENARIO_LIMIT_MESSAGE)
+        : new Error(error.message),
+    );
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('シナリオの作成に失敗しました'),
+      e instanceof Error ? e : new Error(SCENARIO_CREATE_FAILED_MESSAGE),
     );
   }
 };

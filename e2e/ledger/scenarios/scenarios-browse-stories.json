@@ -182,21 +182,6 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:8216ceb4e7748e5b2e1b9f62cea49f06faa2d2f3ed5152300a8a9be9408cfcab",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:4242828dacb7ad6947fbc21ba3b9989b13fc6989c98cc5c07a8632e55a12d3e0",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:d5b183dce4a986c83e9c2e0d20234c10a3d9b1801906ff57badced78742640d9",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
             "target": "surface:279a8887d0b13babe5e9054fbf245223dfe289f6ea98cf76b59e49c4d7344007",
             "aspect": "render",
             "layer": "storybook"
@@ -210,6 +195,11 @@
             "target": "surface:ecdbdceb646496307a5a29e0aea6a511f1e8cc3ccd09721757d7c1cf4fb37633",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:0e6f4392f83b3b293790ab1f41fd6fd59c0585716f4e81e82d09ad08d2641473",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [
@@ -221,7 +211,8 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.browse.list.empty-register-to-form"]
       },
       {
         "caseId": "storybook-scenarios-browse-sheet",

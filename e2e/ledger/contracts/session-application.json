@@ -131,6 +131,70 @@
                 "actor": "confirmed-player"
               }
             ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
           }
         ]
       },
@@ -277,7 +341,7 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "所有fixture内の本人のPENDINGを複合キーで削除し、新規リクエストで消失を確認する。主催者と承認済み参加者の行、親のphaseと募集席を保持し、成功時だけ詳細path再検証を1回要求する。ブラウザーでは通常の取消後に両contextを再読込し、申請導線の復帰と管理一覧の該当カード消失を確認する。通知のfixtureでは、承認前の申請の取り下げでどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "expectation": "所有fixture内の本人のPENDINGを複合キーで削除し、新規リクエストで消失を確認する。主催者と承認済み参加者の行、親のphaseと募集席を保持し、成功時だけ詳細path再検証を1回要求する。ブラウザーでは通常の取消後に両contextを再読込し、申請導線の復帰と管理一覧の該当カード消失を確認する。通知のfixtureでは、承認前の申請の取り下げでどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。通しの流れでは、プレイヤーが公開募集の画面から申請を取り消すと申請管理から消え、同じ募集にもう一度申請できることを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.no-notice-on-application-withdrawal",
           "docs/plans/e2e-ledger-rollout.md#step-6-1-契約と専用fixtureを追加",
@@ -338,6 +402,38 @@
             "actorBindings": [
               {
                 "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
                 "actor": "applicant"
               }
             ]
@@ -438,13 +534,14 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。",
+        "expectation": "PUBLIC/RECRUITINGの所有卓で、作成者が申請者のPLAYER/PENDINGを承認すると、その行がCONFIRMEDになりapproved_atが付く。申請者の新規リクエストからの再取得、他参加者行の保持、残りの席の1減少、申請一覧と詳細pathの再検証を確認する。Action境界の観測とする。通知のfixtureでは、日程が確定したセッションの承認で申請者に申請が承認された通知（APPLICATION_APPROVED）が、日程が調整中のセッションの承認でスケジュールの提出の依頼（SCHEDULE_REQUESTED_ON_APPROVAL）だけがそれぞれ1件でき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。GM の枠の申請を承認すると申請者がセッションの GM になる。前の GM がいれば入れ替わり、参加していればその参加が辞退済みになって、交代の通知（KEEPER_REPLACED）が前の GM に1件できる。前の GM が自分で承認したときは通知を作らず、どちらでも辞退の通知は作らない。前の GM が作成者なら主催者のまま残る。ほかの GM の枠の参加者は残る。2件を同時に承認しても、GM は1人だけになる。ブラウザーでは、主催者が申請管理で承認したあと、申請者に承認の通知が届き、通知から開いた画面で参加者としてスケジュールを提出できることを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.application-approved",
           ".claude/requirements/requirements-notifications.md#notifications.create.schedule-requested-on-approval",
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",
-          "src/app/(main)/sessions/participantAdapter.ts:182"
+          "src/app/(main)/sessions/participantAdapter.ts:182",
+          "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
         ],
         "executions": [
           {
@@ -526,17 +623,50 @@
                 "actor": "keeper-only"
               }
             ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
           }
         ]
       },
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "承認できるのは作成者とGMだけ。作成者の承認は成功し、匿名はログイン要求、非参加者・申請者本人・承認済み参加者は権限なしで拒否する。拒否時は申請・参加行・親状態を保持し、再検証を要求しない。Action境界の観測とする。",
+        "expectation": "承認できるのは作成者とGMだけ。作成者の承認は成功し、匿名はログイン要求、非参加者・申請者本人・承認済み参加者は権限なしで拒否する。拒否時は申請・参加行・親状態を保持し、再検証を要求しない。Action境界の観測とする。GM が入れ替わったあとは、作成者でない前の GM を権限なしで拒否し、申請は申請中のまま残る。申請者が自分の申請を直接書き換えて、確定や別の枠に変えることも拒否する。",
         "basis": [
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",
-          "src/app/(main)/sessions/participantAdapter.ts:182"
+          "src/app/(main)/sessions/participantAdapter.ts:182",
+          "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
         ],
         "executions": [
           {
@@ -616,7 +746,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "形の正しくないセッションIDと申請者IDを、認証と更新の前に理由別に拒否し、申請・参加行・親状態を保持して再検証を要求しない。",
+        "expectation": "形の正しくないセッションIDと申請者IDを、認証と更新の前に理由別に拒否し、申請・参加行・親状態を保持して再検証を要求しない。主催者が画面で見ていた枠と申請の枠が違うときは、枠が変わったことを理由に拒否し、申請は申請中のまま残る。",
         "basis": [
           "docs/plans/notifications.md#step-7-1-approveapplicationaction-の契約とテスト",
           "src/app/(main)/sessions/[id]/applications/actions.ts:23",
@@ -671,7 +801,7 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。辞退後の提出済みスケジュールの削除はbest-effortで、fixtureに提出が無いため観測しない。Action境界の観測とする。通知のfixtureでは、確定した参加者の辞退でセッションの作成者と作成者でないGMに辞退の通知（PARTICIPANT_WITHDRAWN）が1件ずつでき、GMの辞退では作成者にだけできてGM本人にはできず、承認前の申請者の辞退ではどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。作成者でないGMが辞退すると、セッションのkeeper_idが空になり、辞退した人はGMの枠の申請を承認できず、作成者は承認できることを確認する。確定したGMの行が消えたときもkeeper_idが空になる。辞退の前に、GM本人のJWTではセッションの作成者とGMの列を変えられないことを確認する。",
+        "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。提出済みのスケジュールは削除せずに残す。Action境界の観測とする。通知のfixtureでは、確定した参加者の辞退でセッションの作成者と作成者でないGMに辞退の通知（PARTICIPANT_WITHDRAWN）が1件ずつでき、GMの辞退では作成者にだけできてGM本人にはできず、承認前の申請者の辞退ではどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。作成者でないGMが辞退すると、セッションのkeeper_idが空になり、辞退した人はGMの枠の申請を承認できず、作成者は承認できることを確認する。確定したGMの行が消えたときもkeeper_idが空になる。辞退の前に、GM本人のJWTではセッションの作成者とGMの列を変えられないことを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.no-notice-on-application-withdrawal",
           ".claude/requirements/requirements-notifications.md#notifications.create.participant-withdrawn",

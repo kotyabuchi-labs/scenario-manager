@@ -200,6 +200,21 @@ export const createScenarioCreateActors = async (
   return { 'creator-only': await create('creator-only') };
 };
 
+/** 募集から完了までを通すisolatedのcaseで、GMになる作成者と、参加するプレイヤーの2人を作る。 */
+export const createSessionJourneyActors = async (
+  connection: FixtureConnection,
+  journal: FixtureJournal,
+) => {
+  const { create } = await prepareActorFactory(connection, journal);
+  return {
+    'creator-only': await create('creator-only'),
+    applicant: await create('applicant'),
+  };
+};
+
+type SessionJourneyActors = Awaited<
+  ReturnType<typeof createSessionJourneyActors>
+>;
 type ScenarioCreateActors = Awaited<
   ReturnType<typeof createScenarioCreateActors>
 >;
@@ -221,4 +236,5 @@ export type {
   NotificationActors,
   NotificationInboxActors,
   ScenarioCreateActors,
+  SessionJourneyActors,
 };

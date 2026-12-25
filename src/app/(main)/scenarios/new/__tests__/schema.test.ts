@@ -221,7 +221,7 @@ describe('scenarioFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '最小プレイ人数は1以上で入力してください',
+          '最小プレイ人数は1〜20人で入力してください',
         );
       }
     });
@@ -236,7 +236,7 @@ describe('scenarioFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '最大プレイ人数は20以下で入力してください',
+          '最大プレイ人数は1〜20人で入力してください',
         );
       }
     });
@@ -279,49 +279,49 @@ describe('scenarioFormSchema', () => {
       }
     });
 
-    // SN-22: プレイ時間が0分の場合、エラーメッセージが表示される
-    it('プレイ時間が0分の場合エラー', () => {
+    // SN-22: プレイ時間が59分の場合、エラーメッセージが表示される
+    it('プレイ時間が59分の場合エラー', () => {
       const result = scenarioFormSchema.safeParse({
         ...validInput,
-        minPlaytime: 0,
+        minPlaytime: 59,
       });
 
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '最小プレイ時間は1以上で入力してください',
+          '最小プレイ時間は1〜48時間で入力してください',
         );
       }
     });
 
     // SN-23: プレイ時間が上限を超える場合、エラーメッセージが表示される
-    it('プレイ時間が14401分の場合エラー', () => {
+    it('プレイ時間が2881分の場合エラー', () => {
       const result = scenarioFormSchema.safeParse({
         ...validInput,
-        maxPlaytime: 14401,
+        maxPlaytime: 2881,
       });
 
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '最大プレイ時間は14400以下で入力してください',
+          '最大プレイ時間は1〜48時間で入力してください',
         );
       }
     });
 
-    it('プレイ時間が1分の場合は成功（下限）', () => {
+    it('プレイ時間が1時間の場合は成功（下限）', () => {
       const result = scenarioFormSchema.safeParse({
         ...validInput,
-        minPlaytime: 1,
+        minPlaytime: 60,
       });
 
       expect(result.success).toBe(true);
     });
 
-    it('プレイ時間が14400分の場合は成功（上限）', () => {
+    it('プレイ時間が48時間の場合は成功（上限）', () => {
       const result = scenarioFormSchema.safeParse({
         ...validInput,
-        maxPlaytime: 14400,
+        maxPlaytime: 2880,
       });
 
       expect(result.success).toBe(true);

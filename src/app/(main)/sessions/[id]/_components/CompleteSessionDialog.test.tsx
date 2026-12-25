@@ -1,0 +1,38 @@
+import { startTransition } from 'react';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+
+import { CompleteSessionDialog } from './CompleteSessionDialog';
+
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+
+vi.mock('../actions', () => ({
+  completeSessionAction: vi.fn(async () => ({ success: true, data: null })),
+}));
+
+it('完了したあと詳細の取り直しが続いていても、「あとで」で閉じられる', async () => {
+  mockVisibleClientRects();
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  render(
+    <CompleteSessionDialog
+      open
+      onOpenChange={onOpenChange}
+      sessionId="01ARZ3NDEKTSV4RRFFQ69G5FAV"
+      expectedUpdatedAt="2026-12-13T00:00:00Z"
+      scenarioName="月の裏側"
+      scheduleLabel="12月13日"
+    />,
+  );
+  // 詳細の取り直しのように、完了の保存と同時に進む transition。終わるまで完了の保存も処理中のままになる。
+  const refresh = Promise.withResolvers<void>();
+  startTransition(() => refresh.promise);
+
+  await user.click(screen.getByRole('button', { name: '完了する' }));
+  const result = within(await screen.findByRole('dialog', { name: '完了' }));
+  await user.click(result.getByRole('button', { name: 'あとで' }));
+
+  expect(onOpenChange).toHaveBeenCalledWith({ open: false });
+  await act(async () => refresh.resolve());
+});

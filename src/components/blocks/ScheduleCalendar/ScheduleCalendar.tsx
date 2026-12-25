@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext } from 'react';
+import { createContext, useContext } from 'react';
 import { DayButton, DayPicker } from 'react-day-picker';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 import { format } from 'date-fns';
@@ -9,6 +9,7 @@ import { ja } from 'date-fns/locale';
 import * as styles from './styles';
 
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { JST_TIME_ZONE, jst } from '@/lib/jst';
 
 import type { ComponentProps } from 'react';
 
@@ -93,7 +94,7 @@ const CalendarDayButton = ({
   const days = useContext(CalendarDaysContext);
   const content = modifiers.outside
     ? undefined
-    : days?.[format(day.date, 'yyyy-MM-dd')];
+    : days?.[format(day.date, 'yyyy-MM-dd', jst)];
   const level = content?.level ?? 0;
   const lines = content?.lines ?? [];
   const background =
@@ -101,7 +102,7 @@ const CalendarDayButton = ({
       ? styles.calendar_emptyDay
       : styles.calendarLevel({ level });
   const label = content
-    ? `${format(day.date, 'M月d日')}${modifiers.today ? '（今日）' : ''} ${content.label}`
+    ? `${format(day.date, 'M月d日', jst)}${modifiers.today ? '（今日）' : ''} ${content.label}`
     : defaultLabel;
 
   return (
@@ -148,18 +149,13 @@ export const ScheduleCalendar = ({
   days,
   className,
 }: ScheduleCalendarProps) => {
-  // 過去日は常に無効
-  const defaultDisabled = useCallback((date: Date): boolean => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return date < today;
-  }, []);
-
   const pickerProps = {
     ...(selectedDates[0] ? { defaultMonth: selectedDates[0] } : {}),
     locale: ja,
+    timeZone: JST_TIME_ZONE,
     navLayout: 'around',
-    disabled: disabled ?? defaultDisabled,
+    // 指定が無ければ、日本時間の今日より前を無効にする
+    disabled: disabled ?? { before: new Date() },
     showOutsideDays: true,
     components: sharedComponents,
     classNames: pickerClassNames,

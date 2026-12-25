@@ -40,6 +40,7 @@ PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広�
 
 - 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録とlegacy-localは流さない。
 - 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。
+- 台帳の case に `"selection": "full-only"` を付けた長い通しのシナリオは、依存や対応表から選ばれても流さず、`FULL_ONLY_DEFERRED` を残して後の全件に回す。流すのは、その spec 自体を変えたときと、次の理由で全件に広がったとき。既存の case に印を付けると `CASE_CONTEXT_CHANGED` になり、移行の記録が要る。
 - 次のときはapp以外の全件を流す。依存グラフを作れない・不完全、`isEnvironment` を付けた規則（fixture・DBのスキーマ・runnerの設定など）に当たる変更、setupのテストの変更、タイトルをtest-listの形式で表せないとき。
 - page object（`e2e/pages/`）・テストの補助コード（`src/__tests__/helpers/` など）・Storybookのモックは依存グラフに載らない。これらだけを変えると、使っているテストは選ばれずsmokeだけになり、壊れは後の全件で見つかる。直したら、使っているテストを手元で流す。
 - plannerの出力の `selection` に、選んだ件数と、後の全件に回した理由のコードが出る。
@@ -47,9 +48,9 @@ PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広�
 
 ## 実行範囲の読み方
 
-`full-required` は**登録済み必須ケース全件**を意味する。Batch 11 の実行集合は必須55登録、追加 legacy312登録であり、app の必須18登録は legacy-local330登録の内数である。55と330をそのまま足さない。
+`full-required` は**登録済み必須ケース全件**を意味する。app の登録はすべて case に結ばれ、共有 seed の app suite（legacy-local）で全件流す。
 
-未移行の deferred-live18登録、旧 integration テスト11ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
+旧 integration テスト9ファイル、fixture 診断用の実行は別の範囲にある。特に DB 変更では登録済み integration を全件選ぶが、旧 DB テストまで検証したとは扱わず `LEGACY_DATABASE_UNVERIFIED` を残す。
 
 結果の `status` は実行ゲートの合否、`coverageStatus` と `coverageGapCodes` は変更に対する実行証拠の不足を示す。成功でも `insufficient` があり得る。新しい不足を baseline に追加して通すことは M1 が別途拒否する。CLI はこの区別、0件の有無、shadow の有無、未移行 DB テストが実行対象外であることを出力する。
 

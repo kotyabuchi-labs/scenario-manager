@@ -4,7 +4,6 @@ import { ulid } from 'ulid';
 import {
   COMMENT_LIMIT_MESSAGE,
   COMMENTS_PER_HOUR,
-  isLimitExceeded,
   POST_LIMIT_MESSAGE,
   POSTS_PER_DAY,
 } from './limits';
@@ -17,6 +16,7 @@ import { getTokyoDate } from '@/lib/sessionSchedule';
 import { elementImageKey } from '@/lib/storage/feedbackElementImages';
 import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
 import { isScreenshotKey } from '@/lib/storage/feedbackScreenshots';
+import { isLimitExceeded } from '@/lib/supabase/limitExceeded';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';

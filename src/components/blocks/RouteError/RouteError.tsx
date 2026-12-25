@@ -9,19 +9,13 @@ import { RetryButton } from '@/components/elements/retry-button';
 
 type RouteErrorProps = {
   message: string;
-  /** Next の error.tsx が受け取る retry（サーバーから取り直して描き直す） */
-  onRetry: () => void;
-  /** 呼び出し側で再試行の結果を待っているか */
-  pending?: boolean;
+  /** サーバーから取り直す。取り直しが終わるまで、ボタンを再試行中の表示にする */
+  onRetry: () => void | Promise<void>;
 };
 
 /** ルートの error.tsx で、取得に失敗したことと再試行のボタンを面の中に出す。 */
-export const RouteError = ({
-  message,
-  onRetry,
-  pending = false,
-}: RouteErrorProps) => {
-  const [isRetrying, startTransition] = useTransition();
+export const RouteError = ({ message, onRetry }: RouteErrorProps) => {
+  const [isPending, startTransition] = useTransition();
 
   return (
     <BrowsePanel layout="detail">
@@ -30,8 +24,8 @@ export const RouteError = ({
         <RetryButton
           variant="outline"
           status="secondary"
-          onClick={() => startTransition(onRetry)}
-          loading={isRetrying || pending}
+          onClick={() => startTransition(() => onRetry())}
+          loading={isPending}
         />
       </div>
     </BrowsePanel>

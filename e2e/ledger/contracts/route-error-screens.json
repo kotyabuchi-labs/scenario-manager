@@ -335,40 +335,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:2f559d40cff34c4b5e8ce75946f68ebf7887ec1f937d2e1835a555fd236d3e9e",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、利用者を確認できないときに読み込みページの中身の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
-        "basis": [
-          "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx",
-          "src/components/blocks/RouteError/RouteError.tsx",
-          "src/app/(main)/RouteErrorScreens.stories.tsx",
-          ".storybook/tests/route-error-screens.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:b56b000b037fad283880c0df9593c832a62a197ad10f1d8f418668df538816f4",
     "classification": "support",
     "requirements": [
@@ -445,6 +411,73 @@
         "expectation": "1920pxと390pxのStorybookでフィードバック詳細のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/feedback/[id]/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/scenarios/new/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの登録の実エラー画面を表示すると、アラートに「ゲームシステムとタグの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ff9be41e6aec7ebc2c6ea9ddf9f6c581202c87d8049766b2f8f6dd82a0fc37a9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの登録のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/new/error.tsx",
           "src/components/blocks/RouteError/RouteError.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
           ".storybook/tests/route-error-screens.spec.ts"

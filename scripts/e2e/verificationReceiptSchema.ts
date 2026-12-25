@@ -15,7 +15,6 @@ export const verificationSummarySchema = z.strictObject({
   counts: z.strictObject({
     business: count,
     support: count,
-    extras: count,
     required: count,
     passed: count,
     stages: count,

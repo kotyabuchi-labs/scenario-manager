@@ -31,7 +31,7 @@ export const SignupModalWrapper = () => {
 
   if (!isNewUser || !discordMeta) return null;
   // 登録の画面から新しいタブで開くので、登録の前でも読めるようにする
-  if (pathname === '/privacy') return null;
+  if (pathname === '/privacy' || pathname === '/terms') return null;
 
   return (
     <SignupModal

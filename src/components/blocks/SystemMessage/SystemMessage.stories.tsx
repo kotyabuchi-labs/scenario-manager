@@ -49,24 +49,28 @@ const WithMessagesWrapper = () => {
         level: 'success',
         message: '保存が完了しました',
         createdAt: Date.now(),
+        operation: undefined,
       },
       {
         id: '2',
         level: 'danger',
         message: 'エラーが発生しました。再度お試しください。',
         createdAt: Date.now(),
+        operation: undefined,
       },
       {
         id: '3',
         level: 'warning',
         message: 'セッションの有効期限が近づいています',
         createdAt: Date.now(),
+        operation: undefined,
       },
       {
         id: '4',
         level: 'info',
         message: '新しいバージョンが利用可能です',
         createdAt: Date.now(),
+        operation: undefined,
       },
     ]);
   }, [setMessages]);
@@ -83,7 +87,7 @@ export const WithMessages: Story = {
  * インタラクティブ - ボタンでメッセージを追加/削除できる
  */
 const InteractiveWrapper = () => {
-  const { addMessage, clearAll } = useSystemMessageActions();
+  const { addMessage } = useSystemMessageActions();
 
   const handleAddMessage = (level: MessageLevel) => {
     const messages: Record<MessageLevel, string> = {
@@ -127,14 +131,6 @@ const InteractiveWrapper = () => {
           onClick={() => handleAddMessage('info')}
         >
           Info を追加
-        </Button>
-        <Button
-          variant="outline"
-          status="secondary"
-          size="sm"
-          onClick={clearAll}
-        >
-          すべてクリア
         </Button>
       </div>
       <SystemMessage />

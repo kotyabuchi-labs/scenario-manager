@@ -13,6 +13,8 @@ import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import type { ComponentProps } from 'react';
 import type { SessionFormValues } from '../schema';
 
+const CREATE_OPERATION = 'session-create';
+
 type SessionFormContainerProps = Pick<
   ComponentProps<typeof SessionForm>,
   | 'systems'
@@ -25,23 +27,24 @@ type SessionFormContainerProps = Pick<
 export const SessionFormContainer = (props: SessionFormContainerProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
 
   const handleSubmit = (data: SessionFormValues) => {
+    clearOperation(CREATE_OPERATION);
     startTransition(async () => {
       try {
         const result = await createSessionAction(data);
         if (!result.success) {
-          addMessage('danger', result.error.message);
+          addMessage('danger', result.error.message, CREATE_OPERATION);
           return;
         }
         markSessionListsDirty();
-        addMessage('success', 'セッションを作成しました');
+        addMessage('success', 'セッションを作成しました', CREATE_OPERATION);
         router.push(`/sessions/${result.data.gameSessionId}`);
       } catch {
         // 応答だけが届かず、作成は済んでいることもあるので、一覧は取り直す
         markSessionListsDirty();
-        addMessage('danger', SESSION_CREATE_FAILED_MESSAGE);
+        addMessage('danger', SESSION_CREATE_FAILED_MESSAGE, CREATE_OPERATION);
       }
     });
   };

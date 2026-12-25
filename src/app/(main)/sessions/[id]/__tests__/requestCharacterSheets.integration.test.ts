@@ -134,9 +134,20 @@ describe.sequential('キャラシの登録を促す', () => {
   }
 
   const denied = [
-    { variant: 'anonymous', message: 'ログインが必要です' },
-    { variant: 'outsider', message: 'この操作を行う権限がありません' },
-    { variant: 'confirmed-player', message: 'この操作を行う権限がありません' },
+    {
+      variant: 'anonymous',
+      message: 'キャラシの登録を促せませんでした。ログインが必要です',
+    },
+    {
+      variant: 'outsider',
+      message:
+        'キャラシの登録を促せませんでした。この操作を行う権限がありません',
+    },
+    {
+      variant: 'confirmed-player',
+      message:
+        'キャラシの登録を促せませんでした。この操作を行う権限がありません',
+    },
   ] as const;
   for (const { variant, message } of denied) {
     test(
@@ -223,7 +234,10 @@ describe.sequential('キャラシの登録を促す', () => {
             await request(fixture, 'creator-only', 'not-a-session-id'),
           ).toMatchObject({
             success: false,
-            error: { message: '無効なセッションIDです' },
+            error: {
+              message:
+                'キャラシの登録を促せませんでした。無効なセッションIDです',
+            },
           });
           await expectNoRequests(fixture);
           completeIntegrationCheck(evidence, ACTION, 'validation');

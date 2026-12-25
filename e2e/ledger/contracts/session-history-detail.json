@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "隔離DBで2週間前に開催して終わった（COMPLETED）セッションを作り、確定したプレイヤーが /sessions/history/<id> を開くと、同じURLのまま見出し（レベル1）にセッション名を、役割に「あなたはPL」を表示する。まだ終わっていない（PREPARATION）セッションを同じ形のURLで開くと /sessions/<id> に移り、通常の詳細の見出しを表示する。",
+        "expectation": "隔離DBで2週間前に開催して終わった（COMPLETED）セッションを作り、確定したプレイヤーが /sessions/history/<id> を開くと、同じURLのまま見出し（レベル1）にセッション名を、役割に「あなたはPL」を表示する。まだ終わっていない（PREPARATION）セッションを同じ形のURLで開くと /sessions/<id> に移り、通常の詳細の見出しを表示する。募集から完了までの通しの流れでは、参加したプレイヤーとGMが履歴の一覧から開くと、それぞれの役割（「あなたはPL」「あなたはGM」）、開催日、いっしょに遊んだ2人が表示される。中止になったセッションは、参加したプレイヤーとGMの履歴に「中止」と表示される。",
         "basis": [
           "e2e/isolated/session-history-detail.spec.ts",
           "e2e/fixtures/test.ts",
@@ -35,6 +35,70 @@
               {
                 "role": "operator",
                 "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

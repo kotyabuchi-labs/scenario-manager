@@ -10,7 +10,9 @@ import type { Locator, Page } from '@playwright/test';
 export class SessionNewPage extends BasePage {
   readonly sessionNameInput: Locator;
   readonly sessionDescriptionTextarea: Locator;
+  readonly additionalPlayersInput: Locator;
   readonly submitButton: Locator;
+  private readonly scenarioSearchButton: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -23,6 +25,14 @@ export class SessionNewPage extends BasePage {
     });
     this.sessionDescriptionTextarea = main.getByRole('textbox', {
       name: '募集文',
+      exact: true,
+    });
+    this.additionalPlayersInput = main.getByRole('spinbutton', {
+      name: '追加募集人数',
+      exact: true,
+    });
+    this.scenarioSearchButton = main.getByRole('button', {
+      name: 'シナリオを検索',
       exact: true,
     });
     this.submitButton = main.getByRole('button', {
@@ -39,6 +49,30 @@ export class SessionNewPage extends BasePage {
   async fillMinimum(name: string, description: string) {
     await this.sessionNameInput.fill(name);
     await this.sessionDescriptionTextarea.fill(description);
+  }
+
+  /**
+   * ID でシナリオを探して選ぶ。
+   * 回せる・持っていると登録していないシナリオも候補に出すため、その絞り込みは外す。
+   */
+  async selectScenario({ id, name }: { id: string; name: string }) {
+    await this.scenarioSearchButton.click();
+    const dialog = this.page.getByRole('dialog', { name: 'シナリオを選ぶ' });
+    for (const label of ['GMが回せる', 'メンバーが保有'])
+      await dialog.getByRole('button', { name: label, exact: true }).click();
+    await dialog
+      .getByRole('searchbox', { name: 'シナリオIDまたは詳細URLで検索' })
+      .fill(id);
+    // 開いたときの候補が ID の結果に置き換わってから選ぶ。
+    const candidates = dialog
+      .getByRole('radiogroup', { name: 'シナリオの候補' })
+      .getByRole('radio');
+    await expect(candidates).toHaveCount(1);
+    await expect(candidates).toContainText(name);
+    await candidates.click();
+    await expect(candidates).toBeChecked();
+    await dialog.getByRole('button', { name: '選択', exact: true }).click();
+    await expect(dialog).toBeHidden();
   }
 
   /** 詳細への遷移か入力エラーを待ち、作成画面の new をIDとして読まない。 */

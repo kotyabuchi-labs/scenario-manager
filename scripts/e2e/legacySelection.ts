@@ -1,18 +1,12 @@
 import { isNil } from 'ramda';
 
 import { legacyManifestSchema } from './legacy';
-import { validateLegacyExecution } from './legacyExecution';
-import {
-  legacyExecutionSchema,
-  legacyExecutionTargetKey,
-} from './legacyExecutionSchema';
 import { playwrightTestListLine } from './playwrightTestList';
 
 import type { LegacyManifest } from './legacy';
 
 type LegacySelectionInput = {
   legacy: unknown;
-  execution: unknown;
   currentLegacy: unknown;
   project: string;
   /** 指定した spec だけを流す診断実行用。全登録の照合は省かない。 */
@@ -35,6 +29,11 @@ export const legacyAppEntries = (manifest: LegacyManifest) =>
   [...manifest.tests, ...manifest.registered].filter(
     (entry) => entry.profile === 'app',
   );
+
+/** caseのtagで結んだ登録か。 */
+export const isRegisteredLegacyEntry = (
+  entry: LegacyManifest['tests'][number] | LegacyManifest['registered'][number],
+): entry is LegacyManifest['registered'][number] => 'caseId' in entry;
 
 /**
  * currentLegacyはguard付きdiscover(profile=app)を
@@ -72,22 +71,12 @@ export const validateLegacyDiscovery = ({
 
 /** rootDir=e2eのPlaywright --test-list用。行番号や正規表現で近似しない。 */
 export const createLegacySelection = (input: LegacySelectionInput) => {
-  const { legacy, currentLegacy } = validateLegacyDiscovery(input);
-  const execution = legacyExecutionSchema.parse(input.execution);
-  const validation = validateLegacyExecution({ legacy, execution });
-  if (validation.issues.length > 0)
-    throw new Error('旧test実行先台帳が登録集合と一致しません。');
-  const dispositions = new Map(
-    execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
-  );
+  const { currentLegacy } = validateLegacyDiscovery(input);
   const entries = legacyAppEntries(currentLegacy)
     .filter(
       (entry) =>
         entry.project === input.project &&
         (isNil(input.spec) || entry.file === input.spec),
-    )
-    .filter(
-      (entry) => dispositions.get(entry.key)?.disposition !== 'deferred-live',
     )
     .sort((left, right) =>
       left.key < right.key ? -1 : left.key > right.key ? 1 : 0,

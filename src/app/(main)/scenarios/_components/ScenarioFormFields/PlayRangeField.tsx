@@ -1,8 +1,9 @@
 'use client';
 
-import { Fragment, useId } from 'react';
+import { useId } from 'react';
 import { isNil } from 'ramda';
 
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../playerLimits';
 import {
   hoursToMinutes,
   MAX_PLAYTIME_HOURS,
@@ -15,10 +16,7 @@ import { FieldError } from '@/components/elements/field-error/field-error';
 import { FormField } from '@/components/elements/form-field';
 import { NumberInput } from '@/components/elements/number-input';
 
-import type { ComponentProps, ReactNode } from 'react';
-
-const MIN_PLAYERS = 1;
-const MAX_PLAYERS = 20;
+import type { ComponentProps } from 'react';
 
 type RangeError = ComponentProps<typeof FieldError>['error'];
 
@@ -31,8 +29,6 @@ type PlayRangeFieldProps = {
   onMaxChange: (value: number | null) => void;
   minError?: RangeError;
   maxError?: RangeError;
-  /** 最小・最大ラベルを表示し、入力欄の状態や操作をラベルの横に置く。 */
-  renderBoundLabelAside?: (bound: 'min' | 'max', inputId: string) => ReactNode;
 };
 
 /** 人数または時間の範囲を入力する。時間の値は分単位で受け渡す。 */
@@ -45,7 +41,6 @@ export const PlayRangeField = ({
   onMaxChange,
   minError,
   maxError,
-  renderBoundLabelAside,
 }: PlayRangeFieldProps) => {
   const errorId = useId();
   const minErrorId = `${errorId}-min`;
@@ -61,78 +56,53 @@ export const PlayRangeField = ({
   };
 
   const parseValue = (value: string, valueAsNumber: number) => {
-    if (value === '' || !Number.isFinite(valueAsNumber)) return null;
+    // 「-」だけのように数として読めない入力（NaN）も、未設定として扱う。
+    // Number.isFinite は台帳の抽出器が追えないので使わない。
+    const isNumber = Math.abs(valueAsNumber) <= Number.MAX_VALUE;
+    if (value === '' || !isNumber) return null;
     const roundedValue = Math.round(valueAsNumber);
     return isPlaytime ? hoursToMinutes(roundedValue) : roundedValue;
   };
 
-  const bounds = [
-    {
-      key: 'min',
-      label: '最小',
-      value: minValue,
-      onChange: onMinChange,
-      error: minError,
-      errorId: minErrorId,
-    },
-    {
-      key: 'max',
-      label: '最大',
-      value: maxValue,
-      onChange: onMaxChange,
-      error: maxError,
-      errorId: maxErrorId,
-    },
-  ] as const;
-  const hasBoundLabels = !isNil(renderBoundLabelAside);
+  const minInputValue = formatValue(minValue);
+  const maxInputValue = formatValue(maxValue);
 
   return (
     <FormField label={label}>
-      <div className={styles.rangeInputs({ boundLabels: hasBoundLabels })}>
-        {bounds.map((bound) => {
-          const inputId = `${errorId}-${bound.key}-input`;
-          const inputValue = formatValue(bound.value);
-          const input = (
-            <NumberInput
-              {...(hasBoundLabels ? { ids: { input: inputId } } : {})}
-              aria-label={`${bound.label}${inputLabel}`}
-              size="form"
-              focusStyle="field"
-              inputMode="numeric"
-              min={min}
-              max={max}
-              invalid={Boolean(bound.error?.message)}
-              aria-describedby={
-                bound.error?.message ? bound.errorId : undefined
-              }
-              value={inputValue}
-              // 空欄はフォーカスアウト後も未設定として扱う。
-              clampValueOnBlur={inputValue !== ''}
-              onValueChange={({ value, valueAsNumber }) =>
-                bound.onChange(parseValue(value, valueAsNumber))
-              }
-            />
-          );
-
-          return (
-            <Fragment key={bound.key}>
-              {renderBoundLabelAside ? (
-                <div className={styles.rangeBound}>
-                  <div className={styles.rangeBoundLabel}>
-                    <label htmlFor={inputId}>{bound.label}</label>
-                    {renderBoundLabelAside(bound.key, inputId)}
-                  </div>
-                  {input}
-                </div>
-              ) : (
-                input
-              )}
-              <span aria-hidden="true">
-                {bound.key === 'min' ? '〜' : unit}
-              </span>
-            </Fragment>
-          );
-        })}
+      <div className={styles.rangeInputs}>
+        <NumberInput
+          aria-label={`最小${inputLabel}`}
+          size="form"
+          focusStyle="field"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          invalid={Boolean(minError?.message)}
+          aria-describedby={minError?.message ? minErrorId : undefined}
+          value={minInputValue}
+          // 空欄はフォーカスアウト後も未設定として扱う。
+          clampValueOnBlur={minInputValue !== ''}
+          onValueChange={({ value, valueAsNumber }) =>
+            onMinChange(parseValue(value, valueAsNumber))
+          }
+        />
+        <span aria-hidden="true">〜</span>
+        <NumberInput
+          aria-label={`最大${inputLabel}`}
+          size="form"
+          focusStyle="field"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          invalid={Boolean(maxError?.message)}
+          aria-describedby={maxError?.message ? maxErrorId : undefined}
+          value={maxInputValue}
+          clampValueOnBlur={maxInputValue !== ''}
+          onValueChange={({ value, valueAsNumber }) =>
+            onMaxChange(parseValue(value, valueAsNumber))
+          }
+        />
+        <span aria-hidden="true">{unit}</span>
       </div>
       <FieldError id={minErrorId} error={minError} />
       <FieldError id={maxErrorId} error={maxError} />

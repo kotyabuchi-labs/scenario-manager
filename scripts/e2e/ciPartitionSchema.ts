@@ -30,7 +30,6 @@ const shard = z.strictObject({
   id: ciShardIdSchema,
   planDigest: selectionDigestSchema,
   requiredKeys: keys,
-  extraKeys: keys,
 });
 
 export const ciPartitionManifestSchema = z.strictObject({

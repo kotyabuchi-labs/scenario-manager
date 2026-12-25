@@ -38,7 +38,7 @@ import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { LegacyExecutionResult } from '../../legacyExecutionSchema';
+import type { LegacyResult } from '../../legacyResults';
 
 const roots: string[] = [];
 const gate = () => {
@@ -90,12 +90,11 @@ export const setupLegacyProjectRun = async () => {
   writeFileSync(join(packageRoot, 'cli.js'), '// 実行しないmock用module');
   const input = {
     legacy: {},
-    execution: {},
     currentLegacy: {},
     project: 'chromium-auth' as const,
   };
   const events: string[] = [];
-  const results: LegacyExecutionResult[] = [
+  const results: LegacyResult[] = [
     {
       key: 'selected',
       fingerprint: 'a'.repeat(64),

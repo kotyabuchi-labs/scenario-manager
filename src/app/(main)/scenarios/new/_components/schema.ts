@@ -1,6 +1,13 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../playerLimits';
+import {
+  MAX_PLAYTIME_HOURS,
+  MIN_PLAYTIME_HOURS,
+  MINUTES_PER_HOUR,
+} from '../../playtimeUnits';
+
 import { HandoutTypes } from '@/db/enum';
 
 // 画像ファイルのバリデーション定数
@@ -38,23 +45,22 @@ export const parseOptionalNumber = (value: string | number | undefined) => {
 };
 
 // 空文字列をundefinedに変換して数値としてバリデーション
-const optionalNumberString = (min: number, max: number, fieldName: string) =>
+const optionalNumberString = (min: number, max: number, message: string) =>
   z
-    .union([z.string(), z.number(), z.undefined()])
+    .union([z.string(), z.number()])
+    .optional()
     .transform(parseOptionalNumber)
-    .pipe(
-      z
-        .number()
-        .min(min, `${fieldName}は${min}以上で入力してください`)
-        .max(max, `${fieldName}は${max}以下で入力してください`)
-        .optional(),
-    );
+    .pipe(z.number().min(min, message).max(max, message).optional());
+
+const blankToUndefined = (value: string | undefined) =>
+  value?.trim() ? value : undefined;
 
 export const scenarioFormSchema = z
   .object({
     // 必須フィールド
     name: z
       .string()
+      .trim()
       .min(1, 'シナリオ名は必須です')
       .max(100, 'シナリオ名は100文字以内で入力してください'),
     scenarioSystemId: z.string().min(1, 'システムを選択してください'),
@@ -69,12 +75,12 @@ export const scenarioFormSchema = z
       },
     ),
 
-    // 任意フィールド（文字列は空文字をtransformでundefinedに変換）
+    // 任意フィールド（文字列は、空文字と空白だけの値をundefinedに変換）
     author: z
       .string()
       .max(100, '作者名は100文字以内で入力してください')
       .optional()
-      .transform((val) => (val === '' ? undefined : val)),
+      .transform(blankToUndefined),
     description: z
       .string()
       .max(
@@ -82,7 +88,7 @@ export const scenarioFormSchema = z
         `概要は${SCENARIO_DESCRIPTION_MAX_LENGTH}文字以内で入力してください`,
       )
       .optional()
-      .transform((val) => (val === '' ? undefined : val)),
+      .transform(blankToUndefined),
     // 画像ファイル（アップロード前）
     scenarioImage: imageFileSchema,
     // 画像URL（アップロード後に設定）
@@ -100,10 +106,27 @@ export const scenarioFormSchema = z
       .transform((val) => (val === '' ? undefined : val)),
 
     // 数値フィールド
-    minPlayer: optionalNumberString(1, 20, '最小プレイ人数'),
-    maxPlayer: optionalNumberString(1, 20, '最大プレイ人数'),
-    minPlaytime: optionalNumberString(1, 14400, '最小プレイ時間'),
-    maxPlaytime: optionalNumberString(1, 14400, '最大プレイ時間'),
+    minPlayer: optionalNumberString(
+      MIN_PLAYERS,
+      MAX_PLAYERS,
+      `最小プレイ人数は${MIN_PLAYERS}〜${MAX_PLAYERS}人で入力してください`,
+    ),
+    maxPlayer: optionalNumberString(
+      MIN_PLAYERS,
+      MAX_PLAYERS,
+      `最大プレイ人数は${MIN_PLAYERS}〜${MAX_PLAYERS}人で入力してください`,
+    ),
+    // 値は分で受け取り、案内は入力欄と同じ時間で出す
+    minPlaytime: optionalNumberString(
+      MIN_PLAYTIME_HOURS * MINUTES_PER_HOUR,
+      MAX_PLAYTIME_HOURS * MINUTES_PER_HOUR,
+      `最小プレイ時間は${MIN_PLAYTIME_HOURS}〜${MAX_PLAYTIME_HOURS}時間で入力してください`,
+    ),
+    maxPlaytime: optionalNumberString(
+      MIN_PLAYTIME_HOURS * MINUTES_PER_HOUR,
+      MAX_PLAYTIME_HOURS * MINUTES_PER_HOUR,
+      `最大プレイ時間は${MIN_PLAYTIME_HOURS}〜${MAX_PLAYTIME_HOURS}時間で入力してください`,
+    ),
 
     // 配列
     tagIds: z.array(z.string()).default([]),

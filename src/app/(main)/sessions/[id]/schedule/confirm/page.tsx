@@ -11,11 +11,13 @@ import { ScheduleConfirmContent } from './_components/ScheduleConfirmContent';
 import { confirmScheduleTimeBlocksAction } from './actions';
 import { getScheduleRecommendations } from './adapter';
 
+import { PermissionCheckError } from '@/app/(main)/sessions/_components/PermissionCheckError';
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { getPageViewerId } from '@/lib/pageViewerId';
 
 import type { AvailabilityTimeBlockInput } from '../availability/interface';
+import type { LastSavedAt } from '../scheduleConflict';
 
 export const metadata = {
   title: '日程確定',
@@ -50,15 +52,19 @@ export default async function ScheduleConfirmPage({
     );
   }
 
-  const isManager = await isSessionManager(id, currentUserId);
+  let isManager: boolean;
+  try {
+    isManager = await isSessionManager(id, currentUserId);
+  } catch {
+    return <PermissionCheckError />;
+  }
   if (!isManager) {
     redirect(detailReturnTo);
   }
 
   const phasesResult = await getSchedulingPhases(id);
-  if (!phasesResult.success) {
-    notFound();
-  }
+  // 取得の失敗を「見つからない」と区別し、sessions/error.tsx で再試行できるようにする
+  if (!phasesResult.success) throw phasesResult.error;
   if (!canConfirmScheduleInCurrentPhase(phasesResult.data.sessionPhase)) {
     redirect(detailReturnTo);
   }
@@ -68,18 +74,15 @@ export default async function ScheduleConfirmPage({
     getScheduleRecommendations(id),
   ]);
 
-  if (!workspaceResult.success) {
-    notFound();
-  }
-  if (!recommendationsResult.success) {
-    notFound();
-  }
+  if (!workspaceResult.success) throw workspaceResult.error;
+  if (!recommendationsResult.success) throw recommendationsResult.error;
 
   async function confirmTimeBlocksServerAction(
     timeBlocks: AvailabilityTimeBlockInput[],
+    lastSavedAt: LastSavedAt,
   ) {
     'use server';
-    return confirmScheduleTimeBlocksAction(id, { timeBlocks });
+    return confirmScheduleTimeBlocksAction(id, { timeBlocks, lastSavedAt });
   }
 
   return (

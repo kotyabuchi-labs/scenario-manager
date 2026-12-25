@@ -41,19 +41,21 @@ export const RequestCharacterSheetsButton = ({
 }: RequestCharacterSheetsButtonProps) => {
   const hintId = useId();
   const [isPending, startTransition] = useTransition();
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
+  const operation = `character-sheet-request:${sessionId}`;
   const hasTargets = pendingCount > 0;
 
   const handleClick = () => {
     if (!hasTargets) return;
+    clearOperation(operation);
     startTransition(async () => {
       const result = await requestCharacterSheetsAction(sessionId);
       if (!result.success) {
-        addMessage('danger', result.error.message);
+        addMessage('danger', result.error.message, operation);
         return;
       }
       const { level, message } = RESULT_MESSAGES[result.data.status];
-      addMessage(level, message);
+      addMessage(level, message, operation);
     });
   };
 

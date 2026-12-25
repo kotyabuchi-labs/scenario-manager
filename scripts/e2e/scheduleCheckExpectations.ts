@@ -23,6 +23,11 @@ import {
   SESSION_DETAIL_VARIANT,
   sessionDetailCase,
 } from './sessionDetailIsolatedPolicy';
+import {
+  SESSION_JOURNEY_CASES,
+  SESSION_JOURNEY_FIXTURE,
+  sessionJourneyCase,
+} from './sessionJourneyIsolatedPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -35,6 +40,13 @@ const APPLICATION_CASE = 'session-application-round-trip';
 export const APPLICATION_SIGNED_OUT_CASE = 'session-application-signed-out';
 const APPLICATION_SIGNED_OUT_PROJECT = 'chromium';
 const APPLICATION_FIXTURE = 'session-application';
+/** 参加者が保存したスケジュールを主催者が見る case。ほかの日程の case と、操作する立場が逆になる。 */
+export const SCHEDULE_SUBMIT = {
+  caseId: 'schedule-submit-persist',
+  variant: 'submit',
+  operator: 'confirmed-player',
+  observer: 'creator-only',
+} as const;
 const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';
 const FEEDBACK_VOTE_FIXTURE = 'feedback-vote';
 const FEEDBACK_VOTE_RENDER_TARGETS = [
@@ -73,7 +85,8 @@ type ScheduleExpectation = {
     | typeof FEEDBACK_VOTE_FIXTURE
     | typeof FEEDBACK_ELEMENT_FIXTURE
     | typeof NOTIFICATION_INBOX_FIXTURE
-    | typeof SCENARIO_CREATE_FIXTURE;
+    | typeof SCENARIO_CREATE_FIXTURE
+    | typeof SESSION_JOURNEY_FIXTURE;
   operator: string;
   observer: string | undefined;
 };
@@ -110,6 +123,11 @@ const hasExpectedIsolatedActors = ({
       isNil(observer) &&
       variant === SCENARIO_CREATE_VARIANT
     );
+  if (fixture === SESSION_JOURNEY_FIXTURE)
+    return isDeepStrictEqual(
+      { caseId, variant, operator, observer },
+      sessionJourneyCase(caseId),
+    );
   const detail = sessionDetailCase(caseId);
   if (!isNil(detail))
     return (
@@ -129,6 +147,12 @@ const hasExpectedIsolatedActors = ({
     );
   if (fixture === FEEDBACK_VOTE_FIXTURE)
     return operator === 'outsider' && isNil(observer) && variant === 'voter';
+  if (caseId === SCHEDULE_SUBMIT.caseId)
+    return (
+      operator === SCHEDULE_SUBMIT.operator &&
+      observer === SCHEDULE_SUBMIT.observer &&
+      variant === SCHEDULE_SUBMIT.variant
+    );
   return (
     (isReadOnly
       ? READ_ONLY_OPERATORS.includes(operator ?? '')
@@ -150,6 +174,7 @@ const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
   if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
   if (!isNil(feedbackElementCase(caseId))) return FEEDBACK_ELEMENT_FIXTURE;
   if (!isNil(scenarioCreateCase(caseId))) return SCENARIO_CREATE_FIXTURE;
+  if (!isNil(sessionJourneyCase(caseId))) return SESSION_JOURNEY_FIXTURE;
   return 'schedule';
 };
 
@@ -332,6 +357,16 @@ export const createScheduleExpectations = (
     if (
       expected.filter(
         (entry) =>
+          entry.caseId === SCHEDULE_SUBMIT.caseId &&
+          entry.fixture === 'schedule' &&
+          entry.test.project === project &&
+          entry.binding === 'main',
+      ).length !== 1
+    )
+      throw new Error('スケジュールの提出の必要2条件が不足しています。');
+    if (
+      expected.filter(
+        (entry) =>
           entry.caseId === APPLICATION_CASE && entry.test.project === project,
       ).length !== 1
     )
@@ -408,6 +443,16 @@ export const createScheduleExpectations = (
         ).length !== 1
       )
         throw new Error('セッション詳細のcaseの必要条件が不足しています。');
+    for (const { caseId } of SESSION_JOURNEY_CASES)
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error('通しの流れのcaseの必要条件が不足しています。');
   }
   return expected;
 };

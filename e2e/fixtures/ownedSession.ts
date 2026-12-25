@@ -17,6 +17,39 @@ type SessionColumns = Pick<
   'session_phase' | 'schedule_phase' | 'schedule_date' | 'schedule_confirmed_at'
 >;
 
+/** 作成者のシナリオを1つ、journal に記録しながら作る。 */
+export const createOwnedScenario = async (
+  admin: Admin,
+  journal: FixtureJournal,
+  { label, creatorId }: { label: string; creatorId: string },
+) => {
+  const scenarioId = ulid();
+  const name = `E2E ${label} scenario ${scenarioId}`;
+  await createOwnedRow(
+    journal,
+    { kind: 'scenarios', id: scenarioId, createdBy: creatorId },
+    () =>
+      admin
+        .from('scenarios')
+        .insert({
+          scenario_id: scenarioId,
+          scenario_system_id: FIXTURE_SYSTEM_ID,
+          created_by_id: creatorId,
+          name,
+          source_type: 'manual',
+          min_player: 1,
+          max_player: FIXTURE_PLAYER_CAPACITY,
+          min_playtime: FIXTURE_PLAYTIME_MINUTES,
+          max_playtime: FIXTURE_PLAYTIME_MINUTES,
+        })
+        .select('scenario_id, created_by_id')
+        .single(),
+    { scenario_id: scenarioId, created_by_id: creatorId },
+    `${label}のfixtureのシナリオ作成に失敗しました。`,
+  );
+  return { scenarioId, name };
+};
+
 /**
  * 作成者のシナリオと、それを遊ぶ公開のセッションを1つずつ、journal に記録しながら作る。
  * 参加者の行は作らない（作る側の fixture が、トリガーの影響を見て決める）。
@@ -32,30 +65,11 @@ export const createOwnedScenarioSession = async (
   },
 ) => {
   const { label, creatorId, keeperId, session } = input;
-  const scenarioId = ulid();
+  const { scenarioId } = await createOwnedScenario(admin, journal, {
+    label,
+    creatorId,
+  });
   const sessionId = ulid();
-  await createOwnedRow(
-    journal,
-    { kind: 'scenarios', id: scenarioId, createdBy: creatorId },
-    () =>
-      admin
-        .from('scenarios')
-        .insert({
-          scenario_id: scenarioId,
-          scenario_system_id: FIXTURE_SYSTEM_ID,
-          created_by_id: creatorId,
-          name: `E2E ${label} scenario ${scenarioId}`,
-          source_type: 'manual',
-          min_player: 1,
-          max_player: FIXTURE_PLAYER_CAPACITY,
-          min_playtime: FIXTURE_PLAYTIME_MINUTES,
-          max_playtime: FIXTURE_PLAYTIME_MINUTES,
-        })
-        .select('scenario_id, created_by_id')
-        .single(),
-    { scenario_id: scenarioId, created_by_id: creatorId },
-    `${label}のfixtureのシナリオ作成に失敗しました。`,
-  );
   await createOwnedRow(
     journal,
     { kind: 'game_sessions', id: sessionId, createdBy: creatorId },

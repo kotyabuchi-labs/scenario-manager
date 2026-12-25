@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ScheduleConfirmContent } from '../../../confirm/_components/ScheduleConfirmContent';
 import meta, {
@@ -13,6 +13,11 @@ import meta, {
 
 import { ok } from '@/types/result';
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 const getRecommendations = () =>
   within(screen.getByRole('region', { name: 'おすすめ候補' }));
 const getSelectedSchedule = () =>
@@ -22,17 +27,11 @@ const getActionBar = () =>
 const getAddSchedulePanel = () =>
   screen.getByRole('region', { name: '日程を追加' });
 
-/** Storyの候補日は2026年12月で固定のため、実行した日で結果が変わらないよう今日を固定する。 */
-const STORY_TODAY = new Date('2026-12-01T12:00:00+09:00');
+/** Storyの候補日は来年の日付なので、曜日は年によって変わる。 */
+const DEC_7_TIMELINE = /^12月7日（[日月火水木金土]）の参加できる時間$/;
+const DEC_9_TIMELINE = /^12月9日（[日月火水木金土]）の参加できる時間$/;
 
 describe('日程の確定の作業面', () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ shouldAdvanceTime: true, now: STORY_TODAY });
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('ページ見出し、カレンダー、タイムラインと自由追加を表示する', () => {
     render(<ScheduleConfirmContent {...meta.args} />);
 
@@ -57,7 +56,7 @@ describe('日程の確定の作業面', () => {
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: '12月7日（月）の参加できる時間',
+        name: DEC_7_TIMELINE,
       }),
     ).toBeVisible();
     const addHeading = screen.getByRole('heading', {
@@ -92,7 +91,7 @@ describe('日程の確定の作業面', () => {
 
     for (const name of [
       '日程確定カレンダー',
-      '12月7日（月）の参加できる時間',
+      DEC_7_TIMELINE,
       '日程を追加',
       'おすすめ候補',
       '選択中の日程',
@@ -129,7 +128,7 @@ describe('日程の確定の作業面', () => {
     );
 
     const timeline = within(
-      screen.getByRole('region', { name: '12月9日（水）の参加できる時間' }),
+      screen.getByRole('region', { name: DEC_9_TIMELINE }),
     );
     expect(
       timeline.getByRole('img', { name: '全員（必須） 21:00から翌1:00' }),
@@ -164,7 +163,6 @@ describe('日程の確定の作業面', () => {
     expect(first).toHaveTextContent('全ユーザー参加可・共通3時間');
     expect(second).toHaveTextContent('必須参加者 2/2・観戦 0/1');
     expect(combo).toHaveTextContent('2件セット / 合計 7時間');
-    expect(candidates.getAllByRole('heading')).toHaveLength(1);
   });
 
   it('候補を選択・解除すると押下状態とセットの一部選択状態が変わる', async () => {
@@ -305,9 +303,10 @@ describe('日程の確定の作業面', () => {
     expect(editor).toHaveAttribute('aria-busy', 'false');
     expect(selection).toHaveAttribute('aria-busy', 'false');
 
-    expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith([
-      { startAt: expect.any(String), endAt: expect.any(String) },
-    ]);
+    expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith(
+      [{ startAt: expect.any(String), endAt: expect.any(String) }],
+      expect.any(String),
+    );
     expect(await bar.findByText('確定日程を保存しました。')).toBe(
       bar.getByRole('status'),
     );

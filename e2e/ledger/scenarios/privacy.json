@@ -18,12 +18,12 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:889b128d977a2e285f6dbc403b52747aaaf55bdd7eccf349998c6b9603b2cfee",
+            "target": "surface:0c4a01ff4784f2f25263e0b4e66cc99caaf006f18195002bb9191a7c06671462",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:af8d094a7fd2b8ba64fbde74b3044355af850687414abc18bcb14063a57358a8",
+            "target": "surface:aaf21e27525b1cd4f5449e4a376dbc8673fb6cfa45fdccedba43552fba6f99ff",
             "aspect": "render",
             "layer": "storybook"
           },

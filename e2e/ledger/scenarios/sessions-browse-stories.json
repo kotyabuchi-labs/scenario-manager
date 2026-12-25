@@ -86,7 +86,8 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.list.card.open-detail"]
       },
       {
         "caseId": "storybook-sessions-browse-calendar",
@@ -161,7 +162,11 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.list.calendar.mobile-agenda",
+          "sessions.list.calendar.month-sessions-mobile"
+        ]
       },
       {
         "caseId": "storybook-sessions-browse-filter-sheet",

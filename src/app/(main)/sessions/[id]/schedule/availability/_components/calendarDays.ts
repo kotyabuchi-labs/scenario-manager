@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, format } from 'date-fns';
 
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 
 import type { ScheduleCalendarDay } from '@/components/blocks/ScheduleCalendar';
 import type {
@@ -25,7 +26,7 @@ export const calendarLegendItems = {
   },
 } as const;
 
-const formatDateKey = (date: Date) => format(date, 'yyyy-MM-dd');
+const formatDateKey = (date: Date) => format(date, 'yyyy-MM-dd', jst);
 
 const groupTimeBlockLines = (blocks: AvailabilityTimeBlockInput[]) => {
   const linesByDate = new Map<string, string[]>();
@@ -34,15 +35,15 @@ const groupTimeBlockLines = (blocks: AvailabilityTimeBlockInput[]) => {
     const start = new Date(block.startAt);
     const end = new Date(block.endAt);
     const dateKey = formatDateKey(start);
-    const dayDifference = differenceInCalendarDays(end, start);
-    let endLabel = format(end, 'H:mm');
+    const dayDifference = differenceInCalendarDays(end, start, jst);
+    let endLabel = format(end, 'H:mm', jst);
     if (dayDifference === 1) {
       endLabel = `翌${endLabel}`;
     } else if (dayDifference > 1) {
-      endLabel = format(end, 'M/d H:mm');
+      endLabel = format(end, 'M/d H:mm', jst);
     }
     const lines = linesByDate.get(dateKey) ?? [];
-    lines.push(`${format(start, 'H:mm')}〜${endLabel}`);
+    lines.push(`${format(start, 'H:mm', jst)}〜${endLabel}`);
     linesByDate.set(dateKey, lines);
   }
 

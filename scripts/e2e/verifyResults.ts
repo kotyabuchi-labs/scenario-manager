@@ -29,17 +29,6 @@ const isControlAnnotation = ({
 const control = (annotations: VerificationTestResult['annotations']) =>
   annotations.some(isControlAnnotation);
 
-const matchesLegacyExclusion = (
-  annotations: VerificationTestResult['annotations'],
-  expected: VerificationTestResult['annotations'][number],
-) => {
-  const exclusions = annotations.filter(isControlAnnotation);
-  return (
-    exclusions.length === 1 &&
-    exclusions[0]?.type === expected.type &&
-    exclusions[0].description === expected.description
-  );
-};
 const cleanPass = (result: VerificationTestResult) =>
   result.expectedStatus === 'passed' &&
   result.outcome === 'expected' &&
@@ -61,8 +50,6 @@ export const verifyResults = (input: {
   inputDigestBefore: string;
   inputDigestAfter: string;
   stages: unknown[];
-  /** CIの部分実行でlegacy extrasだけを持つshardに限る。 */
-  allowLegacyExtrasOnly?: boolean;
 }) => {
   const issues: { code: string; subject: string }[] = [];
   const add = (code: string, subject: string) => {
@@ -74,26 +61,11 @@ export const verifyResults = (input: {
   const expected = new Map(
     plan.requirements.map((entry) => [entry.key, entry]),
   );
-  const extras = new Map(
-    plan.allowedExtraTests.map((entry) => [entry.key, entry]),
-  );
   if (
     expected.size !== plan.requirements.length ||
-    extras.size !== plan.allowedExtraTests.length ||
-    (!plan.requirements.some(({ kind }) => kind === 'business') &&
-      !(
-        input.allowLegacyExtrasOnly === true &&
-        plan.requirements.length === 0 &&
-        plan.allowedExtraTests.length > 0 &&
-        plan.allowedExtraTests.every(({ profile }) => profile === 'app')
-      )) ||
+    !plan.requirements.some(({ kind }) => kind === 'business') ||
     plan.requirements.some(
       (entry) => entry.key !== verificationTestKey(entry.profile, entry.test),
-    ) ||
-    plan.allowedExtraTests.some(
-      (entry) =>
-        entry.key !== verificationTestKey(entry.profile, entry.test) ||
-        expected.has(entry.key),
     )
   )
     add('PLAN_INVALID', 'plan');
@@ -125,13 +97,11 @@ export const verifyResults = (input: {
       !isDeepStrictEqual(stage.evidence.context, context)
     )
       add('CONTEXT_MISMATCH', subject);
-    const keys = [...stage.requiredKeys, ...stage.extraKeys];
+    const keys = stage.requiredKeys;
     if (keys.length === 0 || new Set(keys).size !== keys.length)
       add('STAGE_SELECTION_INVALID', subject);
     for (const key of stage.requiredKeys)
       if (!expected.has(key)) add('UNKNOWN_REQUIRED_KEY', key);
-    for (const key of stage.extraKeys)
-      if (!extras.has(key)) add('UNKNOWN_EXTRA_KEY', key);
     for (const key of keys) {
       if (assigned.has(key)) add('DUPLICATE_ASSIGNMENT', key);
       assigned.add(key);
@@ -206,7 +176,7 @@ export const verifyResults = (input: {
     if (report.runner === 'vitest') {
       const native = report.vitest;
       const moduleFiles = keys.flatMap((key) => {
-        const entry = expected.get(key) ?? extras.get(key);
+        const entry = expected.get(key);
         return isNil(entry) ? [] : [entry.test.file];
       });
       if (
@@ -233,13 +203,8 @@ export const verifyResults = (input: {
       if (stageSeen.has(key) || seen.has(key)) add('DUPLICATE_RESULT', key);
       stageSeen.add(key);
       seen.add(key);
-      const requirement = expected.get(key);
-      const extra = extras.get(key);
-      const selection = !isNil(requirement)
-        ? stage.requiredKeys
-        : stage.extraKeys;
-      const declared = requirement ?? extra;
-      if (isNil(declared) || !selection.includes(key)) {
+      const declared = expected.get(key);
+      if (isNil(declared) || !keys.includes(key)) {
         add('UNKNOWN_RESULT', key);
         continue;
       }
@@ -272,45 +237,17 @@ export const verifyResults = (input: {
         result.repeatEachIndex !== source.repeatEachIndex
       )
         add('RESULT_IDENTITY_MISMATCH', key);
-      if (!isNil(requirement)) {
-        if (
-          !cleanPass(result) ||
-          source.expectedStatus !== 'passed' ||
-          control(source.annotations)
-        )
-          add('REQUIRED_NOT_CLEAN_PASS', key);
-        else if (issues.length === resultIssueStart) passed++;
-      } else if (!isNil(extra)) {
-        const { legacy } = extra;
-        if (
-          result.results.length !== 1 ||
-          result.results.some(
-            (attempt) => attempt.retry !== 0 || attempt.errorCount !== 0,
-          ) ||
-          (legacy.disposition === 'local'
-            ? !cleanPass(result)
-            : !('expectedAnnotation' in legacy) ||
-              result.outcome !== 'skipped' ||
-              result.expectedStatus !== 'skipped' ||
-              !matchesLegacyExclusion(
-                result.annotations,
-                legacy.expectedAnnotation,
-              ) ||
-              result.results.some(
-                ({ status, annotations }) =>
-                  status !== 'skipped' ||
-                  !matchesLegacyExclusion(
-                    annotations,
-                    legacy.expectedAnnotation,
-                  ),
-              ))
-        )
-          add('LEGACY_EXTRA_RESULT_FAILED', key);
-      }
+      if (
+        !cleanPass(result) ||
+        source.expectedStatus !== 'passed' ||
+        control(source.annotations)
+      )
+        add('REQUIRED_NOT_CLEAN_PASS', key);
+      else if (issues.length === resultIssueStart) passed++;
     }
     for (const key of keys) if (!stageSeen.has(key)) add('RESULT_MISSING', key);
   }
-  for (const key of [...expected.keys(), ...extras.keys()]) {
+  for (const key of expected.keys()) {
     if (!assigned.has(key)) add('STAGE_MISSING', key);
     if (!seen.has(key)) add('RESULT_MISSING', key);
   }
@@ -324,7 +261,6 @@ export const verifyResults = (input: {
         .length,
       support: plan.requirements.filter(({ kind }) => kind !== 'business')
         .length,
-      extras: extras.size,
       required: expected.size,
       passed,
       stages: input.stages.length,

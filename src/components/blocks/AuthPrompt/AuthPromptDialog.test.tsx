@@ -45,6 +45,9 @@ describe('AuthPromptDialog', () => {
       name: 'Discordで続ける',
     });
     await waitFor(() => expect(continueButton).toHaveFocus());
+    expect(continueButton).toHaveAccessibleDescription(
+      /続けると、利用規約.*に同意したものとみなされます/,
+    );
     await user.click(continueButton);
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
@@ -79,6 +82,24 @@ describe('AuthPromptDialog', () => {
       });
       expect(link).toBeVisible();
       expect(link).toHaveAttribute('href', '/privacy');
+      expect(link).toHaveAttribute('target', '_blank');
+    },
+  );
+
+  it(
+    '続けると利用規約に同意したものとみなされると示し、続ける前に新しいタブで読める',
+    { meta: { criteria: ['terms.entry.login-prompt'] } },
+    () => {
+      render(<TestDialog />);
+
+      const link = screen.getByRole('link', {
+        name: '利用規約（新しいタブで開く）',
+      });
+      expect(link).toBeVisible();
+      expect(link.closest('p')).toHaveTextContent(
+        /^続けると、利用規約.*に同意したものとみなされます/,
+      );
+      expect(link).toHaveAttribute('href', '/terms');
       expect(link).toHaveAttribute('target', '_blank');
     },
   );

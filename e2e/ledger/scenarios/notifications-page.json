@@ -108,6 +108,16 @@
             "target": "surface:e6aabe42d0c80deff4126485fc6ac0bc407000be08294967bcf793ed699daf5e",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:0c305a1e83c387f58fd001cc4b07a62fcaf5404a72636519701867d838d585a1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b0a27df3be9d8ec23ff32fe269d20232361bfb6bab16285ba01a38e411eb05c8",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [

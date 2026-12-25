@@ -103,6 +103,7 @@ const prepareMixedNotices = async (fixture: Fixture) => {
       approveApplicationAction(
         session.sessionId,
         actors.applicant.identity.appUserId,
+        'PLAYER',
       ),
   );
   expect(approved.success).toBe(true);

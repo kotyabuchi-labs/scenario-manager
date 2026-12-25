@@ -13,7 +13,6 @@ import {
   integrationModuleResultSchema,
   integrationOptionsSchema,
 } from './integrationSchema';
-import { legacyExecutionEntrySchema } from './legacyExecutionSchema';
 
 const text = z.string().min(1);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -92,23 +91,14 @@ export const verificationRequirementSchema = z.strictObject({
   checks: z.array(checkSchema),
   dependencies: z.array(text),
 });
-export const verificationExtraTestSchema = z.strictObject({
-  key: text,
-  profile: text,
-  runtime: runtimeSchema,
-  test: discoveryTestSchema,
-  legacy: legacyExecutionEntrySchema,
-});
 export const verificationPlanSchema = z.strictObject({
   schemaVersion: z.literal(1),
   requirements: z.array(verificationRequirementSchema),
-  allowedExtraTests: z.array(verificationExtraTestSchema),
 });
 
 export const verificationStageResultSchema = z.strictObject({
   context: verificationContextSchema,
   requiredKeys: z.array(text),
-  extraKeys: z.array(text),
   report: z.unknown(),
   exitCode: z.number().int().nullable(),
   signal: z.string().nullable(),
@@ -134,7 +124,6 @@ type VerificationAttempt = z.infer<typeof verificationAttemptSchema>;
 type VerificationTestResult = z.infer<typeof verificationTestResultSchema>;
 type VerificationReport = z.infer<typeof verificationReportSchema>;
 type VerificationRequirement = z.infer<typeof verificationRequirementSchema>;
-type VerificationExtraTest = z.infer<typeof verificationExtraTestSchema>;
 type VerificationPlan = z.infer<typeof verificationPlanSchema>;
 export type {
   VerificationContext,
@@ -144,5 +133,4 @@ export type {
   VerificationReport,
   VerificationRequirement,
   VerificationPlan,
-  VerificationExtraTest,
 };

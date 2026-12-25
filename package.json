@@ -53,6 +53,7 @@
   },
   "dependencies": {
     "@ark-ui/react": "5.40.1",
+    "@date-fns/tz": "^1.4.1",
     "@fontsource-variable/noto-sans-jp": "5.3.1",
     "@hookform/resolvers": "^5.2.2",
     "@logtape/logtape": "^2.0.2",
@@ -75,15 +76,15 @@
     "react-hook-form": "^7.71.1",
     "ts-pattern": "^5.7.1",
     "ulid": "^3.0.2",
-    "zod": "^4.3.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@biomejs/biome": "2.3.10",
     "@cloudflare/workers-types": "^4.20260127.0",
     "@opennextjs/cloudflare": "^1.20.20",
-    "@pandacss/dev": "1.8.1",
-    "@pandacss/preset-panda": "1.8.1",
+    "@pandacss/dev": "1.12.3",
+    "@pandacss/preset-panda": "1.12.3",
     "@playwright/test": "^1.57.0",
     "@storybook/addon-a11y": "11.0.5",
     "@storybook/nextjs-vite": "11.0.5",

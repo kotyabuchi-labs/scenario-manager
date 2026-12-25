@@ -119,7 +119,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
 
               expect(
                 await as(variant, () =>
-                  approveApplicationAction(sessionId, approvedId),
+                  approveApplicationAction(sessionId, approvedId, 'PLAYER'),
                 ),
               ).toMatchObject({ success: true });
               expect(confirmedIds((await read()).participants)).toContain(
@@ -191,12 +191,10 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
             const { sessionId, read, as } = sessionReader(fixture, phase);
             const initial = await read();
             for (const review of [
-              approveApplicationAction,
-              rejectApplicationAction,
+              () => approveApplicationAction(sessionId, applicantId, 'PLAYER'),
+              () => rejectApplicationAction(sessionId, applicantId),
             ]) {
-              expect(
-                await as('creator-only', () => review(sessionId, applicantId)),
-              ).toEqual({
+              expect(await as('creator-only', review)).toEqual({
                 success: false,
                 error: { message: '今の状態ではこの操作はできません' },
               });
@@ -334,7 +332,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
   );
 
   test(
-    '申請者は、自分の申請を直接書き換えても確定にできない',
+    '申請者は、自分の申請を直接書き換えても、確定にも別の枠にもできない',
     {
       meta: {
         ledger: {
@@ -353,17 +351,69 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
           const { sessionId, read } = sessionReader(fixture, NAME);
           const { client, identity } = fixture.actors.outsider;
           const initial = await read();
-          const updated = await client
-            .from('session_participants')
-            .update({ participant_status: 'CONFIRMED' })
-            .eq('session_id', sessionId)
-            .eq('user_id', identity.appUserId);
-          expect(updated.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+          for (const change of [
+            { participant_status: 'CONFIRMED' },
+            { participant_type: 'KEEPER' },
+          ] as const) {
+            const updated = await client
+              .from('session_participants')
+              .update(change)
+              .eq('session_id', sessionId)
+              .eq('user_id', identity.appUserId);
+            expect(updated.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+          }
           expect(await read()).toEqual(initial);
           completeIntegrationCheck(
             evidence,
             PARTICIPATION_ACTIONS.approve,
             'authorization',
+          );
+        },
+      );
+    },
+  );
+
+  test(
+    '画面で見ていた枠から変わった申請は承認できず、申請は残る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-approve-role-changed',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'creator-only',
+        [
+          {
+            session_name: NAME,
+            participants: [participant('outsider', 'KEEPER', 'PENDING')],
+          },
+        ],
+        async (fixture, evidence) => {
+          const { sessionId, read, as } = sessionReader(fixture, NAME);
+          const applicantId = fixture.actors.outsider.identity.appUserId;
+          const initial = await read();
+          expect(
+            await as('creator-only', () =>
+              approveApplicationAction(sessionId, applicantId, 'PLAYER'),
+            ),
+          ).toEqual({
+            success: false,
+            error: {
+              message:
+                '申請の枠が変わっています。画面を読み込み直して確かめてください',
+            },
+          });
+          expect(await read()).toEqual(initial);
+          completeIntegrationCheck(
+            evidence,
+            PARTICIPATION_ACTIONS.approve,
+            'validation',
           );
         },
       );
@@ -410,7 +460,9 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
           const { sessionId, read, as } = sessionReader(fixture, '画面で同時');
           const results = await as('creator-only', () =>
             Promise.all(
-              applicantIds.map((id) => approveApplicationAction(sessionId, id)),
+              applicantIds.map((id) =>
+                approveApplicationAction(sessionId, id, 'PLAYER'),
+              ),
             ),
           );
           expect(results.filter(({ success }) => success)).toHaveLength(1);
@@ -424,7 +476,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
           // 満席になったあとの承認は、理由を示して断り、申請を残す。
           expect(
             await as('creator-only', () =>
-              approveApplicationAction(sessionId, loser),
+              approveApplicationAction(sessionId, loser, 'PLAYER'),
             ),
           ).toEqual({ success: false, error: { message: NO_SEATS } });
           expect(await read()).toEqual(full);
@@ -433,7 +485,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
           const spectatorId = actors['keeper-only'].identity.appUserId;
           expect(
             await as('creator-only', () =>
-              approveApplicationAction(sessionId, spectatorId),
+              approveApplicationAction(sessionId, spectatorId, 'SPECTATOR'),
             ),
           ).toMatchObject({ success: true });
           const withSpectator = await read();
@@ -450,6 +502,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
               approveApplicationAction(
                 keeper.sessionId,
                 actors.outsider.identity.appUserId,
+                'KEEPER',
               ),
             ),
           ).toMatchObject({ success: true });
@@ -523,7 +576,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
           for (const id of applicantIds)
             expect(
               await as('creator-only', () =>
-                approveApplicationAction(sessionId, id),
+                approveApplicationAction(sessionId, id, 'PLAYER'),
               ),
             ).toMatchObject({ success: true });
           const saved = await read();

@@ -2,7 +2,5 @@
   "sessions.detail.access.cancel-reason-db",
   "sessions.detail.access.completion-note-db",
   "sessions.detail.access.memo-db",
-  "sessions.detail.access.sheet-url-db",
-  "sessions.detail.rule.auto-start",
-  "sessions.detail.rule.phase-transitions"
+  "sessions.detail.access.sheet-url-db"
 ]

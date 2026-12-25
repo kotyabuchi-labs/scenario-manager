@@ -1,6 +1,5 @@
 import { ledgerSchema } from '../../../e2e/ledger/schema';
 import { discoverySchema } from '../discoverySchema';
-import { legacyKey } from '../legacy';
 import { createVerificationPlan } from '../verificationPlan';
 import { digestVerificationPlan } from '../verificationPlanDigest';
 import {
@@ -9,7 +8,7 @@ import {
 } from '../verificationSchema';
 import { fixture as environment } from './environment/ownership';
 
-/** 2binding×2repeat、独立setup、明示legacy skipを持つ純checker fixture。実fixture成功の証明には使わない。 */
+/** 2binding×2repeat、独立setup、tag の無い skip を持つ純checker fixture。実fixture成功の証明には使わない。 */
 export const verificationFixture = () => {
   const ledger = ledgerSchema.parse({
     schemaVersion: 1,
@@ -82,7 +81,7 @@ export const verificationFixture = () => {
     annotations: [],
     isSetup: true,
   };
-  const extra = {
+  const untagged = {
     testId: 'old-skip',
     file: 'e2e/old.spec.ts',
     line: 2,
@@ -108,36 +107,17 @@ export const verificationFixture = () => {
       },
       { name: 'setup', testDir: 'e2e', dependencies: [], repeatEach: 1 },
     ],
-    tests: [...tests, setup, extra],
+    tests: [
+      ...tests,
+      setup,
+      untagged,
+      // repeatEach=2のprojectは全instanceを列挙する。
+      { ...untagged, testId: 'old-skip-1', repeatEachIndex: 1 },
+    ],
   });
-  // repeatEach=2のprojectのlegacy行も全instanceを明示する。
-  const firstExtra = discovery.tests.find(
-    ({ testId }) => testId === 'old-skip',
-  );
-  if (firstExtra === undefined) throw new Error('fixture不足');
-  discovery.tests.push({
-    ...firstExtra,
-    testId: 'old-skip-1',
-    repeatEachIndex: 1,
-  });
-  const extras = discovery.tests
-    .filter(({ testId }) => testId.startsWith('old-skip'))
-    .map((test) => ({
-      profile: 'app',
-      runtime: 'next-production' as const,
-      test,
-      legacy: {
-        key: legacyKey('app', test),
-        fingerprint: 'a'.repeat(64),
-        disposition: 'existing-skip' as const,
-        reason: '既存条件',
-        expectedAnnotation: { type: 'skip' as const, description: '既存条件' },
-      },
-    }));
   const plan = createVerificationPlan({
     ledger,
     discoveries: [discovery],
-    allowedExtraTests: extras,
   });
   const context = {
     verificationId: '012345abcdef',
@@ -155,45 +135,40 @@ export const verificationFixture = () => {
     errorCount: 0,
     reporterErrorCount: 0,
     reporterCompleted: true,
-    tests: [...plan.requirements, ...plan.allowedExtraTests].map(
-      ({ test }) => ({
-        testId: test.testId,
-        file: test.file,
-        titlePath: test.titlePath,
-        line: test.line,
-        column: test.column,
-        project: test.project,
-        repeatEachIndex: test.repeatEachIndex,
-        expectedStatus: test.expectedStatus,
-        annotations: test.annotations,
-        outcome: test.expectedStatus === 'skipped' ? 'skipped' : 'expected',
-        results: [
-          {
-            retry: 0,
-            status: test.expectedStatus,
-            errorCount: 0,
-            annotations: test.annotations,
-          },
-        ],
-      }),
-    ),
+    tests: plan.requirements.map(({ test }) => ({
+      testId: test.testId,
+      file: test.file,
+      titlePath: test.titlePath,
+      line: test.line,
+      column: test.column,
+      project: test.project,
+      repeatEachIndex: test.repeatEachIndex,
+      expectedStatus: test.expectedStatus,
+      annotations: test.annotations,
+      outcome: test.expectedStatus === 'skipped' ? 'skipped' : 'expected',
+      results: [
+        {
+          retry: 0,
+          status: test.expectedStatus,
+          errorCount: 0,
+          annotations: test.annotations,
+        },
+      ],
+    })),
   });
   const stage = verificationStageResultSchema.parse({
     context,
     requiredKeys: plan.requirements.map(({ key }) => key),
-    extraKeys: plan.allowedExtraTests.map(({ key }) => key),
     report,
     exitCode: 0,
     signal: null,
     evidence: {
       kind: 'legacy',
       context,
-      checkedKeys: [...plan.requirements, ...plan.allowedExtraTests].map(
-        ({ key }) => key,
-      ),
+      checkedKeys: plan.requirements.map(({ key }) => key),
       result: {
         issues: [],
-        counts: { total: 7, local: 5, existingSkip: 2 },
+        counts: { total: 5 },
         resultsChecked: true,
       },
     },

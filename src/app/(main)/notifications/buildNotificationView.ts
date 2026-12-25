@@ -17,7 +17,8 @@ type NotificationRowView = {
   kind: string;
   title: string;
   detail: string | null;
-  href: Route;
+  /** 移る先が無い通知は null */
+  href: Route | null;
 };
 
 type NotificationLines = Pick<NotificationRowView, 'title' | 'detail'>;
@@ -25,15 +26,21 @@ type Session = NonNullable<NotificationItem['session']>;
 type Feedback = NonNullable<NotificationItem['feedback']>;
 type NotificationType = NotificationItem['type'];
 
-/** セッションの通知の種類（NotificationTypes の category が session のもの）。 */
-type SessionNotificationType = {
-  [Type in NotificationType]: (typeof NotificationTypes)[Type]['category'] extends 'session'
-    ? Type
-    : never;
-}[NotificationType];
+/** 受け手が外れたセッションの通知の種類。受け手がセッションを読めないことがある。 */
+type LeftSessionNotificationType = 'KEEPER_REPLACED';
+
+/** セッションの通知の種類（NotificationTypes の category が session のもの）。外れたセッションの通知は除く。 */
+type SessionNotificationType = Exclude<
+  {
+    [Type in NotificationType]: (typeof NotificationTypes)[Type]['category'] extends 'session'
+      ? Type
+      : never;
+  }[NotificationType],
+  LeftSessionNotificationType
+>;
 
 const isSessionNotificationType = (
-  type: NotificationType,
+  type: Exclude<NotificationType, LeftSessionNotificationType>,
 ): type is SessionNotificationType =>
   NotificationTypes[type].category === 'session';
 
@@ -99,6 +106,31 @@ const sessionLines = (
   }
 };
 
+/**
+ * GM が交代した通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
+ * 全体公開のセッションだけ詳細に移れる（notifications.link.left-session-followers-only）。
+ */
+const keeperReplacedView = ({
+  type,
+  session,
+  left_session_name: name,
+}: NotificationItem): NotificationRowView | null => {
+  if (isNil(name)) return null;
+  return {
+    kind: NotificationTypes[type].label,
+    title: `「${name}」の GM が交代しました`,
+    detail: null,
+    href:
+      session?.visibility === 'PUBLIC'
+        ? notificationHref({
+            category: 'session',
+            type,
+            sessionId: session.game_session_id,
+          })
+        : null,
+  };
+};
+
 /** フィードバックの通知の文言。状態の変更で、変わった後の状態が読めなければ組み立てない（null）。 */
 const feedbackLines = (
   item: NotificationItem,
@@ -127,6 +159,8 @@ export const buildNotificationView = (
   item: NotificationItem,
 ): NotificationRowView | null => {
   const { type } = item;
+  if (type === 'KEEPER_REPLACED') return keeperReplacedView(item);
+
   const kind = NotificationTypes[type].label;
 
   if (isSessionNotificationType(type)) {

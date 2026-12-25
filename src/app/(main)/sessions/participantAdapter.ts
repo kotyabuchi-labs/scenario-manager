@@ -9,6 +9,7 @@ import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SessionParticipantRow } from '@/db/helpers';
+import type { Enums } from '@/db/types';
 
 const logger = getAppLogger(['app', 'sessions']);
 
@@ -72,6 +73,8 @@ export const PARTICIPANT_ERROR_MESSAGES = {
   SESSION_NOT_FOUND: 'セッションが見つかりません',
   NO_PERMISSION: 'この操作を行う権限がありません',
   ALREADY_PROCESSED: 'この申請は既に処理済みです',
+  ROLE_CHANGED:
+    '申請の枠が変わっています。画面を読み込み直して確かめてください',
   CANNOT_WITHDRAW: 'このセッションからは辞退できません',
   NOT_PARTICIPANT: 'このセッションに参加していません',
   USE_WITHDRAW: '承認済みの申請は取り消せません。辞退してください',
@@ -205,11 +208,12 @@ const getReviewableSession = async (sessionId: string) => {
 };
 
 /**
- * 参加申請を承認する
+ * 参加申請を承認する。participantType は、主催者が画面で見ていた申請の枠。
  */
 export const approveApplication = async (
   sessionId: string,
   applicantUserId: string,
+  participantType: Enums<'participant_type'>,
   gmUserId: string,
 ): Promise<Result<ParticipantResult>> => {
   try {
@@ -252,6 +256,11 @@ export const approveApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
+    // 主催者が見ていた枠と違う枠では、確かめずに承認したことになるので受け付けない
+    if (participant.participant_type !== participantType) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ROLE_CHANGED));
+    }
+
     // 上限のあるセッションでは、プレイヤーの承認に残りの席が要る（上限 0 は制限なし）
     if (
       participant.participant_type === 'PLAYER' &&
@@ -270,6 +279,7 @@ export const approveApplication = async (
       })
       .eq('session_id', sessionId)
       .eq('user_id', applicantUserId)
+      .eq('participant_type', participantType)
       .eq('participant_status', ParticipantStatuses.PENDING.value)
       .select('user_id')
       .maybeSingle();
@@ -418,17 +428,6 @@ export const withdrawFromSession = async (
     if (withdrawError) {
       logger.error`辞退処理エラー: ${withdrawError.message}`;
       return err(new Error(withdrawError.message));
-    }
-
-    // 提出済みスケジュールを削除（best-effort: 辞退処理自体は上記で完了済み）
-    const { error: deleteAvailabilityError } = await supabase
-      .from('session_availability_time_blocks')
-      .delete()
-      .eq('session_id', sessionId)
-      .eq('user_id', userId);
-
-    if (deleteAvailabilityError) {
-      logger.warn`辞退後のスケジュール削除でエラー（best-effort）: ${deleteAvailabilityError.message}`;
     }
 
     logger.info`ユーザー ${userId} がセッション ${sessionId} から辞退`;

@@ -29,6 +29,7 @@ const meta = {
   args: {
     sessionId: '01HSESSION0000000000000001',
     canReview: true,
+    keeper: null,
     onStatusChange: fn(),
     onSucceeded: fn(),
   },
@@ -58,6 +59,28 @@ export const RejectConfirmation: Story = {
     const dialog = await within(canvasElement.ownerDocument.body).findByRole(
       'alertdialog',
       { name: 'テストユーザー01さんの申請を拒否しますか？' },
+    );
+    await expect(dialog).toBeVisible();
+  },
+};
+
+export const KeeperReplaceConfirmation: Story = {
+  name: 'GM の交代の確認',
+  args: {
+    application: { ...baseApplication, participantType: 'KEEPER' },
+    keeper: {
+      userId: '01HKEEPER00000000000000001',
+      userName: 'gm-taro',
+      nickname: 'GM太郎',
+    },
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'テストユーザー01の申請を承認する' }),
+    );
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'alertdialog',
+      { name: 'GMが入れ替わります' },
     );
     await expect(dialog).toBeVisible();
   },

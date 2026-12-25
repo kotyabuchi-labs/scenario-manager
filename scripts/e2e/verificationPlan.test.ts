@@ -6,7 +6,7 @@ import { verificationFixture } from './fixtures/verification';
 import { createVerificationPlan } from './verificationPlan';
 
 describe('全実行条件のverification plan', () => {
-  it('2binding×2repeatとsetupを分離し、legacy例外は明示集合だけ保持する', () => {
+  it('2binding×2repeatとsetupを分離し、tag の無い test は計画に入れない', () => {
     const { plan, discovery, ledger } = verificationFixture();
     const before = structuredClone({ discovery, ledger });
     expect(
@@ -15,7 +15,9 @@ describe('全実行条件のverification plan', () => {
     expect(
       plan.requirements.filter(({ kind }) => kind === 'setup'),
     ).toHaveLength(1);
-    expect(plan.allowedExtraTests).toHaveLength(2);
+    expect(
+      plan.requirements.some(({ test }) => test.testId === 'old-skip'),
+    ).toBe(false);
     const setup = plan.requirements.find(({ kind }) => kind === 'setup');
     for (const row of plan.requirements.filter(
       ({ kind }) => kind === 'business',
@@ -32,11 +34,8 @@ describe('全実行条件のverification plan', () => {
     'cycle',
     'setup-missing',
     'setup-failed',
-    'extra-unknown',
-    'extra-duplicate',
   ])('%sの不正・不足を拒否する', (fault) => {
-    const { ledger, discovery, plan } = verificationFixture();
-    let extras = plan.allowedExtraTests.map(({ key: _key, ...extra }) => extra);
+    const { ledger, discovery } = verificationFixture();
     const first = discovery.tests[0];
     const setup = discovery.tests.find(({ isSetup }) => isSetup);
     if (first === undefined || setup === undefined)
@@ -58,17 +57,8 @@ describe('全実行条件のverification plan', () => {
     if (fault === 'setup-missing')
       discovery.tests = discovery.tests.filter(({ isSetup }) => !isSetup);
     if (fault === 'setup-failed') setup.expectedStatus = 'failed';
-    if (fault === 'extra-unknown') {
-      const extra = extras[0];
-      if (extra) extra.test = { ...extra.test, testId: 'unknown' };
-    }
-    if (fault === 'extra-duplicate') extras = [...extras, ...extras];
     expect(() =>
-      createVerificationPlan({
-        ledger,
-        discoveries: [discovery],
-        allowedExtraTests: extras,
-      }),
+      createVerificationPlan({ ledger, discoveries: [discovery] }),
     ).toThrow();
   });
 

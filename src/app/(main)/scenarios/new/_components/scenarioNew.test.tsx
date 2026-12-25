@@ -6,19 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { systems, tags } from '../../_components/ScenarioListPanel/fixtures';
 import * as adapter from '../../adapter';
+import ScenarioNewError from '../error';
 import ScenarioNewPage from '../page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
-import { getCurrentUser } from '@/db/currentUser';
+import { userFacingError } from '@/lib/actionFailure';
 import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
-import { checkRateLimit } from '@/lib/rateLimit';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
-import type { UserRow } from '@/db/helpers';
 
 const { push, useAuth, getUser, maybeSingle, signInWithOAuth } = vi.hoisted(
   () => ({
@@ -30,10 +30,12 @@ const { push, useAuth, getUser, maybeSingle, signInWithOAuth } = vi.hoisted(
   }),
 );
 vi.mock('../../adapter');
-vi.mock('@/db/currentUser');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', async (importActual) => ({
+  ...(await importActual<typeof import('next/navigation')>()),
+  useRouter: () => ({ push }),
+}));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
@@ -55,19 +57,12 @@ const PREVIEW_URL = 'blob:http://localhost/cover';
 const IMAGE_REJECTED =
   'JPEG・PNG・WebP・GIF形式の5MB以下の画像を選んでください';
 
-/** 回数の制限は利用者ごとに数えるので、test ごとに別の利用者にする。 */
-let viewerCount = 0;
-
 const setUp = () => {
-  viewerCount += 1;
   getUser.mockResolvedValue({ data: { user: { id: 'auth' } }, error: null });
   maybeSingle.mockResolvedValue({
-    data: { user_id: `viewer-${viewerCount}` },
+    data: { user_id: 'viewer' },
     error: null,
   });
-  vi.mocked(getCurrentUser).mockResolvedValue(
-    ok({ userId: `viewer-${viewerCount}`, role: 'MEMBER' } as UserRow),
-  );
   useAuth.mockReturnValue({ isAuthenticated: true, isNewUser: false });
   signInWithOAuth.mockResolvedValue({ data: { url: null }, error: null });
   vi.mocked(adapter.getAllSystems).mockResolvedValue(ok(systems));
@@ -200,6 +195,45 @@ describe('ログインの案内', () => {
   });
 });
 
+describe('読み込みの失敗', () => {
+  const LOAD_FAILED = err(new Error('statement timeout'));
+
+  it(
+    'ゲームシステムかタグを読み込めないと、フォームの代わりに理由と「再試行」を出し、押すと読み込み直す',
+    {
+      meta: {
+        criteria: ['scenarios.new.error.load-failed'],
+        commonEvidence: ['scenario-new-load-failed'],
+      },
+    },
+    () =>
+      forEachCase(
+        [
+          () =>
+            vi.mocked(adapter.getAllSystems).mockResolvedValueOnce(LOAD_FAILED),
+          () =>
+            vi.mocked(adapter.getAllTags).mockResolvedValueOnce(LOAD_FAILED),
+        ],
+        async (failOnce) => {
+          failOnce();
+          const retry = vi.fn();
+          await renderRoute(ScenarioNewPage, ({ error }) => (
+            <ScenarioNewError error={error} retry={retry} />
+          ));
+
+          const alert = within(screen.getByRole('alert'));
+          expect(
+            alert.getByText('ゲームシステムとタグの取得に失敗しました'),
+          ).toBeVisible();
+          expect(screen.queryByText(/statement timeout/)).toBeNull();
+          expect(screen.queryByRole('form')).toBeNull();
+          await userEvent.click(alert.getByRole('button', { name: '再試行' }));
+          expect(retry).toHaveBeenCalledTimes(1);
+        },
+      ),
+  );
+});
+
 describe('入力とプレビュー', () => {
   it(
     '開いた直後は、選ぶ項目は未選択で、人数と時間は空になっている',
@@ -327,6 +361,36 @@ describe('入力とプレビュー', () => {
   );
 
   it(
+    '「登録する」のそばで、規約への同意と使ってよい画像を示し、入力を残したまま規約を新しいタブで開ける',
+    { meta: { criteria: ['scenarios.new.submit.terms-note'] } },
+    async () => {
+      const user = await openForm();
+      await fillName(user);
+      const description = submit().getAttribute('aria-describedby') ?? '';
+      const note = description
+        .split(' ')
+        .map((id) => document.getElementById(id))
+        .find((element) => element?.textContent?.includes('利用規約'));
+      expect(note).toBeVisible();
+      expect(note).toHaveTextContent(
+        '登録すると、利用規約（新しいタブで開く）に同意したものとみなされます。画像は、ご自身で作成したもの、または権利者がWebサイトへの掲載を許可しているものを利用してください。',
+      );
+
+      const terms = screen.getByRole('link', {
+        name: '利用規約（新しいタブで開く）',
+      });
+      expect(note).toContainElement(terms);
+      expect(terms).toHaveAttribute('href', '/terms');
+      expect(terms).toHaveAttribute('target', '_blank');
+      // jsdom は移動できないので、既定の動きだけを止める
+      terms.addEventListener('click', (event) => event.preventDefault());
+      await user.click(terms);
+      expect(push).not.toHaveBeenCalled();
+      expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    },
+  );
+
+  it(
     '入力を変えるたびに、「一覧での見え方」のカードに反映する',
     { meta: { criteria: ['scenarios.new.form.list-preview'] } },
     async () => {
@@ -394,7 +458,6 @@ describe('登録', () => {
           scenarioSystemId: 'coc7',
           handoutType: 'SECRET',
         }),
-        `viewer-${viewerCount}`,
       );
       expect(push).toHaveBeenCalledExactlyOnceWith(`/scenarios/${SCENARIO_ID}`);
     },
@@ -476,12 +539,9 @@ describe('登録の失敗', () => {
     '回数の上限に達していると、入力を保ったまま時間をおくよう知らせ、数値は出さない',
     { meta: { criteria: ['scenarios.new.error.limit-reached'] } },
     async () => {
-      for (let index = 0; index < 5; index += 1)
-        await checkRateLimit({
-          userId: `viewer-${viewerCount}`,
-          action: 'create_scenario',
-          userRole: 'MEMBER',
-        });
+      vi.mocked(adapter.createScenario).mockResolvedValue(
+        err(userFacingError(LIMIT_MESSAGE)),
+      );
       const user = await openForm();
       await fillRequired(user);
       await user.click(submit());
@@ -490,7 +550,34 @@ describe('登録の失敗', () => {
       expect(message).toBeVisible();
       expect(message.textContent).toBe(LIMIT_MESSAGE);
       expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
-      expect(adapter.createScenario).not.toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '登録し直すと前の失敗が消え、登録できたら成功だけを知らせる',
+    { meta: { criteria: ['common.notice.retry-replaces'] } },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      vi.mocked(adapter.createScenario).mockResolvedValueOnce(
+        err(new Error('statement timeout')),
+      );
+      await user.click(submit());
+      const failure = 'シナリオの作成に失敗しました';
+      expect(await screen.findByText(failure)).toBeVisible();
+
+      const retry = Promise.withResolvers<Result<{ scenarioId: string }>>();
+      vi.mocked(adapter.createScenario).mockReturnValueOnce(retry.promise);
+      await user.click(await screen.findByRole('button', { name: '登録する' }));
+      await waitFor(() =>
+        expect(adapter.createScenario).toHaveBeenCalledTimes(2),
+      );
+      expect(screen.queryByText(failure)).toBeNull();
+
+      await act(async () => retry.resolve(ok({ scenarioId: SCENARIO_ID })));
+      expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+      expect(screen.queryByText(failure)).toBeNull();
     },
   );
 
@@ -566,6 +653,74 @@ describe('入力の検証', () => {
           } else expect(screen.queryByText(message)).toBeNull();
         expect(adapter.createScenario).not.toHaveBeenCalled();
       }),
+  );
+
+  it(
+    'シナリオ名が空白だけだと、名前が無いものとして理由を出し、登録しない',
+    { meta: { criteria: ['scenarios.new.validation.name-blank'] } },
+    async () => {
+      const user = await openForm();
+      await fillName(user, ' 　');
+      await selectSystem(user);
+      await selectHandout(user);
+      const message = 'シナリオ名は必須です';
+      expect(submit()).toHaveAttribute('aria-disabled', 'true');
+      await user.click(submit());
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(textbox('シナリオ名')).toHaveAccessibleDescription(message);
+      expect(submitStatus()).toHaveTextContent(
+        '登録できません。シナリオ名を入力してください',
+      );
+      expect(adapter.createScenario).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '作者名が空白だけなら、空のまま登録する',
+    { meta: { criteria: ['scenarios.new.validation.optional-blank-author'] } },
+    () =>
+      forEachCase(
+        [
+          { typed: ' 　', author: undefined },
+          { typed: '灯台文庫', author: '灯台文庫' },
+        ],
+        async ({ typed, author }) => {
+          const user = await openForm();
+          await fillRequired(user);
+          await user.type(textbox('作者名'), typed);
+          await user.click(submit());
+          await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+          expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ author }),
+          );
+        },
+      ),
+  );
+
+  it(
+    '概要が空白だけなら、空のまま登録する',
+    {
+      meta: {
+        criteria: ['scenarios.new.validation.optional-blank-description'],
+      },
+    },
+    () =>
+      forEachCase(
+        [
+          { typed: ' 　', description: undefined },
+          { typed: '灯台の夜', description: '灯台の夜' },
+        ],
+        async ({ typed, description }) => {
+          const user = await openForm();
+          await fillRequired(user);
+          await user.type(textbox('シナリオ概要'), typed);
+          await user.click(submit());
+          await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+          expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ description }),
+          );
+        },
+      ),
   );
 
   it(

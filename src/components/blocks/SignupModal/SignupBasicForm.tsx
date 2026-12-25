@@ -5,7 +5,6 @@ import * as styles from './styles';
 import { UserNameStatusMessage } from './UserNameStatusMessage';
 import { useUserNameCheck } from './useUserNameCheck';
 
-import { PrivacyPolicyNote } from '@/components/blocks/PrivacyPolicyNote';
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
@@ -125,7 +124,6 @@ export const SignupBasicForm = ({
           {...register('nickname')}
         />
       </FormField>
-      <PrivacyPolicyNote />
     </form>
   );
 };

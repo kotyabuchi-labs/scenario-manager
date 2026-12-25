@@ -231,7 +231,17 @@
       },
       {
         "id": "common.error.unknown-outcome-ui",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "承認の応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して申請の状態を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "applications-approve-unknown"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.unregistered-prompt",
@@ -292,7 +302,17 @@
       },
       {
         "id": "common.error.unknown-outcome-ui",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "拒否の応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して申請の状態を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "applications-reject-unknown"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.unregistered-prompt",
@@ -441,6 +461,137 @@
         "notApplicable": {
           "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
           "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:97051660786e3553ea075468719a4e5d55f8da4dbd66f0739ad1f6de82db55bf",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:2643d08c2a65c037d5aa7d5f3b888612c7bcea0d4c768bf742393968fc4c1b61",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:5e0b6b261e6220f9f6529961b20a56a2159dcaa80b43aae1e8b4a8fb0c3b4ccb",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "approve-failed",
+            "expectation": "交代の確認からの承認に失敗すると、失敗の文がカードの中に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "applications-keeper-replace-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ページがログインと利用者情報を確かめたあとにだけ出る確認。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/applications/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "approve-failed",
+            "expectation": "交代の確認からの承認に失敗すると、承認済みにした表示と件数が、承認待ちに戻る",
+            "evidence": [
+              {
+                "unit": "applications-keeper-replace-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "approve-pending",
+            "expectation": "応答が返るまで確認も「承認する」も出ず、続けて2回押しても承認は1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "applications-keeper-replace-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、結果を確認できなかったことと、読み込み直して確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "applications-keeper-replace-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して申請の状態を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "applications-keeper-replace-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ページがログインと利用者情報を確かめたあとにだけ出る確認。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/applications/page.tsx"
         }
       }
     ]

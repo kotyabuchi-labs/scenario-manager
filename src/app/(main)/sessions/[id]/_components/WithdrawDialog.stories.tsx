@@ -44,6 +44,9 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = { name: '既定' };
 
+/** GM が辞退するとき。GM がいなくなることを知らせる。 */
+export const Keeper: Story = { name: 'GM の辞退', args: { isKeeper: true } };
+
 const errorMessage =
   '辞退できませんでした。時間をおいてもう一度お試しください。';
 

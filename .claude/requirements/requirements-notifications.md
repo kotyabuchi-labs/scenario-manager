@@ -202,7 +202,7 @@ GM（募集したセッションの作成者）:
 - id: notifications.list.open-marks-read
   kind: behavior
   status: active
-  statement: 未読の通知の行を押すと、その通知は既読として表示される
+  statement: 移る先のある未読の通知の行を押すと、その通知は既読として表示される
 - id: notifications.list.open-marks-read-persists
   kind: behavior
   status: active
@@ -486,6 +486,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
+- id: notifications.remind.error-reason
+  kind: behavior
+  status: active
+  statement: キャラシの登録を促す操作が、権限が無い・ログインが必要・利用者を確認できないのどれかで失敗すると、送れなかったことを知らせる文に続けて、その理由が表示される
 - id: notifications.error.list-load
   kind: behavior
   status: active
@@ -618,6 +622,10 @@ GM（募集したセッションの作成者）:
   rejected:
     - 1行目だけにする: 日程の日時やコメントの中身を見るために、毎回画面を移る必要がある
     - 種類ごとの決まった案内文: 対象の中身が分からない
+- id: notifications.decision.no-link-row-read
+  status: accepted
+  decision: 移る先の無い通知の行は、1件ずつ既読にする操作を持たない。「すべて既読にする」で既読にする
+  reason: 行を押せるものとして読み上げない（notifications.a11y.no-link-row）。ごく少ない種類のためだけに、行の中のボタンを足さない
 - id: notifications.decision.cascade-on-target-delete
   status: accepted
   decision: 対象（セッション・フィードバック・コメント）を削除すると、その通知も削除する

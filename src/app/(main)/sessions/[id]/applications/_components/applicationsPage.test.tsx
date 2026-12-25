@@ -62,6 +62,7 @@ const summary: ApplicationSessionSummary = {
   scheduleDate: null,
   maxParticipantCount: 4,
   remainingSeatCount: 2,
+  keeper: null,
   scheduleTimeBlocks: [],
 };
 
@@ -107,6 +108,22 @@ const watcher = createApplication('なぎさ', 'nagisa', '2026-02-28T10:00:00Z',
   participantStatus: 'CONFIRMED',
 });
 const allApplications = [watcher, kasumi, aoi, sakura, confirmed];
+
+const UNKNOWN_OUTCOME =
+  '結果を確認できませんでした。ページを再読み込みして、申請の状態を確かめてください';
+const newKeeper = createApplication(
+  'つばさ',
+  'tsubasa',
+  '2026-03-05T10:00:00Z',
+  {
+    participantType: 'KEEPER',
+  },
+);
+const currentKeeper = {
+  userId: gm.userId,
+  userName: 'gm-user',
+  nickname: 'はるか',
+};
 
 type OpenOptions = {
   viewerId?: string | null;
@@ -477,6 +494,7 @@ describe('申請の承認と拒否', () => {
       expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
         id,
         kasumi.userId,
+        kasumi.participantType,
       );
       expect(within(card('かすみ')).getByText('承認済み')).toBeVisible();
       expect(count('承認待ち')).toBe(2);
@@ -617,6 +635,48 @@ describe('申請の承認と拒否', () => {
   );
 
   it(
+    '承認の応答を受け取れないと、承認待ちに戻し、結果が分からないことを伝える',
+    { meta: { commonEvidence: ['applications-approve-unknown'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      vi.mocked(approveApplicationAction).mockRejectedValue(
+        new TypeError('Failed to fetch'),
+      );
+      await user.click(approveButton('かすみ'));
+
+      await waitFor(() =>
+        expect(within(card('かすみ')).getByRole('alert')).toHaveTextContent(
+          UNKNOWN_OUTCOME,
+        ),
+      );
+      expect(approveButton('かすみ')).toBeEnabled();
+    },
+  );
+
+  it(
+    '拒否の応答を受け取れないと、一覧に戻し、結果が分からないことを伝える',
+    { meta: { commonEvidence: ['applications-reject-unknown'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open();
+      vi.mocked(rejectApplicationAction).mockRejectedValue(
+        new TypeError('Failed to fetch'),
+      );
+      const { press } = await openReject(user, 'かすみ');
+      await press('拒否する');
+
+      await waitFor(() =>
+        expect(within(card('かすみ')).getByRole('alert')).toHaveTextContent(
+          UNKNOWN_OUTCOME,
+        ),
+      );
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(rejectButton('かすみ')).toBeEnabled();
+    },
+  );
+
+  it(
     '席が埋まるとプレイヤーだけ承認できず、理由を添えて伝える',
     {
       meta: {
@@ -654,6 +714,7 @@ describe('申請の承認と拒否', () => {
       expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
         id,
         aoi.userId,
+        aoi.participantType,
       );
     },
   );
@@ -685,6 +746,150 @@ describe('申請の承認と拒否', () => {
         expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
         expect(screen.queryByRole('button', { name: /承認|拒否/ })).toBeNull();
       }
+    },
+  );
+});
+
+describe('GM の交代の確認', () => {
+  const openReplace = async (user: ReturnType<typeof userEvent.setup>) => {
+    await open({
+      applications: [newKeeper],
+      overrides: { keeper: currentKeeper },
+    });
+    await user.click(approveButton('つばさ'));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'GMが入れ替わります',
+    });
+    return {
+      dialog,
+      button: (name: string) => within(dialog).getByRole('button', { name }),
+    };
+  };
+
+  it(
+    'GM が決まっているときの承認は、2人の名前を並べた確認を挟み、キャンセルすると何も変えない',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.keeper-replace-warning',
+          'sessions.participation.review.keeper-replace-cancel',
+          'sessions.participation.a11y.keeper-replace-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const { dialog, button } = await openReplace(user);
+
+      expect(dialog).toBeVisible();
+      expect(dialog).toHaveAccessibleDescription(
+        '今のGMのはるかさんは参加から外れ、つばささんが新しいGMになります。',
+      );
+      await waitFor(() => expect(button('キャンセル')).toHaveFocus());
+      await user.click(button('キャンセル'));
+
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(approveApplicationAction).not.toHaveBeenCalled();
+      expect(names()).toEqual(['つばさ']);
+      expect(approveButton('つばさ')).toBeEnabled();
+    },
+  );
+
+  it('GM の枠の承認の応答を待つ間に別の人を承認すると、その人と入れ替わることを確かめる', async () => {
+    const user = userEvent.setup();
+    const other = {
+      ...newKeeper,
+      userId: kasumi.userId,
+      user: { ...newKeeper.user, userName: 'kasumi', nickname: 'かすみ' },
+    };
+    const { respond } = holdResponse(approveApplicationAction);
+    await open({
+      applications: [newKeeper, other],
+      overrides: { keeper: null },
+    });
+    await user.click(approveButton('つばさ'));
+    await waitFor(() => expect(names()).toEqual(['かすみ']));
+    await user.click(approveButton('かすみ'));
+
+    expect(
+      await screen.findByRole('alertdialog', { name: 'GMが入れ替わります' }),
+    ).toHaveAccessibleDescription(
+      '今のGMのつばささんは参加から外れ、かすみさんが新しいGMになります。',
+    );
+    expect(approveApplicationAction).toHaveBeenCalledOnce();
+    await respond(ok(undefined));
+  });
+
+  it('GM が決まっていないとき、本人がすでに GM のとき、GM の枠でないときは、確認を挟まない', async () => {
+    const user = userEvent.setup();
+    vi.mocked(approveApplicationAction).mockResolvedValue(ok(undefined));
+    for (const [application, keeper] of [
+      [newKeeper, null],
+      [newKeeper, { ...currentKeeper, userId: newKeeper.userId }],
+      [kasumi, currentKeeper],
+    ] as const) {
+      vi.mocked(approveApplicationAction).mockClear();
+      await open({ applications: [application], overrides: { keeper } });
+      await user.click(approveButton(application.user.nickname));
+      expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        application.userId,
+        application.participantType,
+      );
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    }
+  });
+
+  it(
+    '確認で承認すると、応答を待つ間は重ねて送れず、失敗すると承認待ちに戻してエラーを伝える',
+    { meta: { commonEvidence: ['applications-keeper-replace-failure'] } },
+    async () => {
+      const user = userEvent.setup();
+      const { respond } = holdResponse(approveApplicationAction);
+      const { dialog, button } = await openReplace(user);
+      await user.dblClick(button('承認する'));
+
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(names()).toEqual([]);
+      expect(count('承認待ち')).toBe(0);
+      expect(count('承認済み')).toBe(1);
+      expect(
+        screen.queryByRole('button', { name: 'つばさの申請を承認する' }),
+      ).toBeNull();
+      expect(approveApplicationAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        newKeeper.userId,
+        'KEEPER',
+      );
+      await respond(err({ message: FAILED }));
+
+      expect(
+        await within(card('つばさ')).findByRole('alert'),
+      ).toHaveTextContent(FAILED);
+      expect(approveButton('つばさ')).toBeEnabled();
+      expect(count('承認待ち')).toBe(1);
+      expect(count('承認済み')).toBe(0);
+    },
+  );
+
+  it(
+    '確認で承認した応答を受け取れないと、生のエラーを出さず、読み込み直して確かめるよう伝える',
+    { meta: { commonEvidence: ['applications-keeper-replace-unknown'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(approveApplicationAction).mockRejectedValue(
+        new TypeError('Failed to fetch'),
+      );
+      const { button } = await openReplace(user);
+      await user.click(button('承認する'));
+
+      await waitFor(() =>
+        expect(within(card('つばさ')).getByRole('alert')).toHaveTextContent(
+          UNKNOWN_OUTCOME,
+        ),
+      );
+      expect(document.body).not.toHaveTextContent('Failed to fetch');
+      expect(approveButton('つばさ')).toBeEnabled();
     },
   );
 });

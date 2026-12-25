@@ -1,9 +1,11 @@
 'use client';
 
+import { DISCORD_DM_SAVE_FAILED_SUMMARY } from './schema';
 import * as styles from './styles';
 import { useDiscordDmPreference } from './useDiscordDmPreference';
 
 import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
+import { saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { UserRow } from '@/db/helpers';
 import type { DiscordDmSaveResult } from './useDiscordDmPreference';
@@ -18,7 +20,11 @@ const getStatusMessage = (
   result: DiscordDmSaveResult | null,
 ) => {
   if (isPending) return '設定を保存しています';
-  if (result?.success === false) return result.error.message;
+  if (result?.success === false) {
+    return 'reason' in result.error
+      ? saveFailureMessage(DISCORD_DM_SAVE_FAILED_SUMMARY, result.error)
+      : result.error.message;
+  }
   if (result?.success) {
     return enabled
       ? 'オンにしました。次のお知らせからDMで届きます。'

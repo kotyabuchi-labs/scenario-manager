@@ -38,4 +38,9 @@ export const WithInitialAndDetail: Story = {
   },
 };
 
+export const Withdrawn: Story = {
+  name: '辞退した人',
+  args: { variant: 'withdrawn', name: '雨宮', detail: '提出 2件' },
+};
+
 export const Vacant: Story = { name: '空席', args: { variant: 'vacant' } };

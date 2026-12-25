@@ -1,7 +1,7 @@
 import { css, cva } from '@/styled-system/css';
 
 // regular: 通知の画面の一覧。compact: ベルのパネル（モックの .nrow）
-export const notificationRow_link = cva({
+export const notificationRow_content = cva({
   base: {
     display: 'grid',
     gridTemplateColumns: '[auto minmax(0, 1fr) auto]',
@@ -10,10 +10,14 @@ export const notificationRow_link = cva({
     color: 'text.title',
     textDecoration: 'none',
     rounded: '2xl',
-    _hover: { bg: 'bg.hover' },
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   },
   variants: {
+    linked: {
+      true: {
+        _hover: { bg: 'bg.hover' },
+        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+      },
+    },
     density: {
       regular: { columnGap: '3.5', px: '4', py: '3.5' },
       compact: { columnGap: '3', px: '3', py: '2.5' },
@@ -36,8 +40,9 @@ export const notificationRow_icon = cva({
   },
   variants: {
     density: {
-      regular: { w: '9', h: '9' },
-      compact: { w: '8', h: '8' },
+      // アイコンの大きさは文字の大きさに従う（モック: 画面は16、パネルは15）
+      regular: { w: '9', h: '9', fontSize: 'md' },
+      compact: { w: '8', h: '8', fontSize: 'sm-plus' },
     },
     tone: {
       info: { bg: 'info.subtle' },

@@ -109,6 +109,8 @@ export const SessionActions = ({
   const [closeRecruitingError, setCloseRecruitingError] = useState<
     string | null
   >(null);
+  // 辞退が保存されると GM でなくなるため、ダイアログの文言は開いたときの立場のまま保つ
+  const [isKeeperWithdraw, setIsKeeperWithdraw] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -125,6 +127,13 @@ export const SessionActions = ({
   };
   const { addMessage } = useSystemMessageActions();
 
+  // 参加者として登録されている GM だけが辞退できる
+  const isConfirmedKeeper = session.participants.some(
+    ({ userId, participantStatus: status }) =>
+      userId === currentUserId &&
+      userId === session.keeper?.userId &&
+      status === ParticipantStatuses.CONFIRMED.value,
+  );
   const actions = getAvailableSessionActions(
     session.sessionPhase,
     session.schedulePhase,
@@ -132,6 +141,7 @@ export const SessionActions = ({
     participantStatus,
     session.gameSessionId,
     hasAvailabilitySubmission,
+    isConfirmedKeeper,
   );
 
   if (actions.length === 0 && openDialog === null) return null;
@@ -172,6 +182,7 @@ export const SessionActions = ({
       return;
     }
     if (action.dialog) {
+      if (action.dialog === 'withdraw') setIsKeeperWithdraw(isConfirmedKeeper);
       setOpenDialog(action.dialog);
     }
   };
@@ -317,6 +328,7 @@ export const SessionActions = ({
       />
       <WithdrawDialog
         sessionId={session.gameSessionId}
+        isKeeper={isKeeperWithdraw}
         open={openDialog === 'withdraw'}
         onOpenChange={({ open }) => !open && setOpenDialog(null)}
       />

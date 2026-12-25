@@ -8,7 +8,9 @@ import { basename, join } from 'node:path';
 export const REQUIREMENTS_DIR = '.claude/requirements';
 
 // 書式の正本は .claude/templates/requirements-template.md の冒頭のコメント。
-const BLOCK_PATTERN = /^```(criteria|decisions)\r?\n([\s\S]*?)^```\s*$/gm;
+// 閉じの無い囲みは、中身（2番目のグループ）が undefined のまま開きの行だけに当たる。
+const BLOCK_PATTERN =
+  /^```(criteria|decisions)\r?(?:\n|$)(?:((?:(?!```)[^\n]*\n)*)```\s*$)?/gm;
 // 綴りを誤った囲みと、名前のあとに空白がある囲みを拾う。
 const SUSPICIOUS_FENCE =
   /^```(?!(?:criteria|decisions)\r?$)[ \t]*((?:crit|decis)[^\r\n]*)\r?$/gm;
@@ -405,8 +407,15 @@ const readRequirementsFile = (
   }
   checkDocument(text, report);
   const items = blocks.flatMap((block) => {
-    const [, type, body = ''] = block;
+    const [, type, body] = block;
     if (type !== 'criteria' && type !== 'decisions') return [];
+    if (isNil(body)) {
+      report(
+        lineOf(text, block.index),
+        `${type} ブロックの閉じの \`\`\` が無い`,
+      );
+      return [];
+    }
     return readBlock(
       type,
       body,
@@ -488,7 +497,14 @@ const summarize = ({ file, legacy, items }: FileResult) => {
     const key = `${kind}/${describeValue(value.status)}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  return { file, legacy, count: items.length, counts };
+  const criteriaCount = items.filter(({ type }) => type === 'criteria').length;
+  return {
+    file,
+    legacy,
+    criteriaCount,
+    decisionCount: items.length - criteriaCount,
+    counts,
+  };
 };
 
 /** 作業ツリーの要件定義書を読む。 */

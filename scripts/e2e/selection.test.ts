@@ -103,7 +103,6 @@ describe('差分影響選択', () => {
       'scenario',
     ]);
     expect(result.effective?.effectiveRequiredKeys).not.toContain('rpc');
-    expect(result.effective?.legacyExtraKeys).toEqual([]);
   });
 
   it.each([
@@ -313,6 +312,60 @@ describe('PRのCIの直接関係だけの選択', () => {
     });
   });
 
+  describe('full-only の印が付いた通しの case', () => {
+    const journeyFixture = () => {
+      const input = impactFixture();
+      const item = input.ledger.scenarios
+        .flatMap(({ cases }) => cases)
+        .find(({ caseId }) => caseId === 'scenario');
+      if (item === undefined) throw new Error('fixture不足');
+      item.selection = 'full-only';
+      return input;
+    };
+
+    it('依存から選ばれただけなら流さず、回した分と、必須の case が無いことを残す', () => {
+      const decision = direct(journeyFixture(), scenarioPath);
+      expect(decision).toMatchObject({
+        requestedRequiredKeys: [],
+        caseIds: [],
+      });
+      expect(decision.coverageGaps).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: 'FULL_ONLY_DEFERRED',
+            caseIds: ['scenario'],
+          }),
+          expect.objectContaining({ code: 'NO_REQUIRED_CASE' }),
+        ]),
+      );
+    });
+
+    it('spec 自体を変えたときは流す', () => {
+      const decision = direct(journeyFixture(), scenariosFile);
+      expect(decision.requestedRequiredKeys).toEqual([
+        'scenario',
+        'scenario-repeat',
+      ]);
+      expect(decision.coverageGaps).not.toContainEqual(
+        expect.objectContaining({ code: 'FULL_ONLY_DEFERRED' }),
+      );
+    });
+
+    it('テストの環境を変えて全件に広がったときは流す', () => {
+      const input = journeyFixture();
+      const decision = direct(input, 'e2e/fixtures/actor.ts');
+      expect(decision.requestedRequiredKeys).toEqual(nonAppKeys(input));
+    });
+
+    it('develop 向けの PR 以外では、ほかの case と同じに選ぶ', () => {
+      const decision = selectImpacts({
+        ...journeyFixture(),
+        snapshot: snapshotFixture([changed(scenarioPath)]),
+      });
+      expect(decision.caseIds).toContain('scenario');
+    });
+  });
+
   it('広い変更では、全体に残る不足と未移行の旧テストも回した分として残す', () => {
     const { coverageGaps } = direct(impactFixture(), button);
     const codes = coverageGaps.map(({ code }) => code);
@@ -411,18 +464,17 @@ describe('実行単位への拡張', () => {
     );
   });
 
-  it('legacy-localに未移行を別計上し、選んだsuiteの途中だけを許さない', () => {
+  it('legacy-localで、選んだsuiteの途中だけを許さない', () => {
     const input = choose(changed('e2e/old.spec.ts'));
     expect(input.decision.coverageStatus).toBe('insufficient');
     expect(input.decision.legacyPolicy).toBe('legacy-local');
-    expect(input.effective?.legacyExtraKeys).toHaveLength(2);
     expect(input.effective?.reasons).toContainEqual(
       expect.objectContaining({
         code: 'LEGACY_SERIAL_SUITE',
         ruleIds: ['old-suite'],
       }),
     );
-    input.legacy.groups[0]?.testKeys.push('deferred-live-member');
+    input.legacy.groups[0]?.testKeys.push('unselected-member');
     expect(() => projectSelection(input)).toThrow(/suite全体/u);
   });
 
@@ -431,7 +483,6 @@ describe('実行単位への拡張', () => {
     expect(input.decision.mode).toBe('partial');
     expect(input.decision.requestedRequiredKeys).toHaveLength(4);
     expect(input.effective?.supportKeys).toHaveLength(1);
-    expect(input.effective?.legacyExtraKeys).toHaveLength(2);
     expect(
       input.effective?.plan.requirements.every(
         ({ profile }) => profile === 'app',
@@ -615,7 +666,6 @@ describe('同じsnapshotのshadow比較', () => {
         requirements: input.fullPlan.requirements.filter(({ key }) =>
           requiredKeys.includes(key),
         ),
-        allowedExtraTests: [],
       };
       return compareSelectionShadow({
         ...input,

@@ -34,22 +34,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.read-result",
-        "notApplicable": {
-          "reason": "日程提出の置換RPCを要求する更新Action。更新前提/認証照会の読取り失敗の区別はprecondition-read・auth-distinction・action-reasonで検証し、独立した読み取り結果としては返さない",
-          "reference": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts"
-        }
-      },
-      {
         "id": "common.error.retry-duplicate",
         "conditions": []
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
-      },
-      {
-        "id": "common.error.visibility-unknown",
         "conditions": []
       },
       {
@@ -310,7 +299,7 @@
     ]
   },
   {
-    "target": "surface:1d270e9c813a5c0273d6d5f1d97a888b76cf60939fc78abbc68ba8309de04ff8",
+    "target": "surface:db168d2a255b4c30b69724950b2349ea154f482139c8bc0c3cfea2962f5f2fcb",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -386,7 +375,7 @@
     ]
   },
   {
-    "target": "surface:1df2bb44f57c678ca6e43f8a2d9c9fe67e50313034cd304cc238dcf9a243d336",
+    "target": "surface:dac69ff84c9e9d4bae89770bfee9e1508ff55f5c8296e88e419b69aa9d079b55",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -469,7 +458,7 @@
     }
   },
   {
-    "target": "surface:440341fd6278c2fbad6bbcadea2c3645745cc4950e3cf0351601cdaf05798729",
+    "target": "surface:d7c1f726a35fb8eb3d156a945e84ff3633619b25da7133e9f0a5276d6b403400",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -759,7 +748,7 @@
     }
   },
   {
-    "target": "surface:ab5c68984c3cc5412e2261f800b574fc14cb99514d2c7da2c659aa408f740a4b",
+    "target": "surface:10b5037093a2438600d0a3b6abc613bc7c783349a5cef15dc38a5d385a52f503",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -985,6 +974,268 @@
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:d4590378e5d7185f60a5ab1ccd4f18a15af4bfdaf687aaa695d0405c71a140f9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:576b28de9e4099b9616949b6ba12eca2d70309defaf4bca7fe82642234bfa99a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:c6c5152edee9bcd4f695d97d295c180f9df9e2eb63b1c9b81f486f356b7b77f3",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/LeaveGuard/LeaveGuard.tsx"
+    }
+  },
+  {
+    "target": "surface:9f8a9eb421c48826dd868273547271ceb5380b812f3d22263f051dd2da0a63e7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:5a50f3990a6f0e11aba58828f24283b738eee4c16895f2a53c3cb4541eff7333",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:0c5a07d2f2bfb1ddea93a1f9fc76afd8ec26d1a87c2e2f4a936dc7cb144b0b34",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/LeaveGuard/LeaveGuard.tsx"
+    }
+  },
+  {
+    "target": "surface:33cccb9c1db7049af83de6c1981260599292f9b5e461bf0e84a6ac60ffcff9c7",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "スケジュールの提出画面で権限の確認に失敗すると、確認できなかったことが role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "schedule-submit-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "権限の確認に失敗したとき、提出画面の入力欄や詳細への移動にはならず、確認できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "schedule-submit-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "「再試行」を押すと、失敗の表示が消えて提出画面が出る",
+            "evidence": [
+              {
+                "unit": "schedule-submit-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "ページを最初に開いたときの権限の確認の失敗で、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことと時間をおいて再試行する案内だけを出す",
+            "evidence": [
+              {
+                "unit": "schedule-submit-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:94b3689cda26652555cd1ba3fc682d8b8c9edd6f13e0ffe70a49e2872466944d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "日程の確定画面で権限の確認に失敗すると、確認できなかったことが role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "schedule-confirm-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、入力を送信しない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "権限の確認に失敗したとき、確定画面の入力欄や詳細への移動にはならず、確認できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "schedule-confirm-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "「再試行」を押すと、失敗の表示が消えて確定画面が出る",
+            "evidence": [
+              {
+                "unit": "schedule-confirm-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "ページを最初に開いたときの権限の確認の失敗で、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことと時間をおいて再試行する案内だけを出す",
+            "evidence": [
+              {
+                "unit": "schedule-confirm-permission-check-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインの確認が済んだあとにだけ出る表示。ログインと登録の案内は、開き直した先のページが担当する",
+          "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
         }
       }
     ]

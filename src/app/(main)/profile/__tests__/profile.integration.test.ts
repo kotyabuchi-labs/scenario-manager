@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { updateProfile } from '../actions';
+import { updateDiscordDmPreference, updateProfile } from '../actions';
 import { getProfileViewModel } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -200,6 +200,47 @@ describe.sequential('プロフィールの更新', () => {
           .eq('user_id', appUserId(fixture, 'creator-only'));
 
         expect(await readUsers()).toEqual(before);
+        completeIntegrationCheck(evidence, UPDATE, 'authorization');
+      });
+    },
+  );
+
+  test(
+    '初回の登録を終えていない人の呼び出しは、登録を促すエラーで拒否され、どの利用者の行も変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'profile-update-unregistered-deny',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        await withoutUserRow(fixture, 'outsider', async () => {
+          const before = await readUsers();
+
+          for (const save of [
+            () =>
+              updateProfile({
+                userName: uniqueUserName(),
+                nickname: '名前',
+                bio: '',
+              }),
+            () => updateDiscordDmPreference(true),
+          ]) {
+            expect(await save()).toEqual({
+              success: false,
+              error: {
+                reason: 'unregistered',
+                message:
+                  'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+              },
+            });
+            expect(await readUsers()).toEqual(before);
+          }
+        });
         completeIntegrationCheck(evidence, UPDATE, 'authorization');
       });
     },

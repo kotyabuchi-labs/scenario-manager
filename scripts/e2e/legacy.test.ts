@@ -1,8 +1,7 @@
-import { isNil } from 'ramda';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { discoverySchema } from './discoverySchema';
-import { buildLegacy, checkLegacy, legacyManifestSchema } from './legacy';
+import { buildLegacy, legacyManifestSchema } from './legacy';
 import { createLegacySource } from './legacySource';
 
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -10,7 +9,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import type { DiscoveredTest } from './discoverySchema';
-import type { LegacyManifest } from './legacy';
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -69,11 +67,6 @@ const snapshot = async (
 };
 const one = "test('one', async () => { expect(1).toBe(1) });";
 const marker = "test('one'";
-const firstKey = (manifest: LegacyManifest) => {
-  const key = manifest.tests[0]?.key;
-  if (isNil(key)) throw new Error('legacy test不足');
-  return key;
-};
 
 describe('legacyの定義fingerprint', () => {
   const fingerprint = (source: string, find = marker) =>
@@ -174,14 +167,13 @@ describe('legacyの定義fingerprint', () => {
   });
 });
 
-describe('legacy登録と移行', () => {
+describe('legacy登録', () => {
   it('内部IDや行番号の変更をidentityへ含めない', async () => {
     const before = await snapshot(one, [{ marker }]);
     const after = await snapshot(`\n${one}`, [
       { marker, testId: 'changed-internal' },
     ]);
     expect(after.manifest).toEqual(before.manifest);
-    expect(checkLegacy(before.manifest, after.manifest)).toEqual([]);
   });
   it('同一位置のparameter・project・repeatを別登録として保持する', async () => {
     const tests = ['one-a', 'one-b'].flatMap((title) =>
@@ -198,35 +190,7 @@ describe('legacy登録と移行', () => {
     expect(manifest.tests).toHaveLength(8);
     expect(new Set(manifest.tests.map((test) => test.key)).size).toBe(8);
   });
-  it('新しい未登録testと同名の本文変更を拒否する', async () => {
-    const before = await snapshot(one, [{ marker }]);
-    const changed = await snapshot(one.replace('toBe(1)', 'toBe(2)'), [
-      { marker },
-    ]);
-    expect(
-      checkLegacy(before.manifest, changed.manifest).map((issue) => issue.code),
-    ).toEqual(['CHANGED_LEGACY']);
-    const extra = await snapshot(`${one}\ntest('two', () => {});`, [
-      { marker },
-      { marker: "test('two'", titlePath: ['sample', 'two'] },
-    ]);
-    expect(
-      checkLegacy(before.manifest, extra.manifest).map((issue) => issue.code),
-    ).toEqual(['NEW_LEGACY']);
-  });
-  it('testタイトル変更で旧登録を暗黙に置き換えない', async () => {
-    const before = await snapshot(one, [{ marker }]);
-    const after = await snapshot(one.replace("'one'", "'renamed'"), [
-      { marker: "test('renamed'", titlePath: ['sample', 'renamed'] },
-    ]);
-    expect(
-      checkLegacy(before.manifest, after.manifest)
-        .map((issue) => issue.code)
-        .sort(),
-    ).toEqual(['NEW_LEGACY', 'REMOVED_LEGACY']);
-  });
-  it('同じ登録のcase移行を認め、legacyと成功証拠を分離する', async () => {
-    const before = await snapshot(one, [{ marker }]);
+  it('tagを付けたtestは登録へ移り、tag無しのtestに残らない', async () => {
     const after = await snapshot(one, [
       { marker, tags: ['@case:save', '@variant:creator'] },
     ]);
@@ -236,15 +200,11 @@ describe('legacy登録と移行', () => {
       variant: 'creator',
       binding: 'main',
     });
-    expect(checkLegacy(before.manifest, after.manifest)).toEqual([]);
   });
   it('setupをlegacy業務testの代わりに数えない', async () => {
-    const before = await snapshot(one, [{ marker }]);
     const after = await snapshot(one, [{ marker, isSetup: true }]);
     expect(after.manifest.setups).toHaveLength(1);
-    expect(
-      checkLegacy(before.manifest, after.manifest).map((issue) => issue.code),
-    ).toEqual(['REMOVED_LEGACY']);
+    expect(after.manifest.tests).toEqual([]);
     await expect(
       snapshot(one, [
         { marker, isSetup: true, tags: ['@case:save', '@variant:creator'] },
@@ -258,91 +218,7 @@ describe('legacy登録と移行', () => {
     ]);
     expect(manifest.setups).toHaveLength(1);
   });
-  it('理由付きfile移動は認め、内容の変更はID登録を要求する', async () => {
-    const before = await snapshot(one, [{ marker }]);
-    const after = await snapshot(one, [{ marker }], 'e2e/moved.spec.ts');
-    const migration = {
-      from: firstKey(before.manifest),
-      to: firstKey(after.manifest),
-      reason: 'feature配下へ移動',
-    };
-    expect(checkLegacy(before.manifest, after.manifest, [migration])).toEqual(
-      [],
-    );
-    const changed = await snapshot(
-      one.replace('toBe(1)', 'toBe(2)'),
-      [{ marker }],
-      'e2e/moved.spec.ts',
-    );
-    expect(
-      checkLegacy(before.manifest, changed.manifest, [migration]).map(
-        (issue) => issue.code,
-      ),
-    ).toEqual(['CHANGED_LEGACY']);
-    expect(() =>
-      checkLegacy(before.manifest, after.manifest, [
-        { ...migration, reason: ' ' },
-      ]),
-    ).toThrow();
-  });
-  it('移動記録で端末やrepeatの条件を置き換えない', async () => {
-    const before = await snapshot(one, [{ marker }]);
-    for (const overrides of [
-      { project: 'mobile-chrome' },
-      { repeatEachIndex: 1 },
-    ]) {
-      const after = await snapshot(one, [{ marker, ...overrides }]);
-      const issues = checkLegacy(before.manifest, after.manifest, [
-        {
-          from: firstKey(before.manifest),
-          to: firstKey(after.manifest),
-          reason: '条件を移動',
-        },
-      ]);
-      expect(issues.map((issue) => issue.code)).toEqual(['CHANGED_LEGACY']);
-    }
-  });
 
-  it('重複・対応のない移動記録を拒否する', async () => {
-    const before = await snapshot(one, [{ marker }]);
-    const after = await snapshot(one, [{ marker }], 'e2e/moved.spec.ts');
-    const migration = {
-      from: firstKey(before.manifest),
-      to: firstKey(after.manifest),
-      reason: '移動',
-    };
-    expect(
-      checkLegacy(before.manifest, after.manifest, [migration, migration]).map(
-        (issue) => issue.code,
-      ),
-    ).toEqual(['DUPLICATE_LEGACY_MIGRATION']);
-    expect(
-      checkLegacy(before.manifest, before.manifest, [migration]).map(
-        (issue) => issue.code,
-      ),
-    ).toEqual(['UNUSED_LEGACY_MIGRATION']);
-  });
-
-  it('既存legacyへの合流で削除を説明しない', async () => {
-    const before = await snapshot(`${one}\ntest('two', () => {});`, [
-      { marker },
-      { marker: "test('two'", titlePath: ['sample', 'two'] },
-    ]);
-    const after = await snapshot("test('two', () => {});", [
-      { marker: "test('two'", titlePath: ['sample', 'two'] },
-    ]);
-    const source = before.manifest.tests.find(
-      (test) => test.titlePath.at(-1) === 'one',
-    );
-    if (isNil(source)) throw new Error('移行元不足');
-    const issues = checkLegacy(before.manifest, after.manifest, [
-      { from: source.key, to: firstKey(after.manifest), reason: '合流' },
-    ]);
-    expect(issues.map((issue) => issue.code).sort()).toEqual([
-      'REMOVED_LEGACY',
-      'UNUSED_LEGACY_MIGRATION',
-    ]);
-  });
   it('serial suiteは途中の1件がcase移行しても全員のgroupを保持する', async () => {
     const source = `test.describe('flow', () => { test.describe.configure({ mode: 'serial' }); ${one}\ntest('two', () => {}); });`;
     const { manifest } = await snapshot(source, [
@@ -363,19 +239,6 @@ describe('legacy登録と移行', () => {
       [{ marker }],
     );
     expect(singleton.manifest.groups[0]?.testKeys).toHaveLength(1);
-  });
-  it('新しいskip/fixme相当の実行状態変化をlegacy成功へ隠さない', async () => {
-    const before = await snapshot(one, [{ marker }]);
-    const after = await snapshot(one, [
-      {
-        marker,
-        expectedStatus: 'skipped',
-        annotations: [{ type: 'fixme', description: '未対応' }],
-      },
-    ]);
-    expect(
-      checkLegacy(before.manifest, after.manifest).map((issue) => issue.code),
-    ).toEqual(['CHANGED_LEGACY']);
   });
   it('単一Windows区切りを含む非POSIXパスを拒否する', async () => {
     const { root, report } = await snapshot(one, [{ marker }]);

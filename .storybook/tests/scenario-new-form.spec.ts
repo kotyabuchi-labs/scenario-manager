@@ -40,16 +40,18 @@ test(
       exact: true,
     });
 
-    await test.step('一覧に戻る・キャンセル・URLから読み込むのリンクの行き先', async () => {
+    await test.step('一覧に戻る・キャンセル・利用規約のリンクの行き先', async () => {
       await expect(
         sidebar.getByRole('link', { name: '一覧に戻る', exact: true }),
       ).toHaveAttribute('href', '/scenarios');
       await expect(
-        sidebar.getByRole('link', { name: 'URLから読み込む', exact: true }),
-      ).toHaveAttribute('href', '/scenarios/import');
-      await expect(
         form.getByRole('link', { name: 'キャンセル', exact: true }),
       ).toHaveAttribute('href', '/scenarios');
+      const terms = form.getByRole('link', {
+        name: /^利用規約\s*（新しいタブで開く）$/,
+      });
+      await expect(terms).toHaveAttribute('href', '/terms');
+      await expect(terms).toHaveAttribute('target', '_blank');
     });
 
     await test.step('目次の項目を押すと、その節まで表示が移り、今いる節になる', async () => {
@@ -91,7 +93,7 @@ test(
       const submit = form.getByRole('button', { name: '登録する' });
       await expect(submit).toHaveAttribute('aria-disabled', 'true');
       await expect(submit).toHaveAccessibleDescription(
-        'シナリオ名・ゲームシステム・ハンドアウト形式を入力してください',
+        /^シナリオ名・ゲームシステム・ハンドアウト形式を入力してください/,
       );
 
       await form
@@ -114,7 +116,7 @@ test(
       await handout.locator('label').filter({ hasText: '秘匿' }).click();
       await expect(handout.getByRole('radio', { name: /秘匿/ })).toBeChecked();
       await expect(submit).toHaveAccessibleDescription(
-        '必須項目はすべて入力済みです',
+        /^必須項目はすべて入力済みです/,
       );
       await expect(submit).not.toHaveAttribute('aria-disabled', 'true');
     });
@@ -139,24 +141,30 @@ test(
       await expect(preview.getByText('ホラー')).toBeVisible();
     });
 
-    await test.step('配布URLの外枠を押すと入力欄に入り、読み込める URL なら案内が出る', async () => {
+    await test.step('プレイ人数とプレイ時間を入力すると、プレビューに出る', async () => {
+      await form.getByLabel('最小プレイ人数', { exact: true }).fill('3');
+      await expect(preview.getByText('3人〜')).toBeVisible();
+      await form.getByLabel('最大プレイ人数', { exact: true }).fill('5');
+      await expect(preview.getByText('3〜5人')).toBeVisible();
+
+      await form
+        .getByLabel('最小プレイ時間（時間）', { exact: true })
+        .fill('4');
+      await expect(preview.getByText('4時間〜')).toBeVisible();
+      await form
+        .getByLabel('最大プレイ時間（時間）', { exact: true })
+        .fill('6');
+      await expect(preview.getByText('4〜6時間')).toBeVisible();
+    });
+
+    await test.step('配布URLの外枠を押すと入力欄に入り、入力できる', async () => {
       const url = form.getByRole('textbox', { name: '配布URL', exact: true });
       // リンクのアイコンは装飾（aria-hidden）なので名前で押せない。外枠の左端
       // （アイコンの位置）を押し、枠の mouse-down が入力欄へフォーカスを移すことを確かめる
       await url.locator('xpath=..').click({ position: { x: 8, y: 8 } });
       await expect(url).toBeFocused();
-      const banner = form.getByRole('note');
-      // 空のうちは案内を出さない
-      await expect(banner).toHaveCount(0);
-      const boothUrl = 'https://booth.pm/ja/items/12345';
-      await url.fill(boothUrl);
-      await expect(banner).toBeVisible();
-      await expect(
-        banner.getByRole('link', { name: 'URLから読み込む', exact: true }),
-      ).toHaveAttribute(
-        'href',
-        `/scenarios/import?url=${encodeURIComponent(boothUrl)}`,
-      );
+      await url.fill('https://example.com/scenario');
+      await expect(url).toHaveValue('https://example.com/scenario');
     });
 
     await test.step('サムネイル画像を選ぶとプレビューになり、外すと選ぶボタンに戻る', async () => {

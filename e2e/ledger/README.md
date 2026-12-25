@@ -23,13 +23,13 @@ updateは再抽出と保存を行い、解消済みの不足を取り除きま�
 
 updateで更新するファイル
 
-- `legacy-tests.generated.json` は、旧 test の目録です。
+- `legacy-tests.generated.json` は、app の test（共有 seed で流す test）の目録です。
 - `test-results/ledger/inventory.json` は、入口の抽出結果（目録）です。手元で ID を調べるためのもので、コミットしません。検査はこのファイルを読まず、毎回ソースから抽出します。
 - `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
 - `criteria-pending/*.json` は、満たすテストがない active の criteria の不足基準です。要件定義書ごとに分かれます。
 - `common-criteria-pending.json` は、共通要件の入口ごとの不足基準です。判定と証拠は `common-criteria/*.json` に手で書きます（[書き方](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
-既存testを変更した場合はcase/variant IDへの移行が必要です。再生成だけで比較元のlegacy制約を解除できません。目録だけを書き出す場合は`pnpm e2e:inventory`も使用できます。
+app の test を変えたら、`pnpm e2e:ledger:update` で目録を更新します。目録だけを書き出す場合は`pnpm e2e:inventory`も使用できます。
 
 ## 初回bootstrapのレビュー
 
@@ -50,12 +50,11 @@ contract、caseの観点・端末・actor削減、例外追加などは`policyDe
 ```json
 {
   "base": "<比較base SHA>",
-  "policy": [{"deltaId":"<報告されたid>","reason":"変更理由","reference":"仕様またはレビュー記録"}],
-  "legacy": []
+  "policy": [{"deltaId":"<報告されたid>","reason":"変更理由","reference":"仕様またはレビュー記録"}]
 }
 ```
 
-理由は正確なdeltaへ対応付け、不要な理由・重複・別baseへの新しい記録を拒否します。過去の記録は保持します。legacyの移動は`legacy`に`from`・`to`・`reason`を指定します。移動記録で本文変更や端末削減を隠せません。理由の記録は変更の妥当性を自動承認するものではなく、新しい不足の追加も許可しません。
+理由は正確なdeltaへ対応付け、不要な理由・重複・別baseへの新しい記録を拒否します。過去の記録は保持します。理由の記録は変更の妥当性を自動承認するものではなく、新しい不足の追加も許可しません。
 
 ## 対応範囲
 

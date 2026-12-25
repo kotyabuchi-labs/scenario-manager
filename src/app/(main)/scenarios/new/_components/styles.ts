@@ -1,4 +1,5 @@
 import { creationLayout } from '@/components/blocks/CreationLayout';
+import { policyNoteStyles } from '@/components/blocks/PolicyNote';
 import { css, cx } from '@/styled-system/css';
 
 export const basicMain = css({
@@ -26,25 +27,6 @@ export const playConditions = css({
   md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
 });
 
-export const distributionLiveRegion = css({
-  '&:not(:empty)': { mt: '4' },
-});
-
-export const distributionHintContent = css({
-  display: 'flex',
-  gap: '2',
-  alignItems: 'flex-start',
-});
-
-export const distributionHintIcon = css({
-  color: 'text.secondary',
-  flexShrink: '0',
-});
-
-export const distributionHintLink = css({
-  justifySelf: 'start',
-});
-
 export const previewStoryFrame = css({
   md: { maxW: 'sidePanelWidth', mx: 'auto' },
 });
@@ -53,6 +35,15 @@ export const submitBar = cx(
   creationLayout.creationSubmitBar,
   // 1列ではプレビューのあとに登録操作を表示する。
   css({ order: 1 }),
+);
+
+export const termsNote = cx(
+  policyNoteStyles.note,
+  css({
+    flexGrow: '1',
+    flexBasis: 'full',
+    '@container two-pane-shell (min-width: 1072px)': { flexBasis: '0' },
+  }),
 );
 
 export const skeletonHandoutOptions = css({

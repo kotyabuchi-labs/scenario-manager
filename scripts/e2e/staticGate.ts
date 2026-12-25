@@ -33,13 +33,8 @@ import { loadLedgerWithLocations } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { migrationsSchema } from './ledgerMigrationSchema';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
-import { buildLegacy, checkLegacy, legacyManifestSchema } from './legacy';
-import { checkAppRetireMigrations } from './legacyAppRetire';
-import { checkDeferredLiveMigrations } from './legacyDeferredLive';
-import { validateLegacyExecution } from './legacyExecution';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
-import { checkAppLegacyMoves } from './legacyMigrationAudit';
-import { verifyLegacyOrigins } from './legacyOrigin';
+import { buildLegacy } from './legacy';
+import { SKIPPING_ANNOTATIONS } from './legacyResults';
 import {
   findUnknownImpactReferences,
   IMPACT_RULES_PATH,
@@ -74,7 +69,6 @@ export const ARTIFACTS = {
   commonPending: COMMON_PENDING_PATH,
 } as const;
 export { migrationsSchema };
-const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
@@ -336,7 +330,6 @@ export const checkStaticState = async ({
   const historyBase = surface.receipt.surfaceMigrationHistory?.introductionSha;
   let baseLedger = eventLedger;
   let baseMigrationText = eventMigrationText;
-  let baseLegacyText = eventLegacyText;
   if (!isNil(historyBase)) {
     // 公開比較元にある実行義務は、固定導入の履歴で上書きしない。
     if (
@@ -352,11 +345,8 @@ export const checkStaticState = async ({
       historyBase,
       ARTIFACTS.migrations,
     );
-    baseLegacyText = readRevisionFile(root, historyBase, ARTIFACTS.legacy);
-    if (isNil(baseLedger) || isNil(baseMigrationText) || isNil(baseLegacyText))
-      throw new Error(
-        '固定導入の履歴に契約台帳・移行記録・legacy目録が必要です',
-      );
+    if (isNil(baseLedger) || isNil(baseMigrationText))
+      throw new Error('固定導入の履歴に契約台帳・移行記録が必要です');
   }
 
   const previousMigrations = isNil(baseMigrationText)
@@ -458,106 +448,31 @@ export const checkStaticState = async ({
           '変更影響規則が、台帳に無い契約の対象または case を参照しています。',
       })),
     );
-  if (!isNil(baseLegacyText)) {
-    const baseLegacy = legacyManifestSchema.parse(
-      parseArtifact(baseLegacyText, ARTIFACTS.legacy),
-    );
-    // 旧テスト実行台帳は比較元の状態そのものを読む。移行記録を引く比較元
-    // （migrationBase、PR の分岐点）とは役割が違うので分けている。
-    const comparisonSha = historyBase ?? revisions.base;
-    const previousExecution = readRevisionFile(
-      root,
-      comparisonSha,
-      LEGACY_EXECUTION,
-    );
-    const currentExecution = readArtifact(root, LEGACY_EXECUTION);
-    const execution = isNil(currentExecution)
-      ? null
-      : legacyExecutionSchema.parse(
-          parseArtifact(currentExecution, LEGACY_EXECUTION),
-        );
-    const baselineExecution = isNil(previousExecution)
-      ? null
-      : legacyExecutionSchema.parse(
-          parseArtifact(previousExecution, LEGACY_EXECUTION),
-        );
-    // 延期した旧testは case に移せないため、本文変更と廃止は記録があるときだけ認める
-    const deferredLive = isNil(execution)
-      ? {
-          issues: [],
-          rebaselined: new Set<string>(),
-          retired: new Set<string>(),
-        }
-      : checkDeferredLiveMigrations({
-          base: baseLegacy,
-          current: state.legacy,
-          baseExecution: baselineExecution,
-          execution,
-          migrations: migration?.deferredLive ?? [],
-        });
-    // 退役させた app の test は、記録があるときだけ削除を認める
-    const appRetire = isNil(execution)
-      ? { issues: [], retired: new Set<string>() }
-      : checkAppRetireMigrations({
-          current: state.legacy,
-          baseExecution: baselineExecution,
-          execution,
-          migrations: migration?.appRetire ?? [],
-        });
-    issues.push(
-      ...checkLegacy(baseLegacy, state.legacy, migration?.legacy ?? [])
-        .filter(
-          ({ code, key }) =>
-            !(code === 'CHANGED_LEGACY' && deferredLive.rebaselined.has(key)) &&
-            !(
-              code === 'REMOVED_LEGACY' &&
-              (deferredLive.retired.has(key) || appRetire.retired.has(key))
-            ),
-        )
-        .map(({ key, ...issue }) => ({ ...issue, subject: key })),
-      ...deferredLive.issues,
-      ...appRetire.issues,
-    );
-    if (isNil(execution)) {
-      if (!isNil(previousExecution))
-        issues.push({
-          code: 'MISSING_LEGACY_EXECUTION',
-          subject: LEGACY_EXECUTION,
-          message: '既存の旧テスト実行台帳が必要です。',
-        });
-    } else {
-      const validation = validateLegacyExecution({
-        legacy: state.legacy,
-        execution,
-        baselineChanges: {
-          rebaselined: deferredLive.rebaselined,
-          retired: new Set([...deferredLive.retired, ...appRetire.retired]),
-        },
-        ...(isNil(baselineExecution) ? {} : { baselineExecution }),
-      });
-      const moveIssues = checkAppLegacyMoves({
-        base: baseLegacy,
-        current: state.legacy,
-        comparisonSha: historyBase ?? migrationBase,
-        migrations,
-        execution,
-      });
-      if (
-        validation.issues.length === 0 &&
-        moveIssues.length === 0 &&
-        deferredLive.issues.length === 0 &&
-        appRetire.issues.length === 0
+  // tag の無い app の test は case に結ばれず、差分選択からも全件の照合からも外れる。
+  issues.push(
+    ...state.legacy.tests
+      .filter(({ profile }) => profile === 'app')
+      .map(({ key }) => ({
+        code: 'UNTAGGED_APP_TEST',
+        subject: key,
+        message:
+          'app の test には case の tag が必要です（docs/testing/e2e-ledger-howto.md の手順1）。',
+      })),
+    // 共有 seed の app suite は全件を素の成功で照合するので、実行を省く印を付けた登録は流せない。
+    ...state.legacy.registered
+      .filter(
+        ({ profile, expectedStatus, annotations }) =>
+          profile === 'app' &&
+          (expectedStatus !== 'passed' ||
+            annotations.some(({ type }) => SKIPPING_ANNOTATIONS.has(type))),
       )
-        await verifyLegacyOrigins(root, execution);
-      issues.push(
-        ...validation.issues.map(({ key, ...issue }) => ({
-          ...issue,
-          subject: key,
-        })),
-        ...moveIssues,
-      );
-    }
-  }
+      .map(({ key }) => ({
+        code: 'SKIPPED_APP_TEST',
+        subject: key,
+        message:
+          'app の test に skip・fixme・失敗を期待する印は付けられません。直すか、test を消して契約・case の実行条件を外してください。',
+      })),
+  );
   if (!isBootstrap) {
     const core = issues
       .filter(isNewSourceDiagnostic)

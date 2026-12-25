@@ -4,7 +4,6 @@ import { bindDiscovery } from './discoveryBindings';
 import { discoverySchema } from './discoverySchema';
 import { integrationCollectionSchema } from './integrationSchema';
 import { executionKey } from './ledgerIdentity';
-import { legacyKey } from './legacy';
 import { readTestTags } from './testTags';
 import { verificationPlanSchema } from './verificationSchema';
 
@@ -12,10 +11,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { DiscoveredTest, Discovery } from './discoverySchema';
-import type {
-  VerificationExtraTest,
-  VerificationRequirement,
-} from './verificationSchema';
+import type { VerificationRequirement } from './verificationSchema';
 
 /** runnerの元IDとproject/repeatを保持し、profileを跨ぐ同名IDを混同しない。 */
 export const verificationTestKey = (
@@ -29,12 +25,11 @@ const cleanDeclaration = (test: DiscoveredTest) =>
     ['skip', 'fixme', 'fail', 'only', 'todo'].includes(type),
   );
 
-/** implementedの全binding/repeatとrunner依存を展開する。legacy実行分は親の明示した完全集合だけ許可する。 */
+/** implementedの全binding/repeatとrunner依存を展開する。 */
 export const createVerificationPlan = (input: {
   ledger: Ledger;
   discoveries: Discovery[];
   integrationCollection?: unknown;
-  allowedExtraTests?: Omit<VerificationExtraTest, 'key'>[];
 }) => {
   const reports = input.discoveries.map((report) =>
     discoverySchema.parse(report),
@@ -219,35 +214,9 @@ export const createVerificationPlan = (input: {
       ),
     ].sort();
   }
-  const extras = (input.allowedExtraTests ?? []).map((extra) => ({
-    ...extra,
-    key: verificationTestKey(extra.profile, extra.test),
-  }));
-  const extraKeys = new Set<string>();
-  for (const extra of extras) {
-    const source = sources.get(extra.key);
-    if (
-      extraKeys.has(extra.key) ||
-      requirements.has(extra.key) ||
-      isNil(source) ||
-      !isDeepStrictEqual(source.test, extra.test) ||
-      extra.profile !== 'app' ||
-      extra.test.isSetup ||
-      extra.runtime !== 'next-production' ||
-      extra.legacy.disposition === 'deferred-live' ||
-      extra.legacy.disposition === 'replacement' ||
-      extra.legacy.disposition === 'registered' ||
-      extra.legacy.key !== legacyKey(extra.profile, extra.test)
-    )
-      throw new Error('legacy余分実行の許可集合が不正です。');
-    extraKeys.add(extra.key);
-  }
   return verificationPlanSchema.parse({
     schemaVersion: 1,
     requirements: [...requirements.values()].sort((left, right) =>
-      left.key < right.key ? -1 : left.key > right.key ? 1 : 0,
-    ),
-    allowedExtraTests: extras.sort((left, right) =>
       left.key < right.key ? -1 : left.key > right.key ? 1 : 0,
     ),
   });

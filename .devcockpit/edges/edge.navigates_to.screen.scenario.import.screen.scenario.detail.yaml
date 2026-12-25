@@ -1,6 +1,0 @@
-id: edge.navigates_to.screen.scenario.import.screen.scenario.detail
-kind: navigates_to
-source: screen.scenario.import
-target: screen.scenario.detail
-label: ""
-properties: {}

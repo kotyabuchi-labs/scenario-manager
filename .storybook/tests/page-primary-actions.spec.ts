@@ -152,24 +152,6 @@ test(
 );
 
 test(
-  'シナリオの取り込みで、対応外のURLを読み込むとエラーを出す',
-  {
-    tag: [
-      '@case:storybook-scenario-import-url-submit',
-      '@variant:import-1920',
-      '@binding:main',
-    ],
-  },
-  async ({ page }) => {
-    await openStory(page, 'pages-scenarios-インポート--default');
-    const url = page.getByRole('textbox', { name: /シナリオURL/ });
-    await url.fill('https://example.com/not-supported');
-    await page.getByRole('button', { name: '読み込む', exact: true }).click();
-    await expect(url).toHaveAttribute('aria-invalid', 'true');
-  },
-);
-
-test(
   '参加申請管理と日程の確定から、セッション詳細へ戻れる',
   {
     tag: [

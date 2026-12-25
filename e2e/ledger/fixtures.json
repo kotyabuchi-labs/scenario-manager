@@ -152,5 +152,13 @@
   {
     "id": "user-detail-stories",
     "actors": []
+  },
+  {
+    "id": "session-journey",
+    "actors": ["creator-only", "applicant"]
+  },
+  {
+    "id": "session-schedule-stories",
+    "actors": []
   }
 ]

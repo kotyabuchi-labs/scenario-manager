@@ -1,9 +1,11 @@
+import { differenceInCalendarDays } from 'date-fns';
+
+import { jst } from '../jst';
 import {
   calcGapMinutes,
   calcTimeBlockMinutes,
   calcTotalTimeBlockMinutes,
   formatMinutesLabel,
-  getUtcDateKey,
   sortTimeBlocksByStart,
 } from './timeBlockUtils';
 
@@ -376,21 +378,15 @@ const calcComboMetrics = (
     timeGapTotalMinutes += calcGapMinutes(prev, current);
   }
 
-  const startDay = getUtcDateKey(firstTimeBlock.startAt);
-  const endDay = getUtcDateKey(lastTimeBlock.endAt);
-  const daySpanDays = Math.floor(
-    (new Date(`${endDay}T00:00:00.000Z`).getTime() -
-      new Date(`${startDay}T00:00:00.000Z`).getTime()) /
-      (MINUTES_IN_DAY * 60 * 1000),
-  );
-
-  const dayKeys = new Set(
-    sortedTimeBlocks.map((timeBlock) => getUtcDateKey(timeBlock.startAt)),
+  const daySpanDays = differenceInCalendarDays(
+    lastTimeBlock.endAt,
+    firstTimeBlock.startAt,
+    jst,
   );
 
   return {
     timeBlockCount: sortedTimeBlocks.length,
-    sameDay: dayKeys.size === 1 && daySpanDays === 0,
+    sameDay: daySpanDays === 0,
     timeGapTotalMinutes,
     daySpanDays,
     totalMinutes,
@@ -455,13 +451,10 @@ const createComboRecommendationItem = (
   };
 };
 
-const compareComboItems = (
-  a: RecommendationItem,
-  b: RecommendationItem,
+const compareComboMetrics = (
+  aMetrics: ComboMetrics,
+  bMetrics: ComboMetrics,
 ): number => {
-  const aMetrics = calcComboMetrics(a.timeBlocks);
-  const bMetrics = calcComboMetrics(b.timeBlocks);
-
   if (aMetrics.timeBlockCount !== bMetrics.timeBlockCount) {
     return aMetrics.timeBlockCount - bMetrics.timeBlockCount;
   }
@@ -478,8 +471,8 @@ const compareComboItems = (
     return aMetrics.daySpanDays - bMetrics.daySpanDays;
   }
 
-  if (a.totalMinutes !== b.totalMinutes) {
-    return b.totalMinutes - a.totalMinutes;
+  if (aMetrics.totalMinutes !== bMetrics.totalMinutes) {
+    return bMetrics.totalMinutes - aMetrics.totalMinutes;
   }
 
   return aMetrics.firstStartAt.localeCompare(bMetrics.firstStartAt);
@@ -497,7 +490,7 @@ const generateComboRecommendations = (
     return [];
   }
 
-  const combos: RecommendationItem[] = [];
+  const combos: { item: RecommendationItem; metrics: ComboMetrics }[] = [];
   const seenIds = new Set<string>();
 
   const visit = (startIndex: number, selected: RecommendationItem[]): void => {
@@ -516,7 +509,7 @@ const generateComboRecommendations = (
         !seenIds.has(item.recommendationId)
       ) {
         seenIds.add(item.recommendationId);
-        combos.push(item);
+        combos.push({ item, metrics: calcComboMetrics(item.timeBlocks) });
       }
     }
 
@@ -535,7 +528,10 @@ const generateComboRecommendations = (
 
   visit(0, []);
 
-  return combos.sort(compareComboItems).slice(0, MAX_COMBO_ITEMS_PER_GROUP);
+  return combos
+    .sort((a, b) => compareComboMetrics(a.metrics, b.metrics))
+    .slice(0, MAX_COMBO_ITEMS_PER_GROUP)
+    .map(({ item }) => item);
 };
 
 const buildGroupRecommendations = (

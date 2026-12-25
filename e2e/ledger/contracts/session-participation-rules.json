@@ -41,10 +41,11 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "Cookieから解決した作成者とGMだけが申請を拒否できる。匿名はログイン要求、参加していない人と申請者本人は権限なしで拒否し、申請は申請中のまま残り、再検証しない。",
+        "expectation": "Cookieから解決した作成者とGMだけが申請を拒否できる。匿名はログイン要求、参加していない人と申請者本人は権限なしで拒否し、申請は申請中のまま残り、再検証しない。GM が入れ替わったあとは、作成者でない前の GM を権限なしで拒否し、申請は申請中のまま残る。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
-          "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts"
+          "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts",
+          "supabase/migrations/20261224230000_replace_session_keeper_on_approval.sql"
         ],
         "executions": [
           {

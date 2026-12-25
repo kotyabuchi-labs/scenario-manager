@@ -1,51 +1,27 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
-import { isSessionManager } from '../../../participantAdapter';
 import {
   canSubmitAvailabilityInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
-import { replaceAvailabilityTimeBlocks } from './adapter';
+import {
+  canSubmitAvailability,
+  replaceAvailabilityTimeBlocks,
+} from './adapter';
 import { saveAvailabilityTimeBlocksSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
-import { ParticipantStatuses } from '@/db/enum';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { AvailabilityTimeBlockRow } from './interface';
 import type { SaveAvailabilityTimeBlocksValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions', 'availability']);
-
-/**
- * 承認済み参加者（観戦含む）またはセッション管理者のみスケジュールを提出可能
- */
-const canSubmitAvailability = async (
-  sessionId: string,
-  userId: string,
-): Promise<boolean> => {
-  const dbClient = await createDbClient();
-
-  const [{ data: participant }, isManager] = await Promise.all([
-    dbClient
-      .from('session_participants')
-      .select('user_id')
-      .eq('session_id', sessionId)
-      .eq('user_id', userId)
-      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-      .maybeSingle(),
-    isSessionManager(sessionId, userId),
-  ]);
-
-  return !isNil(participant) || isManager;
-};
 
 export const saveAvailabilityTimeBlocksAction = async (
   sessionId: string,
@@ -85,7 +61,7 @@ export const saveAvailabilityTimeBlocksAction = async (
     const result = await replaceAvailabilityTimeBlocks(
       sessionId,
       userId,
-      parsed.data.timeBlocks,
+      parsed.data,
     );
     if (!result.success) {
       logger.error`スケジュール保存エラー: ${result.error}`;

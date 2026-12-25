@@ -572,6 +572,50 @@ describe('全供給元を証明できないprops', () => {
     expect(named()).toEqual([]);
   });
 
+  describe('エラー境界の error.tsx が中継する retry', () => {
+    const setupBoundary = (
+      path: string,
+      prop: string,
+      extra: Record<string, string> = {},
+    ) =>
+      setup(component, `export const unused = 1;`, {
+        [path]: `
+          import { Child } from '@/child';
+          export default function ErrorPage({ ${prop} }: { ${prop}: () => void }) {
+            return <Child onSave={${prop}} />;
+          }
+        `,
+        ...extra,
+      });
+
+    it('Next が渡す retry は、アプリの関数を呼ばないものとして解決する', () => {
+      expect(setupBoundary('src/app/error.tsx', 'retry')()).toEqual([]);
+      expect(setupBoundary('src/app/global-error.tsx', 'retry')()).toEqual([]);
+    });
+
+    it('error.tsx を直接描画する側が渡す関数も供給元に含める', () => {
+      const host = (retry: string) => ({
+        'src/story.tsx': `
+          import ErrorPage from '@/app/error';
+          export function again() {}
+          export const Story = () => <ErrorPage retry={${retry}} />;
+        `,
+      });
+      expect(
+        setupBoundary('src/app/error.tsx', 'retry', host('again'))(),
+      ).toEqual(['function:src/story.tsx#again']);
+      expect(
+        setupBoundary('src/app/error.tsx', 'retry', host('make()'))(),
+      ).toBeUndefined();
+    });
+
+    it('retry 以外の props と、error.tsx でないファイルの retry は未解決にする', () => {
+      expect(setupBoundary('src/app/error.tsx', 'reset')()).toBeUndefined();
+      expect(setupBoundary('src/app/page.tsx', 'retry')()).toBeUndefined();
+      expect(setupBoundary('src/lib/error.tsx', 'retry')()).toBeUndefined();
+    });
+  });
+
   it('JSXの供給元が0件でも書き換えられたprops呼出は未解決にする', () => {
     const resolve = setup(
       `export function Child({ onSave }: { onSave?: () => void }) {

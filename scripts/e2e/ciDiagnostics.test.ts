@@ -158,8 +158,7 @@ it('固定の歴史再生診断をplanの静的検査失敗だけに追加する
 it('計画で宣言済みの実行失敗だけを、宣言のファイルとタイトルで公開する', () => {
   const { plan } = verificationFixture();
   const [first, second] = plan.requirements;
-  const [extra] = plan.allowedExtraTests;
-  if (isNil(first) || isNil(second) || isNil(extra)) {
+  if (isNil(first) || isNil(second)) {
     throw new Error('fixture不足');
   }
   const failedTests = toPublicFailedTests(
@@ -169,7 +168,6 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
       { code: 'REQUIRED_NOT_CLEAN_PASS', subject: first.key },
       // 未実行・照合不一致は件数だけで表し、名前は出さない。
       { code: 'RESULT_MISSING', subject: second.key },
-      { code: 'LEGACY_EXTRA_RESULT_FAILED', subject: extra.key },
       // 計画にない識別子は実行時の出力とみなして捨てる。
       { code: 'REQUIRED_NOT_CLEAN_PASS', subject: 'secret-token' },
       { code: 'STAGE_MISSING', subject: 'app-desktop' },
@@ -184,13 +182,6 @@ it('計画で宣言済みの実行失敗だけを、宣言のファイルとタ�
       project: first.test.project,
       file: first.test.file,
       titlePath: first.test.titlePath,
-    },
-    {
-      code: 'LEGACY_EXTRA_RESULT_FAILED',
-      profile: extra.profile,
-      project: extra.test.project,
-      file: extra.test.file,
-      titlePath: extra.test.titlePath,
     },
   ]);
 });
@@ -262,7 +253,7 @@ it('公開する失敗テストは20件までに切り詰め、絶対パスは�
       code: 'REQUIRED_NOT_CLEAN_PASS',
       subject: key,
     })),
-    { requirements, allowedExtraTests: [] },
+    { requirements },
     [],
   );
   expect(failedTests).toHaveLength(20);

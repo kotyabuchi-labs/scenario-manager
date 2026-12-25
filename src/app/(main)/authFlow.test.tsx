@@ -649,6 +649,18 @@ describe('認証のあと', () => {
   );
 
   it(
+    '登録を終えていない人が利用規約を開くと、登録のダイアログを重ねずに読める',
+    { meta: { criteria: ['terms.entry.unregistered-read'] } },
+    async () => {
+      signIn();
+      await openPage('/terms');
+
+      expect(screen.getByText('登録前の内容')).toBeVisible();
+      expect(signupDialog()).toBeNull();
+    },
+  );
+
+  it(
     '登録を終えて「はじめる」を押すと、閉じて、戻ったページが登録後の内容に変わる',
     { meta: { criteria: ['auth.signup.finish'] } },
     async () => {
@@ -839,7 +851,7 @@ describe('認証を始めた画面への戻り', () => {
       expect(popup.close).toHaveBeenCalledOnce();
       expect(currentUrl()).toBe(START);
       expect(router.push).not.toHaveBeenCalled();
-      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
       expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
       await expectCanLoginAgain(user);
 
@@ -852,7 +864,7 @@ describe('認証を始めた画面への戻り', () => {
         await returnFromDiscord('', CANCELED),
       );
       expect(url).toBe(START);
-      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
       expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
       await expectCanLoginAgain(returnedUser);
 

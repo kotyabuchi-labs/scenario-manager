@@ -9,6 +9,8 @@ const {
   ApplicationApproved,
   ParticipantAdded,
   ParticipantWithdrawn,
+  KeeperReplaced,
+  KeeperReplacedFollowersOnly,
   ScheduleRequestedOnApproval,
   DateConfirmed,
   SessionCancelled,
@@ -62,6 +64,18 @@ describe('通知の行の文言', () => {
       expect(readLines().title).toBe(
         'ゆずさんが「夜明けのない図書館」を辞退しました',
       );
+    },
+  );
+
+  it(
+    'GM が交代した通知は、1行目に「「深海卓」の GM が交代しました」を出す',
+    { meta: { criteria: ['notifications.display.keeper-replaced'] } },
+    () => {
+      render(<KeeperReplaced />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」の GM が交代しました',
+        detail: null,
+      });
     },
   );
 
@@ -208,6 +222,23 @@ describe('通知の行の移る先', () => {
       }
     },
   );
+
+  it('全体公開のセッションの GM が交代した通知を押すと、そのセッションの詳細に移る', () => {
+    render(<KeeperReplaced />);
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/sessions/session-deepsea',
+    );
+  });
+
+  it('フォロワーのみのセッションの GM が交代した通知は、文言だけを出してリンクにもボタンにもしない', () => {
+    render(<KeeperReplacedFollowersOnly />);
+    expect(
+      screen.getByText('「深海卓」の GM が交代しました'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 
   it(
     'フィードバックの通知を押すと、そのフィードバックの詳細に移る',

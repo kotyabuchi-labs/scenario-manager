@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
 import {
+  APP_SMOKE_CASE,
   BOOTSTRAP_SMOKE_KEY_DIGEST,
   BOOTSTRAP_SMOKE_REVISION,
 } from './ciBootstrap';
@@ -274,14 +275,17 @@ describe('初回PRの固定legacy smoke比較元', () => {
 
   it('現行smokeを同数の別キーに置換しても固定originと一致しない', async () => {
     const { input, policy, report } = setup();
-    const entry = input.legacy.tests[0];
-    const extra = input.fullPlan.allowedExtraTests[0];
-    if (entry === undefined || extra === undefined)
+    const entry = input.legacy.registered.find(
+      ({ caseId }) => caseId === APP_SMOKE_CASE,
+    );
+    const smoke = input.fullPlan.requirements.find(
+      ({ claim }) => claim?.caseId === APP_SMOKE_CASE,
+    );
+    if (entry === undefined || smoke === undefined)
       throw new Error('fixture不足');
     entry.titlePath = ['別の登録'];
     entry.key = legacyKey(entry.profile, entry);
-    extra.test.titlePath = entry.titlePath;
-    extra.legacy.key = entry.key;
+    smoke.test.titlePath = entry.titlePath;
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
     );

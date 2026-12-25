@@ -4,9 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DotsThree, X } from '@phosphor-icons/react/ssr';
 
 import { FeedbackModal } from '../FeedbackModal';
-import { ScenarioRegisterDialog } from '../ScenarioRegisterDialog';
 import { SpeedDialPanel } from './SpeedDialPanel';
-import { shareCurrentPage } from './share';
+import { SHARE_OPERATION, shareCurrentPage } from './share';
 import * as styles from './styles';
 import { useSpeedDial } from './useSpeedDial';
 
@@ -19,8 +18,7 @@ type SpeedDialFABProps = {
 export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const { isOpen, close, toggle } = useSpeedDial();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -44,6 +42,12 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
     close();
   };
 
+  // 離れる前の確認を取りやめたときに戻れるよう、閉じて隠れる項目からフォーカスを移しておく
+  const handleLeave = () => {
+    toggleRef.current?.focus();
+    handleActionClose();
+  };
+
   const handleFeedbackOpen = () => {
     handleActionClose();
     setIsFeedbackOpen(true);
@@ -53,27 +57,19 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
     setIsFeedbackOpen(details.open);
   };
 
-  const handleScenarioRegister = () => {
-    handleActionClose();
-    setIsScenarioRegisterOpen(true);
-  };
-
-  const handleScenarioRegisterOpenChange = (details: { open: boolean }) => {
-    setIsScenarioRegisterOpen(details.open);
-  };
-
   const handleShare = useCallback(async () => {
     shouldRestoreFocusRef.current = false;
     close();
+    clearOperation(SHARE_OPERATION);
     try {
       const result = await shareCurrentPage();
       if (result === 'clipboard') {
-        addMessage('success', 'リンクをコピーしました');
+        addMessage('success', 'リンクをコピーしました', SHARE_OPERATION);
       }
     } catch {
-      addMessage('danger', 'シェアに失敗しました');
+      addMessage('danger', 'シェアに失敗しました', SHARE_OPERATION);
     }
-  }, [close, addMessage]);
+  }, [close, addMessage, clearOperation]);
 
   return (
     <div className={styles.speedDialFAB_container}>
@@ -95,9 +91,8 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
       >
         <SpeedDialPanel
           isAuthenticated={isAuthenticated}
-          onClose={handleActionClose}
+          onClose={handleLeave}
           onFeedbackOpen={handleFeedbackOpen}
-          onScenarioRegister={handleScenarioRegister}
           onShare={handleShare}
         />
       </section>
@@ -117,10 +112,6 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
       <FeedbackModal
         open={isFeedbackOpen}
         onOpenChange={handleFeedbackOpenChange}
-      />
-      <ScenarioRegisterDialog
-        open={isScenarioRegisterOpen}
-        onOpenChange={handleScenarioRegisterOpenChange}
       />
     </div>
   );
