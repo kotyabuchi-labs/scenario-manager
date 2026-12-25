@@ -5,7 +5,10 @@ import {
   markNotificationReadAction,
 } from '../../actions';
 
-import { READ_ERROR_MESSAGE } from '@/app/(main)/notifications/messages';
+import {
+  READ_ERROR_MESSAGE,
+  readOperation,
+} from '@/app/(main)/notifications/messages';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 
@@ -35,13 +38,15 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
     withRead(notifications, readIds),
     (state, ids: ReadonlySet<string>) => withRead(state, ids),
   );
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
 
   const markRead = (
+    operation: string,
     ids: string[],
     save: () => Promise<Result<void, SaveFailure>>,
   ) => {
     if (ids.length === 0) return;
+    clearOperation(operation);
     startTransition(async () => {
       markOptimistic(new Set(ids));
       const result = await save();
@@ -49,6 +54,7 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
         addMessage(
           'danger',
           saveFailureMessage(READ_ERROR_MESSAGE, result.error),
+          operation,
         );
         return;
       }
@@ -60,12 +66,15 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
     notifications: optimistic,
     markOneRead: (notification: NotificationItem) => {
       if (notification.is_read) return;
-      markRead([notification.notification_id], () =>
-        markNotificationReadAction(notification.notification_id),
+      markRead(
+        readOperation(notification.notification_id),
+        [notification.notification_id],
+        () => markNotificationReadAction(notification.notification_id),
       );
     },
     markAllRead: (category: NotificationCategory, unread: NotificationItem[]) =>
       markRead(
+        readOperation(category),
         unread.map(({ notification_id }) => notification_id),
         () => markAllNotificationsReadAction({ category }),
       ),

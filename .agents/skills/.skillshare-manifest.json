@@ -10,7 +10,7 @@
     "review-diff": "65661c4e92ed5eff071cf329993ecc15aeb7d00d2a6dcb998d6424c90d8a7014",
     "review-impl": "b4e7c7222cb64e2a5babdc5282391604461cc1b5cdd95d32142ae728f1b24ddb",
     "review-plan": "d55cee3d6a9c1195441064d08c08e6c9c725e62682efdab033518b3ac19972f1",
-    "supabase-migrate": "23b1ec4e0721ee3b283c84383b6b93eb67578870dfe192cb46735aa447383264",
+    "supabase-migrate": "a0a6788ad054d04ad7decb009a147d233faeb43b5b401a8700f544f8cad166c0",
     "supabase-postgres-best-practices": "7a1deaff2ae715718d762cc43733ccbe9dd611b448e1ca6cdca7d2b7cf24c3a2",
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
   },
@@ -25,7 +25,7 @@
     "review-diff": 856016162590996037,
     "review-impl": 3058057111261411243,
     "review-plan": 3438526297236453171,
-    "supabase-migrate": 9052221194969514867,
+    "supabase-migrate": 3860436392451967375,
     "supabase-postgres-best-practices": 8849340546329544265,
     "web-design-guidelines": 5433871869042867351
   },
@@ -59,5 +59,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-25T07:01:37.030410261Z"
+  "updated_at": "2026-12-25T07:14:53.415613616Z"
 }

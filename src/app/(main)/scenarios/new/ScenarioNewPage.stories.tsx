@@ -1,4 +1,4 @@
-import { expect, fn, mocked, waitFor, within } from 'storybook/test';
+import { expect, mocked, waitFor, within } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
@@ -135,7 +135,10 @@ export const Failed: Story = {
 export const LoadFailed: Story = {
   name: '読み込み失敗',
   render: () => (
-    <ErrorPage error={new Error('データの取得に失敗しました')} retry={fn()} />
+    <ErrorPage
+      error={new Error('データの取得に失敗しました')}
+      retry={() => {}}
+    />
   ),
 };
 

@@ -5,7 +5,7 @@ import { isNil } from 'ramda';
 
 import { useSystemMessageActions } from './useSystemMessage';
 
-import { AUTH_FAILED_MESSAGE } from '@/lib/authResult';
+import { AUTH_FAILED_MESSAGE, LOGIN_OPERATION } from '@/lib/authResult';
 import {
   AUTH_RETURN_TO_KEY,
   AUTH_STARTED_AT_KEY,
@@ -76,21 +76,22 @@ const startDiscordAuth = async (returnTo: string | undefined) => {
  * ポップアップからの結果は AuthPopupListener がアプリ全体で1か所だけ受け取る。
  */
 export const useDiscordAuth = () => {
-  const { addMessage, clearAll } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
 
   const login = useCallback(
     async (returnTo?: string) => {
       // 前に失敗した知らせを、やり直しの結果と並べない
-      clearAll();
+      clearOperation(LOGIN_OPERATION);
       try {
         const isStarted = await startDiscordAuth(returnTo);
-        if (!isStarted) addMessage('danger', AUTH_FAILED_MESSAGE);
+        if (!isStarted)
+          addMessage('danger', AUTH_FAILED_MESSAGE, LOGIN_OPERATION);
       } catch (error) {
         logger.error`Discord の認証を始められませんでした: ${error}`;
-        addMessage('danger', AUTH_FAILED_MESSAGE);
+        addMessage('danger', AUTH_FAILED_MESSAGE, LOGIN_OPERATION);
       }
     },
-    [addMessage, clearAll],
+    [addMessage, clearOperation],
   );
 
   return { login };

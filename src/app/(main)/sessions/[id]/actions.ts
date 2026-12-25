@@ -38,6 +38,7 @@ import { ParticipantStatuses } from '@/db/enum';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
@@ -338,17 +339,24 @@ export const requestCharacterSheetsAction = async (
 ): Promise<Result<{ status: CharacterSheetRequestStatus }, ActionFailure>> => {
   const failureMessage = 'キャラシの登録を促せませんでした';
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: `${failureMessage}。無効なセッションIDです` });
   }
   try {
     const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
+    if (!viewer.success) {
+      return err({
+        ...viewer.error,
+        message: saveFailureMessage(failureMessage, viewer.error),
+      });
+    }
     const userId = viewer.data;
 
     // 権限は RPC も確かめる。ここでも確かめるのは、拒否を画面に出す日本語の文言で返すため
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
+      return err({
+        message: `${failureMessage}。この操作を行う権限がありません`,
+      });
     }
 
     const result = await requestCharacterSheets(sessionId);

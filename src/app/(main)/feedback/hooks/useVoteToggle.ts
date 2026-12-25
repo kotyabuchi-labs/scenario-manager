@@ -23,7 +23,8 @@ export const useVoteToggle = (
   const queryClient = useQueryClient();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
+  const operation = `vote:${feedbackId}`;
   const pendingRef = useRef(false);
   const [optimistic, setOptimistic] = useOptimistic(
     { hasVoted: initialHasVoted, voteCount: initialVoteCount },
@@ -38,12 +39,13 @@ export const useVoteToggle = (
   const toggle = () => {
     if (pendingRef.current) return;
     pendingRef.current = true;
+    clearOperation(operation);
     startTransition(async () => {
       try {
         setOptimistic('toggle');
         const result = await toggleVoteAction(feedbackId);
         if (!result.success) {
-          addMessage('danger', result.error.message);
+          addMessage('danger', result.error.message, operation);
           if (result.error.message !== VOTE_CLOSED_MESSAGE) return;
           router.refresh();
         }
@@ -51,7 +53,7 @@ export const useVoteToggle = (
         await queryClient.cancelQueries({ queryKey: feedbackListKey });
         await queryClient.invalidateQueries({ queryKey: feedbackListKey });
       } catch {
-        addMessage('danger', VOTE_FAILED_MESSAGE);
+        addMessage('danger', VOTE_FAILED_MESSAGE, operation);
       } finally {
         pendingRef.current = false;
       }

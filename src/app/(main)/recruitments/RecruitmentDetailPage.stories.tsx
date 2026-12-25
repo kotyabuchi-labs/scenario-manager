@@ -1,5 +1,3 @@
-import { fn } from 'storybook/test';
-
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import {
   pagedRecruitmentFetcher,
@@ -103,7 +101,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      retry={fn()}
+      retry={() => {}}
     />
   ),
 };
