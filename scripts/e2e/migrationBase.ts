@@ -12,10 +12,10 @@ const parentsOf = (root: string, head: string) =>
 /**
  * 移行記録（migrations.json）を引く比較元を決める。
  *
- * 移行記録は PR の分岐点の SHA で書く。マージキュー（merge_group）と main への push は、
- * PR を比較元（組の親・push の before）にマージしたコミットを検査するので、
+ * 移行記録は PR の分岐点の SHA で書く。マージキュー（merge_group）は、
+ * PR を比較元（組の親）にマージしたコミットを検査するので、
  * そのときは比較元と PR の head の merge-base（PR の分岐点）で引く。
- * PR が最新の main を取り込み済みなら、分岐点は比較元そのものになる。
+ * PR が最新の develop を取り込み済みなら、分岐点は比較元そのものになる。
  */
 export const resolveMigrationBase = ({
   root,
@@ -28,25 +28,17 @@ export const resolveMigrationBase = ({
   head: string;
   policy?: GithubEventPolicy | undefined;
 }) => {
-  if (
-    (policy?.event !== 'push' && policy?.event !== 'merge_group') ||
-    policy.staticBase.kind !== 'comparison'
-  )
-    return base;
+  if (policy?.event !== 'merge_group') return base;
   const parents = parentsOf(root, head);
   const [first, merged] = parents;
   const isMergeOntoBase =
     parents.length === 2 && first === base && merged !== undefined;
-  if (!isMergeOntoBase) {
-    // キューは「マージコミット・1組に PR 1件」で運用する（計画 merge-queue（655031a3））。
-    // それ以外の組では分岐点を決められないので、黙って比較元に戻さず止める。
-    if (policy.event === 'merge_group')
-      throw new Error(
-        'マージキューの組が「組の親へのマージコミット」ではありません。キューの設定（マージ方法・1組の件数）を確かめてください',
-      );
-    // push は main へ直接入れたコミット（マージ以外）なので、比較元で引く。
-    return base;
-  }
+  // キューは「マージコミット・1組に PR 1件」で運用する（計画 merge-queue（655031a3））。
+  // それ以外の組では分岐点を決められないので、黙って比較元に戻さず止める。
+  if (!isMergeOntoBase)
+    throw new Error(
+      'マージキューの組が「組の親へのマージコミット」ではありません。キューの設定（マージ方法・1組の件数）を確かめてください',
+    );
   const forkPoints = gitRead(root, ['merge-base', '--all', base, merged])
     .toString('utf8')
     .trim()

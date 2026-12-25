@@ -2,10 +2,9 @@ name: Test
 
 on:
   pull_request:
-    branches: [main, develop, feat/ui-local-test-prerequisite]
-  # マージキュー（計画 merge-queue（655031a3））。組の親と PR をマージしたコミットを全件で検査する。
-  # main にはキューが検査したコミットがそのまま入るので、main への push では流さない。
-  # develop のキューは、台帳の静的検査・lint・型だけを確かめる（scripts/e2e/githubEventSchema.ts の static-only）。
+    # main 向けの PR（release/・hotfix/）は、同じ SHA で流した全件を release-gate.yml が照合する。
+    branches: [develop]
+  # マージキュー。組の親と PR をマージしたコミットで、台帳の静的検査・lint・型・道具のテストだけを確かめる。
   merge_group:
     types: [checks_requested]
   # develop の全件（full-test-kick.yml が6時間ごとに起動する）と、hotfix の全件。
@@ -16,69 +15,16 @@ permissions:
   contents: read
 
 # 同じ PR に新しい push が来たら、古い実行を止めて runner を空ける。
-# PR 以外（マージキュー・定期実行など）は実行ごとに別の group にして、互いに止めない。
+# PR 以外（マージキュー・全件）は実行ごとに別の group にして、互いに止めない。
 concurrency:
   group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # マージキューの組が、PR の CI で既に全件を通ったものと同じ検査になるなら、重い検査を省く。
-  # 組の中身（tree）が PR の head と同じで、PR の CI が組の親を比較元に全件を流して成功しているときだけ（scripts/e2e/mergeQueueReuse.ts）。
-  # PR の CI は普段は差分で絞った実行なので、多くの組は従来どおり全件を流す。判断できないときも全件に倒す。
-  reuse:
-    name: Merge queue reuse
-    # main のキュー以外ではjobごと飛ばす。後続はskippedを「再利用しない」として扱う。
-    if: github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      reuse: ${{ steps.decide.outputs.reuse }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Find the successful PR run
-        id: pr_run
-        run: |
-          merged="$(git rev-parse --verify --quiet HEAD^2 || true)"
-          if [ -z "$merged" ]; then exit 0; fi
-          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$merged&event=pull_request&status=success&per_page=1" \
-            --jq '.workflow_runs[0] | select(. != null) | "\(.id) \(.run_attempt)"' || true)"
-          if [ -z "$run" ]; then exit 0; fi
-          read -r id attempt <<< "$run"
-          echo "run_id=$id" >> "$GITHUB_OUTPUT"
-          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - if: steps.pr_run.outputs.run_id != ''
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: e2e-plan-${{ steps.pr_run.outputs.run_id }}-${{ steps.pr_run.outputs.attempt }}
-          path: test-results/ci/reuse
-          run-id: ${{ steps.pr_run.outputs.run_id }}
-          github-token: ${{ github.token }}
-      - name: Decide whether to reuse the PR run
-        id: decide
-        run: pnpm exec tsx scripts/e2e/mergeQueueReuse.ts
-        env:
-          PR_RUN_ID: ${{ steps.pr_run.outputs.run_id }}
-          PR_RUN_ATTEMPT: ${{ steps.pr_run.outputs.attempt }}
-          PR_MANIFEST_PATH: test-results/ci/reuse/manifest.json
-
   planner:
     name: E2E plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: reuse
-    # reuseが失敗しても全件を流す（省くのは再利用できると判断できたときだけ）。
-    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
     outputs:
       # 各shardの空判定。aggregateが台帳から計画を再構築して照合する。
       integration: ${{ steps.verify.outputs.integration }}
@@ -127,14 +73,13 @@ jobs:
     name: Quality (${{ matrix.checks }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: reuse
-    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' }}
     strategy:
       fail-fast: false
       matrix:
         # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
-        # develop のキューは lint と型だけ流し、残りは PR の CI と全件の定期実行に任せる。
-        checks: ${{ fromJSON(github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop' && '["check:ci typecheck"]' || '["check:ci typecheck", "test:unit", "test:e2e-tools"]') }}
+        # キューは lint・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
+        # 道具のテストは台帳の件数を直書きしていて、別々に件数を変えた PR を続けて入れると、組み合わせで落ちるため。
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup
@@ -153,9 +98,8 @@ jobs:
     name: E2E policy fixtures (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    needs: reuse
-    # develop のキューでは流さない。最終ゲートは、このときだけ skipped を正常とする。
-    if: ${{ !cancelled() && needs.reuse.outputs.reuse != 'true' && !(github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop') }}
+    # キューでは流さない。最終ゲートは、このときだけ skipped を正常とする。
+    if: github.event_name != 'merge_group'
     strategy:
       fail-fast: false
       matrix:
@@ -212,7 +156,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.integration == 'true' }}
+    if: needs.planner.outputs.integration == 'true'
     steps:
       - *checkout
       - *setup
@@ -266,7 +210,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.isolated == 'true' }}
+    if: needs.planner.outputs.isolated == 'true'
     steps:
       - *checkout
       - *setup
@@ -307,7 +251,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.storybook == 'true' }}
+    if: needs.planner.outputs.storybook == 'true'
     steps:
       - *checkout
       - *setup
@@ -345,7 +289,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.legacy_desktop == 'true' }}
+    if: needs.planner.outputs.legacy_desktop == 'true'
     steps:
       - *checkout
       - *setup
@@ -385,7 +329,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: planner
-    if: ${{ !cancelled() && needs.planner.result == 'success' && needs.planner.outputs.legacy_mobile == 'true' }}
+    if: needs.planner.outputs.legacy_mobile == 'true'
     steps:
       - *checkout
       - *setup
@@ -422,15 +366,12 @@ jobs:
   e2e-aggregate:
     name: E2E verification gate
     # PR の実行を止めたときは飛ばす。always() だと、止めた実行がこの job の runner を待つ間、次の push の実行が始まらない。
-    # PR 以外では、止められても必ず合否を出す（飛ばした必須 check が合格とみなされ、main に入るのを防ぐ）。
+    # PR 以外では、止められても必ず合否を出す（飛ばした必須 check が合格とみなされ、develop に入るのを防ぐ）。
     if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [reuse, planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-legacy-desktop, e2e-legacy-mobile]
+    needs: [planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-legacy-desktop, e2e-legacy-mobile]
     steps:
-      - name: Accept the PR run verified with the same tree
-        if: needs.reuse.outputs.reuse == 'true'
-        run: echo '::notice::PR の CI が同じ中身・同じ比較元で全件を通っているため、キューの検査を省きました（Merge queue reuse の log）。'
       - *checkout
       - *setup
       - if: needs.planner.result == 'success'
@@ -465,7 +406,7 @@ jobs:
           path: test-results/ci/legacy-mobile
       - name: Verify job outcomes and shard artifacts
         id: verify
-        if: ${{ always() && steps.setup.outcome == 'success' && needs.reuse.outputs.reuse != 'true' }}
+        if: ${{ always() && steps.setup.outcome == 'success' }}
         run: pnpm e2e:ci aggregate
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
@@ -478,8 +419,7 @@ jobs:
           CI_LEGACY_MOBILE_RESULT: ${{ needs.e2e-legacy-mobile.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}
           CI_QUALITY_RESULT: ${{ needs.quality.result }}
-      - if: needs.reuse.outputs.reuse != 'true'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: e2e-aggregate-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/aggregate/receipt.json

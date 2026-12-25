@@ -2,15 +2,11 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import {
-  githubBranchRefSchema,
   githubDispatchRefSchema,
   githubEventContextSchema,
   githubEventPolicySchema,
   githubMergeGroupSchema,
   githubPullRequestSchema,
-  githubPushBootstrapApprovalSchema,
-  githubPushSchema,
-  mergeGroupExecution,
 } from './githubEventSchema';
 import {
   assertGitCommit,
@@ -23,27 +19,7 @@ import { assertWorkingRoot } from './gitWorkingFiles';
 import { resolve } from 'node:path';
 
 const isZero = (sha: string) => /^0+$/.test(sha);
-const schedulePayload = z.object({ schedule: z.string().optional() });
 const dispatchPayload = z.object({ ref: z.string().optional() });
-
-/** 比較元を失ったpushだけを、外部承認の完全一致で受理する。 */
-export const verifyGithubPushBootstrapApproval = (
-  input: z.input<typeof githubPushBootstrapApprovalSchema>,
-  raw: string | undefined,
-) => {
-  if (!raw?.trim()) throw new Error('比較元がないpushには外部承認が必要です');
-  const expected = githubPushBootstrapApprovalSchema.parse(input);
-  let approval: z.infer<typeof githubPushBootstrapApprovalSchema>;
-  try {
-    approval = githubPushBootstrapApprovalSchema.parse(JSON.parse(raw));
-  } catch {
-    throw new Error('push bootstrapの外部承認の形式が不正です');
-  }
-  if (JSON.stringify(approval) !== JSON.stringify(expected))
-    throw new Error(
-      'push bootstrapの外部承認とイベント・baselineが一致しません',
-    );
-};
 
 /** GitHubイベントの必須値を読み、refとrepoの取り違えを先に拒否する。 */
 export const parseGithubEvent = (input: {
@@ -82,25 +58,6 @@ export const parseGithubEvent = (input: {
       event: 'pull_request' as const,
       head: head.sha,
       base: base.sha,
-      baseRef: base.ref,
-    };
-  }
-  if (input.name === 'push') {
-    const push = githubPushSchema.parse(input.payload);
-    if (
-      push.deleted ||
-      push.ref !== eventRef ||
-      push.repository.full_name !== repository ||
-      push.after !== sha ||
-      push.before.length !== sha.length ||
-      (isZero(push.before) && !push.created)
-    )
-      throw new Error('pushイベントのref、repositoryまたはSHAが一致しません');
-    return {
-      ...common,
-      event: 'push' as const,
-      head: push.after,
-      before: push.before,
     };
   }
   if (input.name === 'merge_group') {
@@ -110,9 +67,6 @@ export const parseGithubEvent = (input: {
       group.head_ref !== eventRef ||
       group.head_sha !== sha ||
       groupRepository.full_name !== repository ||
-      !eventRef.startsWith(
-        `refs/heads/gh-readonly-queue/${group.base_ref.slice('refs/heads/'.length)}/`,
-      ) ||
       isZero(group.base_sha) ||
       group.base_sha.length !== sha.length
     )
@@ -125,12 +79,6 @@ export const parseGithubEvent = (input: {
       head: group.head_sha,
       base: group.base_sha,
     };
-  }
-  if (input.name === 'schedule') {
-    schedulePayload.parse(input.payload);
-    if (!githubBranchRefSchema.safeParse(eventRef).success)
-      throw new Error('scheduleにはdefault branchのrefが必要です');
-    return { ...common, event: 'schedule' as const, head: sha };
   }
   if (input.name === 'workflow_dispatch') {
     const { ref } = dispatchPayload.parse(input.payload);
@@ -180,58 +128,31 @@ export const resolveGithubEventPolicy = ({
       .trim();
     if (merge.split(/\s+/).length !== 1 || !merge)
       throw new Error('PRのmerge-baseを一意に確定できません');
-    // main を取り込んでいない PR でも、main 側の変更を PR の差分に混ぜないよう、
+    // develop を取り込んでいない PR でも、develop 側の変更を PR の差分に混ぜないよう、
     // 静的比較も PR の分岐点を比較元にする。
     const forkPoint = assertGitCommit(root, gitOid(format, merge));
     return githubEventPolicySchema.parse({
       ...common,
       staticBase: { kind: 'comparison', sha: forkPoint },
       impactBase: forkPoint,
-      execution:
-        event.baseRef === 'develop'
-          ? 'direct-plus-smoke'
-          : 'changed-plus-smoke',
+      execution: 'direct-plus-smoke',
     });
   }
-  const full = { ...common, impactBase: null, execution: 'full-required' };
   if (event.event === 'merge_group') {
-    // キューの組の親（main の先端）。組の中で増えた分だけを比較する。
+    // キューの組の親（develop の先端）。組の中で増えた分だけを比較する。
     const base = assertGitCommit(root, gitOid(format, event.base));
     gitRead(root, ['merge-base', '--is-ancestor', base, head]);
     return githubEventPolicySchema.parse({
-      ...full,
-      execution: mergeGroupExecution(event.eventRef),
+      ...common,
       staticBase: { kind: 'comparison', sha: base },
+      impactBase: null,
+      execution: 'static-only',
     });
   }
-  if (event.event !== 'push')
-    return githubEventPolicySchema.parse({
-      ...full,
-      staticBase: { kind: 'self', sha: head },
-    });
-  const before = gitOid(format, event.before);
-  const objectType = isZero(before)
-    ? null
-    : gitRead(
-        root,
-        ['cat-file', '--batch-check=%(objecttype)'],
-        `${before}\n`,
-        undefined,
-        { rejectStderr: true },
-      ).toString('utf8');
-  if (isNil(objectType) || objectType === `${before} missing\n`)
-    return githubEventPolicySchema.parse({
-      ...full,
-      staticBase: {
-        kind: 'push-bootstrap',
-        before,
-        reason: isNil(objectType) ? 'ZERO_BEFORE' : 'BEFORE_OBJECT_MISSING',
-      },
-    });
-  if (objectType !== 'commit\n')
-    throw new Error('pushのbeforeはcommitで指定してください');
   return githubEventPolicySchema.parse({
-    ...full,
-    staticBase: { kind: 'comparison', sha: assertGitCommit(root, before) },
+    ...common,
+    staticBase: { kind: 'self', sha: head },
+    impactBase: null,
+    execution: 'full-required',
   });
 };
