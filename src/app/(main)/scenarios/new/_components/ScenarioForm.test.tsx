@@ -6,8 +6,15 @@ import { systems, tags } from '../../_components/ScenarioListPanel/fixtures';
 import { createScenarioAction } from '../actions';
 import { ScenarioForm } from './ScenarioForm';
 
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { HandoutTypes } from '@/db/enum';
 import { ok } from '@/types/result';
+
+import type { ComponentProps } from 'react';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -18,6 +25,12 @@ vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../actions', () => ({
   createScenarioAction: vi.fn(),
 }));
+vi.mock('../../[id]/edit/actions', () => ({ updateScenarioAction: vi.fn() }));
+
+const renderForm = (props?: Partial<ComponentProps<typeof ScenarioForm>>) =>
+  render(<ScenarioForm systems={systems} tags={tags} {...props} />, {
+    wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
+  });
 
 describe('ScenarioForm', () => {
   beforeEach(() => {
@@ -26,7 +39,7 @@ describe('ScenarioForm', () => {
 
   it('必須項目を表示して送信時にエラーを出し、すべて入力すると目次を完了にする', async () => {
     const user = userEvent.setup();
-    render(<ScenarioForm systems={systems} tags={tags} />);
+    renderForm();
 
     const submit = screen.getByRole('button', { name: '登録する' });
     const status = screen.getByRole('status');
@@ -71,17 +84,13 @@ describe('ScenarioForm', () => {
     vi.mocked(createScenarioAction).mockResolvedValueOnce(
       ok({ scenarioId: 'scenario-id' }),
     );
-    render(
-      <ScenarioForm
-        systems={systems}
-        tags={tags}
-        defaultValues={{
-          name: '深海より還る声',
-          scenarioSystemId: 'coc7',
-          handoutType: HandoutTypes.SECRET.value,
-        }}
-      />,
-    );
+    renderForm({
+      defaultValues: {
+        name: '深海より還る声',
+        scenarioSystemId: 'coc7',
+        handoutType: HandoutTypes.SECRET.value,
+      },
+    });
 
     await user.type(
       screen.getByRole('spinbutton', { name: '最小プレイ時間（時間）' }),
@@ -100,8 +109,42 @@ describe('ScenarioForm', () => {
     });
   });
 
+  it(
+    '応答を受け取れないと、入力を保ったまま、結果を確認できなかったことと確かめ方を出す',
+    { meta: { commonEvidence: ['scenario-new-unknown'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(createScenarioAction).mockRejectedValueOnce(
+        new TypeError('Failed to fetch'),
+      );
+      render(<SystemMessage />);
+      renderForm({
+        defaultValues: {
+          name: '深海より還る声',
+          scenarioSystemId: 'coc7',
+          handoutType: HandoutTypes.SECRET.value,
+        },
+      });
+      await user.click(screen.getByRole('button', { name: '登録する' }));
+
+      expect(
+        await screen.findByText(
+          '結果を確認できませんでした。シナリオの一覧を開いて、登録されているか確かめてください',
+        ),
+      ).toBeVisible();
+      expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+      expect(screen.getByRole('textbox', { name: 'シナリオ名' })).toHaveValue(
+        '深海より還る声',
+      );
+      expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
+        'href',
+        '/scenarios',
+      );
+    },
+  );
+
   it('シナリオ一覧へのリンクを表示する', () => {
-    render(<ScenarioForm systems={systems} tags={tags} />);
+    renderForm();
 
     expect(screen.getByRole('link', { name: 'キャンセル' })).toHaveAttribute(
       'href',

@@ -160,7 +160,7 @@ export const runSharedSeed = async (
       `${JSON.stringify(
         {
           schemaVersion: 1,
-          stage: 'legacy-local',
+          stage: 'shared-seed',
           requestedProjects: projects,
           ...(isNil(spec) ? {} : { spec }),
           ...state,
@@ -173,7 +173,7 @@ export const runSharedSeed = async (
     state.progress = progress;
     state.phase = progress.phase;
     save();
-    writeProgressStderr(`[legacy-local] ${JSON.stringify(progress)}\n`);
+    writeProgressStderr(`[shared-seed] ${JSON.stringify(progress)}\n`);
   };
   process.once('SIGINT', interrupt);
   process.once('SIGTERM', interrupt);
@@ -340,7 +340,9 @@ if (
       if (result.status === 'failed') process.exitCode = 1;
     })
     .catch(() => {
-      writeProgressStderr('legacy-local実行または証跡保存に失敗しました。\n');
+      writeProgressStderr(
+        '共有 seed E2E の実行または証跡の保存に失敗しました。\n',
+      );
       process.exitCode = 1;
     });
 }

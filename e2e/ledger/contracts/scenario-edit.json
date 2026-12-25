@@ -1,0 +1,261 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "updateScenarioAction。登録者のJWTで保存すると、登録と同じ全項目とタグが入力どおりに置き換わり、空にした任意の項目は値が無くなり、登録者と登録日時とほかのシナリオは変わらない。更新日時は保存した時刻になる。使わなくなった前の画像は、ほかのシナリオが使っていなければ保存先から消え、保存に失敗したときは新しい画像だけが消える。画像を変えずに保存すると、開いたあとに差し替えられた画像が残る。途中で失敗するとシナリオもタグも元のままで、同じ内容で保存し直してもタグは増えない。存在しないシナリオは失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "src/app/(main)/scenarios/[id]/edit/actions.ts",
+          "src/app/(main)/scenarios/unusedScenarioImage.ts",
+          "supabase/migrations/20261225080000_update_scenario.sql",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "updateScenarioAction。未ログインは「ログインが必要です」、登録者でも運営でもない利用者は「この操作を行う権限がありません」で拒否し、シナリオとタグの行は変わらない。運営は他人のシナリオと登録者の無いシナリオを、登録者を変えずに保存できる。登録者の無いシナリオは、元の登録者でも拒否する。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "src/app/(main)/scenarios/[id]/edit/actions.ts",
+          "src/app/(main)/scenarios/[id]/canEditScenario.ts",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "updateScenarioAction。名前かシステムを変えて同じシステムのほかのシナリオと同じ名前にする変更と、配布URLを変えてほかのシナリオと同じにする変更を、重なったシナリオのIDを添えて拒否し、行は変わらない。名前・システム・配布URLを変えていなければ、既に重なっていても保存する。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "src/app/(main)/scenarios/[id]/edit/actions.ts",
+          "src/app/(main)/scenarios/scenarioSaveCheck.ts",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "Actionが書く scenarios と scenario_tags は、匿名・ほかの利用者・登録者のどのJWTで表を直接呼んでも、更新とタグの削除を 42501 で拒否し、行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:update_scenario",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "登録者が呼ぶと、渡した値とタグに置き換わり、渡さなかった任意の値は空になる。登録者・登録日時・ほかのシナリオのタグは変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "supabase/migrations/20261225080000_update_scenario.sql",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "存在しないタグが混ざると、シナリオの行も元のタグの紐付けも変わらない。存在しないシナリオのIDでは P0002 で失敗し、行を作らない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "supabase/migrations/20261225080000_update_scenario.sql",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインと、登録者でも運営でもない利用者は 42501 で拒否し、行は変わらない。登録者の無いシナリオは、運営だけが保存でき、元の登録者は 42501 になる。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "supabase/migrations/20261225080000_update_scenario.sql",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "関数の所有者の権限で書くので、権限は関数の中で確かめる。関数を通さない scenarios の更新と scenario_tags の削除は、匿名・ほかの利用者・登録者のどれも 42501 で拒否し、行は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-edit.md",
+          "supabase/migrations/20261225080000_update_scenario.sql",
+          "supabase/migrations/0028_enable_rls_on_public_tables.sql",
+          "src/app/(main)/scenarios/[id]/edit/__tests__/updateScenario.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

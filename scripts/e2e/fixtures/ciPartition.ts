@@ -145,7 +145,7 @@ export const ciPartitionFixture = () => {
       return test;
     }),
   );
-  const legacy = testRegistrationsSchema.parse({
+  const registrations = testRegistrationsSchema.parse({
     schemaVersion: 1,
     tests: [
       {
@@ -197,7 +197,7 @@ export const ciPartitionFixture = () => {
       claim: { caseId: APP_SMOKE_CASE, variant, binding: 'main' },
     };
   });
-  const reference = structuredClone(legacy);
+  const reference = structuredClone(registrations);
   const [scenario] = ledger.scenarios;
   const [appCase] = scenario?.cases ?? [];
   if (isNil(scenario) || isNil(appCase)) throw new Error('fixture不足');
@@ -245,7 +245,7 @@ export const ciPartitionFixture = () => {
     ],
     coverageGaps: [],
     coverageStatus: 'no-known-gaps',
-    legacyPolicy: 'omit',
+    sharedSeedPolicy: 'omit',
   });
   return {
     workflow: { runId: '111', attempt: 1 },
@@ -256,10 +256,10 @@ export const ciPartitionFixture = () => {
     fullPlan,
     changeDecision,
     ledger,
-    legacy,
+    registrations,
     smokeReference: {
       revision: staticBaseSha,
-      legacy: reference,
+      registrations: reference,
     },
     appRow,
     storyRow,

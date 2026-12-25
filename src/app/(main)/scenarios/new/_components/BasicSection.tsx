@@ -2,10 +2,12 @@
 
 import { useId } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
+import { isNil } from 'ramda';
 
 import { HandoutTypeField } from '../../_components/ScenarioFormFields/HandoutTypeField';
 import { ScenarioThumbnailField } from '../../_components/ScenarioFormFields/ScenarioThumbnailField';
 import { creationSections } from '../creationSections';
+import { DuplicateScenarioLink } from './DuplicateScenarioLink';
 import * as styles from './styles';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
@@ -24,6 +26,8 @@ type BasicSectionProps = {
   previewUrl?: string | null;
   onImageSelect: (details: FileUploadFileAcceptDetails) => void;
   onImageRemove: () => void;
+  /** 名前が重なったシナリオ */
+  duplicateScenarioId?: string | undefined;
 };
 
 export const BasicSection = ({
@@ -32,6 +36,7 @@ export const BasicSection = ({
   previewUrl,
   onImageSelect,
   onImageRemove,
+  duplicateScenarioId,
 }: BasicSectionProps) => {
   const { register, control } = useFormContext<ScenarioFormInput>();
   const imageUrl = useWatch({ control, name: 'scenarioImageUrl' });
@@ -64,26 +69,33 @@ export const BasicSection = ({
           error={errors.scenarioImage ?? errors.scenarioImageUrl}
         />
         <div className={styles.basicFields}>
-          <FormField
-            id="name"
-            label="シナリオ名"
-            required
-            requiredText="必須"
-            error={errors.name}
-            errorId={nameErrorId}
-          >
-            <Input
+          <div className={styles.fieldWithDuplicate}>
+            <FormField
               id="name"
-              size="form"
-              focusStyle="field"
-              aria-label="シナリオ名"
-              aria-required="true"
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name?.message ? nameErrorId : undefined}
-              {...register('name')}
-              maxLength={100}
-            />
-          </FormField>
+              label="シナリオ名"
+              required
+              requiredText="必須"
+              error={errors.name}
+              errorId={nameErrorId}
+            >
+              <Input
+                id="name"
+                size="form"
+                focusStyle="field"
+                aria-label="シナリオ名"
+                aria-required="true"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={
+                  errors.name?.message ? nameErrorId : undefined
+                }
+                {...register('name')}
+                maxLength={100}
+              />
+            </FormField>
+            {isNil(duplicateScenarioId) ? null : (
+              <DuplicateScenarioLink scenarioId={duplicateScenarioId} />
+            )}
+          </div>
 
           <div className={styles.basicDetails}>
             <FormField
@@ -96,6 +108,8 @@ export const BasicSection = ({
               <Controller
                 name="scenarioSystemId"
                 control={control}
+                // 名前の重複はシステムとの組で決まるので、変えたら名前も確かめ直す
+                rules={{ deps: ['name'] }}
                 render={({ field }) => (
                   <Select
                     name={field.name}

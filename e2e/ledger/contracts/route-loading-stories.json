@@ -66,6 +66,39 @@
     "notApplicable": []
   },
   {
+    "target": "loading:src/app/(main)/scenarios/[id]/edit/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "画面の読み込み用コンポーネントをPCとモバイルで表示し、「シナリオ編集を読み込み中」を状態として通知する。画面を占めるプレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          ".storybook/tests/route-loading-stories.spec.ts",
+          "src/app/(main)/scenarios/[id]/edit/loading.tsx",
+          "src/app/(main)/scenarios/[id]/edit/loading.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "loading:src/app/(main)/sessions/new/loading.tsx",
     "classification": "support",
     "requirements": [

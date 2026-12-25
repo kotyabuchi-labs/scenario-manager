@@ -93,7 +93,7 @@ const PAGE = 'page:src/app/page.tsx';
 const DIGEST = 'a'.repeat(64);
 const CRITERIA_PENDING_FILE = criteriaPendingPath('sample');
 const CORE_BASELINE: PendingBaseline = { schemaVersion: 1, items: [] };
-const LEGACY = {
+const DISCOVERED = {
   schemaVersion: 1 as const,
   tests: [],
   registered: [],
@@ -157,7 +157,7 @@ const makeState = (): StaticState => {
       executionGroups: [],
       exceptions: [],
     },
-    legacy: LEGACY,
+    discovered: DISCOVERED,
     registrations: 0,
     surfacePending: buildSurfacePending(inventory, []),
     criteriaState: emptyCriteriaState(),

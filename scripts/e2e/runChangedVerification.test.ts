@@ -108,7 +108,7 @@ const prepare = (path: string, forceFull = false) => {
   const prepared = {
     plan: fixture.fullPlan,
     ledger: fixture.ledger,
-    legacy: fixture.legacy,
+    registrations: fixture.registrations,
     inputs: inputFingerprintSchema.parse({
       schemaVersion: 1,
       algorithm: 'sha256',
@@ -295,7 +295,7 @@ describe('差分検証のroot入口', () => {
       coverageStatus: 'insufficient',
       coverageGapCodes: expect.arrayContaining(['LEGACY_DATABASE_UNVERIFIED']),
       noOp: false,
-      selectedLegacyPolicy: 'legacy-local',
+      selectedSharedSeedPolicy: 'run',
       integrationLegacyExecuted: false,
       shadowFailureClassification: {
         attributable: 'storybook-assertions',
@@ -329,7 +329,7 @@ describe('差分検証のroot入口', () => {
       coverageStatus: 'no-known-gaps',
       coverageGapCodes: [],
       shadowRequested: shadow,
-      selectedLegacyPolicy: 'omit',
+      selectedSharedSeedPolicy: 'omit',
       receiptPath: 'test-results/quality/selection.json',
     });
     if (shadow) expect(summary.shadow).toBe('matched');

@@ -501,5 +501,106 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/scenarios/[id]/edit/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの編集の実エラー画面を表示すると、アラートに「シナリオの編集に必要な情報の取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:793d2f24dc627818d35a7273487a6868ed9fbd8c10580c4662ed0b8244f2d165",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの編集のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5ad07fcd2430ff8225d9a47313114dfeddb2f7871b03c17b80738c8048111b7c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、利用者を確認できないときに編集の画面の中身の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
+        "basis": [
+          "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

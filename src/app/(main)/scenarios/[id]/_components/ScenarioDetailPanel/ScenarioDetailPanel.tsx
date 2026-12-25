@@ -45,6 +45,7 @@ export const ScenarioDetailPanel = ({
   isPlayed: savedIsPlayed,
   hasOwnReview,
   isLoggedIn,
+  canEdit,
   onSetFavorite,
   onTogglePlayed,
   now,
@@ -93,6 +94,7 @@ export const ScenarioDetailPanel = ({
             <ScenarioDetailActions
               scenarioId={scenarioId}
               isLoggedIn={isLoggedIn}
+              canEdit={canEdit}
               isFavorite={isFavorite}
               isPlayed={isPlayed}
               distributeUrl={

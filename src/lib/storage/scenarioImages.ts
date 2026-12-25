@@ -8,3 +8,14 @@ export const SCENARIO_IMAGE_PREFIX = 'scenarios/';
 export const getScenarioImageBaseUrl = (): string =>
   process.env.R2_PUBLIC_URL ??
   'https://pub-f95dd6b93a8642b39889342b87ba0852.r2.dev';
+
+const SCENARIO_IMAGE_KEY_PATTERN =
+  /^scenarios\/\d+-[0-9a-f-]{36}\.(?:png|jpg|webp|gif)$/;
+
+/** アップロードした画像の URL なら、その保存先のキーを返す。ほかの URL は null。 */
+export const toScenarioImageKey = (url: string): string | null => {
+  const base = `${getScenarioImageBaseUrl()}/`;
+  if (!url.startsWith(base)) return null;
+  const key = url.slice(base.length);
+  return SCENARIO_IMAGE_KEY_PATTERN.test(key) ? key : null;
+};

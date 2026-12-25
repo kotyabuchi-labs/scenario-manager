@@ -1,0 +1,221 @@
+[
+  {
+    "scenarioId": "scenario-edit-form-stories",
+    "title": "シナリオの編集の入力と操作",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-edit-inputs",
+        "title": "シナリオの編集で今の内容を直せて、直した内容が一覧のプレビューに映る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:2f1929278c9af08bf0beffa32c13ee003c683c06a177e6947e40ef217f776563",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:da52646d717f66114090a71148719fde45feb2e29a620417d03ae7e359b22034",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1db7e185bc1e8a881d8ff7032234fdeb98f153ca364c8661c2e438ec98a23961",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:181694b4a568e6770cd99884997a7d7b971d29b835b4edd9bb16190bc5708338",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:67ec043f77e16993b3a2dc0d0feba45d3a52ff867bd37eafbb3713e898ca573b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6e48b3f6bc8127f1b890e4a68804891d19e4718901684fbcb729b4c76dd78d65",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ea29793aefa8dec30fc87be6f4f0a23a0db3d5ac929b2180f501792ffbb066dc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b903fb11b14069d5705a0defa8c75ae33aab6d5c28e2c880b7a1bc8acdd89edd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7e4eae7b52cbe5a8cfc57d00bba8dc0742ace4dd2e92f71028e15ee27b6fa0da",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f7ab7c2a3184ef465db0d2210110e96d1e4f03386c6c78ec1e511fe771cbcc2e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:022bee3763c5f2e3865cc6c5713ecca153cd59259141d3517b96ba544220e197",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a7893cdffbef6387a0642b7b3a08ca812aac70fee3851a7895fbb1625ddf2418",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:368c2c82d7080fc30a0daaee98b47c2c00897cc903dff22016ae6764352fbcaf",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e048322f5c526069db9ca4c5d1ef8067aa970f17c5487f5352b67b369933050a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c08dbabbc7203c0429f7cd16ad1135a3096df30551564fb9f046265f6907cc75",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6d38d37023e7d7fbd054b5b9c5dd7a64bd75c8ec46b7c131f197e567827178c2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:29a53ef6b77fb2969238967f25e5d0fb804b752c9ebc39a6b1112221dd1423d1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cfde62a33100e683af6fdfeead7cc4718a7ec401773c5755293730c7554f0ee3",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-edit-submit",
+        "title": "シナリオの編集を保存すると保存中になって押せず、重複すると登録済みのシナリオへのリンクが出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:5ea9d2aab53eea40a69e05f4b3e826f026264bf941aa047d0941348a06386605",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:15fc93e6e212f6b7b775a5a014267ddec9a43abb96504d5ac1a5ccf4bbc065b4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:929a4f0f9ff39bd3fbb903e8c2c4a0dbb21d5cacfc43e80c30e4463dafc4100d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "results-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-edit-denied",
+        "title": "シナリオを編集できない利用者には詳細に戻るリンクを、未ログインの利用者にはログインの案内を出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:e0a564c6742009b9e69e0459ca56b0e072f3c1049a6b956a46214338f716f8ef",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:493d6c5373709542c3dcc26fd39e8d551222386f9f6a44be7937aba312010b6f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8077bb5aeda2fe194ce407d075b1c2ad7297542a098fd1f60c09c1788ad28d1b",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "denied-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-edit-a11y",
+        "title": "シナリオの編集の画面に、色のコントラストを除くアクセシビリティ違反が無い",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:5ea9d2aab53eea40a69e05f4b3e826f026264bf941aa047d0941348a06386605",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.edit.a11y.no-violations"]
+      }
+    ]
+  }
+]

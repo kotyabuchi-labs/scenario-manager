@@ -130,7 +130,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:6d48dfe276b9ae37d94c7fa7869a41bb9d7e5ec0f16e9df753c9f6a3086b1913",
+    "target": "surface:aba4493567bb27662ce3c61c8464cc4f95e848e9a73b73031ca8d334ad367f30",
     "classification": "support",
     "requirements": [
       {
@@ -486,6 +486,60 @@
             "project": "",
             "runtime": "storybook",
             "variant": "submitting-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:487fc82458b54dc44dc2b4813c379d8fbfe4e9099d01d11a48e2d2a97d7f964f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの登録でシナリオ名が重なったStoryで、欄の下に「登録済みのシナリオを見る」のリンクが出て、行き先が重なったシナリオの詳細（/scenarios/registered）で、新しいタブで開く指定になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx",
+          "src/app/(main)/scenarios/new/_components/DuplicateScenarioLink.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "duplicate-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b65742f3eea41121825a0e2b1b5ec8b29f22dd50eaad8c58da6d0575bcbd3338",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの登録で配布URLが重なったStoryで、欄の下に「登録済みのシナリオを見る」のリンクが出て、行き先が重なったシナリオの詳細（/scenarios/registered）で、新しいタブで開く指定になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
+          ".storybook/tests/scenario-new-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx",
+          "src/app/(main)/scenarios/new/_components/DuplicateScenarioLink.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "duplicate-1920",
             "actorBindings": []
           }
         ]

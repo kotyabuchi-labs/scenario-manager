@@ -91,7 +91,9 @@ export const createSharedSeedSelection = (input: SharedSeedSelectionInput) => {
       !entry.file.startsWith('e2e/') ||
       entry.repeatEachIndex !== 0
     )
-      throw new Error('旧testのproject/repeatEachを正確に表現できません。');
+      throw new Error(
+        '共有 seed の test のproject/repeatEachを正確に表現できません。',
+      );
     return playwrightTestListLine('e2e', entry);
   });
   if (new Set(lines).size !== lines.length)

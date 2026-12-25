@@ -162,7 +162,7 @@ export const prepareChangedVerification = async (input: {
     rules,
     fullPlan: prepared.plan,
     ledger: prepared.ledger,
-    legacy: prepared.legacy,
+    registrations: prepared.registrations,
     baseline: surfaceSelectionBaseline(state.baseline, state.surfacePending),
     ...(forceFull ? { forceFull: true } : {}),
     isDirect,
@@ -172,7 +172,7 @@ export const prepareChangedVerification = async (input: {
     decision,
     fullPlan: prepared.plan,
     ledger: prepared.ledger,
-    legacy: prepared.legacy,
+    registrations: prepared.registrations,
   });
   if (
     !input.deferRunnerSelection &&
@@ -192,7 +192,7 @@ export const prepareChangedVerification = async (input: {
         decision,
         fullPlan: prepared.plan,
         ledger: prepared.ledger,
-        legacy: prepared.legacy,
+        registrations: prepared.registrations,
       });
     }
   }

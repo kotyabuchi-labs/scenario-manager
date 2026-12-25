@@ -1770,6 +1770,31 @@
       "base": "84c526ec9f0bd6cb2f44a8b93526b77e7e566add",
       "policy": [
         {
+          "deltaId": "7393e94853bef5fe8d67cee11d6422bc3e0057b11b09bf3ec7e06290e23962f9",
+          "reason": "未ログインの確認を登録のActionの中に移したので、根拠のファイルを差し替えた。期待の文章は変えていない。",
+          "reference": "src/app/(main)/scenarios/new/actions.ts"
+        },
+        {
+          "deltaId": "86f20e51e7d68dce02a0783d5c03e0bb592f50e7669fa987c07c9f2235e7851c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "cd19646cd9596f21ace04fd4980c6d1ae972a0216d884a5186c9dd42c1f6211c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "eb7619878910fdf7f7b0d83ef8ac16ce9a1eb23d38ee18ccfa13489f41448e09",
+          "reason": "重複の拒否に既にあるシナリオのIDを返すことと末尾の / を区別しないこと、失敗した登録の画像を消すことの期待を書き足し、根拠のファイル名の変更に合わせた。今までの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-create.json"
+        }
+      ]
+    },
+    {
+      "base": "8d977a7c7afd54ee3133861ab5bce8d83c1f24ed",
+      "policy": [
+        {
           "deltaId": "c75d165e89378e617a35893dd2d5c1621a6bb6f2abe5ba8d8be763a6e2b05f42",
           "reason": "レビューの削除が受け取るのはシナリオとレビューの ID だけで、形を確かめる入力が無いため、入力の検証を対象外にする。無い ID とほかの利用者のレビューの ID を拒否することは、統合テストが確かめる",
           "reference": "e2e/ledger/contracts/scenario-review-save.json"

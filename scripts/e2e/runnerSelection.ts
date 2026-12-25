@@ -128,7 +128,7 @@ export const createRunnerSelection = (input: {
   const full = discoverySchema.parse(input.discovery);
   const expected = expectedSchema.parse({ ...full, tests: input.tests });
   if (full.profile === 'app')
-    throw new Error('appの選択には既存legacy owner全体を使用してください。');
+    throw new Error('appの選択には共有 seed の owner 全体を使用してください。');
   const wanted = indexTests(
     full.profile,
     expected.tests.map((test) => ({ test })),

@@ -248,7 +248,7 @@ describe('標準runner結果と境界判定のAND', () => {
       },
     ],
     [
-      'unchecked legacy',
+      'unchecked shared-seed',
       'BOUNDARY_EVIDENCE_FAILED',
       (v) => {
         v.stage.evidence.result.resultsChecked = false;

@@ -62,6 +62,7 @@ export const detailStoryArgs = {
   playedCount: 32,
   now,
   isLoggedIn: true,
+  canEdit: false,
   isFavorite: false,
   isPlayed: false,
   hasOwnReview: false,
@@ -91,6 +92,7 @@ export const detailStoryVariants = {
     },
   },
   loggedOut: { isLoggedIn: false },
+  editable: { canEdit: true },
   /** シナリオのほかは、どれも読み込めなかった状態 */
   loadFailed: {
     reviewPage: null,

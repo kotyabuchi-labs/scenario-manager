@@ -1,0 +1,249 @@
+[
+  {
+    "scenarioId": "scenario-edit",
+    "title": "シナリオの編集",
+    "cases": [
+      {
+        "caseId": "scenario-edit-saves",
+        "title": "登録者が保存すると、すべての項目とタグが置き換わり、空にした項目は値が無くなる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:update_scenario",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.edit.rule.replaces-all-fields"]
+      },
+      {
+        "caseId": "scenario-edit-moderator",
+        "title": "運営は、他人のシナリオと登録者の無いシナリオを、登録者と登録日時を変えずに編集できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:update_scenario",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.edit.rule.creator-unchanged",
+          "scenarios.edit.access.ownerless-moderator-only"
+        ]
+      },
+      {
+        "caseId": "scenario-edit-denied",
+        "title": "登録者でも運営でもない利用者の編集を、DB を直接呼んだ場合も拒否する",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:update_scenario",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:update_scenario",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.edit.access.requires-login",
+          "scenarios.edit.access.owner-or-moderator"
+        ]
+      },
+      {
+        "caseId": "scenario-edit-atomic",
+        "title": "タグの保存に失敗すると、シナリオもタグも編集の前のまま変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:update_scenario",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.edit.rule.tags-atomic"]
+      },
+      {
+        "caseId": "scenario-edit-duplicate",
+        "title": "ほかのシナリオと重なる変更を拒否し、変えていない項目の重なりでは止めない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.edit.validation.duplicate-server",
+          "scenarios.edit.validation.duplicate-unchanged"
+        ]
+      },
+      {
+        "caseId": "scenario-edit-images",
+        "title": "使わなくなった前の画像と、保存に失敗した新しい画像だけを消す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/edit/actions.ts#updateScenarioAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.edit.rule.replaced-image-removed",
+          "scenarios.edit.rule.untouched-image-kept",
+          "scenarios.edit.rule.unused-upload-removed"
+        ]
+      }
+    ]
+  }
+]

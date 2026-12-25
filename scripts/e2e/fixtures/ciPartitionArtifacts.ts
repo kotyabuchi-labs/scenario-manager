@@ -30,7 +30,7 @@ const shardArtifacts = (
   const verificationId =
     id === 'storybook'
       ? '111111111111'
-      : id === 'legacy-desktop'
+      : id === 'shared-seed-desktop'
         ? '222222222222'
         : '333333333333';
   const selectionDigest = digestVerificationPlan(plan);
@@ -52,11 +52,11 @@ const shardArtifacts = (
       selectionDigest,
       inputDigest: fixtureInputDigest,
     };
-    const kind = stageId.startsWith('app-') ? 'legacy' : 'storybook';
+    const kind = stageId.startsWith('app-') ? 'shared-seed' : 'storybook';
     const report = verificationReportSchema.parse({
       schemaVersion: 1,
       context,
-      profile: kind === 'legacy' ? 'app' : 'storybook',
+      profile: kind === 'shared-seed' ? 'app' : 'storybook',
       runner: 'playwright',
       version: '1.57.0',
       status: 'passed',
@@ -91,7 +91,7 @@ const shardArtifacts = (
         context,
         checkedKeys: requiredKeys,
         result:
-          kind === 'legacy'
+          kind === 'shared-seed'
             ? { issues: [], counts: { total }, resultsChecked: true }
             : {
                 issues: [],
@@ -99,7 +99,7 @@ const shardArtifacts = (
               },
       },
       cleanup:
-        kind === 'legacy'
+        kind === 'shared-seed'
           ? {
               at: '2026-11-05T00:00:00Z',
               status: 'complete',
@@ -162,12 +162,13 @@ const shardArtifacts = (
       runs: stages.map(({ context, evidence }, index) => ({
         stageId: context.stageId,
         status: 'passed',
-        runId: evidence.kind === 'legacy' ? `33333333333${index}` : null,
+        runId: evidence.kind === 'shared-seed' ? `33333333333${index}` : null,
       })),
     },
     verification,
     failure: null,
-    legacyLocalRequested: id === 'legacy-desktop' || id === 'legacy-mobile',
+    sharedSeedRequested:
+      id === 'shared-seed-desktop' || id === 'shared-seed-mobile',
     integrationLegacyExecuted: false,
   });
   const envelope = ciShardEnvelopeSchema.parse({
@@ -215,27 +216,27 @@ export const ciPartitionArtifactsFixture = () => {
       integration: 'skipped',
       isolated: 'skipped',
       storybook: 'success',
-      'legacy-desktop': 'success',
-      'legacy-mobile': 'success',
+      'shared-seed-desktop': 'success',
+      'shared-seed-mobile': 'success',
     },
     shards: {
       storybook,
-      'legacy-desktop': shardArtifacts(
-        'legacy-desktop',
+      'shared-seed-desktop': shardArtifacts(
+        'shared-seed-desktop',
         manifest,
-        plans['legacy-desktop'],
+        plans['shared-seed-desktop'],
       ),
-      'legacy-mobile': shardArtifacts(
-        'legacy-mobile',
+      'shared-seed-mobile': shardArtifacts(
+        'shared-seed-mobile',
         manifest,
-        plans['legacy-mobile'],
+        plans['shared-seed-mobile'],
       ),
     },
   };
 };
 
-/** PRの文書のみの変更でlegacy-localが空になり、そのjobを飛ばした分割実行の成果物。 */
-export const ciPartitionSkippedLegacyFixture = () => {
+/** PRの文書のみの変更で共有 seed E2E が空になり、そのjobを飛ばした分割実行の成果物。 */
+export const ciPartitionSkippedSharedSeedFixture = () => {
   const input = ciPartitionFixture();
   const { manifest, plans } = createCiPartitionManifest(input);
   const storybook = shardArtifacts('storybook', manifest, plans.storybook);
@@ -247,8 +248,8 @@ export const ciPartitionSkippedLegacyFixture = () => {
       integration: 'skipped',
       isolated: 'skipped',
       storybook: 'success',
-      'legacy-desktop': 'skipped',
-      'legacy-mobile': 'skipped',
+      'shared-seed-desktop': 'skipped',
+      'shared-seed-mobile': 'skipped',
     },
     shards: { storybook },
   };

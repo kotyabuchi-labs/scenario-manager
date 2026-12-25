@@ -24,7 +24,7 @@ export const selectionReasonSchema = z.strictObject({
     'GRAPH_TARGET',
     'TEST_FILE',
     'UNREGISTERED_TEST',
-    'LEGACY_SERIAL_SUITE',
+    'SERIAL_SUITE',
     'RETIRED_RULE_REFERENCE',
     'PLANNED_CASE',
     'BASELINE_RELATED',
@@ -35,7 +35,7 @@ export const selectionReasonSchema = z.strictObject({
     'EXECUTION_GROUP',
     'RUNNER_DEPENDENCY',
     'VITEST_FILE_CLOSURE',
-    'LEGACY_REGRESSION_EXECUTION',
+    'SHARED_SEED_REGRESSION_EXECUTION',
     'CI_FIXED_SMOKE',
     'APP_DEFERRED',
     'FULL_ONLY_DEFERRED',
@@ -63,7 +63,7 @@ export const selectionDecisionSchema = z
     reasons: z.array(selectionReasonSchema),
     coverageGaps: z.array(selectionReasonSchema),
     coverageStatus: z.enum(['no-known-gaps', 'insufficient']),
-    legacyPolicy: z.enum(['omit', 'legacy-local']),
+    sharedSeedPolicy: z.enum(['omit', 'run']),
   })
   .refine(
     // direct は、関係するケースが無く、広げるべき理由だけが残ることがある。

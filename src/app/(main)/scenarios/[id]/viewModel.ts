@@ -9,10 +9,11 @@ import {
   getUserScenarioPreference,
   hasPostedReview,
 } from './adapter';
+import { canEditScenario } from './canEditScenario';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
 import { getAppLogger } from '@/lib/logger';
-import { getPageViewerId } from '@/lib/pageViewerId';
+import { getPageViewer } from '@/lib/pageViewerId';
 
 import type { Result } from '@/types/result';
 import type {
@@ -39,6 +40,7 @@ export type ScenarioDetailViewModel = {
   /** このシナリオのレビューを投稿済みか */
   hasOwnReview: boolean | null;
   isLoggedIn: boolean;
+  canEdit: boolean;
   now: string;
 };
 
@@ -56,7 +58,8 @@ const valueOrNull = <T>(result: Result<T>, target: string): T | null => {
 export const getScenarioDetailViewModel = async (
   id: string,
 ): Promise<ScenarioDetailViewModel | null> => {
-  const currentUserId = await getPageViewerId();
+  const viewer = await getPageViewer();
+  const currentUserId = viewer?.userId ?? null;
 
   // Cloudflare Workers 環境での安定性を保つため、DB への読み取りは順次実行する。
   const scenarioResult = await getScenarioDetail(id);
@@ -107,5 +110,6 @@ export const getScenarioDetailViewModel = async (
     isPlayed,
     hasOwnReview,
     isLoggedIn: !isNil(currentUserId),
+    canEdit: canEditScenario(viewer, scenarioResult.data.createdById),
   };
 };

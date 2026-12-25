@@ -479,7 +479,7 @@ describe('共有 seed の実行の集約と中断', () => {
     });
   });
 
-  it('project終了後の旧spec変更検知をfailedにし、次projectを起動しない', async () => {
+  it('project終了後のspec変更検知をfailedにし、次projectを起動しない', async () => {
     const value = await setup();
     const operation = vi
       .mocked(runSharedSeedProject, { partial: true })

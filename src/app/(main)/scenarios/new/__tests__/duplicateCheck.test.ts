@@ -96,8 +96,7 @@ describe('シナリオ重複チェック', () => {
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.isDuplicate).toBe(true);
-        expect(result.data.existingScenarioId).toBe(scenarioId);
+        expect(result.data).toBe(scenarioId);
       }
     });
 
@@ -130,7 +129,7 @@ describe('シナリオ重複チェック', () => {
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.isDuplicate).toBe(false);
+        expect(result.data).toBeNull();
       }
     });
 
@@ -147,7 +146,7 @@ describe('シナリオ重複チェック', () => {
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.isDuplicate).toBe(false);
+        expect(result.data).toBeNull();
       }
     });
 
@@ -169,7 +168,7 @@ describe('シナリオ重複チェック', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         // 現在のDBには存在しないため重複しない
-        expect(result.data.isDuplicate).toBe(false);
+        expect(result.data).toBeNull();
       }
     });
   });
@@ -196,35 +195,24 @@ describe('シナリオ重複チェック', () => {
 
       testScenarioIds.push(scenarioId);
 
-      const result = await checkDistributeUrlDuplicate({
-        distributeUrl: 'https://booth.pm/ja/items/123456',
-      });
+      const result = await checkDistributeUrlDuplicate(
+        'https://booth.pm/ja/items/123456',
+      );
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.isDuplicate).toBe(true);
-        expect(result.data.existingScenarioId).toBe(scenarioId);
-        expect(result.data.existingScenarioName).toBe('既存のシナリオ');
+        expect(result.data).toBe(scenarioId);
       }
     });
 
     it('存在しない配布URLは重複しない', async () => {
-      const result = await checkDistributeUrlDuplicate({
-        distributeUrl: 'https://booth.pm/ja/items/new-item',
-      });
+      const result = await checkDistributeUrlDuplicate(
+        'https://booth.pm/ja/items/new-item',
+      );
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.isDuplicate).toBe(false);
-      }
-    });
-
-    it('配布URLがundefinedの場合はチェックをスキップ', async () => {
-      const result = await checkDistributeUrlDuplicate({});
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.isDuplicate).toBe(false);
+        expect(result.data).toBeNull();
       }
     });
 
@@ -249,13 +237,13 @@ describe('シナリオ重複チェック', () => {
       testScenarioIds.push(scenarioId);
 
       // 末尾スラッシュありで登録済みの場合、スラッシュなしでも重複と判定
-      const result = await checkDistributeUrlDuplicate({
-        distributeUrl: 'https://booth.pm/ja/items/999888/', // スラッシュあり
-      });
+      const result = await checkDistributeUrlDuplicate(
+        'https://booth.pm/ja/items/999888/',
+      );
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.isDuplicate).toBe(true);
+        expect(result.data).toBe(scenarioId);
       }
     });
   });
