@@ -124,7 +124,7 @@
   status: active
   statement: 参加者のキャラシの URL は、どの経路で読み出しても主催者とその参加者本人にだけ値が返り、ほかの利用者と未ログインの利用者には返らない
 - id: sessions.detail.links.non-member-hidden
-  kind: authorization
+  kind: behavior
   status: active
   statement: 主催者でも参加が確定した人でもない利用者（未ログイン・申請中を含む）のセッション詳細には、リンクは表示されず、「リンクは参加が確定した人にだけ表示されます」が表示される
 - id: sessions.detail.links.non-member-unreadable

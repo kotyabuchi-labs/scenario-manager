@@ -166,6 +166,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
+          "sessions.detail.links.non-member-unreadable",
           "sessions.access.participants-follow-session",
           "sessions.access.links-follow-session"
         ]

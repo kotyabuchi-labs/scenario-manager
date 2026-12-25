@@ -520,7 +520,7 @@ describe('更新', () => {
 
   it(
     '使われているユーザーIDなら、そのことを表示し、直してもう一度更新できる',
-    { meta: { criteria: ['profile.input.user-name-taken'] } },
+    { meta: { criteria: ['profile.input.user-name-taken-field'] } },
     () =>
       expectRetryAfter(
         () =>
