@@ -4,63 +4,62 @@ import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
 import { checkDistributeUrlDuplicate, createScenario } from '../adapter';
-import { checkScenarioCreation } from '../scenarioCreationCheck';
+import {
+  checkScenarioCreation,
+  failScenarioCreation,
+} from '../scenarioCreationCheck';
+import { SCENARIO_PARSE_FAILED_MESSAGE } from './parseFailedMessage';
 
 import { getCurrentUser } from '@/db/currentUser';
+import { toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { getAppLogger } from '@/lib/logger';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { fetchAndParseScenario } from '@/lib/scenario-fetcher';
-import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ParsedScenario } from '@/lib/scenario-fetcher';
 import type { ImportFormValues } from './_components/schema';
+
+const logger = getAppLogger(['app', 'scenarios']);
+
+/** 読み込めなかった原因をログに残し、画面に返す失敗にする。相手のサイトや DB の文言は返さない。 */
+const failParse = (error: Error) => {
+  logger.error`配布ページを読み込めませんでした: ${error}`;
+  return err(toActionFailure(error, SCENARIO_PARSE_FAILED_MESSAGE));
+};
 
 /**
  * URLを解析してシナリオ情報を取得するServer Action
  */
 export const parseScenarioUrlAction = async (
   url: string,
-): Promise<Result<ParsedScenario>> => {
-  // 認証確認
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
+): Promise<Result<ParsedScenario, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return viewer;
 
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
-  }
-
-  // ユーザーIDとロールを取得
   const userResult = await getCurrentUser();
-  if (!userResult.success) {
-    return err(userResult.error);
-  }
-
+  if (!userResult.success) return failParse(userResult.error);
   if (isNil(userResult.data)) {
-    return err(new Error('ユーザーが見つかりません'));
+    return failParse(new Error('利用者の行がありません'));
   }
-
-  const { userId, role } = userResult.data;
 
   // レートリミットチェック（URL解析: 1分5回）
   const rateLimitResult = await checkRateLimit({
-    userId,
+    userId: viewer.data,
     action: 'parse_scenario_url',
-    userRole: role,
+    userRole: userResult.data.role,
   });
 
-  if (!rateLimitResult.success) {
-    return err(rateLimitResult.error);
-  }
+  if (!rateLimitResult.success) return failParse(rateLimitResult.error);
 
   if (!rateLimitResult.data.allowed) {
-    return err(
-      new Error(
+    return err({
+      message:
         rateLimitResult.data.message ??
-          'しばらく時間をおいてから再度お試しください',
-      ),
-    );
+        'しばらく時間をおいてから再度お試しください',
+    });
   }
 
   // 配布URLの重複チェック
@@ -68,16 +67,15 @@ export const parseScenarioUrlAction = async (
     distributeUrl: url,
   });
 
-  if (!urlDuplicateResult.success) {
-    return err(urlDuplicateResult.error);
-  }
+  if (!urlDuplicateResult.success) return failParse(urlDuplicateResult.error);
 
   if (urlDuplicateResult.data.isDuplicate) {
-    return err(new Error('このURLのシナリオは既に登録されています'));
+    return err({ message: 'このURLのシナリオは既に登録されています' });
   }
 
   // URL解析
-  return await fetchAndParseScenario(url);
+  const parsed = await fetchAndParseScenario(url);
+  return parsed.success ? parsed : failParse(parsed.error);
 };
 
 /**
@@ -85,11 +83,9 @@ export const parseScenarioUrlAction = async (
  */
 export const createImportedScenarioAction = async (
   input: ImportFormValues,
-): Promise<Result<{ scenarioId: string }>> => {
+): Promise<Result<{ scenarioId: string }, SaveFailure>> => {
   const checkResult = await checkScenarioCreation(input, 'import');
-  if (!checkResult.success) {
-    return err(checkResult.error);
-  }
+  if (!checkResult.success) return checkResult;
 
   const { userId, data } = checkResult.data;
 
@@ -116,7 +112,7 @@ export const createImportedScenarioAction = async (
   );
 
   if (!createResult.success) {
-    return err(createResult.error);
+    return failScenarioCreation(createResult.error);
   }
 
   revalidatePath('/scenarios');

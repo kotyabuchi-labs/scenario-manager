@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 
 import { parseScenarioUrlAction } from '../actions';
+import { SCENARIO_PARSE_FAILED_MESSAGE } from '../parseFailedMessage';
 import { type UrlInputValues, urlInputSchema } from './schema';
 import * as styles from './styles';
 
@@ -57,14 +58,16 @@ export const UrlInputStep = ({
 
   const onSubmit = (data: UrlInputValues) => {
     startTransition(async () => {
-      const result = await parseScenarioUrlAction(data.url);
-
-      if (!result.success) {
-        setError('url', { message: result.error.message });
-        return;
+      try {
+        const result = await parseScenarioUrlAction(data.url);
+        if (!result.success) {
+          setError('url', { message: result.error.message });
+          return;
+        }
+        onParsed(result.data);
+      } catch {
+        setError('url', { message: SCENARIO_PARSE_FAILED_MESSAGE });
       }
-
-      onParsed(result.data);
     });
   };
 

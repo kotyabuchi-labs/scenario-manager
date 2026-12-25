@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import ScenarioImportPage from './scenarios/import/page';
 import ScenarioNewPage from './scenarios/new/page';
 import NewSessionPage from './sessions/new/page';
 
@@ -49,6 +50,9 @@ beforeEach(() => {
     ok({ userId: 'user-1' } as UserRow),
   );
 });
+
+const openImportPage = () =>
+  ScenarioImportPage({ searchParams: Promise.resolve({}) });
 
 const expectUnavailable = async (title: string) => {
   expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -105,6 +109,17 @@ it(
   () => expectUnavailableOnFailure('新規セッション', NewSessionPage),
 );
 
+it(
+  '利用者を確認できないとき、シナリオの読み込みページは、ログインを案内せずに確認できなかったことと再試行を出す',
+  {
+    meta: {
+      criteria: ['auth.viewer.import-page-unavailable'],
+      commonEvidence: ['scenario-import-viewer-unavailable'],
+    },
+  },
+  () => expectUnavailableOnFailure('配布ページから読み込む', openImportPage),
+);
+
 it('セッションの作成ページは、作成者の情報を取れなかったときも同じ表示にする', async () => {
   vi.mocked(getCurrentUser).mockResolvedValue(err(new Error('db')));
 
@@ -118,7 +133,7 @@ it('初回の登録を終えていない人には、確認できなかったと�
   maybeSingle.mockResolvedValue({ data: null, error: null });
   vi.mocked(getCurrentUser).mockResolvedValue(ok(null));
 
-  for (const open of [ScenarioNewPage, NewSessionPage]) {
+  for (const open of [ScenarioNewPage, openImportPage, NewSessionPage]) {
     // 画面の枠が渡すものは要らないので、中身の要素の種類だけを見る
     const page = await open();
     expect(page.type).not.toBe(ViewerUnavailablePage);

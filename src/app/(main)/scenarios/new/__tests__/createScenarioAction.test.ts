@@ -4,19 +4,16 @@ import * as adapter from '../../adapter';
 import { createScenarioAction } from '../actions';
 
 import { getCurrentUser } from '@/db/currentUser';
-import { ok } from '@/types/result';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { err, ok } from '@/types/result';
 
 import type { UserRow } from '@/db/helpers';
 import type { ScenarioFormValues } from '../_components/schema';
 
 vi.mock('../../adapter');
 vi.mock('@/db/currentUser');
+vi.mock('@/lib/currentUser');
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'auth' } } }) },
-  }),
-}));
 
 const VALUES: ScenarioFormValues = {
   name: '深海より還る声',
@@ -33,6 +30,9 @@ const VALUES: ScenarioFormValues = {
 let viewerCount = 0;
 const signIn = (role: UserRow['role'] = 'MEMBER') => {
   viewerCount += 1;
+  vi.mocked(getCurrentUserId).mockResolvedValue(
+    ok(`action-viewer-${viewerCount}`),
+  );
   vi.mocked(getCurrentUser).mockResolvedValue(
     ok({ userId: `action-viewer-${viewerCount}`, role } as UserRow),
   );
@@ -126,6 +126,27 @@ describe('createScenarioAction', () => {
       await rejects({ minPlaytime: 180, maxPlaytime: 120 });
     },
   );
+
+  // Error を返すと、本番では文言が画面に届かない
+  it('失敗の理由は Error ではなく文言だけのオブジェクトで返し、DB の文言は含めない', async () => {
+    signIn();
+    const dbError = err(new Error('duplicate key value'));
+    const withUrl = { ...VALUES, distributeUrl: 'https://booth.pm/items/1' };
+    const failed = err({ message: 'シナリオの作成に失敗しました' });
+
+    vi.mocked(adapter.createScenario).mockResolvedValueOnce(dbError);
+    expect(await createScenarioAction(VALUES)).toStrictEqual(failed);
+    vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValueOnce(
+      dbError,
+    );
+    expect(await createScenarioAction(withUrl)).toStrictEqual(failed);
+    vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValueOnce(
+      ok({ isDuplicate: true }),
+    );
+    expect(await createScenarioAction(withUrl)).toStrictEqual(
+      err({ message: 'この配布URLのシナリオは既に登録されています' }),
+    );
+  });
 
   it(
     '運営は、同じ1時間に6件以上でも登録できる',

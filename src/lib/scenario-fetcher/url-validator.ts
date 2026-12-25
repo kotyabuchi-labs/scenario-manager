@@ -1,3 +1,4 @@
+import { userFacingError } from '@/lib/actionFailure';
 import { err, ok, type Result } from '@/types/result';
 
 /**
@@ -22,17 +23,17 @@ export const validateScenarioUrl = (
   try {
     url = new URL(input);
   } catch {
-    return err(new Error('有効なURLを入力してください'));
+    return err(userFacingError('有効なURLを入力してください'));
   }
 
   // HTTPS のみ許可
   if (url.protocol !== 'https:') {
-    return err(new Error('HTTPS URLのみ対応しています'));
+    return err(userFacingError('HTTPS URLのみ対応しています'));
   }
 
   // ローカルホスト・プライベートIPをブロック
   if (BLOCKED_HOSTNAMES.includes(url.hostname)) {
-    return err(new Error('このURLには対応していません'));
+    return err(userFacingError('このURLには対応していません'));
   }
 
   // プライベートIPレンジをブロック（10.x, 172.16-31.x, 192.168.x）
@@ -46,7 +47,7 @@ export const validateScenarioUrl = (
       (a === 172 && b !== undefined && b >= 16 && b <= 31) ||
       (a === 192 && b === 168)
     ) {
-      return err(new Error('このURLには対応していません'));
+      return err(userFacingError('このURLには対応していません'));
     }
   }
 
@@ -56,7 +57,7 @@ export const validateScenarioUrl = (
   );
 
   if (!matchedDomain) {
-    return err(new Error(`対応サイト: ${ALLOWED_DOMAINS.join(', ')}`));
+    return err(userFacingError(`対応サイト: ${ALLOWED_DOMAINS.join(', ')}`));
   }
 
   return ok({ url, domain: matchedDomain });

@@ -32,7 +32,7 @@
 - 利用者を確認できない理由の分け方と、理由ごとの文言
 - ログインを必要とするデータの取得の応答
 - 障害のときの初回の登録のダイアログの扱い
-- シナリオとセッションの作成ページで、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
+- シナリオとセッションの作成ページ・シナリオの読み込みページ・シナリオの詳細で、利用者を確認できないときの表示（セッションのゲームシステムの一覧などの失敗は [requirements-sessions-new.md](requirements-sessions-new.md) の `sessions.new.error.required-data`）
 
 ### 範囲外
 
@@ -73,6 +73,14 @@
   kind: behavior
   status: active
   statement: 認証または利用者情報の取得に失敗した利用者がシナリオかセッションの作成ページを開くと、ログインの案内も入力欄も出ず、利用者を確認できなかった旨と再試行が表示される
+- id: auth.viewer.import-page-unavailable
+  kind: behavior
+  status: active
+  statement: 認証または利用者情報の取得に失敗した利用者がシナリオを配布ページから読み込むページを開くと、ログインの案内も URL の欄も出ず、利用者を確認できなかった旨と再試行が表示される
+- id: auth.viewer.scenario-detail-unavailable
+  kind: behavior
+  status: active
+  statement: 認証または利用者情報の取得に失敗した利用者がシナリオの詳細を開くと、お気に入りとプレイ済みを未登録の状態で表示せず、シナリオの取得に失敗したことと再試行が表示される
 ```
 
 ## 8. 非機能要件
@@ -86,6 +94,10 @@
   kind: constraint
   status: active
   statement: ログインを必要とするデータの HTTP での取得で、認証または利用者情報の取得に失敗すると、503 が返り、認証や DB のエラーの文面は応答に含まれない
+- id: auth.viewer.upload-unconfirmed
+  kind: constraint
+  status: active
+  statement: 画像のアップロードで、初回の登録を終えていない人には403が、認証または利用者情報の取得に失敗すると503が返り、どちらも画像は保存されず、認証や DB のエラーの文面は応答に含まれない
 ```
 
 ## 9. 決定事項
@@ -103,7 +115,7 @@
   reason: 閉じられないダイアログがどの画面でも開くので、画面の側に案内を足しても見えないため
 - id: auth.decision.viewer-public-page-error
   status: accepted
-  decision: 未ログインでも見られるセッションの詳細・募集の詳細・利用者のページも、見ている人を確認できなければエラーと再試行を出す。募集の一覧は表示を続ける
+  decision: 未ログインでも見られるシナリオの詳細・セッションの詳細・募集の詳細・利用者のページも、見ている人を確認できなければエラーと再試行を出す。募集の一覧は表示を続ける
   reason: 本人の状態で表示が変わる画面を確認できないまま表示すると、参加済みの人に参加申請のボタンを出すなど、誤った操作を案内するため。募集の一覧は誰が見ても内容が同じなので、隠す理由が無い
   rejected:
     - 未ログインの人と同じ表示にする: 関係者に限定公開のセッションが見つからないと伝えることにもなる
