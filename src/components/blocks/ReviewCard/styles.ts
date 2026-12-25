@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const reviewCard = css({
   gap: '2.5',
@@ -8,11 +8,17 @@ export const reviewCard = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const reviewCard_header = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'start',
-  gap: '3',
+export const reviewCard_header = cva({
+  base: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'start',
+    gap: '3',
+  },
+  variants: {
+    // 名前・操作・星が1行に収まる幅では、星を行の中央にそろえる
+    singleLine: { true: { alignItems: { md: 'center' } } },
+  },
 });
 
 export const reviewCard_author = css({
@@ -47,8 +53,15 @@ export const reviewCard_stars = css({
   color: 'text.body',
 });
 
+// 折り返して次の行に回るスマホでは、文字の左端を上の行にそろえる
 export const reviewCard_actionText = css({
-  ml: 'auto',
+  ml: { base: '-3', md: 'auto' },
+});
+
+export const reviewCard_ownActions = css({
+  display: 'flex',
+  gap: '1',
+  ml: { base: '-3', md: 'auto' },
 });
 
 export const reviewCard_meta = css({

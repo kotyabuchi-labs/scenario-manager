@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import {
+  getOwnReview,
   getScenarioDetail,
   getScenarioPlayedCount,
   getScenarioReviews,
@@ -8,10 +9,11 @@ import {
   getScenarioVideoLinks,
   getUserScenarioPreference,
 } from './adapter';
+import { canEditScenario } from './canEditScenario';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
 import { getAppLogger } from '@/lib/logger';
-import { getPageViewerId } from '@/lib/pageViewerId';
+import { getPageViewer } from '@/lib/pageViewerId';
 
 import type { Result } from '@/types/result';
 import type {
@@ -35,7 +37,10 @@ export type ScenarioDetailViewModel = {
   currentUserId?: string;
   isFavorite: boolean | null;
   isPlayed: boolean | null;
+  /** このシナリオのレビューを投稿済みか */
+  hasOwnReview: boolean | null;
   isLoggedIn: boolean;
+  canEdit: boolean;
   now: string;
 };
 
@@ -53,7 +58,8 @@ const valueOrNull = <T>(result: Result<T>, target: string): T | null => {
 export const getScenarioDetailViewModel = async (
   id: string,
 ): Promise<ScenarioDetailViewModel | null> => {
-  const currentUserId = await getPageViewerId();
+  const viewer = await getPageViewer();
+  const currentUserId = viewer?.userId ?? null;
 
   // Cloudflare Workers 環境での安定性を保つため、DB への読み取りは順次実行する。
   const scenarioResult = await getScenarioDetail(id);
@@ -70,6 +76,7 @@ export const getScenarioDetailViewModel = async (
 
   let isFavorite: boolean | null = false;
   let isPlayed: boolean | null = false;
+  let hasOwnReview: boolean | null = false;
   if (!isNil(currentUserId)) {
     const preferenceResult = await getUserScenarioPreference(id, currentUserId);
     if (preferenceResult.success) {
@@ -79,6 +86,13 @@ export const getScenarioDetailViewModel = async (
       logger.error`シナリオ詳細の自分の記録を取得できませんでした: ${preferenceResult.error}`;
       isFavorite = null;
       isPlayed = null;
+    }
+    const ownReviewResult = await getOwnReview(id, currentUserId);
+    if (ownReviewResult.success) {
+      hasOwnReview = !isNil(ownReviewResult.data);
+    } else {
+      logger.error`シナリオ詳細の自分のレビューを取得できませんでした: ${ownReviewResult.error}`;
+      hasOwnReview = null;
     }
   }
 
@@ -97,6 +111,8 @@ export const getScenarioDetailViewModel = async (
     ...(isNil(currentUserId) ? {} : { currentUserId }),
     isFavorite,
     isPlayed,
+    hasOwnReview,
     isLoggedIn: !isNil(currentUserId),
+    canEdit: canEditScenario(viewer, scenarioResult.data.createdById),
   };
 };

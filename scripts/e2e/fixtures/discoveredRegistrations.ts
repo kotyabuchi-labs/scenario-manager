@@ -27,7 +27,7 @@ const fingerprint = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 
 /**
- * 旧suiteの登録目録の合成fixture。未ログインの2projectは3件、ログインの2projectは2件で、
+ * 共有 seed の登録目録の合成fixture。未ログインの2projectは3件、ログインの2projectは2件で、
  * smoke.spec は未ログインだけが持つ。すべてcaseに結んだ形で持つ。
  * 過去のコミットを読まず、件数を固定したまま選択・結果照合を検査する。
  */

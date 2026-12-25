@@ -57,7 +57,7 @@ export const verificationReceiptSchema = z.strictObject({
     .nullable(),
   verification: verificationSummarySchema.nullable(),
   failure: text.nullable(),
-  legacyLocalRequested: z.boolean(),
+  sharedSeedRequested: z.boolean(),
   integrationLegacyExecuted: z.literal(false),
 });
 

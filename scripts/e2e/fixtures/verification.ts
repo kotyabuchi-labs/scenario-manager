@@ -163,7 +163,7 @@ export const verificationFixture = () => {
     exitCode: 0,
     signal: null,
     evidence: {
-      kind: 'legacy',
+      kind: 'shared-seed',
       context,
       checkedKeys: plan.requirements.map(({ key }) => key),
       result: {

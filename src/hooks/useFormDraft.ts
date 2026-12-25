@@ -19,6 +19,8 @@ type FormDraftOptions<T> = {
   name: string;
   /** 残した中身が、いまの入力欄に合うかを確かめる。合わなければ undefined を返す */
   parse: (value: unknown) => T | undefined;
+  /** 戻すフォームを表示できるか。できない間は、残した入力をそのままにする */
+  canRestore?: boolean;
   /** 戻せなかった入力があれば、もう一度してもらうことを続けて知らせる */
   getNote?: (draft: T) => string | undefined;
   /** 残した入力をフォームに戻す。画面を開いた直後に1度だけ呼ぶ */
@@ -31,6 +33,7 @@ type FormDraftOptions<T> = {
 export const useFormDraft = <T>({
   name,
   parse,
+  canRestore = true,
   getNote,
   onRestore,
 }: FormDraftOptions<T>) => {
@@ -42,7 +45,7 @@ export const useFormDraft = <T>({
 
   useEffect(() => {
     // 同じ画面のまま本人がログインし直したときは、画面に残っている入力のほうが新しい
-    if (isNil(userId) || ownerId.current === userId) return;
+    if (!canRestore || isNil(userId) || ownerId.current === userId) return;
     ownerId.current = userId;
     const saved = parse(takeFormDraft(name, userId));
     if (isNil(saved)) return;
@@ -52,7 +55,7 @@ export const useFormDraft = <T>({
       'info',
       isNil(note) ? RESTORED_MESSAGE : `${RESTORED_MESSAGE}。${note}`,
     );
-  }, [name, userId, parse, getNote, onRestore, addMessage]);
+  }, [name, userId, parse, canRestore, getNote, onRestore, addMessage]);
 
   /**
    * 入力を残して、ログインの案内を開く。summary には「〇〇できませんでした」を渡す。

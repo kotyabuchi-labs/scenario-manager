@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CaretDown, EyeSlash } from '@phosphor-icons/react/ssr';
+import {
+  CaretDown,
+  EyeSlash,
+  PencilSimple,
+  Trash,
+} from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -29,7 +34,9 @@ type ReviewCardHeader =
       kind: 'scenario';
       scenario: Pick<ScenarioRow, 'scenarioId' | 'name'> | null;
       role: ReviewRole;
-    };
+    }
+  /** 投稿した本人だけに見せる、自分のレビュー */
+  | { kind: 'own' };
 
 type ReviewCardProps = {
   header: ReviewCardHeader;
@@ -41,6 +48,11 @@ type ReviewCardProps = {
   /** 閲覧している本人の投稿か。本人の投稿には、非表示・再表示のボタンを出さない */
   isOwn?: boolean;
   onToggleHidden?: () => void;
+  /** 自分の投稿の編集・削除。渡したときだけボタンを出す */
+  onEdit?: () => void;
+  onDelete?: () => void;
+  /** 保存中で、編集・削除を受け付けない */
+  isBusy?: boolean;
 };
 
 const REVIEW_ROLE_LABELS = {
@@ -55,6 +67,9 @@ export const ReviewCard = ({
   isHidden = false,
   isOwn = false,
   onToggleHidden,
+  onEdit,
+  onDelete,
+  isBusy = false,
 }: ReviewCardProps) => {
   const [isRevealed, setIsRevealed] = useState(false);
   const spoilerRef = useRef<HTMLParagraphElement>(null);
@@ -80,11 +95,41 @@ export const ReviewCard = ({
                 : `${header.user.nickname}さんのレビュー`,
             }
           : {})}
+        {...(header.kind === 'own' ? { 'aria-label': 'あなたのレビュー' } : {})}
       >
-        <div className={styles.reviewCard_header}>
-          {header.kind === 'author' ? (
+        <div
+          className={styles.reviewCard_header({
+            singleLine: header.kind !== 'scenario',
+          })}
+        >
+          {header.kind === 'scenario' ? (
+            <div className={styles.reviewCard_scenario}>
+              {isNil(header.scenario) ? (
+                <span className={styles.reviewCard_title}>
+                  シナリオ情報なし
+                </span>
+              ) : (
+                <Link
+                  href={`/scenarios/${header.scenario.scenarioId}`}
+                  className={`group ${styles.reviewCard_title}`}
+                >
+                  <span className={underlineLabel}>{header.scenario.name}</span>
+                </Link>
+              )}
+              <p className={styles.reviewCard_meta}>
+                {!isNil(header.role)
+                  ? `${REVIEW_ROLE_LABELS[header.role]}・`
+                  : null}
+                {postedDate}
+              </p>
+            </div>
+          ) : (
             <div className={styles.reviewCard_author}>
-              {!isHidden ? (
+              {header.kind === 'own' ? (
+                <span className={styles.reviewCard_meta}>
+                  あなたのレビュー・シナリオの詳細に公開中
+                </span>
+              ) : !isHidden ? (
                 <>
                   <Avatar
                     src={header.user.image ?? ''}
@@ -108,7 +153,7 @@ export const ReviewCard = ({
                   <span className={styles.reviewCard_meta}>{postedDate}</span>
                 </>
               ) : null}
-              {!isOwn && onToggleHidden ? (
+              {header.kind === 'author' && !isOwn && onToggleHidden ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -123,27 +168,36 @@ export const ReviewCard = ({
                   </span>
                 </Button>
               ) : null}
-            </div>
-          ) : (
-            <div className={styles.reviewCard_scenario}>
-              {isNil(header.scenario) ? (
-                <span className={styles.reviewCard_title}>
-                  シナリオ情報なし
-                </span>
-              ) : (
-                <Link
-                  href={`/scenarios/${header.scenario.scenarioId}`}
-                  className={`group ${styles.reviewCard_title}`}
-                >
-                  <span className={underlineLabel}>{header.scenario.name}</span>
-                </Link>
-              )}
-              <p className={styles.reviewCard_meta}>
-                {!isNil(header.role)
-                  ? `${REVIEW_ROLE_LABELS[header.role]}・`
-                  : null}
-                {postedDate}
-              </p>
+              {isOwn && onEdit && onDelete ? (
+                <div className={styles.reviewCard_ownActions}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    status="secondary"
+                    size="xs"
+                    className="group"
+                    aria-label="自分のレビューを編集"
+                    aria-disabled={isBusy}
+                    onClick={onEdit}
+                  >
+                    <PencilSimple size={14} aria-hidden="true" />
+                    <span className={underlineLabel}>編集</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    status="danger"
+                    size="xs"
+                    className="group"
+                    aria-label="自分のレビューを削除"
+                    aria-disabled={isBusy}
+                    onClick={onDelete}
+                  >
+                    <Trash size={14} aria-hidden="true" />
+                    <span className={underlineLabel}>削除</span>
+                  </Button>
+                </div>
+              ) : null}
             </div>
           )}
           {!isNil(rating) ? (

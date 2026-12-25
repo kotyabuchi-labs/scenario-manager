@@ -116,6 +116,26 @@ describe('GlobalHeader', () => {
     );
   });
 
+  it(
+    '編集の画面では「シナリオを登録」を出さない',
+    { meta: { criteria: ['scenarios.edit.entry.header-hidden'] } },
+    () => {
+      mockUseAuth.mockReturnValueOnce(loggedIn);
+      mockPathname.mockReturnValueOnce('/scenarios/example');
+      const { unmount } = renderHeader();
+      expect(
+        screen.getByRole('link', { name: 'シナリオを登録' }),
+      ).toBeVisible();
+      unmount();
+
+      mockUseAuth.mockReturnValueOnce(loggedIn);
+      mockPathname.mockReturnValueOnce('/scenarios/example/edit');
+      renderHeader();
+      expect(screen.getByRole('banner')).toBeVisible();
+      expect(screen.queryByText('シナリオを登録')).toBeNull();
+    },
+  );
+
   describe('レンダリング', () => {
     it('ロゴが表示される', () => {
       renderHeader();

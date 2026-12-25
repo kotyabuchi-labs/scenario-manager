@@ -75,7 +75,7 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 | `operator` | 確かめる操作を行う利用者。integration と isolated の case には必ず1人いる |
 | `co-operator` | operator のほかに、同じテストの中で操作する利用者（同じ日の2回目、同時の呼び出し、前提を変える操作） |
 | `observer` | 操作せず、operator の操作の結果が自分の画面にも出ることを確かめる利用者 |
-| `visitor` | 操作も確認もせず、公開ページを開くだけの利用者（旧 app の表示の確認） |
+| `visitor` | 操作も確認もせず、公開ページを開くだけの利用者（app の profile の表示の確認） |
 | `claimed-actor` | RPC の引数で「この利用者として操作する」と名乗られる利用者。operator と違えば拒否されることを確かめる |
 
 テストの helper（`withNotificationIntegrationFixture` などの bindings）も同じ組を `{ role, actor }` と書く。通知の統合テストで2人以上が操作するときは、`scripts/e2e/notificationIntegrationPolicy.ts` の表にも同じ組を書く。

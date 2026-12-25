@@ -24,6 +24,7 @@ const meta = {
       <ScenarioDetailActions
         scenarioId={scenario.scenarioId}
         distributeUrl={scenario.distributeUrl}
+        canEdit={false}
         isLoggedIn
         isFavorite
         isPlayed={false}

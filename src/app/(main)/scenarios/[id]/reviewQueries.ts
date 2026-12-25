@@ -20,13 +20,20 @@ export const buildReviewsUrl = (
   return `/api/scenarios/${scenarioId}/reviews?${params}`;
 };
 
+/** 並び順を問わず、シナリオのレビューの一覧すべてを指す。 */
+export const reviewListsKey = (scenarioId: string) => [
+  'scenarios',
+  scenarioId,
+  'reviews',
+];
+
 /** シナリオと並び順ごとに、読み込んだページを保持する。 */
 export const reviewListQueryOptions = (
   scenarioId: string,
   sort: ReviewSortOption,
 ) =>
   infiniteQueryOptions({
-    queryKey: ['scenarios', scenarioId, 'reviews', sort],
+    queryKey: [...reviewListsKey(scenarioId), sort],
     queryFn: async ({ pageParam, signal }): Promise<ReviewPage> => {
       const response = await fetch(
         buildReviewsUrl(scenarioId, sort, pageParam),

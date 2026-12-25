@@ -127,9 +127,12 @@ export const prepareVerificationDetails = async (
     ledger,
     integration,
   );
-  const legacyContents = readArtifact(root, TEST_REGISTRATIONS_PATH);
-  if (isNil(legacyContents)) throw new Error('test の登録目録がありません。');
-  const legacy = testRegistrationsSchema.parse(JSON.parse(legacyContents));
+  const registrationsContents = readArtifact(root, TEST_REGISTRATIONS_PATH);
+  if (isNil(registrationsContents))
+    throw new Error('test の登録目録がありません。');
+  const registrations = testRegistrationsSchema.parse(
+    JSON.parse(registrationsContents),
+  );
   const plan = createVerificationPlan({
     ledger,
     discoveries,
@@ -146,7 +149,7 @@ export const prepareVerificationDetails = async (
     integrationExpected,
     ledger,
     discoveries,
-    legacy,
+    registrations,
     integrationCollection: integration,
   };
 };

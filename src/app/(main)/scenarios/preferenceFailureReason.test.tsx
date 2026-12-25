@@ -29,6 +29,7 @@ const actions = (
   <ScenarioDetailActions
     scenarioId={scenarioId}
     isLoggedIn
+    canEdit={false}
     isFavorite={false}
     isPlayed={false}
     onSetFavorite={(isFavorite) =>

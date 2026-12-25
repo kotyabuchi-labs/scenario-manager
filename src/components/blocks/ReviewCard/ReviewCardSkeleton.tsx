@@ -12,7 +12,7 @@ export const ReviewCardSkeleton = ({
   showAuthor = false,
 }: ReviewCardSkeletonProps) => (
   <Card className={styles.reviewCard} padding="none">
-    <div className={styles.reviewCard_header}>
+    <div className={styles.reviewCard_header()}>
       {showAuthor ? (
         <div className={styles.reviewCard_author}>
           <Skeleton variant="circle" width={36} withA11y={false} />

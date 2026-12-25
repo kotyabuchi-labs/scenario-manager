@@ -10,7 +10,7 @@ vi.mock('@supabase/supabase-js', async (original) => ({
   }),
 }));
 
-// .env が本番を指したまま、専用の runner を通さずに旧 spec を流した状態。
+// .env が本番を指したまま、専用の runner を通さずに共有 seed の spec を流した状態。
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co');
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'synthetic-service-role');
@@ -23,7 +23,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('旧E2Eの後始末の接続先', () => {
+describe('共有 seed E2E の後始末の接続先', () => {
   it('専用環境の外では、アプリの接続設定を使わず通信前に止める', async () => {
     await expect(cleanupE2ESession('01SESSION')).rejects.toThrow(
       'test:e2e:shared-seed:local',

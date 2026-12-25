@@ -115,7 +115,7 @@ const configureRuntimeInputs = (inputs: InputFingerprint) => {
     integrationExpected: [],
     ledger: selection.ledger,
     discoveries: [],
-    legacy: selection.legacy,
+    registrations: selection.registrations,
     integrationCollection: {
       schemaVersion: 1,
       runner: {
@@ -181,12 +181,12 @@ beforeEach(() => {
     inventory: selection.inventories.working,
     ledger: selection.ledger,
     baseline: selection.baseline,
-    legacy: {
+    discovered: {
       schemaVersion: 1,
       tests: [],
-      registered: selection.legacy.tests,
+      registered: selection.registrations.tests,
       setups: [],
-      groups: selection.legacy.groups,
+      groups: selection.registrations.groups,
     },
     registrations: selection.fullPlan.requirements.length,
     surfacePending: surfaceLedgerFixture().pending,

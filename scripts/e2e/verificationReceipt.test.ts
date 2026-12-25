@@ -78,7 +78,7 @@ const fixture = () => {
     },
     verification,
     failure: null,
-    legacyLocalRequested: true,
+    sharedSeedRequested: true,
     integrationLegacyExecuted: false,
   });
   return {
@@ -207,9 +207,9 @@ describe('保存した検証結果の独立照合', () => {
       },
     ],
     [
-      'legacy scope',
+      'shared-seed scope',
       (v) => {
-        v.receipt.legacyLocalRequested = false;
+        v.receipt.sharedSeedRequested = false;
       },
     ],
   ];

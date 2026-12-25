@@ -22,6 +22,11 @@
             "layer": "storybook"
           },
           {
+            "target": "loading:src/app/(main)/scenarios/[id]/edit/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "loading:src/app/(main)/sessions/new/loading.tsx",
             "aspect": "render",
             "layer": "storybook"

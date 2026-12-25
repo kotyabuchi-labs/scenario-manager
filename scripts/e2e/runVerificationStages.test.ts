@@ -42,7 +42,7 @@ const mocks = vi.hoisted(() => ({
   integration: vi.fn(),
   storybook: vi.fn(),
   isolated: vi.fn(),
-  legacy: vi.fn(),
+  sharedSeed: vi.fn(),
   planGateRun: vi.fn(),
   reportGateStep: vi.fn(),
 }));
@@ -58,7 +58,7 @@ vi.mock('./runStorybookVerification', () => ({
   runStorybookVerification: mocks.storybook,
 }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
-vi.mock('./runSharedSeed', () => ({ runSharedSeed: mocks.legacy }));
+vi.mock('./runSharedSeed', () => ({ runSharedSeed: mocks.sharedSeed }));
 vi.mock('./environmentCommands', () => ({ runLocalCommand: vi.fn() }));
 
 const roots: string[] = [];
@@ -234,18 +234,22 @@ const setup = () => {
       return result();
     },
   );
-  const legacyResult = (project: SharedSeedProject) => ({
+  const sharedSeedResult = (project: SharedSeedProject) => ({
     project,
     status: 'passed',
     runId: '123456abcdef',
     environment: structuredClone(environment),
     results: [{}],
   });
-  mocks.legacy.mockImplementation(
-    async (_root: string, _args: string[], { verification }: LegacyOptions) => {
+  mocks.sharedSeed.mockImplementation(
+    async (
+      _root: string,
+      _args: string[],
+      { verification }: SharedSeedOptions,
+    ) => {
       const projects = sharedSeedProjectSchema.options.map((project) => {
         closeAndSave(verification(project));
-        return legacyResult(project);
+        return sharedSeedResult(project);
       });
       return { status: 'passed', projects, results: [{}] };
     },
@@ -276,13 +280,15 @@ const setup = () => {
     connection,
     workdir,
     environment,
-    legacyResult,
+    sharedSeedResult,
   };
 };
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-type LegacyOptions = Required<NonNullable<Parameters<typeof runSharedSeed>[2]>>;
+type SharedSeedOptions = Required<
+  NonNullable<Parameters<typeof runSharedSeed>[2]>
+>;
 type IsolatedOptions = Pick<
   Required<Parameters<typeof runIsolatedCheck>[1]>,
   'appBuild' | 'verification'
@@ -306,7 +312,7 @@ describe('verification stage失敗の保持', () => {
     expect(stages).toHaveLength(7);
     expect(runs).toHaveLength(7);
     expect(fixture.check(stages).issues).toEqual([]);
-    expect(mocks.legacy).toHaveBeenCalledWith(
+    expect(mocks.sharedSeed).toHaveBeenCalledWith(
       fixture.input.root,
       [],
       expect.objectContaining({ verification: expect.any(Function) }),
@@ -328,11 +334,11 @@ describe('verification stage失敗の保持', () => {
     if (stageId === 'integration') mocks.integration.mockResolvedValue(failed);
     else if (stageId === 'isolated') mocks.isolated.mockResolvedValue(failed);
     else
-      mocks.legacy.mockResolvedValue({
+      mocks.sharedSeed.mockResolvedValue({
         status: 'failed',
         projects: [
           {
-            ...fixture.legacyResult('chromium'),
+            ...fixture.sharedSeedResult('chromium'),
             status: 'failed',
             environment,
             results: null,
@@ -379,16 +385,16 @@ describe('verification stage失敗の保持', () => {
         (test.project === 'chromium' || test.project === 'chromium-auth'),
     );
     context.selectionDigest = digestVerificationPlan(prepared.plan);
-    mocks.legacy.mockImplementation(
+    mocks.sharedSeed.mockImplementation(
       async (
         _root: string,
         _args: string[],
-        { verification, verifiedProjects }: LegacyOptions,
+        { verification, verifiedProjects }: SharedSeedOptions,
       ) => {
         expect(verifiedProjects).toEqual(['chromium', 'chromium-auth']);
         const projects = verifiedProjects.map((project) => {
           fixture.closeAndSave(verification(project));
-          return fixture.legacyResult(project);
+          return fixture.sharedSeedResult(project);
         });
         return { status, projects, results: [{}] };
       },
@@ -443,12 +449,12 @@ describe('verification stage失敗の保持', () => {
     ).toBe(true);
     expect(mocks.storybook).not.toHaveBeenCalled();
     expect(mocks.isolated).not.toHaveBeenCalled();
-    expect(mocks.legacy).not.toHaveBeenCalled();
+    expect(mocks.sharedSeed).not.toHaveBeenCalled();
     expect(fixture.check(result.stages).issues.length).toBeGreaterThan(0);
     expect(JSON.stringify(result)).not.toContain('PRIVATE_RUNNER_FAILURE');
   });
 
-  it('Storybook失敗で並行中のlegacyを中断し、次のDBを作らない', async () => {
+  it('Storybook失敗で並行中の共有 seed を中断し、次のDBを作らない', async () => {
     const fixture = setup();
     let storybookDone: () => void = () => undefined;
     const storybookFinished = new Promise<void>((resolve) => {
@@ -467,21 +473,23 @@ describe('verification stage失敗の保持', () => {
         };
       },
     );
-    const legacySignals: AbortSignal[] = [];
-    mocks.legacy.mockImplementation(
+    const sharedSeedSignals: AbortSignal[] = [];
+    mocks.sharedSeed.mockImplementation(
       async (
         _root: string,
         _args: string[],
-        { verification }: LegacyOptions,
+        { verification }: SharedSeedOptions,
       ) => {
         const hooks = verification('chromium');
-        legacySignals.push(hooks.signal);
+        sharedSeedSignals.push(hooks.signal);
         await storybookFinished;
         await nextTask();
         hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
         return {
           status: 'failed',
-          projects: [{ ...fixture.legacyResult('chromium'), status: 'failed' }],
+          projects: [
+            { ...fixture.sharedSeedResult('chromium'), status: 'failed' },
+          ],
           results: null,
         };
       },
@@ -493,7 +501,7 @@ describe('verification stage失敗の保持', () => {
       ['isolated', 'passed'],
       ['app-chromium', 'failed'],
     ]);
-    expect(legacySignals[0]?.aborted).toBe(true);
+    expect(sharedSeedSignals[0]?.aborted).toBe(true);
     expect(fixture.input.signal.aborted).toBe(false);
     expect(stages[1]?.evidence.result.issues).toEqual([
       { code: 'STORYBOOK_FAILED' },
@@ -568,7 +576,7 @@ describe('verification stage失敗の保持', () => {
     if (fault === 'missing-report') expect(stages[0]?.report).toBeNull();
   });
 
-  it('isolated失敗時の境界結果とcleanupを残しlegacyを起動しない', async () => {
+  it('isolated失敗時の境界結果とcleanupを残し共有 seed を起動しない', async () => {
     const fixture = setup();
     mocks.isolated.mockImplementation(
       async (
@@ -598,7 +606,7 @@ describe('verification stage失敗の保持', () => {
       { code: 'JOURNAL_INCOMPLETE' },
     ]);
     expect(stages[2]?.cleanup).toEqual(fixture.environment.cleanup);
-    expect(mocks.legacy).not.toHaveBeenCalled();
+    expect(mocks.sharedSeed).not.toHaveBeenCalled();
     expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
   });
 
@@ -637,10 +645,10 @@ describe('verification stage失敗の保持', () => {
     ]);
   });
 
-  it('全project個別passedでもlegacy全体の集約失敗を4stageへ残す', async () => {
+  it('全project個別passedでも共有 seed 全体の集約失敗を4stageへ残す', async () => {
     const fixture = setup();
-    const success = mocks.legacy.getMockImplementation();
-    mocks.legacy.mockImplementation(async (...args: unknown[]) => {
+    const success = mocks.sharedSeed.getMockImplementation();
+    mocks.sharedSeed.mockImplementation(async (...args: unknown[]) => {
       const value: unknown = await success?.(...args);
       if (typeof value !== 'object' || value === null)
         throw new Error('fixture不足');
@@ -648,7 +656,9 @@ describe('verification stage失敗の保持', () => {
     });
     const { stages } = await runVerificationStages(fixture.input);
     for (const stage of stages.slice(3)) {
-      expect(stage.evidence.result.issues).toEqual([{ code: 'LEGACY_FAILED' }]);
+      expect(stage.evidence.result.issues).toEqual([
+        { code: 'SHARED_SEED_FAILED' },
+      ]);
       expect(stage.evidence.result.resultsChecked).toBe(false);
     }
     expect(fixture.check(stages).issues.length).toBeGreaterThan(0);
@@ -693,53 +703,53 @@ describe('Storybookの列とDocker側の列の並行', () => {
       signal: hooks.signal,
       log: join(fixture.workdir, 'build.private.log'),
     });
-  const legacyAfter = (
+  const sharedSeedAfter = (
     fixture: ReturnType<typeof setup>,
     ready: Promise<void>,
     events: string[],
   ) => {
-    mocks.legacy.mockImplementation(
+    mocks.sharedSeed.mockImplementation(
       async (
         _root: string,
         _args: string[],
-        { appBuild, verification }: LegacyOptions,
+        { appBuild, verification }: SharedSeedOptions,
       ) => {
         const hooks = verification('chromium');
         await buildWith(fixture, appBuild, hooks);
         await ready;
         if (hooks.signal.aborted) {
           hooks.onExit({ exitCode: null, signal: 'SIGTERM' });
-          events.push('legacy-aborted');
+          events.push('shared-seed-aborted');
           return {
             status: 'failed',
             projects: [
-              { ...fixture.legacyResult('chromium'), status: 'failed' },
+              { ...fixture.sharedSeedResult('chromium'), status: 'failed' },
             ],
             results: null,
           };
         }
         const projects = sharedSeedProjectSchema.options.map((project) => {
           fixture.closeAndSave(verification(project));
-          return fixture.legacyResult(project);
+          return fixture.sharedSeedResult(project);
         });
-        events.push('legacy-end');
+        events.push('shared-seed-end');
         return { status: 'passed', projects, results: [{}] };
       },
     );
   };
 
-  it('Storybookはisolatedの終わりを待って始まり、legacyの終わりは待たない。記録は固定順に並ぶ', async () => {
+  it('Storybookはisolatedの終わりを待って始まり、共有 seed の終わりは待たない。記録は固定順に並ぶ', async () => {
     const fixture = setup();
     const events: string[] = [];
     const releaseIsolated = deferred();
     const storybookStarted = deferred();
-    const legacyDone = deferred();
+    const sharedSeedDone = deferred();
     mocks.storybook.mockImplementation(
       async (_root: string, hooks: VerificationStageHooks) => {
         events.push('storybook-start');
         storybookStarted.resolve();
         // Docker側が全部終わってから終える（終わった順と記録の順を食い違わせる）。
-        await legacyDone.promise;
+        await sharedSeedDone.promise;
         fixture.closeAndSave(hooks);
         events.push('storybook-end');
         return {
@@ -763,11 +773,11 @@ describe('Storybookの列とDocker側の列の並行', () => {
         return fixture.result();
       },
     );
-    legacyAfter(fixture, storybookStarted.promise, events);
-    const legacy = mocks.legacy.getMockImplementation();
-    mocks.legacy.mockImplementation(async (...args: unknown[]) => {
-      const value: unknown = await legacy?.(...args);
-      legacyDone.resolve();
+    sharedSeedAfter(fixture, storybookStarted.promise, events);
+    const sharedSeed = mocks.sharedSeed.getMockImplementation();
+    mocks.sharedSeed.mockImplementation(async (...args: unknown[]) => {
+      const value: unknown = await sharedSeed?.(...args);
+      sharedSeedDone.resolve();
       return value;
     });
     const running = runVerificationStages(fixture.input);
@@ -778,7 +788,7 @@ describe('Storybookの列とDocker側の列の並行', () => {
       'build-end',
       'isolated-end',
       'storybook-start',
-      'legacy-end',
+      'shared-seed-end',
       'storybook-end',
     ]);
     expect(runs.map(({ stageId }) => stageId)).toEqual(
@@ -819,7 +829,7 @@ describe('Storybookの列とDocker側の列の並行', () => {
       storybookStarted.resolve();
       return storybook?.(...args);
     });
-    legacyAfter(fixture, storybookStarted.promise, events);
+    sharedSeedAfter(fixture, storybookStarted.promise, events);
     const running = runVerificationStages(fixture.input);
     await vi.waitFor(() => expect(events).toContain('build-start'));
     await nextTask();
@@ -830,7 +840,7 @@ describe('Storybookの列とDocker側の列の並行', () => {
       'build-start',
       'build-end',
       'storybook-start',
-      'legacy-end',
+      'shared-seed-end',
     ]);
     expect(runs).toHaveLength(6);
   });
@@ -862,7 +872,7 @@ describe('Storybookの列とDocker側の列の並行', () => {
   it.each([
     'failed',
     'timeout',
-  ] as const)('Docker側のlegacyが%sならStorybookを中断し、後始末の記録を残す', async (fault) => {
+  ] as const)('Docker側の共有 seed が%sならStorybookを中断し、後始末の記録を残す', async (fault) => {
     const fixture = setup();
     const storybookStarted = deferred();
     const storybookSignals: AbortSignal[] = [];
@@ -881,11 +891,11 @@ describe('Storybookの列とDocker側の列の並行', () => {
         };
       },
     );
-    mocks.legacy.mockImplementation(
+    mocks.sharedSeed.mockImplementation(
       async (
         _root: string,
         _args: string[],
-        { appBuild, verification }: LegacyOptions,
+        { appBuild, verification }: SharedSeedOptions,
       ) => {
         const hooks = verification('chromium');
         await buildWith(fixture, appBuild, hooks);
@@ -896,7 +906,9 @@ describe('Storybookの列とDocker側の列の並行', () => {
         else fixture.closeAndSave(hooks);
         return {
           status: 'failed',
-          projects: [{ ...fixture.legacyResult('chromium'), status: 'failed' }],
+          projects: [
+            { ...fixture.sharedSeedResult('chromium'), status: 'failed' },
+          ],
           results: null,
         };
       },
@@ -935,11 +947,11 @@ describe('Storybookの列とDocker側の列の並行', () => {
         };
       },
     );
-    mocks.legacy.mockImplementation(
+    mocks.sharedSeed.mockImplementation(
       async (
         _root: string,
         _args: string[],
-        { appBuild, verification }: LegacyOptions,
+        { appBuild, verification }: SharedSeedOptions,
       ) => {
         const hooks = verification('chromium');
         appBuilds.push(appBuild);
@@ -948,16 +960,18 @@ describe('Storybookの列とDocker側の列の並行', () => {
         fixture.controller.abort();
         await untilAborted(hooks.signal);
         hooks.onExit({ exitCode: null, signal: 'SIGINT' });
-        finished.push('legacy');
+        finished.push('shared-seed');
         return {
           status: 'failed',
-          projects: [{ ...fixture.legacyResult('chromium'), status: 'failed' }],
+          projects: [
+            { ...fixture.sharedSeedResult('chromium'), status: 'failed' },
+          ],
           results: null,
         };
       },
     );
     const { runs } = await runVerificationStages(fixture.input);
-    expect(finished.toSorted()).toEqual(['legacy', 'storybook']);
+    expect(finished.toSorted()).toEqual(['shared-seed', 'storybook']);
     expect(runs.map(({ stageId, status }) => [stageId, status])).toEqual([
       ['integration', 'passed'],
       ['storybook', 'failed'],
@@ -974,8 +988,8 @@ describe('検証内の本番ビルド共有', () => {
   it.each([
     ['success', 5],
     ['isolated-failure', 1],
-    ['legacy-failure', 3],
-    ['legacy-interrupt', 3],
+    ['shared-seed-failure', 3],
+    ['shared-seed-interrupt', 3],
   ] as const)('%sでも環境lockの解放を待ってビルドを1回破棄する', async (mode, appCount) => {
     const fixture = setup();
     const { root } = fixture.input;
@@ -1016,7 +1030,7 @@ describe('検証内の本番ビルド共有', () => {
         });
         expect(existsSync(appBuild.distDirectory)).toBe(true);
         fixture.closeAndSave(hooks);
-        if (mode === 'legacy-interrupt' && stageId === 'app-mobile-chrome')
+        if (mode === 'shared-seed-interrupt' && stageId === 'app-mobile-chrome')
           fixture.controller.abort();
         return hooks.signal.aborted ? 'failed' : status;
       } finally {
@@ -1033,22 +1047,22 @@ describe('検証内の本番ビルド共有', () => {
         ),
       }),
     );
-    mocks.legacy.mockImplementation(
+    mocks.sharedSeed.mockImplementation(
       async (
         _root: string,
         _args: string[],
-        { appBuild, verification }: LegacyOptions,
+        { appBuild, verification }: SharedSeedOptions,
       ) => {
         const projects = [];
         for (const project of sharedSeedProjectSchema.options) {
           const status = await buildAndRun(
             appBuild,
             verification(project),
-            mode === 'legacy-failure' && project === 'mobile-chrome'
+            mode === 'shared-seed-failure' && project === 'mobile-chrome'
               ? 'failed'
               : 'passed',
           );
-          projects.push({ ...fixture.legacyResult(project), status });
+          projects.push({ ...fixture.sharedSeedResult(project), status });
           if (status === 'failed') return { status, projects, results: null };
         }
         return { status: 'passed', projects, results: [{}] };
@@ -1108,7 +1122,7 @@ describe('検証内の本番ビルド共有', () => {
     const result = await runVerification(root, {
       prepared: { ...fixture.input.prepared, inputs },
     });
-    expect(mocks.legacy).toHaveBeenCalledOnce();
+    expect(mocks.sharedSeed).toHaveBeenCalledOnce();
     expect(dispose).toHaveBeenCalledOnce();
     expect(result).toMatchObject({
       status: 'failed',

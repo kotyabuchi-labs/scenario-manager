@@ -125,7 +125,7 @@ export const actions = css({
 export const actions_controls = css({
   display: 'flex',
   flexWrap: 'wrap',
-  // 2ペインの詳細（1440px 幅で本文 560px）でも、募集・お気に入り・プレイ済み・配布が1行に収まる間隔
+  // 2ペインの詳細（1440px 幅で本文 560px）でも、募集・お気に入り・プレイ済み・配布が1行に収まる間隔。編集が加わる登録者と運営では折り返す
   gap: '1.5',
 });
 

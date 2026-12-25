@@ -1,13 +1,27 @@
-import { getCurrentUserId } from '@/lib/currentUser';
+import {
+  type CurrentUserFailure,
+  getCurrentUserId,
+  getCurrentViewer,
+} from '@/lib/currentUser';
+
+import type { CurrentAppUser } from '@/db/helpers';
+import type { Result } from '@/types/result';
 
 /**
- * 画面を開いた利用者の ID。未ログインと、初回の登録を終えていない人は null。
+ * 未ログインと、初回の登録を終えていない人は null にする。
  * 確認できなかったときは投げて、同じ階層の error.tsx に再試行の画面を出させる。
  */
-export const getPageViewerId = async (): Promise<string | null> => {
-  const viewer = await getCurrentUserId();
+const viewerOrNull = <T>(viewer: Result<T, CurrentUserFailure>): T | null => {
   if (viewer.success) return viewer.data;
   if (viewer.error.reason === 'unavailable')
     throw new Error(viewer.error.message);
   return null;
 };
+
+/** 画面を開いた利用者の ID。 */
+export const getPageViewerId = async (): Promise<string | null> =>
+  viewerOrNull(await getCurrentUserId());
+
+/** 画面を開いた利用者の ID と役割。 */
+export const getPageViewer = async (): Promise<CurrentAppUser | null> =>
+  viewerOrNull(await getCurrentViewer());

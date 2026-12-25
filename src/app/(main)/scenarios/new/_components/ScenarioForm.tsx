@@ -3,9 +3,12 @@
 import { useRef, useState, useTransition } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
+import { updateScenarioAction } from '../../[id]/edit/actions';
+import { invalidateScenarioLists } from '../../listQuery';
 import { uploadScenarioImage } from '../../uploadScenarioImage';
 import { createScenarioAction } from '../actions';
 import { BasicSection } from './BasicSection';
@@ -22,6 +25,7 @@ import {
   type ScenarioDraft,
   toFormInput,
 } from './scenarioDraft';
+import { CREATE_FORM_TEXTS, EDIT_FORM_TEXTS } from './scenarioFormTexts';
 import { scenarioFormSchema } from './schema';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
@@ -31,29 +35,40 @@ import { useImageUpload } from '@/hooks/useImageUpload';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 
+import type { Route } from 'next';
 import type { ScenarioSystem, Tag } from '../../interface';
+import type { ScenarioDuplicate } from '../../scenarioSaveCheck';
 import type { ScenarioFormInput, ScenarioFormValues } from './schema';
 
-const CREATE_OPERATION = 'scenario-create';
-const DRAFT_NAME = 'scenario-create';
+const DUPLICATE_ERROR = 'duplicate';
 
 type ScenarioFormProps = {
   systems: ScenarioSystem[];
   tags: Tag[];
+  /** 編集するシナリオ。無ければ新しく登録する */
+  scenarioId?: string;
   defaultValues?: Partial<ScenarioFormInput>;
 };
 
 export const ScenarioForm = ({
   systems,
   tags,
+  scenarioId,
   defaultValues,
 }: ScenarioFormProps) => {
+  const isNew = isNil(scenarioId);
+  const texts = isNew ? CREATE_FORM_TEXTS : EDIT_FORM_TEXTS;
+  const exitHref = (isNew ? '/scenarios' : `/scenarios/${scenarioId}`) as Route;
+  // 上部のメッセージと、残す入力の名前
+  const operation = isNew ? 'scenario-create' : `scenario-edit:${scenarioId}`;
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
+  const [duplicate, setDuplicate] = useState<ScenarioDuplicate>();
   const { addMessage, clearOperation } = useSystemMessageActions();
   const [draft, setDraft] = useState<ScenarioDraft>();
   const { keepDraftForLogin, removeDraft } = useFormDraft({
-    name: DRAFT_NAME,
+    name: operation,
     parse: parseScenarioDraft,
     getNote: getScenarioDraftNote,
     onRestore: (restored) => setDraft(restored),
@@ -79,9 +94,11 @@ export const ScenarioForm = ({
       ...defaultValues,
     },
     // 戻す入力が見つかったら、フォームの中身を入れ替える
-    ...(isNil(draft) ? {} : { values: toFormInput(draft) }),
+    ...(isNil(draft)
+      ? {}
+      : { values: toFormInput(draft, defaultValues?.scenarioImageUrl ?? '') }),
   });
-  const { control, handleSubmit, setValue, formState } = formMethod;
+  const { control, handleSubmit, setError, setValue, formState } = formMethod;
   const missingFields = useWatch({
     control,
     name: ['name', 'scenarioSystemId', 'handoutType'],
@@ -102,14 +119,18 @@ export const ScenarioForm = ({
     });
 
   const handleLoginExpired = (data: ScenarioFormValues) => {
-    keepDraftForLogin(
-      'シナリオを登録できませんでした',
-      createScenarioDraft(data),
-    );
+    keepDraftForLogin(texts.loginExpired, createScenarioDraft(data));
   };
 
+  /** 欄の値を変えると理由と一緒に消えるように、理由が出ている間だけ返す。 */
+  const duplicateIdOf = (field: ScenarioDuplicate['field']) =>
+    duplicate?.field === field &&
+    formState.errors[field]?.type === DUPLICATE_ERROR
+      ? duplicate.scenarioId
+      : undefined;
+
   const onSubmit = (data: ScenarioFormValues) => {
-    clearOperation(CREATE_OPERATION);
+    clearOperation(operation);
     startTransition(async () => {
       let imageUrl = data.scenarioImageUrl;
 
@@ -121,29 +142,42 @@ export const ScenarioForm = ({
             handleLoginExpired(data);
             return;
           }
-          addMessage('danger', uploadResult.error.message, CREATE_OPERATION);
+          addMessage('danger', uploadResult.error.message, operation);
           return;
         }
         imageUrl = uploadResult.data;
       }
 
-      const result = await createScenarioAction({
-        ...data,
-        scenarioImageUrl: imageUrl,
-      });
+      const input = { ...data, scenarioImageUrl: imageUrl };
+      const result = await (isNew
+        ? createScenarioAction(input)
+        : updateScenarioAction(scenarioId, {
+            ...input,
+            keepsImage:
+              isNil(data.scenarioImage) && !isNil(data.scenarioImageUrl),
+          })
+      ).catch(() => null);
+      if (isNil(result)) {
+        addMessage('danger', texts.unknownOutcome, operation);
+        return;
+      }
 
       if (!result.success && isLoginExpired(result.error)) {
         handleLoginExpired(data);
-      } else if (!result.success) {
-        addMessage(
-          'danger',
-          result.error?.message ?? 'シナリオを登録できませんでした',
-          CREATE_OPERATION,
+      } else if (!result.success && !isNil(result.error.duplicate)) {
+        setDuplicate(result.error.duplicate);
+        setError(
+          result.error.duplicate.field,
+          { type: DUPLICATE_ERROR, message: result.error.message },
+          { shouldFocus: true },
         );
+      } else if (!result.success) {
+        addMessage('danger', result.error.message, operation);
       } else {
         removeDraft();
         cleanupPreview();
-        addMessage('success', 'シナリオを登録しました', CREATE_OPERATION);
+        void invalidateScenarioLists(queryClient);
+        addMessage('success', texts.success, operation);
         router.push(`/scenarios/${result.data.scenarioId}`);
       }
     });
@@ -156,11 +190,13 @@ export const ScenarioForm = ({
           <ScenarioCreationSidebar
             scrollViewportRef={scrollViewportRef}
             isBasicComplete={missingFields.length === 0}
+            texts={texts}
+            backHref={exitHref}
           />
           <div className={creationLayout.creationWorkspaceSurface}>
             <form
               className={creationLayout.creationWorkspace}
-              aria-labelledby="create-scenario-title"
+              aria-labelledby="scenario-form-title"
               onSubmit={handleSubmit(onSubmit)}
               noValidate
             >
@@ -177,16 +213,22 @@ export const ScenarioForm = ({
                     previewUrl={previewUrl}
                     onImageSelect={handleImageSelect}
                     onImageRemove={handleImageRemove}
+                    duplicateScenarioId={duplicateIdOf('name')}
                   />
                   <OverviewSection tags={tags} errors={formState.errors} />
                   <PlayConditionSection errors={formState.errors} />
-                  <DistributionSection errors={formState.errors} />
+                  <DistributionSection
+                    errors={formState.errors}
+                    duplicateScenarioId={duplicateIdOf('distributeUrl')}
+                  />
                 </div>
               </ScrollArea>
               <ScenarioSubmitBar
                 missingFields={missingFields}
                 isSubmitted={formState.isSubmitted}
                 isSubmitting={isPending}
+                texts={texts}
+                cancelHref={exitHref}
               />
               <ScenarioListPreview
                 systems={systems}

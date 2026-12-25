@@ -439,6 +439,294 @@
           "scenarios.review.cascade.scenario-deleted",
           "scenarios.video.cascade.scenario-deleted"
         ]
+      },
+      {
+        "caseId": "scenario-review-post",
+        "title": "投稿したレビューが、選んだときだけプレイ済みと一緒に保存され、開き直すと平均評価とともに出る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_review",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.review.post.persists",
+          "scenarios.review.post.rating-updates-average"
+        ]
+      },
+      {
+        "caseId": "scenario-review-post-atomic",
+        "title": "投稿済みのシナリオへの投稿は、理由を返して拒否し、プレイ済みも付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "atomicity",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_review",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.post-with-played-atomic"]
+      },
+      {
+        "caseId": "scenario-review-session-link",
+        "title": "レビューは、GM か PL として遊び終えた、そのシナリオのセッションにだけ結び付けられる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_review",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.access.session-link"]
+      },
+      {
+        "caseId": "scenario-review-edit-delete",
+        "title": "自分のレビューの編集と削除を保存し、ほかのレビューは変えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.review.edit.persists",
+          "scenarios.review.delete.persists"
+        ]
+      },
+      {
+        "caseId": "scenario-review-save-validation",
+        "title": "範囲外の評価と2001文字の感想は、Action も DB も受け付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.validation.comment-length"]
+      },
+      {
+        "caseId": "scenario-review-save-guest",
+        "title": "未ログインの投稿・編集・削除を拒否し、何も変えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_review",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.access.post-requires-login"]
+      },
+      {
+        "caseId": "scenario-review-save-others",
+        "title": "ほかの利用者のレビューは編集も削除もできず、投稿は呼んだ本人のものになる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_review",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.access.others-not-editable"]
       }
     ]
   }

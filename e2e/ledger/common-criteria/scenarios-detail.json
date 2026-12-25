@@ -157,7 +157,7 @@
     }
   },
   {
-    "target": "surface:1b7da8a4a6691bb074a82ee75b3594f64d7b2cf89fb1cc0d01e2b3b4d4303ed7",
+    "target": "surface:4d1e3bbea711af0f1ab6eb587a2d83d666f3231d688c5b8ebb26b250c23242cb",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
@@ -178,7 +178,7 @@
     }
   },
   {
-    "target": "surface:41596e256d58ffe9c916e083645b1e2e18d016c05f11ff820b76660a02936354",
+    "target": "surface:b2a33c3fbdd70ffcf77781abe65cc78d680296808c50295215019d94c1b2af02",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -533,7 +533,7 @@
     }
   },
   {
-    "target": "surface:c616737ec708921f383eb6b8067a4c32f05e40809df5ff26abe0292b6bcb8c0c",
+    "target": "surface:dc1e35c783ab469623b96ae8c2f94719bececdc2e4a32787657ba98a6bea3d1a",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
@@ -822,6 +822,13 @@
     ]
   },
   {
+    "target": "surface:e0ed08a2e0881eb6ee1b6f3b0588c2008f43ea9ad61a2a2a059909303d5bb563",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx"
+    }
+  },
+  {
     "target": "surface:f62342785da0ea324700ed5a77fe6c3169c054c42f2870ca18d0adce5f85f119",
     "criteria": [
       {
@@ -986,5 +993,1114 @@
         }
       }
     ]
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "投稿済みのときは、内部の失敗とは別の「投稿済みです」という理由を返す",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              },
+              {
+                "unit": "review-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "レビューを保存できなければ、一緒に選んだプレイ済みも付かない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "review-create-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、レビューを投稿しない",
+            "evidence": [
+              {
+                "unit": "review-create-action-viewer"
+              },
+              {
+                "case": "scenario-review-save-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "投稿に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "review-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "投稿済みかどうかは保存と同じ文の一意制約で確かめ、投稿済みなら何も保存しない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "second-post",
+            "expectation": "投稿したあとにもう一度送っても、同じシナリオのレビューは増えない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "review-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBでの投稿に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "review-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#updateReviewAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "invalid-input",
+            "expectation": "評価の範囲と文字数に合わないときは、内部の失敗とは別の直せる理由を返す",
+            "evidence": [
+              {
+                "case": "scenario-review-save-validation",
+                "variants": ["confirmed-player"]
+              },
+              {
+                "unit": "review-update-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "本人のレビュー1行だけを1文で編集し、ほかの書き込みをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "review-update-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、レビューを編集しない",
+            "evidence": [
+              {
+                "unit": "review-update-action-viewer"
+              },
+              {
+                "case": "scenario-review-save-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "編集に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "review-update-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "前提を先に読み取らず、本人のレビューだけを対象にした1文で編集する",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "同じ行を同じ内容に置き換えるだけで、作成・加算・通知をしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "review-update-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBでの編集に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "review-update-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-found",
+            "expectation": "もう無いレビューと、ほかの利用者のレビューの編集は、成功ではなく失敗を返す",
+            "evidence": [
+              {
+                "case": "scenario-review-edit-delete",
+                "variants": ["confirmed-player"]
+              },
+              {
+                "case": "scenario-review-save-others",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteReviewAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "利用者を確認できないときは、内部の失敗とは別に、ログインや登録の理由を返す",
+            "evidence": [
+              {
+                "unit": "review-delete-action-viewer"
+              },
+              {
+                "unit": "review-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "本人のレビュー1行だけを1文で削除し、ほかの書き込みをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "review-delete-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、レビューを削除しない",
+            "evidence": [
+              {
+                "unit": "review-delete-action-viewer"
+              },
+              {
+                "case": "scenario-review-save-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "review-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "前提を先に読み取らず、本人のレビューだけを対象にした1文で削除する",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "同じ行を消すだけで、作成・加算・通知をしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "review-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBでの削除に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "review-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-found",
+            "expectation": "もう無いレビューと、ほかの利用者のレビューの削除は、成功ではなく失敗を返す",
+            "evidence": [
+              {
+                "case": "scenario-review-edit-delete",
+                "variants": ["confirmed-player"]
+              },
+              {
+                "case": "scenario-review-save-others",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:62c3abb21bbdb4d5eac038f5d3abc57b99a1421afdf39e86638a5d7a9177c641",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:2ac12285651b80b247db34a7f9944a51b75fc2304e288145a88520febe265c6a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:c5d29abd2f619899fc6b0fa39640ee1b9e4beceb220c2ef5b6503fb7b7233a19",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:21942c7e6b0ce5c0d69ec670154a715d48e953a1ae3449b3e8b203620b827ff8",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:7b816acd49c1ef68c7ece01366a6fd130c17f6e6577d96368eab427d694ba084",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:493a23a332594393b210dfa406c9bf9cf833ca9d607ff75f1391b4e47b87a6e3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:54b2512c5a417569cdbacdeced68db0f0ef33a2455361dac018e851e71ea6736",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:ba9870124979cb41ddb0f1aab9ed8bedc0c676a4c3698e589f12e01353a95304",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文がフォームの中に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "review-submit-failed"
+              },
+              {
+                "unit": "review-submit-edit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、評価と2つの感想を残したフォームが開き直す",
+            "evidence": [
+              {
+                "unit": "review-submit-failed"
+              },
+              {
+                "unit": "review-submit-edit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "review-submit-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、一覧と件数が送る前に戻る",
+            "evidence": [
+              {
+                "unit": "review-submit-failed"
+              },
+              {
+                "unit": "review-submit-edit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "review-submit-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "review-submit-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "review-submit-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "review-submit-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:d0aa7ea269d5d74372f8f129773bc2b545d6db090a8b0be60cc1163e8d2e63e6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/PlayedConfirmDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:56e2992e98ed2092b49290b60fd798bf9ef6258039cada21c40a0be48019f5cf",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/PlayedConfirmDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:76e2e9efc0bd20f63f679a42936b4ba1d9d1100d8ab3733c411c57dd0ea3c236",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文がフォームの中に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、評価と2つの感想を残したフォームが開き直す",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、一覧と件数が送る前に戻る",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "review-post-unplayed-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:958e9da58b6f1e71bf8d411bfdf5484aae58675f2bf1c3eec32c9f359fc46cd0",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文がフォームの中に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "review-post-played-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、評価と2つの感想を残したフォームが開き直す",
+            "evidence": [
+              {
+                "unit": "review-post-played-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "review-post-played-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、一覧と件数が送る前に戻る",
+            "evidence": [
+              {
+                "unit": "review-post-played-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "review-post-played-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "review-post-played-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "review-post-played-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "review-post-played-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:0ed1009029adf9844a440adaa3c796cbf2bc17554264ce20f7597cc4d94978fe",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:6a26095cc50ea86f75cda8271378735a09e1b8edd9771c5a46bd56b385507379",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:fac60ccbb70d12634504341eb7948322c2d76edff70d770395469ccd7b8e467b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:2d26c136df6b07fd18e8a91b0a3a3fc49019cbfd8bd8e203fb943b3370dc417b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:64beb58ef1095814d1cbf54b1c9c90eb9765ab9b632af0ab68fe33daaeca96a0",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、失敗の文が画面上部の読み上げの領域（aria-live）に出る",
+            "evidence": [
+              {
+                "unit": "review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のダイアログで削除を確定するだけで、入力を送らない",
+          "reference": "src/components/blocks/ReviewEditor/useOwnReview.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で削除に失敗すると、ログインの案内ではなく、削除できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "review-delete-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、一覧と件数が送る前に戻る",
+            "evidence": [
+              {
+                "unit": "review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "review-delete-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗は「もっと見る」と読み込み直しの操作で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useScenarioReviews.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、削除できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、削除できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "review-delete-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:17c548850d88028470f8981a6a9ee995e9830a42306be585bc8a6570cf50c132",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:736b45779529b5ab88949ca4f5b9f4203d40a54b66cf8d3c4f65384c3e8c24aa",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/ReviewFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:5213eb7076810554f447e5fc7b7b920d6a4f09c5145bcd2d43984aa1de662c25",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/PlayedConfirmDialog.tsx"
+    }
   }
 ]

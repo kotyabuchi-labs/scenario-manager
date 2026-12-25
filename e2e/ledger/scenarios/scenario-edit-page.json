@@ -1,0 +1,54 @@
+[
+  {
+    "scenarioId": "scenario-edit-page",
+    "title": "シナリオの編集画面からの保存",
+    "cases": [
+      {
+        "caseId": "scenario-edit-persists",
+        "title": "登録したシナリオを詳細の「編集」から直すと、詳細を開き直しても、一覧を開いても、直した内容が出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "scenario-create",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/scenarios/[id]/edit/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.edit.submit.persisted",
+          "scenarios.edit.submit.list-follows"
+        ]
+      }
+    ]
+  }
+]

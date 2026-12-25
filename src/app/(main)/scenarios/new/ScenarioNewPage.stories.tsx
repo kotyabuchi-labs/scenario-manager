@@ -6,7 +6,10 @@ import {
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../_components/ScenarioListPanel/fixtures';
-import { SCENARIO_CREATE_FAILED_MESSAGE } from '../createFailedMessage';
+import {
+  DUPLICATE_MESSAGES,
+  SCENARIO_CREATE_FAILED_MESSAGE,
+} from '../saveFailedMessages';
 import { ScenarioForm } from './_components/ScenarioForm';
 import { createScenarioAction } from './actions';
 import ErrorPage from './error';
@@ -138,6 +141,44 @@ export const Failed: Story = {
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
   },
+};
+
+const saveDuplicate: NonNullable<Story['play']> = async ({
+  canvas,
+  userEvent,
+}) => {
+  await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+  await expect(
+    await canvas.findByRole('link', { name: /登録済みのシナリオを見る/ }),
+  ).toHaveAttribute('href', '/scenarios/registered');
+};
+
+export const Duplicate: Story = {
+  ...Filled,
+  name: '名前の重複',
+  beforeEach: () => {
+    mocked(createScenarioAction).mockResolvedValueOnce(
+      err({
+        message: DUPLICATE_MESSAGES.name,
+        duplicate: { field: 'name', scenarioId: 'registered' },
+      }),
+    );
+  },
+  play: saveDuplicate,
+};
+
+export const DuplicateUrl: Story = {
+  ...Filled,
+  name: '配布URLの重複',
+  beforeEach: () => {
+    mocked(createScenarioAction).mockResolvedValueOnce(
+      err({
+        message: DUPLICATE_MESSAGES.distributeUrl,
+        duplicate: { field: 'distributeUrl', scenarioId: 'registered' },
+      }),
+    );
+  },
+  play: saveDuplicate,
 };
 
 export const LoginExpired: Story = {

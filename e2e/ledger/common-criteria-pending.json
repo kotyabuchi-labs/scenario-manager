@@ -1196,11 +1196,6 @@
       "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
-    "surface:41596e256d58ffe9c916e083645b1e2e18d016c05f11ff820b76660a02936354": [
-      "common.error.announce",
-      "common.error.optimistic-rollback",
-      "common.error.safe-message"
-    ],
     "surface:4171cbc2908643b4313b8599ba8095f85d5bb80eb97184fdf13003e5b6370f19": [
       "common.error.announce",
       "common.error.input-preserve",
@@ -1345,7 +1340,6 @@
       "common.error.login-prompt",
       "common.error.pending-submit",
       "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:62fa1deb416d2ae56993ac62b038fdb1a73d69b584b28ac4444aa809e54f5f84": [
@@ -1882,6 +1876,11 @@
       "common.error.safe-message",
       "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
+    ],
+    "surface:b2a33c3fbdd70ffcf77781abe65cc78d680296808c50295215019d94c1b2af02": [
+      "common.error.announce",
+      "common.error.optimistic-rollback",
+      "common.error.safe-message"
     ],
     "surface:b2d0a7df0fdb5dbb0f5c42e843c77b11a03bf4d551de72e87d73ad404fa824af": [
       "common.error.announce",

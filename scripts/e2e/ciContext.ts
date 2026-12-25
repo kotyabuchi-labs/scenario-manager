@@ -42,7 +42,7 @@ export const readCiLedgers = async (
   assertCiStaticReport(root, rawStaticReport, policy, binding, options);
   return {
     ledger: await loadLedger(root),
-    legacy: testRegistrationsSchema.parse(
+    registrations: testRegistrationsSchema.parse(
       parseArtifact(
         readArtifact(root, ARTIFACTS.registrations),
         ARTIFACTS.registrations,

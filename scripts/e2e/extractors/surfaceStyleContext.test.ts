@@ -143,6 +143,8 @@ const inspect = (page: string, extra: Record<string, string> = {}) =>
         'export declare const ToggleGroup: { Root: unknown; Item: unknown };',
       'node_modules/@ark-ui/react/radio-group.d.ts':
         'export declare const RadioGroup: { Root: unknown; Item: unknown; ItemControl: unknown; ItemText: unknown; ItemHiddenInput: unknown };',
+      'node_modules/@ark-ui/react/rating-group.d.ts':
+        'export declare const RatingGroup: { Root: unknown; Label: unknown; Control: unknown; Item: unknown };',
       'node_modules/@ark-ui/react/number-input.d.ts':
         'export declare const NumberInput: { Root: unknown; Input: unknown; Control: unknown; IncrementTrigger: unknown; DecrementTrigger: unknown };',
       'node_modules/@ark-ui/react/factory.d.ts':
@@ -225,6 +227,7 @@ describe('Arkの部位とcreateStyleContext', () => {
     const result = inspect(`
       import { ToggleGroup } from '@ark-ui/react/toggle-group';
       import { RadioGroup } from '@ark-ui/react/radio-group';
+      import { RatingGroup } from '@ark-ui/react/rating-group';
       import { NumberInput } from '@ark-ui/react/number-input';
       import { Select } from '@ark-ui/react/select';
       import { ark } from '@ark-ui/react/factory';
@@ -240,6 +243,12 @@ describe('Arkの部位とcreateStyleContext', () => {
               <RadioGroup.ItemHiddenInput onChange={save} />
             </RadioGroup.Item>
           </RadioGroup.Root>
+          <RatingGroup.Root onValueChange={save}>
+            <RatingGroup.Label>評価</RatingGroup.Label>
+            <RatingGroup.Control>
+              <RatingGroup.Item onClick={save} />
+            </RatingGroup.Control>
+          </RatingGroup.Root>
           <NumberInput.Root onValueChange={save}>
             <NumberInput.Input onChange={save} />
             <NumberInput.Control>
@@ -271,6 +280,8 @@ describe('Arkの部位とcreateStyleContext', () => {
         'package:@ark-ui/react/radio-group#RadioGroup.ItemHiddenInput',
         'change',
       ),
+      resolved('package:@ark-ui/react/rating-group#RatingGroup.Root', 'change'),
+      resolved('package:@ark-ui/react/rating-group#RatingGroup.Item', 'click'),
       resolved('package:@ark-ui/react/number-input#NumberInput.Root', 'change'),
       resolved(
         'package:@ark-ui/react/number-input#NumberInput.Input',

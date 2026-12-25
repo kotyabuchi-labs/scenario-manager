@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "storybook-scenario-detail-actions",
-        "title": "シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる",
+        "title": "シナリオ詳細の見出しで、募集の作成・編集・配布ページへ進み、お気に入り・プレイ済みを切り替えられる",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "detail-panel-stories",
@@ -30,6 +30,11 @@
             "target": "surface:96978c23fb45858873a54b990aef41273d0c97be5d783c5e37a89543849a6c61",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:e0ed08a2e0881eb6ee1b6f3b0588c2008f43ea9ad61a2a2a059909303d5bb563",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [
@@ -52,12 +57,12 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:1b7da8a4a6691bb074a82ee75b3594f64d7b2cf89fb1cc0d01e2b3b4d4303ed7",
+            "target": "surface:4d1e3bbea711af0f1ab6eb587a2d83d666f3231d688c5b8ebb26b250c23242cb",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:c616737ec708921f383eb6b8067a4c32f05e40809df5ff26abe0292b6bcb8c0c",
+            "target": "surface:dc1e35c783ab469623b96ae8c2f94719bececdc2e4a32787657ba98a6bea3d1a",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -287,17 +292,17 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:bbc76b7b77735ac571fb59a24fa63df2da8e40ad8e8fa061f42551901570bf32",
+            "target": "surface:cb7f9e202a05721548e498329639f1ba83f9add8b52b958a588a2999b108ea24",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:e8f481ada66899c8825bfc268e358d2fb829cf2ca85ef98a5157fd2331fdf2fa",
+            "target": "surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:fa7980fc04b98c9022f87a4ec65256d95af263206e93987041e059c6c7d3981b",
+            "target": "surface:c6ccff1828e8d5d98fdca237783b9000afd42d04173d18952b5f67e3eae199ca",
             "aspect": "render",
             "layer": "storybook"
           },

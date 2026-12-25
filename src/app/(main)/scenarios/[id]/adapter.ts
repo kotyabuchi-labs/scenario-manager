@@ -1,9 +1,10 @@
 import { isNil, isNotNil, sum } from 'ramda';
-import { ulid } from 'ulid';
 
 import { REVIEW_PAGE_SIZE } from './interface';
+import { REVIEW_ALREADY_POSTED_MESSAGE } from './messages';
 
 import { ParticipantStatuses } from '@/db/enum';
+import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
@@ -21,9 +22,15 @@ import type {
   UserReview,
   VideoLinkWithSession,
 } from './interface';
-import type { CreateReviewInput, UpdateReviewInput } from './schema';
+import type { ReviewFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
+
+type CreateReviewInput = ReviewFormValues &
+  Pick<UserReview, 'userReviewId' | 'scenarioId'> & {
+    sessionId?: string | undefined;
+    isPlayedMarked: boolean;
+  };
 
 /** シナリオのレビュー件数と、評価の付いたレビューの平均（小数第1位まで）を取得する。 */
 export const getScenarioReviewStats = async (
@@ -168,6 +175,26 @@ export const getScenarioReviews = async (
       totalCount: isNil(countError) ? count : null,
       hasMore: data.length > REVIEW_PAGE_SIZE,
     });
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 利用者がシナリオに投稿したレビュー。投稿していなければ null を返す。 */
+export const getOwnReview = async (
+  scenarioId: string,
+  userId: string,
+): Promise<Result<UserReview | null>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('user_reviews')
+      .select('*')
+      .eq('scenario_id', scenarioId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok(isNil(data) ? null : camelCaseKeys(data));
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -446,32 +473,36 @@ export const togglePlayed = async (
   }
 };
 
-/**
- * レビューを作成する
- */
-export const createReview = async (
-  input: CreateReviewInput,
-  userId: string,
-): Promise<Result<{ userReviewId: string }>> => {
+/** 投稿済みの利用者がもう一度投稿したときに、Postgres が返すコード */
+const UNIQUE_VIOLATION = '23505';
+
+/** 操作した利用者のレビューを投稿する。isPlayedMarked なら、プレイ済みも1つの処理で保存する。 */
+export const createReview = async ({
+  userReviewId,
+  scenarioId,
+  sessionId,
+  rating,
+  openComment,
+  spoilerComment,
+  isPlayedMarked,
+}: CreateReviewInput): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
-    const userReviewId = ulid();
-
-    const { error } = await supabase.from('user_reviews').insert({
-      user_review_id: userReviewId,
-      user_id: userId,
-      scenario_id: input.scenarioId,
-      session_id: input.sessionId ?? null,
-      rating: input.rating ?? null,
-      open_comment: input.openComment ?? null,
-      spoiler_comment: input.spoilerComment ?? null,
+    const { error } = await supabase.rpc('create_review', {
+      p_user_review_id: userReviewId,
+      p_scenario_id: scenarioId,
+      p_mark_played: isPlayedMarked,
+      ...(isNil(sessionId) ? {} : { p_session_id: sessionId }),
+      ...(isNil(rating) ? {} : { p_rating: rating }),
+      ...(isNil(openComment) ? {} : { p_open_comment: openComment }),
+      ...(isNil(spoilerComment) ? {} : { p_spoiler_comment: spoilerComment }),
     });
-
-    if (error) {
-      return err(new Error('Failed to create review'));
-    }
-
-    return ok({ userReviewId });
+    if (isNil(error)) return ok(undefined);
+    return err(
+      error.code === UNIQUE_VIOLATION
+        ? userFacingError(REVIEW_ALREADY_POSTED_MESSAGE)
+        : new Error(error.message),
+    );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -482,7 +513,7 @@ export const createReview = async (
  */
 export const updateReview = async (
   reviewId: string,
-  input: UpdateReviewInput,
+  { rating, openComment, spoilerComment }: ReviewFormValues,
   userId: string,
 ): Promise<Result<UserReview | null>> => {
   try {
@@ -491,9 +522,9 @@ export const updateReview = async (
     const { data: updated, error } = await supabase
       .from('user_reviews')
       .update({
-        rating: input.rating ?? null,
-        open_comment: input.openComment ?? null,
-        spoiler_comment: input.spoilerComment ?? null,
+        rating,
+        open_comment: openComment,
+        spoiler_comment: spoilerComment,
       })
       .eq('user_review_id', reviewId)
       .eq('user_id', userId)
