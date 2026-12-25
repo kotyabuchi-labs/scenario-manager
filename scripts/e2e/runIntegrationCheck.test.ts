@@ -57,7 +57,7 @@ const setup = () => {
   mkdirSync(cliRoot);
   writeFileSync(
     join(cliRoot, 'package.json'),
-    '{"exports":{"./vitest.mjs":"./vitest.mjs"}}',
+    '{"exports":{"./package.json":"./package.json"}}',
   );
   writeFileSync(join(cliRoot, 'vitest.mjs'), '// mock用であり実行しない');
   const receipt = (): unknown =>

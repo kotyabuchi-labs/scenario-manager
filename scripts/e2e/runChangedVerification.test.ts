@@ -124,10 +124,9 @@ const prepare = (path: string, forceFull = false) => {
       schemaVersion: 1,
       runner: {
         name: 'vitest',
-        version: '3.2.4',
+        version: '4.1.12',
         project: 'integration',
         pool: 'threads',
-        fileParallelism: false,
         maxWorkers: 1,
         includeTaskLocation: true,
       },

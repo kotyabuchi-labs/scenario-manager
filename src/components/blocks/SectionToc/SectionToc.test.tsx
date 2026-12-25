@@ -30,14 +30,14 @@ const DetailPane = ({ children }: { children: ReactNode }) => (
 );
 
 const mockIntersections = () => {
-  const observer = vi.fn(
-    (
-      _callback: (
-        entries: Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>[],
-      ) => void,
-      { root }: IntersectionObserverInit,
-    ) => ({ root, observe: vi.fn(), disconnect: vi.fn() }),
-  );
+  const observer = vi.fn(function IntersectionObserver(
+    _callback: (
+      entries: Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>[],
+    ) => void,
+    { root }: IntersectionObserverInit,
+  ) {
+    return { root, observe: vi.fn(), disconnect: vi.fn() };
+  });
   vi.stubGlobal('IntersectionObserver', observer);
   return observer;
 };
@@ -149,10 +149,9 @@ describe('SectionToc', () => {
       return null;
     };
     const intersections = mockIntersections();
-    const resizes = vi.fn((_callback: () => void) => ({
-      observe: vi.fn(),
-      disconnect: vi.fn(),
-    }));
+    const resizes = vi.fn(function ResizeObserver(_callback: () => void) {
+      return { observe: vi.fn(), disconnect: vi.fn() };
+    });
     vi.stubGlobal('ResizeObserver', resizes);
     const computedStyle = document.createElement('div').style;
     computedStyle.overflowY = 'auto';

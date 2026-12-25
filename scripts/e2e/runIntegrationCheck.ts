@@ -15,6 +15,7 @@ import { validateIntegrationEvidence } from './evidence/vitest';
 import { writeFailureLog } from './failureLog';
 import { VERIFIED_INTEGRATION_FILES_ENV } from './integrationVerifiedFiles';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
+import { resolvePackageEntry } from './packageEntry';
 import { projectRunnerExpectations } from './runnerSelection';
 import {
   type VerificationStageHooks,
@@ -30,7 +31,6 @@ import {
   realpath,
   unlink,
 } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 
 import type { EnvironmentProbeProgress } from './environmentProbe';
@@ -125,9 +125,7 @@ export const runIntegrationEnvironment = async (
         )
           throw new Error('integration結果の親directoryが不正です。');
         await mkdir(join(parent, manifest.runId));
-        const cli = createRequire(join(worktreeRoot, 'package.json')).resolve(
-          'vitest/vitest.mjs',
-        );
+        const cli = resolvePackageEntry(worktreeRoot, 'vitest/vitest.mjs');
         await verification?.checkpoint('before-tests');
         begin('tests');
         let runnerFailed = false;
