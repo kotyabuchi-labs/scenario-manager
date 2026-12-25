@@ -155,6 +155,10 @@
       "reason": "シナリオ検索の専用fixtureと主催者のJWTで、詳細の保存が次の読み出しに出ること、残りの席・シナリオの変更・更新の競合・取り消しの規則、入力の拒否を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionParticipation.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWTで、募集中以外の申請・重ねての申請・他人の参加の書き換えの拒否と、辞退できる状態、締め切り後も残る申請を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、状態の変更Actionの保存・権限・許されない遷移と楽観的ロックの拒否を検証する。"
     },
@@ -165,6 +169,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/approveApplication.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、申請を承認・拒否できる人と状態、残りの席と同時の承認、参加上限の無いセッションの承認を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/actions.integration.test.ts",

@@ -52,7 +52,7 @@
 - id: sessions.participation.access.withdraw-own-only
   kind: authorization
   status: active
-  statement: 確定した参加者でない利用者が、他人を辞退させようとすると拒否され、その人の参加は確定のまま残る
+  statement: 主催者でも本人でもない利用者が、確定した参加者を辞退させようとすると拒否され、その人の参加は確定のまま残る
 - id: sessions.participation.access.private-fields-db
   kind: authorization
   status: active
@@ -323,6 +323,10 @@
   kind: invariant
   status: active
   statement: 参加上限のあるセッションで、確定したプレイヤーの数は上限を超えない。残りの席が無いときにプレイヤーの申請を承認すると「残りのプレイヤー募集席がありません」のエラーになり、申請は申請中のまま残る
+- id: sessions.participation.rule.seat-unlimited
+  kind: invariant
+  status: active
+  statement: 参加上限が0（制限なし）のセッションでは、確定したプレイヤーの数にかかわらず、プレイヤーの申請を承認できる
 - id: sessions.participation.rule.seat-concurrent
   kind: invariant
   status: active
@@ -509,7 +513,7 @@
 - id: sessions.participation.a11y.cancel-focus
   kind: constraint
   status: active
-  statement: 申請の取り消しの確認が開くと、フォーカスは「キャンセル」にある
+  statement: 申請の取り消しの確認が開くと、フォーカスは「戻る」にある
 - id: sessions.participation.a11y.withdraw-focus
   kind: constraint
   status: active

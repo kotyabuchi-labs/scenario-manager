@@ -290,7 +290,6 @@
       "common.error.precondition-read",
       "common.error.retry-duplicate",
       "common.error.safe-response",
-      "common.error.visibility-unknown",
       "common.error.write-result",
       "common.error.zero-affected"
     ],

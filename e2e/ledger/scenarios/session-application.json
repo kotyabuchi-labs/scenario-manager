@@ -90,7 +90,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.access.apply-requires-login"]
       },
       {
         "caseId": "session-application-apply-invalid",
@@ -120,7 +121,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.input.message-max"]
       },
       {
         "caseId": "session-application-cancel",
@@ -209,7 +211,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.cancel-pending-only"]
       },
       {
         "caseId": "session-application-cancel-invalid",
@@ -309,7 +312,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.participation.apply.persists",
+          "sessions.participation.cancel.persists"
+        ]
       },
       {
         "caseId": "session-application-signed-out",
@@ -440,7 +447,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.access.review-manager-only"]
       },
       {
         "caseId": "session-application-approve-invalid",
@@ -517,7 +525,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.seat-returned"]
       },
       {
         "caseId": "session-withdraw-deny",
@@ -601,7 +610,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.input.withdraw-reason-required"]
       }
     ]
   }
