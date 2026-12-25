@@ -72,7 +72,7 @@ export const toSessionDetailView = (
         userRole === 'manager' || participant.userId === currentUserId
           ? participant.characterSheetUrl
           : null,
-      hasCharacterSheet: Boolean(participant.characterSheetUrl),
+      hasCharacterSheet: participant.hasCharacterSheet,
       user: {
         userId: participant.user.userId,
         userName: participant.user.userName,

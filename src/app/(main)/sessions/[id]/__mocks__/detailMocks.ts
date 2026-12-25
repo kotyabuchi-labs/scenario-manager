@@ -23,11 +23,10 @@ const mockParticipants: ParticipantWithUser[] = [
     userId: '01HKEEPER00000000000000001',
     participantType: 'KEEPER',
     participantStatus: 'CONFIRMED',
-    applicationMessage: null,
     appliedAt: '2026-02-01T10:00:00Z',
     approvedAt: '2026-02-01T10:00:00Z',
     characterSheetUrl: null,
-    withdrawalReason: null,
+    hasCharacterSheet: false,
     createdAt: '2026-02-01T10:00:00Z',
     updatedAt: '2026-02-01T10:00:00Z',
     user: {
@@ -42,11 +41,10 @@ const mockParticipants: ParticipantWithUser[] = [
     userId: '01HPLAYER000000000000000001',
     participantType: 'PLAYER',
     participantStatus: 'CONFIRMED',
-    applicationMessage: '参加希望です！',
     appliedAt: '2026-02-02T12:00:00Z',
     approvedAt: '2026-02-02T14:00:00Z',
     characterSheetUrl: 'https://example.com/sheet/1',
-    withdrawalReason: null,
+    hasCharacterSheet: true,
     createdAt: '2026-02-02T12:00:00Z',
     updatedAt: '2026-02-02T14:00:00Z',
     user: {
@@ -61,11 +59,10 @@ const mockParticipants: ParticipantWithUser[] = [
     userId: '01HPLAYER000000000000000002',
     participantType: 'PLAYER',
     participantStatus: 'PENDING',
-    applicationMessage: '初心者ですがよろしくお願いします',
     appliedAt: '2026-02-03T09:00:00Z',
     approvedAt: null,
     characterSheetUrl: null,
-    withdrawalReason: null,
+    hasCharacterSheet: false,
     createdAt: '2026-02-03T09:00:00Z',
     updatedAt: '2026-02-03T09:00:00Z',
     user: {
@@ -133,8 +130,6 @@ const mockSession: SessionDetail = {
   scheduledAt: null,
   tools: null,
   completedAt: null,
-  completionNote: null,
-  cancelReason: null,
   isBeginnerFriendly: true,
   visibility: 'PUBLIC',
   createdAt: MOCK_SESSION_CREATED_AT,
@@ -212,7 +207,6 @@ export const completedSession: SessionDetail = {
   ...mockSession,
   sessionPhase: 'COMPLETED',
   completedAt: '2026-03-20T18:00:00Z',
-  completionNote: '全員生還！素晴らしいセッションでした。',
   scheduledAt: '2026-03-20T14:00:00Z',
   scheduleDate: '2026-03-20T14:00:00Z',
   schedulePhase: 'CONFIRMED',
@@ -222,7 +216,6 @@ export const completedSession: SessionDetail = {
 export const cancelledSession: SessionDetail = {
   ...mockSession,
   sessionPhase: 'CANCELLED',
-  cancelReason: '参加者の都合がつかなくなったため中止',
 };
 
 export {

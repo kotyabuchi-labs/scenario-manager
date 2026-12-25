@@ -44,7 +44,7 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
           );
           expect(result.success).toBe(true);
 
-          const saved = await snapshot('applicant');
+          const saved = await snapshot();
           // 承認した PLAYER の分だけ、残りの席がトリガーで1つ減る。
           expect(saved.session).toEqual({
             ...initial.session,

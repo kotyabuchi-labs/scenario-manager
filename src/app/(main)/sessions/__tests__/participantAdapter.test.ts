@@ -111,7 +111,6 @@ describe('Session Participant Adapter', () => {
       if (result.success) {
         expect(result.data.participantType).toBe('PLAYER');
         expect(result.data.participantStatus).toBe('PENDING');
-        expect(result.data.applicationMessage).toBe('よろしくお願いします！');
       }
     });
 
@@ -147,9 +146,6 @@ describe('Session Participant Adapter', () => {
       );
 
       expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.applicationMessage).toBeNull();
-      }
     });
 
     // T-AP-004: 既に申請済みの場合エラー

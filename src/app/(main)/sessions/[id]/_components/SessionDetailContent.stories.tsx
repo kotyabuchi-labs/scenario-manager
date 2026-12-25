@@ -103,7 +103,6 @@ export const AsParticipant: Story = {
       ...storySession,
       participants: storySession.participants.map((participant) => ({
         ...participant,
-        hasCharacterSheet: Boolean(participant.characterSheetUrl),
         characterSheetUrl:
           participant.userId === '01HPLAYER000000000000000001'
             ? participant.characterSheetUrl
@@ -128,7 +127,6 @@ export const AsGuest: Story = {
       ...storySession,
       participants: storySession.participants.map((participant) => ({
         ...participant,
-        hasCharacterSheet: Boolean(participant.characterSheetUrl),
         characterSheetUrl: null,
       })),
     },

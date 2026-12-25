@@ -122,7 +122,11 @@ export const AsParticipantWithoutSheet: Story = {
       ...meta.args.session,
       ...ParticipantContent.args?.session,
       participants: (ParticipantContent.args?.session?.participants ?? []).map(
-        (participant) => ({ ...participant, characterSheetUrl: null }),
+        (participant) => ({
+          ...participant,
+          characterSheetUrl: null,
+          hasCharacterSheet: false,
+        }),
       ),
     },
   },

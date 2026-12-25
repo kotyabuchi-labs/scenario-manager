@@ -50,6 +50,7 @@ const session = {
       participantType: 'PLAYER',
       participantStatus: 'CONFIRMED',
       characterSheetUrl: 'https://private.test/sheet',
+      hasCharacterSheet: true,
       applicationMessage: '非公開',
       user: {
         userId: 'player',

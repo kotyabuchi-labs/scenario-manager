@@ -150,7 +150,11 @@ describe.sequential('セッション詳細の操作の権限', () => {
           expect(saved.success).toBe(true);
           const expected = initial.participants.map((row) =>
             row.user_id === own
-              ? { ...row, character_sheet_url: SHEET_URL }
+              ? {
+                  ...row,
+                  character_sheet_url: SHEET_URL,
+                  has_character_sheet: true,
+                }
               : row,
           );
           expect((await read()).participants).toEqual(expected);

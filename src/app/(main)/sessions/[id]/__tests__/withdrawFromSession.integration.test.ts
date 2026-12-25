@@ -53,7 +53,7 @@ describe.sequential('辞退Actionの利用者JWT境界', () => {
           );
           expect(result.success).toBe(true);
 
-          const saved = await snapshot('creator-only');
+          const saved = await snapshot();
           // 承認済みの PLAYER が抜けた分だけ、残りの席がトリガーで1つ戻る。
           expect(saved.session).toEqual({
             ...initial.session,

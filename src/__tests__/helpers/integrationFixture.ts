@@ -18,7 +18,6 @@ import { createSessionFixture } from '../../../e2e/fixtures/sessions';
 import { readEnvironmentCredentials } from '../../../scripts/e2e/environmentCredentials';
 import { integrationAttemptMetaSchema } from '../../../scripts/e2e/integrationSchema';
 import { beginIntegrationEvidence } from './integrationEvidence';
-import { withIntegrationRequest } from './integrationRequest';
 
 import type { TestContext } from 'vitest';
 import type { AvailabilityTimeBlockInput } from '@/app/(main)/sessions/[id]/schedule/availability/interface';
@@ -32,6 +31,7 @@ import type { FixtureJournal } from '../../../e2e/fixtures/fixtureManifest';
 import type { ActorRole } from '../../../e2e/ledger/schema';
 import type { FixtureConnection } from '../../../scripts/e2e/environmentCredentials';
 import type { IntegrationAttemptMeta } from '../../../scripts/e2e/integrationSchema';
+import type { withIntegrationRequest } from './integrationRequest';
 
 /** 稼働中の専用leaseから読み取り、共有環境へのfallbackを拒否する。 */
 export const readIntegrationConnection = () => {
@@ -126,11 +126,9 @@ export const withUserRowRemoved = async (
   }
 };
 
-/** 利用者JWTで親・子の全保存値を読み、拒否前後の正確な同値を確認できるようにする。 */
-export const readIntegrationSchedule = async (
-  client: CaseActors['creator-only']['client'],
-  sessionId: string,
-) => {
+/** RLS と列の権限を通さずに親・子の全保存値を読み、拒否前後の正確な同値を確認できるようにする。 */
+export const readIntegrationSchedule = async (sessionId: string) => {
+  const client = createIntegrationAdminClient();
   const [session, blocks] = await Promise.all([
     client
       .from('game_sessions')
@@ -222,8 +220,7 @@ const createRuntimeFixture = async (
     actors,
     options,
   );
-  const snapshot = () =>
-    readIntegrationSchedule(actors['creator-only'].client, session.sessionId);
+  const snapshot = () => readIntegrationSchedule(session.sessionId);
   await snapshot();
   return { actors, session, journal, snapshot };
 };
@@ -244,33 +241,25 @@ const createApplicationRuntimeFixture = async (
     actors,
     options,
   );
-  const snapshot = (
-    kind: Exclude<keyof ApplicationActors, 'anonymous'> = 'creator-only',
-  ) =>
-    withIntegrationRequest(actors[kind], journal.ownerTag, async () => {
-      const { createClient } = await import('@/lib/supabase/server');
-      const client = await createClient();
-      const [parent, participants] = await Promise.all([
-        client
-          .from('game_sessions')
-          .select('*')
-          .eq('game_session_id', session.sessionId)
-          .single(),
-        client
-          .from('session_participants')
-          .select('*')
-          .eq('session_id', session.sessionId)
-          .order('user_id'),
-      ]);
-      if (
-        !isNil(parent.error) ||
-        isNil(parent.data) ||
-        !isNil(participants.error) ||
-        isNil(participants.data)
-      )
-        throw new Error('利用者JWTによる申請状態の観測に失敗しました');
-      return { session: parent.data, participants: participants.data };
-    });
+  /** RLS と列の権限を通さずに、セッションと参加者の全保存値を読む。 */
+  const snapshot = async () => {
+    const client = createIntegrationAdminClient();
+    const [parent, participants] = await Promise.all([
+      client
+        .from('game_sessions')
+        .select('*')
+        .eq('game_session_id', session.sessionId)
+        .single(),
+      client
+        .from('session_participants')
+        .select('*')
+        .eq('session_id', session.sessionId)
+        .order('user_id'),
+    ]);
+    if (isNil(parent.data) || isNil(participants.data))
+      throw new Error('申請状態の観測に失敗しました');
+    return { session: parent.data, participants: participants.data };
+  };
 
   const initial = await snapshot();
   expect(initial.session).toMatchObject({

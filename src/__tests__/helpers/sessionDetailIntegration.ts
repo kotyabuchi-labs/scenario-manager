@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { createIntegrationAdminClient } from './integrationFixture';
 import { withIntegrationRequest } from './integrationRequest';
 
 import type { SessionBasicInfoValues } from '@/app/(main)/sessions/[id]/schema';
@@ -32,7 +33,7 @@ export const PARTICIPATION_ACTIONS = {
   reject: `${REVIEW_ACTIONS}#rejectApplicationAction`,
 } as const;
 
-/** 名前で作ったセッションの行・参加者・リンクを、作成者の JWT で読み直す道具を返す。 */
+/** 名前で作ったセッションの行・参加者・リンクを、RLS と列の権限を通さずに読み直す道具を返す。 */
 export const sessionReader = (
   { actors, search, journal }: ScenarioSearchIntegrationFixture,
   name: string,
@@ -40,7 +41,7 @@ export const sessionReader = (
   const sessionId = search.sessionIdByName.get(name);
   if (isNil(sessionId))
     throw new Error(`セッション「${name}」を作っていません。`);
-  const { client } = actors['creator-only'];
+  const client = createIntegrationAdminClient();
   const read = async () => {
     const [session, participants, links] = await Promise.all([
       client
@@ -60,7 +61,7 @@ export const sessionReader = (
         .order('link_id'),
     ]);
     if (isNil(session.data) || isNil(participants.data) || isNil(links.data))
-      throw new Error('作成者によるセッションの読み直しに失敗しました。');
+      throw new Error('セッションの読み直しに失敗しました。');
     return {
       session: session.data,
       participants: participants.data,

@@ -20,7 +20,7 @@ import {
   compareSessionSchedules,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
-import { quoteFilterValue } from '@/lib/supabase/filterValue';
+import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -92,7 +92,7 @@ export const searchPublicSessions = async (
           system:scenario_systems!inner(name, color)
         ),
         keyword_scenario:scenarios(),
-        keeper_participant:session_participants()
+        keeper_participant:session_participants(user_id)
       ` as const,
         { count: 'exact' },
       )
@@ -126,12 +126,7 @@ export const searchPublicSessions = async (
     }
 
     if (hasKeyword) {
-      // PostgREST は ilike の * もワイルドカードにするため、* を含む語は正規表現でリテラル検索する。
-      const hasAsterisk = keyword.includes('*');
-      const operator = hasAsterisk ? 'imatch' : 'ilike';
-      const pattern = hasAsterisk
-        ? keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        : `%${keyword.replace(/[\\%_]/g, '\\$&')}%`;
+      const { operator, pattern } = containsFilter(keyword);
       // or() の引用符内で、パターンのバックスラッシュと引用符を保持する。
       const quotedPattern = quoteFilterValue(pattern);
 

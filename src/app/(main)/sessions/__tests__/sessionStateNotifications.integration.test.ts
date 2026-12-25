@@ -85,10 +85,7 @@ const baseTimeBlock = ({ session }: Fixture) => {
 const confirmAsCreator = async (fixture: Fixture, days: readonly number[]) => {
   const { actors, session, journal } = fixture;
   const timeBlocks = integrationTimeBlocks(baseTimeBlock(fixture), days);
-  const saved = await readIntegrationSchedule(
-    actors['creator-only'].client,
-    session.sessionId,
-  );
+  const saved = await readIntegrationSchedule(session.sessionId);
   const result = await withIntegrationRequest(
     actors['creator-only'],
     journal.ownerTag,
