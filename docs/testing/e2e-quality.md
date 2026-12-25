@@ -60,7 +60,7 @@ merge_groupで、headが「比較元を第1親とするマージコミット」�
 ### developの全件とリリースの検査
 
 - `full-test-kick.yml` が、developへのpushのたびと1時間おきに「流す時期か」だけを判定し、時期なら `test.yml` をdevelopで起動する（`.github/scripts/full-test/kick.cjs`）。流すのは、先端が前回の全件から変わり、前回の開始から6時間以上たち、ほかの全件が動いていないとき。落ちたSHAも自動では流し直さない。手で止めた全件は数えない。
-- `full-test-report.yml` が、最新の全件が落ちたらラベル「全件テスト失敗」のIssueを1件作るか追記し、通ったら閉じる。前に通ったコミットからの差分と、その間に入ったPRを載せる。揺れと判断したときはrunの **Re-run all jobs** で流し直す。
+- `test.yml` の最後のjob `Full test report` が、最新の全件が落ちたらラベル「全件テスト失敗」のIssueを1件作るか追記し、通ったら閉じる。前に通ったコミットからの差分と、その間に入ったPRを載せる。揺れと判断したときはrunの **Re-run all jobs** で流し直す。このjobの失敗は、全件の成否に含めない。
 - `release-gate.yml`（job `Release gate`）が、mainに向いた `release/`・`hotfix/` のPRを確かめる。テストは流し直さず、headと同じSHAで通った `workflow_dispatch` の全件があること、今のmainとマージした結果の中身がheadと同じこと、本番用にビルドできることを見る。hotfixは `gh workflow run test.yml --ref hotfix/<名前>` で全件を流してから検査を流し直す。mainが進んでも検査は自動では流れないので、マージの直前にも流し直す。
 
 同じPRに新しいpushが来ると、古い実行を止める（`concurrency`）。止めた実行では最終ゲートも飛ばし、次の実行をすぐ始める。PR以外の実行は互いに止めず、手で止めたときも最終ゲートが合否を出す。
