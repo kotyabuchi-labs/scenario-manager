@@ -57,6 +57,7 @@ test(
         preview.getByRole('heading', { name: '深海卓 第3回', exact: true }),
       ).toBeVisible();
       await expect(preview.getByText('初めての方も歓迎します')).toBeVisible();
+      await expect(preview.getByRole('link')).toHaveCount(0);
     });
 
     await test.step('目次の項目は節へのリンクで、押すと今いる節になる', async () => {

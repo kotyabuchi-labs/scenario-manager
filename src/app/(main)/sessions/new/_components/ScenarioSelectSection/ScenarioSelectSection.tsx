@@ -1,7 +1,6 @@
 'use client';
 
 import { useId } from 'react';
-import { useFormContext } from 'react-hook-form';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
 
 import { ScenarioSearchModal } from './ScenarioSearchModal';
@@ -13,7 +12,6 @@ import { Button } from '@/components/elements/button/button';
 import { useToggleState } from '@/hooks/use-toggle-state';
 
 import type { ScenarioSummary, SystemSummary } from '../../interface';
-import type { SessionFormInput } from '../../schema';
 import type { ParticipantType } from '../ParticipantsSection/MemberListItem';
 
 type ScenarioSelectSectionProps = {
@@ -35,7 +33,6 @@ export const ScenarioSelectSection = ({
   invitedMembers,
 }: ScenarioSelectSectionProps) => {
   const headingId = useId();
-  const { register } = useFormContext<SessionFormInput>();
   const [isSearchModalOpen, toggleSearchModalOpen, , setSearchModalClosed] =
     useToggleState(false);
 
@@ -52,7 +49,6 @@ export const ScenarioSelectSection = ({
         </h2>
         <p className={styles.scenarioSectionNote}>未定でも作成できます</p>
       </div>
-      <input type="hidden" {...register('scenarioId')} />
       {selectedScenario ? (
         <ScenarioSelectedCard
           scenario={selectedScenario}

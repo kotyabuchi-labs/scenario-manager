@@ -13,6 +13,8 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
+
 vi.mock('../actions', () => ({
   createScenarioAction: vi.fn(),
 }));

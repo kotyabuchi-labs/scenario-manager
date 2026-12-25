@@ -1,0 +1,202 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { isNil } from 'ramda';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import {
+  filledSessionValues,
+  mockSystems,
+  mockUserSummaries,
+} from '../__mocks__/sessionFormMocks';
+import { createSessionAction, searchUsersAction } from '../actions';
+import { scenarioFixture } from './ScenarioSelectSection/fixtures';
+import { SessionFormContainer } from './SessionFormContainer';
+
+import { StaleFormDraftCleaner } from '@/app/(main)/_components/MainLayoutContent/StaleFormDraftCleaner';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { err, ok } from '@/types/result';
+
+const { push, useAuth } = vi.hoisted(() => ({
+  push: vi.fn(),
+  useAuth: vi.fn(),
+}));
+vi.mock('../actions');
+vi.mock('@/context', () => ({ useAuth }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
+
+vi.setConfig({ testTimeout: 60_000 });
+
+const [member] = mockUserSummaries;
+if (isNil(member)) throw new Error('招待する人がいません');
+const RESTORED = 'ログインの前に入力していた内容を戻しました';
+
+const signIn = (userId: string) =>
+  useAuth.mockReturnValue({
+    user: { userId },
+    isAuthenticated: true,
+    isNewUser: false,
+  });
+beforeEach(() => {
+  vi.resetAllMocks();
+  window.localStorage.clear();
+  signIn('viewer');
+  vi.mocked(searchUsersAction).mockResolvedValue(ok([member]));
+});
+
+const openPage = (
+  initial?: Pick<
+    React.ComponentProps<typeof SessionFormContainer>,
+    'defaultValues' | 'initialScenario'
+  >,
+) =>
+  render(
+    <JotaiProvider>
+      <SystemMessage />
+      <StaleFormDraftCleaner />
+      <AuthPromptProvider>
+        <SessionFormContainer
+          systems={mockSystems}
+          currentUserId="viewer"
+          creatorName="あかね"
+          {...initial}
+        />
+      </AuthPromptProvider>
+    </JotaiProvider>,
+  );
+const title = () => screen.getByRole('textbox', { name: 'セッション名' });
+const submit = () => screen.getByRole('button', { name: 'セッションを作成' });
+
+/** 入力して送信し、ログインが切れていて失敗する */
+const failByLoginExpired = async (beforeSubmit?: () => void) => {
+  vi.mocked(createSessionAction).mockResolvedValueOnce(
+    err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+  );
+  const user = userEvent.setup();
+  const page = openPage({
+    defaultValues: {
+      ...filledSessionValues,
+      scheduleType: 'later',
+      scheduleCandidates: [],
+    },
+    initialScenario: scenarioFixture,
+  });
+  await user.type(
+    screen.getByRole('combobox', { name: 'メンバーを招待' }),
+    member.user_name,
+  );
+  await user.click(
+    await screen.findByRole('option', { name: new RegExp(member.nickname) }),
+  );
+  beforeSubmit?.();
+  await user.click(submit());
+  return { user, page, dialog: await screen.findByRole('dialog') };
+};
+
+it(
+  '作成のときにログインが切れていると、上部の知らせの代わりにログインの案内を開き、入力は残す',
+  { meta: { criteria: ['common.login-expired.prompt'] } },
+  async () => {
+    const { user, dialog } = await failByLoginExpired();
+
+    expect(
+      within(dialog).getByText(
+        'ログインが切れたため、セッションを作成できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText('ログインが必要です')).toBeNull();
+
+    await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(title()).toHaveValue(filledSessionValues.sessionName);
+  },
+);
+
+it(
+  'ログインし直して画面を開くと、選んだシナリオと招待した人も含めて入力が戻り、作成できる',
+  { meta: { criteria: ['common.login-expired.restore'] } },
+  async () => {
+    const { user, page } = await failByLoginExpired();
+    page.unmount();
+    openPage();
+
+    expect(await screen.findByText(RESTORED)).toBeVisible();
+    expect(title()).toHaveValue(filledSessionValues.sessionName);
+    expect(screen.getByRole('textbox', { name: '募集文' })).toHaveValue(
+      filledSessionValues.sessionDescription,
+    );
+    expect(
+      within(screen.getByRole('region', { name: 'シナリオ' })).getByText(
+        scenarioFixture.name,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: `${member.nickname}さんの招待を外す`,
+      }),
+    ).toBeVisible();
+
+    vi.mocked(createSessionAction).mockResolvedValueOnce(
+      ok({ gameSessionId: '01KD0000000000000000000001' }),
+    );
+    await user.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const [[first], [second]] = vi.mocked(createSessionAction).mock.calls as [
+      [unknown],
+      [unknown],
+    ];
+    expect(second).toEqual(first);
+  },
+);
+
+it(
+  'ほかの人がログインしたときは、入力を戻さない',
+  { meta: { criteria: ['common.login-expired.owner-only'] } },
+  async () => {
+    const { page } = await failByLoginExpired();
+    page.unmount();
+    signIn('other');
+    openPage();
+
+    expect(title()).toHaveValue('');
+    expect(screen.queryByText(RESTORED)).toBeNull();
+    expect(window.localStorage).toHaveLength(0);
+  },
+);
+
+it('ログインが切れたことに画面が先に気づいていても、入力を残して本人に戻す', async () => {
+  const { page } = await failByLoginExpired(() =>
+    useAuth.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      isNewUser: false,
+    }),
+  );
+  page.unmount();
+  signIn('viewer');
+  openPage();
+
+  expect(await screen.findByText(RESTORED)).toBeVisible();
+  expect(title()).toHaveValue(filledSessionValues.sessionName);
+});
+
+it(
+  '同じ画面のままログインし直して作成できたら、次に開いた画面に入力を戻さない',
+  { meta: { criteria: ['common.login-expired.discard'] } },
+  async () => {
+    const { user, page, dialog } = await failByLoginExpired();
+    await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    vi.mocked(createSessionAction).mockResolvedValueOnce(
+      ok({ gameSessionId: '01KD0000000000000000000001' }),
+    );
+    await user.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    page.unmount();
+    openPage();
+
+    expect(title()).toHaveValue('');
+  },
+);

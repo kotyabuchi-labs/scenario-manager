@@ -283,13 +283,6 @@
     }
   },
   {
-    "target": "surface:0a365e2572ea35e77eefade815ef5f2afc924a225fb6d8b8e1d911f74c5859af",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSelectSection.tsx"
-    }
-  },
-  {
     "target": "surface:0cfd93c3cbbeec22c10c786a61e15f64b4222691b4cc5a92e50e2b1ff7835f20",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",

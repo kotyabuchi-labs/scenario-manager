@@ -26,20 +26,26 @@ import { SessionSubmitBar } from './SessionSubmitBar';
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { ScrollArea } from '@/components/elements/scroll-area';
 
+import type { UserSummary } from '../actions';
 import type { ScenarioSummary, SystemSummary } from '../interface';
+import type { SessionDraft } from '../sessionDraft';
 
 type SessionFormProps = {
-  onSubmit?: (data: SessionFormValues) => void;
-  /** 入力済みの表示を再現するための初期値。シナリオと招待は別に管理する。 */
-  defaultValues?: Partial<
-    Omit<SessionFormInput, 'scenarioId' | 'invitedMembers'>
-  >;
+  /** selection は、ID だけの値に対応する表示の情報 */
+  onSubmit?: (
+    data: SessionFormValues,
+    selection: Pick<SessionDraft, 'scenario' | 'members'>,
+  ) => void;
+  /** 入力済みの状態で始めるための初期値。シナリオは initialScenario で渡す。 */
+  defaultValues?: Partial<Omit<SessionFormInput, 'scenarioId'>> | undefined;
   isSubmitting?: boolean;
   errors?: FieldErrors<SessionFormInput>;
   systems: SystemSummary[];
   currentUserId?: string | undefined;
   creatorName?: string;
-  initialScenario?: ScenarioSummary;
+  initialScenario?: ScenarioSummary | undefined;
+  /** defaultValues の招待した人の表示の情報 */
+  initialMembers?: UserSummary[] | undefined;
 };
 
 export const SessionForm = ({
@@ -51,6 +57,7 @@ export const SessionForm = ({
   currentUserId,
   creatorName = '',
   initialScenario,
+  initialMembers = [],
 }: SessionFormProps) => {
   const formMethod = useForm<SessionFormInput>({
     resolver: zodResolver(sessionFormSchema),
@@ -66,7 +73,7 @@ export const SessionForm = ({
       visibility: defaultValues?.visibility ?? 'PUBLIC',
       scheduleType: defaultValues?.scheduleType ?? 'later',
       creatorParticipantType: defaultValues?.creatorParticipantType ?? 'KEEPER',
-      invitedMembers: [],
+      invitedMembers: defaultValues?.invitedMembers ?? [],
     },
   });
   const { handleSubmit, control, setValue, formState } = formMethod;
@@ -74,6 +81,7 @@ export const SessionForm = ({
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   // 表示用の情報を保持し、選択の有無と ID は RHF の値で判断する。
   const [scenarioDetails, setScenarioDetails] = useState(initialScenario);
+  const [memberUsers, setMemberUsers] = useState(initialMembers);
   const scenarioId = useWatch({ name: 'scenarioId', control });
   const selectedScenario =
     scenarioDetails?.scenarioId === scenarioId
@@ -135,7 +143,12 @@ export const SessionForm = ({
       scheduleType: data.scheduleType ?? 'later',
       creatorParticipantType: data.creatorParticipantType ?? 'KEEPER',
     };
-    onSubmit?.(normalizedData);
+    onSubmit?.(normalizedData, {
+      scenario: selectedScenario,
+      members: memberUsers.filter(({ user_id }) =>
+        normalizedData.invitedMembers.some(({ userId }) => userId === user_id),
+      ),
+    });
   };
 
   return (
@@ -168,7 +181,18 @@ export const SessionForm = ({
                     onSelect={handleScenarioSelect}
                     invitedMembers={invitedMembersWithCreator}
                   />
-                  <ParticipantsSection id={creationSections.participants.id} />
+                  <ParticipantsSection
+                    id={creationSections.participants.id}
+                    memberUsers={memberUsers}
+                    onMemberAdd={(user) =>
+                      setMemberUsers((current) => [
+                        ...current.filter(
+                          ({ user_id }) => user_id !== user.user_id,
+                        ),
+                        user,
+                      ])
+                    }
+                  />
                   <OtherSection id={creationSections.settings.id} />
                 </div>
               </ScrollArea>

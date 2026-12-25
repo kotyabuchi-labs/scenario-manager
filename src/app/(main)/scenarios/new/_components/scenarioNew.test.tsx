@@ -1,8 +1,23 @@
 import { AuthSessionMissingError } from '@supabase/supabase-js';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import { systems, tags } from '../../_components/ScenarioListPanel/fixtures';
 import * as adapter from '../../adapter';
@@ -597,6 +612,93 @@ describe('登録の失敗', () => {
     ).toBeVisible();
     expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
     expect(adapter.createScenario).not.toHaveBeenCalled();
+  });
+});
+
+describe('登録のときのログイン切れ', () => {
+  const EXPIRED =
+    'ログインが切れたため、シナリオを登録できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。';
+  const RESTORED = 'ログインの前に入力していた内容を戻しました';
+  const signIn = (userId: string) =>
+    useAuth.mockReturnValue({
+      user: { userId },
+      isAuthenticated: true,
+      isNewUser: false,
+    });
+  beforeEach(() => {
+    window.localStorage.clear();
+    signIn('viewer');
+  });
+
+  it('上部の知らせの代わりにログインの案内を開き、ログインし直して画面を開くと入力が戻って登録できる', async () => {
+    const user = await openForm();
+    await fillRequired(user);
+    await user.type(textbox('作者名'), '灯台文庫');
+    getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
+    await user.click(submit());
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(EXPIRED)).toBeVisible();
+    expect(screen.queryByText('ログインが必要です')).toBeNull();
+
+    cleanup();
+    await openForm();
+    expect(await screen.findByText(RESTORED)).toBeVisible();
+    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+    expect(
+      within(handout()).getByRole('radio', { name: '秘匿' }),
+    ).toBeChecked();
+    expect(textbox('作者名')).toHaveValue('灯台文庫');
+    await user.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(adapter.createScenario).toHaveBeenCalledTimes(1);
+  });
+
+  it(
+    '画像を選んでいたときは、画像をもう一度選ぶよう知らせる',
+    { meta: { criteria: ['common.login-expired.image-note'] } },
+    async () => {
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          Response.json({ error: 'ログインが必要です' }, { status: 401 }),
+        );
+      onTestFinished(() => fetchSpy.mockRestore());
+      const user = await openForm();
+      await fillRequired(user);
+      await chooseImage(user, createImage());
+      await user.click(submit());
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(EXPIRED)).toBeVisible();
+
+      cleanup();
+      await openForm();
+      expect(
+        await screen.findByText(`${RESTORED}。画像は、もう一度選んでください`),
+      ).toBeVisible();
+      expect(imagePreview()).toBeNull();
+    },
+  );
+
+  it('ほかの人がログインしたときは、入力を戻さない', async () => {
+    const user = await openForm();
+    await fillRequired(user);
+    getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
+    await user.click(submit());
+    await screen.findByRole('dialog');
+
+    cleanup();
+    signIn('other');
+    await openForm();
+    expect(textbox('シナリオ名')).toHaveValue('');
+    expect(screen.queryByText(RESTORED)).toBeNull();
   });
 });
 
