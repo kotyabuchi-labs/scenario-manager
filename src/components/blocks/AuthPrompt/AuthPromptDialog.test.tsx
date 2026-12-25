@@ -67,4 +67,19 @@ describe('AuthPromptDialog', () => {
     );
     expect(dialog).toHaveAccessibleDescription(MESSAGE);
   });
+
+  it(
+    '続ける前に、プライバシーポリシーを新しいタブで開ける',
+    { meta: { criteria: ['privacy.entry.login-prompt'] } },
+    () => {
+      render(<TestDialog />);
+
+      const link = screen.getByRole('link', {
+        name: 'プライバシーポリシー（新しいタブで開く）',
+      });
+      expect(link).toBeVisible();
+      expect(link).toHaveAttribute('href', '/privacy');
+      expect(link).toHaveAttribute('target', '_blank');
+    },
+  );
 });
