@@ -28,7 +28,7 @@
 
 ## 前提条件
 
-- 事前実装: [メンバーの入れ替え](session-member-changes.md)（利用者の検索の共有、外された通知）。[日程の再調整](session-reschedule.md) のあとに出す
+- 事前実装: メンバーの入れ替え（session-member-changes、0038a83d）（利用者の検索の共有、外された通知）。[日程の再調整](session-reschedule.md) のあとに出す
 - 台帳と fixture: 足す入口はフォローの Action 3つ・募集の一覧の絞り込み・公開範囲の入力・URL のコピー・招待の Action と RPC。DB の約束は通知の fixture（作成者・GM・部外者・未ログイン）を使い、`user_follows` の行を fixture に足す（`fixtureCleanupRelations.ts` も直す）
 - 触る部品の契約待ち: `RecruitmentFilters` 21件・`RecruitmentFilterFields` 12件・`recruitments/layout.tsx` 232件・`users/[id]/page.tsx` 13件・`OtherSection` 3件・`BasicInfoEditForm` 1件。絞り込みは既存の行を触らず、項目を足すだけにする。触った行の契約は、その Step で書く。解析が追えない箇所が増えたら、中身を示して承認を得る
 - リモートの DB への適用: この計画では適用せず、リリースのときにアプリより先に適用する。表・値・関数を足し、読み出しの規則を広げるだけで、今の本番のコードは動く（フォローが0件なら見える範囲は変わらない）

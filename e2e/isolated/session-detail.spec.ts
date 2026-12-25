@@ -404,8 +404,13 @@ test(
       '@binding:main',
     ],
   },
-  async ({ applicationFixture, asActor }) => {
+  async ({ applicationFixture, fixtureJournal, asActor }) => {
     const { sessionId, applicantId } = applicationFixture;
+    const participant = {
+      kind: 'session_participants',
+      sessionId,
+      userId: applicantId,
+    } as const;
     const page = await (await asActor('creator-only')).newPage();
     const creator = new SessionDetailPage(page);
     const applicant = new SessionDetailPage(
@@ -419,6 +424,8 @@ test(
     await expect(ownCard).toHaveCount(0);
 
     await creator.goto(sessionId);
+    // 途中で失敗しても、追加した行を後始末できるように先に予約する。
+    await fixtureJournal.reserve(participant);
     await creator.addPlayer(`e2e_${applicantId.toLowerCase()}`);
     await expect(
       page.getByText('E2E applicantさんを参加者に追加しました', {
@@ -426,6 +433,7 @@ test(
       }),
     ).toBeVisible();
     await expect(creator.participantCard('E2E applicant')).toHaveCount(1);
+    await fixtureJournal.record(participant);
 
     await applicant.goto(sessionId);
     await expect(ownCard).toHaveCount(1);

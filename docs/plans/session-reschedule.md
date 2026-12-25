@@ -27,7 +27,7 @@
 
 ## 前提条件
 
-- 事前実装: [メンバーの入れ替え](session-member-changes.md) が develop に入っていること（通知の列を使う）
+- 事前実装: メンバーの入れ替え（session-member-changes、0038a83d）が develop に入っていること（通知の列を使う）
 - 台帳と fixture: 足す入口は再調整の Action・RPC・ダイアログ。DB の約束は通知の fixture（日程を確定した準備中の卓の variant がある）、画面をまたぐ約束は schedule の fixture を使う。過ぎた日程は fixture に過去の日程の variant を足す
 - Discord の Bot: 提出の数え方を変えるので、リリースのときに Bot のデプロイも要る
 - リモートの DB への適用: この計画では適用せず、リリースのときにアプリより先に適用する。種類・列・関数を足すだけで、確定の RPC も引数は変えないので、今の本番のコードは動く

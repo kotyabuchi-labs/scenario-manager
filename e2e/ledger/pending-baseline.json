@@ -1048,6 +1048,15 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/components/elements/modal/modal.tsx#Modal/rootProps/onOpenChange",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/components/elements/scroll-area/scroll-area.tsx#ScrollArea",
         "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
         "occurrence": 0

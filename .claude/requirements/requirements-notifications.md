@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」「ヘッダーの通知を確認できないとき」ボードと、全画面のヘッダーの簡易通知）
-- 関連する計画: notifications（3324cf67）
+- 関連する計画: notifications（3324cf67）、session-member-changes（0038a83d）
 
 ## 1. 目的
 
