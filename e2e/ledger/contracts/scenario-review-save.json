@@ -55,11 +55,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "createReviewAction。利用者JWTの本人のレビューだけを書き、未ログインでは「ログインが必要です」で拒否してレビューもプレイ済みも変えず、再検証も呼ばない。",
+        "expectation": "createReviewAction。利用者JWTの本人のレビューだけを書き、未ログインでは「ログインが必要です」で拒否してレビューもプレイ済みも変えず、再検証も呼ばない。投稿者が GM か確定した PL として遊び終えた、そのシナリオのセッション以外に結び付けた投稿も拒否し、何も保存しない。",
         "basis": [
           "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
-          "src/app/(main)/scenarios/[id]/adapter.ts"
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/20261225130000_guard_review_session.sql"
         ],
         "executions": [
           {
@@ -389,13 +390,26 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "未ログインは42501で拒否し、レビューもプレイ済みも保存しない。",
+        "expectation": "未ログインは42501で拒否し、レビューもプレイ済みも保存しない。投稿者が GM か確定した PL として遊び終えた、そのシナリオのセッション以外に結び付けた投稿も拒否し、何も保存しない。",
         "basis": [
           ".claude/requirements/requirements-scenarios-review.md",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
-          "supabase/migrations/20261225120000_create_review.sql"
+          "supabase/migrations/20261225120000_create_review.sql",
+          "supabase/migrations/20261225130000_guard_review_session.sql"
         ],
         "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
           {
             "profile": "integration",
             "project": "integration",

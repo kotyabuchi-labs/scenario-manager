@@ -9,24 +9,23 @@ import { useQueryClient } from '@tanstack/react-query';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { scenarioListKeys } from '../../listQuery';
 import {
   createReviewAction,
   deleteReviewAction,
   updateReviewAction,
-} from '../actions';
+} from '@/app/(main)/scenarios/[id]/actions';
 import {
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_DELETE_UNKNOWN_MESSAGE,
   REVIEW_SAVE_FAILED_SUMMARY,
   REVIEW_SAVE_UNKNOWN_MESSAGE,
-} from '../messages';
+} from '@/app/(main)/scenarios/[id]/messages';
 import {
   parseReviewDraft,
   type ReviewDraft,
   type ReviewFormValues,
-} from '../schema';
-
+} from '@/app/(main)/scenarios/[id]/schema';
+import { scenarioListKeys } from '@/app/(main)/scenarios/listQuery';
 import {
   createLoginExpiredRequest,
   useAuthPrompt,
@@ -40,27 +39,32 @@ import {
   saveFailureMessage,
 } from '@/lib/saveFailureMessage';
 
+import type { ReviewWithUser } from '@/app/(main)/scenarios/[id]/interface';
+import type { ReviewChange } from '@/app/(main)/scenarios/[id]/reviewChange';
 import type { Result } from '@/types/result';
-import type { ReviewWithUser } from '../interface';
-import type { ReviewChange } from '../reviewChange';
 
 type OwnReviewOptions = {
   /** フォームの送信のボタン */
   submitRef: RefObject<HTMLButtonElement | null>;
   scenarioId: string;
+  /** 投稿するレビューに結び付けるセッション */
+  sessionId?: string | undefined;
   /** レビューの一覧を読み込めたか。読み込めなかったときはフォームを出せない */
   isLoaded: boolean;
   currentUserId: string | undefined;
   /** 開いたときに投稿済みだったか。確かめられなかったときは null */
   hasOwnReview: boolean | null;
   isPlayed: boolean | null;
-  reviews: ReviewWithUser[];
+  /** 読み込んだレビュー。自分のものがあるかを見る */
+  reviews: Pick<ReviewWithUser, 'userId'>[];
   pendingChange: ReviewChange | null;
   previewChange: (change: ReviewChange) => void;
   saveChange: (change: ReviewChange) => void;
   /** 保存を待つ間、プレイ済みにした表示にする */
   onMarkPlayed: () => void;
 };
+
+type EditableReview = Pick<ReviewWithUser, 'userReviewId'> & ReviewFormValues;
 
 /** 開いているダイアログ。played はフォームの上に重ねる */
 type OwnReviewDialog =
@@ -95,6 +99,7 @@ const settle = async (
 export const useOwnReview = ({
   submitRef,
   scenarioId,
+  sessionId,
   isLoaded,
   currentUserId,
   hasOwnReview,
@@ -175,7 +180,7 @@ export const useOwnReview = ({
         ...values,
         userReviewId,
         scenarioId,
-        sessionId: null,
+        sessionId: sessionId ?? null,
         userId,
         createdAt: now,
         updatedAt: now,
@@ -196,6 +201,8 @@ export const useOwnReview = ({
     const userReviewId = form.userReviewId ?? ulid();
     const change = createChange(userReviewId, values, currentUserId);
     setError(null);
+    // ダイアログのフォームは閉じると外れるので、失敗して開き直したときに戻す内容を残す
+    setForm((current) => ({ ...current, values }));
     setDialog(null);
     startTransition(async () => {
       previewChange(change);
@@ -204,7 +211,11 @@ export const useOwnReview = ({
       const result = await settle(
         isEditing
           ? updateReviewAction(target, values)
-          : createReviewAction(target, values, isPlayedMarked),
+          : createReviewAction(
+              { ...target, sessionId },
+              values,
+              isPlayedMarked,
+            ),
       );
       if (result?.success) {
         saveChange(change);
@@ -234,6 +245,12 @@ export const useOwnReview = ({
     const { userReviewId } = dialog;
     const change: ReviewChange = { type: 'delete', userId: currentUserId };
     clearOperation(deleteOperation);
+    // 削除したあとに書くフォームへ、前の内容を残さない
+    setForm(({ formKey }) => ({
+      formKey: formKey + 1,
+      userReviewId: null,
+      values: EMPTY_VALUES,
+    }));
     setDialog(null);
     startTransition(async () => {
       previewChange(change);
@@ -276,7 +293,7 @@ export const useOwnReview = ({
       rating,
       openComment,
       spoilerComment,
-    }: ReviewWithUser) => {
+    }: EditableReview) => {
       if (isPending) return;
       openForm({
         userReviewId,
@@ -287,6 +304,7 @@ export const useOwnReview = ({
       if (!isPending) setDialog({ type: 'delete', userReviewId });
     },
     submit: (values: ReviewFormValues) => {
+      if (isPending) return;
       if (isNil(form.userReviewId) && isPlayed !== true) {
         setDialog({ type: 'played', values });
         return;

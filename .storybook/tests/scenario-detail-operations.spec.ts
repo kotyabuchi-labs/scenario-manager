@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import type { Locator, Page } from '@playwright/test';
+import { expectStarsUnchangedByPointer } from './readOnlyStars';
+
+import type { Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
 const mobile = { width: 390, height: 844 };
@@ -20,16 +22,6 @@ const openStory = async (
 
 const section = (page: Page, name: string) =>
   page.getByRole('region', { name, exact: true });
-
-/** 星に触れて離しても、評価の表示が変わらないことを確かめる。 */
-const expectStarsUnchangedByPointer = async (stars: Locator) => {
-  const before = await stars.innerHTML();
-  // 読み取り専用の星は disabled なので、操作できるかの待ちを省いて指す。
-  await stars.locator('button').first().hover({ force: true });
-  expect(await stars.innerHTML()).toBe(before);
-  await stars.page().mouse.move(0, 0);
-  expect(await stars.innerHTML()).toBe(before);
-};
 
 test(
   'シナリオ詳細の見出しで、募集の作成・編集・配布ページへ進み、お気に入り・プレイ済みを切り替えられる',

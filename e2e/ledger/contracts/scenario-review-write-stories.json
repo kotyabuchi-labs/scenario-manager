@@ -82,7 +82,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:b98e59285f04a057b059d0acc95ce0fcf7239c23cea6fecdc3fe28687a7dc83c",
+    "target": "surface:21942c7e6b0ce5c0d69ec670154a715d48e953a1ae3449b3e8b203620b827ff8",
     "classification": "support",
     "requirements": [
       {
@@ -107,7 +107,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:ae12a6568bda0484d747c19d1f83833c83d7bf3c9bd5a64e03c7845c42a4ca14",
+    "target": "surface:7b816acd49c1ef68c7ece01366a6fd130c17f6e6577d96368eab427d694ba084",
     "classification": "support",
     "requirements": [
       {
@@ -132,7 +132,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:fc04826b945a3cf1d2d42d1a4fdfe5e00217b0b06d621f899a76b77dac8dbd23",
+    "target": "surface:493a23a332594393b210dfa406c9bf9cf833ca9d607ff75f1391b4e47b87a6e3",
     "classification": "support",
     "requirements": [
       {
@@ -157,7 +157,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:694f45da8b349d2bd858d10a36c501c637f11a3cbd0548a452d6a53d635fb5aa",
+    "target": "surface:54b2512c5a417569cdbacdeced68db0f0ef33a2455361dac018e851e71ea6736",
     "classification": "support",
     "requirements": [
       {
@@ -182,7 +182,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:80f51d0c8445840c57c1d1614370d2052ec045c64656298525e9dc75ccb7a7a3",
+    "target": "surface:ba9870124979cb41ddb0f1aab9ed8bedc0c676a4c3698e589f12e01353a95304",
     "classification": "support",
     "requirements": [
       {
@@ -207,7 +207,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:2cf9d5d57666d235888c9856c0459a669416abf89f5532577543c96b8e33e637",
+    "target": "surface:d0aa7ea269d5d74372f8f129773bc2b545d6db090a8b0be60cc1163e8d2e63e6",
     "classification": "support",
     "requirements": [
       {
@@ -232,7 +232,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:e7f3c37c73ca6afcbf50cf8a15dec1938325e5bca5084665787ad1dce552dec3",
+    "target": "surface:56e2992e98ed2092b49290b60fd798bf9ef6258039cada21c40a0be48019f5cf",
     "classification": "support",
     "requirements": [
       {
@@ -257,7 +257,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:914f2a5051a3b48d4ce1cb076e7310cdefce816ce1c00324fb0b5dfec13bccdc",
+    "target": "surface:76e2e9efc0bd20f63f679a42936b4ba1d9d1100d8ab3733c411c57dd0ea3c236",
     "classification": "support",
     "requirements": [
       {
@@ -282,7 +282,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:23c422e5a95ed47e5ac10856b2ac791ff61e7cd449781670a9a5c84efd54c62d",
+    "target": "surface:958e9da58b6f1e71bf8d411bfdf5484aae58675f2bf1c3eec32c9f359fc46cd0",
     "classification": "support",
     "requirements": [
       {
@@ -307,7 +307,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:9fa2510053af88dce10eea46cd7958d4dc2f01d6e5bc0e9e22fb8f0844058e15",
+    "target": "surface:0ed1009029adf9844a440adaa3c796cbf2bc17554264ce20f7597cc4d94978fe",
     "classification": "support",
     "requirements": [
       {
@@ -332,7 +332,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:b0d0367ce0bf7769f0a190d913765fd10ae3c062f95f15220e9f2ff21ad4073d",
+    "target": "surface:6a26095cc50ea86f75cda8271378735a09e1b8edd9771c5a46bd56b385507379",
     "classification": "support",
     "requirements": [
       {
@@ -357,7 +357,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:17a5be8a48e9cc12d2310bd9d129c674fd400cf54c09f3aec89d811d5b0f30df",
+    "target": "surface:fac60ccbb70d12634504341eb7948322c2d76edff70d770395469ccd7b8e467b",
     "classification": "support",
     "requirements": [
       {
@@ -382,7 +382,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:cb1907857251b5b33f99eafac9e1069c5084566189311ba018c661167aa37bae",
+    "target": "surface:2d26c136df6b07fd18e8a91b0a3a3fc49019cbfd8bd8e203fb943b3370dc417b",
     "classification": "support",
     "requirements": [
       {
@@ -407,7 +407,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:2a847053f65f90cbec7ab5226decf957bf6170f2dbbbf73bb7a08b489509a4f8",
+    "target": "surface:64beb58ef1095814d1cbf54b1c9c90eb9765ab9b632af0ab68fe33daaeca96a0",
     "classification": "support",
     "requirements": [
       {
@@ -432,7 +432,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:74f14c329a8160419e0c2545fe1e8e017b4ad8ed64ea5ef8ef47c7618446c107",
+    "target": "surface:17c548850d88028470f8981a6a9ee995e9830a42306be585bc8a6570cf50c132",
     "classification": "support",
     "requirements": [
       {
@@ -464,6 +464,31 @@
         "aspect": "render",
         "layers": ["storybook"],
         "expectation": "1920pxのシナリオ詳細Storyで投稿したあと、レビューのフォームが閉じ終わると、投稿したレビューにフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-review-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5213eb7076810554f447e5fc7b7b920d6a4f09c5145bcd2d43984aa1de662c25",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでプレイ済みにするかを選んで確認が閉じ終わると、確認もフォームも残らず、投稿したレビューへフォーカスが移る。",
         "basis": [
           "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
           ".storybook/tests/scenario-review-write.spec.ts"

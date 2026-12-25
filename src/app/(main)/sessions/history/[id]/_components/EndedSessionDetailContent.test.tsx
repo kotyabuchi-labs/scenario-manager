@@ -41,6 +41,7 @@ const view = {
   ],
   viewerRole: 'PLAYER',
   currentUserId: 'player',
+  ownReview: null,
 } satisfies EndedSessionView;
 
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -131,13 +132,7 @@ describe('EndedSessionDetailContent', () => {
     expect(screen.getByText('あなたが主催')).toBeVisible();
     expect(screen.queryByText(/あなたは/)).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/振り返りメモ|^結果$|シナリオのレビュー|目次|GMメモ/),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('navigation', { name: /目次/ }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /編集|レビュー.*投稿/ }),
+      screen.queryByText(/振り返りメモ|^結果$|GMメモ/),
     ).not.toBeInTheDocument();
   });
 

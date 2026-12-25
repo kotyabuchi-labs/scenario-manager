@@ -53,6 +53,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'scenario-review-sort': { anonymous: 'anonymous' },
   'scenario-review-post': { 'confirmed-player': 'confirmed-player' },
   'scenario-review-post-atomic': { 'confirmed-player': 'confirmed-player' },
+  'scenario-review-session-link': { 'confirmed-player': 'confirmed-player' },
   'scenario-review-edit-delete': { 'confirmed-player': 'confirmed-player' },
   'scenario-review-save-validation': { 'confirmed-player': 'confirmed-player' },
   'scenario-review-save-guest': { anonymous: 'anonymous' },

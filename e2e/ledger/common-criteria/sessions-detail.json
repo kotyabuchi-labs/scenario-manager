@@ -3164,5 +3164,19 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "surface:9ed6b13e841c95a98a7c77d5025985f729e27f199728bcb57aec5e0e40c67571",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:433b0d92d3e667c02a5d1dbee7ab83e19cad800af6df49213a19e8b3f3cf9d6e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx"
+    }
   }
 ]

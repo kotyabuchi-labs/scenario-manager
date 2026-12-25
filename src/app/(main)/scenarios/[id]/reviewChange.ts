@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import type { ReviewPage, ReviewWithUser } from './interface';
+import type { ReviewPage, ReviewWithUser, UserReview } from './interface';
 import type { ReviewFormValues } from './schema';
 
 /** 自分のレビューへの操作。1人が1つのシナリオに持つレビューは1件なので、投稿者で見分ける。 */
@@ -8,6 +8,16 @@ type ReviewChange =
   | { type: 'create'; review: ReviewWithUser }
   | { type: 'update'; userId: string; values: ReviewFormValues }
   | { type: 'delete'; userId: string };
+
+/** 自分のレビュー1件に、操作の結果を反映する。 */
+export const applyOwnReviewChange = (
+  review: UserReview | null,
+  change: ReviewChange,
+): UserReview | null => {
+  if (change.type === 'create') return change.review;
+  if (change.type === 'delete' || isNil(review)) return null;
+  return { ...review, ...change.values };
+};
 
 /**
  * 読み込んだページに、操作の結果を反映する。

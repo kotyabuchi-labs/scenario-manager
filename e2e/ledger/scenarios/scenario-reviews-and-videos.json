@@ -521,6 +521,42 @@
         "satisfies": ["scenarios.review.post-with-played-atomic"]
       },
       {
+        "caseId": "scenario-review-session-link",
+        "title": "レビューは、GM か PL として遊び終えた、そのシナリオのセッションにだけ結び付けられる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createReviewAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:create_review",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.access.session-link"]
+      },
+      {
         "caseId": "scenario-review-edit-delete",
         "title": "自分のレビューの編集と削除を保存し、ほかのレビューは変えない",
         "status": "implemented",

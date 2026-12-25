@@ -1,13 +1,22 @@
+'use client';
+
+import { useId, useRef } from 'react';
 import { isNil } from 'ramda';
 
 import { SessionDetailBackLink } from '../../../[id]/_components/SessionDetailBackLink';
 import { SessionDetailFrame } from '../../../[id]/_components/SessionDetailFrame';
 import { StatTiles } from '../../../[id]/_components/SessionStats/StatTiles';
+import * as detailStyles from '../../../[id]/styles';
+import { ENDED_SESSION_SECTIONS } from '../sections';
 import { CompanionsSection } from './CompanionsSection';
 import { EndedSessionHeader } from './EndedSessionHeader';
 import { PlayedScenarioCard } from './PlayedScenarioCard';
+import { SessionReviewSection } from './SessionReviewSection';
+import { SessionReviewUnavailable } from './SessionReviewUnavailable';
 
+import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { getParticipantRoleLabel } from '@/components/blocks/ParticipantRoleBadge/labels';
+import { SectionToc } from '@/components/blocks/SectionToc';
 import { LinkButton } from '@/components/elements/link-button';
 import { ParticipantTypes, SessionPhases } from '@/db/enum';
 import { formatMinutesToHours, formatPlaytime } from '@/lib/formatters';
@@ -21,8 +30,18 @@ type EndedSessionDetailContentProps = { view: EndedSessionView };
 export const EndedSessionDetailContent = ({
   view,
 }: EndedSessionDetailContentProps) => {
-  const { gameSessionId, sessionPhase, schedule, scenario, participants } =
-    view;
+  const {
+    gameSessionId,
+    sessionPhase,
+    schedule,
+    scenario,
+    participants,
+    currentUserId,
+    ownReview,
+  } = view;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const tocTitleId = useId();
+  const hasReviewSection = !isNil(ownReview);
   const duration =
     sessionPhase === SessionPhases.COMPLETED.value
       ? schedule?.durationMinutes
@@ -47,13 +66,35 @@ export const EndedSessionDetailContent = ({
     <SessionDetailFrame
       asideBelowContent
       backBar={<SessionDetailBackLink hideInTwoPane />}
-      intro={<EndedSessionHeader view={view} />}
+      mobileToc={
+        hasReviewSection ? (
+          <BrowsePanelToc
+            sections={ENDED_SESSION_SECTIONS}
+            titleRef={titleRef}
+          />
+        ) : null
+      }
+      intro={<EndedSessionHeader view={view} titleRef={titleRef} />}
       aside={
         <>
           <PlayedScenarioCard scenario={scenario} />
           <LinkButton href={`/sessions/${gameSessionId}`} variant="outline">
             セッション詳細を開く
           </LinkButton>
+          {hasReviewSection ? (
+            <div className={detailStyles.detailAsideContents}>
+              <div>
+                <h2 id={tocTitleId} className={detailStyles.detailTocTitle}>
+                  目次
+                </h2>
+                <SectionToc
+                  sections={ENDED_SESSION_SECTIONS}
+                  appearance="rows"
+                  ariaLabelledBy={tocTitleId}
+                />
+              </div>
+            </div>
+          ) : null}
         </>
       }
     >
@@ -83,8 +124,19 @@ export const EndedSessionDetailContent = ({
       />
       <CompanionsSection
         participants={participants}
-        currentUserId={view.currentUserId}
+        currentUserId={currentUserId}
       />
+      {ownReview === 'unavailable' ? <SessionReviewUnavailable /> : null}
+      {isNil(ownReview) ||
+      ownReview === 'unavailable' ||
+      isNil(scenario) ||
+      isNil(currentUserId) ? null : (
+        <SessionReviewSection
+          scenarioId={scenario.scenarioId}
+          currentUserId={currentUserId}
+          ownReview={ownReview}
+        />
+      )}
     </SessionDetailFrame>
   );
 };

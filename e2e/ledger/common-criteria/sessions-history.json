@@ -850,5 +850,711 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/blocks/FilterSheet/FilterSheet.tsx"
     }
+  },
+  {
+    "target": "surface:e082a0fad1f8aab13862a74b2e89b22915eda80bcfff29ea49c9b165ee27902d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:fcd3f6445257fbdccb2c1530a2f70ed8aca402b8e7164f8a3810ee02eded829f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:98613b51ac31b26d76a898de7963d44fa6234451a96b586d7804af5eb2ea541d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:f9dc58857e4f7ab4d4793f0899b36f67d0a760893e5386d66cea16e1b7c6f7d2",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/ReviewForm.tsx"
+    }
+  },
+  {
+    "target": "surface:154ac13b4a7497d42ba165aa90267215bd2e851c6122cc7617bad56d1fbf2092",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文が入力欄の下に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-review-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、評価と2つの感想を残した入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-review-submit-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、先に出したレビューが消えて入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-review-submit-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "session-review-submit-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-submit-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-submit-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:65981b23facdd465da29285a890c4f5540dcee79fda62334f1127ba5e1881d9b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/rating/rating.tsx"
+    }
+  },
+  {
+    "target": "surface:20264648e9dadd0ffedef30ed95d58ac653c9bf9af887671db70c020e93765f1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:f13e8757fbb8583c95531fb8b3e6f54dd5ae4e33552d21641d4cba3bf83abdcf",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:6123b296938046262a0b477a4fba65d0a02de73f345f579865624bee0f6f48ee",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:40a04176d4b45aca382dededda422d27f8706b14409c35ea670e890ce989d61a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/PlayedConfirmDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:537923268b9ab5e3a85b0b5a513a119632cb1800e2376a3984a9205affc9683c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ReviewEditor/PlayedConfirmDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:0ddb1fd2d951aa9e0c5f613690892e285fd3a42a42ab36a245ddf1067ea9bcd3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:d19a2afd32abc32b10a85a82db46f655f1526e62e533f411ce388d7928505704",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文が入力欄の下に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、評価と2つの感想を残した入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、先に出したレビューが消えて入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-unplayed-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:730f7c99f87938191b6d5adaae84adbafc44e9e364e89aeaa7cb11ca7bf488b1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文が入力欄の下に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、評価と2つの感想を残した入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、先に出したレビューが消えて入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-post-played-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:57418cfa022a5f1c914bab7c8cd0dc78e99ec4540c449c299e75d7b87c03f10d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:89f6d372026f8f78c348b0502ba5cb16c3f6fe9b168aa74780b709714becceb7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:dfa9692ed9a082cfddca4d587818738ad7e2d45e013ba7e40ce8b9f765072891",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:b22aee355a60f886624e9b2ed636426b05f8f3fb2aa759ec612ae53243d401b2",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:6d16e82a467c3102b5e637afdc36ee0e32f1daa6915ed31cd37750f4dd067c6e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:24d1bacc87c78c347793608dda7dca119d0e3aa5a8c059c2009894e2b27b6616",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、失敗の文が画面上部の読み上げの領域（aria-live）に出る",
+            "evidence": [
+              {
+                "unit": "session-review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のダイアログで削除を確定するだけで、入力を送らない",
+          "reference": "src/components/blocks/ReviewEditor/useOwnReview.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で削除に失敗すると、ログインの案内ではなく、削除できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-review-delete-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、元のレビューの表示に戻る",
+            "evidence": [
+              {
+                "unit": "session-review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-review-delete-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "レビューを保存・削除する操作で、読み込みをしない。自分のレビューの読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、削除できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "session-review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、削除できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-review-delete-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:e198fd76066b5f496059ab6671b0661ae883f7fa0e80530bffd29e1aa5412d0a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionReviewSection.tsx"
+    }
+  },
+  {
+    "target": "surface:78dd79de403560de70e965f4c307c803bd5d4dc2a2813611e7da30447f6290c1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:20d4739be593938dcbfdcd620bc7e2ed0f145f10da870ec74e6f66869210e33f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:de4f8b085475542f0a1b78953cf9ffae7e2fbd95cfb77f9631e3586286757581",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx"
+    }
+  },
+  {
+    "target": "surface:0f9b221a1b3f41f16c08cc64cfa36e3467dd0387459fc7311003f51f32632c3b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx"
+    }
+  },
+  {
+    "target": "surface:a8633db77a1b9798c655ed2d6ebd15b7b53d907bd96bee770ddc4108adefd5bf",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:16bc7ba0f610ca10f5132e806a9d15d005ff9f5ae1d5e03167e1084fc2240082",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
   }
 ]
