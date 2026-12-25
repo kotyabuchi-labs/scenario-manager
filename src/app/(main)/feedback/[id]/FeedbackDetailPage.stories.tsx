@@ -1,3 +1,4 @@
+import { RetryRecovers } from '../../../../../.storybook/components/RetryRecovers';
 import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
   mockComments,
@@ -194,6 +195,33 @@ export const ListRecoversOnRetry: Story = {
 
 const mobileGlobals = {
   viewport: { value: 'smartphone390', isRotated: false },
+};
+
+export const PartsLoadError: Story = {
+  name: '一部の取得失敗から再試行',
+  args: { feedback: mockFeedbackDetail },
+  render: (args) => (
+    <RetryRecovers
+      failed={
+        <FeedbackDetail
+          {...args}
+          feedback={{
+            ...args.feedback,
+            comments: null,
+            hasVoted: null,
+            mergedFeedbacks: null,
+          }}
+        />
+      }
+      recovered={<FeedbackDetail {...args} />}
+    />
+  ),
+};
+
+export const PartsLoadErrorMobile: Story = {
+  ...PartsLoadError,
+  name: '一部の取得失敗から再試行（スマホ）',
+  globals: mobileGlobals,
 };
 
 export const Mobile: Story = { name: 'スマホ', globals: mobileGlobals };

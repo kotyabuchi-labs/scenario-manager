@@ -4,6 +4,7 @@ import { isNil } from 'ramda';
 import { USER_VALUE_SELECTOR } from './describeElement';
 import { DIALOG_SELECTOR } from './findElementAt';
 import { readUsedFontCss } from './readUsedFontCss';
+import { waitForSettledStyle } from './waitForSettledStyle';
 
 type Size = { width: number; height: number };
 
@@ -46,6 +47,7 @@ export const drawElement = async (
   size: Size,
 ): Promise<HTMLCanvasElement> => {
   const fontCss = await readUsedFontCss(element);
+  await waitForSettledStyle(element);
   const canvas = await domToCanvas(
     element instanceof SVGSVGElement ? copyIcon(element, size) : element,
     {

@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
+import {
+  mockFeedbackDetail,
+  mockMergedFeedbacks,
+} from '../../__mocks__/feedbackDetailMocks';
 import { MergedFeedbacks } from './MergedFeedbacks';
 
 const listQuery = '?category=FEATURE&sort=newest';
@@ -26,9 +29,9 @@ describe('統合された投稿', () => {
     const section = screen.getByRole('region', { name: '統合された投稿' });
     const links = within(section).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(
-      mockFeedbackDetail.mergedFeedbacks.map(({ title }) => title),
+      mockMergedFeedbacks.map(({ title }) => title),
     );
-    for (const { feedbackId, title } of mockFeedbackDetail.mergedFeedbacks) {
+    for (const { feedbackId, title } of mockMergedFeedbacks) {
       expect(
         within(section).getByRole('link', { name: title }),
       ).toHaveAttribute('href', `/feedback/${feedbackId}${listQuery}`);

@@ -144,5 +144,9 @@
   {
     "id": "feedback-element",
     "actors": ["creator-only", "outsider", "moderator"]
+  },
+  {
+    "id": "user-detail-stories",
+    "actors": []
   }
 ]

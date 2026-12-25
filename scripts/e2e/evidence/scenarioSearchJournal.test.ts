@@ -62,6 +62,11 @@ const resources = (): FixtureResource[] => [
     userId: actor('keeper-only').appUserId,
   },
   {
+    kind: 'session_links',
+    id: '01C00000000000000000000001',
+    sessionId: SESSION,
+  },
+  {
     kind: 'game_schedule_time_blocks',
     id: '01B00000000000000000000001',
     sessionId: SESSION,
@@ -72,6 +77,12 @@ const resources = (): FixtureResource[] => [
     id: '01A00000000000000000000001',
     sessionId: SESSION,
     userId: actor('keeper-only').appUserId,
+  },
+  {
+    kind: 'notifications',
+    id: '00000000-0000-4000-8000-0000000000a1',
+    recipientId: actor('keeper-only').appUserId,
+    actorId: actor('confirmed-player').appUserId,
   },
 ];
 
@@ -106,7 +117,7 @@ const codes = (
 };
 
 describe('シナリオ検索fixtureのjournalの照合', () => {
-  it('複数のシナリオ・タグ・利用者の設定行・セッション・日程を持つ記録を通す', () => {
+  it('複数のシナリオ・タグ・利用者の設定行・セッション・日程・通知を持つ記録を通す', () => {
     expect(codes()).toEqual([]);
   });
 
@@ -141,6 +152,17 @@ describe('シナリオ検索fixtureのjournalの照合', () => {
     [
       '作成者以外のシナリオを持つ',
       [...resources(), scenario('01M00000000000000000000003', 'outsider')],
+    ],
+    [
+      '使わない種類の行を持つ',
+      [
+        ...resources(),
+        {
+          kind: 'feedbacks',
+          id: '01F00000000000000000000001',
+          userId: actor('outsider').appUserId,
+        },
+      ],
     ],
     [
       '作成者以外のセッションを持つ',

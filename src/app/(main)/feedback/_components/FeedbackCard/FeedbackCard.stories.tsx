@@ -37,6 +37,11 @@ export const OwnPost: Story = {
   },
 };
 
+export const Closed: Story = {
+  name: '完了（投票できない）',
+  args: { feedback: { ...exampleFeedback, status: 'DONE' } },
+};
+
 export const LongText: Story = {
   name: '長い文',
   args: {

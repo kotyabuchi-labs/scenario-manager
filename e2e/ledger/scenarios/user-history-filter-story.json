@@ -1,0 +1,40 @@
+[
+  {
+    "scenarioId": "user-history-filter-story",
+    "title": "利用者のページの遊んだセッションの絞り込み",
+    "cases": [
+      {
+        "caseId": "storybook-user-history-role-filter",
+        "title": "遊んだセッションの役割は、矢印キーだけでも、押しても選べる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "user-detail-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:096f820749eeaf298216a177ec84dfe56a5689d77409d58b0c27b14def9e9858",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

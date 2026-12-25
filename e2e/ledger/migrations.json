@@ -807,6 +807,17 @@
       "legacy": []
     },
     {
+      "base": "28f647e20b02663766017886508e9a05f06e2509",
+      "policy": [
+        {
+          "deltaId": "458491710224a8f77f35e7942ac7d26daddb1a11729bfc1a02c80a2d7b2fea11",
+          "reason": "参加者とリンクの行もセッションの閲覧の範囲に合わせたので、その期待と、辞退したあとの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224140000_restrict_session_children_to_visible_sessions.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "4b818067e2c4fb07a6daf9b8c909fe28dc468b11",
       "policy": [
         {
@@ -1249,6 +1260,22 @@
           "deltaId": "e1c1c75e719e1028af7088939d6454c9ee83dceee3a4f49e48677a23f93e8886",
           "reason": "投票ボタンの描画の契約に、押せる範囲の大きさの期待と、それを測る実行を書き足した。今ある期待と実行はそのまま残し、確かめる範囲を狭めていない。",
           "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
+      "base": "d1146046525521b79a9d69e362608954a7f39c7c",
+      "policy": [
+        {
+          "deltaId": "9d4d51320d9f2f96f17b7b97aee0fb07db00f16c25b6388352e11dbdd865551e",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
+        },
+        {
+          "deltaId": "f7bfbaf3d695f03de858633bc80fdb703900b1a7f84176306125c9c69e9ce98f",
+          "reason": "終わった投稿（完了・対応しない・重複）への投票と取り消しを拒否する期待と、それを投稿者でない利用者で確かめる実行を書き足した。今ある期待と実行は残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts"
         }
       ],
       "legacy": []
