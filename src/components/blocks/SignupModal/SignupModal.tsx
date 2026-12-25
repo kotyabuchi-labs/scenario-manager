@@ -17,6 +17,7 @@ import { signupFormSchema, signupStep2Schema } from './schema';
 import * as styles from './styles';
 
 import { DiscordDmExplanation } from '@/components/blocks/DiscordDmConsent';
+import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
 
@@ -41,14 +42,19 @@ type SignupModalProps = {
   defaultFavoriteScenarios?: string;
 };
 
-const renderBasicFooter = (formId: string) => (
-  <Button
-    type="submit"
-    form={formId}
-    suffix={<ArrowRight size={16} aria-hidden />}
-  >
-    次へ
-  </Button>
+// 案内は、背の低い画面で本文と一緒に隠れないよう、本文ではなくボタンと同じフッターに置く
+const renderBasicFooter = (formId: string, policyNoteId: string) => (
+  <>
+    <PolicyNote id={policyNoteId} />
+    <Button
+      type="submit"
+      form={formId}
+      aria-describedby={policyNoteId}
+      suffix={<ArrowRight size={16} aria-hidden />}
+    >
+      次へ
+    </Button>
+  </>
 );
 
 /** 初回ログイン時のプロフィール設定を案内する。 */
@@ -75,6 +81,7 @@ export const SignupModal = ({
   const notificationHeadingRef = useRef<HTMLHeadingElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const formId = useId();
+  const policyNoteId = useId();
 
   const step1Form = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
@@ -191,7 +198,7 @@ export const SignupModal = ({
   const renderFooter = () => {
     switch (step) {
       case 1:
-        return renderBasicFooter(formId);
+        return renderBasicFooter(formId, policyNoteId);
       case 2:
         return (
           <SignupDetailsFooter

@@ -91,10 +91,10 @@ describe('SignupModal', () => {
         /^続けると、利用規約.*に同意したことになります/,
       );
       expect(
-        link.compareDocumentPosition(
-          screen.getByRole('textbox', { name: /^ユーザーID/ }),
-        ) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+        screen.getByRole('button', { name: '次へ' }),
+      ).toHaveAccessibleDescription(
+        /続けると、利用規約.*に同意したことになります/,
+      );
       expect(link).toHaveAttribute('href', '/terms');
       expect(link).toHaveAttribute('target', '_blank');
       await user.click(link);

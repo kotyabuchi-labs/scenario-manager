@@ -1,6 +1,7 @@
 import { css } from '@/styled-system/css';
 
 export const note = css({
+  w: 'full',
   color: 'text.secondary',
   fontSize: 'xs-plus',
   lineHeight: 'relaxed',
