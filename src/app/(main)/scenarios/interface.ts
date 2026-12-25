@@ -59,8 +59,11 @@ type SearchResult = {
   categoryCounts: ScenarioCategoryCounts;
 };
 
-// シナリオ作成入力
-type CreateScenarioInput = Omit<ScenarioFormValues, 'scenarioImage'>;
+// シナリオの登録と編集で保存する入力
+type ScenarioInput = Omit<ScenarioFormValues, 'scenarioImage'>;
+
+/** 編集の入力。keepsImage は、画面で画像を変えなかったこと（scenarioImageUrl は使わない）。 */
+type ScenarioUpdateInput = ScenarioInput & { keepsImage: boolean };
 
 type CardTag = Pick<Tag, 'tagId' | 'name' | 'color'>;
 
@@ -108,7 +111,8 @@ export type {
   ScenarioCategoryCount,
   ScenarioCategoryCounts,
   SearchResult,
-  CreateScenarioInput,
+  ScenarioInput,
+  ScenarioUpdateInput,
   ScenarioCardProps,
   ScenarioCardData,
   ScenarioListProps,

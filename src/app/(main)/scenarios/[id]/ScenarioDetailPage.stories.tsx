@@ -128,6 +128,10 @@ export const NoImage: Story = {
   name: '画像なし',
   args: detailStoryVariants.noImage,
 };
+export const Editable: Story = {
+  name: '編集できる利用者',
+  args: detailStoryVariants.editable,
+};
 export const NoReviews: Story = {
   name: 'レビューなし',
   args: detailStoryVariants.noReviews,
@@ -200,6 +204,11 @@ export const Mobile: Story = { name: 'スマホ', globals: mobileGlobals };
 export const MobileNoImage: Story = {
   name: '画像なし（スマホ）',
   ...NoImage,
+  globals: mobileGlobals,
+};
+export const MobileEditable: Story = {
+  ...Editable,
+  name: '編集できる利用者（スマホ）',
   globals: mobileGlobals,
 };
 export const MobileNoReviews: Story = {

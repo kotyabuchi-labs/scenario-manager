@@ -1,6 +1,10 @@
 import { isNil } from 'ramda';
 
-import { getScenarioReviewStats } from '../../../scenarios/[id]/adapter';
+import {
+  getOwnReview,
+  getScenarioReviewStats,
+  getUserScenarioPreference,
+} from '../../../scenarios/[id]/adapter';
 import { getSessionDetail } from '../../[id]/adapter';
 import { resolveSessionViewer } from '../../[id]/viewModel';
 
@@ -10,6 +14,7 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { getAppLogger } from '@/lib/logger';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { getFirstSessionSchedule } from '@/lib/sessionSchedule';
 import { ok } from '@/types/result';
@@ -17,9 +22,35 @@ import { ok } from '@/types/result';
 import type { Result } from '@/types/result';
 import type { EndedSessionView } from './interface';
 
+const logger = getAppLogger(['app', 'sessions']);
+
 type EndedSessionRoute =
   | { kind: 'redirect' }
   | { kind: 'view'; view: EndedSessionView };
+
+/** 自分のレビューと、投稿のときに確かめるプレイ済みを読み込む。 */
+const loadOwnReview = async (
+  scenarioId: string,
+  userId: string,
+  sessionId: string | undefined,
+): Promise<EndedSessionView['ownReview']> => {
+  const [review, preference] = await Promise.all([
+    getOwnReview(scenarioId, userId),
+    getUserScenarioPreference(scenarioId, userId),
+  ]);
+  if (!review.success) {
+    logger.error`過去のセッションの自分のレビューを取得できませんでした: ${review.error}`;
+    return 'unavailable';
+  }
+  if (!preference.success) {
+    logger.error`過去のセッションのプレイ済みを取得できませんでした: ${preference.error}`;
+  }
+  return {
+    review: review.data,
+    isPlayed: preference.success ? (preference.data?.isPlayed ?? false) : null,
+    sessionId,
+  };
+};
 
 /** 公開範囲を確認し、完了・中止のセッションの履歴詳細を組み立てる。 */
 export const loadEndedSessionView = async (
@@ -88,6 +119,21 @@ export const loadEndedSessionView = async (
       ? ParticipantTypes.KEEPER.value
       : (confirmedRole ?? (userRole === 'manager' ? 'host' : null));
 
+  const ownReview =
+    sessionPhase === SessionPhases.COMPLETED.value &&
+    !isNil(scenario) &&
+    !isNil(currentUserId) &&
+    !isNil(viewerRole)
+      ? await loadOwnReview(
+          scenario.scenarioId,
+          currentUserId,
+          viewerRole === ParticipantTypes.KEEPER.value ||
+            viewerRole === ParticipantTypes.PLAYER.value
+            ? session.gameSessionId
+            : undefined,
+        )
+      : null;
+
   const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
   const durationMinutes =
     sessionPhase === SessionPhases.COMPLETED.value &&
@@ -114,6 +160,7 @@ export const loadEndedSessionView = async (
       participants,
       viewerRole,
       currentUserId,
+      ownReview,
     },
   });
 };

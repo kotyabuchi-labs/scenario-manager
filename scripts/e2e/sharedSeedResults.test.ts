@@ -152,7 +152,7 @@ const withNote = (test: JSONReportTest) => {
     attempt.annotations = [{ type: 'issue', description: '#1' }];
 };
 
-describe('旧test公式JSON結果の照合', () => {
+describe('共有 seed の test の公式JSON結果の照合', () => {
   it('選んだ登録の成功を、現在の目録のfingerprintとともに返す', () => {
     const { value, report } = reportFor('chromium-auth');
     const results = parseSharedSeedProjectResults({ ...value, report });

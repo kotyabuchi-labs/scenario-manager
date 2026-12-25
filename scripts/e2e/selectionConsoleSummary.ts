@@ -16,7 +16,7 @@ export const selectionConsoleSummary = (
   ].sort(),
   noOp: result.noOp,
   // この方針は差分選択時の値。shadowで実行した事実とは区別する。
-  selectedLegacyPolicy: result.decision?.legacyPolicy ?? null,
+  selectedSharedSeedPolicy: result.decision?.sharedSeedPolicy ?? null,
   scope: {
     required: 'registered-cases',
     integrationLegacy: 'not-executed',

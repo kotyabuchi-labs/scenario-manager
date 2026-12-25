@@ -1,4 +1,5 @@
 import { AuthSessionMissingError } from '@supabase/supabase-js';
+import { QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
   cleanup,
@@ -25,6 +26,7 @@ import ScenarioNewError from '../error';
 import ScenarioNewPage from '../page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -82,12 +84,8 @@ const setUp = () => {
   signInWithOAuth.mockResolvedValue({ data: { url: null }, error: null });
   vi.mocked(adapter.getAllSystems).mockResolvedValue(ok(systems));
   vi.mocked(adapter.getAllTags).mockResolvedValue(ok(tags));
-  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
-    ok({ isDuplicate: false }),
-  );
-  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
-    ok({ isDuplicate: false }),
-  );
+  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(ok(null));
+  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(ok(null));
   vi.mocked(adapter.createScenario).mockResolvedValue(
     ok({ scenarioId: SCENARIO_ID }),
   );
@@ -107,8 +105,10 @@ const forEachCase = createForEachCase({ setUp, tearDown });
 const Providers = ({ children }: PropsWithChildren) => {
   return (
     <JotaiProvider>
-      <SystemMessage />
-      <AuthPromptProvider>{children}</AuthPromptProvider>
+      <QueryClientProvider client={createTestQueryClient()}>
+        <SystemMessage />
+        <AuthPromptProvider>{children}</AuthPromptProvider>
+      </QueryClientProvider>
     </JotaiProvider>
   );
 };
@@ -613,6 +613,61 @@ describe('登録の失敗', () => {
     expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
     expect(adapter.createScenario).not.toHaveBeenCalled();
   });
+});
+
+describe('登録済みのシナリオとの重複', () => {
+  const expectDuplicate = async (field: HTMLElement, message: string) => {
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(field).toHaveAccessibleDescription(message);
+    await waitFor(() => expect(field).toHaveFocus());
+    const link = screen.getByRole('link', { name: /登録済みのシナリオを見る/ });
+    expect(link).toHaveAttribute('href', '/scenarios/registered');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    expect(adapter.createScenario).not.toHaveBeenCalled();
+  };
+
+  it(
+    '名前が重なると、欄の下に理由と登録済みのシナリオへのリンクを出し、名前を直すと消える',
+    { meta: { criteria: ['scenarios.new.validation.duplicate-name'] } },
+    async () => {
+      vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
+        ok('registered'),
+      );
+      const user = await openForm();
+      await fillRequired(user);
+      await user.click(submit());
+      await expectDuplicate(
+        textbox('シナリオ名'),
+        '同じシステムに同名のシナリオが既に登録されています',
+      );
+
+      await user.type(textbox('シナリオ名'), '2');
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('link', { name: /登録済みのシナリオを見る/ }),
+        ).toBeNull(),
+      );
+    },
+  );
+
+  it(
+    '配布URLが重なると、配布URLの欄の下に理由と登録済みのシナリオへのリンクを出す',
+    { meta: { criteria: ['scenarios.new.validation.duplicate-url'] } },
+    async () => {
+      vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
+        ok('registered'),
+      );
+      const user = await openForm();
+      await fillRequired(user);
+      await user.type(textbox('配布URL'), 'https://booth.pm/items/1');
+      await user.click(submit());
+      await expectDuplicate(
+        textbox('配布URL'),
+        'この配布URLのシナリオは既に登録されています',
+      );
+    },
+  );
 });
 
 describe('登録のときのログイン切れ', () => {

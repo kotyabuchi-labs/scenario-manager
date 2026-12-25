@@ -1637,7 +1637,7 @@
       ]
     },
     {
-      "base": "84c526ec9f0bd6cb2f44a8b93526b77e7e566add",
+      "base": "937c48bbd13ab8099f30cbf58ab255e967b490dc",
       "policy": [
         {
           "deltaId": "fd69aaea8df02c80fd39dac9c66f1e42a431152aa3f37bb39a4428d0053a6be3",
@@ -1863,6 +1863,191 @@
           "deltaId": "f20c705ced48db9dd846d2619da9bd0a07310ab907858e2ddfc2c04e0394aace",
           "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
           "reference": "e2e/ledger/scenarios/session-journey.json"
+        }
+      ]
+    },
+    {
+      "base": "84c526ec9f0bd6cb2f44a8b93526b77e7e566add",
+      "policy": [
+        {
+          "deltaId": "7393e94853bef5fe8d67cee11d6422bc3e0057b11b09bf3ec7e06290e23962f9",
+          "reason": "未ログインの確認を登録のActionの中に移したので、根拠のファイルを差し替えた。期待の文章は変えていない。",
+          "reference": "src/app/(main)/scenarios/new/actions.ts"
+        },
+        {
+          "deltaId": "86f20e51e7d68dce02a0783d5c03e0bb592f50e7669fa987c07c9f2235e7851c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "cd19646cd9596f21ace04fd4980c6d1ae972a0216d884a5186c9dd42c1f6211c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "eb7619878910fdf7f7b0d83ef8ac16ce9a1eb23d38ee18ccfa13489f41448e09",
+          "reason": "重複の拒否に既にあるシナリオのIDを返すことと末尾の / を区別しないこと、失敗した登録の画像を消すことの期待を書き足し、根拠のファイル名の変更に合わせた。今までの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-create.json"
+        }
+      ]
+    },
+    {
+      "base": "8d977a7c7afd54ee3133861ab5bce8d83c1f24ed",
+      "policy": [
+        {
+          "deltaId": "c75d165e89378e617a35893dd2d5c1621a6bb6f2abe5ba8d8be763a6e2b05f42",
+          "reason": "レビューの削除が受け取るのはシナリオとレビューの ID だけで、形を確かめる入力が無いため、入力の検証を対象外にする。無い ID とほかの利用者のレビューの ID を拒否することは、統合テストが確かめる",
+          "reference": "e2e/ledger/contracts/scenario-review-save.json"
+        }
+      ]
+    },
+    {
+      "base": "aedb1b77c2849f161cc87896f05a8b46ad7a7942",
+      "policy": [
+        {
+          "deltaId": "15fdc9321d4d9703b2dc7c1b995d81dff23a480327bca0531d4285a675ad6c10",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        },
+        {
+          "deltaId": "23cd3d64cc99791075dd1f413250be46687838a655668030442c5d31a2f9db6a",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-review-write-stories.json"
+        },
+        {
+          "deltaId": "2720d6b4108420e52f009fc37a62d128c626995e41ee8531f54246695d2730aa",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（54b2512c）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでネタバレを含む感想に入力した内容が、確認から戻ったフォームに残り、投稿したレビューでは隠れている。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:54b2512c5a417569cdbacdeced68db0f0ef33a2455361dac018e851e71ea6736"
+        },
+        {
+          "deltaId": "50992b5631faf32996b10a2c1d8ec7cab8f91de865d76bda8578ef828606622f",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（958e9da5）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで「プレイ済みにして投稿」を押すと、確認とフォームが閉じ、投稿したレビューが先頭に出る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:958e9da58b6f1e71bf8d411bfdf5484aae58675f2bf1c3eec32c9f359fc46cd0"
+        },
+        {
+          "deltaId": "5721dca80ccd1a280785ebdab1c4dee65a63dc344288bd9c144372b5ce9d614f",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（21942c7e）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでフォームの「星4つ」を押すと選んだ状態になり、投稿したレビューに「評価 4 / 5」と出る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:21942c7e6b0ce5c0d69ec670154a715d48e953a1ae3449b3e8b203620b827ff8"
+        },
+        {
+          "deltaId": "5c2da4f4a9fcd58d344fe87e7e2b4ef0ba093c4032a27f91e4779b8eeec743a1",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（64beb58e）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除の確認で「削除する」を押すと、レビューが一覧から消える。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:64beb58ef1095814d1cbf54b1c9c90eb9765ab9b632af0ab68fe33daaeca96a0"
+        },
+        {
+          "deltaId": "5d9287127a9dbe97d78f94cc4de2045817b180f21d8fff8ea22cfd2e2eca02b2",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（1a05e2f6）へ付け替えた。確かめる内容は変えていない: 1920pxの本人のユーザー詳細Storyで書いたレビューに、投稿者（このページの本人）へのリンクを出さない。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d"
+        },
+        {
+          "deltaId": "6c57739f268aa88b053cdf5a8f48540be33465d800ebe2fe66a5f1b28838f3a3",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（17c54885）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除して確認が閉じたあと、同じ位置に来た次のレビューへフォーカスが移る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:17c548850d88028470f8981a6a9ee995e9830a42306be585bc8a6570cf50c132"
+        },
+        {
+          "deltaId": "707197b594de6bd6305512769032195008398caa8cbb180cc6cd9bc7147b3a66",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（7b816acd）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyで付けた評価は「評価を外す」で外れ、選んだ星が無くなる。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:7b816acd49c1ef68c7ece01366a6fd130c17f6e6577d96368eab427d694ba084"
+        },
+        {
+          "deltaId": "725fa80473c8915c17bcb50ce1fc83f3c5fbe477efb62148f0abcbb87ec284ca",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（493a23a3）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyで公開コメントに入力した内容が、投稿したレビューにそのまま出る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:493a23a332594393b210dfa406c9bf9cf833ca9d607ff75f1391b4e47b87a6e3"
+        },
+        {
+          "deltaId": "78f19c0b5d7378b8b0d4afa30cfbb0b335a28dfe4e186de091aa738cfcfaf7d8",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-review-write-stories.json"
+        },
+        {
+          "deltaId": "818f53a8a5a98f14a9a416e5a5bbacfff6fb219c8060faca9e65dc40b9f90baf",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（76e2e9ef）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyで「プレイ済みにせず投稿」を押すとダイアログが閉じ、投稿したレビューが先頭に出て、「レビューを書く」が消える。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:76e2e9efc0bd20f63f679a42936b4ba1d9d1100d8ab3733c411c57dd0ea3c236"
+        },
+        {
+          "deltaId": "81b3dc5f07eaa65af8583130319847959a89ee20cc6fb1e7af03785a68fc1f5e",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（4d1e3bbe）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでレビューの投稿者名が、その人のユーザー詳細へのリンクになっている。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:4d1e3bbea711af0f1ab6eb587a2d83d666f3231d688c5b8ebb26b250c23242cb"
+        },
+        {
+          "deltaId": "86fcf49b738054145898a38572f9b4a70897979115976c97bda9d5fcd2ec90d0",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（c6ccff18）へ付け替えた。確かめる内容は変えていない: 1920pxの本人のユーザー詳細Storyで書いたレビューに、レビューを隠す・戻すボタンを出さない。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:c6ccff1828e8d5d98fdca237783b9000afd42d04173d18952b5f67e3eae199ca"
+        },
+        {
+          "deltaId": "88041c2af910f69306c501f4d6001ad48644842e599d977e9068874e81455ddb",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（fac60ccb）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除の確認でEscapeを押すと確認が閉じ、レビューは残る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:fac60ccbb70d12634504341eb7948322c2d76edff70d770395469ccd7b8e467b"
+        },
+        {
+          "deltaId": "93d640594c52cb7c85bb519ae556f99b792e6189ae750bd6f306818653352d89",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（cb7f9e20）へ付け替えた。確かめる内容は変えていない: 1920pxの本人のユーザー詳細Storyで書いたレビューのシナリオ名が、そのシナリオの詳細へのリンクになっている。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:cb7f9e202a05721548e498329639f1ba83f9add8b52b958a588a2999b108ea24"
+        },
+        {
+          "deltaId": "9d9d56a83f212fbf4a2bc38dfbf6e657887af856e6d9ce62b7c82201f42fc799",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（56e2992e）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでプレイ済みの確認の「キャンセル」を押すと確認だけが閉じ、フォームから投稿し直せる。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:56e2992e98ed2092b49290b60fd798bf9ef6258039cada21c40a0be48019f5cf"
+        },
+        {
+          "deltaId": "a465b383156001f901fe5c477c4cc1c0dc39bc0e588032a1aff1f45a0704d1ac",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（ba987012）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでプレイ済みでないシナリオのフォームで「投稿する」を押すと、「プレイ済みにしますか？」の確認が開く。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:ba9870124979cb41ddb0f1aab9ed8bedc0c676a4c3698e589f12e01353a95304"
+        },
+        {
+          "deltaId": "c3defcc0a364c2b67d4b220eca597b74b10d83af290e428788ba2affa63aab8c",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-review-write-stories.json"
+        },
+        {
+          "deltaId": "c508bcb4a99f995ba71b9fe72a9a04866fabf8eb66d207c809d69712a032a8c6",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（6a26095c）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで自分のレビューの「削除」を押すと、「レビューを削除しますか？」の確認が開く。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:6a26095cc50ea86f75cda8271378735a09e1b8edd9771c5a46bd56b385507379"
+        },
+        {
+          "deltaId": "d0af2a0e04e0ab11449f64cb34e53995bb367bd837958ac0ab0224ee637a42e0",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "d919c39107551c47603bbdf7a615d6d8e4cce6150d3f27156fa39556954f7766",
+          "reason": "レビューを結び付けられるセッションを DB が確かめるようにしたため、GM か PL として遊び終えた同じシナリオのセッションに限ることを、期待と根拠に足した。元の期待は残している",
+          "reference": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts"
+        },
+        {
+          "deltaId": "da49b022a8eb004ebb3714a5a84714438cfc5067a752c655c042460e886e742b",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（d0aa7ea2）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでプレイ済みの確認でEscapeを押すと確認だけが閉じ、評価と感想を残したフォームに戻る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:d0aa7ea269d5d74372f8f129773bc2b545d6db090a8b0be60cc1163e8d2e63e6"
+        },
+        {
+          "deltaId": "dd5125447749dde2c91074082d72ef32bc4ce5fe06437477d0b2f3dc7b37b3da",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（0ed10090）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで自分のレビューの「編集」を押すと、いまの評価と感想が入ったフォームが開き、保存すると一覧の内容が変わる。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:0ed1009029adf9844a440adaa3c796cbf2bc17554264ce20f7597cc4d94978fe"
+        },
+        {
+          "deltaId": "e3961d96252701e3595d8fa5e0c46b71ea289da5e67a0c4a4111cba1605cbb92",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（b2a33c3f）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでほかの人のレビューの「非表示」を押すと、そのレビューが一覧から消える。",
+          "reference": "e2e/ledger/contracts/detail-panel-stories.json#surface:b2a33c3fbdd70ffcf77781abe65cc78d680296808c50295215019d94c1b2af02"
+        },
+        {
+          "deltaId": "ec4876e07291884950d7a2926b3de0cec826c246734de059ef4a56ff52e7206c",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "ecb5555ca4799ed988c1eed52f5d7f271e2aeb6dc1221a2cf2c0067a46a6b19e",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（2d26c136）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除の確認の「キャンセル」を押すと確認が閉じ、レビューは残る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:2d26c136df6b07fd18e8a91b0a3a3fc49019cbfd8bd8e203fb943b3370dc417b"
+        },
+        {
+          "deltaId": "ef288a6aca17e58d93969a52f988f8a2c79120a462f6977b7e1f14e908e784d0",
+          "reason": "レビューを結び付けられるセッションを DB が確かめるようにしたため、GM か PL として遊び終えた同じシナリオのセッションに限ることを、期待と根拠に足した。元の期待は残している",
+          "reference": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts"
+        },
+        {
+          "deltaId": "fd857b840ab2de4cfe39d408bd48f0daf9ffb9831ead9c19964be006138e1653",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（dc1e35c7）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでレビューに、いま開いているシナリオへのリンクを出さない。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:dc1e35c783ab469623b96ae8c2f94719bececdc2e4a32787657ba98a6bea3d1a"
         }
       ]
     }

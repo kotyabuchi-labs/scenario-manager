@@ -1195,6 +1195,18 @@ export type Database = {
         };
         Returns: undefined;
       };
+      create_review: {
+        Args: {
+          p_mark_played: boolean;
+          p_open_comment?: string;
+          p_rating?: number;
+          p_scenario_id: string;
+          p_session_id?: string;
+          p_spoiler_comment?: string;
+          p_user_review_id: string;
+        };
+        Returns: undefined;
+      };
       create_scenario: {
         Args: {
           p_author?: string;
@@ -1426,6 +1438,25 @@ export type Database = {
       set_current_user_discord_dm: {
         Args: { p_enabled: boolean };
         Returns: undefined;
+      };
+      update_scenario: {
+        Args: {
+          p_author?: string;
+          p_description?: string;
+          p_distribute_url?: string;
+          p_handout_type: Database['public']['Enums']['handout_type'];
+          p_keeps_image?: boolean;
+          p_max_player?: number;
+          p_max_playtime?: number;
+          p_min_player?: number;
+          p_min_playtime?: number;
+          p_name: string;
+          p_scenario_id: string;
+          p_scenario_image_url?: string;
+          p_scenario_system_id: string;
+          p_tag_ids?: string[];
+        };
+        Returns: string;
       };
     };
     Enums: {

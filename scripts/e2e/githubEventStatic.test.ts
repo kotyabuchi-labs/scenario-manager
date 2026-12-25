@@ -59,7 +59,7 @@ const createState = (): StaticState => ({
   inventory: inventoryFixture(),
   ledger: createLedgerFixture(),
   baseline: { schemaVersion: 1, items: [] },
-  legacy: {
+  discovered: {
     schemaVersion: 1,
     tests: [],
     setups: [],
@@ -89,7 +89,7 @@ const createFixture = () => {
       'scenarios/schedule.json': ledger.scenarios,
     }))
       json(`e2e/ledger/${name}`, value);
-    json(ARTIFACTS.registrations, toTestRegistrations(state.legacy));
+    json(ARTIFACTS.registrations, toTestRegistrations(state.discovered));
     json(ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
     if (withBaseline) json(ARTIFACTS.baseline, state.baseline);
   };

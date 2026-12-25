@@ -237,6 +237,7 @@ describe('利用者を確認できないときのセッションの操作', () =
               {...dialogProps}
               expectedUpdatedAt={timestamp}
               scenarioName="月の裏側"
+              canReview
               scheduleLabel="12月13日"
             />
           ),

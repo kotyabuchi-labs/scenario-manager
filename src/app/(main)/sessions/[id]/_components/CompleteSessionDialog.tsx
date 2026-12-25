@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { ENDED_SESSION_SECTION_IDS } from '../../history/[id]/sections';
 import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
 import { parseCompleteSessionDraft } from '../sessionFormDrafts';
@@ -19,6 +20,7 @@ import * as styles from './styles';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
+import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
@@ -31,6 +33,8 @@ type CompleteSessionDialogProps = {
   sessionId: string;
   expectedUpdatedAt: string;
   scenarioName: string;
+  /** シナリオが決まっていて、レビューを書けるか */
+  canReview: boolean;
   system?: NonNullable<SessionDetailView['scenario']>['system'] | undefined;
   scheduleLabel: string;
   open: boolean;
@@ -42,6 +46,7 @@ export const CompleteSessionDialog = ({
   sessionId,
   expectedUpdatedAt,
   scenarioName,
+  canReview,
   system,
   scheduleLabel,
   open,
@@ -147,11 +152,16 @@ export const CompleteSessionDialog = ({
         closeButtonRef={closeButtonRef}
         footer={
           <div className={styles.dialog_success_actions}>
-            <Button type="button" status="primary" aria-disabled="true">
-              レビューを書く（準備中）
-            </Button>
+            {canReview ? (
+              <LinkButton
+                href={`/sessions/history/${sessionId}#${ENDED_SESSION_SECTION_IDS.review}`}
+                status="primary"
+              >
+                レビューを書く
+              </LinkButton>
+            ) : null}
             <ModalDismissButton onClick={handleClose}>
-              あとで
+              {canReview ? 'あとで' : '閉じる'}
             </ModalDismissButton>
           </div>
         }
@@ -163,9 +173,11 @@ export const CompleteSessionDialog = ({
           <p className={styles.dialog_success_title}>
             セッションが完了しました
           </p>
-          <p className={styles.dialog_success_description}>
-            お疲れ様でした！参加者にレビューを書いてもらうことで、今後のセッション運営に役立てることができます。
-          </p>
+          {canReview ? (
+            <p className={styles.dialog_success_description}>
+              シナリオのレビューは、過去のセッションからいつでも書けます。
+            </p>
+          ) : null}
         </output>
       </Modal>
     );

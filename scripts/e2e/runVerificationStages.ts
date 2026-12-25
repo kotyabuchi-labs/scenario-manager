@@ -56,7 +56,7 @@ export const runVerificationStages = async (input: {
     ...sharedSeedProjectSchema.options.map((project) => ({
       id: `app-${project}`,
       profile: 'app',
-      kind: 'legacy' as const,
+      kind: 'shared-seed' as const,
       project,
     })),
   ];
@@ -195,21 +195,23 @@ export const runVerificationStages = async (input: {
     for (const id of ids) if (activeStages.has(id)) finish(id, 'failed');
   };
   const hasIsolated = selectedDefinitions.some(({ id }) => id === 'isolated');
-  const hasLegacy = selectedDefinitions.some(({ kind }) => kind === 'legacy');
+  const hasSharedSeed = selectedDefinitions.some(
+    ({ kind }) => kind === 'shared-seed',
+  );
   const appBuild =
-    hasIsolated || hasLegacy ? createVerificationAppBuild(root) : undefined;
+    hasIsolated || hasSharedSeed ? createVerificationAppBuild(root) : undefined;
   const hasStage = (id: string) =>
     stages.some(({ context }) => context.stageId === id);
   // キューの表示に、この検証で流す段を全体の一覧として足す（announceと同じ名前）。
   planGateRun([
     ...(hasStage('integration') ? ['integration'] : []),
     ...(hasIsolated && !isNil(appBuild) ? ['isolated'] : []),
-    ...(hasLegacy && !isNil(appBuild) ? ['app'] : []),
+    ...(hasSharedSeed && !isNil(appBuild) ? ['app'] : []),
     ...(hasStage('storybook') ? ['storybook'] : []),
   ]);
   // Storybookは、isolatedがあればその終了後に起動する。PCの実測で、isolatedのfixture作成が
-  // Storybookの起動と重なった区間で失敗したため。PCの実測ではlegacy（4構成）が約880秒、Storybookが約250秒で、
-  // Storybookはlegacyの裏に収まる。legacyが無い計画ではisolatedの後に直列になる（Batch 3までと同じ）。
+  // Storybookの起動と重なった区間で失敗したため。PCの実測では共有 seed（4構成）が約880秒、Storybookが約250秒で、
+  // Storybookは共有 seed の裏に収まる。共有 seed が無い計画ではisolatedの後に直列になる（Batch 3までと同じ）。
   // isolatedが無ければNextのビルド後（ビルドとCPUを取り合わないため）、ビルドも無ければintegrationの後に起動する。
   // Docker側が先へ進めなくなったときは、その時点で起動する。
   let openStorybook: () => void = () => undefined;
@@ -296,7 +298,7 @@ export const runVerificationStages = async (input: {
         }
       }
 
-      if (hasLegacy && !isNil(appBuild)) {
+      if (hasSharedSeed && !isNil(appBuild)) {
         announce('app', dockerSignal);
         const selectedProjects = sharedSeedProjectSchema.options.filter(
           (project) =>
@@ -305,7 +307,7 @@ export const runVerificationStages = async (input: {
                 'project' in definition && definition.project === project,
             ),
         );
-        const legacy = await runSharedSeed(root, [], {
+        const sharedSeed = await runSharedSeed(root, [], {
           appBuild,
           ...(selectedProjects.length === sharedSeedProjectSchema.options.length
             ? {}
@@ -317,24 +319,24 @@ export const runVerificationStages = async (input: {
           selectedProjects.length === sharedSeedProjectSchema.options.length
             ? 'passed'
             : 'verified-subset-passed';
-        const hasCompleteLegacyResult =
-          legacy.status === expectedStatus &&
-          !isNil(legacy.results) &&
-          legacy.projects.length === selectedProjects.length &&
+        const hasCompleteSharedSeedResult =
+          sharedSeed.status === expectedStatus &&
+          !isNil(sharedSeed.results) &&
+          sharedSeed.projects.length === selectedProjects.length &&
           selectedProjects.every(
-            (project, index) => legacy.projects[index]?.project === project,
+            (project, index) => sharedSeed.projects[index]?.project === project,
           );
-        const legacyStages = legacy.projects.map((project) => {
+        const sharedSeedStages = sharedSeed.projects.map((project) => {
           const stage = stageFor(`app-${project.project}`);
           readReport(stage);
           stage.cleanup = project.environment.cleanup;
           stage.evidence.result = {
             issues:
-              project.status === 'passed' && hasCompleteLegacyResult
+              project.status === 'passed' && hasCompleteSharedSeedResult
                 ? []
-                : [{ code: 'LEGACY_FAILED' }],
+                : [{ code: 'SHARED_SEED_FAILED' }],
             counts: { total: project.results?.length ?? 0 },
-            resultsChecked: hasCompleteLegacyResult,
+            resultsChecked: hasCompleteSharedSeedResult,
           };
           if (project.status !== 'passed') stage.processCleanup.errorCount++;
           record(
@@ -347,11 +349,11 @@ export const runVerificationStages = async (input: {
           );
           return stage;
         });
-        finish('app', hasCompleteLegacyResult ? 'passed' : 'failed');
+        finish('app', hasCompleteSharedSeedResult ? 'passed' : 'failed');
         if (
-          !hasCompleteLegacyResult &&
+          !hasCompleteSharedSeedResult &&
           (!input.continueAfterFailure ||
-            !legacyStages.every(hasReleasedStageResources))
+            !sharedSeedStages.every(hasReleasedStageResources))
         )
           stop();
       }

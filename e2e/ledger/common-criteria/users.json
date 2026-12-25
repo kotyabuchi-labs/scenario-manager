@@ -190,14 +190,14 @@
     }
   },
   {
-    "target": "surface:bbc76b7b77735ac571fb59a24fa63df2da8e40ad8e8fa061f42551901570bf32",
+    "target": "surface:cb7f9e202a05721548e498329639f1ba83f9add8b52b958a588a2999b108ea24",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
     }
   },
   {
-    "target": "surface:e8f481ada66899c8825bfc268e358d2fb829cf2ca85ef98a5157fd2331fdf2fa",
+    "target": "surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"

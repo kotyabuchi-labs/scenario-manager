@@ -29,8 +29,15 @@ export const createScenarioDraft = ({
 export const getScenarioDraftNote = ({ hadImage }: ScenarioDraft) =>
   hadImage ? '画像は、もう一度選んでください' : undefined;
 
-/** 検証で空欄が undefined になっているので、入力欄の空の値に戻す。 */
-export const toFormInput = ({ values }: ScenarioDraft): ScenarioFormInput => ({
+/**
+ * 検証で空欄が undefined になっているので、入力欄の空の値に戻す。
+ * 画像を外したまま送っていたときだけ空にする。新しい画像を選んでいたときは、
+ * 選び直さずに保存しても今の画像が消えないように、今の画像（currentImageUrl）を出す。
+ */
+export const toFormInput = (
+  { values, hadImage }: ScenarioDraft,
+  currentImageUrl: string,
+): ScenarioFormInput => ({
   ...values,
   // 入力欄の型は、空の欄もキーとして持つ
   minPlayer: values.minPlayer,
@@ -41,5 +48,6 @@ export const toFormInput = ({ values }: ScenarioDraft): ScenarioFormInput => ({
   description: values.description ?? '',
   distributeUrl: values.distributeUrl ?? '',
   scenarioImage: null,
-  scenarioImageUrl: '',
+  scenarioImageUrl:
+    isNil(values.scenarioImageUrl) && !hadImage ? '' : currentImageUrl,
 });

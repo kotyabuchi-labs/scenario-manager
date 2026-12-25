@@ -21,10 +21,10 @@ export const projectSelection = (input: {
   decision: SelectionDecision;
   fullPlan: VerificationPlan;
   ledger: Ledger;
-  legacy: TestRegistrations;
+  registrations: TestRegistrations;
   mandatoryCaseIds?: readonly string[];
 }) => {
-  const { fullPlan, ledger, legacy, mandatoryCaseIds = [] } = input;
+  const { fullPlan, ledger, registrations, mandatoryCaseIds = [] } = input;
   const decision = selectionDecisionSchema.parse(input.decision);
   const requested = new Set(decision.requestedRequiredKeys);
   const byKey = new Map(fullPlan.requirements.map((row) => [row.key, row]));
@@ -36,13 +36,13 @@ export const projectSelection = (input: {
     (decision.mode === 'full-required' && requested.size !== byKey.size)
   )
     throw new Error('変更選択と全件検証planが一致しません。');
-  if (decision.mode === 'direct' && decision.legacyPolicy !== 'omit')
-    throw new Error('直接関係だけの選択にlegacy-localは指定できません。');
+  if (decision.mode === 'direct' && decision.sharedSeedPolicy !== 'omit')
+    throw new Error('直接関係だけの選択に共有 seed E2E は指定できません。');
   if (decision.mode === 'docs-only') {
     if (
       requested.size > 0 ||
       decision.coverageGaps.length > 0 ||
-      decision.legacyPolicy !== 'omit' ||
+      decision.sharedSeedPolicy !== 'omit' ||
       decision.reasons.some(
         ({ code }) => code !== 'DOCS_ALLOWLIST' && code !== 'NO_CHANGES',
       )
@@ -67,15 +67,15 @@ export const projectSelection = (input: {
     ledger.executionGroups.map((group) => [group.id, group]),
   );
   const reasons: SelectionReason[] = [];
-  let runsLegacy = false;
-  const addLegacy = () => {
-    if (runsLegacy) return;
+  let runsSharedSeed = false;
+  const addSharedSeed = () => {
+    if (runsSharedSeed) return;
     if (appRows.length === 0)
-      throw new Error('legacy-local ownerの必須登録がありません。');
-    runsLegacy = true;
+      throw new Error('共有 seed E2E の owner の必須登録がありません。');
+    runsSharedSeed = true;
     for (const row of appRows) selected.add(row.key);
     reasons.push(
-      selectionReason('LEGACY_REGRESSION_EXECUTION', {
+      selectionReason('SHARED_SEED_REGRESSION_EXECUTION', {
         caseIds: appRows.flatMap(({ claim }) =>
           isNil(claim) ? [] : [claim.caseId],
         ),
@@ -113,7 +113,7 @@ export const projectSelection = (input: {
     reasons.push(
       selectionReason('CI_FIXED_SMOKE', { caseIds: [...mandatoryCaseIds] }),
     );
-  if (decision.legacyPolicy === 'legacy-local') addLegacy();
+  if (decision.sharedSeedPolicy === 'run') addSharedSeed();
   // runner拡張で増えた登録もgroup/依存/fileの起点になる。
   for (const key of selected) {
     const row = byKey.get(key);
@@ -132,7 +132,7 @@ export const projectSelection = (input: {
         selectionReason('RUNNER_DEPENDENCY', { viaNodes: [key, dependency] }),
       );
     }
-    if (row.profile === 'app') addLegacy();
+    if (row.profile === 'app') addSharedSeed();
     const file = row.test.file;
     if (row.profile === 'integration' && !expandedFiles.has(file)) {
       expandedFiles.add(file);
@@ -151,7 +151,7 @@ export const projectSelection = (input: {
   const requirements = fullPlan.requirements.filter(({ key }) =>
     selected.has(key),
   );
-  // case や依存をたどって広げた先に app があると、旧 E2E が全件流れる。
+  // case や依存をたどって広げた先に app があると、共有 seed E2E が全件流れる。
   if (
     decision.mode === 'direct' &&
     requirements.some(({ profile }) => profile === 'app')
@@ -159,19 +159,17 @@ export const projectSelection = (input: {
     throw new Error('直接関係だけの選択にappの登録は指定できません。');
   if (!requirements.some(({ kind }) => kind === 'business'))
     throw new Error('実行対象の業務登録がありません。');
-  if (runsLegacy) {
+  if (runsSharedSeed) {
     const keys = new Set(
       appRows.map(({ profile, test }) => registrationKey(profile, test)),
     );
-    for (const group of legacy.groups) {
+    for (const group of registrations.groups) {
       if (!group.testKeys.some((key) => keys.has(key))) continue;
       if (group.testKeys.some((key) => !keys.has(key)))
         throw new Error(
-          `legacy serial suite全体を安全に実行できません: ${group.id}`,
+          `共有 seed E2E の serial suite全体を安全に実行できません: ${group.id}`,
         );
-      reasons.push(
-        selectionReason('LEGACY_SERIAL_SUITE', { ruleIds: [group.id] }),
-      );
+      reasons.push(selectionReason('SERIAL_SUITE', { ruleIds: [group.id] }));
     }
   }
   const plan = verificationPlanSchema.parse({

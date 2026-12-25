@@ -1,0 +1,41 @@
+[
+  {
+    "target": "page:src/app/(main)/scenarios/[id]/edit/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "登録者が詳細の「編集」を押すと、今の内容が入った編集の画面が開く。直して保存すると直した内容の詳細に移り、詳細を開き直しても、一覧を開いても、直した内容が表示される。",
+        "basis": ["e2e/isolated/scenario-edit.spec.ts"],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

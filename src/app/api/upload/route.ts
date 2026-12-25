@@ -1,4 +1,3 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { type NextRequest, NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
@@ -8,14 +7,11 @@ import {
 } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { detectImageType, IMAGE_EXTENSIONS } from '@/lib/storage/imageType';
+import { getScenarioImageBucket } from '@/lib/storage/scenarioImageBucket';
 import {
   getScenarioImageBaseUrl,
   SCENARIO_IMAGE_PREFIX,
 } from '@/lib/storage/scenarioImages';
-
-type CloudflareEnv = {
-  SCENARIO_IMAGES?: R2Bucket;
-};
 
 /**
  * 画像をCloudflare R2にアップロードするAPI
@@ -77,23 +73,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Cloudflare R2バケットを取得（本番環境のみ）
-    const { env } = getCloudflareContext();
-    const bucket = (env as CloudflareEnv).SCENARIO_IMAGES;
-
-    if (!bucket) {
-      return NextResponse.json(
-        { error: 'ストレージが設定されていません' },
-        { status: 500 },
-      );
-    }
-
     // ユニークなキーを生成（元のファイル名は使わない）
     const timestamp = Date.now();
     const key = `${SCENARIO_IMAGE_PREFIX}${timestamp}-${crypto.randomUUID()}.${IMAGE_EXTENSIONS[imageType]}`;
 
     // R2にアップロード
-    await bucket.put(key, arrayBuffer, {
+    await getScenarioImageBucket().put(key, arrayBuffer, {
       httpMetadata: {
         contentType: imageType,
       },

@@ -363,6 +363,7 @@ export const SessionActions = ({
         sessionId={session.gameSessionId}
         expectedUpdatedAt={session.updatedAt}
         scenarioName={session.scenario?.name ?? '不明なシナリオ'}
+        canReview={!isNil(session.scenario)}
         system={session.scenario?.system}
         scheduleLabel={
           !isNil(session.scheduleDate)

@@ -18,7 +18,7 @@ import { registrationKey } from './testRegistrationDiscovery';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 describe('CIの有効計画とowner分割', () => {
-  it('PRの文書のみの変更では固定Storybookだけを流し、legacy-localを空にする', () => {
+  it('PRの文書のみの変更では固定Storybookだけを流し、共有 seed E2E を空にする', () => {
     const input = ciPartitionFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(manifest.changeDecision).toEqual(input.changeDecision);
@@ -27,14 +27,14 @@ describe('CIの有効計画とowner分割', () => {
       'CI_FIXED_SMOKE',
     ]);
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    for (const id of ['legacy-desktop', 'legacy-mobile'] as const)
+    for (const id of ['shared-seed-desktop', 'shared-seed-mobile'] as const)
       expect(plans[id]).toEqual({ schemaVersion: 1, requirements: [] });
     expect(manifest.shards[3]).toMatchObject({
-      id: 'legacy-desktop',
+      id: 'shared-seed-desktop',
       requiredKeys: [],
     });
-    expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.tests
+    expect(manifest.fixedSmoke.smokeKeys).toEqual(
+      input.smokeReference.registrations.tests
         .filter(({ caseId }) => caseId === APP_SMOKE_CASE)
         .map(({ key }) => key)
         .sort(),
@@ -45,7 +45,7 @@ describe('CIの有効計画とowner分割', () => {
     });
   });
 
-  it('保存manifestで空のlegacy-localに登録を足しても再射影で拒否する', () => {
+  it('保存manifestで空の共有 seed E2E に登録を足しても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
     manifest.shards[3].requiredKeys.push(input.appRow.key);
@@ -91,7 +91,7 @@ describe('CIの有効計画とowner分割', () => {
     );
     expect(manifest.fixedSmoke).toEqual({
       requiredCaseIds: [],
-      legacyKeys: [],
+      smokeKeys: [],
     });
     expect(
       Object.values(plans)
@@ -101,7 +101,7 @@ describe('CIの有効計画とowner分割', () => {
     ).toEqual(input.fullPlan.requirements.map(({ key }) => key).sort());
   });
 
-  it('キューではshardをすべて空にし、app登録と移行目録の照合は残す', () => {
+  it('キューではshardをすべて空にし、app登録と登録目録の照合は残す', () => {
     const input = mergeQueueFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(Object.values(plans).every(isEmptyPlan)).toBe(true);
@@ -122,8 +122,8 @@ describe('CIの有効計画とowner分割', () => {
         manifest: { ...manifest, shards: full.shards },
       }),
     ).toThrow();
-    input.legacy.tests.pop();
-    expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
+    input.registrations.tests.pop();
+    expect(() => createCiPartitionManifest(input)).toThrow(/登録目録/u);
   });
 
   it('PRは選んだケースと固定smokeだけを流し、appを流さない', () => {
@@ -132,8 +132,8 @@ describe('CIの有効計画とowner分割', () => {
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    expect(isEmptyPlan(plans['legacy-desktop'])).toBe(true);
-    expect(isEmptyPlan(plans['legacy-mobile'])).toBe(true);
+    expect(isEmptyPlan(plans['shared-seed-desktop'])).toBe(true);
+    expect(isEmptyPlan(plans['shared-seed-mobile'])).toBe(true);
     expect(manifest.changeDecision?.coverageGaps).toEqual(
       input.changeDecision.coverageGaps,
     );
@@ -151,8 +151,8 @@ describe('CIの有効計画とowner分割', () => {
     });
     expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    expect(isEmptyPlan(plans['legacy-desktop'])).toBe(true);
-    expect(isEmptyPlan(plans['legacy-mobile'])).toBe(true);
+    expect(isEmptyPlan(plans['shared-seed-desktop'])).toBe(true);
+    expect(isEmptyPlan(plans['shared-seed-mobile'])).toBe(true);
     expect(manifest.projectionReasons.map(({ code }) => code)).toContain(
       'RUNNER_SELECTION_UNREPRESENTABLE',
     );
@@ -164,10 +164,10 @@ describe('CIの有効計画とowner分割', () => {
     expect(() => createCiPartitionManifest(input)).toThrow(/実行方針/u);
   });
 
-  it('app必須のreplacementが移行目録から消えた場合は失敗する', () => {
+  it('app必須のreplacementが登録目録から消えた場合は失敗する', () => {
     const input = ciPartitionFixture();
-    input.legacy.tests.shift();
-    expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
+    input.registrations.tests.shift();
+    expect(() => createCiPartitionManifest(input)).toThrow(/登録目録/u);
   });
 
   it('runner依存のownerが異なる場合は必要登録を落とさず失敗する', () => {
@@ -223,7 +223,7 @@ describe('CI固定smokeの完全性', () => {
 
   it('app smokeを同数の異なるcanonical keyで置き換えても通さない', () => {
     const input = ciPartitionFixture();
-    const row = input.legacy.tests.find(
+    const row = input.registrations.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     const smoke = input.fullPlan.requirements.find(
@@ -251,9 +251,9 @@ describe('CI固定smokeの完全性', () => {
     expect(manifest.fixedSmoke.requiredCaseIds).toEqual([
       'scenario-search-reset',
     ]);
-    expect(plans['legacy-desktop'].requirements).toEqual([]);
-    expect(manifest.fixedSmoke.legacyKeys).toEqual(
-      input.smokeReference.legacy.tests
+    expect(plans['shared-seed-desktop'].requirements).toEqual([]);
+    expect(manifest.fixedSmoke.smokeKeys).toEqual(
+      input.smokeReference.registrations.tests
         .filter(({ caseId }) => caseId === APP_SMOKE_CASE)
         .map(({ key }) => key)
         .sort(),
@@ -273,8 +273,8 @@ describe('CI固定smokeの完全性', () => {
     });
     expect(
       [
-        ...full.plans['legacy-desktop'].requirements,
-        ...full.plans['legacy-mobile'].requirements,
+        ...full.plans['shared-seed-desktop'].requirements,
+        ...full.plans['shared-seed-mobile'].requirements,
       ]
         .map(({ key }) => key)
         .filter((key) => smokeKeys.includes(key))
@@ -292,7 +292,7 @@ describe('CI固定smokeの完全性', () => {
     const smokeCase = input.ledger.scenarios[0]?.cases.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
-    const registered = input.legacy.tests.find(
+    const registered = input.registrations.tests.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
     const row = input.fullPlan.requirements.find(
@@ -302,7 +302,10 @@ describe('CI固定smokeの完全性', () => {
       throw new Error('fixture不足');
     if (failure === 'partial') {
       // 一部の登録が欠けた目録は認めない
-      input.legacy.tests.splice(input.legacy.tests.indexOf(registered), 1);
+      input.registrations.tests.splice(
+        input.registrations.tests.indexOf(registered),
+        1,
+      );
     } else if (failure === 'skip') row.test.annotations.push({ type: 'skip' });
     else if (failure === 'missing-row')
       input.fullPlan.requirements.splice(

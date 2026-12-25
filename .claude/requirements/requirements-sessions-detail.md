@@ -418,6 +418,10 @@
   kind: behavior
   status: active
   statement: 主催者が完了のダイアログで任意の完了メモを書いて「完了する」を押すと、「セッションが完了しました」が表示され、セッションのフェーズが完了に変わる
+- id: sessions.detail.complete.review-link
+  kind: behavior
+  status: active
+  statement: シナリオの決まっているセッションを完了にすると、完了の表示に「レビューを書く」と「あとで」が表示される。「レビューを書く」を押すと、そのセッションの履歴の詳細の「シナリオのレビュー」の節に移る。シナリオの決まっていないセッションでは「レビューを書く」は表示されない
 - id: sessions.detail.complete.no-unimplemented-steps
   kind: behavior
   status: active

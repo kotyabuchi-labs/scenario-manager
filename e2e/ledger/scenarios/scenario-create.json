@@ -251,8 +251,40 @@
         "testBindings": ["main"],
         "satisfies": [
           "scenarios.new.validation.duplicate-name-server",
-          "scenarios.new.validation.duplicate-url-server"
+          "scenarios.new.validation.duplicate-url-server",
+          "scenarios.new.validation.duplicate-url-trailing-slash"
         ]
+      },
+      {
+        "caseId": "scenario-create-unused-upload",
+        "title": "登録に失敗すると、そのためにアップロードした画像だけを消す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.new.rule.unused-upload"]
       },
       {
         "caseId": "scenario-create-direct-write",

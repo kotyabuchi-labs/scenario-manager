@@ -1,0 +1,642 @@
+[
+  {
+    "target": "surface:2f1929278c9af08bf0beffa32c13ee003c683c06a177e6947e40ef217f776563",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで案内の「シナリオ詳細に戻る」のリンクの行き先が、そのシナリオの詳細になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioCreationSidebar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:da52646d717f66114090a71148719fde45feb2e29a620417d03ae7e359b22034",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで送信バーの「キャンセル」のリンクの行き先が、そのシナリオの詳細になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioSubmitBar.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1db7e185bc1e8a881d8ff7032234fdeb98f153ca364c8661c2e438ec98a23961",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで送信バーの注意書きの「利用規約」のリンクの行き先が利用規約（/terms）で、新しいタブで開く指定になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioTermsNote.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:181694b4a568e6770cd99884997a7d7b971d29b835b4edd9bb16190bc5708338",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで目次の「配布」の項目が、配布の節へのリンク（#distribute）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:67ec043f77e16993b3a2dc0d0feba45d3a52ff867bd37eafbb3713e898ca573b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで目次の「配布」の項目を押すと、その項目が今いる節（aria-current=location）になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6e48b3f6bc8127f1b890e4a68804891d19e4718901684fbcb729b4c76dd78d65",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「シナリオ名」を直すと、一覧のプレビューの見出しが直した名前になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ea29793aefa8dec30fc87be6f4f0a23a0db3d5ac929b2180f501792ffbb066dc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「ゲームシステム」に今のシステムが入っていて、選び直したシステムの名前が一覧のプレビューに出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b903fb11b14069d5705a0defa8c75ae33aab6d5c28e2c880b7a1bc8acdd89edd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「ハンドアウト形式」に今の形式が選ばれていて、別の形式を押すとそれが選ばれた状態になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/HandoutTypeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7e4eae7b52cbe5a8cfc57d00bba8dc0742ace4dd2e92f71028e15ee27b6fa0da",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「作者名」に今の作者名が入っていて、直した値が欄に入る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f7ab7c2a3184ef465db0d2210110e96d1e4f03386c6c78ec1e511fe771cbcc2e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「シナリオ概要」を直すと、欄の下の文字数が直したあとの文字数になる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/OverviewSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:022bee3763c5f2e3865cc6c5713ecca153cd59259141d3517b96ba544220e197",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyでタグのチップを押すと選ばれた状態（aria-pressed=true）になり、一覧のプレビューにそのタグが出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/TagToggleField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a7893cdffbef6387a0642b7b3a08ca812aac70fee3851a7895fbb1625ddf2418",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「プレイ人数」の最小を直すと、一覧のプレビューの人数の下限が変わる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:368c2c82d7080fc30a0daaee98b47c2c00897cc903dff22016ae6764352fbcaf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「プレイ人数」の最大を直すと、一覧のプレビューの人数の上限が変わる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e048322f5c526069db9ca4c5d1ef8067aa970f17c5487f5352b67b369933050a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「プレイ時間」の最小を直すと、一覧のプレビューの時間の下限が変わる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c08dbabbc7203c0429f7cd16ad1135a3096df30551564fb9f046265f6907cc75",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「プレイ時間」の最大を直すと、一覧のプレビューの時間の上限が変わる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/PlayRangeField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6d38d37023e7d7fbd054b5b9c5dd7a64bd75c8ec46b7c131f197e567827178c2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「配布URL」の外枠の左端（リンクのアイコンの位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:29a53ef6b77fb2969238967f25e5d0fb804b752c9ebc39a6b1112221dd1423d1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで「配布URL」を直した文字が欄に入る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cfde62a33100e683af6fdfeead7cc4718a7ec401773c5755293730c7554f0ee3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの表紙の画像があるシナリオの編集Storyで今の表紙の画像が出ていて、「サムネイル画像を外す」を押すと、画像が消えて「画像を選ぶ」のボタンにフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/_components/ScenarioFormFields/ScenarioThumbnailField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5ea9d2aab53eea40a69e05f4b3e826f026264bf941aa047d0941348a06386605",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "編集の保存中Storyで、フォームを送信すると保存ボタンが「保存中」になり押せなくなる（aria-disabled=true）。1920pxと390pxの入力・入力エラー・重複・編集できない利用者のStoryに、色のコントラストを除く axe の違反が無い。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/ScenarioForm.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "results-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:15fc93e6e212f6b7b775a5a014267ddec9a43abb96504d5ac1a5ccf4bbc065b4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "編集でシナリオ名が重なったStoryで、欄の下に「登録済みのシナリオを見る」のリンクが出て、行き先が重なったシナリオの詳細で、新しいタブで開く指定になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/BasicSection.tsx",
+          "src/app/(main)/scenarios/new/_components/DuplicateScenarioLink.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "results-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:929a4f0f9ff39bd3fbb903e8c2c4a0dbb21d5cacfc43e80c30e4463dafc4100d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "編集で配布URLが重なったStoryで、欄の下に「登録済みのシナリオを見る」のリンクが出て、行き先が重なったシナリオの詳細で、新しいタブで開く指定になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/new/_components/DistributionSection.tsx",
+          "src/app/(main)/scenarios/new/_components/DuplicateScenarioLink.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "results-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e0a564c6742009b9e69e0459ca56b0e072f3c1049a6b956a46214338f716f8ef",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "編集できない利用者のStoryで、フォームの代わりに出す案内の「シナリオ詳細に戻る」のリンクの行き先が、そのシナリオの詳細になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/app/(main)/scenarios/[id]/edit/_components/ScenarioEditDenied.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "denied-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:493d6c5373709542c3dcc26fd39e8d551222386f9f6a44be7937aba312010b6f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "未ログインの編集のStoryで、開いたときに出るログインの案内を閉じ、画面内の「ログイン / 新規登録」を押すと、同じ案内が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "denied-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8077bb5aeda2fe194ce407d075b1c2ad7297542a098fd1f60c09c1788ad28d1b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "未ログインの編集のStoryで、画面内の「トップへ戻る」のリンクの行き先がサイトのトップ（/）になっている。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/ScenarioEditPage.stories.tsx",
+          ".storybook/tests/scenario-edit-form.spec.ts",
+          "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "denied-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

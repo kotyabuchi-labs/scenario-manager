@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { pageStoryUser } from '../../../../../../../.storybook/components/PageStoryFrame';
 import { mockScenarioReviews } from '../../../../../../../.storybook/mocks/scenarioReviews';
 import { ScenarioDetailPanel } from './ScenarioDetailPanel';
 import {
@@ -14,6 +15,7 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { AuthProvider } from '@/context';
 import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -29,7 +31,7 @@ const meta = {
     nextjs: { appDirectory: true },
   },
   decorators: [
-    (Story, { parameters }) => (
+    (Story, { args, parameters }) => (
       <TwoPaneStateContext
         value={{
           isDetailOpen: true,
@@ -38,8 +40,10 @@ const meta = {
         }}
       >
         <JotaiProvider>
-          <SystemMessage />
-          <Story />
+          <AuthProvider initialUser={args.isLoggedIn ? pageStoryUser : null}>
+            <SystemMessage />
+            <Story />
+          </AuthProvider>
         </JotaiProvider>
       </TwoPaneStateContext>
     ),

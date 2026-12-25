@@ -58,7 +58,9 @@ export const GlobalHeader = () => {
   };
 
   const showScenarioRegisterButton =
-    pathname.startsWith('/scenarios') && pathname !== '/scenarios/new';
+    pathname.startsWith('/scenarios') &&
+    pathname !== '/scenarios/new' &&
+    !pathname.endsWith('/edit');
   const showSessionCreateButton =
     pathname.startsWith('/sessions') && pathname !== '/sessions/new';
 

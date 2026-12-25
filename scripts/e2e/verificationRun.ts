@@ -63,7 +63,7 @@ export const runVerification = async (
     execution: null,
     verification: null,
     failure: null,
-    legacyLocalRequested: true,
+    sharedSeedRequested: true,
     integrationLegacyExecuted: false,
   };
   let hasDirectory = false;
@@ -117,7 +117,7 @@ export const runVerification = async (
       options.selection.fullPlanDigest !== selectionDigest
     )
       throw new Error('全件実行のplanが選択由来の全件digestと一致しません。');
-    state.legacyLocalRequested = prepared.plan.requirements.some(
+    state.sharedSeedRequested = prepared.plan.requirements.some(
       ({ profile }) => profile === 'app',
     );
     inputs = prepared.inputs;

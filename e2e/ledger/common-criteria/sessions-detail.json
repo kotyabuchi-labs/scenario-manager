@@ -798,13 +798,6 @@
     }
   },
   {
-    "target": "surface:bad4143e8a7d9719fed0e20c2242ff5bc2a09263a46cd2654e69926bbdcf50e0",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
-    }
-  },
-  {
     "target": "surface:0dc553fd613060ede1b638d61b3aebdf6fcd27646d0a6d4247711ef6c34aae0f",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -1565,137 +1558,6 @@
     }
   },
   {
-    "target": "surface:6af4dd3e3da4ab6358a16f63c884527d6ccf2925afb4f69c8da75bc94afb8f0b",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": [
-          {
-            "id": "search-failed",
-            "expectation": "シナリオの検索に失敗すると、失敗の文が role=\"alert\" で出る",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": [
-          {
-            "id": "search-failed",
-            "expectation": "シナリオの検索に失敗しても、検索欄に入れた文字が残り、「再試行」で同じ文字で検索する",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": [
-          {
-            "id": "auth-unavailable",
-            "expectation": "利用者を確認できない障害で検索に失敗すると、ログインの案内ではなく、検索できなかったことと「再試行」が出る",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "conditions": [
-          {
-            "id": "search-failed",
-            "expectation": "シナリオの検索に失敗したとき、該当するシナリオが無いことを示す文は出ず、検索できなかったことが出る",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.read-retry",
-        "conditions": [
-          {
-            "id": "retry",
-            "expectation": "検索できなかったことと「再試行」が出て、押すと失敗の表示が消えて候補が出る",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "notApplicable": {
-          "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
-          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
-        }
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": [
-          {
-            "id": "search-failed",
-            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことと時間をおいて再試行する案内だけを出す",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "notApplicable": {
-          "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
-        }
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": [
-          {
-            "id": "unregistered",
-            "expectation": "プロフィールが未登録のときは、検索できなかったことに続けて、登録をお願いする案内を出す",
-            "evidence": [
-              {
-                "unit": "session-detail-scenario-search-retry"
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
     "target": "surface:68aa509b25763de6803cf54e54932506af70b2c7fac86818c1e4c300ff26c2d7",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -1778,70 +1640,6 @@
         "notApplicable": {
           "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
           "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
-        }
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": []
-      }
-    ]
-  },
-  {
-    "target": "surface:fe4910ccac44156b1279a39f59988ee24bc166e25bea3f0baffd2d832cebba04",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "notApplicable": {
-          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": []
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "notApplicable": {
-          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-retry",
-        "notApplicable": {
-          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "notApplicable": {
-          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
         }
       },
       {
@@ -3166,6 +2964,222 @@
     ]
   },
   {
+    "target": "surface:9ed6b13e841c95a98a7c77d5025985f729e27f199728bcb57aec5e0e40c67571",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:433b0d92d3e667c02a5d1dbee7ab83e19cad800af6df49213a19e8b3f3cf9d6e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:bad4143e8a7d9719fed0e20c2242ff5bc2a09263a46cd2654e69926bbdcf50e0",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+    }
+  },
+  {
+    "target": "surface:6af4dd3e3da4ab6358a16f63c884527d6ccf2925afb4f69c8da75bc94afb8f0b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "シナリオの検索に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "シナリオの検索に失敗しても、検索欄に入れた文字が残り、「再試行」で同じ文字で検索する",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で検索に失敗すると、ログインの案内ではなく、検索できなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索し直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索し直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "シナリオの検索に失敗したとき、該当するシナリオが無いことを示す文は出ず、検索できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "検索できなかったことと「再試行」が出て、押すと失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことと時間をおいて再試行する案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索し直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、検索できなかったことに続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:fe4910ccac44156b1279a39f59988ee24bc166e25bea3f0baffd2d832cebba04",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
     "target": "action:src/app/(main)/sessions/[id]/actions.ts#addParticipantAction",
     "criteria": [
       {
@@ -3240,7 +3254,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "参加の追加と席・通知の更新を1つの関数の中で行い、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
         }
       },
       {
@@ -3426,7 +3440,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "参加を辞退済みにする更新と通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
         }
       },
       {
@@ -3566,7 +3580,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
-          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
         }
       },
       {
@@ -3588,7 +3602,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "参加の追加と席・通知の更新を1つの関数の中で行い、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
         }
       },
       {
@@ -3710,7 +3724,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
-          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
         }
       },
       {
@@ -3732,7 +3746,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "参加を辞退済みにする更新と通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261225131000_change_session_members.sql"
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
         }
       },
       {

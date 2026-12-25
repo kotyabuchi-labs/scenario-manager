@@ -61,7 +61,7 @@ afterEach(() => {
   }
 });
 
-describe('旧app specの実bytes差替え検査', () => {
+describe('共有 seed の spec の実bytes差替え検査', () => {
   it('全登録のspecを重複なく安定順で実読し、保存済fingerprintを流用しない', () => {
     const value = setup();
     const snapshot = captureSharedSeedSources(value.root, value.manifest);
@@ -134,7 +134,7 @@ describe('旧app specの実bytes差替え検査', () => {
     ).toThrow();
   });
 
-  it('旧app集合が空の台帳と不正schemaを拒否する', () => {
+  it('app の登録が空の台帳と不正schemaを拒否する', () => {
     const value = setup();
     value.manifest.tests = [];
     expect(() =>

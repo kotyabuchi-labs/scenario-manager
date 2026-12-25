@@ -1,4 +1,4 @@
-import { isNil } from 'ramda';
+import { isNil, uniqBy } from 'ramda';
 
 import { createMySession } from '../../../__mocks__/sessionMocks';
 import { buildHistoryOverviewUrl } from '../../../listQueries';
@@ -9,7 +9,7 @@ import type {
   SearchResult,
   UpcomingSessionPage,
 } from '../../../interface';
-import type { EndedSessionView } from '../interface';
+import type { EndedSessionView, OwnScenarioReview } from '../interface';
 
 export const endedSessionViewerId = 'akane';
 
@@ -56,8 +56,23 @@ const minato = {
   participantType: 'PLAYER',
 } satisfies EndedSessionView['participants'][number];
 
+export const ownReviewFixture = {
+  userReviewId: '01ARZ3NDEKTSV4RRFFQ69G5FC0',
+  scenarioId: playedScenario.scenarioId,
+  sessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+  userId: endedSessionViewerId,
+  rating: 4,
+  openComment:
+    '列車の中だけで進むのに、最後まで飽きませんでした。推理が好きな人におすすめです。',
+  spoilerComment: '車掌の正体に気づいた瞬間が、いちばん盛り上がりました。',
+  createdAt: '2026-11-23T03:00:00Z',
+  updatedAt: '2026-11-23T03:00:00Z',
+} satisfies OwnScenarioReview['review'];
+
+const completedSessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+
 const completed = {
-  gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+  gameSessionId: completedSessionId,
   sessionName: '廃線ラストトレイン卓',
   sessionPhase: 'COMPLETED',
   completedAt: '2026-11-22T09:10:00Z',
@@ -77,10 +92,16 @@ const completed = {
   ],
   viewerRole: 'PLAYER',
   currentUserId: endedSessionViewerId,
+  ownReview: { review: null, isPlayed: true, sessionId: completedSessionId },
 } satisfies EndedSessionView;
 
 export const endedSessionViews = {
   completed,
+  reviewed: {
+    ...completed,
+    ownReview: { ...completed.ownReview, review: ownReviewFixture },
+  },
+  reviewUnavailable: { ...completed, ownReview: 'unavailable' },
   host: {
     ...completed,
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
@@ -100,6 +121,7 @@ export const endedSessionViews = {
     },
     participants: [keeper, minato],
     viewerRole: 'host',
+    ownReview: { ...completed.ownReview, sessionId: undefined },
   },
   cancelled: {
     ...completed,
@@ -118,6 +140,7 @@ export const endedSessionViews = {
       system: emokloreSystem,
     },
     participants: [keeper, player],
+    ownReview: null,
   },
   spectator: {
     ...completed,
@@ -132,6 +155,7 @@ export const endedSessionViews = {
     },
     participants: [keeper, minato, { ...player, participantType: 'SPECTATOR' }],
     viewerRole: 'SPECTATOR',
+    ownReview: { ...completed.ownReview, sessionId: undefined },
   },
   noScenario: {
     ...completed,
@@ -141,6 +165,7 @@ export const endedSessionViews = {
     schedule: { date: '2026-10-11', durationMinutes: 120 },
     scenario: null,
     participants: [keeper, player],
+    ownReview: null,
   },
   noSchedule: {
     ...completed,
@@ -152,7 +177,11 @@ export const endedSessionViews = {
   },
 } satisfies Record<string, EndedSessionView>;
 
-const historySessions = Object.values(endedSessionViews).map((view) => {
+// 同じセッションをレビューの状態だけ変えたものは、一覧では1件にする。
+const historySessions = uniqBy(
+  ({ gameSessionId }) => gameSessionId,
+  Object.values<EndedSessionView>(endedSessionViews),
+).map((view) => {
   const isOrganizer = view.viewerRole === 'host';
 
   return createMySession({

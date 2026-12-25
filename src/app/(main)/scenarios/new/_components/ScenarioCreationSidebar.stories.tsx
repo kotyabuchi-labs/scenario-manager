@@ -1,4 +1,5 @@
 import { ScenarioCreationSidebar } from './ScenarioCreationSidebar';
+import { CREATE_FORM_TEXTS, EDIT_FORM_TEXTS } from './scenarioFormTexts';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 
@@ -11,6 +12,8 @@ const meta = {
   args: {
     scrollViewportRef: { current: null },
     isBasicComplete: false,
+    texts: CREATE_FORM_TEXTS,
+    backHref: '/scenarios',
   },
   decorators: [
     (Story) => (
@@ -31,6 +34,15 @@ export const Default: Story = { name: '既定' };
 export const BasicComplete: Story = {
   name: '必須項目を入力済み',
   args: { isBasicComplete: true },
+};
+
+export const Edit: Story = {
+  name: '編集',
+  args: {
+    isBasicComplete: true,
+    texts: EDIT_FORM_TEXTS,
+    backHref: '/scenarios',
+  },
 };
 
 export const Mobile: Story = {

@@ -74,9 +74,6 @@ export const ScenarioListPreview = ({
           scenarioImageUrl: previewUrl || imageUrl || null,
         }}
       />
-      <p className={creationLayout.creationPreviewNote}>
-        シナリオ一覧ではこのように表示されます。
-      </p>
     </aside>
   );
 };

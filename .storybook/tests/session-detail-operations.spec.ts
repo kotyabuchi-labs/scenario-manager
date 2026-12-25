@@ -85,6 +85,12 @@ test(
         .click();
       await expect(done).toBeVisible({ timeout: 15_000 });
       await expect(done.getByText('セッションが完了しました')).toBeVisible();
+      await expect(
+        done.getByRole('link', { name: 'レビューを書く', exact: true }),
+      ).toHaveAttribute(
+        'href',
+        /^\/sessions\/history\/[0-9A-Z]{26}#session-review$/,
+      );
       await done.getByRole('button', { name: 'あとで', exact: true }).click();
       await expect(done).toBeHidden();
       await open();

@@ -26,7 +26,7 @@ export const createVerificationRunResult = (
     execution: { stages: [verificationFixture().stage], runs: [] },
     verification: null,
     failure: null,
-    legacyLocalRequested: prepared.plan.requirements.some(
+    sharedSeedRequested: prepared.plan.requirements.some(
       ({ profile }) => profile === 'app',
     ),
     integrationLegacyExecuted: false,

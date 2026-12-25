@@ -34,6 +34,7 @@ const meta = {
     scenarioId: scenarioFixture.scenarioId,
     distributeUrl: scenarioFixture.distributeUrl,
     isLoggedIn: true,
+    canEdit: false,
     isFavorite: false,
     isPlayed: false,
     onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () =>
@@ -93,6 +94,11 @@ export const Favorited: Story = {
 export const Played: Story = {
   name: 'プレイ済み',
   args: { isPlayed: true },
+};
+
+export const Editable: Story = {
+  name: '編集できる利用者',
+  args: { canEdit: true },
 };
 
 export const Pending: Story = {

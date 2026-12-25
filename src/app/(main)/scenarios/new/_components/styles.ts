@@ -19,7 +19,16 @@ export const basicDetails = css({
   display: 'grid',
   gap: '4',
   md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+  // fieldset は中身の幅より縮まないので、長いシステム名で隣の欄に重なる
+  '& > *': { minW: '0' },
 });
+
+export const fieldWithDuplicate = css({
+  display: 'grid',
+  gap: '1',
+});
+
+export const duplicateNote = css({ fontSize: 'xs' });
 
 export const playConditions = css({
   display: 'grid',

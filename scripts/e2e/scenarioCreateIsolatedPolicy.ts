@@ -1,4 +1,4 @@
-/** シナリオの登録画面の isolated の case で使う fixture。登録する1人だけを作る。 */
+/** シナリオの登録と編集の画面の isolated の case で使う fixture。登録する1人だけを作る。 */
 export const SCENARIO_CREATE_FIXTURE = 'scenario-create';
 export const SCENARIO_CREATE_ROLES = ['creator-only'];
 export const SCENARIO_CREATE_VARIANT = 'creator';
@@ -18,6 +18,8 @@ export const SCENARIO_CREATE_CASES: Readonly<
   'scenario-create-thumbnail-removed': { scenarios: 1, tags: 0 },
   // 登録せずに一覧へ戻る（scenarios.new.form.cancel）
   'scenario-create-cancel': { scenarios: 0, tags: 0 },
+  // 登録したシナリオを編集で直し、タグを付ける（scenarios.edit.submit.persisted・list-follows）
+  'scenario-edit-persists': { scenarios: 1, tags: 1 },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

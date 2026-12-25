@@ -185,7 +185,7 @@ export const observeSelectionRun = (input: {
       !checkpoints.has(`${stageId}:after-cleanup`)
     )
       return finish('inconclusive');
-    // 失敗したnative DB/legacy検査は、失敗attemptのfixture証拠をまだ保証できない。
+    // 失敗したnative DB/共有 seed の検査は、失敗attemptのfixture証拠をまだ保証できない。
     const keys = storybookAssertionKeys(stage);
     if (keys.length === 0) return finish('inconclusive');
     assertionStages.add(stageId);
