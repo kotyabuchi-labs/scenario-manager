@@ -1,22 +1,18 @@
-import { isNil } from 'ramda';
-
 import { FeedbackBrowse } from './_components/FeedbackBrowse';
 import { FeedbackBrowseLoginRequired } from './_components/FeedbackBrowseLoginRequired';
 import { getFeedbackCounts } from './adapter';
-import { getFeedbackAuth } from './getFeedbackAuth';
+import { getFeedbackViewer } from './getFeedbackViewer';
 
-import { selectCurrentUser } from '@/db/helpers';
 import { getAppLogger } from '@/lib/logger';
 
 export const FeedbackBrowseRoute = async () => {
-  const { supabase, user } = await getFeedbackAuth();
-  if (isNil(user)) return <FeedbackBrowseLoginRequired />;
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success && viewer.error.reason === 'unauthenticated') {
+    return <FeedbackBrowseLoginRequired />;
+  }
 
-  const [{ data: dbUser }, counts] = await Promise.all([
-    selectCurrentUser(supabase).select('user_id').maybeSingle(),
-    getFeedbackCounts(),
-  ]);
-
+  // 利用者を確認できなくても一覧の枠は出す。失敗と再試行は、投稿の取得が受け持つ
+  const counts = await getFeedbackCounts();
   if (!counts.success) {
     getAppLogger(['app', 'feedback'])
       .error`フィードバックの件数を取得できませんでした: ${counts.error}`;
@@ -24,7 +20,7 @@ export const FeedbackBrowseRoute = async () => {
 
   return (
     <FeedbackBrowse
-      viewerId={dbUser?.user_id ?? null}
+      viewerId={viewer.success ? viewer.data.userId : null}
       counts={counts.success ? counts.data : null}
     />
   );

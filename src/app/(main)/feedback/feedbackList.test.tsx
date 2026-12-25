@@ -10,8 +10,10 @@ import {
   createPost,
   detailPane,
   filterPanel,
+  listPane,
   setupFeedback,
 } from '@/__tests__/helpers/feedbackPages';
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 
 vi.mock(
   '@/lib/supabase/server',
@@ -551,6 +553,57 @@ describe('一覧の表示', () => {
 
       await waitForTitles(['届いた声']);
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+});
+
+describe('利用者を確認できないとき', () => {
+  it(
+    '一覧も詳細もログインを案内せず、取得の失敗と再試行を出し、直れば取り直せる',
+    { meta: { criteria: ['feedback.error.viewer-unavailable'] } },
+    async () => {
+      const post = createPost(1, '届いた声');
+      const failure = {
+        '/feedback': '一覧を取得できませんでした。もう一度お試しください。',
+        [`/feedback/${post.feedbackId}`]:
+          'フィードバックを取得できませんでした',
+      };
+      const urls = Object.entries(failure);
+      await createForEachCase({
+        setUp: () => undefined,
+        tearDown: () => vi.restoreAllMocks(),
+      })(
+        [
+          ...urls.map(([url, message]) => ({ cause: '認証', url, message })),
+          ...urls.map(([url, message]) => ({ cause: 'DB', url, message })),
+        ],
+        async ({ cause, url, message }) => {
+          let isDown = true;
+          const { user } = await setupFeedback({
+            url,
+            posts: [post],
+            isAuthDown: () => isDown && cause === '認証',
+            respond: (request) =>
+              isDown &&
+              cause === 'DB' &&
+              request.url.includes('/rpc/get_current_user')
+                ? Response.json({ message: 'down' }, { status: 500 })
+                : undefined,
+          });
+          const pane = () => (url === '/feedback' ? listPane() : detailPane());
+          expect(await pane().findByText(message)).toBeVisible();
+          expect(
+            screen.queryByText(/ログインが必要です/),
+          ).not.toBeInTheDocument();
+
+          isDown = false;
+          await user.click(pane().getByRole('button', { name: '再試行' }));
+          expect(
+            await pane().findByRole('heading', { name: '届いた声' }),
+          ).toBeVisible();
+          expect(pane().queryByText(message)).not.toBeInTheDocument();
+        },
+      );
     },
   );
 });

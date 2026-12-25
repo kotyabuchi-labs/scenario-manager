@@ -2,18 +2,13 @@ import { expect, it, vi } from 'vitest';
 
 import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { getFeedbackById } from '../../adapter';
+import { getFeedbackViewer } from '../../getFeedbackViewer';
 import { getFeedbackDetailViewModel } from '../loadDetailViewModel';
 
-import { ok } from '@/types/result';
+import { err, ok } from '@/types/result';
 
-const { maybeSingle } = vi.hoisted(() => ({ maybeSingle: vi.fn() }));
 vi.mock('../../adapter', () => ({ getFeedbackById: vi.fn() }));
-vi.mock('../../getFeedbackAuth', () => ({
-  getFeedbackAuth: async () => ({
-    user: { id: 'auth-user' },
-    supabase: { rpc: () => ({ select: () => ({ maybeSingle }) }) },
-  }),
-}));
+vi.mock('../../getFeedbackViewer', () => ({ getFeedbackViewer: vi.fn() }));
 
 const SCREENSHOT_URL =
   '/api/feedback/screenshots/feedback-screenshots/report.png';
@@ -31,11 +26,13 @@ it('画像の API が断る未登録の人には画像を渡さず、登録を�
     ok({ ...mockFeedbackDetail, screenshotUrl: SCREENSHOT_URL }),
   );
 
-  maybeSingle.mockResolvedValue({ data: null });
+  vi.mocked(getFeedbackViewer).mockResolvedValue(
+    err({ reason: 'unregistered', message: '' }),
+  );
   expect(await loadScreenshotUrl()).toBeNull();
 
-  maybeSingle.mockResolvedValue({
-    data: { user_id: 'user-1', role: 'MEMBER' },
-  });
+  vi.mocked(getFeedbackViewer).mockResolvedValue(
+    ok({ userId: 'user-1', isModerator: false }),
+  );
   expect(await loadScreenshotUrl()).toBe(SCREENSHOT_URL);
 });

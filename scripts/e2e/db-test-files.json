@@ -307,6 +307,10 @@
     {
       "path": "src/app/(main)/scenarios/new/_components/scenarioNew.test.tsx",
       "reason": "Supabase SDKは未ログインを表すエラーの型だけに使い、認証・利用者の問い合わせと保存はvi.mockで差し替えて、シナリオ登録の画面を検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/actions.test.ts",
+      "reason": "Supabase SDKは認証エラーの型を作るためだけに使い、認証とDBの応答はすべて差し替える。"
     }
   ]
 }
