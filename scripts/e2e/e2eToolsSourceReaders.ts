@@ -147,10 +147,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     file: 'scripts/e2e/storybookVerificationCli.test.ts',
     reason: 'node_modules の Vite・Storybook CLI とパッケージの情報を読む。',
   },
-  {
-    file: 'scripts/e2e/surfaceHistoryCheck.test.ts',
-    reason: 'test-results 内の surface 履歴検査の成果物を読む。',
-  },
 ];
 
 const TOOLS_DIRECTORY = 'scripts/e2e';

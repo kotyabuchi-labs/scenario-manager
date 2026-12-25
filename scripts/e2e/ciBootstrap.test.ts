@@ -7,7 +7,6 @@ import {
   createCiPartitionManifest,
   validateCiPartitionManifest,
 } from './ciPartition';
-import { assertCiStaticReport, digestCiSurfaceHistory } from './ciStaticReport';
 import { ciPartitionFixture } from './fixtures/ciPartition';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
@@ -15,11 +14,6 @@ import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
 import { legacyKey } from './legacy';
 import { ARTIFACTS } from './staticGate';
-import {
-  SURFACE_MIGRATION_INTRODUCTION,
-  SURFACE_MIGRATION_V1_ORIGIN,
-  type SurfaceMigrationHistoryProof,
-} from './surfaceMigrationHistory';
 import { readRevisionFile } from './trustedRevision';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
@@ -36,7 +30,7 @@ vi.mock('./trustedRevision', async (original) => ({
   readRevisionFile: vi.fn(),
 }));
 
-// UI初期移行はsurfaceReceipt.test.tsの独立fixtureで検査する。
+// UIの静的証跡の照合は surfaceReceipt.test.ts で検査する。
 vi.mock('./surfaceReceipt', async (original) => ({
   ...(await original<typeof import('./surfaceReceipt')>()),
   assertSurfaceReceipt: vi.fn(),
@@ -61,7 +55,6 @@ const setup = () => {
     head: policy.head,
     eventPolicy: policy,
     issues: [],
-    isBootstrap: false,
     baselineDigest: baselineDigest(baseline),
   };
   vi.mocked(loadLedger).mockResolvedValue(input.ledger);
@@ -84,58 +77,6 @@ const options = { inventory: inventoryFixture() };
 beforeEach(() => vi.resetAllMocks());
 
 describe('PRの固定legacy smoke比較元', () => {
-  it('履歴移行の証拠を現在のイベントとworkflow・固定入力へ結び付ける', async () => {
-    const { input, policy, report } = setup();
-    const raw = {
-      ...report,
-      surfaceMigrationHistory: {
-        schemaVersion: 1,
-        observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
-        introductionSha: SURFACE_MIGRATION_INTRODUCTION,
-        snapshotDigest: 'd'.repeat(64),
-        baselineDigest: report.baselineDigest,
-        surfaceMigrationDigest: report.surfaceMigrationDigest,
-        surfacePendingDigest: report.surfacePendingDigest,
-      } satisfies SurfaceMigrationHistoryProof,
-    };
-    const checked = assertCiStaticReport(root, raw, policy, report, options);
-    const digest = digestCiSurfaceHistory(checked);
-    const ledgers = await readCiLedgers(root, policy, raw, report, options);
-    expect(ledgers.surfaceMigrationHistoryDigest).toBe(digest);
-    expect(digest).toMatch(/^[a-f0-9]{64}$/u);
-    expect(
-      createCiPartitionManifest({ ...input, ...ledgers }).manifest
-        .surfaceMigrationHistoryDigest,
-    ).toBe(digest);
-    for (const changed of [
-      { ...checked, workflow: { ...checked.workflow, runId: '999' } },
-      { ...checked, workflow: { ...checked.workflow, attempt: 2 } },
-      { ...checked, base: 'd'.repeat(40) },
-      { ...checked, head: 'd'.repeat(40) },
-      { ...checked, baselineDigest: 'd'.repeat(64) },
-      { ...checked, snapshotDigest: 'd'.repeat(64) },
-      { ...checked, inputsDigest: 'd'.repeat(64) },
-      {
-        ...checked,
-        eventPolicy: { ...checked.eventPolicy, repository: 'different/repo' },
-      },
-      {
-        ...checked,
-        surfaceMigrationHistory: {
-          ...raw.surfaceMigrationHistory,
-          schemaVersion: 1 as const,
-          snapshotDigest: 'e'.repeat(64),
-        },
-      },
-    ])
-      expect(digestCiSurfaceHistory(changed)).not.toBe(digest);
-    expect(
-      digestCiSurfaceHistory(
-        assertCiStaticReport(root, report, policy, report, options),
-      ),
-    ).toBeUndefined();
-  });
-
   it('静的比較元の目録とsmokeのkey digestを結び付ける', async () => {
     const { input, policy, report } = setup();
     const ledgers = await readCiLedgers(root, policy, report, report, options);
@@ -172,7 +113,7 @@ describe('PRの固定legacy smoke比較元', () => {
   });
 
   it.each([
-    [ARTIFACTS.baseline, /由来/u],
+    [ARTIFACTS.baseline, ARTIFACTS.baseline],
     [ARTIFACTS.registrations, /比較元/u],
   ] as const)('比較元の片側だけが欠ける場合は失敗する（%s）', async (missing, message) => {
     const { input, policy, report } = setup();
