@@ -62,6 +62,15 @@ describe('共有 seed のproject所有seed', () => {
     const scenarios = value.api.rows.get('scenarios') ?? [];
     expect(scenarios).toHaveLength(21);
     expect(new Set(scenarios.map((row) => row.name)).size).toBe(21);
+    // 検索は名前を空白で語に分けて部分一致で探す。1件に絞れる語が無いと、名前の検索で複数件が返る
+    const names = scenarios.map((row) => String(row.name));
+    const hasUniqueWord = (name: string) =>
+      name
+        .split(' ')
+        .some(
+          (word) => names.filter((other) => other.includes(word)).length === 1,
+        );
+    expect(names.filter((name) => !hasUniqueWord(name))).toEqual([]);
     expect(
       scenarios.every(
         (row) =>
