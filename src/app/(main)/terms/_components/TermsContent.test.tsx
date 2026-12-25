@@ -71,6 +71,20 @@ describe('TermsContent', () => {
   );
 
   it(
+    '掲載物の権利の持ち主と、外で使うときは法令で認められる場合を除き許諾が要ることを表示する',
+    { meta: { criteria: ['terms.content.rights'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('本サービスの内容および料金').getByText(
+          /運営者または各権利者に帰属します。.*法令で認められる場合を除き、権利者の許諾なく、.*本サービスの外で利用してはなりません/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
     '権利を侵害されたと考える人が、掲載の削除を求める方法を表示する',
     { meta: { criteria: ['terms.content.takedown'] } },
     () => {
