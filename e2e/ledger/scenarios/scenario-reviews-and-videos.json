@@ -35,6 +35,45 @@
         "satisfies": ["scenarios.review.sort.default"]
       },
       {
+        "caseId": "scenario-review-sort",
+        "title": "レビューは評価の順でも並び、どのレビューの続きから読んでも、重なりも抜けもなく残りが並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/[id]/reviews/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "route:src/app/api/scenarios/[id]/reviews/route.ts",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.review.sort.no-duplicates",
+          "scenarios.review.sort.rating-order"
+        ]
+      },
+      {
         "caseId": "scenario-review-guest",
         "title": "未ログインの投稿を拒否し、レビューを保存しない",
         "status": "implemented",

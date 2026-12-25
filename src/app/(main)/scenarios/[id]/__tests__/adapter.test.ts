@@ -183,22 +183,6 @@ describe('Scenario Detail Adapter', () => {
       );
       expect(lowRatingResult.success).toBe(true);
     });
-
-    // T-SR-003: ページネーションが正しく動作する
-    it('ページネーションが正しく動作する', async () => {
-      const page1 = await getScenarioReviews(scenarioId, 'newest', 5, 0);
-      const page2 = await getScenarioReviews(scenarioId, 'newest', 5, 5);
-
-      expect(page1.success).toBe(true);
-      expect(page2.success).toBe(true);
-
-      if (page1.success && page2.success) {
-        expect(page1.data.reviews.length).toBeLessThanOrEqual(5);
-        expect(page2.data.reviews.length).toBeLessThanOrEqual(5);
-        // 同じtotalCountを返す
-        expect(page1.data.totalCount).toBe(page2.data.totalCount);
-      }
-    });
   });
 
   describe('getScenarioPlayedCount', () => {

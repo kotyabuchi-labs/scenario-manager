@@ -1,8 +1,11 @@
+import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
 import { createReview, deleteReview, updateReview } from '../adapter';
+import { REVIEW_SORT_OPTIONS } from '../interface';
+import { buildReviewsUrl } from '../reviewQueries';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -15,15 +18,20 @@ import {
   openDetail,
   scenarioIdOf,
 } from '@/__tests__/helpers/scenarioDetailIntegration';
+import { GET as getReviews } from '@/app/api/scenarios/[id]/reviews/route';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type {
   RelatedSessionSeed,
   ScenarioSeed,
 } from '../../../../../../e2e/fixtures/scenarioSearch';
+import type { ReviewCursor, ReviewPage, ReviewSortOption } from '../interface';
 
 /** どちらの表も、画面からの書き込みはまだ無い。表の決まりを、読む画面の契約に結ぶ */
 const PAGE = 'page:src/app/(main)/scenarios/(browse)/[id]/page.tsx';
+/** 並び替えと「もっと見る」で、レビューの続きを読む入口 */
+const REVIEWS_ROUTE = 'route:src/app/api/scenarios/[id]/reviews/route.ts';
+const REVIEWS_API = 'api:src/app/api/scenarios/[id]/reviews/route.ts#GET';
 /** 詳細に並ぶ動画の上限 */
 const VIDEO_LIMIT = 20;
 
@@ -168,7 +176,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
           { name: '二つ目', reviews: [{ user: 'outsider', rating: 1 }] },
         ],
         async (fixture, evidence) => {
-          const { reviews, reviewTotalCount } = await openDetail(
+          const { reviewPage } = await openDetail(
             fixture,
             'anonymous',
             '一つ目',
@@ -181,9 +189,9 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
               | 'outsider',
           ) => fixture.actors[kind].identity.appUserId;
 
-          expect(reviewTotalCount).toBe(4);
+          expect(reviewPage?.totalCount).toBe(4);
           expect(
-            reviews?.map(({ userId, role, rating }) => ({
+            reviewPage?.reviews.map(({ userId, role, rating }) => ({
               userId,
               role,
               rating,
@@ -195,6 +203,110 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
             { userId: idOf('outsider'), role: null, rating: 5 },
           ]);
           completeIntegrationCheck(evidence, PAGE, 'response');
+        },
+      );
+    },
+  );
+
+  test(
+    'レビューは評価の順でも並び、どのレビューの続きから読んでも、重なりも抜けもなく残りが並ぶ',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-review-sort',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'anonymous' }],
+        [
+          {
+            name: '評価が並ぶ',
+            reviews: [
+              { user: 'keeper-only', rating: 3, created_at: minute(1) },
+              { user: 'outsider', created_at: minute(4) },
+              { user: 'confirmed-player', rating: 5, created_at: minute(2) },
+              { user: 'creator-only', rating: 3, created_at: minute(3) },
+            ],
+          },
+          {
+            name: '投稿の日時まで同じ',
+            reviews: [
+              { user: 'keeper-only', rating: 4, created_at: minute(1) },
+              { user: 'outsider', created_at: minute(1) },
+              { user: 'confirmed-player', rating: 4, created_at: minute(1) },
+              { user: 'creator-only', created_at: minute(1) },
+            ],
+          },
+        ],
+        async (fixture, evidence) => {
+          const { actors, journal } = fixture;
+          const load = async (
+            name: string,
+            sort: ReviewSortOption,
+            after: ReviewCursor | null = null,
+          ) => {
+            const id = scenarioIdOf(fixture, name);
+            const url = new URL(
+              buildReviewsUrl(id, sort, after),
+              'http://localhost',
+            );
+            const response = await withIntegrationRequest(
+              actors.anonymous,
+              journal.ownerTag,
+              () =>
+                getReviews(new NextRequest(url), {
+                  params: Promise.resolve({ id }),
+                }),
+            );
+            expect(response.status).toBe(200);
+            expect(response.headers.get('Cache-Control')).toBe(
+              'private, no-store',
+            );
+            const { reviews }: ReviewPage = await response.json();
+            return reviews;
+          };
+          const idOf = (
+            kind:
+              | 'creator-only'
+              | 'keeper-only'
+              | 'confirmed-player'
+              | 'outsider',
+          ) => actors[kind].identity.appUserId;
+
+          for (const [sort, order] of [
+            [
+              'rating_high',
+              ['confirmed-player', 'creator-only', 'keeper-only', 'outsider'],
+            ],
+            [
+              'rating_low',
+              ['creator-only', 'keeper-only', 'confirmed-player', 'outsider'],
+            ],
+          ] as const) {
+            const reviews = await load('評価が並ぶ', sort);
+            expect(reviews.map(({ userId }) => userId)).toEqual(
+              order.map(idOf),
+            );
+          }
+
+          for (const name of ['評価が並ぶ', '投稿の日時まで同じ']) {
+            for (const sort of REVIEW_SORT_OPTIONS) {
+              const all = await load(name, sort);
+              expect(all).toHaveLength(4);
+              for (const [index, last] of all.entries()) {
+                expect(await load(name, sort, last)).toEqual(
+                  all.slice(index + 1),
+                );
+              }
+            }
+          }
+          completeIntegrationCheck(evidence, REVIEWS_API, 'response');
+          completeIntegrationCheck(evidence, REVIEWS_ROUTE, 'response');
         },
       );
     },

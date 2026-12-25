@@ -1,7 +1,10 @@
 import { isNil, isNotNil, sum } from 'ramda';
 import { ulid } from 'ulid';
 
+import { REVIEW_PAGE_SIZE } from './interface';
+
 import { ParticipantStatuses } from '@/db/enum';
+import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
@@ -9,8 +12,9 @@ import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
+  ReviewCursor,
+  ReviewPage,
   ReviewSortOption,
-  ReviewWithUser,
   ScenarioDetail,
   SessionWithKeeper,
   UserPreference,
@@ -18,6 +22,8 @@ import type {
   VideoLinkWithSession,
 } from './interface';
 import type { CreateReviewInput, UpdateReviewInput } from './schema';
+
+const logger = getAppLogger(['app', 'scenarios']);
 
 /** シナリオのレビュー件数と、評価の付いたレビューの平均（小数第1位まで）を取得する。 */
 export const getScenarioReviewStats = async (
@@ -95,54 +101,72 @@ export const getScenarioDetail = async (
   }
 };
 
+/** カンマや括弧を含む値でも、1つの値として絞り込みに渡す。 */
+const quote = (value: string) => `"${value}"`;
+
+/** 並び順のうえで、カーソルのレビューより後ろにあるものだけに絞る条件。 */
+const afterCursor = (
+  sort: ReviewSortOption,
+  { userReviewId, createdAt, rating }: ReviewCursor,
+) => {
+  const older = `created_at.lt.${quote(createdAt)},and(created_at.eq.${quote(createdAt)},user_review_id.gt.${quote(userReviewId)})`;
+  if (sort === 'newest') return older;
+  // 評価の無いレビューは、どちらの評価順でも最後に並ぶ。
+  if (isNil(rating)) return `and(rating.is.null,or(${older}))`;
+  const next = sort === 'rating_high' ? 'lt' : 'gt';
+  return `rating.${next}.${rating},rating.is.null,and(rating.eq.${rating},or(${older}))`;
+};
+
 /**
- * シナリオのレビュー一覧を取得する
+ * シナリオのレビューを、並び順の先頭またはカーソルの次から1ページ分取得する。
+ * 並びの値が同じなら新しいもの、それも同じなら ID の順にして、続きを読んでも重複や抜けが出ないようにする。
  */
 export const getScenarioReviews = async (
   scenarioId: string,
   sort: ReviewSortOption = 'newest',
-  limit = 10,
-  offset = 0,
-): Promise<Result<{ reviews: ReviewWithUser[]; totalCount: number }>> => {
+  cursor: ReviewCursor | null = null,
+): Promise<Result<ReviewPage>> => {
   try {
     const supabase = await createDbClient();
 
-    // 件数取得
-    const { count } = await supabase
+    const { count, error: countError } = await supabase
       .from('user_reviews')
       .select('user_review_id', { count: 'exact' })
       .limit(0)
       .eq('scenario_id', scenarioId);
+    if (!isNil(countError)) {
+      logger.error`レビューの件数を取得できませんでした（scenarioId: ${scenarioId}）: ${countError}`;
+    }
 
-    const totalCount = count ?? 0;
-
-    // ソート順
-    const orderColumn =
-      sort === 'rating_high' || sort === 'rating_low' ? 'rating' : 'created_at';
-    const ascending = sort === 'rating_low';
-
-    // レビュー取得（ユーザーとセッションの情報を含む）
-    const { data, error } = await supabase
+    const query = supabase
       .from('user_reviews')
       .select(
         '*, user:users(user_id, nickname, user_name, image), session:game_sessions(keeper_id)',
       )
-      .eq('scenario_id', scenarioId)
-      .order(orderColumn, { ascending })
-      .range(offset, offset + limit - 1);
-
-    if (error) {
-      return err(new Error(error.message));
+      .eq('scenario_id', scenarioId);
+    if (sort !== 'newest') {
+      query.order('rating', {
+        ascending: sort === 'rating_low',
+        nullsFirst: false,
+      });
     }
+    if (!isNil(cursor)) query.or(afterCursor(sort, cursor));
+    // 続きがあるかを件数に頼らず知るため、1件多く取る。
+    const { data, error } = await query
+      .order('created_at', { ascending: false })
+      .order('user_review_id')
+      .limit(REVIEW_PAGE_SIZE + 1);
+    if (error) return err(new Error(error.message));
 
     return ok({
-      reviews: (data ?? []).map(({ session, ...review }): ReviewWithUser => {
-        return {
+      reviews: data
+        .slice(0, REVIEW_PAGE_SIZE)
+        .map(({ session, ...review }) => ({
           ...camelCaseKeys(review),
           role: getReviewRole(review.user_id, session),
-        };
-      }),
-      totalCount,
+        })),
+      totalCount: isNil(countError) ? count : null,
+      hasMore: data.length > REVIEW_PAGE_SIZE,
     });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

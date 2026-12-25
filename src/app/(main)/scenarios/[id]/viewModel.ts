@@ -15,7 +15,7 @@ import { getPageViewerId } from '@/lib/pageViewerId';
 
 import type { Result } from '@/types/result';
 import type {
-  ReviewWithUser,
+  ReviewPage,
   ScenarioDetail,
   SessionWithKeeper,
   VideoLinkWithSession,
@@ -26,8 +26,8 @@ const logger = getAppLogger(['app', 'scenarios']);
 /** 節ごとの読み込みに失敗した値は、0件や未選択と区別するため null にする。 */
 export type ScenarioDetailViewModel = {
   scenario: ScenarioDetail;
-  reviews: ReviewWithUser[] | null;
-  reviewTotalCount: number;
+  /** 新着順の1ページ目 */
+  reviewPage: ReviewPage | null;
   sessions: SessionWithKeeper[] | null;
   nextSession: SessionWithKeeper | null;
   videos: VideoLinkWithSession[] | null;
@@ -63,7 +63,7 @@ export const getScenarioDetailViewModel = async (
   }
   if (isNil(scenarioResult.data)) return null;
 
-  const reviewsResult = await getScenarioReviews(id, 'newest', 10, 0);
+  const reviewsResult = await getScenarioReviews(id);
   const sessionsResult = await getScenarioSessions(id, currentUserId);
   const videosResult = await getScenarioVideoLinks(id, 20);
   const playedCountResult = await getScenarioPlayedCount(id);
@@ -82,15 +82,13 @@ export const getScenarioDetailViewModel = async (
     }
   }
 
-  const reviews = valueOrNull(reviewsResult, 'レビュー');
   const sessions = valueOrNull(sessionsResult, '関連セッション');
   // 並び順・次回の開催・行の表示で同じ時刻を使う。
   const now = new Date();
 
   return {
     scenario: scenarioResult.data,
-    reviews: reviews?.reviews ?? null,
-    reviewTotalCount: reviews?.totalCount ?? 0,
+    reviewPage: valueOrNull(reviewsResult, 'レビュー'),
     sessions: isNil(sessions) ? null : sortRelatedSessions(sessions, now),
     nextSession: isNil(sessions) ? null : pickNextSession(sessions, now),
     now: now.toISOString(),
