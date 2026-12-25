@@ -6124,7 +6124,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"creator-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "b1ab347e938b4b1907daefdfc305948db46d2c76cae110a42c9989101ddcb2ce",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "creator-only",
@@ -6141,10 +6141,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"keeper-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "b1ab347e938b4b1907daefdfc305948db46d2c76cae110a42c9989101ddcb2ce",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "keeper-only",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/schedule-submission.spec.ts",
+      "titlePath": [
+        "参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-submission.spec.ts\",[\"参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1dcc39ea7620b53771141721f6bf4df897b86ecb402c0f19d8744f9ab5f3d42a",
+      "serialGroup": null,
+      "caseId": "schedule-submit-persist",
+      "variant": "submit",
       "binding": "main"
     },
     {
@@ -6617,7 +6634,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"creator-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "b1ab347e938b4b1907daefdfc305948db46d2c76cae110a42c9989101ddcb2ce",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "creator-only",
@@ -6634,10 +6651,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-confirmation.spec.ts\",[\"keeper-onlyが複数枠を確定して全置換し、別参加者が再表示する\"],0]",
       "profile": "isolated",
-      "fingerprint": "db2f9eb6e4b71d927400022df5a8b7914ef978e87f64f154e546574d3e73dd00",
+      "fingerprint": "b1ab347e938b4b1907daefdfc305948db46d2c76cae110a42c9989101ddcb2ce",
       "serialGroup": null,
       "caseId": "schedule-confirm-persist",
       "variant": "keeper-only",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/schedule-submission.spec.ts",
+      "titlePath": [
+        "参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-submission.spec.ts\",[\"参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "1dcc39ea7620b53771141721f6bf4df897b86ecb402c0f19d8744f9ab5f3d42a",
+      "serialGroup": null,
+      "caseId": "schedule-submit-persist",
+      "variant": "submit",
       "binding": "main"
     },
     {
@@ -9025,15 +9059,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "7画面のエラーと再試行を1920pxで確認する"
+        "8画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"7画面のエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"8画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "4df2d3f42b83e1b6d7c08220e33e71bf59955aa67e23b9235e68c0ca7763d1c8",
+      "fingerprint": "9bcff3a53f4cb866fcad3b76f3f52657c7a729f0ba4bb42bb23f2a264e91545a",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9042,15 +9076,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "7画面のエラーと再試行を390pxで確認する"
+        "8画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"7画面のエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"8画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "4df2d3f42b83e1b6d7c08220e33e71bf59955aa67e23b9235e68c0ca7763d1c8",
+      "fingerprint": "9bcff3a53f4cb866fcad3b76f3f52657c7a729f0ba4bb42bb23f2a264e91545a",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",
@@ -9628,7 +9662,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/schedule-confirmation.spec.ts\",[\"確定日程の保存失敗を通知し、旧枠と追加候補を保持して再試行できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "7641bbedbedb0b4c282033b85adc3096fe58a3cdc31547f0cc6b88d85459a16f",
+      "fingerprint": "13a7ff1c1db7a89f08b6d6e28e16f927ba0735c54095eae5c8449c9c62e7eea6",
       "serialGroup": null,
       "caseId": "schedule-save-error",
       "variant": "save-error",
@@ -10094,6 +10128,91 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "スケジュールの提出で、他の人の時間帯を足して外し、保存せずに離れる前に確認が出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スケジュールの提出で、他の人の時間帯を足して外し、保存せずに離れる前に確認が出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2653e561a7d09c101f6e29dc7b41c9aa23a854e6db5d8ba3c6d10ddda45e598b",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-submit-leave",
+      "variant": "submit-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "スマホのスケジュールの提出で、閉じているドロワーを開き、他の人の時間帯を足す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スマホのスケジュールの提出で、閉じているドロワーを開き、他の人の時間帯を足す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "5ec063f8fe587de2ffe5378b00f818df45fffc6c1fe1ff4bbab482679ef92b73",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-submit-drawer",
+      "variant": "submit-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "スマホの日程の確定で、件数の付いたボタンからおすすめ候補を開き、選んで外す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スマホの日程の確定で、件数の付いたボタンからおすすめ候補を開き、選んで外す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "18ebb7d64467bc0c8a114a67dc046699102d9dbc308b2a2c809a7b5a7d6b4a88",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-confirm-drawer",
+      "variant": "confirm-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "日程の確定で、おすすめ候補を選び、保存せずに離れる前に確認が出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"日程の確定で、おすすめ候補を選び、保存せずに離れる前に確認が出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "07d7328cdab90192cf2ed48a6cbcb478a0b94396ae814ca6570d214ccc71ce1b",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-confirm-leave",
+      "variant": "confirm-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-schedule.spec.ts",
+      "titlePath": [
+        "日程調整の画面で権限を確認できなかったときは、再試行でページを読み直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"日程調整の画面で権限を確認できなかったときは、再試行でページを読み直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8085f955e6a6dcbea7ac37557f7d3e9cd4057ba4fa2480e611d5ed9363b9f232",
+      "serialGroup": null,
+      "caseId": "storybook-schedule-permission-retry",
+      "variant": "retry-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/sessions-browse.spec.ts",
       "titlePath": [
         "カレンダー表示で取得に失敗した月・出したスケジュール・日程未定の組を、それぞれの再試行で取り直せる"
@@ -10227,6 +10346,40 @@
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-compact-retry",
       "variant": "detail-open-retry-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/terms-page.spec.ts",
+      "titlePath": [
+        "利用規約と、そこへ移るリンクを1920pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを1920pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "serialGroup": null,
+      "caseId": "storybook-terms-page",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/terms-page.spec.ts",
+      "titlePath": [
+        "利用規約と、そこへ移るリンクを390pxで表示する"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを390pxで表示する\"],0]",
+      "profile": "storybook",
+      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "serialGroup": null,
+      "caseId": "storybook-terms-page",
+      "variant": "mobile",
       "binding": "main"
     },
     {

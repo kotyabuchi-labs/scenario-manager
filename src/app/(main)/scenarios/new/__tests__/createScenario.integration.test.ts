@@ -29,6 +29,7 @@ vi.mock('@opennextjs/cloudflare', () => ({
 
 const CREATE =
   'action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction';
+const CREATE_RPC = 'rpc:create_scenario';
 const UPLOAD = 'api:src/app/api/upload/route.ts#POST';
 
 const REGISTERED = {
@@ -61,11 +62,10 @@ const readScenarios = async () => {
   return data;
 };
 
-/** 登録の操作を実行し、増えたシナリオを返す。途中で失敗しても消せるよう、増えた行は必ず記録する。 */
-const register = async (
+/** 処理を実行し、増えたシナリオを返す。途中で失敗しても消せるよう、増えた行は必ず記録する。 */
+const collectCreated = async <T>(
   { actors, journal }: ScenarioSearchIntegrationFixture,
-  actor: 'anonymous' | 'creator-only',
-  values: Partial<ScenarioFormValues> = {},
+  run: () => Promise<T>,
 ) => {
   const before = new Set(
     (await readScenarios()).map(({ scenario_id }) => scenario_id),
@@ -89,14 +89,57 @@ const register = async (
     return created;
   };
   let created: Awaited<ReturnType<typeof own>> = [];
-  const result = await withIntegrationRequest(
-    actors[actor],
-    journal.ownerTag,
-    () => createScenarioAction({ ...REQUIRED_ONLY, ...values }),
-  ).finally(async () => {
+  const result = await run().finally(async () => {
     created = await own();
   });
   return { result, created };
+};
+
+/** 登録の操作を実行し、増えたシナリオを返す。 */
+const register = (
+  fixture: ScenarioSearchIntegrationFixture,
+  actor: 'anonymous' | 'creator-only',
+  values: Partial<ScenarioFormValues> = {},
+) =>
+  collectCreated(fixture, () =>
+    withIntegrationRequest(
+      fixture.actors[actor],
+      fixture.journal.ownerTag,
+      () => createScenarioAction({ ...REQUIRED_ONLY, ...values }),
+    ),
+  );
+
+/** 画面を通さずに、登録の RPC を直接呼ぶ。 */
+const callCreateScenario = (
+  { actors }: ScenarioSearchIntegrationFixture,
+  actor: 'anonymous' | 'creator-only',
+  name: string,
+) =>
+  actors[actor].client.rpc('create_scenario', {
+    p_scenario_id: ulid(),
+    p_name: name,
+    p_scenario_system_id: SEARCH_SYSTEMS.a.systemId,
+    p_handout_type: 'NONE',
+  });
+
+const SAVE_FAILED = {
+  success: false,
+  error: { message: 'シナリオの作成に失敗しました' },
+};
+const LIMIT_REACHED = {
+  success: false,
+  error: { message: 'しばらく時間をおいてから再度お試しください' },
+};
+
+/** 登録済みのシナリオの登録日時を、今から何分か前にそろえる。 */
+const setMinutesAgo = async (ids: readonly string[], minutes: number) => {
+  const { error } = await createIntegrationAdminClient()
+    .from('scenarios')
+    .update({
+      created_at: new Date(Date.now() - minutes * 60_000).toISOString(),
+    })
+    .in('scenario_id', ids);
+  if (!isNil(error)) throw new Error('登録日時をそろえられませんでした');
 };
 
 const PNG_SIGNATURE = new Uint8Array([
@@ -199,6 +242,181 @@ describe.sequential('シナリオの登録', () => {
             full.created[0]?.scenario_tags.map(({ tag_id }) => tag_id).sort(),
           ).toEqual([...tagIds].sort());
           completeIntegrationCheck(evidence, CREATE, 'persist');
+          completeIntegrationCheck(evidence, CREATE_RPC, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    'タグの保存に失敗すると、シナリオも作らない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-create-atomic',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        [REGISTERED],
+        async (fixture, evidence) => {
+          const { tagId } = fixture.search.tag('探索');
+          const before = await readScenarios();
+          expect(
+            await register(fixture, 'creator-only', {
+              tagIds: [tagId, ulid()],
+            }),
+          ).toEqual({ result: SAVE_FAILED, created: [] });
+          expect(await readScenarios()).toEqual(before);
+
+          // 失敗の原因を除けば、同じ入力で登録できる。
+          const { created } = await register(fixture, 'creator-only', {
+            tagIds: [tagId],
+          });
+          expect(created).toEqual([
+            expect.objectContaining({ scenario_tags: [{ tag_id: tagId }] }),
+          ]);
+
+          // 同じ ID でもう一度呼んでも、2件目は作られず、タグも増えない。
+          const saved = await readScenarios();
+          const { error } = await fixture.actors['creator-only'].client.rpc(
+            'create_scenario',
+            {
+              p_scenario_id: created[0]?.scenario_id ?? '',
+              p_name: '同じ ID のシナリオ',
+              p_scenario_system_id: SEARCH_SYSTEMS.a.systemId,
+              p_handout_type: 'NONE',
+              p_tag_ids: [tagId],
+            },
+          );
+          expect(error?.code).toBe('23505');
+          expect(await readScenarios()).toEqual(saved);
+          completeIntegrationCheck(evidence, CREATE_RPC, 'atomicity');
+        },
+      );
+    },
+  );
+
+  test(
+    '直近1時間に作ったシナリオが5件になると、作れなかった操作は数えずに、次の登録から拒否する',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-create-limit',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        Array.from({ length: 8 }, (_, index) => ({
+          name: `前に登録したシナリオ${index}`,
+        })),
+        async (fixture, evidence) => {
+          const ids = [...fixture.search.nameById.keys()];
+          await setMinutesAgo(ids.slice(0, 5), 61);
+          await setMinutesAgo(ids.slice(5), 59);
+
+          // 入力の誤り・重複・保存の失敗を、残りの2件より多く重ねる。
+          for (const values of [
+            { name: ' ' },
+            { name: '前に登録したシナリオ0' },
+            { tagIds: [ulid()] },
+          ]) {
+            const failed = await register(fixture, 'creator-only', values);
+            expect(failed.result.success).toBe(false);
+            expect(failed.created).toEqual([]);
+          }
+          const fourth = await register(fixture, 'creator-only', {
+            name: '4件目',
+          });
+          expect(fourth.result.success).toBe(true);
+          expect(fourth.created).toHaveLength(1);
+
+          // 同時に送っても、残りの1件だけが作られる。
+          const together = await collectCreated(fixture, () =>
+            Promise.all(
+              ['同時1', '同時2', '同時3'].map((name) =>
+                callCreateScenario(fixture, 'creator-only', name),
+              ),
+            ),
+          );
+          expect(
+            together.result.map(({ error }) => error?.code ?? 'saved').sort(),
+          ).toEqual(['PT429', 'PT429', 'saved']);
+          expect(together.created).toHaveLength(1);
+
+          expect(
+            await register(fixture, 'creator-only', { name: '6件目' }),
+          ).toEqual({ result: LIMIT_REACHED, created: [] });
+          completeIntegrationCheck(evidence, CREATE, 'validation');
+
+          // 登録日時を古く書いて表に直接足しても、上限は変わらない。
+          const direct = await fixture.actors['creator-only'].client
+            .from('scenarios')
+            .insert({
+              scenario_id: ulid(),
+              name: '直接足すシナリオ',
+              scenario_system_id: SEARCH_SYSTEMS.a.systemId,
+              created_by_id: fixture.actors['creator-only'].identity.appUserId,
+              created_at: '2020-01-01T00:00:00',
+            });
+          expect(direct.error?.code).toBe('PT429');
+          completeIntegrationCheck(evidence, CREATE, 'rls');
+
+          await setMinutesAgo(ids.slice(5, 6), 61);
+          const later = await register(fixture, 'creator-only', {
+            name: '1件が1時間より前になってからの登録',
+          });
+          expect(later.result.success).toBe(true);
+          expect(later.created).toHaveLength(1);
+        },
+      );
+    },
+  );
+
+  test(
+    '運営は、直近1時間に5件作っていても登録できる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-create-limit-moderator',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        Array.from({ length: 5 }, (_, index) => ({
+          name: `運営が登録したシナリオ${index}`,
+        })),
+        async (fixture, evidence) => {
+          await setMinutesAgo([...fixture.search.nameById.keys()], 1);
+          expect(await register(fixture, 'creator-only')).toEqual({
+            result: LIMIT_REACHED,
+            created: [],
+          });
+
+          const { error } = await createIntegrationAdminClient()
+            .from('users')
+            .update({ role: 'MODERATOR' })
+            .eq('user_id', fixture.actors['creator-only'].identity.appUserId);
+          expect(error).toBeNull();
+          const { result, created } = await register(fixture, 'creator-only');
+          expect(result.success).toBe(true);
+          expect(created).toHaveLength(1);
+          completeIntegrationCheck(evidence, CREATE, 'validation');
         },
       );
     },
@@ -228,6 +446,13 @@ describe.sequential('シナリオの登録', () => {
           });
           expect(created).toEqual([]);
           completeIntegrationCheck(evidence, CREATE, 'authorization');
+
+          const direct = await collectCreated(fixture, async () =>
+            callCreateScenario(fixture, 'anonymous', '未ログインのシナリオ'),
+          );
+          expect(direct.result.error?.code).toBe('42501');
+          expect(direct.created).toEqual([]);
+          completeIntegrationCheck(evidence, CREATE_RPC, 'authorization');
 
           put.mockClear();
           const rejected = await upload(fixture, 'anonymous');
@@ -397,6 +622,7 @@ describe.sequential('シナリオの登録', () => {
           }
           expect(await readScenarios()).toEqual(before);
           completeIntegrationCheck(evidence, CREATE, 'rls');
+          completeIntegrationCheck(evidence, CREATE_RPC, 'rls');
         },
       );
     },

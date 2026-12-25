@@ -1,0 +1,63 @@
+[
+  {
+    "target": "page:src/app/(main)/terms/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "固定の文章の表示。画面固有のデータ取得・認証照会を伴わない",
+          "reference": "src/app/(main)/terms/page.tsx"
+        }
+      }
+    ]
+  }
+]

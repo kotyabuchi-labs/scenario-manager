@@ -1,9 +1,14 @@
-import { differenceInCalendarDays, isSameDay } from 'date-fns';
+import { differenceInMinutes, isSameDay, startOfDay } from 'date-fns';
 import { isNil } from 'ramda';
 
-import { ParticipantTypes } from '@/db/enum';
+import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
+import { jst } from '@/lib/jst';
 
-import type { AvailabilityTimeBlockRow, ScheduleMember } from '../../interface';
+import type {
+  AvailabilityTimeBlockRow,
+  ScheduleMember,
+  WithdrawnMember,
+} from '../../interface';
 
 type BuildDayTimelineInput = {
   date: Date;
@@ -12,6 +17,7 @@ type BuildDayTimelineInput = {
     AvailabilityTimeBlockRow,
     'userId' | 'startAt' | 'endAt'
   >[];
+  withdrawnMembers: readonly WithdrawnMember[];
 };
 
 type MinuteRange = { start: number; end: number };
@@ -25,10 +31,9 @@ const DEFAULT_WINDOW_START = 12 * MINUTES_PER_HOUR;
 const DEFAULT_WINDOW_END = MINUTES_PER_DAY + 2 * MINUTES_PER_HOUR;
 const MAX_WINDOW_END = MINUTES_PER_DAY + 6 * MINUTES_PER_HOUR;
 
-const toLocalMinutes = (time: Date, date: Date) =>
-  differenceInCalendarDays(time, date) * MINUTES_PER_DAY +
-  time.getHours() * MINUTES_PER_HOUR +
-  time.getMinutes();
+/** 選んだ日の日本時間の 0:00 からの分数。翌日以降は 24 時間を超える値になる。 */
+const toMinutesOfDay = (time: string, date: Date) =>
+  differenceInMinutes(time, startOfDay(date, jst));
 
 const formatTime = (minute: number) => {
   const hour = Math.floor((minute % MINUTES_PER_DAY) / MINUTES_PER_HOUR);
@@ -64,19 +69,19 @@ export const buildDayTimeline = ({
   date,
   members,
   blocks,
+  withdrawnMembers,
 }: BuildDayTimelineInput) => {
   const rangesByUser = new Map<ScheduleMember['userId'], MinuteRange[]>();
-  for (const block of blocks) {
-    const startAt = new Date(block.startAt);
-    if (!isSameDay(startAt, date)) {
+  for (const block of [
+    ...blocks,
+    ...withdrawnMembers.flatMap(({ timeBlocks }) => timeBlocks),
+  ]) {
+    if (!isSameDay(block.startAt, date, jst)) {
       continue;
     }
 
-    const start = toLocalMinutes(startAt, date);
-    const end = Math.min(
-      toLocalMinutes(new Date(block.endAt), date),
-      MAX_WINDOW_END,
-    );
+    const start = toMinutesOfDay(block.startAt, date);
+    const end = Math.min(toMinutesOfDay(block.endAt, date), MAX_WINDOW_END);
     if (start < end) {
       const ranges = rangesByUser.get(block.userId) ?? [];
       ranges.push({ start, end });
@@ -88,11 +93,9 @@ export const buildDayTimeline = ({
   let windowEnd = DEFAULT_WINDOW_END;
   let commonRanges: MinuteRange[] | undefined;
 
-  const memberRanges = members.map((member) => {
-    const ranges = member.hasSubmitted
-      ? mergeRanges(rangesByUser.get(member.userId) ?? [])
-      : [];
-
+  /** その人の時間帯をまとめ、すべて収まるように表示の範囲を広げる。 */
+  const takeRanges = (userId: ScheduleMember['userId']): MinuteRange[] => {
+    const ranges = mergeRanges(rangesByUser.get(userId) ?? []);
     for (const range of ranges) {
       windowStart = Math.min(
         windowStart,
@@ -103,6 +106,11 @@ export const buildDayTimeline = ({
         Math.ceil(range.end / WINDOW_STEP) * WINDOW_STEP,
       );
     }
+    return ranges;
+  };
+
+  const memberRanges = members.map((member) => {
+    const ranges = member.hasSubmitted ? takeRanges(member.userId) : [];
     if (member.isRequired) {
       commonRanges = isNil(commonRanges)
         ? ranges
@@ -110,6 +118,11 @@ export const buildDayTimeline = ({
     }
     return { member, ranges };
   });
+
+  const withdrawnRanges = withdrawnMembers.map((member) => ({
+    member,
+    ranges: takeRanges(member.userId),
+  }));
 
   const windowDuration = windowEnd - windowStart;
   const toBar = (range: MinuteRange, name: string) => ({
@@ -143,6 +156,15 @@ export const buildDayTimeline = ({
         bars: ranges.map((range) => toBar(range, name)),
       };
     }),
+    withdrawnLanes: withdrawnRanges.map(({ member, ranges }) => ({
+      member,
+      bars: ranges.map((range) =>
+        toBar(
+          range,
+          `${member.userName} ${ParticipantStatuses.WITHDRAWN.label}`,
+        ),
+      ),
+    })),
   };
 };
 

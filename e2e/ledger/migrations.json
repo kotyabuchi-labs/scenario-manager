@@ -302,6 +302,42 @@
       ]
     },
     {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "1141be913717f9ca4244971fc32278d9c59ade2e5e532a030eff9377b6b642ca",
+          "reason": "日程の書き込みを RPC に限り、RPC 自身が権限と状態を確かめるようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        },
+        {
+          "deltaId": "51c7e5adcc131c86f2e0fb8f0ec94b5c1ad2d9c31e44dddf63b9b283cd2d9c89",
+          "reason": "開催日時と確定日時の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "8c4434e031e3c20dd2900a62a720cd6d1ea9634261f4a7e4196c7e60a8588494",
+          "reason": "辞退したあとも提出済みのスケジュールを残すようにしたので、観測しないとしていた部分を、残ることの期待に替えた。ほかの期待は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "d3c8d92513bb22c2c32fc59c4e21a783a4d8d6e972b17fde3722475ccc0df665",
+          "reason": "RPC も状態を確かめるようになったので、保証しないという但し書きを外し、参加者と状態ごとの拒否の期待を足した。確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        },
+        {
+          "deltaId": "dd7d4af79c9fb4bc73018c0191f13b583662b726c0405de8f899222704c1f143",
+          "reason": "時間帯の形の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/sessions/[id]/schedule/timeBlockSchema.ts"
+        },
+        {
+          "deltaId": "e17cd24de4a312582b0a21e489091e139ae80725b8e751796909df6fb4507243",
+          "reason": "時間帯の形が正しくないときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
       "policy": [
         {
@@ -834,6 +870,37 @@
     {
       "base": "ff6ccf449202f7b0ad6567c5b5ac61b18b9d063e",
       "policy": []
+    },
+    {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "0c3be2605ef14f72e17dfb20b08fdc9acb0fb446fd80b5d4c21c23e2a763ded4",
+          "reason": "「サービスについて」に利用規約のリンクを並べて足したため、プライバシーポリシーのリンクの surface の ID が変わった。契約は新しい ID に付け替え、PC とスマホで表示とリンク先を確かめる期待は同じ。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        },
+        {
+          "deltaId": "2b079935be218d1b1c16ec21dedbd18c6ff8cd233fd728d3e3a5c4732451c4fe",
+          "reason": "メールのリンクを、利用規約と共用する部品（PolicyDocument）に移したため surface の ID が変わった。契約は新しい ID に付け替え、期待と確かめ方は同じ。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        },
+        {
+          "deltaId": "2fd176c05b5ab2daf772c82d26a09b0b18e9c2c1e27bd932840efd26b8e8d8db",
+          "reason": "「サービスについて」に同じ形のリンクを足したため、フィードバックのリンクの surface の ID が変わった。契約は新しい ID に付け替え、期待と確かめ方は同じ。",
+          "reference": ".claude/requirements/requirements-terms.md"
+        },
+        {
+          "deltaId": "8bc78ac634eee62261a286b622e9bc198fed6d3ad9c65b45274d897fad522867",
+          "reason": "フィードバックのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
+          "reference": ".claude/requirements/requirements-terms.md"
+        },
+        {
+          "deltaId": "c8d6cb662c2b87f3c45102689426474c206718a519f2c598e081b5e31931dfdd",
+          "reason": "プライバシーポリシーへのリンクとメールのリンクの surface の ID が変わったので、確かめる対象を新しい ID に付け替えた。確かめる中身は減らしていない。",
+          "reference": ".claude/requirements/requirements-privacy.md"
+        }
+      ],
+      "legacy": []
     },
     {
       "base": "d0591e0db07302a22c8a6afbb3829a7cb5e3c839",
@@ -1381,6 +1448,29 @@
           "reference": ".claude/requirements/requirements-scenarios-import.md"
         }
       ]
+    },
+    {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "02bb769e6a9f967ca241fe30916104965cde2aa7822ea7589bbcc1ffc30fc48b",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "28856f3d7cfde1b00fa58cbd1569e5484154a5565df4c3329e32b7422968dfd3",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "cbb0fa9885527027ddfa0221a7e2210c5a3e0aad048a720158651383e137ffa5",
+          "reason": "登録の入力の検証と回数の制限の約束に合わせて、確かめることを足した（#164・#165・#167）。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        }
+      ],
+      "legacy": [],
+      "appRetire": [],
+      "deferredLive": []
     },
     {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",

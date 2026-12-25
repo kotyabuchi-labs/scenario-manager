@@ -165,6 +165,12 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     aspect: 'render',
     layer: 'browser',
   }));
+  // 提出の case は、確定の case と同じ対象を別の実行条件で確かめる
+  const submit = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'schedule-submit-persist');
+  if (!submit) throw new Error('スケジュールの提出のfixtureがありません');
+  submit.checks = confirm.checks;
   value.ledger.profiles = [
     {
       id: 'isolated',
@@ -208,7 +214,10 @@ export default function FeedbackPage() { return <VoteButton /> }`,
           layers: ['browser'],
           expectation: '操作結果を照合する',
           basis: ['docs/fixture.md'],
-          executions: item.executions,
+          executions:
+            item === confirm
+              ? [...item.executions, ...submit.executions]
+              : item.executions,
         },
       ],
       notApplicable: [],
@@ -281,7 +290,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   ).toHaveLength(3);
   expect(
     rawIssues.filter(({ code }) => code === 'UNEXPECTED_CHECK'),
-  ).toHaveLength(10);
+  ).toHaveLength(14);
   vi.mocked(discover).mockResolvedValue(value.discovery);
   const build = inventoryModule.buildInventory;
   vi.spyOn(inventoryModule, 'buildInventory').mockImplementation((...args) =>

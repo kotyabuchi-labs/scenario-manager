@@ -11,6 +11,17 @@ export const memberList = css({
   listStyleType: 'disc',
 });
 
+export const withdrawn = css({
+  display: 'grid',
+  gap: '2.5',
+});
+
+export const withdrawn_heading = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+});
+
 export const chips = css({
   border: 'none',
   m: '0',

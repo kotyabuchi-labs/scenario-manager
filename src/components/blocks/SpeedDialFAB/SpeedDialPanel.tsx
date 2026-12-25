@@ -17,6 +17,7 @@ import * as styles from './styles';
 
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
+import { canLeave } from '@/lib/leaveGuard';
 
 import type { Route } from 'next';
 
@@ -38,8 +39,9 @@ export const SpeedDialPanel = ({
   const { isUnavailable } = useAuth();
 
   const handleNavigate = (path: Route<string>) => {
+    const leave = () => router.push(path);
     onClose();
-    router.push(path);
+    if (canLeave(leave)) leave();
   };
 
   const handleLogin = () => {

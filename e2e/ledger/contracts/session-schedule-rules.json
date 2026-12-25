@@ -1,0 +1,159 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "確定した参加者と主催者が保存すると、自分のスケジュールだけが送った時間帯に置き換わり（0件なら空になる）、ほかの人のスケジュールとセッションは変わらない。詳細・一覧と、提出・確定の画面を再検証する。セッションか利用者を削除すると、そのスケジュールだけがすべて消える。参加者が保存した時間帯は、開き直した提出画面と、主催者が開いた確定画面の提出の状況・カレンダー・おすすめ候補に使われる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts",
+          "e2e/isolated/schedule-submission.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "submit",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "submit",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "確定した参加者（辞退・承認待ちを除く）と主催者だけが、募集中か準備中で日程の調整中のセッションに、自分のスケジュールだけを提出できる。匿名・参加していない人・状態の合わないセッション・ほかの人の名義は、DBを直接呼んでも拒否し、保存済みの時間帯は変わらない。提出されたスケジュールは、匿名と、参加が確定していない人が直接読んでも返らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "30分単位でない時間帯と、終了が開始より後でない時間帯は、Action・RPC・表への直接の書き込みのどれでも拒否し、正しい時間帯に混ぜても、元の時間帯がすべて残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

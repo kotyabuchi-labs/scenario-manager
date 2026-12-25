@@ -13,11 +13,13 @@ import {
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { Chip } from '@/components/elements/Chip';
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockWithUser,
   ScheduleMember,
+  WithdrawnMember,
 } from '../../interface';
 
 type SubmitSidebarContentProps = {
@@ -25,11 +27,14 @@ type SubmitSidebarContentProps = {
   members: ScheduleMember[];
   myTimeBlocks: AvailabilityTimeBlockInput[];
   otherUserTimeBlocks: AvailabilityTimeBlockWithUser[];
+  withdrawnMembers: WithdrawnMember[];
   disabled?: boolean;
   onClickTimeBlock: (
     timeBlock: AvailabilityTimeBlockInput,
   ) => { ok: true } | { ok: false; message: string };
 };
+
+const noTimeBlocksMessage = 'この日は参加できる時間がありません';
 
 const formatTimeChipLabel = ({
   startAt,
@@ -37,15 +42,15 @@ const formatTimeChipLabel = ({
 }: AvailabilityTimeBlockInput) => {
   const start = new Date(startAt);
   const end = new Date(endAt);
-  const dayDifference = differenceInCalendarDays(end, start);
-  const endTime = format(end, 'HH:mm');
+  const dayDifference = differenceInCalendarDays(end, start, jst);
+  const endTime = format(end, 'HH:mm', jst);
   const endLabel =
     dayDifference > 1
-      ? format(end, 'M/d HH:mm')
+      ? format(end, 'M/d HH:mm', jst)
       : dayDifference === 1
         ? `翌${endTime}`
         : endTime;
-  return `${format(start, 'HH:mm')}〜${endLabel}`;
+  return `${format(start, 'HH:mm', jst)}〜${endLabel}`;
 };
 
 const timeBlockKey = ({ startAt, endAt }: AvailabilityTimeBlockInput) =>
@@ -57,11 +62,19 @@ export const SubmitSidebarContent = ({
   members,
   myTimeBlocks,
   otherUserTimeBlocks,
+  withdrawnMembers,
   disabled = false,
   onClickTimeBlock,
 }: SubmitSidebarContentProps) => {
   const sidebarId = useId();
-  const [toggleError, setToggleError] = useState('');
+  const withdrawnId = `${sidebarId}-withdrawn`;
+  const [toggleFailure, setToggleFailure] = useState<{
+    message: string;
+    myTimeBlocks: AvailabilityTimeBlockInput[];
+  }>();
+  // 自分のスケジュールが変わったら、前に出した理由は当てはまらない
+  const toggleError =
+    toggleFailure?.myTimeBlocks === myTimeBlocks ? toggleFailure.message : '';
   const others = members.filter((member) => !member.isCurrentUser);
   const submittedCount = others.filter((member) => member.hasSubmitted).length;
   const selectedKeys = new Set(myTimeBlocks.map(timeBlockKey));
@@ -71,7 +84,7 @@ export const SubmitSidebarContent = ({
   >();
 
   const blocksForDay = otherUserTimeBlocks.filter(({ startAt }) =>
-    isSameDay(startAt, selectedDate),
+    isSameDay(startAt, selectedDate, jst),
   );
   for (const { userId, startAt, endAt } of sortTimeBlocksByStart(
     blocksForDay,
@@ -85,10 +98,15 @@ export const SubmitSidebarContent = ({
     }
   }
 
-  const dayLabel = format(selectedDate, 'M月d日（EEE）', { locale: ja });
+  const dayLabel = format(selectedDate, 'M月d日（EEE）', {
+    ...jst,
+    locale: ja,
+  });
   const handleToggle = (timeBlock: AvailabilityTimeBlockInput) => {
     const result = onClickTimeBlock(timeBlock);
-    setToggleError(result.ok ? '' : result.message);
+    setToggleFailure(
+      result.ok ? undefined : { message: result.message, myTimeBlocks },
+    );
   };
 
   return (
@@ -126,7 +144,7 @@ export const SubmitSidebarContent = ({
                     blocks.length > 0
                       ? undefined
                       : member.hasSubmitted
-                        ? 'この日は参加できる時間がありません'
+                        ? noTimeBlocksMessage
                         : 'まだ提出していません'
                   }
                 >
@@ -157,6 +175,34 @@ export const SubmitSidebarContent = ({
         ) : (
           <p className={styles.message}>他の参加者はいません</p>
         )}
+        {withdrawnMembers.length > 0 ? (
+          <section className={styles.withdrawn} aria-labelledby={withdrawnId}>
+            <h3 id={withdrawnId} className={styles.withdrawn_heading}>
+              参加していない人
+            </h3>
+            <ul className={styles.memberList}>
+              {withdrawnMembers.map(
+                ({ userId, userName, image, timeBlocks }) => (
+                  <ParticipantCard
+                    key={userId}
+                    variant="withdrawn"
+                    name={userName}
+                    image={image}
+                    detail={
+                      sortTimeBlocksByStart(
+                        timeBlocks.filter(({ startAt }) =>
+                          isSameDay(startAt, selectedDate, jst),
+                        ),
+                      )
+                        .map(formatTimeChipLabel)
+                        .join('、') || noTimeBlocksMessage
+                    }
+                  />
+                ),
+              )}
+            </ul>
+          </section>
+        ) : null}
       </div>
     </BrowsePanel>
   );

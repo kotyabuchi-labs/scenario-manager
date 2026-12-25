@@ -28,11 +28,6 @@
       "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
     },
     {
-      "path": "src/app/(main)/scenarios/new/__tests__/adapter.test.ts",
-      "reason": "DB fixtureを使い、シナリオの作成と関連データの保存を検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
       "path": "src/app/(main)/scenarios/new/__tests__/duplicateCheck.test.ts",
       "reason": "createDbClientを直接呼び、重複判定用の行を実DBへ挿入・削除する。",
       "legacyRisks": ["fixture準備とcleanupに直接のDB書込みがある"]
@@ -128,7 +123,7 @@
     },
     {
       "path": "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
-      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録Actionの保存と重複の拒否、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
+      "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録ActionとRPCの保存・原子性・重複の拒否・回数の上限、未ログインの登録・アップロードと直接の書き込みの拒否、登録者を削除したあとの行を検証する。画像の保存先だけを差し替える。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
@@ -173,6 +168,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/reviewApplications.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、申請を承認・拒否できる人と状態、残りの席と同時の承認、参加上限の無いセッションの承認を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/__tests__/scheduleWrites.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、スケジュールの提出と日程の確定の保存、権限と状態の拒否、時間帯の形と全置換、辞退と削除のあとの残り方を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/actions.integration.test.ts",
@@ -287,6 +286,22 @@
     {
       "path": "src/app/(main)/scenarios/__tests__/adapter.test.ts",
       "reason": "Supabase SDKのfetchをvi.fnに固定し、お気に入りシナリオの検索条件を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/confirmPage.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の確定画面の操作とおすすめ候補を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/schedulePages.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の2画面を開ける人と取得の失敗の表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/submitPage.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、スケジュールの提出画面の操作と表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/schedule/validation.test.ts",
+      "reason": "createDbClientを表の行とRPCだけを持つ代わりに差し替え、提出と確定のActionが拒否する入力と失敗の文言を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/__tests__/adapterWorkspace.test.ts",

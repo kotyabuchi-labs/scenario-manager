@@ -1,6 +1,6 @@
 import { css } from '@/styled-system/css';
 
-/** 読むだけのページ（サービスについて・プライバシーポリシー）で共通の骨組み */
+/** 読むだけのページ（サービスについて・プライバシーポリシー・利用規約）で共通の骨組み */
 export const document_panel = css({
   flex: '1',
   px: { base: '4', md: '6', lg: '8' },

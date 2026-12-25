@@ -1,0 +1,56 @@
+[
+  {
+    "scenarioId": "terms",
+    "title": "利用規約の表示と入口",
+    "cases": [
+      {
+        "caseId": "storybook-terms-page",
+        "title": "利用規約と、そこへ移るリンクを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "satisfies": ["terms.access.guest-can-view"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/terms/page.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:aa1a0e090f49a8f49c0f0a4fea5494356a04431e90f0fb57268cd70a17d9e59c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:20c9d2690e53733dd29e7f5071a9980eac55d027bac49c02093cd93e62e0bda6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f28aec63e6862499b53a1194be30c6f7f238c2c53987067b1ce4e93ecab87b72",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

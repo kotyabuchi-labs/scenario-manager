@@ -1,6 +1,7 @@
-import { addDays, set, subMonths } from 'date-fns';
+import { addDays, addHours, startOfDay, subMonths } from 'date-fns';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { MoveTracker } from '../../../../../../../.storybook/components/MoveTracker';
 import {
   PageStoryFrame,
   pageStoryUser,
@@ -9,6 +10,7 @@ import { SubmitAvailabilityPageContent } from './_components/SubmitAvailabilityP
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
+import { jst } from '@/lib/jst';
 import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -30,10 +32,10 @@ const memberImages = new Map([
 ]);
 
 // ストーリーを閲覧する時点より先の日付を使う。
-const firstDay = new Date(new Date().getFullYear() + 1, 2, 1);
+const firstDay = new Date(`${new Date().getFullYear() + 1}-03-01T00:00+09:00`);
 
 const atHour = (day: Date, hours: number) =>
-  set(day, { hours, minutes: 0, seconds: 0, milliseconds: 0 }).toISOString();
+  addHours(startOfDay(day, jst), hours).toISOString();
 
 const makeRow = (
   timeBlock: AvailabilityTimeBlockInput,
@@ -134,6 +136,7 @@ const buildWorkspaceData = (
     myAvailabilityTimeBlocks,
     myLastSubmittedAt: hasSubmitted ? submittedAt : null,
     otherUserAvailabilityTimeBlocks,
+    withdrawnMembers: [],
     confirmedScheduleTimeBlocks: [],
   };
 };
@@ -258,6 +261,18 @@ export const OtherPersonUnsubmitted: Story = {
       ],
     },
   },
+};
+
+/** 変更を保存しないまま離れようとすると、確認が出る。 */
+export const Leaving: Story = {
+  name: '保存せずに離れる',
+  decorators: [
+    (Story) => (
+      <MoveTracker>
+        <Story />
+      </MoveTracker>
+    ),
+  ],
 };
 
 export const Mobile: Story = {

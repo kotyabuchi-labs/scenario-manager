@@ -7,6 +7,7 @@ import { ja } from 'date-fns/locale';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
 import { buildSubmitCalendarDays, calendarLegendItems } from '../calendarDays';
+import { LeaveGuard } from '../LeaveGuard';
 import { SubmitSidebarContent } from '../SubmitSidebarContent';
 import { SubmitTimeBlocksPanel } from '../SubmitTimeBlocksPanel';
 import { SubmitWorkspaceLayout } from '../SubmitWorkspaceLayout';
@@ -16,10 +17,14 @@ import { sectionStack } from '../styles';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import {
+  hasNewPastTimeBlock,
   isOverlappingTimeBlock,
   isSameTimeBlock,
+  isSameTimeBlocks,
+  PAST_TIME_BLOCK_MESSAGE,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { jst } from '@/lib/jst';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
@@ -98,14 +103,9 @@ export const SubmitAvailabilityWorkspace = ({
   const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
   const [isPending, startTransition] = useTransition();
 
-  const isDirty =
-    draftTimeBlocks.length !== optimisticTimeBlocks.length ||
-    !optimisticTimeBlocks.every((block, index) => {
-      const draftBlock = draftTimeBlocks[index];
-      return draftBlock && isSameTimeBlock(block, draftBlock);
-    });
+  const isDirty = !isSameTimeBlocks(draftTimeBlocks, optimisticTimeBlocks);
   const submittedStatus = savedSchedule.submittedAt
-    ? `${format(new Date(savedSchedule.submittedAt), 'M月d日')}に提出済み`
+    ? `${format(savedSchedule.submittedAt, 'M月d日', jst)}に提出済み`
     : '未提出';
   const statusText = saveFeedback?.success
     ? saveFeedback.data
@@ -119,13 +119,16 @@ export const SubmitAvailabilityWorkspace = ({
       ? `スケジュールを保存できませんでした。${saveFeedback.error}`
       : undefined;
 
-  const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { locale: ja })}に追加`;
+  const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { ...jst, locale: ja })}に追加`;
   const days = buildSubmitCalendarDays(
     draftTimeBlocks,
     workspaceData.otherUserAvailabilityTimeBlocks,
   );
 
   const addTimeBlock = (block: AvailabilityTimeBlockInput) => {
+    if (hasNewPastTimeBlock([block], savedSchedule.timeBlocks)) {
+      return { ok: false as const, message: PAST_TIME_BLOCK_MESSAGE };
+    }
     const result = validateNonOverlappingInsert(draftTimeBlocks, block);
     if (!result.success) {
       return { ok: false as const, message: result.error.message };
@@ -180,77 +183,84 @@ export const SubmitAvailabilityWorkspace = ({
   };
 
   return (
-    <SubmitWorkspaceLayout
-      heading={heading}
-      mobileSidebarOpen={mobileSidebarOpen}
-      onMobileSidebarOpenChange={setMobileSidebarOpen}
-      calendarSection={
-        <BaseAvailabilityCalendar
-          selectedDate={selectedDate}
-          onSelectDate={(date) => {
-            if (date) setSelectedDate(date);
-          }}
-          days={days}
-          legendItems={Object.values(calendarLegendItems.submit)}
-          legendLabel="スケジュールの凡例"
-          title="スケジュールカレンダー"
-        />
-      }
-      selectedTimeBlocksSection={
-        <div className={sectionStack}>
-          <AvailabilityTimeBlockEditor
-            labelledBy={editorHeadingId}
-            header={
-              <BrowsePanelHeader
-                id={editorHeadingId}
-                title={editorTitle}
-                description="30分単位 / 日跨ぎ可"
-              />
-            }
-            actionLabel="スケジュールを追加"
-            actionPlacement="below"
-            showTimeControls
+    <>
+      {/* 保存に失敗すると変更が残るので、応答を待つ間も離れる前に確かめる */}
+      <LeaveGuard
+        isDirty={!isSameTimeBlocks(draftTimeBlocks, savedSchedule.timeBlocks)}
+      />
+      <SubmitWorkspaceLayout
+        heading={heading}
+        mobileSidebarOpen={mobileSidebarOpen}
+        onMobileSidebarOpenChange={setMobileSidebarOpen}
+        calendarSection={
+          <BaseAvailabilityCalendar
             selectedDate={selectedDate}
-            onAddTimeBlock={addTimeBlock}
-            isPending={isPending}
-          />
-          <SubmitTimeBlocksPanel
-            timeBlocks={draftTimeBlocks}
-            isPending={isPending}
-            onRemoveTimeBlock={(index) => {
-              setDraftTimeBlocks((prev) =>
-                prev.filter((_, currentIndex) => currentIndex !== index),
-              );
-              setSaveFeedback(undefined);
+            onSelectDate={(date) => {
+              if (date) setSelectedDate(date);
             }}
+            days={days}
+            legendItems={Object.values(calendarLegendItems.submit)}
+            legendLabel="スケジュールの凡例"
+            title="スケジュールカレンダー"
           />
-        </div>
-      }
-      sidebarSection={
-        <SubmitSidebarContent
-          key={format(selectedDate, 'yyyy-MM-dd')}
-          selectedDate={selectedDate}
-          members={workspaceData.members}
-          myTimeBlocks={draftTimeBlocks}
-          otherUserTimeBlocks={workspaceData.otherUserAvailabilityTimeBlocks}
-          onClickTimeBlock={toggleTimeBlock}
-          disabled={isPending}
-        />
-      }
-      stickyBar={
-        <SubmitWorkspaceStickyBar
-          timeBlocks={draftTimeBlocks}
-          primaryActionLabel={isPending ? '保存中...' : '提出を保存'}
-          onPrimaryAction={handleSave}
-          primaryDisabled={isPending || !isDirty || !onSaveTimeBlocks}
-          cancelHref={cancelHref}
-          statusText={statusText}
-          errorText={errorText}
-          sidebarToggleLabel="他の人のスケジュール"
-          onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
-          sidebarOpen={mobileSidebarOpen}
-        />
-      }
-    />
+        }
+        selectedTimeBlocksSection={
+          <div className={sectionStack}>
+            <AvailabilityTimeBlockEditor
+              labelledBy={editorHeadingId}
+              header={
+                <BrowsePanelHeader
+                  id={editorHeadingId}
+                  title={editorTitle}
+                  description="30分単位 / 日跨ぎ可"
+                />
+              }
+              actionLabel="スケジュールを追加"
+              actionPlacement="below"
+              showTimeControls
+              selectedDate={selectedDate}
+              onAddTimeBlock={addTimeBlock}
+              isPending={isPending}
+            />
+            <SubmitTimeBlocksPanel
+              timeBlocks={draftTimeBlocks}
+              isPending={isPending}
+              onRemoveTimeBlock={(index) => {
+                setDraftTimeBlocks((prev) =>
+                  prev.filter((_, currentIndex) => currentIndex !== index),
+                );
+                setSaveFeedback(undefined);
+              }}
+            />
+          </div>
+        }
+        sidebarSection={
+          <SubmitSidebarContent
+            key={format(selectedDate, 'yyyy-MM-dd', jst)}
+            selectedDate={selectedDate}
+            members={workspaceData.members}
+            myTimeBlocks={draftTimeBlocks}
+            otherUserTimeBlocks={workspaceData.otherUserAvailabilityTimeBlocks}
+            withdrawnMembers={workspaceData.withdrawnMembers}
+            onClickTimeBlock={toggleTimeBlock}
+            disabled={isPending}
+          />
+        }
+        stickyBar={
+          <SubmitWorkspaceStickyBar
+            timeBlocks={draftTimeBlocks}
+            primaryActionLabel={isPending ? '保存中...' : '提出を保存'}
+            onPrimaryAction={handleSave}
+            primaryDisabled={isPending || !isDirty || !onSaveTimeBlocks}
+            cancelHref={cancelHref}
+            statusText={statusText}
+            errorText={errorText}
+            sidebarToggleLabel="他の人のスケジュール"
+            onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
+            sidebarOpen={mobileSidebarOpen}
+          />
+        }
+      />
+    </>
   );
 };

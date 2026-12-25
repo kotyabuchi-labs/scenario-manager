@@ -159,7 +159,12 @@ export const ScheduleWorkspaceSkeleton = ({
         <div className={dayTimelineStyles.dayTimeline_frame}>
           <div className={dayTimelineStyles.dayTimeline_names}>
             {ROWS.map((row) => (
-              <div key={row} className={dayTimelineStyles.dayTimeline_name}>
+              <div
+                key={row}
+                className={dayTimelineStyles.dayTimeline_name({
+                  tone: 'required',
+                })}
+              >
                 <Skeleton width={72} withA11y={false} />
               </div>
             ))}

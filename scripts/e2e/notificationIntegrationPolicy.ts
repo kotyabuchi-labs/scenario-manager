@@ -880,6 +880,10 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { anonymous: 'anonymous' },
     ...USER_ROW_SESSION,
   },
+  'profile-update-unregistered-deny': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   'profile-update-direct-deny': {
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
