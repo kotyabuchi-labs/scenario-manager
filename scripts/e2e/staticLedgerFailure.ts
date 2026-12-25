@@ -10,10 +10,6 @@ import {
   buildSurfacePendingDiagnostic,
   SurfacePendingSubsetError,
 } from './surfacePendingDiagnostic';
-import {
-  createSurfaceReplayDiagnosticError,
-  readSurfaceReplayDiagnostic,
-} from './surfaceReplayFailure';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
 import type { SurfaceAnalysis } from './surfaceSchema';
@@ -99,9 +95,6 @@ export const recordStaticLedgerFailure = ({
     })}\n`,
   );
   if (!isNil(approval)) return approval;
-  const surfaceReplay = readSurfaceReplayDiagnostic(error);
   const message = pendingError?.deficiencyMessage;
-  return isNil(surfaceReplay)
-    ? new Error(message ? `${failure}: ${message}` : failure)
-    : createSurfaceReplayDiagnosticError(surfaceReplay);
+  return new Error(message ? `${failure}: ${message}` : failure);
 };

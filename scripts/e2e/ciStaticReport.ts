@@ -7,9 +7,7 @@ import { githubEventPolicySchema } from './githubEventSchema';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
 import { ARTIFACTS } from './staticGate';
 import { assertSurfaceReceipt, surfaceReceiptSchema } from './surfaceReceipt';
-import { readRevisionFile } from './trustedRevision';
 
-import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
 import type { InputFingerprint } from './fingerprint';
@@ -31,12 +29,10 @@ const reportSchema = z.object({
   head: z.string(),
   eventPolicy: githubEventPolicySchema,
   issues: z.array(z.unknown()).length(0),
-  isBootstrap: z.boolean(),
   baselineDigest: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
 type CiStaticReportOptions = {
-  bootstrapApproval?: string | undefined;
   ledgerRebaselineApproval?: string | undefined;
   inputs?: InputFingerprint;
   inventory: Inventory;
@@ -64,14 +60,11 @@ export const assertCiStaticReport = (
     parseArtifact(readArtifact(root, ARTIFACTS.baseline), ARTIFACTS.baseline),
   );
   const base = policy.staticBase.sha;
-  const isBootstrap = isNil(readRevisionFile(root, base, ARTIFACTS.baseline));
   if (
     !isDeepStrictEqual(report.eventPolicy, policy) ||
     report.head !== policy.head ||
     report.base !== base ||
-    report.baselineDigest !== baselineDigest(baseline) ||
-    report.isBootstrap !== isBootstrap ||
-    (policy.staticBase.kind !== 'comparison' && isBootstrap)
+    report.baselineDigest !== baselineDigest(baseline)
   )
     throw new Error(
       'CI静的検査の由来が現在のイベント・baselineと一致しません。',
@@ -80,35 +73,12 @@ export const assertCiStaticReport = (
     root,
     policy,
     report,
-    artifacts: ARTIFACTS,
-    ...options,
-    ledgerRebaselineApproval: isBootstrap
-      ? undefined
-      : options.ledgerRebaselineApproval,
+    baselinePath: ARTIFACTS.baseline,
+    inventory: options.inventory,
+    ledgerRebaselineApproval: options.ledgerRebaselineApproval,
   });
   return report;
 };
-
-/** 検証済みの履歴証拠を現在のイベント・run・固定入力に結び付ける。 */
-export const digestCiSurfaceHistory = (
-  report: ReturnType<typeof assertCiStaticReport>,
-) =>
-  isNil(report.surfaceMigrationHistory)
-    ? undefined
-    : createHash('sha256')
-        .update(
-          JSON.stringify({
-            history: report.surfaceMigrationHistory,
-            workflow: report.workflow,
-            eventPolicy: report.eventPolicy,
-            base: report.base,
-            head: report.head,
-            baselineDigest: report.baselineDigest,
-            snapshotDigest: report.snapshotDigest,
-            inputsDigest: report.inputsDigest,
-          }),
-        )
-        .digest('hex');
 
 type CiStaticBinding = z.infer<typeof staticBindingSchema>;
 export type { CiStaticBinding, CiStaticReportOptions };

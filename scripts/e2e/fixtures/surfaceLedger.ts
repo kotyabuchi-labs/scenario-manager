@@ -44,7 +44,6 @@ export const surfaceLedgerFixture = () => {
     surfacePendingDigest: surfacePendingDigest(pending),
     surfaceMigrationDigest: surfaceMigrationDigest(migration),
     observationBaseSha: migration.observationBaseSha,
-    surfaceMigrationOrigin: null,
   };
   return { pending, migration, receipt };
 };

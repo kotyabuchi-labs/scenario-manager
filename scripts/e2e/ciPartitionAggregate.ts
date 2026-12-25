@@ -40,7 +40,6 @@ export const aggregateCiPartition = (input: {
   ledger: Ledger;
   legacy: TestRegistrations;
   smokeReference?: CiSmokeReference;
-  surfaceMigrationHistoryDigest?: string;
   shards: Partial<Record<CiShardId, ShardArtifacts>>;
 }) => {
   if (input.jobResults.planner !== 'success')

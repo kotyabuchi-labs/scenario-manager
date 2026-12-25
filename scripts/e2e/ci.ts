@@ -9,7 +9,6 @@ import { planCiVerification } from './ciPlan';
 import { runCiShard } from './ciShard';
 import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
 import { writeProgressStderr } from './progressStderr';
-import { readSurfaceReplayDiagnostic } from './surfaceReplayFailure';
 
 import { closeSync, constants, openSync, writeFileSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
@@ -114,7 +113,6 @@ export const runCiCli = async (
       progress,
       env,
       interrupted: controller.signal.aborted,
-      surfaceReplay: readSurfaceReplayDiagnostic(error),
       failedCheck: readCiFailedCheck(error),
       ledgerApproval: approval?.request,
       ledgerApprovalReason: approval?.reason,
