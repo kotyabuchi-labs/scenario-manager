@@ -32,9 +32,20 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+// vi.useFakeTimers() を使うテストの後始末でも実際に待てるよう、差し替えられる前のものを持つ
+const realSetTimeout = globalThis.setTimeout;
+const waitForZeroDelayTimers = () =>
+  new Promise((resolve) => realSetTimeout(resolve, 0));
+
 // テスト間でDOMをクリーンアップ
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // 開いたダイアログを片付けると、zag-js がフォーカスを戻す処理を setTimeout(0) で予約する。
+  // それがファイルの最後のテストだと、jsdom が消えたあとに動いて
+  // 「document is not defined」で落ちることがあるので、動き終わるまで待つ。
+  // 予約は cleanup() のあとのマイクロタスクで入るので、1回目で予約が出そろうのを、2回目でその実行を待つ
+  await waitForZeroDelayTimers();
+  await waitForZeroDelayTimers();
 });
 
 // composeStories使用時にStorybook設定を適用するために必要
