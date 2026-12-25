@@ -171,7 +171,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 3-1. キューを空にし、develop を main に合わせる
 
-- [ ] 完了
+- [x] 完了（2026-12-25）
 
 - 2026-12-24 に、こちゃぶちさんの依頼で develop を main の `1849aae6` まで進めた。develop は main の履歴に含まれるので、強制 push も退避用の tag も要らない
 - 切り替えまでは develop に直接コミットを入れず、main から早送りするだけにする。`push: develop` の全件を何度も起動しないよう、合わせ直すのは Batch 2 が main に入ったあと（`push: develop` が無くなる）と、切り替えの直前にする
@@ -181,7 +181,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 3-2. GitHub の設定（こちゃぶちさん）
 
-- [ ] 完了
+- [x] 完了（2026-12-25）
 
 1. 既定のブランチを develop にする（マージ後のブランチの自動削除がオンなので、リリースの PR より先に行う）
 2. develop のルールセットを作る: PR 必須、必須の検査 `E2E verification gate`、マージキュー（今の main と同じ値）、削除と force-push の禁止
@@ -190,7 +190,7 @@ main 向けの動きは変えず、develop 向けの動きを足す。
 
 ### Step 3-3. 開いている PR を develop に向け直す
 
-- [ ] 完了
+- [x] 完了（2026-12-25）
 
 - 開いている PR の base を API で develop に変える。develop と main の先端が同じなので分岐点は変わらず、通っている CI の結果はそのまま使える
 - 進行中のほかのスレッドと PC のセッションに、新しい base と `git remote set-head origin -a` を知らせる
