@@ -1,18 +1,7 @@
-import {
-  CalendarBlank,
-  CalendarCheck,
-  CalendarX,
-  ChatCentered,
-  ChatCenteredText,
-  Check,
-  FileText,
-  UserCheck,
-  UserMinus,
-  UserPlus,
-} from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import { NotificationTypeIcon } from './NotificationTypeIcon';
 import * as styles from './styles';
 
 import { buildNotificationView } from '@/app/(main)/notifications/buildNotificationView';
@@ -32,30 +21,24 @@ type NotificationRowProps = {
 };
 
 type Tone = 'info' | 'success' | 'neutral';
-// /ssr の入口は Icon 型を出していないので、アイコンの部品から型を導く
-type TypeIcon = typeof UserPlus;
 
-// 種類ごとのアイコンと地の色（モックの types に合わせる）
-const TYPE_APPEARANCE = {
-  APPLICATION_RECEIVED: { icon: UserPlus, tone: 'info' },
-  APPLICATION_APPROVED: { icon: Check, tone: 'success' },
-  PARTICIPANT_ADDED: { icon: UserCheck, tone: 'success' },
-  PARTICIPANT_WITHDRAWN: { icon: UserMinus, tone: 'neutral' },
-  SCHEDULE_REQUESTED_ON_APPROVAL: { icon: CalendarBlank, tone: 'info' },
-  DATE_CONFIRMED: { icon: CalendarCheck, tone: 'success' },
-  SESSION_CANCELLED: { icon: CalendarX, tone: 'neutral' },
-  CHARACTER_SHEET_REQUESTED: { icon: FileText, tone: 'info' },
-  FEEDBACK_STATUS_CHANGED: { icon: ChatCentered, tone: 'neutral' },
-  FEEDBACK_COMMENT: { icon: ChatCenteredText, tone: 'neutral' },
-} as const satisfies Record<
-  Enums<'notification_type'>,
-  { icon: TypeIcon; tone: Tone }
->;
+// 種類ごとの地の色（モックの types に合わせる）。アイコンは NotificationTypeIcon に分ける
+// （台帳の抽出は、対応表から引いた部品を追えない）
+const TYPE_TONE = {
+  APPLICATION_RECEIVED: 'info',
+  APPLICATION_APPROVED: 'success',
+  PARTICIPANT_ADDED: 'success',
+  KEEPER_REPLACED: 'neutral',
+  PARTICIPANT_WITHDRAWN: 'neutral',
+  SCHEDULE_REQUESTED_ON_APPROVAL: 'info',
+  DATE_CONFIRMED: 'success',
+  SESSION_CANCELLED: 'neutral',
+  CHARACTER_SHEET_REQUESTED: 'info',
+  FEEDBACK_STATUS_CHANGED: 'neutral',
+  FEEDBACK_COMMENT: 'neutral',
+} as const satisfies Record<Enums<'notification_type'>, Tone>;
 
-// 種類のアイコンの大きさ（モック: 画面は16、パネルは15）
-const ICON_SIZE = { regular: 16, compact: 15 } as const;
-
-/** 通知の一覧の1行。押すとその通知の画面に移る。 */
+/** 通知の一覧の1行。押すとその通知の画面に移る。移る先の無い通知はリンクにしない。 */
 export const NotificationRow = ({
   notification,
   now,
@@ -65,58 +48,73 @@ export const NotificationRow = ({
   const view = buildNotificationView(notification);
   if (isNil(view)) return null;
 
-  const { icon: TypeIcon, tone } = TYPE_APPEARANCE[notification.type];
+  const tone = TYPE_TONE[notification.type];
   const isUnread = !notification.is_read;
+  const content = (
+    <>
+      <span
+        aria-hidden="true"
+        className={styles.notificationRow_icon({ density, tone })}
+      >
+        <NotificationTypeIcon type={notification.type} />
+      </span>
+      <span className={styles.notificationRow_body}>
+        <span className={styles.notificationRow_kind({ density })}>
+          {view.kind}
+        </span>
+        <strong
+          data-part="title"
+          className={styles.notificationRow_title({
+            density,
+            unread: isUnread,
+          })}
+        >
+          {view.title}
+        </strong>
+        {!isNil(view.detail) && (
+          <span data-part="detail" className={styles.notificationRow_detail}>
+            {view.detail}
+          </span>
+        )}
+      </span>
+      <span className={styles.notificationRow_meta}>
+        <time
+          dateTime={notification.created_at}
+          className={styles.notificationRow_time({ density })}
+        >
+          {formatNotificationTime(notification.created_at, now)}
+        </time>
+        {isUnread && (
+          <span className={styles.notificationRow_unread({ density })}>
+            <span
+              aria-hidden="true"
+              className={styles.notificationRow_unreadDot}
+            />
+            未読
+          </span>
+        )}
+      </span>
+    </>
+  );
+
+  if (isNil(view.href)) {
+    return (
+      <li>
+        <div className={styles.notificationRow_content({ density })}>
+          {content}
+        </div>
+      </li>
+    );
+  }
 
   return (
     <li>
       <Link
         href={view.href}
-        className={styles.notificationRow_link({ density })}
+        className={styles.notificationRow_content({ density, linked: true })}
         onClick={() => onOpen(notification)}
       >
-        <span
-          aria-hidden="true"
-          className={styles.notificationRow_icon({ density, tone })}
-        >
-          <TypeIcon size={ICON_SIZE[density]} />
-        </span>
-        <span className={styles.notificationRow_body}>
-          <span className={styles.notificationRow_kind({ density })}>
-            {view.kind}
-          </span>
-          <strong
-            data-part="title"
-            className={styles.notificationRow_title({
-              density,
-              unread: isUnread,
-            })}
-          >
-            {view.title}
-          </strong>
-          {!isNil(view.detail) && (
-            <span data-part="detail" className={styles.notificationRow_detail}>
-              {view.detail}
-            </span>
-          )}
-        </span>
-        <span className={styles.notificationRow_meta}>
-          <time
-            dateTime={notification.created_at}
-            className={styles.notificationRow_time({ density })}
-          >
-            {formatNotificationTime(notification.created_at, now)}
-          </time>
-          {isUnread && (
-            <span className={styles.notificationRow_unread({ density })}>
-              <span
-                aria-hidden="true"
-                className={styles.notificationRow_unreadDot}
-              />
-              未読
-            </span>
-          )}
-        </span>
+        {content}
       </Link>
     </li>
   );

@@ -243,6 +243,7 @@ describe('Session Participant Adapter', () => {
       const result = await approveApplication(
         recruitingSessionId,
         pendingApplicantUserId,
+        'PLAYER',
         gmUserId,
       );
 
@@ -260,6 +261,7 @@ describe('Session Participant Adapter', () => {
       const result = await approveApplication(
         recruitingSessionId,
         pendingApplicantUserId,
+        'PLAYER',
         otherUser.user_id,
       );
 
@@ -277,6 +279,7 @@ describe('Session Participant Adapter', () => {
       await approveApplication(
         recruitingSessionId,
         pendingApplicantUserId,
+        'PLAYER',
         gmUserId,
       );
 
@@ -284,6 +287,7 @@ describe('Session Participant Adapter', () => {
       const result = await approveApplication(
         recruitingSessionId,
         pendingApplicantUserId,
+        'PLAYER',
         gmUserId,
       );
 

@@ -85,7 +85,7 @@ describe('確認のあとに申請の状態が変わったとき', () => {
     );
 
     await expect(
-      approveApplication(SESSION_ID, APPLICANT_ID, MANAGER_ID),
+      approveApplication(SESSION_ID, APPLICANT_ID, 'PLAYER', MANAGER_ID),
     ).resolves.toMatchObject({
       success: false,
       error: { message: 'この申請は既に処理済みです' },

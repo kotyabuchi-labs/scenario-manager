@@ -15,6 +15,8 @@ import { getAppLogger } from '@/lib/logger';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
+import type { Enums } from '@/db/types';
+
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
@@ -23,6 +25,7 @@ const logger = getAppLogger(['app', 'sessions']);
 export const approveApplicationAction = async (
   sessionId: string,
   applicantUserId: string,
+  participantType: Enums<'participant_type'>,
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = '申請の承認に失敗しました';
   if (!isValidUlid(sessionId)) {
@@ -42,7 +45,12 @@ export const approveApplicationAction = async (
       return err({ message: 'この操作を行う権限がありません' });
     }
 
-    const result = await approveApplication(sessionId, applicantUserId, userId);
+    const result = await approveApplication(
+      sessionId,
+      applicantUserId,
+      participantType,
+      userId,
+    );
     if (!result.success) {
       logger.error`参加申請承認エラー: ${result.error}`;
       return err(toActionFailure(result.error, failureMessage));

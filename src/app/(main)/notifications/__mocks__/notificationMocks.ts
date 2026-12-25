@@ -18,6 +18,7 @@ const session = (
 ): NotificationItem['session'] => ({
   game_session_id: sessionIds[name],
   session_name: name,
+  visibility: 'PUBLIC',
   schedule_blocks: blocks,
 });
 
@@ -28,6 +29,7 @@ const base: NotificationItem = {
   // 日本時間 2026-12-14 10:24
   created_at: '2026-12-14T01:24:00Z',
   feedback_status: null,
+  left_session_name: null,
   actor: null,
   session: null,
   feedback: null,
@@ -57,6 +59,18 @@ export const notificationExamples = {
     type: 'PARTICIPANT_WITHDRAWN',
     actor: yuzu,
     session: session('夜明けのない図書館'),
+  },
+  keeperReplaced: {
+    ...base,
+    type: 'KEEPER_REPLACED',
+    session: session('深海卓'),
+    left_session_name: '深海卓',
+  },
+  // フォロワーのみのセッションから外れた人は、セッションの行を読めない
+  keeperReplacedFollowersOnly: {
+    ...base,
+    type: 'KEEPER_REPLACED',
+    left_session_name: '深海卓',
   },
   scheduleRequestedOnApproval: {
     ...base,
@@ -130,6 +144,7 @@ export const makeApprovedNotification = (
   session: {
     game_session_id: `session-${index}`,
     session_name: `卓${index}`,
+    visibility: 'PUBLIC',
     schedule_blocks: [],
   },
   ...overrides,

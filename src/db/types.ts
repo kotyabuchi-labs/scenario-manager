@@ -474,6 +474,7 @@ export type Database = {
             | Database['public']['Enums']['feedback_status']
             | null;
           is_read: boolean;
+          left_session_name: string | null;
           notification_id: string;
           recipient_id: string;
           session_id: string | null;
@@ -1264,6 +1265,12 @@ export type Database = {
       };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      left_session_name: {
+        Args: { '': Database['public']['Tables']['notifications']['Row'] };
+        Returns: {
+          error: true;
+        } & 'the function public.left_session_name with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
+      };
       record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
@@ -1399,6 +1406,7 @@ export type Database = {
         | 'APPLICATION_APPROVED'
         | 'PARTICIPANT_ADDED'
         | 'PARTICIPANT_WITHDRAWN'
+        | 'KEEPER_REPLACED'
         | 'SCHEDULE_REQUESTED_ON_APPROVAL'
         | 'DATE_CONFIRMED'
         | 'SESSION_CANCELLED'
@@ -1568,6 +1576,7 @@ export const Constants = {
         'APPLICATION_APPROVED',
         'PARTICIPANT_ADDED',
         'PARTICIPANT_WITHDRAWN',
+        'KEEPER_REPLACED',
         'SCHEDULE_REQUESTED_ON_APPROVAL',
         'DATE_CONFIRMED',
         'SESSION_CANCELLED',

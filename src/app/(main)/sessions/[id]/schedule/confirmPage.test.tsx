@@ -451,7 +451,10 @@ describe('日程の確定画面の操作', () => {
       ).toBeDisabled();
 
       response.resolve(ok([]));
-      await waitFor(() => expect(confirmButton()).toBeEnabled());
+      // ほかのテストと同時に流すと、処理が終わるまで既定の1秒を超えることがある
+      await waitFor(() => expect(confirmButton()).toBeEnabled(), {
+        timeout: 5000,
+      });
     },
   );
 

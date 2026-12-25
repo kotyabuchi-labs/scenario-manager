@@ -1,11 +1,12 @@
 'use client';
 
-import { useId, useOptimistic, useRef, useState } from 'react';
+import { useEffect, useId, useOptimistic, useRef, useState } from 'react';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
 import {
   getApplicationOverview,
+  getExpectedKeeper,
   type OptimisticStatus,
 } from '../applicationOverview';
 import { searchParamsParsers } from '../searchParams';
@@ -57,7 +58,7 @@ export const ApplicationApprovalContent = ({
 }: ApplicationApprovalContentProps) => {
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<{ message: string } | null>(null);
   const [params, setParams] = useQueryStates(searchParamsParsers, {
     history: 'replace',
     scroll: false,
@@ -79,12 +80,16 @@ export const ApplicationApprovalContent = ({
     isPlayerSeatFull,
     spectatorCount,
   } = getApplicationOverview(applications, optimisticStatuses, params, summary);
+  const keeper = getExpectedKeeper(
+    applications,
+    optimisticStatuses,
+    summary.keeper,
+  );
 
   // 操作したボタンは承認・拒否のあと一覧から消えるため、フォーカスを一覧の見出しへ移す。
-  const handleSucceeded = (message: string) => {
-    setNotice(message);
-    headingRef.current?.focus();
-  };
+  useEffect(() => {
+    if (!isNil(notice)) headingRef.current?.focus();
+  }, [notice]);
 
   return (
     <div className={styles.layoutContainer}>
@@ -156,17 +161,20 @@ export const ApplicationApprovalContent = ({
                       optimisticStatus={optimisticStatus}
                       isPlayerSeatFull={isPlayerSeatFull}
                       canReview={canReview}
+                      keeper={keeper}
                       onStatusChange={(userId, next) =>
                         updateOptimisticStatuses({ userId, status: next })
                       }
-                      onSucceeded={handleSucceeded}
+                      onSucceeded={(message) => setNotice({ message })}
                     />
                   </li>
                 ))}
               </ul>
             ) : null}
 
-            <output className={styles.approval_notice}>{notice}</output>
+            <output className={styles.approval_notice}>
+              {notice?.message}
+            </output>
           </div>
         </BrowsePanel>
       </div>

@@ -17,15 +17,25 @@ import { Textarea } from '@/components/elements/textarea';
 
 type WithdrawDialogProps = {
   sessionId: string;
+  /** 辞退する人がセッションの GM か（GM がいなくなることを知らせる） */
+  isKeeper?: boolean;
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
 };
 
 const MAX_REASON_LENGTH = withdrawSchema.shape.reason.maxLength ?? 200;
 
+const KEEPER_WARNING = (
+  <>
+    <strong>GMがいなくなります。</strong>
+    辞退すると、GMの枠の参加申請を承認するまで、GMの決まっていないセッションになります。
+  </>
+);
+
 /** セッションの参加者が辞退の理由を入力するダイアログ */
 export const WithdrawDialog = ({
   sessionId,
+  isKeeper = false,
   open,
   onOpenChange,
 }: WithdrawDialogProps) => {
@@ -106,6 +116,7 @@ export const WithdrawDialog = ({
       }}
       onExitComplete={handleExitComplete}
       title="セッションから辞退しますか？"
+      description={isKeeper ? KEEPER_WARNING : undefined}
       size="md"
       initialFocus={() => reasonRef.current}
       showCloseButton={!isPending}
@@ -119,19 +130,21 @@ export const WithdrawDialog = ({
         className={styles.dialog_form}
         noValidate
       >
-        <div className={styles.dialog_warningBox} role="note">
-          <Warning
-            size={16}
-            className={styles.dialog_warningBox_icon}
-            aria-hidden
-          />
-          <div className={styles.dialog_warningBox_content}>
-            <strong>GMに参加辞退の連絡を送ります。</strong>
-            <p className={styles.dialog_warningBox_description}>
-              円滑なセッション運営のため、無断欠席は避けましょう。辞退の理由はGMにのみ通知されます。
-            </p>
+        {isKeeper ? null : (
+          <div className={styles.dialog_warningBox} role="note">
+            <Warning
+              size={16}
+              className={styles.dialog_warningBox_icon}
+              aria-hidden
+            />
+            <div className={styles.dialog_warningBox_content}>
+              <strong>GMに参加辞退の連絡を送ります。</strong>
+              <p className={styles.dialog_warningBox_description}>
+                円滑なセッション運営のため、無断欠席は避けましょう。辞退の理由はGMにのみ通知されます。
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className={styles.dialog_field}>
           <label htmlFor={reasonId} className={styles.dialog_label}>

@@ -191,6 +191,11 @@ export const NotificationTypes = {
     label: '辞退',
     category: 'session',
   },
+  KEEPER_REPLACED: {
+    value: 'KEEPER_REPLACED',
+    label: '参加者',
+    category: 'session',
+  },
   SCHEDULE_REQUESTED_ON_APPROVAL: {
     value: 'SCHEDULE_REQUESTED_ON_APPROVAL',
     label: 'スケジュール',

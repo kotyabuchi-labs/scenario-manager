@@ -110,4 +110,26 @@ export const getApplicationOverview = (
   };
 };
 
+/**
+ * 応答を待っている承認も反映した、今の GM を返す。
+ * GM の枠の承認を続けて送ると、先に承認した人が入れ替わる。
+ */
+export const getExpectedKeeper = (
+  applications: readonly ApplicationWithUser[],
+  optimisticStatuses: ReadonlyMap<string, OptimisticStatus>,
+  keeper: ApplicationSessionSummary['keeper'],
+): ApplicationSessionSummary['keeper'] => {
+  const approved = [...optimisticStatuses]
+    .flatMap(([approvedId, optimisticStatus]) =>
+      optimisticStatus === 'CONFIRMED'
+        ? applications.filter(
+            ({ userId, participantType }) =>
+              userId === approvedId && participantType === 'KEEPER',
+          )
+        : [],
+    )
+    .at(-1);
+  return approved?.user ?? keeper;
+};
+
 export type { ApplicationListItem, OptimisticStatus };
