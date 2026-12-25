@@ -18,6 +18,11 @@ import {
   SCENARIO_CREATE_VARIANT,
   scenarioCreateCase,
 } from './scenarioCreateIsolatedPolicy';
+import {
+  SESSION_DETAIL_CASES,
+  SESSION_DETAIL_VARIANT,
+  sessionDetailCase,
+} from './sessionDetailIsolatedPolicy';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -105,6 +110,13 @@ const hasExpectedIsolatedActors = ({
       isNil(observer) &&
       variant === SCENARIO_CREATE_VARIANT
     );
+  const detail = sessionDetailCase(caseId);
+  if (!isNil(detail))
+    return (
+      operator === detail.operator &&
+      observer === detail.observer &&
+      variant === SESSION_DETAIL_VARIANT
+    );
   if (caseId === APPLICATION_SIGNED_OUT_CASE)
     return (
       operator === 'applicant' && isNil(observer) && variant === 'signed-out'
@@ -129,7 +141,10 @@ const hasExpectedIsolatedActors = ({
 
 /** case の ID から、使うべき fixture の種類を決める。 */
 const isolatedFixtureOf = (caseId: string): ScheduleExpectation['fixture'] => {
-  if ([APPLICATION_CASE, APPLICATION_SIGNED_OUT_CASE].includes(caseId))
+  if (
+    [APPLICATION_CASE, APPLICATION_SIGNED_OUT_CASE].includes(caseId) ||
+    !isNil(sessionDetailCase(caseId))
+  )
     return APPLICATION_FIXTURE;
   if (caseId === FEEDBACK_VOTE_CASE) return FEEDBACK_VOTE_FIXTURE;
   if (!isNil(notificationInboxCase(caseId))) return NOTIFICATION_INBOX_FIXTURE;
@@ -382,6 +397,17 @@ export const createScheduleExpectations = (
         ).length !== 1
       )
         throw new Error('シナリオの登録のcaseの必要条件が不足しています。');
+    for (const caseId of Object.keys(SESSION_DETAIL_CASES))
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.fixture === APPLICATION_FIXTURE &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error('セッション詳細のcaseの必要条件が不足しています。');
   }
   return expected;
 };

@@ -87,7 +87,8 @@ type ScenarioCardData = Pick<
   | 'minPlaytime'
   | 'maxPlaytime'
 > & {
-  isFavorite: boolean;
+  /** 閲覧者のお気に入り。確認できなかったときは null（未登録と区別する） */
+  isFavorite: boolean | null;
   system: Pick<ScenarioSystem, 'name' | 'color'>;
   tags?: CardTag[];
   scenarioTags?: { tag: CardTag }[];

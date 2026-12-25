@@ -79,6 +79,10 @@
       "reason": "所有fixtureと実利用者JWTで、フィードバックの状態の変更と公式のコメントで投稿者にだけ通知ができ、投票した人と一般のコメントでは通知ができないことを検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、運営メモと送ったときの情報を運営だけに返す関数と、投稿の一覧・詳細の取得を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
       "reason": "投票の Action を利用者JWTで呼び、票と票数の保存・拒否・削除の連鎖を専用DBで検証する。"
     },
@@ -141,6 +145,14 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationCancel.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請取消Actionの本人行削除、拒否と他人行の保持を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailAccess.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、主催者でない人の保存・リンクの操作・完了の拒否と、キャラシのURLを確定した本人だけが変えられることを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと主催者のJWTで、詳細の保存が次の読み出しに出ること、残りの席・シナリオの変更・更新の競合・取り消しの規則、入力の拒否を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
@@ -307,6 +319,10 @@
     {
       "path": "src/app/(main)/scenarios/new/_components/scenarioNew.test.tsx",
       "reason": "Supabase SDKは未ログインを表すエラーの型だけに使い、認証・利用者の問い合わせと保存はvi.mockで差し替えて、シナリオ登録の画面を検証する。"
+    },
+    {
+      "path": "src/components/blocks/FeedbackModal/__tests__/actions.test.ts",
+      "reason": "Supabase SDKは認証エラーの型を作るためだけに使い、認証とDBの応答はすべて差し替える。"
     }
   ]
 }

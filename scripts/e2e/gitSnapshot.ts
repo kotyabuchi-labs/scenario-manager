@@ -229,11 +229,8 @@ export const getSnapshotFiles = (
       }
       return copy(data.blobs.get(oid));
     },
-    preload: (paths: Iterable<string> = tree.keys()) => {
-      const missing = [...paths].flatMap((path) => {
-        const oid = tree.get(path);
-        return oid && !data.blobs.has(oid) ? [oid] : [];
-      });
+    preload: () => {
+      const missing = [...tree.values()].filter((oid) => !data.blobs.has(oid));
       for (const [key, bytes] of readGitBlobs(
         data.root,
         data.objectFormat,
@@ -244,24 +241,8 @@ export const getSnapshotFiles = (
   };
 };
 
-export const listSnapshotFiles = (
-  capture: GitSnapshotCapture,
-  revision: GitSnapshotRevision,
-) => [...getSnapshotFiles(capture, revision).files].sort();
-
 export const readSnapshotFile = (
   capture: GitSnapshotCapture,
   revision: GitSnapshotRevision,
   path: string,
 ) => getSnapshotFiles(capture, revision).read(path);
-
-/** 固定revisionの指定ファイルをまとめて読み込む。 */
-export const readSnapshotFiles = (
-  capture: GitSnapshotCapture,
-  revision: GitSnapshotRevision,
-  paths: readonly string[],
-) => {
-  const provider = getSnapshotFiles(capture, revision);
-  provider.preload?.(paths);
-  return new Map(paths.map((path) => [path, provider.read(path)]));
-};

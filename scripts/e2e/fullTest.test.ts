@@ -20,7 +20,6 @@ const run = (value: Record<string, unknown> = {}) => ({
 });
 const decide = (value: Record<string, unknown> = {}) =>
   decideKick({
-    defaultBranch: 'develop',
     head: 'new',
     runs: [run()],
     now,
@@ -35,10 +34,6 @@ describe('全件テストを流す時期の判定', () => {
 
   it('一度も流していなければ流す', () => {
     expect(decide({ runs: [] })).toBe(true);
-  });
-
-  it('既定のブランチがdevelopになるまでは流さない', () => {
-    expect(decide({ defaultBranch: 'main' })).toBe(false);
   });
 
   it.each(['queued', 'in_progress'])('ほかの全件が%sなら流さない', (status) => {
@@ -85,7 +80,6 @@ describe('全件テストの起動', () => {
     const github = {
       rest: {
         repos: {
-          get: async () => ({ data: { default_branch: 'develop' } }),
           getBranch: async () => ({ data: { commit: { sha: 'new' } } }),
         },
         actions: { listWorkflowRuns, createWorkflowDispatch },
@@ -221,8 +215,9 @@ describe('全件テストの結果の知らせ方', () => {
           {
             id: 3,
             head_sha: 'bad',
-            status: 'completed',
-            conclusion,
+            // 知らせる job が動いている間、その run はまだ終わっていない。
+            status: 'in_progress',
+            conclusion: null,
             created_at: '2026-12-24T06:00:00Z',
             html_url: 'https://example.com/runs/3',
           },
@@ -234,9 +229,10 @@ describe('全件テストの結果の知らせ方', () => {
       context: {
         repo: { owner: 'owner', repo: 'repo' },
         serverUrl: 'https://github.com',
-        payload: { workflow_run: { id: 3 } },
+        runId: 3,
       },
       core: { notice: vi.fn() },
+      conclusion,
     });
     return api;
   };

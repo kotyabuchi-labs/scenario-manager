@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
 import { EDIT_FAILED_MESSAGE, POST_FAILED_MESSAGE } from './messages';
 import { type CreateFeedbackResult, saveFeedback } from './saveFeedback';
@@ -15,12 +14,14 @@ import {
   checkFeedbackRateLimit,
   updateFeedback,
 } from '@/app/(main)/feedback/adapter';
+import {
+  getFeedbackViewer,
+  toViewerFailure,
+} from '@/app/(main)/feedback/getFeedbackViewer';
 import { POST_LIMIT_MESSAGE } from '@/app/(main)/feedback/limits';
-import { Roles } from '@/db/enum';
-import { selectCurrentUser } from '@/db/helpers';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
@@ -35,14 +36,9 @@ export const createFeedbackAction = async (
   formData: FormData,
   element: FeedbackElement | null,
 ): Promise<Result<CreateFeedbackResult, ActionFailure>> => {
-  // 認証確認
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (isNil(authUser)) {
-    return err({ message: 'ログインが必要です' });
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success) {
+    return err(toViewerFailure(viewer.error, POST_FAILED_MESSAGE));
   }
 
   // 空のファイルや文字列は添付なしとして扱う
@@ -66,18 +62,9 @@ export const createFeedbackAction = async (
     });
   }
 
-  // ユーザーIDとロールを取得
-  const { data: user } = await selectCurrentUser(supabase)
-    .select('user_id, role')
-    .maybeSingle();
-
-  if (isNil(user)) {
-    return err({ message: 'ユーザーが見つかりません' });
-  }
-
   // サーバーサイドレート制限チェック（MODERATORは対象外）
-  if (user.role !== Roles.MODERATOR.value) {
-    const rateLimitResult = await checkFeedbackRateLimit(user.user_id);
+  if (!viewer.data.isModerator) {
+    const rateLimitResult = await checkFeedbackRateLimit(viewer.data.userId);
     if (!rateLimitResult.success) {
       logger.error`投稿の件数を確認できませんでした: ${rateLimitResult.error}`;
       return err({ message: POST_FAILED_MESSAGE });
@@ -110,14 +97,9 @@ export const updateFeedbackAction = async (
     return err({ message: '無効なフィードバックIDです' });
   }
 
-  // 認証確認
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) {
-    return err({ message: 'ログインが必要です' });
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err(toViewerFailure(viewer.error, EDIT_FAILED_MESSAGE));
   }
 
   // Zodバリデーション
@@ -128,17 +110,8 @@ export const updateFeedbackAction = async (
     });
   }
 
-  // ユーザーIDを取得
-  const { data: user } = await selectCurrentUser(supabase)
-    .select('user_id')
-    .maybeSingle();
-
-  if (isNil(user)) {
-    return err({ message: 'ユーザーが見つかりません' });
-  }
-
   // adapter に委譲（所有者チェック・ステータス制限・TRIAGED→NEW リセットを一元管理）
-  const result = await updateFeedback(feedbackId, user.user_id, {
+  const result = await updateFeedback(feedbackId, viewer.data, {
     category: parsed.data.category,
     title: parsed.data.title,
     description: parsed.data.description,
@@ -160,27 +133,13 @@ export const updateFeedbackAction = async (
 export const checkRateLimitAction = async (): Promise<
   Result<{ isLimited: boolean; remaining: number }>
 > => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
-  }
-
-  const { data: user } = await selectCurrentUser(supabase)
-    .select('user_id, role')
-    .maybeSingle();
-
-  if (isNil(user)) {
-    return err(new Error('ユーザーが見つかりません'));
-  }
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success) return err(new Error(viewer.error.message));
 
   // MODERATORはレート制限対象外
-  if (user.role === Roles.MODERATOR.value) {
+  if (viewer.data.isModerator) {
     return ok({ isLimited: false, remaining: 999 });
   }
 
-  return checkFeedbackRateLimit(user.user_id);
+  return checkFeedbackRateLimit(viewer.data.userId);
 };

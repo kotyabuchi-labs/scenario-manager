@@ -300,6 +300,26 @@ test(
       ).toHaveAttribute('href', '/scenarios/new');
     });
 
+    await test.step('お気に入りの状態だけを確認できない一覧は、カードを残してお気に入りを出さず、「再試行」で状態が出る', async () => {
+      for (const story of ['favorite-unknown', 'mobile-favorite-unknown']) {
+        await openStory(
+          page,
+          `pages-scenarios-一覧--${story}`,
+          story === 'favorite-unknown' ? desktop : mobile,
+        );
+        const alert = page.getByRole('alert').filter({
+          hasText: 'お気に入りの状態を確認できませんでした',
+        });
+        const favorites = page.getByRole('button', { name: /をお気に入り$/ });
+        await expect(alert).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('a[data-scenario-id]')).toHaveCount(3);
+        await expect(favorites).toHaveCount(0);
+        await alert.getByRole('button', { name: '再試行' }).click();
+        await expect(alert).toHaveCount(0);
+        await expect(favorites).toHaveCount(3);
+      }
+    });
+
     await test.step('取得に失敗した一覧の「再試行」で、一覧が出る', async () => {
       await openStory(page, 'pages-scenarios-一覧--fetch-failed');
       const alert = page.getByRole('alert').filter({

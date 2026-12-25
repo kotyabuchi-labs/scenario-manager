@@ -637,6 +637,18 @@ describe('認証のあと', () => {
   );
 
   it(
+    '登録を終えていない人がプライバシーポリシーを開くと、登録のダイアログを重ねずに読める',
+    { meta: { criteria: ['privacy.entry.unregistered-read'] } },
+    async () => {
+      signIn();
+      await openPage('/privacy');
+
+      expect(screen.getByText('登録前の内容')).toBeVisible();
+      expect(signupDialog()).toBeNull();
+    },
+  );
+
+  it(
     '登録を終えて「はじめる」を押すと、閉じて、戻ったページが登録後の内容に変わる',
     { meta: { criteria: ['auth.signup.finish'] } },
     async () => {

@@ -1461,15 +1461,51 @@
       },
       {
         "id": "common.error.partial-read",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "part-failed",
+            "expectation": "コメント・投票の状態・統合された投稿のどれか1つだけ取得に失敗しても、投稿の残りは表示する",
+            "evidence": [
+              {
+                "unit": "feedback-detail-vote-state-failure"
+              },
+              {
+                "unit": "feedback-detail-merged-failure"
+              },
+              {
+                "unit": "feedback-detail-comments-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.read-empty-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "本体の取得に失敗したとき、存在しない投稿としては扱わない",
+            "evidence": [
+              {
+                "unit": "feedback-detail-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.read-retry",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "本体の取得に失敗したとき、取得できなかったことと「再試行」を出し、押すと取り直す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.refresh-preserve",
@@ -1480,11 +1516,497 @@
       },
       {
         "id": "common.error.safe-message",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "本体の取得に失敗したとき、失敗したことだけを決まった文で出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-load-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.unregistered-prompt",
         "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:d62439015a93a357a005b1bc4c61943efde4d3d4acedda851ecb6f2c2c695731",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "投票の状態の取得に失敗したとき、未投票のボタンを出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-vote-state-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すと詳細を取り直す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-vote-state-failure-retry-button"
+              },
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗したところには表示済みのデータが無い",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-vote-state-failure-retry-button"
+              },
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:c65f37b66b19cba25fd17f0a1b0fad2b94f34ed89acc8f93fd284a617136dbaf",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "統合された投稿の取得に失敗したとき、区画ごと消さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-merged-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すと詳細を取り直す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-merged-failure-retry-button"
+              },
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗したところには表示済みのデータが無い",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-merged-failure-retry-button"
+              },
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:c48f99a39c41ea8dde4043ed0bc4508e52ea895bd5264120d7129d137ec25dd3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "コメントの取得に失敗したとき、0件のときの表示を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-comments-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すと詳細を取り直す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-comments-failure-retry-button"
+              },
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗したところには表示済みのデータが無い",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-comments-failure-retry-button"
+              },
+              {
+                "case": "storybook-feedback-detail-parts-load-error",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:83dc102a34649deb8e71c9b2379d317856580f57bb05d0887497cab437164ff8",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことを、アラートの領域（role=alert）で伝える",
+            "evidence": [
+              {
+                "case": "storybook-route-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "本体の取得に失敗したとき、存在しない投稿としては扱わずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-load-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すと詳細を取り直す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-load-failure-retry-button"
+              },
+              {
+                "case": "storybook-route-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗したところには表示済みのデータが無い",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
+            "evidence": [
+              {
+                "unit": "feedback-detail-load-failure-retry-button"
+              },
+              {
+                "case": "storybook-route-error-retry",
+                "variants": ["desktop", "mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
       }
     ]
   },
@@ -1734,6 +2256,94 @@
           "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
           "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
         }
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_feedback_moderation_info",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、関数を呼ぶ前の loadDetailViewModel が分ける",
+          "reference": "supabase/migrations/20261224220000_get_feedback_moderation_info.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない（ログインの情報が無い）呼び出しには、何も返さない",
+            "evidence": [
+              {
+                "case": "feedback-moderation-info-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "db-error",
+            "expectation": "関数が失敗すると、呼び出し元が投稿のIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-moderation-info-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "db-error",
+            "expectation": "関数が失敗すると、空の結果ではなくエラーを返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderation-info-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "db-error",
+            "expectation": "関数が失敗しても、呼び出し元にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderation-info-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-moderator",
+            "expectation": "運営と確かめられない呼び出しには、運営だけが読む値を返さない",
+            "evidence": [
+              {
+                "case": "feedback-moderation-info-guest-deny",
+                "variants": ["anonymous"]
+              },
+              {
+                "case": "feedback-moderation-info-private",
+                "variants": ["creator-only", "outsider"]
+              }
+            ]
+          }
+        ]
       }
     ]
   },

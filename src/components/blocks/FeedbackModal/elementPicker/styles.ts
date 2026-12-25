@@ -55,6 +55,9 @@ export const guide = cva({
     zIndex: 'picker',
     insetInline: { mdDown: '3' },
     left: { md: '[50%]' },
+    // left: 50% だけだと幅が画面の半分までになり、狭い PC で文が折り返す
+    w: { md: 'max' },
+    maxW: { md: '[calc(100vw - {spacing.6})]' },
     transform: { md: 'translateX(-50%)' },
     display: 'flex',
     flexDirection: { base: 'column', md: 'row' },
@@ -110,8 +113,7 @@ export const guideForDesktop = css({ display: { base: 'none', md: 'inline' } });
 
 export const guideActions = css({ display: 'flex', gap: '2', flexShrink: '0' });
 
-/** 案内が幅いっぱいに広がり、下のナビに重なるスマホの画面だけに出す */
-export const guideMoveButton = css({ px: '0', display: { md: 'none' } });
+export const guideMoveButton = css({ px: '0' });
 
 export const guideCancelButton = css({ flexGrow: { base: '1', md: '0' } });
 

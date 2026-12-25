@@ -1,0 +1,56 @@
+[
+  {
+    "scenarioId": "privacy",
+    "title": "プライバシーポリシーの表示と入口",
+    "cases": [
+      {
+        "caseId": "storybook-privacy-page",
+        "title": "プライバシーポリシーと、そこへ移るリンクを2つの幅で表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "satisfies": ["privacy.access.guest-can-view"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/privacy/page.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:889b128d977a2e285f6dbc403b52747aaaf55bdd7eccf349998c6b9603b2cfee",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:af8d094a7fd2b8ba64fbde74b3044355af850687414abc18bcb14063a57358a8",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b043ee4619f6f7357043bfa87976d93c83a727a01035c02f94496efc565b6d61",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

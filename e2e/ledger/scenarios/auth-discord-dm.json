@@ -40,7 +40,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "auth.dm.default-off",
+          "auth.dm.save-accept",
+          "auth.dm.save-decline"
+        ]
       },
       {
         "caseId": "dm-answer-concurrent",
@@ -271,7 +276,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.atomic-answer"]
       },
       {
         "caseId": "dm-answer-unavailable",

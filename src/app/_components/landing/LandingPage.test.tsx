@@ -106,6 +106,20 @@ describe('LandingPage', () => {
     }
   });
 
+  it(
+    'フッターの「プライバシーポリシー」からプライバシーポリシーへ移動できる',
+    { meta: { criteria: ['privacy.entry.landing-footer'] } },
+    () => {
+      render(<Guest />);
+
+      expect(
+        within(screen.getByRole('contentinfo')).getByRole('link', {
+          name: 'プライバシーポリシー',
+        }),
+      ).toHaveAttribute('href', '/privacy');
+    },
+  );
+
   it('上部ナビから関連する画面と主な機能へ移動できる', () => {
     render(<Guest />);
 

@@ -27,7 +27,6 @@ type SelectInput = {
   ledger: Ledger;
   legacy: LegacyManifest;
   baseline: PendingBaseline;
-  provenUnversionedPaths?: readonly string[];
   forceFull?: boolean;
   /** develop 向けの PR。直接関係するケースだけを選び、広げるべき理由は定期の全件に回す。 */
   isDirect?: boolean;
@@ -89,22 +88,8 @@ export const selectImpacts = (input: SelectInput) => {
   else if (JSON.stringify(rules.base) !== JSON.stringify(rules.current))
     widen(selectionReason('RULES_CHANGED'), true);
 
-  const unversioned = new Set(
-    snapshot.reasons
-      .filter(({ code }) => code === 'UNVERSIONED_RUNTIME_INPUT')
-      .flatMap(({ paths }) => paths),
-  );
-  const proven = new Set(input.provenUnversionedPaths);
-  if ([...proven].some((path) => !unversioned.has(path)))
-    throw new Error('由来を証明した入力が未追跡の実入力一覧にありません。');
-  for (const reason of snapshot.reasons) {
-    const changedPaths =
-      reason.code === 'UNVERSIONED_RUNTIME_INPUT'
-        ? reason.paths.filter((path) => !proven.has(path))
-        : reason.paths;
-    if (changedPaths.length > 0)
-      widen(selectionReason(reason.code, { changedPaths }), true);
-  }
+  for (const { code, paths: changedPaths } of snapshot.reasons)
+    widen(selectionReason(code, { changedPaths }), true);
   // 依存を追跡できなければ、選んだケースを信用できない。
   if (graph.isUnavailable) widenAll(selectionReason('GRAPH_UNAVAILABLE'), true);
   else if (graph.hasErrors || graph.hasUnlocatedDiagnostic)

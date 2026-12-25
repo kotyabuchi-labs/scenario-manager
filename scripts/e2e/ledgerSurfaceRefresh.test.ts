@@ -10,7 +10,10 @@ import {
   emptyCriteriaState,
   REQUIREMENTS_FILE_FIXTURE,
 } from './fixtures/criteria';
-import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceMigrationFixture,
+} from './fixtures/surfaceLedger';
 import { assertGitCommit, resolveGitCommit } from './gitObjects';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
 import { INVENTORY_OUTPUT, serializeInventory } from './inventory';
@@ -27,17 +30,9 @@ import { refreshLedger } from './ledgerRefresh';
 import { buildSnapshotInventories } from './snapshotInventory';
 import { ARTIFACTS, collectStaticState } from './staticGate';
 import { SURFACE_ARTIFACTS } from './surfaceGate';
-import {
-  buildSurfaceMigrationRecord,
-  serializeSurfacePending,
-  surfacePendingKey,
-} from './surfaceMigration';
-import {
-  buildSurfacePending,
-  surfaceObservationDigest,
-} from './surfacePending';
+import { serializeSurfacePending, surfacePendingKey } from './surfaceMigration';
+import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
-import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import {
   readRevisionDirectoryNames,
   readRevisionFile,
@@ -187,16 +182,7 @@ const capture: GitSnapshotCapture = {
 let state: StaticState;
 const migrated = () => {
   const pending = state.surfacePending;
-  const observation = {
-    pending,
-    observationDigest: surfaceObservationDigest(state.inventory),
-  };
-  const migration = buildSurfaceMigrationRecord({
-    observationBaseSha: BASE,
-    ruleDigest: SURFACE_RULE_DIGEST,
-    old: observation,
-    current: observation,
-  });
+  const migration = surfaceMigrationFixture({ observationBaseSha: BASE });
   return { pending, migration };
 };
 const setMigration = (files: Map<string, string>, pair = migrated()) => {

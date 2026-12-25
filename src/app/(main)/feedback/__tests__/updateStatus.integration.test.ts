@@ -9,7 +9,10 @@ import {
   feedbackIdOf,
   readFeedbackRows,
 } from '@/__tests__/helpers/integrationFeedback';
-import { withNotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import {
+  createIntegrationAdminClient,
+  withNotificationIntegrationFixture,
+} from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
@@ -24,10 +27,10 @@ const denied = [
   { variant: 'outsider', message: '管理者権限が必要です' },
 ] as const;
 
-/** 運営のJWTで、投稿とその状態の履歴を読む。 */
+/** 投稿とその状態の履歴を読む。運営だけが読む列も比べるので、列の権限を通さない。 */
 const snapshot = async (fixture: NotificationIntegrationFixture) => {
   const feedbackId = feedbackIdOf(fixture);
-  const { client } = fixture.actors.moderator;
+  const client = createIntegrationAdminClient();
   const [row, history] = await Promise.all([
     client.from('feedbacks').select('*').eq('feedback_id', feedbackId).single(),
     client
@@ -41,7 +44,7 @@ const snapshot = async (fixture: NotificationIntegrationFixture) => {
     !isNil(history.error) ||
     isNil(history.data)
   )
-    throw new Error('利用者JWTによるフィードバックの観測に失敗しました');
+    throw new Error('フィードバックの観測に失敗しました');
   return { feedback: row.data, history: history.data };
 };
 

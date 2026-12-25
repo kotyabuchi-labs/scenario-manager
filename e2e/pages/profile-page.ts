@@ -8,7 +8,6 @@ import type { Locator, Page } from '@playwright/test';
 export class ProfilePage extends BasePage {
   readonly userNameInput: Locator;
   readonly nicknameInput: Locator;
-  readonly bioTextarea: Locator;
   readonly publicProfileLink: Locator;
   readonly submitButton: Locator;
   readonly logoutButton: Locator;
@@ -21,7 +20,6 @@ export class ProfilePage extends BasePage {
 
     this.userNameInput = page.locator('#userName');
     this.nicknameInput = page.locator('#nickname');
-    this.bioTextarea = page.locator('#bio');
     this.publicProfileLink = page.getByRole('link', {
       name: '公開プロフィールを開く',
     });

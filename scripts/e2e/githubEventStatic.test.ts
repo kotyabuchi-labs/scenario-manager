@@ -1,18 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest, buildPendingItems, pendingKey } from './baseline';
-import { assertCiStaticReport } from './ciStaticReport';
 import { serializeCommonPending } from './commonCriteria';
 import { readRequirements } from './criteria';
 import { writeCriteriaPending } from './criteriaCoverage';
-import {
-  emptyCommonCoverage,
-  emptyCommonSources,
-} from './fixtures/commonCriteria';
+import { emptyCommonSources } from './fixtures/commonCriteria';
 import {
   behaviorRequirementsFixture,
   criterionFixture,
-  emptyCriteriaCoverage,
   emptyCriteriaState,
   REQUIREMENTS_FILE_FIXTURE,
 } from './fixtures/criteria';
@@ -259,7 +254,7 @@ describe('比較元のactive criteriaの移行記録', { timeout: 30_000 }, () =
 
 /** マージキューの組のイベントを、組の親と head から組み立てる。 */
 const resolveMergeGroup = (root: string, base: string, head: string) => {
-  const ref = `refs/heads/gh-readonly-queue/main/pr-42-${head}`;
+  const ref = `refs/heads/gh-readonly-queue/develop/pr-42-${head}`;
   return resolveGithubEventPolicy({
     root,
     event: parseGithubEvent({
@@ -300,7 +295,7 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
     ).rejects.toThrow('マージキューの比較元にbaselineがありません');
   });
 
-  // main が先に進んだあと、古い分岐点の PR が要件を下げ、その分岐点で移行記録を書く。
+  // develop が先に進んだあと、古い分岐点の PR が要件を下げ、その分岐点で移行記録を書く。
   const createQueuedDowngrade = () => {
     const { root, state, save, write, git } = createFixture();
     const commitAll = (name: string) => {
@@ -314,7 +309,7 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
     writeCriteriaPending(root, { sample: [old.id] });
     const fork = commitAll('activeの要件定義書');
     write('docs/other.md', 'ほかのPR');
-    const queueBase = commitAll('ほかのPRがmainに入る');
+    const queueBase = commitAll('ほかのPRがdevelopに入る');
     git('checkout', '--quiet', '-b', 'feature', fork);
     write(
       REQUIREMENTS_FILE_FIXTURE,
@@ -388,69 +383,64 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
   });
 });
 
-const resolvePush = (
-  root: string,
-  before: string,
-  head: string,
-  created = false,
-) => {
+const resolvePullRequest = (root: string, base: string, head: string) => {
+  const { pull_request: fixture } = events;
   const eventPolicy = resolveGithubEventPolicy({
     root,
     event: parseGithubEvent({
-      name: 'push',
-      context: { ...events.push.context, sha: head },
-      payload: { ...events.push.payload, before, after: head, created },
+      name: 'pull_request',
+      ...fixture,
+      payload: {
+        ...fixture.payload,
+        pull_request: {
+          base: { ...fixture.payload.pull_request.base, sha: base },
+          head: { sha: head },
+        },
+      },
     }),
   });
-  const { staticBase } = eventPolicy;
-  return {
-    base: staticBase.kind === 'push-bootstrap' ? head : staticBase.sha,
-    head,
-    eventPolicy,
-  };
+  return { base: eventPolicy.staticBase.sha, head, eventPolicy };
 };
 
 /**
- * 同じ分岐点から出た PR A が先に main に入り、main を取り込んでいない PR B をマージした履歴を作る。
+ * 同じ分岐点から出た PR A が先に develop に入り、develop を取り込んでいない PR B をマージした履歴を作る。
  * 検査は組の親・マージ後のツリー・分岐点だけを読むので、B の変更は merged でマージ後の形に書く。
- * 同じコミットを、キュー（merge_group）と main への push の両方で検査する。
+ * マージしたコミットは、キュー（merge_group）のイベントで検査する。
  */
 const createSiblingMerge = async <T>(
   { root, git, state, commit }: ReturnType<typeof createFixture>,
   write: {
     fork: () => void;
-    main: (fork: string) => T | Promise<T>;
-    merged?: (input: { fork: string; main: string; written: T }) => void;
+    developTip: (fork: string) => T | Promise<T>;
+    merged?: (input: { fork: string; developTip: string; written: T }) => void;
   },
 ) => {
   write.fork();
   const fork = commit('分岐点');
-  const written = await write.main(fork);
-  const main = commit('PR A が先に入った main');
+  const written = await write.developTip(fork);
+  const developTip = commit('PR A が先に入った develop');
   git('checkout', '--quiet', '--detach', fork);
   const prHead = commit('PR B');
-  git('checkout', '--quiet', '--detach', main);
+  git('checkout', '--quiet', '--detach', developTip);
   git('merge', '--quiet', '--no-ff', '--no-commit', '-s', 'ours', prHead);
-  write.merged?.({ fork, main, written });
+  write.merged?.({ fork, developTip, written });
   const head = commit('PR B をマージ');
-  const inspect = async (eventPolicy: ReturnType<typeof resolveMergeGroup>) => {
-    const { issues } = await checkStaticState({
-      root,
-      state,
-      revisions: { base: main, head, eventPolicy },
-    });
-    return issues.map(({ code, subject }) => [code, subject]);
-  };
-  const issues = {
-    mergeGroup: await inspect(resolveMergeGroup(root, main, head)),
-    push: await inspect(resolvePush(root, main, head).eventPolicy),
-  };
-  return { issues, fork, main, written };
+  const checked = await checkStaticState({
+    root,
+    state,
+    revisions: {
+      base: developTip,
+      head,
+      eventPolicy: resolveMergeGroup(root, developTip, head),
+    },
+  });
+  const issues = checked.issues.map(({ code, subject }) => [code, subject]);
+  return { issues, fork, developTip, written };
 };
 
 describe(
-  '同じ分岐点の PR が先に main に入ったときの移行記録',
-  // 1件の中で3回検査するので、ほかより長く待つ。
+  '同じ分岐点の PR が先に develop に入ったときの移行記録',
+  // 1件の中で2回検査するので、ほかより長く待つ。
   { timeout: 60_000 },
   () => {
     type Entry = {
@@ -466,8 +456,6 @@ describe(
       reference: REQUIREMENTS_FILE_FIXTURE,
     });
     const extra = 'f'.repeat(64);
-    const expectBoth = (issues: unknown, expected: unknown[]) =>
-      expect(issues).toEqual({ mergeGroup: expected, push: expected });
 
     /** PR A は first を下げて分岐点で記録を書く。PR B の変更は引数で決める。 */
     const createSiblings = async ({
@@ -478,7 +466,7 @@ describe(
         recordA: Entry;
         deltaB: string;
         fork: string;
-        main: string;
+        developTip: string;
       }) => Entry[];
       isSecondDowngraded?: boolean;
     }) => {
@@ -508,7 +496,7 @@ describe(
           save(state);
           setActive([first.id, second.id]);
         },
-        main: async (fork) => {
+        developTip: async (fork) => {
           setActive([]);
           const { criteriaCoverage } = await checkStaticState({
             root,
@@ -528,9 +516,9 @@ describe(
           setEntries([recordA]);
           return { recordA, deltaA, deltaB: deltaOf(second.id) };
         },
-        merged: ({ fork, main, written }) => {
+        merged: ({ fork, developTip, written }) => {
           if (isSecondDowngraded) setActive([]);
-          setEntries(entries({ ...written, fork, main }));
+          setEntries(entries({ ...written, fork, developTip }));
         },
       });
     };
@@ -539,7 +527,7 @@ describe(
       const { issues } = await createSiblings({
         entries: ({ recordA }) => [recordA],
       });
-      expectBoth(issues, []);
+      expect(issues).toEqual([]);
     });
 
     it('先に入った PR の旧テストの移動も、後の PR の記録として扱わない', async () => {
@@ -579,7 +567,7 @@ describe(
           save(state);
           setExecution({ key, fingerprint, disposition: 'local' });
         },
-        main: (fork) => {
+        developTip: (fork) => {
           state.legacy.tests = [];
           state.legacy.registered = [target];
           save(state);
@@ -606,7 +594,7 @@ describe(
           );
         },
       });
-      expectBoth(issues, []);
+      expect(issues).toEqual([]);
     });
 
     it('後の PR が自分で縮めた分は、記録が無ければ止める', async () => {
@@ -614,31 +602,40 @@ describe(
         entries: ({ recordA }) => [recordA],
         isSecondDowngraded: true,
       });
-      expectBoth(issues, [['MISSING_POLICY_MIGRATION', second.id]]);
+      expect(issues).toEqual([['MISSING_POLICY_MIGRATION', second.id]]);
     });
 
-    it('後の PR が同じ分岐点で書いた記録は、重複として止める', async () => {
-      const { issues, fork } = await createSiblings({
+    it('後の PR が同じ分岐点で書いた記録は、先に入った記録と別に照合する', async () => {
+      const { issues } = await createSiblings({
         entries: ({ recordA, deltaB, fork }) => [
           recordA,
           { base: fork, policy: [policy(deltaB)], legacy: [] },
         ],
         isSecondDowngraded: true,
       });
-      expectBoth(issues, [['DUPLICATE_MIGRATION_BASE', fork]]);
+      expect(issues).toEqual([]);
+    });
+
+    it('後の PR が同じ分岐点の記録を2つ足すと、重複として止める', async () => {
+      const { issues, fork } = await createSiblings({
+        entries: ({ recordA, deltaB, fork }) => [
+          recordA,
+          { base: fork, policy: [policy(deltaB)], legacy: [] },
+          { base: fork, policy: [], legacy: [] },
+        ],
+        isSecondDowngraded: true,
+      });
+      expect(issues).toEqual([['DUPLICATE_MIGRATION_BASE', fork]]);
     });
 
     it('後の PR が足した余分な記録は、使われない記録として止める', async () => {
-      const { issues, fork } = await createSiblings({
+      const { issues } = await createSiblings({
         entries: ({ recordA, fork }) => [
           recordA,
           { base: fork, policy: [policy(extra)], legacy: [] },
         ],
       });
-      expectBoth(issues, [
-        ['DUPLICATE_MIGRATION_BASE', fork],
-        ['UNUSED_POLICY_MIGRATION', extra],
-      ]);
+      expect(issues).toEqual([['UNUSED_POLICY_MIGRATION', extra]]);
     });
 
     it('先に入った PR の記録への書き足しは、履歴の変更として止める', async () => {
@@ -648,7 +645,7 @@ describe(
         ],
       });
       // UNUSED_POLICY_MIGRATION は delta の ID 順に並ぶ。extra は末尾になる値にしている。
-      expectBoth(issues, [
+      expect(issues).toEqual([
         ['REMOVED_MIGRATION_HISTORY', fork],
         ['UNUSED_POLICY_MIGRATION', written.deltaA],
         ['UNUSED_POLICY_MIGRATION', extra],
@@ -656,11 +653,13 @@ describe(
     });
 
     it('先に入った PR の記録の削除と、分岐点以外で書いた記録を止める', async () => {
-      const { issues, fork, main } = await createSiblings({
-        entries: ({ main }) => [{ base: main, policy: [], legacy: [] }],
+      const { issues, fork, developTip } = await createSiblings({
+        entries: ({ developTip }) => [
+          { base: developTip, policy: [], legacy: [] },
+        ],
       });
-      expectBoth(issues, [
-        ['UNRELATED_MIGRATION', main],
+      expect(issues).toEqual([
+        ['UNRELATED_MIGRATION', developTip],
         ['REMOVED_MIGRATION_HISTORY', fork],
       ]);
     });
@@ -679,7 +678,7 @@ const renderDiagnostic = {
   },
 } satisfies StaticState['surfacePending']['items'][number];
 
-const createDiagnosticPush = (withCore = true) => {
+const createDiagnosticPullRequest = (withCore = true) => {
   const { root, commit, save, state, write } = createFixture();
   const surface = surfaceLedgerFixture();
   const saveSurface = (migration = surface.migration) => {
@@ -722,7 +721,7 @@ const createDiagnosticPush = (withCore = true) => {
   ]);
   const check = async (
     ledgerRebaselineApproval?: string,
-    revisions = resolvePush(root, before, head),
+    revisions = resolvePullRequest(root, before, head),
   ) => {
     const actual =
       await vi.importActual<typeof import('./surfaceGate')>('./surfaceGate');
@@ -753,150 +752,6 @@ const createDiagnosticPush = (withCore = true) => {
 };
 
 describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
-  it('before不在のpushは既存初回承認を流用せず、完全一致の外部承認を要求する', async () => {
-    const { root, commit, save, state } = createFixture();
-    save(state);
-    const head = commit('approved snapshot');
-    const before = '0'.repeat(40);
-    const revisions = resolvePush(root, before, head, true);
-    const approval = {
-      event: 'push',
-      repository: 'example/project',
-      ref: 'refs/heads/develop',
-      before,
-      head,
-      baselineDigest: baselineDigest(state.baseline),
-    };
-    await expect(checkStaticState({ root, state, revisions })).rejects.toThrow(
-      '外部承認',
-    );
-    for (const value of [
-      { base: head, head, digest: approval.baselineDigest },
-      { ...approval, ref: 'refs/heads/main' },
-      { ...approval, repository: 'another/project' },
-      { ...approval, baselineDigest: 'f'.repeat(64) },
-    ]) {
-      await expect(
-        checkStaticState({
-          root,
-          state,
-          revisions,
-          bootstrapApproval: JSON.stringify(value),
-        }),
-      ).rejects.toThrow('外部承認');
-    }
-    await expect(
-      checkStaticState({
-        root,
-        state,
-        revisions,
-        bootstrapApproval: JSON.stringify(approval),
-      }),
-    ).resolves.toEqual({
-      ...surfaceLedgerFixture().receipt,
-      issues: [],
-      policyDeltas: [],
-      criteriaCoverage: emptyCriteriaCoverage(),
-      commonCoverage: emptyCommonCoverage(),
-      isBootstrap: true,
-      historicalComparison: 'unavailable',
-    });
-    await expect(
-      checkStaticState({
-        root,
-        state,
-        revisions: { ...revisions, base: before },
-        bootstrapApproval: JSON.stringify(approval),
-      }),
-    ).rejects.toThrow('base/head');
-  });
-
-  it('実在するbeforeのbaselineが未導入でもPR承認はpushへ流用できない', async () => {
-    const { root, commit, save, state } = createFixture();
-    save(state, false);
-    const before = commit('before baseline rollout');
-    save(state);
-    const head = commit('with baseline');
-    const revisions = resolvePush(root, before, head);
-    expect(revisions.eventPolicy.staticBase).toEqual({
-      kind: 'comparison',
-      sha: before,
-    });
-    const digest = baselineDigest(state.baseline);
-    for (const approval of [
-      undefined,
-      { base: before, head, digest },
-      {
-        event: 'push',
-        repository: 'example/project',
-        ref: 'refs/heads/main',
-        before,
-        head,
-        baselineDigest: digest,
-      },
-    ]) {
-      await expect(
-        checkStaticState({
-          root,
-          state,
-          revisions,
-          ...(approval ? { bootstrapApproval: JSON.stringify(approval) } : {}),
-        }),
-      ).rejects.toThrow('外部承認');
-    }
-    const result = await checkStaticState({
-      root,
-      state,
-      revisions,
-      bootstrapApproval: JSON.stringify({
-        event: 'push',
-        repository: 'example/project',
-        ref: 'refs/heads/develop',
-        before,
-        head,
-        baselineDigest: digest,
-      }),
-    });
-    expect(result).toEqual({
-      ...surfaceLedgerFixture().receipt,
-      issues: [],
-      policyDeltas: [],
-      criteriaCoverage: emptyCriteriaCoverage(),
-      commonCoverage: emptyCommonCoverage(),
-      isBootstrap: true,
-      historicalComparison: 'baseline-not-introduced',
-    });
-    const binding = {
-      workflow: { runId: '123', attempt: 1 },
-      snapshotDigest: 'a'.repeat(64),
-      inputsDigest: 'b'.repeat(64),
-    };
-    const report = {
-      ...binding,
-      status: 'passed',
-      mode: 'ci',
-      ...revisions,
-      ...result,
-      baselineDigest: digest,
-    };
-    expect(
-      assertCiStaticReport(root, report, revisions.eventPolicy, binding, {
-        inventory: state.inventory,
-      }),
-    ).toMatchObject({
-      historicalComparison: 'baseline-not-introduced',
-    });
-    expect(() =>
-      assertCiStaticReport(
-        root,
-        { ...report, historicalComparison: 'unavailable' },
-        revisions.eventPolicy,
-        binding,
-        { inventory: state.inventory },
-      ),
-    ).toThrow('由来');
-  });
-
   it('baselineだけ欠落したPRは正確な旧承認でも拒否する', async () => {
     const { root, commit, save, state } = createFixture();
     save(state, false);
@@ -1061,8 +916,8 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     ).not.toContain('UNRELATED_MIGRATION');
   });
 
-  it('pushでUI診断だけが増え、承認がなければ追加キーとdigestを返す', async () => {
-    const { check, additions, entry } = createDiagnosticPush(false);
+  it('PRでUI診断だけが増え、承認がなければ追加キーとdigestを返す', async () => {
+    const { check, additions, entry } = createDiagnosticPullRequest(false);
     await expect(check()).rejects.toThrow(LedgerRebaselineApprovalError);
     await expect(check()).rejects.toMatchObject({
       reason: 'missing',
@@ -1070,9 +925,9 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     });
   });
 
-  it('pushではcoreとUIの追加を1つのdigestで承認し、比較SHAが変わっても使える', async () => {
+  it('PRではcoreとUIの追加を1つのdigestで承認し、比較SHAが変わっても使える', async () => {
     const { root, commit, otherBefore, additions, entry, approval, check } =
-      createDiagnosticPush();
+      createDiagnosticPullRequest();
     const request = { entry, ...additions };
     await expect(check()).rejects.toMatchObject({ reason: 'missing', request });
     const report = await check(approval);
@@ -1080,7 +935,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     expect(report).not.toHaveProperty('addedDiagnostics');
 
     const otherHead = commit('same analyzer diagnostics');
-    const revisions = resolvePush(root, otherBefore, otherHead);
+    const revisions = resolvePullRequest(root, otherBefore, otherHead);
     await expect(check(undefined, revisions)).rejects.toMatchObject({
       reason: 'missing',
       request,
@@ -1095,7 +950,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
   });
 
   it('作り直し承認が不一致でも、保存から漏れたcore診断を証跡に残す', async () => {
-    const { check, save, state, approval } = createDiagnosticPush();
+    const { check, save, state, approval } = createDiagnosticPullRequest();
     save({ ...state, baseline: { schemaVersion: 1, items: [] } });
     const unmatched = JSON.stringify([{ digest: '0'.repeat(64) }]);
     await expect(check(unmatched)).rejects.toMatchObject({
@@ -1112,7 +967,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
   });
 
   it('作り直し承認が一致しても保存に残った古いcore診断は拒否する', async () => {
-    const { check, save, state, approval } = createDiagnosticPush();
+    const { check, save, state, approval } = createDiagnosticPullRequest();
     save({
       ...state,
       baseline: {
@@ -1224,7 +1079,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
       return checkStaticState({
         root,
         state,
-        revisions: resolvePush(root, base, head),
+        revisions: resolvePullRequest(root, base, head),
         ledgerRebaselineApproval,
       });
     };
@@ -1268,35 +1123,39 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
 
   it('作り直し承認が一致してもUI移行記録の変更を拒否する', async () => {
     const { check, saveSurface, migration, approval } =
-      createDiagnosticPush(false);
+      createDiagnosticPullRequest(false);
     saveSurface({ ...migration, newObservationDigest: '0'.repeat(64) });
     await expect(check(approval)).rejects.toThrow('移行記録は変更できません');
   });
 
   it('作り直し承認と保存が一致してもUIの観測との食い違いを拒否する', async () => {
-    const { check, state, approval } = createDiagnosticPush(false);
+    const { check, state, approval } = createDiagnosticPullRequest(false);
     state.surfacePending.items = [];
     await expect(check(approval)).rejects.toThrow(
       '保存UI不足が現在の観測と一致しません',
     );
   });
 
-  it('保留を減らすだけのpushは承認が未設定でも不正でも通す', async () => {
+  it('保留を減らすだけのPRは承認が未設定でも不正でも通す', async () => {
     const { root, head, state, commit, save, saveSurface, check } =
-      createDiagnosticPush();
+      createDiagnosticPullRequest();
     state.baseline.items = [];
     state.inventory.diagnostics = [];
     state.surfacePending.items = [];
     save(state);
     saveSurface();
-    const revisions = resolvePush(root, head, commit('remove diagnostics'));
+    const revisions = resolvePullRequest(
+      root,
+      head,
+      commit('remove diagnostics'),
+    );
     await expect(check(undefined, revisions)).resolves.toMatchObject({
       issues: [],
     });
     await expect(check('{', revisions)).resolves.toMatchObject({ issues: [] });
   });
 
-  it('scheduleは固定HEADの保存済みbaselineがない場合、旧初回承認で通さない', async () => {
+  it('全件の実行は固定HEADの保存済みbaselineがない場合、旧初回承認で通さない', async () => {
     const { root, commit, save, state } = createFixture();
     save(state, false);
     const head = commit('missing baseline');
@@ -1304,9 +1163,9 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     const eventPolicy = resolveGithubEventPolicy({
       root,
       event: parseGithubEvent({
-        name: 'schedule',
-        ...events.schedule,
-        context: { ...events.schedule.context, sha: head },
+        name: 'workflow_dispatch',
+        ...events.workflow_dispatch,
+        context: { ...events.workflow_dispatch.context, sha: head },
       }),
     });
     await expect(

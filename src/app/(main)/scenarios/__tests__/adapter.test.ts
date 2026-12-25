@@ -72,11 +72,11 @@ describe('withScenarioFavorites', () => {
     expect(searchParams.get('scenario_id')).toBe('in.(scenario-1,scenario-2)');
   });
 
-  it('取得に失敗した場合はエラーを記録し、すべて未登録として返す', async () => {
+  it('取得に失敗した場合はエラーを記録し、未登録にせず「確認できなかった」として返す', async () => {
     mockDbFetch(Response.json({ message: '取得に失敗' }, { status: 500 }));
 
     expect(await withScenarioFavorites(scenarios, 'viewer')).toEqual(
-      scenarios.map((scenario) => ({ ...scenario, isFavorite: false })),
+      scenarios.map((scenario) => ({ ...scenario, isFavorite: null })),
     );
     expect(logError).toHaveBeenCalledExactlyOnceWith(
       expect.any(Array),

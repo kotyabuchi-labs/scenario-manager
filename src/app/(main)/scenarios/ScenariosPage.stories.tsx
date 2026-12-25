@@ -25,9 +25,10 @@ const ScenariosPagePreview = ({
   categoryCounts?: ScenarioCategoryCounts;
   /**
    * 取得に失敗した状態で開き、「再試行」で一覧を出す。
-   * initial は最初の取得、changed は条件や並び順を変えた取得（直前のカードを残す）
+   * initial は最初の取得、changed は条件や並び順を変えた取得（直前のカードを残す）、
+   * favorite はお気に入りの状態だけ（カードにハートを出さない）
    */
-  fetchError?: 'initial' | 'changed';
+  fetchError?: 'initial' | 'changed' | 'favorite';
 }) => {
   // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる
   const listProps = useScenarioListFixture(items, true);
@@ -46,7 +47,15 @@ const ScenariosPagePreview = ({
                 ...(fetchError === 'initial'
                   ? { scenarios: [], totalCount: 0 }
                   : {}),
-                hasMore: false,
+                ...(fetchError === 'favorite'
+                  ? {
+                      scenarios: listProps.scenarios.map((scenario) => ({
+                        ...scenario,
+                        isFavorite: null,
+                      })),
+                      isFavoriteUnknown: true,
+                    }
+                  : { hasMore: false }),
                 onRetry: () => setIsFailed(false),
               }
             : {})}
@@ -102,6 +111,16 @@ export const RefetchFailed: Story = {
 export const MobileRefetchFailed: Story = {
   ...RefetchFailed,
   name: '条件を変えた取得に失敗（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+/** お気に入りの状態だけを確認できなかった状態（ハートを出さずに知らせ、「再試行」で戻る） */
+export const FavoriteUnknown: Story = {
+  name: 'お気に入りを確認できない',
+  args: { fetchError: 'favorite' },
+};
+export const MobileFavoriteUnknown: Story = {
+  ...FavoriteUnknown,
+  name: 'お気に入りを確認できない（スマホ）',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 /** 未ログイン: 個人の分類は件数が無く、選ぶとログインを案内する */

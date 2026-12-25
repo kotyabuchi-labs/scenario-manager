@@ -36,6 +36,7 @@ import type {
   TimelineEvent,
   UserRole,
 } from '../../interface';
+import type { SessionBasicInfoValues } from '../schema';
 
 type SessionDetailContentProps = {
   session: SessionDetailView;
@@ -63,8 +64,16 @@ export const SessionDetailContent = ({
   hasAvailabilitySubmission = false,
   systems = [],
 }: SessionDetailContentProps) => {
-  const [optimisticTitle, setOptimisticTitle] = useOptimistic(
-    session.sessionName,
+  const [shownSession, showBasicInfo] = useOptimistic(
+    session,
+    (
+      current,
+      {
+        sessionName,
+        maxParticipantCount,
+        isBeginnerFriendly,
+      }: SessionBasicInfoValues,
+    ) => ({ ...current, sessionName, maxParticipantCount, isBeginnerFriendly }),
   );
   const titleRef = useRef<HTMLHeadingElement>(null);
   const tocTitleId = useId();
@@ -113,7 +122,7 @@ export const SessionDetailContent = ({
               />
             </div>
             <SessionCountdownCard
-              session={session}
+              session={shownSession}
               schedule={schedule}
               today={today}
               confirmedCount={confirmedCount}
@@ -131,11 +140,11 @@ export const SessionDetailContent = ({
               </p>
             )}
             <h1 ref={titleRef} tabIndex={-1} className={browseDetailTitle}>
-              {optimisticTitle}
+              {shownSession.sessionName}
             </h1>
             <div className={styles.detailChips}>
               <SessionPhaseBadge phase={session.sessionPhase} />
-              {session.isBeginnerFriendly && (
+              {shownSession.isBeginnerFriendly && (
                 <Badge className={styles.detailChip}>初心者歓迎</Badge>
               )}
               {isManager && (
@@ -161,7 +170,7 @@ export const SessionDetailContent = ({
             />
           ) : null}
           <SessionStats
-            session={session}
+            session={shownSession}
             schedule={schedule}
             schedules={schedules}
             confirmedCount={confirmedCount}
@@ -174,7 +183,7 @@ export const SessionDetailContent = ({
         showEditButton={isManager}
         systems={systems}
         sectionPrefix={prefix}
-        onOptimisticNameChange={setOptimisticTitle}
+        onOptimisticUpdate={showBasicInfo}
       />
       <hr className={styles.subtleHr} />
       <div id={`${prefix}-participants`}>
@@ -182,7 +191,7 @@ export const SessionDetailContent = ({
           participants={session.participants}
           userRole={userRole}
           currentUserId={currentUserId}
-          maxPlayer={session.maxParticipantCount}
+          maxPlayer={shownSession.maxParticipantCount}
           creatorUserId={session.creator.userId}
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}

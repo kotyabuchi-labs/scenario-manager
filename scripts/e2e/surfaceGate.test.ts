@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
-import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
+import {
+  surfaceDeficiencyFixture,
+  surfaceMigrationFixture,
+} from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
-import { readSnapshotFile } from './gitSnapshot';
-import { gitSnapshotSchema } from './gitSnapshotSchema';
 import { inventorySchema } from './inventorySchema';
 import { readArtifact } from './ledgerArtifacts';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { checkSurfaceState, SURFACE_ARTIFACTS } from './surfaceGate';
 import {
-  buildSurfaceMigrationRecord,
   surfaceMigrationDigest,
   surfacePendingDigest,
   surfacePendingKey,
@@ -19,18 +19,10 @@ import {
   SURFACE_MIGRATION_INTRODUCTION,
   SURFACE_MIGRATION_V1_ORIGIN,
 } from './surfaceMigrationHistory';
-import {
-  captureSurfaceMigrationInventories,
-  resolveSurfaceMigrationOrigin,
-} from './surfaceMigrationObservation';
+import { resolveSurfaceMigrationOrigin } from './surfaceMigrationOrigin';
 import { replaySurfaceMigration } from './surfaceMigrationReplay';
-import {
-  buildOldSurfacePending,
-  buildSurfacePending,
-  surfaceObservationDigest,
-} from './surfacePending';
+import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
-import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import { readRevisionFile } from './trustedRevision';
 
 import type { Ledger } from '../../e2e/ledger/schema';
@@ -43,16 +35,11 @@ vi.mock('./gitObjects', async (original) => ({
   assertGitCommit: vi.fn(),
   gitRead: vi.fn(),
 }));
-vi.mock('./gitSnapshot', async (original) => ({
-  ...(await original<typeof import('./gitSnapshot')>()),
-  readSnapshotFile: vi.fn(),
-}));
 vi.mock('./ledgerArtifacts', async (original) => ({
   ...(await original<typeof import('./ledgerArtifacts')>()),
   readArtifact: vi.fn(),
 }));
-vi.mock('./surfaceMigrationObservation', () => ({
-  captureSurfaceMigrationInventories: vi.fn(),
+vi.mock('./surfaceMigrationOrigin', () => ({
   resolveSurfaceMigrationOrigin: vi.fn(),
 }));
 vi.mock('./surfaceMigrationReplay', () => ({
@@ -111,38 +98,11 @@ const ledger: Ledger = {
   executionGroups: [],
   exceptions: [],
 };
-const origin = {
-  kind: 'static-base' as const,
-  staticBaseSha: base,
-  observationBaseSha: base,
-};
-const capture = {
-  snapshot: gitSnapshotSchema.parse({
-    schemaVersion: 1,
-    mode: 'local',
-    base,
-    head,
-    digest,
-    objectFormat: 'sha1',
-    indexEntries: [],
-    changedPaths: [],
-    workingFiles: [],
-    reasons: [],
-  }),
-};
-const observed = {
-  old: inventory,
-  current: inventory,
-  oldLedger: ledger,
-  oldCoreBaseline: baseline,
-  capture,
-  snapshotDigest: digest,
-};
 const input = {
   root,
   revisions,
   artifacts,
-  directory: '/fixture/panda',
+  directory: '/fixture/history',
   state: {
     inventory,
     ledger,
@@ -150,24 +110,15 @@ const input = {
     surfacePending: buildSurfacePending(inventory, []),
   },
 };
-const fixedArtifacts = new Map<string, string>();
 const workingArtifacts = new Map<string, string>();
 const historicalArtifacts = new Map<string, string>();
 const introducedArtifacts = new Map<string, string>();
-/** 固定観測から、移行時に保存した UI 不足と記録を組み立てる。 */
+/** 移行時に保存した UI 不足と記録。 */
 const migrated = (): SavedSurfaceState => ({
   pending: input.state.surfacePending,
-  migration: buildSurfaceMigrationRecord({
-    observationBaseSha: origin.observationBaseSha,
-    ruleDigest: SURFACE_RULE_DIGEST,
-    old: {
-      observationDigest: surfaceObservationDigest(observed.old),
-      pending: buildOldSurfacePending(observed.old, observed.oldLedger),
-    },
-    current: {
-      observationDigest: surfaceObservationDigest(observed.current),
-      pending: input.state.surfacePending,
-    },
+  migration: surfaceMigrationFixture({
+    observationBaseSha: base,
+    newPendingDigest: surfacePendingDigest(input.state.surfacePending),
   }),
 });
 const save = (saved: SavedSurfaceState, files: Map<string, string>) => {
@@ -177,11 +128,9 @@ const save = (saved: SavedSurfaceState, files: Map<string, string>) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  fixedArtifacts.clear();
   workingArtifacts.clear();
   historicalArtifacts.clear();
   introducedArtifacts.clear();
-  fixedArtifacts.set(artifacts.baseline, JSON.stringify(baseline));
   vi.mocked(readRevisionFile).mockImplementation((_root, revision, path) =>
     (revision === SURFACE_MIGRATION_INTRODUCTION
       ? introducedArtifacts
@@ -193,92 +142,9 @@ beforeEach(() => {
   vi.mocked(readArtifact).mockImplementation((_root, path) =>
     workingArtifacts.get(path),
   );
-  vi.mocked(readSnapshotFile).mockImplementation(
-    (_capture, _revision, path) => {
-      const contents = fixedArtifacts.get(path);
-      return contents === undefined ? undefined : Buffer.from(contents);
-    },
-  );
-  vi.mocked(resolveSurfaceMigrationOrigin).mockReturnValue(origin);
-  vi.mocked(captureSurfaceMigrationInventories).mockResolvedValue(observed);
 });
 
 afterEach(() => vi.unstubAllEnvs());
-
-describe('UI初期移行の静的接続', () => {
-  it('検査はsnapshot内の保存物を固定観測と照合する', async () => {
-    const saved = migrated();
-    save(saved, fixedArtifacts);
-    workingArtifacts.set(SURFACE_ARTIFACTS.migration, '古いworking artifact');
-    await expect(checkSurfaceState(input)).resolves.toEqual({
-      receipt: {
-        surfacePendingDigest: surfacePendingDigest(saved.pending),
-        surfaceMigrationDigest: surfaceMigrationDigest(saved.migration),
-        observationBaseSha: base,
-        surfaceMigrationOrigin: origin,
-        surfaceMigrationSnapshotDigest: digest,
-      },
-      addedDiagnostics: [],
-    });
-    expect(readArtifact).not.toHaveBeenCalled();
-  });
-
-  it('保存UI不足・記録・core baselineをsnapshotから省略できない', async () => {
-    const saved = migrated();
-    save(saved, fixedArtifacts);
-    fixedArtifacts.delete(SURFACE_ARTIFACTS.pending);
-    await expect(checkSurfaceState(input)).rejects.toThrow(
-      SURFACE_ARTIFACTS.pending,
-    );
-    save(saved, fixedArtifacts);
-    fixedArtifacts.delete(SURFACE_ARTIFACTS.migration);
-    await expect(checkSurfaceState(input)).rejects.toThrow(
-      SURFACE_ARTIFACTS.migration,
-    );
-    save(saved, fixedArtifacts);
-    fixedArtifacts.delete(artifacts.baseline);
-    await expect(checkSurfaceState(input)).rejects.toThrow(artifacts.baseline);
-  });
-
-  it('UI観測が同じでも現在のcore sourceが違えば通さない', async () => {
-    vi.mocked(captureSurfaceMigrationInventories).mockResolvedValueOnce({
-      ...observed,
-      current: {
-        ...inventory,
-        source: { ...inventory.source, fingerprint: '0'.repeat(64) },
-      },
-    });
-    await expect(checkSurfaceState(input)).rejects.toThrow('固定inventory');
-  });
-
-  it('現在のcore不足を保存から外しても、旧不足を超えても拒否する', async () => {
-    const currentBaseline: PendingBaseline = {
-      schemaVersion: 1,
-      items: [
-        {
-          category: 'source-diagnostic',
-          code: 'UNRESOLVED_CALL',
-          anchor: {
-            ownerId: 'page:src/app/page.tsx',
-            syntaxHash: digest,
-            occurrence: 0,
-          },
-        },
-      ],
-    };
-    const changed = {
-      ...input,
-      state: { ...input.state, baseline: currentBaseline },
-    };
-    await expect(checkSurfaceState(changed)).rejects.toThrow(
-      'MISSING_BASELINE_ITEM',
-    );
-    fixedArtifacts.set(artifacts.baseline, JSON.stringify(currentBaseline));
-    await expect(checkSurfaceState(changed)).rejects.toThrow(
-      'NEW_PENDING_ITEM',
-    );
-  });
-});
 
 describe('承認済みUI初期移行の履歴再生', () => {
   const historical = async () => {
@@ -286,7 +152,6 @@ describe('承認済みUI初期移行の履歴再生', () => {
     const migration = {
       ...saved.migration,
       observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
-      newObservationDigest: '0'.repeat(64),
     };
     const pending = { schemaVersion: 1 as const, items: [] };
     save({ pending: saved.pending, migration }, introducedArtifacts);
@@ -311,7 +176,6 @@ describe('承認済みUI初期移行の履歴再生', () => {
       staticBaseSha: base,
       observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
     });
-    vi.mocked(captureSurfaceMigrationInventories).mockClear();
     vi.mocked(replaySurfaceMigration).mockResolvedValue(proof);
     return {
       changed: { ...input, state: { ...input.state, surfacePending: pending } },
@@ -320,14 +184,13 @@ describe('承認済みUI初期移行の履歴再生', () => {
     };
   };
 
-  it('導入時からの不足退役を許可し、現行依存で旧UIを観測しない', async () => {
+  it('導入時からの不足退役を許可し、履歴を再生する', async () => {
     const { changed, proof } = await historical();
     const signal = new AbortController().signal;
     await expect(
       checkSurfaceState({ ...changed, signal }),
     ).resolves.toMatchObject({
       receipt: {
-        surfaceMigrationSnapshotDigest: null,
         surfaceMigrationHistory: proof,
         surfacePendingDigest: surfacePendingDigest(
           changed.state.surfacePending,
@@ -340,7 +203,6 @@ describe('承認済みUI初期移行の履歴再生', () => {
       directory: input.directory,
       signal,
     });
-    expect(captureSurfaceMigrationInventories).not.toHaveBeenCalled();
   });
 
   it('履歴再生では一致する作り直し承認があっても導入後の診断を追加できない', async () => {
@@ -372,6 +234,36 @@ describe('承認済みUI初期移行の履歴再生', () => {
         state: { ...input.state, surfacePending: pending },
       }),
     ).rejects.toThrow(SurfacePendingSubsetError);
+    expect(replaySurfaceMigration).not.toHaveBeenCalled();
+  });
+
+  it('現在のcore不足を保存から外しても、旧不足を超えても拒否する', async () => {
+    const { changed } = await historical();
+    const currentBaseline: PendingBaseline = {
+      schemaVersion: 1,
+      items: [
+        {
+          category: 'source-diagnostic',
+          code: 'UNRESOLVED_CALL',
+          anchor: {
+            ownerId: 'page:src/app/page.tsx',
+            syntaxHash: digest,
+            occurrence: 0,
+          },
+        },
+      ],
+    };
+    const lacking = {
+      ...changed,
+      state: { ...changed.state, baseline: currentBaseline },
+    };
+    await expect(checkSurfaceState(lacking)).rejects.toThrow(
+      'MISSING_BASELINE_ITEM',
+    );
+    workingArtifacts.set(artifacts.baseline, JSON.stringify(currentBaseline));
+    await expect(checkSurfaceState(lacking)).rejects.toThrow(
+      'NEW_PENDING_ITEM',
+    );
     expect(replaySurfaceMigration).not.toHaveBeenCalled();
   });
 
@@ -434,12 +326,11 @@ describe('UI移行後の静的接続', () => {
     expect(gitRead).not.toHaveBeenCalled();
   });
 
-  it('通常更新は比較元の目録と初回再観測を要さず、履歴と現在不足を照合する', async () => {
+  it('通常更新は比較元の目録と履歴の再生を要さず、履歴と現在不足を照合する', async () => {
     const saved = migrated();
     save(saved, historicalArtifacts);
     const resolved = { schemaVersion: 1 as const, items: [] };
     save({ ...saved, pending: resolved }, workingArtifacts);
-    vi.mocked(captureSurfaceMigrationInventories).mockClear();
     const changed = {
       ...input,
       state: { ...input.state, surfacePending: resolved },
@@ -448,11 +339,9 @@ describe('UI移行後の静的接続', () => {
       receipt: {
         observationBaseSha: base,
         surfaceMigrationOrigin: null,
-        surfaceMigrationSnapshotDigest: null,
       },
       addedDiagnostics: [],
     });
-    expect(captureSurfaceMigrationInventories).not.toHaveBeenCalled();
     save({ ...saved, pending: resolved }, historicalArtifacts);
     save(saved, workingArtifacts);
     const result = await checkSurfaceState(input);

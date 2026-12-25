@@ -53,7 +53,10 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => buildClient(browserRow),
 }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/home',
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({
@@ -63,7 +66,6 @@ vi.mock('next/headers', () => ({
         : undefined,
   }),
 }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('./_components/DiscordDmPrompt/actions', () => ({ answerDiscordDm }));
 // 外枠のヘッダーやメニューは確かめたいことに関わらないので、ダイアログだけを出す
 const hidden = vi.hoisted(() => () => null);

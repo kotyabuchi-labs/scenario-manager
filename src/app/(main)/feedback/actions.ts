@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { isNil } from 'ramda';
 
 import {
   adminSectionSchema,
@@ -15,43 +14,17 @@ import {
   toggleFeedbackVote,
   updateFeedbackStatus,
 } from './adapter';
+import { getFeedbackViewer, toViewerFailure } from './getFeedbackViewer';
 import { COMMENT_LIMIT_MESSAGE } from './limits';
 import { COMMENT_FAILED_MESSAGE, VOTE_FAILED_MESSAGE } from './messages';
 
-import { Roles } from '@/db/enum';
-import { selectCurrentUser } from '@/db/helpers';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
-import { type CurrentUserFailure, getCurrentUserId } from '@/lib/currentUser';
+import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 const logger = getAppLogger(['app', 'feedback']);
-
-/** 認証済みユーザーのアプリ内userId + roleを取得 */
-const getAuthUser = async () => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) return null;
-
-  const { data: user } = await selectCurrentUser(supabase)
-    .select('user_id, role')
-    .maybeSingle();
-
-  return user;
-};
-
-/** ログインや登録で直せる理由はその文言を、障害はその操作の固定の文言を返す */
-const toViewerFailure = (
-  { reason, message }: CurrentUserFailure,
-  fallback: string,
-): ActionFailure => ({
-  message: reason === 'unavailable' ? fallback : message,
-});
 
 /**
  * 投票をトグルする
@@ -72,7 +45,7 @@ export const toggleVoteAction = async (
 
   if (!result.success) {
     logger.error`投票トグル失敗: ${result.error}`;
-    return err({ message: VOTE_FAILED_MESSAGE });
+    return err(toActionFailure(result.error, VOTE_FAILED_MESSAGE));
   }
 
   revalidatePath('/feedback');
@@ -91,16 +64,9 @@ export const createCommentAction = async (
     return err({ message: '無効なフィードバックIDです' });
   }
 
-  const viewer = await getCurrentUserId();
+  const viewer = await getFeedbackViewer();
   if (!viewer.success) {
     return err(toViewerFailure(viewer.error, COMMENT_FAILED_MESSAGE));
-  }
-  const { data: user, error } = await selectCurrentUser(await createClient())
-    .select('role')
-    .maybeSingle();
-  if (isNil(user)) {
-    logger.error`コメントを送る利用者の権限を確認できませんでした: ${error}`;
-    return err({ message: COMMENT_FAILED_MESSAGE });
   }
 
   // サーバーサイドバリデーション
@@ -112,11 +78,11 @@ export const createCommentAction = async (
     return err({ message: 'コメントは1000文字以内で入力してください' });
   }
 
-  const isOfficial = user.role === Roles.MODERATOR.value;
+  const { userId, isModerator: isOfficial } = viewer.data;
 
   // レート制限チェック（MODERATORは対象外）
   if (!isOfficial) {
-    const rateLimitResult = await checkCommentRateLimit(viewer.data);
+    const rateLimitResult = await checkCommentRateLimit(userId);
     if (!rateLimitResult.success) {
       logger.error`コメントの件数を確認できませんでした: ${rateLimitResult.error}`;
       return err({ message: COMMENT_FAILED_MESSAGE });
@@ -128,7 +94,7 @@ export const createCommentAction = async (
 
   const result = await createFeedbackComment(
     feedbackId,
-    viewer.data,
+    userId,
     trimmed,
     isOfficial,
   );
@@ -155,12 +121,10 @@ export const updateStatusAction = async (
     return err(new Error('無効なフィードバックIDです'));
   }
 
-  const user = await getAuthUser();
-  if (isNil(user)) {
-    return err(new Error('ログインが必要です'));
-  }
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success) return err(new Error(viewer.error.message));
 
-  if (user.role !== Roles.MODERATOR.value) {
+  if (!viewer.data.isModerator) {
     return err(new Error('管理者権限が必要です'));
   }
 
@@ -208,12 +172,10 @@ export const deleteFeedbackAction = async (
     return err(new Error('無効なフィードバックIDです'));
   }
 
-  const user = await getAuthUser();
-  if (isNil(user)) {
-    return err(new Error('ログインが必要です'));
-  }
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(new Error(viewer.error.message));
 
-  const result = await deleteFeedback(feedbackId, user.user_id);
+  const result = await deleteFeedback(feedbackId, viewer.data);
 
   if (!result.success) {
     logger.error`フィードバック削除失敗: ${result.error}`;

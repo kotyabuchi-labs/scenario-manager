@@ -31,7 +31,7 @@
 | ③ 計画 | 3ファイル以上か100行以上なら `Plan` で `docs/plans/` に計画書を書き（`plan-mode.md`）、Step ごとに**満たす criteria の ID** を書く。あわせて「台帳と fixture の準備」（下の節）を計画に入れる。`/review-plan` でレビューし、ユーザーが承認する | Plan エージェント・レビューのエージェント |
 | ④ 実装 | `/exec-plan` で、Batch ごとに下の「criteria の1件のループ」を回し、Batch の締め（`plan-mode.md`）でゲート・`/review-diff`・コミット | メインの Claude（内側の TDD は自分で回す） |
 | ⑤ 最終確認 | 計画の間に決めたこと・変えた仕様が、要件定義書と関連する定義書に反映されているかを確かめる（下の「決め事・仕様が変わったら」）。最終 Batch のコミットの前に、計画全体の差分（`git diff <計画を始めたときの HEAD>`）を、ファイルをまたぐ重複（同じ定数・型・計算が2か所以上）の観点で1回見て整える（Batch ごとの `/review-diff` はその Batch の差分しか見ない）。そのうえで `/review-diff`（必須）。active な criteria ごとに受け入れテストがあるかを、`/requirements` の Step 6 の対応表で確かめる。テストを書けずに不足として残す criteria は、ID と理由を Issue にし、PR の本文にも書く（planned に下げてごまかさない）。計画書を消す（`plan-mode.md` の「完了した計画」） | メインの Claude・レビューのエージェント |
-| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、main との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。まとめ直したら `pnpm e2e:ledger:check --base $(git merge-base origin/main HEAD)` を流す。全件の検査は手元で流さず、PR の CI に任せる。main の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
+| ⑥ PR | push の前に、Batch ごとに書いた移行の記録（`migrations.json`）を、develop との分岐点を比較元にした1件にまとめ直す（`docs/testing/e2e-ledger-howto.md` の手順3）。まとめ直したら `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` を流す。全件の検査は手元で流さず、develop の6時間ごとの全件に任せる（PR の CI が流すのは、変更に直接関係するテストだけ）。develop の取り込みは要らない（マージキューが組み合わせを検査する。`coding-standards.md`）。`gh pr create`。構成が変わる PR には `/pr-artifact` で構成図を付ける（画面の見比べは CI が付ける） | メインの Claude |
 
 小さな変更（計画が要らない規模）は③を飛ばし、④のループだけを回す。締めは区切りの Batch と同じ（`pnpm check` → `pnpm quality:changed --base <始めたときの HEAD> --no-shadow` → `/review-diff` → コミット）。
 
@@ -106,7 +106,7 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 1. 足す入口の一覧と、それぞれの契約の観点を、どの Step で書くか（criteria の Step で書く入口と、準備の Step で書く入口に分ける）
 2. isolated と統合で使う fixture と actor（`e2e/ledger/fixtures.json`）。既存で足りなければ、fixture を足す Batch を criteria の Batch より前に置く。統合テストの fixture は今は日程・参加申請・通知・シナリオ検索だけで、通知の fixture（運営を含む6人）はフィードバックの統合テストでも使う。それ以外の機能の invariant・authorization は、fixture を広げる計画が先に要る（無いまま進めるなら、⑤のとおり不足として Issue にする）
 3. page object（`e2e/pages/`）は、その画面を最初に使う Step で作る。画面ができる前の準備の Step で作ると、セレクタを推測で書くことになる
-4. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、最後の1回にまとめてユーザーに確認してから行う（`plan-mode.md` の「リモートの DB への適用は最後にまとめる」）。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
+4. DB のマイグレーションは、ファイルを書くところまでを準備の Step にする。リモートの DB への適用（`/supabase-migrate` は `db push` する）はフローの中で行わず、本番に出すときに `/release` で行う（`plan-mode.md` の「リモートの DB への適用はリリースのときに行う」）。同じ Step で直すファイルは、下の「DB のスキーマを変えるとき」の一覧から選んで計画に書く
 
 ### DB のスキーマを変えるとき
 
@@ -117,7 +117,6 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 | `src/db/types.ts`（生成物の形のまま） | 必ず |
 | `src/db/enum.ts`・`src/db/helpers.ts` | enum・行の型を使っているとき |
 | `scripts/e2e/environmentCatalogExpected.ts`（catalog の期待値） | 必ず。値の取り方は下 |
-| `scripts/e2e/environmentCatalog.test.ts` | テーブル・列・制約・ポリシー・関数・トリガーの件数が変わるとき（件数を直書きしている） |
 | `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
 | `e2e/fixtures/legacySessionResources.ts` と `scripts/e2e/legacySessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
 
@@ -125,16 +124,18 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 
 1. `pnpm e2e:environment:check` を流す。専用のローカル Supabase に migration と seed を流し、catalog を期待値と比べる（数分。品質ゲートの実行中は流さない）。終了時に表示される `workdir`（`test-results/environments/run-<ID>/`）の `catalog-check.json` にずれ、`catalog.json` に実際の値がある。ずれを読み、意図した変更だけであることを確かめてから、実際の値を期待値に写す。Postgres が整形した表記（CHECK の式など）は推測で書かず、`catalog.json` から写す
    - 関数の `body` は、マイグレーションの `AS $$` と `$$;` の間の文字列そのもの。関数の本文を変えたら、実行を待たずにファイルから期待値に写す
-2. 型の生成物は手元で作る道具が無い（上の検査は終わると DB を消す）。`supabase gen types` が出す形（列の名前順・`Insert` の省略可・`Relationships`）に合わせて手で書き、リモートに適用するときに `/supabase-migrate` が生成し直した結果と比べる
+2. 型の生成物は手元で作る道具が無い（上の検査は終わると DB を消す）。`supabase gen types` が出す形（列の名前順・`Insert` の省略可・`Relationships`）に合わせて手で書き、リリースで適用したあとに `/supabase-migrate` が生成し直した結果と比べる
 3. `pnpm typecheck` と `pnpm test:e2e-tools` を流す
 
 ### テストを足すときに直すもの
 
-件数や case を直書きしている照合の道具があり、テストを足すと思わぬ場所が落ちる。テストを足す Step の対象ファイルに、当たるものを計画の時点で書く。
+case の名前や件数を直書きしている照合の道具があり、テストを足すと思わぬ場所が落ちる。テストを足す Step の対象ファイルに、当たるものを計画の時点で書く。
 
 | 直すもの | 当たるとき |
 |---------|-----------|
-| `scripts/e2e/integrationExpectations.test.ts`（必要条件の数）・`scripts/e2e/testClassification.test.ts`（検証済みの DB テストの数）・`scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイルや case を足すとき |
+| `scripts/e2e/db-test-files.json` の `verifiedFiles` | 統合テストのファイル（`*.integration.test.ts`）を足すとき |
+| `scripts/e2e/integrationExpectations.ts` の `SCHEDULE_VARIANTS` | 日程の fixture で統合テストの case や variant を足すとき |
+| `scripts/e2e/applicationIntegrationPolicy.ts` の `APPLICATION_VARIANT_ACTORS` | 参加申請の fixture で統合テストの case や variant を足すとき |
 | `scripts/e2e/notificationIntegrationPolicy.ts` の `NOTIFICATION_CASES` | 通知の fixture で統合テストの case を足すとき |
 | `scripts/e2e/scenarioSearchIntegrationPolicy.ts` の `SCENARIO_SEARCH_CASES` | シナリオ検索の fixture で統合テストの case を足すとき |
 | `scripts/e2e/notificationIsolatedPolicy.ts` の `NOTIFICATION_INBOX_CASES` | 通知の受け手の isolated の case を足すとき |

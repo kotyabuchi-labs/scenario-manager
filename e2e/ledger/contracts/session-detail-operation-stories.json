@@ -130,6 +130,32 @@
     "notApplicable": []
   },
   {
+    "target": "surface:63764fa7e613de25c0edaa8f22edef035d224d2906debb086ef4e606617ce6f5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "surface:c3539530a8771cba75121fba47754198617edcc4fe3a251aa8aa288dee1d9826",
     "classification": "support",
     "requirements": [
@@ -1162,6 +1188,214 @@
             "project": "",
             "runtime": "storybook",
             "variant": "cancel-application-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0bba42ac0dfa31c714ac4f12c5bd5a352f9bd7f0353963db37c485aeea951e08",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0dc553fd613060ede1b638d61b3aebdf6fcd27646d0a6d4247711ef6c34aae0f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:108f2b79b2820d9da04e8c124ce0a46485467714b7a36cfb9680effce95a1094",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:34a51ec41e385b515ee78b4672fd76c3ad1e880bb85c365c83d61b4d84811e18",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:607dffff1f838b3212ef41134527f3157c28ceafab7745e56d0284c288b15f2a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b084ee24d3b27cba2ef3aaade2d8ad987e577f43a61e7555c436f115f2c59cc1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cf7159a9915410e2c7fa414a10e64d3637910789097f79e5ac36d22e76436709",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9e319b1eeae0c19d929efe390d52fe684c4f0eade930434769c753370770919b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのリンクの削除に失敗するセッション詳細Storyで削除を確定してエラーを出し、Escで閉じて開き直すと、確認にエラーが出ていない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ToolsSection/ToolsSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-link-failed-1920",
             "actorBindings": []
           }
         ]

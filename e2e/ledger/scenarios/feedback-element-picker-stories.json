@@ -175,6 +175,32 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "storybook-feedback-element-guide-move-desktop",
+        "title": "PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": ["feedback.element.pick.mouse-guide-move"],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:0f9de2ccc43521307daf039438cbf934607dd921b2a45f4bf7e46b2e33403a11",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
         "caseId": "storybook-feedback-element-selected",
         "title": "選んだ要素の見た目・文言・種類・運営だけに届く注意書きが出て、大きい要素は縮めて全体が、長い文言は80文字までが出る",
         "status": "implemented",

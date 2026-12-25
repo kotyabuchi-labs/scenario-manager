@@ -11,7 +11,6 @@ import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
-import type { Ledger } from '../../e2e/ledger/schema';
 import type {
   SurfaceMigration,
   SurfacePending,
@@ -72,68 +71,11 @@ export const surfacePendingDigest = (input: SurfacePending) =>
 export const surfaceMigrationDigest = (input: SurfaceMigration) =>
   digest(`${JSON.stringify(surfaceMigrationSchema.parse(input))}\n`);
 
-/** v1側には新しいsurface契約・claim・例外を持ち込まない。 */
-export const assertOldSurfaceLedger = (ledger: Ledger) => {
-  const targets = [
-    ...ledger.contracts.map(({ target }) => target),
-    ...ledger.scenarios.flatMap(({ cases }) =>
-      cases.flatMap(({ checks }) => checks.map(({ target }) => target)),
-    ),
-    ...ledger.exceptions.map(({ deficiency }) => deficiency.target),
-  ];
-  if (targets.some((target) => target.startsWith('surface:')))
-    throw new Error('旧v1台帳にsurface契約・claim・例外があります。');
-};
-
-type SurfaceObservation = {
-  observationDigest: string;
-  pending: SurfacePending;
-};
-
-type SurfaceMigrationInput = {
-  observationBaseSha: string;
-  ruleDigest: string;
-  old: SurfaceObservation;
-  current: SurfaceObservation;
-};
-
-const comparePending = (base: SurfacePending, current: SurfacePending) => {
-  const baseKeys = normalizePending(base).items.map(surfacePendingKey);
-  const allowed = new Set(baseKeys);
-  const currentKeys = new Set<string>();
-  const added: SurfacePendingItem[] = [];
-  for (const item of normalizePending(current).items) {
-    const key = surfacePendingKey(item);
-    currentKeys.add(key);
-    if (!allowed.has(key)) added.push(item);
-  }
-  return {
-    added,
-    retiredKeys: baseKeys.filter((key) => !currentKeys.has(key)),
-  };
-};
-
-/** 旧観測に実在する不足だけを許す初期移行記録を作る。 */
-export const buildSurfaceMigrationRecord = (input: SurfaceMigrationInput) => {
-  const { added, retiredKeys } = comparePending(
-    input.old.pending,
-    input.current.pending,
+const findAddedPending = (base: SurfacePending, current: SurfacePending) => {
+  const allowed = new Set(normalizePending(base).items.map(surfacePendingKey));
+  return normalizePending(current).items.filter(
+    (item) => !allowed.has(surfacePendingKey(item)),
   );
-  if (added.length) throw new SurfacePendingSubsetError(added);
-  return surfaceMigrationSchema.parse({
-    schemaVersion: 1,
-    fromVersion: 1,
-    toVersion: 2,
-    extractorVersion: '2',
-    observationBaseSha: input.observationBaseSha,
-    newKinds: ['surface'],
-    ruleDigest: input.ruleDigest,
-    oldObservationDigest: input.old.observationDigest,
-    newObservationDigest: input.current.observationDigest,
-    oldPendingDigest: surfacePendingDigest(input.old.pending),
-    newPendingDigest: surfacePendingDigest(input.current.pending),
-    retiredKeys,
-  });
 };
 
 type SavedSurfaceState = {
@@ -144,22 +86,6 @@ type SavedSurfaceState = {
 const assertSavedPending = (head: SurfacePending, current: SurfacePending) => {
   if (!isDeepStrictEqual(normalizePending(head), normalizePending(current)))
     throw new Error('保存UI不足が現在の観測と一致しません。');
-};
-
-/** 固定した旧現の観測、現行不足と保存物を独立に比較する。 */
-export const checkSurfaceMigration = (
-  input: SurfaceMigrationInput & { saved: SavedSurfaceState },
-) => {
-  const expected = buildSurfaceMigrationRecord(input);
-  if (
-    !isDeepStrictEqual(
-      surfaceMigrationSchema.parse(input.saved.migration),
-      expected,
-    )
-  )
-    throw new Error('UI初期移行記録が旧現の観測と一致しません。');
-  assertSavedPending(input.saved.pending, input.current.pending);
-  return expected;
 };
 
 /** 初期移行で記録した履歴の変更を拒否する。 */
@@ -195,7 +121,7 @@ export const checkSurfacePending = ({
   isSiteChanged?: (target: string) => boolean;
 }) => {
   assertSurfaceMigrationUnchanged(base.migration, head.migration);
-  const { added } = comparePending(base.pending, current);
+  const added = findAddedPending(base.pending, current);
   const addedKeys = new Set(added.map(surfacePendingKey));
   const reasons = new Map<SurfacePendingItem, SurfaceDeficiencyReason>();
   const rejected = normalizePending(current).items.filter((item) => {
@@ -230,4 +156,4 @@ export const checkSurfacePending = ({
   return added;
 };
 
-export type { SavedSurfaceState, SurfaceMigrationInput, SurfaceObservation };
+export type { SavedSurfaceState };
