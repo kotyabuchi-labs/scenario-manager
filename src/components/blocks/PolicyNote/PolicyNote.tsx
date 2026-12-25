@@ -20,7 +20,7 @@ export const PolicyNote = ({ id }: PolicyNoteProps) => (
       利用規約
       <span className={styles.note_newTab}>（新しいタブで開く）</span>
     </Link>
-    に同意したことになります。登録する情報の取り扱いは、
+    に同意したものとみなされます。登録する情報の取扱いは、
     <Link
       href="/privacy"
       target="_blank"
