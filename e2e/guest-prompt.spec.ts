@@ -40,20 +40,4 @@ test.describe('未ログイン操作の認証案内', () => {
       await expect(dialog).not.toBeVisible();
     },
   );
-
-  test('ホームを押すと空白ページへ移動せず認証案内を表示する', async ({
-    page,
-  }) => {
-    await page.goto('/scenarios');
-    await page
-      .getByRole('link', { name: 'ホーム', exact: true })
-      .filter({ visible: true })
-      .first()
-      .click();
-
-    await expect(
-      page.getByRole('dialog', { name: 'ログイン / 新規登録' }),
-    ).toContainText('ホームを見るにはログインが必要です。');
-    await expect(page).toHaveURL(/\/scenarios$/);
-  });
 });

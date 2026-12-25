@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -92,7 +92,8 @@ const expectReason = async ({ name, ui, operate }: Operation) => {
   await operate(userEvent.setup({ advanceTimers: vi.advanceTimersByTime }));
 
   const reason = await screen.findByText(new RegExp(REASON));
-  expect(reason, name).toBeVisible();
+  // 保存中の入力欄を隠して残す画面では、理由が入ってから入力欄が戻るまでに間がある
+  await waitFor(() => expect(reason, name).toBeVisible());
   // 読み上げにも伝わるよう、エラーの領域の中に出す
   expect(reason.closest('[role="alert"]'), name).not.toBeNull();
   cleanup();

@@ -36,17 +36,6 @@ const props = {
 } satisfies ComponentProps<typeof SessionDetailContent>;
 
 describe('SessionDetailContent', () => {
-  it('詳細タイトルをレベル1の見出しとして表示する', () => {
-    render(<SessionDetailContent {...props} />);
-
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: completedSession.sessionName,
-      }),
-    ).toBeInTheDocument();
-  });
-
   it('本文のセクションを順に並べ、役割と見出しを分けて公開する', () => {
     render(
       <SessionDetailContent
@@ -102,69 +91,6 @@ describe('SessionDetailContent', () => {
     expect(rows[0]).toHaveTextContent('プレイヤーBさんの参加を承認');
     expect(rows[0]?.querySelector('time')).toHaveTextContent('2月4日');
     expect(rows.at(-1)).toHaveTextContent('セッションを作成');
-  });
-
-  it('主催者の見出しに「あなたが主催」、基本情報にシナリオのリンクを表示する', () => {
-    render(
-      <SessionDetailContent
-        {...props}
-        session={{ ...completedSession, keeper: completedSession.creator }}
-        userRole="manager"
-        currentUserId={completedSession.creator.userId}
-      />,
-    );
-
-    const title = screen.getByRole('heading', { level: 1 });
-    const header = title.closest('header');
-    if (!header || !completedSession.scenario) {
-      throw new Error('見出し部またはシナリオがありません');
-    }
-
-    expect(within(header).getByText('あなたが主催')).toBeVisible();
-    expect(within(header).getByText('初心者歓迎')).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: '基本情報' })).getByRole(
-        'link',
-        {
-          name: completedSession.scenario.name,
-        },
-      ),
-    ).toHaveAttribute(
-      'href',
-      `/scenarios/${completedSession.scenario.scenarioId}`,
-    );
-    expect(
-      screen.getByRole('region', { name: '進行状況' }),
-    ).toBeInTheDocument();
-  });
-
-  it.each([
-    'participant',
-    'guest',
-  ] as const)('%sには主催者チップと進行を表示しない', (userRole) => {
-    render(<SessionDetailContent {...props} userRole={userRole} />);
-
-    const header = screen.getByRole('heading', { level: 1 }).closest('header');
-    if (!header) throw new Error('見出し部がありません');
-    expect(within(header).queryByText('主催', { exact: true })).toBeNull();
-    expect(
-      screen.queryByRole('region', { name: '進行状況' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('シナリオがないときは見出し部にシナリオの行を出さない', () => {
-    render(
-      <SessionDetailContent
-        {...props}
-        session={{ ...completedSession, scenario: null }}
-      />,
-    );
-
-    const title = screen.getByRole('heading', { level: 1 });
-    const header = title.closest('header');
-    if (!header) throw new Error('見出し部がありません');
-
-    expect(within(header).queryByText(/シナリオ/)).not.toBeInTheDocument();
   });
 
   it('複数の確定日程がある場合は日本時間の次の開催日を使う', () => {

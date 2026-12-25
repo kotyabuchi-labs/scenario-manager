@@ -1,7 +1,15 @@
+import {
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createFeedbackAction, updateFeedbackAction } from '../actions';
+import {
+  checkRateLimitAction,
+  createFeedbackAction,
+  updateFeedbackAction,
+} from '../actions';
 import { feedbackContextSchema, feedbackFormSchema } from '../schema';
 
 import {
@@ -294,7 +302,10 @@ describe('createFeedbackAction', () => {
   });
 
   it('未認証ユーザーでエラーを返す', async () => {
-    getUser.mockResolvedValueOnce({ data: { user: null } });
+    getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
     const formData = createFormData(screenshot);
     formData.delete('title');
 
@@ -310,7 +321,12 @@ describe('createFeedbackAction', () => {
 
     await expect(
       createFeedbackAction(createFormData(screenshot), null),
-    ).resolves.toEqual(err({ message: 'ユーザーが見つかりません' }));
+    ).resolves.toEqual(
+      err({
+        message:
+          'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+      }),
+    );
     expect(checkFeedbackRateLimit).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
     expect(createFeedback).not.toHaveBeenCalled();
@@ -563,4 +579,57 @@ describe('updateFeedbackAction（統合テスト）', () => {
   it.skip('未認証ユーザーでエラーを返す', () => {});
   it.skip('他ユーザーのフィードバックは更新できない', () => {});
   it.skip('ステータスがNEW/TRIAGED以外は更新できない', () => {});
+});
+
+describe('障害で利用者を確認できないとき', () => {
+  const down = new AuthRetryableFetchError('down', 503);
+  const lookupError = { data: null, error: new Error('connection refused') };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    getUser.mockResolvedValue({ data: { user: { id: 'auth-user' } } });
+    maybeSingle.mockResolvedValue({
+      data: { user_id: 'feedback-user', role: Roles.MEMBER.value },
+    });
+  });
+
+  it.each([
+    [
+      '認証サーバーの障害',
+      () => getUser.mockResolvedValue({ data: { user: null }, error: down }),
+    ],
+    ['利用者の取得の失敗', () => maybeSingle.mockResolvedValue(lookupError)],
+  ])('%sでは、ログインを求めず、失敗の文言を返して何も保存しない', async (_, breakDown) => {
+    breakDown();
+    const formData = new FormData();
+    formData.set('category', FeedbackCategories.BUG.value);
+    formData.set('title', '題名');
+    formData.set('description', '本文');
+
+    expect(await createFeedbackAction(formData, null)).toEqual(
+      err({ message: POST_FAILED }),
+    );
+    expect(
+      await updateFeedbackAction('01ARZ3NDEKTSV4RRFFQ69G5FAV', {
+        category: FeedbackCategories.BUG.value,
+        title: '題名',
+        description: '本文',
+      }),
+    ).toEqual(
+      err({
+        message:
+          'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
+      }),
+    );
+    expect(await checkRateLimitAction()).toEqual(
+      err(
+        new Error(
+          '利用者を確認できませんでした。時間をおいて再度お試しください',
+        ),
+      ),
+    );
+    expect(createFeedback).not.toHaveBeenCalled();
+    expect(updateFeedback).not.toHaveBeenCalled();
+    expect(checkFeedbackRateLimit).not.toHaveBeenCalled();
+  });
 });

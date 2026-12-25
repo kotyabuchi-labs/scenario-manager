@@ -10,8 +10,7 @@ import {
 } from './adapter';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
-import { getCurrentUser } from '@/db/currentUser';
-import { createClient } from '@/lib/supabase/server';
+import { getPageViewerId } from '@/lib/pageViewerId';
 
 import type {
   ReviewWithUser,
@@ -39,25 +38,14 @@ export type ScenarioDetailViewModel = {
 export const getScenarioDetailViewModel = async (
   id: string,
 ): Promise<ScenarioDetailViewModel | null> => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  let currentUserId: string | undefined;
-  if (authUser) {
-    const userResult = await getCurrentUser();
-    if (userResult.success && userResult.data) {
-      currentUserId = userResult.data.userId;
-    }
-  }
+  const currentUserId = await getPageViewerId();
 
   // Cloudflare Workers 環境での安定性を保つため、DB への読み取りは順次実行する。
   const scenarioResult = await getScenarioDetail(id);
   if (!scenarioResult.success || isNil(scenarioResult.data)) return null;
 
   const reviewsResult = await getScenarioReviews(id, 'newest', 10, 0);
-  const sessionsResult = await getScenarioSessions(id, currentUserId ?? null);
+  const sessionsResult = await getScenarioSessions(id, currentUserId);
   const videosResult = await getScenarioVideoLinks(id, 20);
   const playedCountResult = await getScenarioPlayedCount(id);
 
@@ -84,7 +72,7 @@ export const getScenarioDetailViewModel = async (
     now: now.toISOString(),
     videos: videosResult.success ? videosResult.data : [],
     playedCount: playedCountResult.success ? playedCountResult.data : 0,
-    ...(currentUserId ? { currentUserId } : {}),
+    ...(isNil(currentUserId) ? {} : { currentUserId }),
     isFavorite,
     isPlayed,
     isLoggedIn: !isNil(currentUserId),

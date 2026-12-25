@@ -807,6 +807,37 @@
       "legacy": []
     },
     {
+      "base": "3ee5367ad9831d9d310c8c0ece110b0c8a488599",
+      "policy": [
+        {
+          "deltaId": "0edbad00063a79c175fc434b578f54d46d921ee8b48c21aef0ffef4a19c0a9a3",
+          "reason": "完了・中止したセッションの取り消しを拒否する期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "546036141bd60df2aadf18eaa7eb7cdf8fa61a9ac4ac960dd0f782d19685d97f",
+          "reason": "画面を開いたあとにほかの主催者が更新したときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224160000_touch_game_sessions_updated_at.sql"
+        },
+        {
+          "deltaId": "7790022f63dddc71ce5debffc67dfd1e60558841b39938a2ef30868e9a8672a9",
+          "reason": "存在しないセッションを開いたときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "876fe6445560181375edea9a20e38b4033a2eeea60c6d1f755d17a13a9a5bad8",
+          "reason": "募集を締め切ったあとの再読み込みと、ほかの利用者から見た表示の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/isolated/session-detail.spec.ts"
+        },
+        {
+          "deltaId": "8cce14e7b8b83250c5870d90b1a6c4622451220d420cccf5914ee73ef00dbb97",
+          "reason": "新しい契約で、validation を適用外とした。受け取るのは ID だけで、形を確かめる入力が無い。今ある契約は減らしていない。",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
       "policy": [
         {
@@ -1441,6 +1472,73 @@
           "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票数が負にならない\"],0]",
           "fingerprint": "7265cb9fa65073f959e82593305619544caefcb7ab376515b2bd96d4b02a29b0",
           "reason": "詳細ページの投票は、e2e/isolated/feedback-vote.spec.ts の「同じ投稿を再読み込みして投票と取り消しを確認できる」（chromium・mobile-chrome）が専用の投稿で取り消したあとの票数がちょうど0になることを確かめている"
+        }
+      ]
+    },
+    {
+      "base": "91839179bc9f77e47aa14374d81e644af0731e51",
+      "policy": [],
+      "legacy": [],
+      "appRetire": [
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
+          "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
+          "reason": "authFlow.test.tsx の「未ログインの人がログインの要る操作を選ぶと、その場でログインの案内を出す」が、サイドメニュー・ヘッダー・スマホの下のナビの3つのホームを押してログインの案内が開き、URL が /scenarios のままであることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
+          "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、シナリオのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
+          "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、セッションのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
+          "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
+          "reason": "PC は SideMenu.test.tsx の「現在パスのリンクに aria-current=page が付く」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」が、/scenarios でシナリオのリンクだけに aria-current=page が付くことを確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
+          "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
+          "reason": "PC は SideMenu.test.tsx の「ブランドタイルがホームへのリンクで、名前はサービス名になる」、スマホのヘッダーは GlobalHeader.test.tsx の「ロゴがホームへのリンクになっている」が、ロゴの名前と /home への href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
+          "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
+          "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
+          "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
+          "reason": "authFlow.test.tsx の「未ログインの人がログインの要る操作を選ぶと、その場でログインの案内を出す」が、サイドメニュー・ヘッダー・スマホの下のナビの3つのホームを押してログインの案内が開き、URL が /scenarios のままであることを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
+          "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、シナリオのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「セッション」ナビリンクが /sessions に遷移する\"],0]",
+          "fingerprint": "4aff73f8929bbf148b7edc8665ff6611f9aea774f94ea1046dffe54136b4285e",
+          "reason": "PC は SideMenu.test.tsx の「アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」（この PR で href の確認を足した）と GlobalHeader.test.tsx の「各リンクが正しいhrefを持つ」が、セッションのリンクの href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"アクティブなナビリンクが aria-current を持つ\"],0]",
+          "fingerprint": "09ededdd42441a506f583e037545924b90fab6efb36dbd4a899d11df1bfcda9c",
+          "reason": "PC は SideMenu.test.tsx の「現在パスのリンクに aria-current=page が付く」、スマホは BottomNav.test.tsx の「主要な4画面のタブを並べて現在地を示し、未ログイン向けのメニューを開ける」が、/scenarios でシナリオのリンクだけに aria-current=page が付くことを確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"ヘッダーロゴがリンクとして存在する\"],0]",
+          "fingerprint": "e5d51b4dd937e15b34e0efcea3d0046f64d184f52280870a412393adcae64c6f",
+          "reason": "PC は SideMenu.test.tsx の「ブランドタイルがホームへのリンクで、名前はサービス名になる」、スマホのヘッダーは GlobalHeader.test.tsx の「ロゴがホームへのリンクになっている」が、ロゴの名前と /home への href を確かめている"
+        },
+        {
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未認証時にログインボタンが表示される\"],0]",
+          "fingerprint": "4724a1972e6503f7aec0338f0f2212e39c6e9dbcb3762f3e332a8c79255a5331",
+          "reason": "authFlow.test.tsx の「未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる」が両方のヘッダーのログインボタンを、navigation.spec.ts の「未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある」がスマホのメニューのログインを確かめている"
         }
       ]
     },

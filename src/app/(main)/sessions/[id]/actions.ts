@@ -289,14 +289,14 @@ export const updateCharacterSheetAction = async (
     if (!viewer.success) return err(viewer.error);
     const userId = viewer.data;
 
-    // セッション参加者かどうか確認（辞退済みを除外）
+    // セッション参加者かどうか確認（申請中と辞退済みを除外）
     const dbClient = await createDbClient();
     const { data: participant } = await dbClient
       .from('session_participants')
       .select('user_id')
       .eq('session_id', sessionId)
       .eq('user_id', userId)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
+      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
       .maybeSingle();
 
     if (isNil(participant)) {

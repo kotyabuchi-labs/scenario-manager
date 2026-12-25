@@ -13,6 +13,7 @@ const routes = [
     name: 'プロフィール設定',
     message: 'プロフィールの取得に失敗しました',
   },
+  { name: 'シナリオの詳細', message: 'シナリオの取得に失敗しました' },
   {
     name: 'フィードバック詳細',
     message: 'フィードバックを取得できませんでした',
@@ -25,7 +26,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `6画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `7画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

@@ -1,11 +1,10 @@
-import { isNil } from 'ramda';
-
 import { getAllSystems, getAllTags } from '../adapter';
 import { ImportPageContent } from './_components';
 import { importSearchParamsCache } from './searchParams';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
-import { createClient } from '@/lib/supabase/server';
+import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
+import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { SearchParams as NuqsSearchParams } from 'nuqs/server';
 
@@ -23,12 +22,11 @@ export default async function ScenarioImportPage({ searchParams }: PageProps) {
   const { url: initialUrl } = await importSearchParamsCache.parse(searchParams);
 
   // 認証チェック
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (isNil(authUser)) {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success && viewer.error.reason === 'unavailable') {
+    return <ViewerUnavailablePage title={metadata.title} />;
+  }
+  if (!viewer.success && viewer.error.reason === 'unauthenticated') {
     return (
       <LoginRequired
         title={metadata.title}

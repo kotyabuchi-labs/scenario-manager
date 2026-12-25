@@ -79,9 +79,7 @@ describe('UrlInputStep', () => {
     const user = userEvent.setup();
     const onParsed = fn();
     const message = '配布ページを読み込めませんでした';
-    vi.mocked(parseScenarioUrlAction).mockResolvedValueOnce(
-      err(new Error(message)),
-    );
+    vi.mocked(parseScenarioUrlAction).mockResolvedValueOnce(err({ message }));
     render(<Default onParsed={onParsed} />);
     const url = getUrlInput();
 

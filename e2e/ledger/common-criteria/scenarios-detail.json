@@ -710,5 +710,115 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx"
     }
+  },
+  {
+    "target": "surface:b56b000b037fad283880c0df9593c832a62a197ad10f1d8f418668df538816f4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "シナリオの取得に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "scenario-detail-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "この操作はサーバーから取り直すだけ。認証/登録情報の条件判定と案内は、取り直した先のpage/layoutが担当する",
+          "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "認証か利用者情報の取得に失敗したとき、詳細を未ログインの表示で出さない",
+            "evidence": [
+              {
+                "unit": "scenario-detail-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "シナリオの取得に失敗したことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "scenario-detail-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "詳細の代わりに出す画面で、残す一覧も入力も無い。押すとサーバーから取り直す",
+          "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "取得に失敗したことだけが出て、DB の生のエラー文は出ない",
+            "evidence": [
+              {
+                "unit": "scenario-detail-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "この操作はサーバーから取り直すだけ。認証/登録情報の条件判定と案内は、取り直した先のpage/layoutが担当する",
+          "reference": "src/app/(main)/scenarios/(browse)/[id]/error.tsx"
+        }
+      }
+    ]
   }
 ]

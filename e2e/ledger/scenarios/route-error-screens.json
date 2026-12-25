@@ -1,11 +1,11 @@
 [
   {
     "scenarioId": "route-error-screens",
-    "title": "6画面のエラー表示と再試行",
+    "title": "7画面のエラー表示と再試行",
     "cases": [
       {
         "caseId": "storybook-route-error-retry",
-        "title": "募集、セッション、公開プロフィール、プロフィール設定、フィードバック詳細、作成ページのエラーを表示し、各再試行から取り直しを呼ぶ",
+        "title": "募集、セッション、公開プロフィール、プロフィール設定、フィードバック詳細、シナリオの詳細、作成ページのエラーを表示し、各再試行から取り直しを呼ぶ",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-shell-stories",
@@ -53,6 +53,21 @@
           },
           {
             "target": "surface:61e6a9aaf4e0900e172036d455ce6cd4d5613a038b5b83ab1865cadc7fffd9a4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/scenarios/(browse)/[id]/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2f559d40cff34c4b5e8ce75946f68ebf7887ec1f937d2e1835a555fd236d3e9e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b56b000b037fad283880c0df9593c832a62a197ad10f1d8f418668df538816f4",
             "aspect": "render",
             "layer": "storybook"
           },

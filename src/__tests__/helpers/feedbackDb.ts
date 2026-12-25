@@ -1,4 +1,7 @@
-import { AuthSessionMissingError } from '@supabase/supabase-js';
+import {
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 import { vi } from 'vitest';
 
@@ -24,6 +27,8 @@ type FeedbackDbState = {
   respond?: (
     request: Request,
   ) => Response | undefined | Promise<Response | undefined>;
+  /** 認証サーバーに問い合わせられない間、true を返す */
+  isAuthDown?: () => boolean;
 };
 
 const DB_URL = 'https://supabase.example.test';
@@ -51,7 +56,11 @@ export const seedFeedbackDb = ({
   posts,
   viewer,
   respond,
-}: { posts: Post[] } & Pick<FeedbackDbState, 'viewer' | 'respond'>) => {
+  isAuthDown,
+}: { posts: Post[] } & Pick<
+  FeedbackDbState,
+  'viewer' | 'respond' | 'isAuthDown'
+>) => {
   state = {
     viewer,
     tables: {
@@ -69,6 +78,7 @@ export const seedFeedbackDb = ({
       ),
     },
     ...(isNil(respond) ? {} : { respond }),
+    ...(isNil(isAuthDown) ? {} : { isAuthDown }),
   };
 };
 
@@ -380,11 +390,19 @@ const buildClient = async () => {
       },
     },
   });
+  const readAuthUser = () => {
+    if (state.isAuthDown?.()) {
+      return {
+        data: { user: null },
+        error: new AuthRetryableFetchError('down', 503),
+      };
+    }
+    return isNil(state.viewer)
+      ? { data: { user: null }, error: new AuthSessionMissingError() }
+      : { data: { user: { id: 'auth-user' } }, error: null };
+  };
   client.auth.getUser = async () =>
-    ({
-      data: { user: isNil(state.viewer) ? null : { id: 'auth-user' } },
-      error: isNil(state.viewer) ? new AuthSessionMissingError() : null,
-    }) as Awaited<ReturnType<typeof client.auth.getUser>>;
+    readAuthUser() as Awaited<ReturnType<typeof client.auth.getUser>>;
   return client;
 };
 

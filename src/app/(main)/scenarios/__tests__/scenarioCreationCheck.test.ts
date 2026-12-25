@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { err, ok } from '@/types/result';
 
 const dependencies = vi.hoisted(() => ({
-  getUser: vi.fn(),
+  getCurrentUserId: vi.fn(),
   getCurrentUser: vi.fn(),
   checkScenarioNameDuplicate: vi.fn(),
   checkRateLimit: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser: dependencies.getUser } }),
+vi.mock('@/lib/currentUser', () => ({
+  getCurrentUserId: dependencies.getCurrentUserId,
 }));
 vi.mock('@/db/currentUser', () => ({
   getCurrentUser: dependencies.getCurrentUser,
@@ -48,9 +48,7 @@ const input = { name: '狂気山脈', scenarioSystemId: 'system-1' };
 describe('checkScenarioCreation', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    dependencies.getUser.mockResolvedValue({
-      data: { user: { id: 'auth-1' } },
-    });
+    dependencies.getCurrentUserId.mockResolvedValue(ok('user-1'));
     dependencies.getCurrentUser.mockResolvedValue(
       ok({ userId: 'user-1', role: 'USER' }),
     );
@@ -75,14 +73,15 @@ describe('checkScenarioCreation', () => {
     expect(dependencies.checkScenarioNameDuplicate).toHaveBeenCalledWith(input);
   });
 
-  it('未ログインなら「ログインが必要です」で失敗し、入力の検証より先に止める', async () => {
-    dependencies.getUser.mockResolvedValue({ data: { user: null } });
+  it('利用者を確認できなければ、その理由のまま失敗し、入力の検証より先に止める', async () => {
+    for (const reason of ['unauthenticated', 'unregistered', 'unavailable']) {
+      const failure = err({ reason, message: `${reason} の案内` });
+      dependencies.getCurrentUserId.mockResolvedValue(failure);
 
-    const result = await checkScenarioCreation({ name: '' }, 'manual');
-
-    expect(result.success).toBe(false);
-    if (!result.success)
-      expect(result.error.message).toBe('ログインが必要です');
+      expect(await checkScenarioCreation({ name: '' }, 'manual')).toStrictEqual(
+        failure,
+      );
+    }
     expect(dependencies.getCurrentUser).not.toHaveBeenCalled();
   });
 
@@ -111,23 +110,19 @@ describe('checkScenarioCreation', () => {
       );
   });
 
-  it('利用者が見つからなければ「ユーザーが見つかりません」で失敗する', async () => {
-    dependencies.getCurrentUser.mockResolvedValue(ok(null));
+  it('途中の問い合わせに失敗したら、内部の文言を出さずに決まった文言で失敗する', async () => {
+    const queries = [
+      dependencies.getCurrentUser,
+      dependencies.checkRateLimit,
+      dependencies.checkScenarioNameDuplicate,
+    ];
+    for (const query of queries) {
+      query.mockResolvedValueOnce(err(new Error('db down')));
 
-    const result = await checkScenarioCreation(input, 'manual');
-
-    expect(result.success).toBe(false);
-    if (!result.success)
-      expect(result.error.message).toBe('ユーザーが見つかりません');
-  });
-
-  it('利用者を引く処理が失敗したら、そのエラーで失敗する', async () => {
-    dependencies.getCurrentUser.mockResolvedValue(err(new Error('db down')));
-
-    const result = await checkScenarioCreation(input, 'manual');
-
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.error.message).toBe('db down');
+      expect(await checkScenarioCreation(input, 'manual')).toStrictEqual(
+        err({ message: 'シナリオの作成に失敗しました' }),
+      );
+    }
   });
 
   it('レート制限にかかったら、制限の文言で失敗し、重複は確かめない', async () => {

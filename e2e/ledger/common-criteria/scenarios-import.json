@@ -381,5 +381,115 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/select/select.tsx"
     }
+  },
+  {
+    "target": "surface:2f559d40cff34c4b5e8ce75946f68ebf7887ec1f937d2e1835a555fd236d3e9e",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかった文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "scenario-import-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "既存条件で再試行・続きを取得する単独操作で、新たな入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "この操作はサーバーから取り直すだけ。認証/登録情報の条件判定と案内は、取り直した先のpage/layoutが担当する",
+          "reference": "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "認証か利用者情報の取得に失敗したとき、ログインの案内も入力欄も出ない",
+            "evidence": [
+              {
+                "unit": "scenario-import-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "scenario-import-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "読み込みページの中身の代わりに出す画面で、残す一覧も入力も無い。押すとサーバーから取り直す",
+          "reference": "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "確認できなかったことと時間をおいて再度試す案内だけが出て、DB の生のエラー文は出ない",
+            "evidence": [
+              {
+                "unit": "scenario-import-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "この操作はサーバーから取り直すだけ。認証/登録情報の条件判定と案内は、取り直した先のpage/layoutが担当する",
+          "reference": "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx"
+        }
+      }
+    ]
   }
 ]

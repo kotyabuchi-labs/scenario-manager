@@ -37,6 +37,11 @@
             "layer": "storybook"
           },
           {
+            "target": "surface:63764fa7e613de25c0edaa8f22edef035d224d2906debb086ef4e606617ce6f5",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "surface:c3539530a8771cba75121fba47754198617edcc4fe3a251aa8aa288dee1d9826",
             "aspect": "render",
             "layer": "storybook"
@@ -48,6 +53,41 @@
           },
           {
             "target": "surface:0431f3107b4ac26427bdb8d6af89928b5e01a37d6fcd49cf1ab310002af7a2dd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0bba42ac0dfa31c714ac4f12c5bd5a352f9bd7f0353963db37c485aeea951e08",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0dc553fd613060ede1b638d61b3aebdf6fcd27646d0a6d4247711ef6c34aae0f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:108f2b79b2820d9da04e8c124ce0a46485467714b7a36cfb9680effce95a1094",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:34a51ec41e385b515ee78b4672fd76c3ad1e880bb85c365c83d61b4d84811e18",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:607dffff1f838b3212ef41134527f3157c28ceafab7745e56d0284c288b15f2a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b084ee24d3b27cba2ef3aaade2d8ad987e577f43a61e7555c436f115f2c59cc1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cf7159a9915410e2c7fa414a10e64d3637910789097f79e5ac36d22e76436709",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -383,6 +423,31 @@
             "project": "",
             "runtime": "storybook",
             "variant": "cancel-application-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-delete-link-error",
+        "title": "リンクの削除に失敗した確認を閉じて開き直すと、エラーが消えている",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:9e319b1eeae0c19d929efe390d52fe684c4f0eade930434769c753370770919b",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-link-failed-1920",
             "actorBindings": []
           }
         ],

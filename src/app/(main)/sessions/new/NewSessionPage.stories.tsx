@@ -8,6 +8,7 @@ import { filledSessionValues, mockSystems } from './__mocks__/sessionFormMocks';
 import { scenarioFixture } from './_components/ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 import { createSessionAction } from './actions';
+import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { err } from '@/types/result';
@@ -88,14 +89,14 @@ export const Failed: Story = {
   name: '送信エラー',
   beforeEach: () => {
     mocked(createSessionAction).mockResolvedValueOnce(
-      err(new Error('セッションを作成できませんでした')),
+      err({ message: SESSION_CREATE_FAILED_MESSAGE }),
     );
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole('button', { name: 'セッションを作成' }),
     );
-    const message = await canvas.findByText('セッションを作成できませんでした');
+    const message = await canvas.findByText(SESSION_CREATE_FAILED_MESSAGE);
     // メッセージは滑り込んで表示されるので、見えるまで待つ
     await waitFor(() => expect(message).toBeVisible());
     await expect(

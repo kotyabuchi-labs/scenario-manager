@@ -9,6 +9,7 @@ import { isNil } from 'ramda';
 import { updateCharacterSheetAction } from '../../actions';
 import { type CharacterSheetValues, characterSheetSchema } from '../../schema';
 import * as styles from '../../styles';
+import { useFocusOnSaveError } from '../useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
@@ -32,6 +33,7 @@ export const CharacterSheetEdit = ({
   const [isPending, startTransition] = useTransition();
   const [optimisticUrl, setOptimisticUrl] = useOptimistic(characterSheetUrl);
   const [serverError, setServerError] = useState<string | null>(null);
+  const saveButtonRef = useFocusOnSaveError(isPending, serverError);
 
   const {
     register,
@@ -72,8 +74,8 @@ export const CharacterSheetEdit = ({
     reset({ url: characterSheetUrl ?? '' });
   };
 
-  // 編集モード
-  if (isEditing) {
+  // 保存中は入力欄を閉じ、変えた値の表示に替える（入力はフォームの状態に残る）
+  if (isEditing && !isPending) {
     return (
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -105,13 +107,7 @@ export const CharacterSheetEdit = ({
           >
             キャンセル
           </Button>
-          <Button
-            type="submit"
-            variant="solid"
-            size="md"
-            loading={isPending}
-            loadingText="保存中..."
-          >
+          <Button ref={saveButtonRef} type="submit" variant="solid" size="md">
             保存
           </Button>
         </div>
@@ -148,6 +144,7 @@ export const CharacterSheetEdit = ({
           size="xs"
           aria-label="キャラクターシートURLを編集"
           className={styles.participants_csEditButton}
+          disabled={isPending}
           onClick={() => setIsEditing(true)}
         >
           <PencilSimple size={14} />
@@ -159,6 +156,7 @@ export const CharacterSheetEdit = ({
           variant="subtle"
           status="secondary"
           className={styles.participants_csEditButton}
+          disabled={isPending}
           onClick={() => setIsEditing(true)}
         >
           登録
