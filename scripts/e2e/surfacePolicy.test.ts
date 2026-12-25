@@ -2,21 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { createSourceFixture } from './fixtures/createSource';
 import { createLedgerFixture } from './fixtures/ledger';
+import { surfaceMigrationFixture } from './fixtures/surfaceLedger';
 import { mergeImpactGraphs, traceImpact } from './impactGraph';
-import { buildInventory, projectInventoryV1 } from './inventory';
-import { inventorySchema, inventoryV1Schema } from './inventorySchema';
+import { buildInventory } from './inventory';
+import { inventorySchema } from './inventorySchema';
 import { validateLedger } from './requirements';
-import { buildSurfaceMigrationRecord } from './surfaceMigration';
-import {
-  buildOldSurfacePending,
-  buildSurfacePending,
-  surfaceObservationDigest,
-} from './surfacePending';
-import {
-  projectSurfaceGraph,
-  SURFACE_RULE_DIGEST,
-  withSurfaceNodes,
-} from './surfaceProjection';
+import { checkSurfacePending } from './surfaceMigration';
+import { buildSurfacePending } from './surfacePending';
+import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
+import { projectSurfaceGraph, withSurfaceNodes } from './surfaceProjection';
 
 const page = 'src/app/page.tsx';
 const action = 'src/app/actions.ts';
@@ -40,15 +34,8 @@ const bindingOf = (inventory: ReturnType<typeof makeInventory>) => {
 };
 
 describe('UI観測の保存・必須化・影響選択の境界', () => {
-  it('v1はUI観測を黙って補わず、v2のcoreだけを正確に投影する', () => {
+  it('UI観測を保存graphへ混ぜず、投影したときだけsurfaceを足す', () => {
     const inventory = makeInventory();
-    const old = projectInventoryV1(inventory);
-    expect(inventoryV1Schema.parse(old)).toEqual(old);
-    expect(() => inventorySchema.parse(old)).toThrow();
-    expect(() => inventoryV1Schema.parse(inventory)).toThrow();
-    expect(old.nodes).toEqual(inventory.nodes);
-    expect(old.edges).toEqual(inventory.edges);
-    expect(old.diagnostics).toEqual(inventory.diagnostics);
     expect(inventory.nodes.some(({ kind }) => kind === 'surface')).toBe(false);
     expect(projectSurfaceGraph(inventory).nodes).toHaveLength(1);
   });
@@ -91,24 +78,7 @@ describe('UI観測の保存・必須化・影響選択の境界', () => {
     expect(() => inventorySchema.parse(inventory)).toThrow();
   });
 
-  it('表示位置と列挙順でdigestを変えず、flow順序の変更は検知する', () => {
-    const inventory = makeInventory();
-    const moved = structuredClone(inventory);
-    moved.surfaceAnalysis.sites.reverse();
-    for (const site of moved.surfaceAnalysis.sites) site.source.line += 10;
-    expect(surfaceObservationDigest(moved)).toBe(
-      surfaceObservationDigest(inventory),
-    );
-    const branch = bindingOf(moved).branches[0];
-    if (!branch || branch.flow.length < 2)
-      throw new Error('順序を持つflowが必要です');
-    branch.flow.reverse();
-    expect(surfaceObservationDigest(moved)).not.toBe(
-      surfaceObservationDigest(inventory),
-    );
-  });
-
-  it('新しい操作の不足をexceptionで隠して初期移行に混ぜられない', () => {
+  it('新しい操作の不足をexceptionで隠して増加検査を通せない', () => {
     const old = makeInventory();
     const current = makeInventory(
       '<button data-testid="extra" onClick={save}>Extra</button>',
@@ -119,7 +89,14 @@ describe('UI観測の保存・必須化・影響選択の境界', () => {
       ledger,
       registrations: [],
     });
-    const oldPending = buildOldSurfacePending(old, ledger);
+    const oldPending = buildSurfacePending(
+      old,
+      validateLedger({
+        inventory: withSurfaceNodes(old),
+        ledger,
+        registrations: [],
+      }).deficiencies,
+    );
     const added = validation.deficiencies.find(
       ({ target }) =>
         target.startsWith('surface:') &&
@@ -147,25 +124,19 @@ describe('UI観測の保存・必須化・影響選択の境界', () => {
     });
     expect(withException.excepted).toEqual([added]);
     expect(withException.deficiencies).not.toContainEqual(added);
-    // 実validatorが例外へ分離した行も、初期UI許容集合の検査では落とさない。
+    // 実validatorが例外へ分離した行も、増加検査では落とさない。
     const currentPending = buildSurfacePending(current, [
       ...withException.deficiencies,
       ...withException.excepted,
     ]);
+    const migration = surfaceMigrationFixture();
     expect(() =>
-      buildSurfaceMigrationRecord({
-        observationBaseSha: 'a'.repeat(40),
-        ruleDigest: SURFACE_RULE_DIGEST,
-        old: {
-          observationDigest: surfaceObservationDigest(old),
-          pending: oldPending,
-        },
-        current: {
-          observationDigest: surfaceObservationDigest(current),
-          pending: currentPending,
-        },
+      checkSurfacePending({
+        base: { migration, pending: oldPending },
+        head: { migration, pending: currentPending },
+        current: currentPending,
       }),
-    ).toThrow('比較元に存在しない');
+    ).toThrow(SurfacePendingSubsetError);
   });
 
   it('callback先の変更を操作入口へ逆伝播し、core保存graphを変えない', () => {

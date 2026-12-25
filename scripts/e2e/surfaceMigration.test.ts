@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { surfaceDeficiencyFixture } from './fixtures/surfaceLedger';
 import {
-  buildSurfaceMigrationRecord,
-  checkSurfaceMigration,
+  surfaceDeficiencyFixture,
+  surfaceMigrationFixture,
+} from './fixtures/surfaceLedger';
+import {
   checkSurfacePending,
   serializeSurfacePending,
-  surfacePendingKey,
 } from './surfaceMigration';
-import { surfacePendingSchema } from './surfaceMigrationSchema';
+import {
+  surfacePendingItemSchema,
+  surfacePendingSchema,
+} from './surfaceMigrationSchema';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 
 import type { SurfacePendingItem } from './surfaceMigrationSchema';
@@ -40,108 +43,9 @@ const unresolvedBinding = {
 } as const satisfies SurfacePendingItem;
 const pending = (...items: SurfacePendingItem[]) =>
   surfacePendingSchema.parse({ schemaVersion: 1, items });
-const migrationInput = () => ({
-  observationBaseSha: 'a'.repeat(40),
-  ruleDigest: digest('d'),
-  old: {
-    observationDigest: digest('e'),
-    pending: pending(unresolvedBinding, renderDiagnostic),
-  },
-  current: {
-    observationDigest: digest('f'),
-    pending: pending(renderDiagnostic),
-  },
-});
+const migration = surfaceMigrationFixture();
 
-describe('UI不足の初期移行', () => {
-  it('現在の保存集合に旧不足の解消済みキーを残さない', () => {
-    const input = migrationInput();
-    const migration = buildSurfaceMigrationRecord(input);
-    expect(migration.retiredKeys).toEqual([
-      surfacePendingKey(unresolvedBinding),
-    ]);
-    expect(
-      checkSurfaceMigration({
-        ...input,
-        saved: { migration, pending: input.current.pending },
-      }),
-    ).toEqual(migration);
-    expect(() =>
-      checkSurfaceMigration({
-        ...input,
-        saved: { migration, pending: input.old.pending },
-      }),
-    ).toThrow('保存UI不足');
-  });
-
-  it.each([
-    'entry',
-    'bindingDigest',
-    'anchor',
-  ] as const)('%sが異なる未解決を旧不足で代用しない', (field) => {
-    const input = migrationInput();
-    const changed =
-      field === 'entry'
-        ? {
-            entry: {
-              kind: 'storybook' as const,
-              id: unresolvedBinding.entry.id,
-            },
-          }
-        : field === 'anchor'
-          ? { anchor: { ...unresolvedBinding.anchor, occurrence: 1 } }
-          : { bindingDigest: digest('d') };
-    input.current.pending = pending({ ...unresolvedBinding, ...changed });
-    expect(() => buildSurfaceMigrationRecord(input)).toThrow(
-      '存在しないUI不足',
-    );
-  });
-
-  it('同じentryとanchorでも、新しい描画mountの不足は別キーになる', () => {
-    const input = migrationInput();
-    const migration = buildSurfaceMigrationRecord(input);
-    const added = {
-      ...renderDiagnostic,
-      mountSiteIds: ['surface-site:other-render'],
-    };
-    const next = pending(renderDiagnostic, added);
-    const error = expect.objectContaining({
-      name: 'SurfacePendingSubsetError',
-      items: [added],
-    });
-    expect(() =>
-      buildSurfaceMigrationRecord({
-        ...input,
-        current: { ...input.current, pending: next },
-      }),
-    ).toThrow(error);
-    expect(() =>
-      checkSurfacePending({
-        base: { migration, pending: input.current.pending },
-        head: { migration, pending: next },
-        current: next,
-      }),
-    ).toThrow(error);
-  });
-
-  it('記録された旧観測・不足digest・解消キーを再計算する', () => {
-    const input = migrationInput();
-    const expected = buildSurfaceMigrationRecord(input);
-    for (const migration of [
-      { ...expected, observationBaseSha: 'b'.repeat(40) },
-      { ...expected, oldObservationDigest: digest('0') },
-      { ...expected, oldPendingDigest: digest('0') },
-      { ...expected, retiredKeys: [] },
-    ]) {
-      expect(() =>
-        checkSurfaceMigration({
-          ...input,
-          saved: { migration, pending: input.current.pending },
-        }),
-      ).toThrow('初期移行記録');
-    }
-  });
-
+describe('UI不足の保存形式', () => {
   it('canonical順で保存し、同一キーの重複やcore不足の混入を拒否する', () => {
     expect(
       serializeSurfacePending(pending(renderDiagnostic, unresolvedBinding)),
@@ -176,9 +80,33 @@ describe('UI不足の初期移行', () => {
 });
 
 describe('移行後のUI不足', () => {
+  it.each([
+    ['entry', { entry: { kind: 'storybook', id: unresolvedBinding.entry.id } }],
+    ['anchor', { anchor: { ...unresolvedBinding.anchor, occurrence: 1 } }],
+    ['bindingDigest', { bindingDigest: digest('d') }],
+    ['mountSiteIds', { mountSiteIds: ['surface-site:other-binding'] }],
+  ] as const)('%sが異なる未解決を比較元の不足で代用しない', (_field, changed) => {
+    const added = surfacePendingItemSchema.parse({
+      ...unresolvedBinding,
+      ...changed,
+    });
+    const next = pending(unresolvedBinding, added);
+    expect(() =>
+      checkSurfacePending({
+        base: { migration, pending: pending(unresolvedBinding) },
+        head: { migration, pending: next },
+        current: next,
+      }),
+    ).toThrow(
+      expect.objectContaining({
+        name: 'SurfacePendingSubsetError',
+        items: [added],
+      }),
+    );
+  });
+
   it('契約待ちを追加できる比較でも、変更された既存の不足は拒否する', () => {
     const { pending: current, deficiency } = surfaceDeficiencyFixture();
-    const migration = buildSurfaceMigrationRecord(migrationInput());
     const base = { migration, pending: current };
     const input = { base, head: base, current, allowDiagnostics: true };
     expect(
@@ -201,9 +129,7 @@ describe('移行後のUI不足', () => {
   });
 
   it('解消を許し、初回の旧集合にあったキーも解消後は再追加できない', () => {
-    const input = migrationInput();
-    const migration = buildSurfaceMigrationRecord(input);
-    const base = { migration, pending: input.current.pending };
+    const base = { migration, pending: pending(renderDiagnostic) };
     const resolved = { migration, pending: pending() };
     expect(() =>
       checkSurfacePending({ base, head: resolved, current: resolved.pending }),
@@ -218,9 +144,7 @@ describe('移行後のUI不足', () => {
   });
 
   it('増えた診断は既定で拒否し、allowDiagnostics を明示したときだけ返す', () => {
-    const input = migrationInput();
-    const migration = buildSurfaceMigrationRecord(input);
-    const base = { migration, pending: input.current.pending };
+    const base = { migration, pending: pending(renderDiagnostic) };
     const next = pending(renderDiagnostic, unresolvedBinding);
     const head = { migration, pending: next };
     expect(() => checkSurfacePending({ base, head, current: next })).toThrow(
@@ -245,9 +169,7 @@ describe('移行後のUI不足', () => {
   });
 
   it('UI不足を保存から消しても観測に残る場合と移行履歴変更を拒否する', () => {
-    const input = migrationInput();
-    const migration = buildSurfaceMigrationRecord(input);
-    const base = { migration, pending: input.current.pending };
+    const base = { migration, pending: pending(renderDiagnostic) };
     expect(() =>
       checkSurfacePending({
         base,

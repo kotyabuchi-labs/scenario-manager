@@ -4,7 +4,7 @@ import { appendGitFixtureConfig } from './fixtures/gitFixtureConfig';
 import { gitTokens, parseGitChanges } from './gitRecords';
 import {
   captureGitSnapshot,
-  listSnapshotFiles,
+  getSnapshotFiles,
   readSnapshotFile,
 } from './gitSnapshot';
 import { readWorkingFiles } from './gitWorkingFiles';
@@ -142,8 +142,8 @@ describe('Git snapshot', { timeout: 30_000 }, () => {
       saved.snapshot.digest,
     );
     expect(JSON.stringify(saved)).not.toMatch(/PRIVATE|\.env\.local/);
-    expect(listSnapshotFiles(saved, 'base')).toContain('delete.txt');
-    expect(listSnapshotFiles(saved, 'head')).not.toContain('delete.txt');
+    expect(getSnapshotFiles(saved, 'base').files).toContain('delete.txt');
+    expect(getSnapshotFiles(saved, 'head').files).not.toContain('delete.txt');
     write('dirty.txt', 'after capture\n');
     expect(readSnapshotFile(saved, 'base', 'dirty.txt')?.toString()).toBe(
       'base\n',
@@ -367,10 +367,8 @@ describe('Git snapshot', { timeout: 30_000 }, () => {
     write('src/old.ts', 'export const read = () => 1;');
     write(
       'src/app/page.ts',
-      "import { read } from '@adapter'; import { generated } from '../../styled-system/generated'; export default function Page() { return read() + generated; }",
+      "import { read } from '@adapter'; export default function Page() { return read(); }",
     );
-    const generated = 'styled-system/generated.ts';
-    write(generated, 'export const generated = 1;');
     const base = commit();
     rmSync(join(root, 'src/old.ts'));
     write('src/new.ts', 'export const read = () => 2;');
@@ -385,14 +383,9 @@ describe('Git snapshot', { timeout: 30_000 }, () => {
       root,
       base,
       mode: 'local',
-      runtimeInputPaths: [generated],
     });
     write('settings.json', config('missing'));
-    write(generated, 'throw new Error("checkout after capture");');
-    expect(() =>
-      buildSnapshotInventories(snapshot, ['src/app/page.ts']),
-    ).toThrow('生成物');
-    const inventories = buildSnapshotInventories(snapshot, [generated]);
+    const inventories = buildSnapshotInventories(snapshot);
     for (const [revision, target] of Object.entries({
       base: 'old',
       head: 'new',
@@ -407,9 +400,6 @@ describe('Git snapshot', { timeout: 30_000 }, () => {
           ({ code }) => code === 'SOURCE_CONFIG_ERROR',
         ),
       ).toEqual([]);
-      expect(inventory?.source.files).toContainEqual(
-        expect.objectContaining({ path: generated }),
-      );
       expect(inventory?.edges).toContainEqual(
         expect.objectContaining({
           from: 'module:src/app/page.ts',

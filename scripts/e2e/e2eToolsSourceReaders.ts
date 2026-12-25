@@ -133,11 +133,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     reason: 'ルート直下の next.config を動的に読み込む。',
   },
   {
-    file: 'scripts/e2e/pandaProvenance.test.ts',
-    reason:
-      '固定 Git commit の panda.config.ts・tsconfig.json・src/styles/ のオブジェクトを読む。',
-  },
-  {
     file: 'scripts/e2e/qualityChanged.test.ts',
     reason: '固定コマンドを照合するためにルート直下の package.json を読む。',
   },

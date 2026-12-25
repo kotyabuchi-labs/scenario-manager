@@ -127,7 +127,7 @@ jobs:
           scripts/e2e/surfacePolicy.test.ts
           scripts/e2e/surfaceSelection.test.ts
           scripts/e2e/surfaceMigration.test.ts
-          scripts/e2e/surfaceMigrationObservation.test.ts
+          scripts/e2e/surfaceMigrationOrigin.test.ts
           scripts/e2e/surfaceMigrationReplay.test.ts
           scripts/e2e/surfaceMigrationReplayProcess.test.ts
           scripts/e2e/surfaceHistoryCheck.test.ts
