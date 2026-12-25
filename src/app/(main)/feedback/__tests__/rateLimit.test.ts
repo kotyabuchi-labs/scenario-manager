@@ -64,7 +64,7 @@ const countMine = async (table: 'feedbacks' | 'feedback_comments') => {
   const client = await supabaseServer.createDbClient();
   const { data } = await client
     .from(table)
-    .select('*')
+    .select('user_id')
     .eq('user_id', MEMBER.userId);
   return data?.length;
 };

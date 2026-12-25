@@ -22,10 +22,10 @@ const TARGET = 'action:src/app/(main)/feedback/actions.ts#createCommentAction';
 const FEEDBACK = { feedback: { status: 'NEW' } } as const;
 const CONTENT = 'あ'.repeat(1000);
 
-/** 投稿者のJWTで、投稿とそのコメントを読む。 */
+/** 投稿とそのコメントを読む。運営だけが読む列も比べるので、列の権限を通さない。 */
 const snapshot = async (fixture: NotificationIntegrationFixture) => {
   const feedbackId = feedbackIdOf(fixture);
-  const { client } = fixture.actors['creator-only'];
+  const client = createIntegrationAdminClient();
   const [row, comments] = await Promise.all([
     client.from('feedbacks').select('*').eq('feedback_id', feedbackId).single(),
     client.from('feedback_comments').select('*').eq('feedback_id', feedbackId),
@@ -36,7 +36,7 @@ const snapshot = async (fixture: NotificationIntegrationFixture) => {
     !isNil(comments.error) ||
     isNil(comments.data)
   )
-    throw new Error('利用者JWTによるフィードバックの観測に失敗しました');
+    throw new Error('フィードバックの観測に失敗しました');
   return { feedback: row.data, comments: comments.data };
 };
 
