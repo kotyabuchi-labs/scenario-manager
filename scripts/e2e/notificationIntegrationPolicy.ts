@@ -882,6 +882,10 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  'signup-atomic': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   'signup-user-name-check': {
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
@@ -900,6 +904,10 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   'discord-delivery-record': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-dm-opt-in': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

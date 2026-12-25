@@ -210,6 +210,7 @@ describe('integration必要集合', () => {
     'signup-input-rules',
     'signup-guest-deny',
     'signup-persists',
+    'signup-atomic',
     'signup-own-account',
     'signup-user-name-check',
     'session-list-guest',

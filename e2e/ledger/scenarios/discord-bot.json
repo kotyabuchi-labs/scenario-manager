@@ -95,6 +95,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["discord.error.delivery-record"]
+      },
+      {
+        "caseId": "discord-dm-opt-in",
+        "title": "送るときに受け取る設定の人にだけDMを送る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.delivery-opt-in", "auth.dm.no-implicit-consent"]
       }
     ]
   }
