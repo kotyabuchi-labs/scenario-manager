@@ -477,6 +477,7 @@ export type Database = {
           left_session_name: string | null;
           notification_id: string;
           recipient_id: string;
+          rejection_reason: string | null;
           session_id: string | null;
           type: Database['public']['Enums']['notification_type'];
         };
@@ -491,6 +492,7 @@ export type Database = {
           is_read?: boolean;
           notification_id?: string;
           recipient_id: string;
+          rejection_reason?: string | null;
           session_id?: string | null;
           type: Database['public']['Enums']['notification_type'];
         };
@@ -505,6 +507,7 @@ export type Database = {
           is_read?: boolean;
           notification_id?: string;
           recipient_id?: string;
+          rejection_reason?: string | null;
           session_id?: string | null;
           type?: Database['public']['Enums']['notification_type'];
         };
@@ -1352,6 +1355,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      reject_pending_applications: {
+        Args: { p_reason: string; p_session_id: string };
+        Returns: number;
+      };
       request_character_sheets: {
         Args: { p_session_id: string };
         Returns: string;
@@ -1424,6 +1431,7 @@ export type Database = {
       notification_type:
         | 'APPLICATION_RECEIVED'
         | 'APPLICATION_APPROVED'
+        | 'APPLICATION_REJECTED'
         | 'PARTICIPANT_ADDED'
         | 'PARTICIPANT_WITHDRAWN'
         | 'KEEPER_REPLACED'
@@ -1594,6 +1602,7 @@ export const Constants = {
       notification_type: [
         'APPLICATION_RECEIVED',
         'APPLICATION_APPROVED',
+        'APPLICATION_REJECTED',
         'PARTICIPANT_ADDED',
         'PARTICIPANT_WITHDRAWN',
         'KEEPER_REPLACED',

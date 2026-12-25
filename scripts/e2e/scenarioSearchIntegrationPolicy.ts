@@ -186,6 +186,17 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     applicant: 'confirmed-player',
   },
   'session-reject-invalid': { 'creator-only': 'creator-only' },
+  'session-bulk-reject': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-bulk-reject-phase-denied': { 'creator-only': 'creator-only' },
+  'session-bulk-reject-reason': { 'creator-only': 'creator-only' },
+  'session-bulk-reject-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    applicant: 'confirmed-player',
+  },
   'session-self-confirm-denied': { outsider: 'outsider' },
   'session-review-seats': { 'creator-only': 'creator-only' },
   'session-review-unlimited': { 'creator-only': 'creator-only' },

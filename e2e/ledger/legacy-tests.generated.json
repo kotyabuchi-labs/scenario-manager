@@ -7531,7 +7531,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "6953f3739ac6edbbd6130d8ecdd438da66d6fbb51abcf78556c6b4fd59f085b0",
+      "fingerprint": "4ad8dd0489077ad690a26b137eab472402dcb65173176fdd3b8f6d3a8f7b1f18",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -7548,7 +7548,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "6953f3739ac6edbbd6130d8ecdd438da66d6fbb51abcf78556c6b4fd59f085b0",
+      "fingerprint": "4ad8dd0489077ad690a26b137eab472402dcb65173176fdd3b8f6d3a8f7b1f18",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",
@@ -9421,6 +9421,23 @@
       "fingerprint": "aca81d5b88fd9ef6ca084b23a4c5bb5308b8d88d17842affed071b08a52a4520",
       "serialGroup": null,
       "caseId": "storybook-session-applications-review",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
+        "承認待ちの申請は、件数を確かめ、理由を書いてまとめて拒否できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"承認待ちの申請は、件数を確かめ、理由を書いてまとめて拒否できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ecd1da6b7a3200676e390ebbaa611b2c036c62460f6058ce22f28e211136664a",
+      "serialGroup": null,
+      "caseId": "storybook-session-bulk-reject",
       "variant": "manager-1920",
       "binding": "main"
     },

@@ -77,12 +77,16 @@ export const notificationRow_title = cva({
   },
 });
 
-// コメントの本文は先頭だけを1行で出す（notifications.display.feedback-comment）
-export const notificationRow_detail = css({
-  fontSize: 'xs-plus',
-  lineHeight: 'relaxed',
-  color: 'text.body',
-  truncate: true,
+// コメントの本文は先頭だけを1行で出す（notifications.display.feedback-comment）。
+// 断られた理由は通知のほかに読める場所が無いので、折り返して全文を出す
+export const notificationRow_detail = cva({
+  base: { fontSize: 'xs-plus', lineHeight: 'relaxed', color: 'text.body' },
+  variants: {
+    full: {
+      true: { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' },
+      false: { truncate: true },
+    },
+  },
 });
 
 export const notificationRow_meta = css({

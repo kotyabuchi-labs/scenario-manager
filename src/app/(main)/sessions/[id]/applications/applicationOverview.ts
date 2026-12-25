@@ -46,6 +46,7 @@ export const getApplicationOverview = (
   { maxParticipantCount, remainingSeatCount }: SeatSummary,
 ) => {
   const counts = { all: 0, pending: 0, confirmed: 0 };
+  const pendingUserIds: string[] = [];
   let optimisticPlayerApprovals = 0;
   let confirmedPlayerCount = 0;
   let spectatorCount = 0;
@@ -58,7 +59,10 @@ export const getApplicationOverview = (
       optimisticStatus ?? application.participantStatus;
 
     if (effectiveStatus !== 'REJECTED') counts.all += 1;
-    if (effectiveStatus === 'PENDING') counts.pending += 1;
+    if (effectiveStatus === 'PENDING') {
+      counts.pending += 1;
+      pendingUserIds.push(application.userId);
+    }
     if (effectiveStatus === 'CONFIRMED') {
       counts.confirmed += 1;
       if (application.participantType === 'SPECTATOR') spectatorCount += 1;
@@ -101,6 +105,8 @@ export const getApplicationOverview = (
 
   return {
     counts,
+    /** 絞り込みにかかわらず、承認待ちの全員（一括拒否の対象） */
+    pendingUserIds,
     items,
     visibleCount: items.filter(({ isVisible }) => isVisible).length,
     occupied,

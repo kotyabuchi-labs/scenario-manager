@@ -309,7 +309,7 @@ describe('createFeedbackAction', () => {
     formData.delete('title');
 
     await expect(createFeedbackAction(formData, null)).resolves.toEqual(
-      err({ message: 'ログインが必要です' }),
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
@@ -322,6 +322,7 @@ describe('createFeedbackAction', () => {
       createFeedbackAction(createFormData(screenshot), null),
     ).resolves.toEqual(
       err({
+        reason: 'unregistered',
         message:
           'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
       }),
@@ -605,7 +606,7 @@ describe('障害で利用者を確認できないとき', () => {
     formData.set('description', '本文');
 
     expect(await createFeedbackAction(formData, null)).toEqual(
-      err({ message: POST_FAILED }),
+      err({ reason: 'unavailable', message: POST_FAILED }),
     );
     expect(
       await updateFeedbackAction('01ARZ3NDEKTSV4RRFFQ69G5FAV', {
@@ -615,6 +616,7 @@ describe('障害で利用者を確認できないとき', () => {
       }),
     ).toEqual(
       err({
+        reason: 'unavailable',
         message: '更新に失敗しました。時間をおいてもう一度お試しください。',
       }),
     );

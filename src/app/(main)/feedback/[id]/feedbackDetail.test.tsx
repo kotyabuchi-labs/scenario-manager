@@ -878,15 +878,22 @@ describe('投票の失敗', () => {
   );
 
   it(
-    'ログインの期限が切れていたら「ログインが必要です」と知らせる',
-    { meta: { criteria: ['feedback.vote.error.toast-login'] } },
+    'ログインの期限が切れていたら、投票できなかったことを添えたログインの案内を開き、票を元に戻す',
+    { meta: { criteria: ['common.login-expired.action-prompt'] } },
     async () => {
       const { user } = await openDetail();
       expireSession();
 
       await user.click(voteButton());
 
-      expect(await screen.findByText('ログインが必要です')).toBeVisible();
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、投票できませんでした。ログインしてから、もう一度お試しください。',
+      );
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: '投票する', hidden: true }),
+        ).toHaveAttribute('aria-pressed', 'false'),
+      );
     },
   );
 

@@ -8,6 +8,7 @@ import { isNil } from 'ramda';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import { formatAppliedAt } from '../formatAppliedAt';
 import * as styles from '../styles';
+import { UNKNOWN_OUTCOME } from '../unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
@@ -38,10 +39,6 @@ type ApplicationCardProps = {
   onStatusChange?: (userId: string, status: 'CONFIRMED' | 'REJECTED') => void;
   onSucceeded?: (message: string) => void;
 };
-
-// 送ったあとに応答を受け取れず、保存されたか分からないとき
-const UNKNOWN_OUTCOME =
-  '結果を確認できませんでした。ページを再読み込みして、申請の状態を確かめてください';
 
 /** 申請者・申請文と、承認待ちなら承認・拒否の操作を表示する。 */
 export const ApplicationCard = ({

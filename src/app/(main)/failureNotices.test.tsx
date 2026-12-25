@@ -20,6 +20,7 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { logout } from '@/app/(auth)/logout/actions';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt/AuthPromptProvider';
 import { useSummaryRead } from '@/components/blocks/NotificationBell/useSummaryRead';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
@@ -154,6 +155,73 @@ describe('画面の上部の失敗の知らせ', () => {
 
         await act(async () => retry.resolve(failure as never));
         await waitFor(() => expect(shownMessages()).toEqual(shown));
+      }),
+  );
+});
+
+describe('ログインが切れていたときのボタンの操作', () => {
+  // ログアウトはログインが切れていても失敗しない
+  const expirable = [
+    { summary: '失敗しました', ui: <Preference />, action: onToggle },
+    {
+      summary: '投票できませんでした',
+      ui: <Vote />,
+      action: vi.mocked(toggleVoteAction),
+    },
+    {
+      summary: '通知を既読にできませんでした',
+      ui: <ReadOne />,
+      action: vi.mocked(markNotificationReadAction),
+    },
+    {
+      summary: '通知を既読にできませんでした',
+      ui: <ReadAllInPanel />,
+      action: vi.mocked(markAllNotificationsReadAction),
+    },
+    {
+      summary: 'キャラシの登録を促せませんでした',
+      ui: (
+        <RequestCharacterSheetsButton sessionId="session-1" pendingCount={1} />
+      ),
+      action: vi.mocked(requestCharacterSheetsAction),
+    },
+  ];
+
+  it(
+    '上部の失敗の知らせの代わりに、できなかったことを添えたログインの案内を開く',
+    { meta: { criteria: ['common.login-expired.action-prompt'] } },
+    () =>
+      forEachCase(expirable, async ({ summary, ui, action }) => {
+        action.mockResolvedValueOnce(
+          err({
+            reason: 'unauthenticated',
+            message: 'ログインが必要です',
+          }) as never,
+        );
+        const queryClient = createTestQueryClient();
+        queryClient.setQueryData(notificationKeys.summary, {
+          unreadCount: 1,
+          latest: [unread],
+        });
+        const QueryWrapper = createQueryTestWrapper({ queryClient });
+        render(
+          <QueryWrapper>
+            <JotaiProvider>
+              <SystemMessage />
+              <AuthPromptProvider>{ui}</AuthPromptProvider>
+            </JotaiProvider>
+          </QueryWrapper>,
+        );
+        await userEvent.click(
+          screen.getByRole('button', { name: /操作する|促す/ }),
+        );
+
+        expect(await screen.findByRole('dialog')).toHaveTextContent(
+          `ログインが切れたため、${summary}。ログインしてから、もう一度お試しください。`,
+        );
+        expect(
+          document.querySelector('[aria-live="polite"]'),
+        ).toBeEmptyDOMElement();
       }),
   );
 });

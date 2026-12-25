@@ -79,6 +79,8 @@ export const PARTICIPANT_ERROR_MESSAGES = {
   ALREADY_CANCELLED: 'このセッションは既にキャンセル済みです',
   PARTICIPANT_NOT_FOUND: '参加申請が見つかりません',
   ALREADY_WITHDRAWN: '辞退済みの申請は取り消せません',
+  NO_PENDING_APPLICATIONS:
+    '承認待ちの申請はもうありません。画面を読み込み直して確かめてください',
 } as const;
 
 /**
@@ -357,6 +359,41 @@ export const rejectApplication = async (
     }
 
     return ok(undefined);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+// RPC reject_pending_applications が、準備中・進行中でないセッションを断るときの SQLSTATE
+const BULK_REJECT_PHASE_DENIED_CODE = 'PT409';
+
+/**
+ * 承認待ちの申請をすべて拒否し、断った件数を返す。
+ * 主催者とセッションの状態の確認、拒否、申請者への通知を、DB の関数1回で行う
+ */
+export const rejectPendingApplications = async (
+  sessionId: string,
+  reason: string,
+): Promise<Result<number>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data: rejectedCount, error } = await supabase.rpc(
+      'reject_pending_applications',
+      { p_session_id: sessionId, p_reason: reason },
+    );
+
+    if (error?.code === BULK_REJECT_PHASE_DENIED_CODE) {
+      return err(userFacingError(PHASE_DENIED_MESSAGE));
+    }
+    if (!isNil(error) || isNil(rejectedCount)) {
+      return err(new Error(error?.message ?? '拒否した件数を読めませんでした'));
+    }
+    if (rejectedCount === 0) {
+      return err(
+        userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PENDING_APPLICATIONS),
+      );
+    }
+    return ok(rejectedCount);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

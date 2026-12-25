@@ -174,6 +174,10 @@
       "reason": "所有fixtureと実利用者JWTで、参加申請承認Actionの作成者限定、ID検証と承認後の再取得を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/applications/__tests__/bulkReject.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、承認待ちの申請の一括拒否ができる人と状態、理由の上限、断られた人への通知、途中の失敗で何も変わらないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/keeperReplacement.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと主催者のJWTで、GM の枠の申請の承認で GM が決まる・入れ替わること、前の GM の参加・権限・通知を検証する。"
     },
@@ -370,6 +374,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/privateFieldsFailure.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに読み出しの失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/applications/__tests__/bulkRejectFailure.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに一括拒否の失敗を検証する。"
     }
   ]
 }

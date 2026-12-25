@@ -29,6 +29,7 @@ const base: NotificationItem = {
   // 日本時間 2026-12-14 10:24
   created_at: '2026-12-14T01:24:00Z',
   feedback_status: null,
+  rejection_reason: null,
   left_session_name: null,
   actor: null,
   session: null,
@@ -70,6 +71,18 @@ export const notificationExamples = {
   keeperReplacedFollowersOnly: {
     ...base,
     type: 'KEEPER_REPLACED',
+    left_session_name: '深海卓',
+  },
+  applicationRejected: {
+    ...base,
+    type: 'APPLICATION_REJECTED',
+    session: session('深海卓'),
+    left_session_name: '深海卓',
+    rejection_reason: '席が埋まったため、今回は見送らせてください',
+  },
+  applicationRejectedFollowersOnly: {
+    ...base,
+    type: 'APPLICATION_REJECTED',
     left_session_name: '深海卓',
   },
   scheduleRequestedOnApproval: {

@@ -6,7 +6,7 @@
 
 ## 1. 目的
 
-画面を開いている間にログインが切れても、利用者が送信した入力を失わず、ログインし直して続けられるようにする。失敗の知らせ方は [requirements-common-notice.md](requirements-common-notice.md)、ログインの流れは [requirements-auth.md](requirements-auth.md) に置く。
+画面を開いている間にログインが切れても、利用者が送信した入力を失わず、ログインし直して続けられるようにする。ボタンだけの操作でも、次にすることが分かるようにする。失敗の知らせ方は [requirements-common-notice.md](requirements-common-notice.md)、ログインの流れは [requirements-auth.md](requirements-auth.md) に置く。
 
 ## 2. 利用者と権限
 
@@ -23,11 +23,21 @@
 | セッションの作成 | セッションを作成できませんでした | すべての入力、選んだシナリオ、招待した人 |
 | シナリオの登録 | シナリオを登録できませんでした | 画像を除くすべての入力 |
 
+入力の無いボタンの操作は次のとおり。残すものは無いので、ログインの案内だけを開く。
+
+| 操作 | 案内に添える文 |
+|------|--------------|
+| シナリオのお気に入り | お気に入りを保存できませんでした |
+| シナリオのプレイ済み | プレイ済みを保存できませんでした |
+| フィードバックへの投票 | 投票できませんでした |
+| 通知を既読にする（通知の画面とベルのパネル） | 通知を既読にできませんでした |
+| キャラシの登録を促す | キャラシの登録を促せませんでした |
+
 ### 範囲外
 
 - 送信する前の入力の保存（下書き）
 - ログインが切れる以外の失敗。入力は画面に残るので、ブラウザーには残さない
-- 上の表に無いフォームと、ボタンだけの操作（GitHub Issue #241）
+- 上の表に無いフォームとボタンの操作（GitHub Issue #241）
 
 ## 4. 利用者の流れ
 
@@ -42,6 +52,10 @@
   kind: behavior
   status: active
   statement: 3章の表のフォームを送信したときにログインが切れていると、画面の上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えたログインの案内が開き、案内を閉じても入力は画面に残っている
+- id: common.login-expired.action-prompt
+  kind: behavior
+  status: active
+  statement: 3章の表のボタンの操作をしたときにログインが切れていると、画面の上部の失敗の知らせの代わりに、できなかったことを添えたログインの案内が開き、ボタンや一覧は押す前の表示に戻る
 - id: common.login-expired.restore
   kind: behavior
   status: active
@@ -99,6 +113,10 @@
   status: accepted
   decision: 開いている画面での操作でログインが切れたと分かったときは、その応答でブラウザーの Cookie を消さず、次に画面を開いたときに消す
   reason: 操作の応答で Cookie を変えると Next.js が画面を描き直し、入力中のフォームがログインの案内に替わって消えるため
+- id: common.decision.login-expired-prompt-over-notice
+  status: accepted
+  decision: ログインが切れていたときは、画面の上部に「ログインが必要です」と知らせるのではなく、ログインの案内を開く
+  reason: 上部の知らせではログインする場所が分からず、画面はログイン中の見た目のままなので、同じ操作を繰り返すことになるため
 - id: common.decision.login-expired-image
   status: accepted
   decision: 選んだ画像は残さず、選び直してもらう

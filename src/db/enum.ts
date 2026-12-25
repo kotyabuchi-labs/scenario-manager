@@ -181,6 +181,11 @@ export const NotificationTypes = {
     label: '参加申請',
     category: 'session',
   },
+  APPLICATION_REJECTED: {
+    value: 'APPLICATION_REJECTED',
+    label: '参加申請',
+    category: 'session',
+  },
   PARTICIPANT_ADDED: {
     value: 'PARTICIPANT_ADDED',
     label: '参加者',
