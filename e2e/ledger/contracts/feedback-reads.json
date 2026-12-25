@@ -10,7 +10,8 @@
         "basis": [
           ".claude/requirements/requirements-feedback.md",
           "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
-          "supabase/migrations/20261224220000_get_feedback_moderation_info.sql"
+          "supabase/migrations/20261224220000_get_feedback_moderation_info.sql",
+          "supabase/migrations/20261225070000_restrict_feedback_reads.sql"
         ],
         "executions": [
           {
@@ -30,11 +31,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "投稿者とほかの利用者が呼ぶと0件が返り、一覧と詳細の取得は成功して、応答に運営だけが読む値を含まない。未ログインで呼ぶと42501で拒否される。",
+        "expectation": "投稿者とほかの利用者が呼ぶと0件が返り、同じ列を直接読もうとしても、取得・絞り込み・並べ替え・埋め込みのどれでも42501で拒否される。運営メモの更新は、送った値が今の値と同じでも違っても同じ結果になる。一覧と詳細の取得は成功し、応答に運営だけが読む値を含まない。未ログインで呼ぶと42501で拒否され、投稿・コメント・状態の履歴・票・件数のどれも読めない。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
           "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts",
-          "supabase/migrations/20261224220000_get_feedback_moderation_info.sql"
+          "supabase/migrations/20261224220000_get_feedback_moderation_info.sql",
+          "supabase/migrations/20261225070000_restrict_feedback_reads.sql"
         ],
         "executions": [
           {

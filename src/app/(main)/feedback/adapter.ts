@@ -43,7 +43,7 @@ import type {
 
 const logger = getAppLogger(['app', 'feedback']);
 
-/** ログイン中の利用者ならだれでも読む列。運営だけが読む列は getFeedbackModerationInfo で取得する */
+/** 利用者に許可された列。運営だけが読む列を含む `*` は、DB が断る */
 const FEEDBACK_COLUMNS =
   'feedback_id, user_id, category, title, description, screenshot_url, status, priority, vote_count, comment_count, merged_into_id, resolved_at, created_at, updated_at, app_version';
 
