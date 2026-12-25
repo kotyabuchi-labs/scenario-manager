@@ -50,7 +50,10 @@ import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { withSurfaceNodes } from './surfaceProjection';
-import { toTestRegistrations } from './testRegistrations';
+import {
+  TEST_REGISTRATIONS_PATH,
+  toTestRegistrations,
+} from './testRegistrations';
 import {
   readRevisionFile,
   readRevisionLedger,
@@ -65,8 +68,7 @@ export const ARTIFACTS = {
   // コミットしていた頃の目録の場所。UI初期移行の観測元（過去のコミット）を読むときだけ使う。
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
-  legacy: 'e2e/ledger/legacy-tests.generated.json',
-  registrations: 'e2e/ledger/test-registrations.generated.json',
+  registrations: TEST_REGISTRATIONS_PATH,
   migrations: 'e2e/ledger/migrations.json',
   commonPending: COMMON_PENDING_PATH,
 } as const;
@@ -224,17 +226,16 @@ export const checkStaticState = async ({
   )
     throw new Error('UI差分のbase/headが固定入力と一致しません。');
   const issues: LedgerIssue[] = [];
-  for (const [path, value] of [
-    [ARTIFACTS.legacy, state.legacy],
-    [ARTIFACTS.registrations, toTestRegistrations(state.legacy)],
-  ] as const)
-    if (readArtifact(root, path) !== serialize(value))
-      issues.push({
-        code: 'STALE_ARTIFACT',
-        subject: path,
-        message:
-          '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
-      });
+  if (
+    readArtifact(root, ARTIFACTS.registrations) !==
+    serialize(toTestRegistrations(state.legacy))
+  )
+    issues.push({
+      code: 'STALE_ARTIFACT',
+      subject: ARTIFACTS.registrations,
+      message:
+        '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
+    });
   const head = baselineSchema.parse(
     parseArtifact(readArtifact(root, ARTIFACTS.baseline), ARTIFACTS.baseline),
   );
@@ -274,18 +275,18 @@ export const checkStaticState = async ({
     revisions.base,
     ARTIFACTS.migrations,
   );
-  const eventLegacyText = readRevisionFile(
+  const eventRegistrationsText = readRevisionFile(
     root,
     revisions.base,
-    ARTIFACTS.legacy,
+    ARTIFACTS.registrations,
   );
   if (
     policy?.event === 'pull_request' &&
-    isBootstrap !== isNil(eventLegacyText)
+    isBootstrap !== isNil(eventRegistrationsText)
   )
-    throw new Error('PRの比較元にはbaselineとlegacy目録の両方が必要です');
-  if (!isBootstrap && isNil(eventLegacyText))
-    throw new Error('baseのlegacy目録が欠落しています');
+    throw new Error('PRの比較元にはbaselineと登録目録の両方が必要です');
+  if (!isBootstrap && isNil(eventRegistrationsText))
+    throw new Error('baseの登録目録が欠落しています');
 
   // キューの組の head は前もって分からないので、PR 用の初回承認（base・head を書く）を使えない。
   if (policy?.event === 'merge_group' && isBootstrap)
@@ -342,7 +343,7 @@ export const checkStaticState = async ({
       !isBootstrap ||
       !isNil(eventLedger) ||
       !isNil(eventMigrationText) ||
-      !isNil(eventLegacyText)
+      !isNil(eventRegistrationsText)
     )
       throw new Error('履歴再生の比較元に一部のcore台帳が存在します');
     baseLedger = await readRevisionLedger(root, historyBase);
@@ -454,16 +455,14 @@ export const checkStaticState = async ({
           '変更影響規則が、台帳に無い契約の対象または case を参照しています。',
       })),
     );
-  // tag の無い app の test は case に結ばれず、差分選択からも全件の照合からも外れる。
+  // tag の無い test は登録目録に載らず、case にも結ばれないので、差分選択からも全件の照合からも外れる。
   issues.push(
-    ...state.legacy.tests
-      .filter(({ profile }) => profile === 'app')
-      .map(({ key }) => ({
-        code: 'UNTAGGED_APP_TEST',
-        subject: key,
-        message:
-          'app の test には case の tag が必要です（docs/testing/e2e-ledger-howto.md の手順1）。',
-      })),
+    ...state.legacy.tests.map(({ key }) => ({
+      code: 'UNTAGGED_TEST',
+      subject: key,
+      message:
+        'test には case の tag が必要です（docs/testing/e2e-ledger-howto.md の手順1）。',
+    })),
     // 共有 seed の app suite は全件を素の成功で照合するので、実行を省く印を付けた登録は流せない。
     ...state.legacy.registered
       .filter(

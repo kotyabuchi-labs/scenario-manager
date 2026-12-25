@@ -1,8 +1,12 @@
 import { isNil } from 'ramda';
 
 import { parseArtifact } from './ledgerArtifacts';
-import { type LegacyManifest, legacyKey, legacyManifestSchema } from './legacy';
+import { legacyKey } from './legacy';
 import { ARTIFACTS } from './staticGate';
+import {
+  type TestRegistrations,
+  testRegistrationsSchema,
+} from './testRegistrations';
 import { readRevisionFile } from './trustedRevision';
 
 import { createHash } from 'node:crypto';
@@ -22,19 +26,17 @@ export const smokeControlAnnotations = new Set([
 
 type CiSmokeReference = {
   revision: string;
-  legacy: LegacyManifest;
+  legacy: TestRegistrations;
 };
 
 /** 固定fileの smoke を結ぶ caseId。固定fileの全登録をこの1つの case に結ぶ。 */
 export const APP_SMOKE_CASE = 'app-smoke';
 
 /** 固定fileの全登録をcanonical keyにし、欠落や非実行区分を拒否する。 */
-export const legacySmokeKeys = (legacy: LegacyManifest) => {
-  const rows = [...legacy.tests, ...legacy.registered, ...legacy.setups].filter(
-    ({ file }) => file === LEGACY_SMOKE_FILE,
-  );
+export const legacySmokeKeys = (legacy: TestRegistrations) => {
+  const rows = legacy.tests.filter(({ file }) => file === LEGACY_SMOKE_FILE);
   const caseKeys = new Set(
-    legacy.registered
+    legacy.tests
       .filter(
         ({ caseId, binding }) =>
           caseId === APP_SMOKE_CASE && binding === 'main',
@@ -76,9 +78,9 @@ export const readCiSmokeReference = (
   policy: Extract<GithubEventPolicy, { event: 'pull_request' }>,
 ): CiSmokeReference => {
   const base = policy.staticBase.sha;
-  const baseLegacy = readRevisionFile(root, base, ARTIFACTS.legacy);
+  const baseLegacy = readRevisionFile(root, base, ARTIFACTS.registrations);
   const missing = [
-    ...(isNil(baseLegacy) ? [ARTIFACTS.legacy] : []),
+    ...(isNil(baseLegacy) ? [ARTIFACTS.registrations] : []),
     ...(isNil(readRevisionFile(root, base, ARTIFACTS.baseline))
       ? [ARTIFACTS.baseline]
       : []),
@@ -89,8 +91,8 @@ export const readCiSmokeReference = (
     );
   return {
     revision: base,
-    legacy: legacyManifestSchema.parse(
-      parseArtifact(baseLegacy, ARTIFACTS.legacy),
+    legacy: testRegistrationsSchema.parse(
+      parseArtifact(baseLegacy, ARTIFACTS.registrations),
     ),
   };
 };

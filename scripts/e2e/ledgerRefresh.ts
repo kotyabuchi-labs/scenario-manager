@@ -206,11 +206,6 @@ export const refreshLedger = async (
   writeArtifact(root, INVENTORY_OUTPUT, serializeInventory(state.inventory));
   writeArtifact(
     root,
-    ARTIFACTS.legacy,
-    `${JSON.stringify(state.legacy, null, 2)}\n`,
-  );
-  writeArtifact(
-    root,
     ARTIFACTS.registrations,
     `${JSON.stringify(toTestRegistrations(state.legacy), null, 2)}\n`,
   );

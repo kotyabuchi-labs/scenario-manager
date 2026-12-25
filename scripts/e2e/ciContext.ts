@@ -14,8 +14,8 @@ import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { loadLedger } from './ledger';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
-import { legacyManifestSchema } from './legacy';
 import { ARTIFACTS } from './staticGate';
+import { testRegistrationsSchema } from './testRegistrations';
 import { resolveRevisions } from './trustedRevision';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -53,8 +53,11 @@ export const readCiLedgers = async (
       ? {}
       : { surfaceMigrationHistoryDigest: historyDigest }),
     ledger: await loadLedger(root),
-    legacy: legacyManifestSchema.parse(
-      parseArtifact(readArtifact(root, ARTIFACTS.legacy), ARTIFACTS.legacy),
+    legacy: testRegistrationsSchema.parse(
+      parseArtifact(
+        readArtifact(root, ARTIFACTS.registrations),
+        ARTIFACTS.registrations,
+      ),
     ),
     ...(policy.event === 'pull_request'
       ? { smokeReference: readCiSmokeReference(root, policy) }

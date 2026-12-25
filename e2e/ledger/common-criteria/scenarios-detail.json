@@ -820,5 +820,171 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:f62342785da0ea324700ed5a77fe6c3169c054c42f2870ca18d0adce5f85f119",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの読み込みに失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "scenario-review-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "retry-failed",
+            "expectation": "読み込み直しにも失敗すると、いったん消えた失敗の文がもう一度 role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "scenario-review-retry-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "公開されているレビューを読み込む操作で、ログインと登録を確かめない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "公開されているレビューを読み込むだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "公開されているレビューを読み込むだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの読み込みに失敗したとき、レビューが無いことを示す文は出ず、読み込めなかったことが出る",
+            "evidence": [
+              {
+                "unit": "scenario-review-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "retry-failed",
+            "expectation": "読み込み直しにも失敗したとき、レビューが無いことを示す文は出ず、読み込めなかったことが出る",
+            "evidence": [
+              {
+                "unit": "scenario-review-retry-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの読み込みに失敗すると、読み込めなかったことと「もう一度読み込む」が出て、押すと続きが下に足される",
+            "evidence": [
+              {
+                "unit": "scenario-review-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "retry-failed",
+            "expectation": "読み込み直しにも失敗したとき、読み込めなかったことと「もう一度読み込む」がもう一度出て、押すと続きが下に足される",
+            "evidence": [
+              {
+                "unit": "scenario-review-retry-failure"
+              },
+              {
+                "case": "storybook-scenario-review-load-more",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの読み込みに失敗しても、表示していたレビューは残り、読み込めなかったことが出る",
+            "evidence": [
+              {
+                "unit": "scenario-review-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "retry-failed",
+            "expectation": "読み込み直しにも失敗したとき、表示していたレビューは残り、読み込めなかったことが出る",
+            "evidence": [
+              {
+                "unit": "scenario-review-retry-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-more-failed",
+            "expectation": "続きの読み込みに失敗すると、読み込めなかったことだけを決まった文で出す",
+            "evidence": [
+              {
+                "unit": "scenario-review-load-more-failure"
+              }
+            ]
+          },
+          {
+            "id": "retry-failed",
+            "expectation": "読み込み直しにも失敗すると、読み込めなかったことだけを決まった文で出す",
+            "evidence": [
+              {
+                "unit": "scenario-review-retry-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "公開されているレビューを読み込むだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "公開されているレビューを読み込む操作で、ログインと登録を確かめない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/ReviewSection.tsx"
+        }
+      }
+    ]
   }
 ]

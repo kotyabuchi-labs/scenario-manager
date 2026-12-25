@@ -71,12 +71,11 @@ describe('legacy projectの障害伝播と後始末', () => {
     ['filter.spec.ts', 'scenario-filter-controls-layout', true],
     ['filter.spec.ts', 'scenario-filter-search-entry', false],
     ['filter.spec.ts', 'scenario-filter-missing-tag', false],
-    ['filter.spec.ts', undefined, false],
     ['search.spec.ts', 'scenario-filter-tag-query-sync', false],
   ] as const)('%s の登録 %s にだけタグseedを選ぶ', async (file, caseId, expected) => {
     const value = await setup();
     const selection = createLegacySelection(value.input);
-    const entry = {
+    const selectedEntry = {
       key: 'selected',
       profile: 'app',
       file: `e2e/scenarios/${file}`,
@@ -87,11 +86,10 @@ describe('legacy projectの障害伝播と後始末', () => {
       annotations: [],
       fingerprint: 'a'.repeat(64),
       serialGroup: null,
+      caseId,
+      variant: 'default',
+      binding: 'main',
     };
-    const selectedEntry =
-      caseId === undefined
-        ? entry
-        : { ...entry, caseId, variant: 'default', binding: 'main' };
     vi.mocked(createLegacySelection).mockReturnValue({
       ...selection,
       entries: [selectedEntry],

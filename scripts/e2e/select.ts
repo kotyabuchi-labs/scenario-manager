@@ -16,7 +16,7 @@ import { digestVerificationPlan } from './verificationPlanDigest';
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { PendingBaseline } from './baseline';
 import type { GitSnapshot } from './gitSnapshotSchema';
-import type { LegacyManifest } from './legacy';
+import type { TestRegistrations } from './testRegistrations';
 import type { VerificationPlan } from './verificationSchema';
 
 type SelectInput = {
@@ -25,7 +25,7 @@ type SelectInput = {
   rules: LoadedImpactRules;
   fullPlan: VerificationPlan;
   ledger: Ledger;
-  legacy: LegacyManifest;
+  legacy: TestRegistrations;
   baseline: PendingBaseline;
   forceFull?: boolean;
   /** develop 向けの PR。直接関係するケースだけを選び、広げるべき理由は定期の全件に回す。 */

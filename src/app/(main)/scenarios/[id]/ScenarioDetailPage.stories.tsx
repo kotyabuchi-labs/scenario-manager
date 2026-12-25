@@ -2,6 +2,7 @@ import { type ComponentProps, useState } from 'react';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import { waitForMockRetry } from '../../../../../.storybook/mocks/actionDelay';
+import { mockScenarioReviews } from '../../../../../.storybook/mocks/scenarioReviews';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
 import {
   guestCategoryCounts,
@@ -94,6 +95,7 @@ const meta = {
   title: 'Pages/Scenarios/詳細',
   component: ScenarioDetailPagePreview,
   args: detailStoryArgs,
+  beforeEach: () => mockScenarioReviews(detailStoryArgs.reviewPage.reviews),
   parameters: {
     layout: 'fullscreen',
     nextjs: {

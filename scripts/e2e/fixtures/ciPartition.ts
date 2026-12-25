@@ -3,8 +3,9 @@ import { isNil } from 'ramda';
 import { ledgerSchema } from '../../../e2e/ledger/schema';
 import { APP_SMOKE_CASE } from '../ciBootstrap';
 import { githubEventPolicySchema } from '../githubEventSchema';
-import { legacyKey, legacyManifestSchema } from '../legacy';
+import { legacyKey } from '../legacy';
 import { selectionDecisionSchema, selectionReason } from '../selectionSchema';
+import { testRegistrationsSchema } from '../testRegistrations';
 import { verificationTestKey } from '../verificationPlan';
 import { digestVerificationPlan } from '../verificationPlanDigest';
 import { verificationFixture } from './verification';
@@ -144,10 +145,9 @@ export const ciPartitionFixture = () => {
       return test;
     }),
   );
-  const legacy = legacyManifestSchema.parse({
+  const legacy = testRegistrationsSchema.parse({
     schemaVersion: 1,
-    tests: [],
-    registered: [
+    tests: [
       {
         profile: 'app',
         key: legacyKey('app', appRow.test),
@@ -179,7 +179,6 @@ export const ciPartitionFixture = () => {
         binding: 'main',
       })),
     ],
-    setups: [],
     groups: [],
   });
   const smokeRows: VerificationRequirement[] = smokeTests.map((test, index) => {

@@ -25,7 +25,6 @@ const revisions = { base: sha, head };
 const artifacts = {
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
-  legacy: 'e2e/ledger/legacy-tests.generated.json',
 };
 const originInput = { root, revisions, artifacts, coreBaselineDigest: digest };
 const prRevisions = {
@@ -112,7 +111,7 @@ describe('初期移行の固定観測元', () => {
 
   it('静的成果物が一部だけある場合は固定祖先へ戻らない', () => {
     vi.mocked(readRevisionFile).mockImplementation((_root, _revision, path) =>
-      path === artifacts.legacy ? '{}' : undefined,
+      path === artifacts.baseline ? '{}' : undefined,
     );
     expect(() =>
       resolveSurfaceMigrationOrigin({

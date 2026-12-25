@@ -12,11 +12,10 @@ const firstEntry = (styles: Record<string, unknown>) =>
   Object.values(styles)[0] as Record<string, unknown>;
 
 describe('フォーカスの見た目', () => {
-  it('文字入力欄のエラーは、マウスで入ったときも地を戻してリングを残す', () => {
-    expect(firstEntry(fieldInvalid)).toHaveProperty(
-      '_focus.outline',
-      'errorRing',
-    );
+  it('文字入力欄のエラーは、focusVisible で地を戻してリングを残す', () => {
+    const invalid = firstEntry(fieldInvalid);
+    expect(invalid).toHaveProperty('_focusVisible.outline', 'errorRing');
+    expect(invalid).not.toHaveProperty('_focus');
   });
 
   it('ボタン型のトリガーのエラーは、キーボード操作のフォーカスだけで地を戻す', () => {
