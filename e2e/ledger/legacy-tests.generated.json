@@ -62,36 +62,6 @@
       "serialGroup": null
     },
     {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "セッション名が空で送信するとバリデーションエラー"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "募集文が空で送信するとバリデーションエラー"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
-      "serialGroup": null
-    },
-    {
       "file": "e2e/auth/session-lifecycle.spec.ts",
       "titlePath": [
         "セッションライフサイクル",
@@ -165,36 +135,6 @@
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
       "profile": "app",
       "fingerprint": "d2308c77e032818bf88b4fcb535d28f75920a5e015f849da5daae75d05bd45be",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "セッション名が空で送信するとバリデーションエラー"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "332acf4840c7242b8d5616f6d6771a81026299a970d80fa5b73026c9305b3119",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/session-create.spec.ts",
-      "titlePath": [
-        "セッション作成",
-        "募集文が空で送信するとバリデーションエラー"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"募集文が空で送信するとバリデーションエラー\"],0]",
-      "profile": "app",
-      "fingerprint": "0f6dc3214ce67f0adb9369b89416793a70f1840a55b430ba72de0f255851613b",
       "serialGroup": null
     },
     {
