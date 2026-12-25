@@ -617,11 +617,23 @@ describe(
       expectBoth(issues, [['MISSING_POLICY_MIGRATION', second.id]]);
     });
 
-    it('後の PR が同じ分岐点で書いた記録は、重複として止める', async () => {
+    it('後の PR が同じ分岐点で書いた記録は、先に入った記録と別に照合する', async () => {
+      const { issues } = await createSiblings({
+        entries: ({ recordA, deltaB, fork }) => [
+          recordA,
+          { base: fork, policy: [policy(deltaB)], legacy: [] },
+        ],
+        isSecondDowngraded: true,
+      });
+      expectBoth(issues, []);
+    });
+
+    it('後の PR が同じ分岐点の記録を2つ足すと、重複として止める', async () => {
       const { issues, fork } = await createSiblings({
         entries: ({ recordA, deltaB, fork }) => [
           recordA,
           { base: fork, policy: [policy(deltaB)], legacy: [] },
+          { base: fork, policy: [], legacy: [] },
         ],
         isSecondDowngraded: true,
       });
@@ -629,16 +641,13 @@ describe(
     });
 
     it('後の PR が足した余分な記録は、使われない記録として止める', async () => {
-      const { issues, fork } = await createSiblings({
+      const { issues } = await createSiblings({
         entries: ({ recordA, fork }) => [
           recordA,
           { base: fork, policy: [policy(extra)], legacy: [] },
         ],
       });
-      expectBoth(issues, [
-        ['DUPLICATE_MIGRATION_BASE', fork],
-        ['UNUSED_POLICY_MIGRATION', extra],
-      ]);
+      expectBoth(issues, [['UNUSED_POLICY_MIGRATION', extra]]);
     });
 
     it('先に入った PR の記録への書き足しは、履歴の変更として止める', async () => {

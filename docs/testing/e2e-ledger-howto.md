@@ -30,7 +30,7 @@
 - main を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` と `origin.revision` を新しい分岐点に書き直す。
 - マージキューと main への push は、PR を main の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
 - 同じ分岐点から出た別の PR が先に main に入り、その記録が組の親にあっても、検査中の PR の記録としては扱わない（`scripts/e2e/staticGate.ts`）。移行記録が要らない PR は、この理由で main を取り込む必要は無い。台帳を縮める PR には自分の記録が要り、先に入った PR の記録では代わりにならない（無ければ `MISSING_POLICY_MIGRATION` で止まる）。
-- 同じ分岐点から出た2つの PR がどちらも記録を書くと、同じ `base` の記録が2つになる（`DUPLICATE_MIGRATION_BASE`、または `migrations.json` の衝突）。後から入れる方が main を取り込み、新しい分岐点で書き直す。
+- 同じ分岐点から出た2つの PR がどちらも記録を書くと、main には同じ `base` の記録が2つ並ぶ。比較元にある記録は照合に使わないので、後の PR は自分の記録だけで照合され、書き直さなくてよい。`migrations.json` が衝突したときは両方の記録を残して解く。1つの PR が同じ `base` の記録を2つ書くと `DUPLICATE_MIGRATION_BASE` で止まる。
 
 ## 値の一覧
 

@@ -398,16 +398,19 @@ export const checkStaticState = async ({
   const previousEntries = new Set(
     previousMigrations.entries.map((entry) => serialize(entry)),
   );
+  // 比較元にある記録は照合に使わない（下の migration）ため、同じ分岐点から先に入った PR の
+  // 記録と base が同じでも曖昧にならない。重複として止めるのは、比較元に無い記録どうしだけ。
   const bases = new Set<string>();
   for (const entry of migrations.entries) {
-    if (bases.has(entry.base))
+    const isPrevious = previousEntries.has(serialize(entry));
+    if (!isPrevious && bases.has(entry.base))
       issues.push({
         code: 'DUPLICATE_MIGRATION_BASE',
         subject: entry.base,
         message: '同じbaseの移行記録が重複しています',
       });
-    bases.add(entry.base);
-    if (entry.base !== migrationBase && !previousEntries.has(serialize(entry)))
+    if (!isPrevious) bases.add(entry.base);
+    if (entry.base !== migrationBase && !isPrevious)
       issues.push({
         code: 'UNRELATED_MIGRATION',
         subject: entry.base,
