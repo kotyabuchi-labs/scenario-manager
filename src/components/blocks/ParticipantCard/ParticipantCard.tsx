@@ -2,6 +2,8 @@ import * as styles from './styles';
 
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Avatar } from '@/components/elements/avatar';
+import { Badge } from '@/components/elements/badge';
+import { ParticipantStatuses } from '@/db/enum';
 
 import type { ReactNode } from 'react';
 import type { ParticipantRole } from '@/components/blocks/ParticipantRoleBadge/labels';
@@ -17,9 +19,15 @@ type ParticipantCardProps =
       detail?: ReactNode;
       children?: ReactNode;
     }
+  | {
+      variant: 'withdrawn';
+      name: string;
+      image?: string | null;
+      detail?: ReactNode;
+    }
   | { variant: 'vacant' };
 
-/** 参加者の役割と補足、または空き席を一覧のカードとして表示する。 */
+/** 参加者の役割と補足、辞退した人、または空き席を一覧のカードとして表示する。 */
 export const ParticipantCard = (props: ParticipantCardProps) => {
   if (props.variant === 'vacant') {
     return (
@@ -33,16 +41,8 @@ export const ParticipantCard = (props: ParticipantCardProps) => {
     );
   }
 
-  const {
-    variant = 'member',
-    name,
-    nameId,
-    image,
-    participantType,
-    isHost,
-    detail,
-    children,
-  } = props;
+  const { variant = 'member', name, image, detail } = props;
+  const nameId = props.variant === 'withdrawn' ? undefined : props.nameId;
 
   return (
     <li className={styles.participantCard({ variant })}>
@@ -63,11 +63,21 @@ export const ParticipantCard = (props: ParticipantCardProps) => {
           ) : null}
         </div>
         <div className={styles.participantCard_roles}>
-          {isHost ? <ParticipantRoleBadge participant="host" /> : null}
-          <ParticipantRoleBadge participant={participantType} />
+          {props.variant === 'withdrawn' ? (
+            <Badge size="xs" variant="subtle">
+              {ParticipantStatuses.WITHDRAWN.label}
+            </Badge>
+          ) : (
+            <>
+              {props.isHost ? (
+                <ParticipantRoleBadge participant="host" />
+              ) : null}
+              <ParticipantRoleBadge participant={props.participantType} />
+            </>
+          )}
         </div>
       </div>
-      {children}
+      {props.variant === 'withdrawn' ? null : props.children}
     </li>
   );
 };

@@ -13,7 +13,7 @@ const meta = {
   title: 'Pages/Sessions/共通/Components/AvailabilityTimeBlockEditor',
   component: AvailabilityTimeBlockEditor,
   args: {
-    selectedDate: new Date(2026, 11, 13, 19),
+    selectedDate: new Date('2026-12-13T19:00+09:00'),
     onAddTimeBlock: fn(() => ({ ok: true as const })),
     header: (
       <BrowsePanelHeader

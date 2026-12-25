@@ -4,7 +4,12 @@ import { useId } from 'react';
 import { Check, Minus } from '@phosphor-icons/react/ssr';
 
 import { ConfirmTimeBlocksPanel } from '../ConfirmTimeBlocksPanel';
-import { panelEmptyMessage, sectionStack, timeBlockDateTime } from '../styles';
+import {
+  helperText,
+  panelEmptyMessage,
+  sectionStack,
+  timeBlockDateTime,
+} from '../styles';
 import {
   formatCandidateSum,
   formatCoverageLabel,
@@ -25,6 +30,11 @@ import type {
   RecommendationItem,
 } from '../../interface';
 
+/** 押したのに選べなかった候補と、その理由。 */
+type RecommendationError = Pick<RecommendationItem, 'recommendationId'> & {
+  message: string;
+};
+
 type ConfirmSidebarContentProps = {
   groups: RecommendationGroup[];
   selectedTimeBlocks: AvailabilityTimeBlockInput[];
@@ -32,7 +42,7 @@ type ConfirmSidebarContentProps = {
   onRemoveTimeBlock: (index: number) => void;
   isPending?: boolean;
   emptyMessage?: string;
-  errorMessage?: string | undefined;
+  error?: RecommendationError | undefined;
 };
 
 export const ConfirmSidebarContent = ({
@@ -42,10 +52,9 @@ export const ConfirmSidebarContent = ({
   onRemoveTimeBlock,
   isPending = false,
   emptyMessage = 'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。',
-  errorMessage,
+  error,
 }: ConfirmSidebarContentProps) => {
   const recommendationHeadingId = useId();
-  const items = groups.flatMap((group) => group.items);
 
   return (
     <div className={sectionStack}>
@@ -56,71 +65,93 @@ export const ConfirmSidebarContent = ({
             title="おすすめ候補"
             description="クリックで確定候補に追加 / 解除"
           />
-          {items.length === 0 ? (
+          {groups.length === 0 ? (
             <p className={panelEmptyMessage}>{emptyMessage}</p>
           ) : (
-            <ul className={styles.sidebarList}>
-              {items.map((item) => {
-                const selectedCount = item.timeBlocks.filter((block) =>
-                  selectedTimeBlocks.some((selected) =>
-                    isSameTimeBlock(selected, block),
-                  ),
-                ).length;
-                const state =
-                  selectedCount === 0
-                    ? 'default'
-                    : selectedCount === item.timeBlocks.length
-                      ? 'selected'
-                      : 'partial';
+            groups.map(({ group, title, note, items }) => (
+              <div key={group} className={styles.recommendationGroup}>
+                <h3
+                  id={`${recommendationHeadingId}-${group}`}
+                  className={styles.recommendationGroupTitle}
+                >
+                  {title}
+                </h3>
+                {note ? <p className={helperText}>{note}</p> : null}
+                <ul
+                  className={styles.sidebarList}
+                  aria-labelledby={`${recommendationHeadingId}-${group}`}
+                >
+                  {items.map((item) => {
+                    const selectedCount = item.timeBlocks.filter((block) =>
+                      selectedTimeBlocks.some((selected) =>
+                        isSameTimeBlock(selected, block),
+                      ),
+                    ).length;
+                    const state =
+                      selectedCount === 0
+                        ? 'default'
+                        : selectedCount === item.timeBlocks.length
+                          ? 'selected'
+                          : 'partial';
 
-                return (
-                  <li key={item.recommendationId}>
-                    <button
-                      type="button"
-                      className={styles.sidebarItemButton({ state })}
-                      aria-pressed={
-                        state === 'partial' ? 'mixed' : state === 'selected'
-                      }
-                      disabled={isPending}
-                      onClick={() => onClickRecommendation(item)}
-                    >
-                      <span className={styles.sidebarItemMeta}>
-                        <Badge size="sm" variant="muted">
-                          {formatCoverageLabel(item.coverage)}
-                        </Badge>
-                        <span>{formatCandidateSum(item)}</span>
-                        <span
-                          className={styles.recommendationCheck}
-                          data-state={state}
-                          aria-hidden="true"
+                    return (
+                      <li key={item.recommendationId}>
+                        <button
+                          type="button"
+                          className={styles.sidebarItemButton({ state })}
+                          aria-pressed={
+                            state === 'partial' ? 'mixed' : state === 'selected'
+                          }
+                          disabled={isPending}
+                          onClick={() => onClickRecommendation(item)}
                         >
-                          {state === 'selected' ? (
-                            <Check weight="bold" />
+                          <span className={styles.sidebarItemMeta}>
+                            <Badge size="sm" variant="muted">
+                              {formatCoverageLabel(item.coverage)}
+                            </Badge>
+                            <span>{formatCandidateSum(item)}</span>
+                            <span
+                              className={styles.recommendationCheck}
+                              data-state={state}
+                              aria-hidden="true"
+                            >
+                              {state === 'selected' ? (
+                                <Check weight="bold" />
+                              ) : null}
+                              {state === 'partial' ? (
+                                <Minus weight="bold" />
+                              ) : null}
+                            </span>
+                          </span>
+                          {item.timeBlocks.map((block) => (
+                            <span
+                              key={block.startAt}
+                              className={timeBlockDateTime}
+                            >
+                              {formatTimeBlockDateTimeRange(block).primary}
+                            </span>
+                          ))}
+                          {item.reasonLabels.length > 0 ? (
+                            <span className={styles.sidebarItemMeta}>
+                              {item.reasonLabels.join('・')}
+                            </span>
                           ) : null}
-                          {state === 'partial' ? <Minus weight="bold" /> : null}
-                        </span>
-                      </span>
-                      {item.timeBlocks.map((block) => (
-                        <span key={block.startAt} className={timeBlockDateTime}>
-                          {formatTimeBlockDateTimeRange(block).primary}
-                        </span>
-                      ))}
-                      {item.reasonLabels.length > 0 ? (
-                        <span className={styles.sidebarItemMeta}>
-                          {item.reasonLabels.join('・')}
-                        </span>
-                      ) : null}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                        </button>
+                        {error?.recommendationId === item.recommendationId ? (
+                          <p
+                            className={styles.recommendationError}
+                            role="alert"
+                          >
+                            {error.message}
+                          </p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
           )}
-          {errorMessage ? (
-            <p className={styles.recommendationError} role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
         </div>
       </BrowsePanel>
 
@@ -132,3 +163,5 @@ export const ConfirmSidebarContent = ({
     </div>
   );
 };
+
+export type { RecommendationError };

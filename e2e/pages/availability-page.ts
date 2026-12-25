@@ -23,6 +23,10 @@ export class AvailabilityPage extends BasePage {
   // 状態表示
   readonly emptyScheduleMessage: Locator;
   readonly scheduleCountText: Locator;
+  /** 「あなたのスケジュール」に並ぶ、自分の時間帯。 */
+  readonly myTimeBlockRows: Locator;
+  /** 提出済みか未提出かの表示。 */
+  readonly submissionStatus: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -69,6 +73,10 @@ export class AvailabilityPage extends BasePage {
       .getByText('まだスケジュールがありません。', { exact: true })
       .filter({ visible: true });
     this.scheduleCountText = actionBar.getByText(/^合計 .+ \/ \d+件$/);
+    this.myTimeBlockRows = page.getByRole('listitem').filter({
+      has: page.getByRole('button', { name: /を削除$/ }),
+    });
+    this.submissionStatus = actionBar.getByRole('status');
   }
 
   /** スケジュール提出ページに遷移 */

@@ -40,8 +40,8 @@ const block = (
   end: string,
 ): DayTimelineProps['blocks'][number] => ({
   userId,
-  startAt: `2026-12-12T${start}:00`,
-  endAt: `2026-12-12T${end}:00`,
+  startAt: `2026-12-12T${start}:00+09:00`,
+  endAt: `2026-12-12T${end}:00+09:00`,
 });
 
 const overlappingBlocks = [
@@ -53,9 +53,10 @@ const meta = {
   title: 'Pages/Sessions/日程の確定/Components/DayTimeline',
   component: DayTimeline,
   args: {
-    date: new Date(2026, 11, 12),
+    date: new Date('2026-12-12T00:00+09:00'),
     members: [keeper, player],
     blocks: overlappingBlocks,
+    withdrawnMembers: [],
   },
 } satisfies Meta<typeof DayTimeline>;
 
@@ -98,6 +99,30 @@ export const WithSpectator: Story = {
   },
 };
 
+export const WithWithdrawnMember: Story = {
+  name: '辞退した人がいる日',
+  args: {
+    withdrawnMembers: [
+      {
+        userId: 'withdrawn',
+        userName: '高橋',
+        image: null,
+        timeBlocks: [
+          {
+            availabilityTimeBlockId: 'withdrawn-availability',
+            sessionId: 'session',
+            userId: 'withdrawn',
+            startAt: '2026-12-12T18:00+09:00',
+            endAt: '2026-12-12T21:00+09:00',
+            createdAt: '2026-12-01T12:00+09:00',
+            updatedAt: '2026-12-01T12:00+09:00',
+          },
+        ],
+      },
+    ],
+  },
+};
+
 export const ExpandedWindow: Story = {
   name: '範囲が広がる日',
   args: {
@@ -106,8 +131,8 @@ export const ExpandedWindow: Story = {
       ...overlappingBlocks,
       {
         userId: player.userId,
-        startAt: '2026-12-12T23:30:00',
-        endAt: '2026-12-13T05:30:00',
+        startAt: '2026-12-12T23:30+09:00',
+        endAt: '2026-12-13T05:30+09:00',
       },
     ],
   },

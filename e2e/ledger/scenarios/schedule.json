@@ -138,7 +138,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.schedule.confirm.detail-reflect",
+          "sessions.schedule.confirm.replace",
+          "sessions.schedule.confirm.save-persists"
+        ]
       },
       {
         "caseId": "schedule-action-allow",
@@ -491,6 +496,62 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "schedule-submit-persist",
+        "title": "参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "schedule",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "submit",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "submit",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.schedule.submit.empty-is-unsubmitted",
+          "sessions.schedule.submit.reflected-on-confirm",
+          "sessions.schedule.submit.save-persists",
+          "sessions.schedule.submit.submitted-status"
+        ]
       }
     ]
   }

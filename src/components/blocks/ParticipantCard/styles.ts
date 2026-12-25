@@ -24,6 +24,12 @@ export const participantCard = cva({
     variant: {
       member: surface,
       schedule: { ...surface, borderRadius: '3xl-minus' },
+      // 参加をやめた人。参加している人より淡くする
+      withdrawn: {
+        ...surface,
+        borderRadius: '3xl-minus',
+        opacity: 'disabled',
+      },
       vacant: {
         ...dashedBorder,
         alignItems: 'center',
@@ -43,6 +49,7 @@ export const participantCard_header = cva({
     variant: {
       member: { gap: '3' },
       schedule: { gap: '2.5' },
+      withdrawn: { gap: '2.5' },
     },
   },
   defaultVariants: { variant: 'member' },

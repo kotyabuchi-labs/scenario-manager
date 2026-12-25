@@ -854,6 +854,42 @@
       "legacy": []
     },
     {
+      "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
+      "policy": [
+        {
+          "deltaId": "1141be913717f9ca4244971fc32278d9c59ade2e5e532a030eff9377b6b642ca",
+          "reason": "日程の書き込みを RPC に限り、RPC 自身が権限と状態を確かめるようにしたので、その期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        },
+        {
+          "deltaId": "51c7e5adcc131c86f2e0fb8f0ec94b5c1ad2d9c31e44dddf63b9b283cd2d9c89",
+          "reason": "開催日時と確定日時の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "8c4434e031e3c20dd2900a62a720cd6d1ea9634261f4a7e4196c7e60a8588494",
+          "reason": "辞退したあとも提出済みのスケジュールを残すようにしたので、観測しないとしていた部分を、残ることの期待に替えた。ほかの期待は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "d3c8d92513bb22c2c32fc59c4e21a783a4d8d6e972b17fde3722475ccc0df665",
+          "reason": "RPC も状態を確かめるようになったので、保証しないという但し書きを外し、参加者と状態ごとの拒否の期待を足した。確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        },
+        {
+          "deltaId": "dd7d4af79c9fb4bc73018c0191f13b583662b726c0405de8f899222704c1f143",
+          "reason": "時間帯の形の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "src/app/(main)/sessions/[id]/schedule/timeBlockSchema.ts"
+        },
+        {
+          "deltaId": "e17cd24de4a312582b0a21e489091e139ae80725b8e751796909df6fb4507243",
+          "reason": "時間帯の形が正しくないときの期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261224180000_restrict_schedule_writes_to_rpc.sql"
+        }
+      ],
+      "legacy": []
+    },
+    {
       "base": "28f647e20b02663766017886508e9a05f06e2509",
       "policy": [
         {

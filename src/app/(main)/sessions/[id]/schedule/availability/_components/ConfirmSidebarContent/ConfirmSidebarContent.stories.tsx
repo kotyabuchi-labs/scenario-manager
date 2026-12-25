@@ -155,6 +155,10 @@ export const WithError: Story = {
   args: {
     groups: recommendationGroups,
     selectedTimeBlocks,
-    errorMessage: '候補の取得中にエラーが発生しました。',
+    error: {
+      recommendationId:
+        recommendationGroups[0]?.items[0]?.recommendationId ?? '',
+      message: '過ぎた時間帯は追加できません',
+    },
   },
 };

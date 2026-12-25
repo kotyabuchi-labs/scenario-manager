@@ -1,13 +1,23 @@
-import { isNil } from 'ramda';
+import { isNil, partition } from 'ramda';
 import { ulid } from 'ulid';
+
+import { isSessionManager } from '../../../participantAdapter';
 
 import { ParticipantStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
-import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
+import {
+  buildScheduleMembers,
+  DELETED_USER_NAME,
+} from '@/lib/availability/scheduleMembers';
+import {
+  hasNewPastTimeBlock,
+  PAST_TIME_BLOCK_MESSAGE,
+} from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import {
   camelCaseKeys,
+  camelCaseRows,
   toRecord,
   toRecordArray,
 } from '@/lib/supabase/transform';
@@ -22,61 +32,28 @@ import type {
 
 const logger = getAppLogger(['app', 'sessions', 'availability']);
 
-const THIRTY_MINUTES_MS = 30 * 60 * 1000;
+/**
+ * スケジュールを提出できるか（主催者か、観戦を含む確定した参加者）。
+ * 確認できなかったときは、できないこと（false）と区別して例外を投げる。
+ */
+export const canSubmitAvailability = async (
+  sessionId: string,
+  userId: string,
+): Promise<boolean> => {
+  const supabase = await createDbClient();
+  const [{ data: participant, error }, isManager] = await Promise.all([
+    supabase
+      .from('session_participants')
+      .select('user_id')
+      .eq('session_id', sessionId)
+      .eq('user_id', userId)
+      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+      .maybeSingle(),
+    isSessionManager(sessionId, userId),
+  ]);
 
-const hasThirtyMinuteBoundary = (value: string): boolean => {
-  const time = new Date(value).getTime();
-  return Number.isFinite(time) && time % THIRTY_MINUTES_MS === 0;
-};
-
-const isOverlapping = (
-  a: AvailabilityTimeBlockInput,
-  b: AvailabilityTimeBlockInput,
-): boolean => {
-  const aStart = new Date(a.startAt).getTime();
-  const aEnd = new Date(a.endAt).getTime();
-  const bStart = new Date(b.startAt).getTime();
-  const bEnd = new Date(b.endAt).getTime();
-  return aStart < bEnd && bStart < aEnd;
-};
-
-const validateAvailabilityTimeBlocks = (
-  timeBlocks: AvailabilityTimeBlockInput[],
-): Result<void> => {
-  for (const timeBlock of timeBlocks) {
-    const startMs = new Date(timeBlock.startAt).getTime();
-    const endMs = new Date(timeBlock.endAt).getTime();
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
-      return err(userFacingError('日時形式が不正です'));
-    }
-    if (startMs >= endMs) {
-      return err(
-        userFacingError('開始日時は終了日時より前である必要があります'),
-      );
-    }
-    if (
-      !hasThirtyMinuteBoundary(timeBlock.startAt) ||
-      !hasThirtyMinuteBoundary(timeBlock.endAt)
-    ) {
-      return err(userFacingError('日時は30分単位で指定してください'));
-    }
-  }
-
-  const sorted = [...timeBlocks].sort(
-    (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
-  );
-  for (let index = 1; index < sorted.length; index += 1) {
-    const prev = sorted[index - 1];
-    const current = sorted[index];
-    if (isNil(prev) || isNil(current)) {
-      continue;
-    }
-    if (isOverlapping(prev, current)) {
-      return err(userFacingError('スケジュール同士が重複しています'));
-    }
-  }
-
-  return ok(undefined);
+  if (!isNil(error)) throw new Error(error.message);
+  return !isNil(participant) || isManager;
 };
 
 /**
@@ -113,9 +90,12 @@ export const getAvailabilityWorkspaceData = async (
     ] = await Promise.all([
       supabase
         .from('session_participants')
-        .select('user_id, participant_type')
+        .select('user_id, participant_type, participant_status')
         .eq('session_id', sessionId)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value),
+        .in('participant_status', [
+          ParticipantStatuses.CONFIRMED.value,
+          ParticipantStatuses.WITHDRAWN.value,
+        ]),
       supabase
         .from('session_availability_time_blocks')
         .select('*')
@@ -129,7 +109,7 @@ export const getAvailabilityWorkspaceData = async (
     ]);
 
     if (participantsError) {
-      logger.error`ワークスペース初期データ取得(確定済み参加者)エラー: ${participantsError.message}`;
+      logger.error`ワークスペース初期データ取得(参加者)エラー: ${participantsError.message}`;
       return err(new Error(participantsError.message));
     }
     if (allTimeBlocksError) {
@@ -141,13 +121,17 @@ export const getAvailabilityWorkspaceData = async (
       return err(new Error(confirmedTimeBlocksError.message));
     }
 
-    const confirmedParticipants = participants ?? [];
     const userIds = [
       ...new Set([
         session.created_by_id,
-        ...confirmedParticipants.map((participant) => participant.user_id),
+        ...(participants ?? []).map((participant) => participant.user_id),
       ]),
     ];
+    const [confirmedParticipants, withdrawnParticipants] = partition(
+      ({ participant_status }) =>
+        participant_status === ParticipantStatuses.CONFIRMED.value,
+      participants ?? [],
+    );
     const { data: users, error: usersError } = await supabase
       .from('users')
       .select('user_id, user_name, image')
@@ -162,12 +146,13 @@ export const getAvailabilityWorkspaceData = async (
     const userImages = new Map(
       (users ?? []).map((user) => [user.user_id, user.image]),
     );
+    const userNames = new Map(
+      (users ?? []).map((user) => [user.user_id, user.user_name]),
+    );
     const members = buildScheduleMembers({
       participants: confirmedParticipants,
       hostUserId: session.created_by_id,
-      userNames: new Map(
-        (users ?? []).map((user) => [user.user_id, user.user_name]),
-      ),
+      userNames,
       submittedUserIds: new Set(timeBlocks.map(({ user_id }) => user_id)),
       currentUserId,
     }).map((member) => ({
@@ -203,6 +188,20 @@ export const getAvailabilityWorkspaceData = async (
       }
     }
 
+    // 主催者は参加を辞退しても主催者のままなので、members にいる人は除く
+    const withdrawnMembers = withdrawnParticipants
+      .filter(({ user_id }) => !membersById.has(user_id))
+      .map(({ user_id }) => ({
+        userId: user_id,
+        userName: userNames.get(user_id) ?? DELETED_USER_NAME,
+        image: userImages.get(user_id) ?? null,
+        timeBlocks: timeBlocks
+          .filter((timeBlock) => timeBlock.user_id === user_id)
+          .map((timeBlock) => camelCaseKeys(timeBlock)),
+      }))
+      .filter((member) => member.timeBlocks.length > 0)
+      .sort((a, b) => a.userName.localeCompare(b.userName, 'ja'));
+
     const scenarioRecord = toRecord(session.scenario);
     const minPlaytimeMinutes = isNil(session.scenario)
       ? null
@@ -217,6 +216,7 @@ export const getAvailabilityWorkspaceData = async (
       myAvailabilityTimeBlocks,
       myLastSubmittedAt,
       otherUserAvailabilityTimeBlocks,
+      withdrawnMembers,
       confirmedScheduleTimeBlocks: toRecordArray(confirmedTimeBlocks).map(
         (timeBlock) =>
           camelCaseKeys(
@@ -267,12 +267,20 @@ export const replaceAvailabilityTimeBlocks = async (
   timeBlocks: AvailabilityTimeBlockInput[],
 ): Promise<Result<AvailabilityTimeBlockRow[]>> => {
   try {
-    const validation = validateAvailabilityTimeBlocks(timeBlocks);
-    if (!validation.success) {
-      return err(validation.error);
-    }
-
     const supabase = await createDbClient();
+
+    const { data: saved, error: savedError } = await supabase
+      .from('session_availability_time_blocks')
+      .select('start_at, end_at')
+      .eq('session_id', sessionId)
+      .eq('user_id', userId);
+    if (savedError) {
+      logger.error`提出済みスケジュールの取得エラー: ${savedError.message}`;
+      return err(new Error(savedError.message));
+    }
+    if (hasNewPastTimeBlock(timeBlocks, camelCaseRows(saved))) {
+      return err(userFacingError(PAST_TIME_BLOCK_MESSAGE));
+    }
 
     const timeBlocksPayload = timeBlocks.map((timeBlock) => ({
       availabilityTimeBlockId: ulid(),

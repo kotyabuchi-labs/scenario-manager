@@ -40,9 +40,11 @@ test(
     const oldBlock = /3\/1 .*12:00〜15:00/;
     await expectSelectedBlocks([oldBlock]);
 
+    // Story と同じく、過ぎない日付（来年）を使う。
+    const year = new Date().getFullYear() + 1;
     for (const block of [
-      { start: '2026-03-02T12:00', end: '2026-03-02T14:00' },
-      { start: '2026-03-03T18:00', end: '2026-03-03T20:00' },
+      { start: `${year}-03-02T12:00`, end: `${year}-03-02T14:00` },
+      { start: `${year}-03-03T18:00`, end: `${year}-03-03T20:00` },
     ]) {
       await editor.getByLabel('開始', { exact: true }).fill(block.start);
       await editor.getByLabel('終了', { exact: true }).fill(block.end);

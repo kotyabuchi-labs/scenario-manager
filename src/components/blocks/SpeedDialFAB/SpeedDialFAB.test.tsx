@@ -31,6 +31,8 @@ vi.mock('../FeedbackModal', () => ({
 
 import * as stories from './SpeedDialFAB.stories';
 
+import { LEAVE_REQUEST, LeaveRequest } from '@/lib/leaveGuard';
+
 const { Authenticated, Unauthenticated } = composeStories(stories);
 
 describe('SpeedDialFAB', () => {
@@ -46,6 +48,28 @@ describe('SpeedDialFAB', () => {
       expect(
         screen.getByRole('button', { name: 'メニューを開く' }),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('画面の移動', () => {
+    it('保存していない変更で止められた移動は、確認のあとで行う', async () => {
+      const stopped = vi.fn((event: Event) => event.preventDefault());
+      document.addEventListener(LEAVE_REQUEST, stopped, { once: true });
+      const user = userEvent.setup();
+      render(<Authenticated />);
+      const fab = screen.getByRole('button', { name: 'メニューを開く' });
+      await user.click(fab);
+      await user.click(screen.getByRole('button', { name: 'シナリオ検索' }));
+
+      // 確認を取りやめたときに戻れるよう、隠れない要素にフォーカスがある
+      expect(fab).toHaveFocus();
+      expect(mockPush).not.toHaveBeenCalled();
+
+      const request = stopped.mock.calls[0]?.[0];
+      if (!(request instanceof LeaveRequest))
+        throw new Error('離れる合図が届いていません');
+      request.leave();
+      expect(mockPush).toHaveBeenCalledExactlyOnceWith('/scenarios');
     });
   });
 

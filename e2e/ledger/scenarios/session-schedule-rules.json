@@ -1,0 +1,534 @@
+[
+  {
+    "scenarioId": "session-schedule-rules",
+    "title": "スケジュールの提出と日程の確定の規則",
+    "cases": [
+      {
+        "caseId": "session-schedule-submit",
+        "title": "保存すると、自分のスケジュールだけが送った時間帯に置き換わる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ]
+      },
+      {
+        "caseId": "session-schedule-submit-guest",
+        "title": "ログインしていない呼び出しでは、スケジュールを提出できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.access.submit-requires-login"]
+      },
+      {
+        "caseId": "session-schedule-submit-non-member",
+        "title": "確定した参加者でも主催者でもない利用者は、スケジュールを提出できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.access.submit-member-only"]
+      },
+      {
+        "caseId": "session-schedule-submit-others-denied",
+        "title": "ほかの利用者のスケジュールは、DB を直接呼んでも変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.access.submit-own-only"]
+      },
+      {
+        "caseId": "session-schedule-submit-phase",
+        "title": "日程が確定済みか、募集中・準備中でないセッションには、DB を直接呼んでもスケジュールを提出できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.schedule.access.submit-phase",
+          "sessions.schedule.access.submit-phase-db"
+        ]
+      },
+      {
+        "caseId": "session-schedule-read-guest",
+        "title": "提出されたスケジュールは、ログインしていない呼び出しには返らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.access.submissions-read-guest"]
+      },
+      {
+        "caseId": "session-schedule-read-non-member",
+        "title": "提出されたスケジュールは、参加が確定していない人には返らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.access.submissions-read"]
+      },
+      {
+        "caseId": "session-schedule-withdrawn-kept",
+        "title": "確定した参加者が辞退しても、提出したスケジュールは残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#withdrawFromSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.withdrawn-kept"]
+      },
+      {
+        "caseId": "session-schedule-deleted-with-owner",
+        "title": "セッションか利用者を削除すると、そのスケジュールだけがすべて消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.schedule.cascade.session-deleted",
+          "sessions.schedule.cascade.user-deleted"
+        ]
+      },
+      {
+        "caseId": "session-schedule-confirm-guest",
+        "title": "ログインしていない呼び出しでは、DB を直接呼んでも日程を変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:replace_confirmed_schedule_time_blocks",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.access.confirm-requires-login"]
+      },
+      {
+        "caseId": "session-schedule-confirm-non-manager",
+        "title": "主催者でなければ、DB を直接呼んでも日程を変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:replace_confirmed_schedule_time_blocks",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.schedule.access.confirm-manager-only",
+          "sessions.schedule.access.confirm-manager-only-db"
+        ]
+      },
+      {
+        "caseId": "session-schedule-confirm-phase",
+        "title": "準備中でないセッションの日程は、主催者が DB を直接呼んでも変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:replace_confirmed_schedule_time_blocks",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.schedule.access.confirm-phase",
+          "sessions.schedule.access.confirm-phase-db"
+        ]
+      },
+      {
+        "caseId": "session-schedule-confirm-date",
+        "title": "確定すると、開催日時は最も早い開始になり、確定日時が記録される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.schedule.confirm.date-is-earliest"]
+      },
+      {
+        "caseId": "session-schedule-grid-atomic",
+        "title": "30分単位でない時間帯と、終了が開始より後でない時間帯は、どの経路でも作れず、元の時間帯がすべて残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/availability/actions.ts#saveAvailabilityTimeBlocksAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:replace_confirmed_schedule_time_blocks",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": [
+          "sessions.schedule.slot.thirty-minute-grid",
+          "sessions.schedule.replace.atomic"
+        ]
+      }
+    ]
+  }
+]

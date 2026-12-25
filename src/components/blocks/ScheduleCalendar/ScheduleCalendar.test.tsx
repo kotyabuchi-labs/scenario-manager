@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScheduleCalendar } from './ScheduleCalendar';
 
-const selectedDate = new Date(2026, 11, 6);
+const selectedDate = new Date('2026-12-06T00:00+09:00');
 
 describe('スケジュールカレンダー', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 11, 5, 12));
+    vi.setSystemTime(new Date('2026-12-05T12:00+09:00'));
   });
 
   afterEach(() => {
@@ -107,6 +107,6 @@ describe('スケジュールカレンダー', () => {
     expect(nextDay).toHaveFocus();
 
     await user.keyboard('{Enter}');
-    expect(onSelect).toHaveBeenCalledWith([new Date(2026, 11, 7)]);
+    expect(onSelect).toHaveBeenCalledWith([new Date('2026-12-07T00:00+09:00')]);
   });
 });
