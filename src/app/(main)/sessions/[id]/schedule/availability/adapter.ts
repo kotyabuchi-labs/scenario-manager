@@ -2,6 +2,12 @@ import { isNil, partition } from 'ramda';
 import { ulid } from 'ulid';
 
 import { isSessionManager } from '../../../participantAdapter';
+import {
+  findLastSavedAt,
+  SCHEDULE_CONFLICT_CODE,
+  SCHEDULE_CONFLICT_MESSAGE,
+  toLastSavedAtArgument,
+} from '../scheduleConflict';
 
 import { ParticipantStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
@@ -24,11 +30,11 @@ import {
 import { err, ok, type Result } from '@/types/result';
 
 import type {
-  AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
   AvailabilityTimeBlockWithUser,
   AvailabilityWorkspaceData,
 } from './interface';
+import type { SaveAvailabilityTimeBlocksValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions', 'availability']);
 
@@ -164,7 +170,6 @@ export const getAvailabilityWorkspaceData = async (
     );
     const myAvailabilityTimeBlocks: AvailabilityTimeBlockRow[] = [];
     const otherUserAvailabilityTimeBlocks: AvailabilityTimeBlockWithUser[] = [];
-    let myLastSubmittedAt: AvailabilityTimeBlockRow['updatedAt'] | null = null;
     for (const timeBlock of timeBlocks) {
       const member = membersById.get(timeBlock.user_id);
       if (isNil(member)) continue;
@@ -172,12 +177,6 @@ export const getAvailabilityWorkspaceData = async (
       const block = camelCaseKeys(timeBlock);
       if (member.isCurrentUser) {
         myAvailabilityTimeBlocks.push(block);
-        if (
-          isNil(myLastSubmittedAt) ||
-          Date.parse(block.updatedAt) > Date.parse(myLastSubmittedAt)
-        ) {
-          myLastSubmittedAt = block.updatedAt;
-        }
       } else {
         otherUserAvailabilityTimeBlocks.push({
           ...block,
@@ -214,7 +213,7 @@ export const getAvailabilityWorkspaceData = async (
       currentUserId,
       members,
       myAvailabilityTimeBlocks,
-      myLastSubmittedAt,
+      myLastSubmittedAt: findLastSavedAt(myAvailabilityTimeBlocks),
       otherUserAvailabilityTimeBlocks,
       withdrawnMembers,
       confirmedScheduleTimeBlocks: toRecordArray(confirmedTimeBlocks).map(
@@ -264,22 +263,30 @@ export const hasUserAvailabilitySubmission = async (
 export const replaceAvailabilityTimeBlocks = async (
   sessionId: string,
   userId: string,
-  timeBlocks: AvailabilityTimeBlockInput[],
+  { timeBlocks, lastSavedAt }: SaveAvailabilityTimeBlocksValues,
 ): Promise<Result<AvailabilityTimeBlockRow[]>> => {
   try {
     const supabase = await createDbClient();
 
     const { data: saved, error: savedError } = await supabase
       .from('session_availability_time_blocks')
-      .select('start_at, end_at')
+      .select('start_at, end_at, updated_at')
       .eq('session_id', sessionId)
       .eq('user_id', userId);
     if (savedError) {
       logger.error`提出済みスケジュールの取得エラー: ${savedError.message}`;
       return err(new Error(savedError.message));
     }
-    if (hasNewPastTimeBlock(timeBlocks, camelCaseRows(saved))) {
-      return err(userFacingError(PAST_TIME_BLOCK_MESSAGE));
+    const savedTimeBlocks = camelCaseRows(saved);
+    if (hasNewPastTimeBlock(timeBlocks, savedTimeBlocks)) {
+      // 残していた過ぎた時間帯を、ほかの画面が外していたら、開き直しを案内する
+      return err(
+        userFacingError(
+          findLastSavedAt(savedTimeBlocks) === lastSavedAt
+            ? PAST_TIME_BLOCK_MESSAGE
+            : SCHEDULE_CONFLICT_MESSAGE,
+        ),
+      );
     }
 
     const timeBlocksPayload = timeBlocks.map((timeBlock) => ({
@@ -294,9 +301,13 @@ export const replaceAvailabilityTimeBlocks = async (
         p_session_id: sessionId,
         p_user_id: userId,
         p_time_blocks: timeBlocksPayload,
+        p_last_saved_at: toLastSavedAtArgument(lastSavedAt),
       },
     );
 
+    if (error?.code === SCHEDULE_CONFLICT_CODE) {
+      return err(userFacingError(SCHEDULE_CONFLICT_MESSAGE));
+    }
     if (error) {
       logger.error`スケジュール置換RPCエラー: ${error.message}`;
       return err(new Error(error.message));

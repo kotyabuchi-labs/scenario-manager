@@ -14,6 +14,7 @@ import {
   PENDING,
   PLAYER,
   SPECTATOR,
+  SUBMITTED_AT,
   sessionId,
   submittedByAll,
   toUtc,
@@ -323,6 +324,7 @@ describe('提出画面と確定画面に共通の表示と操作', () => {
             { startAt: toUtc('12-12T08:00'), endAt: toUtc('12-12T10:00') },
             { startAt: toUtc('12-13T00:00'), endAt: toUtc('12-13T02:00') },
           ],
+          lastSavedAt: SUBMITTED_AT,
         });
 
         await openSchedulePage('confirm', {

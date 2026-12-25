@@ -17,6 +17,7 @@ import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { getPageViewerId } from '@/lib/pageViewerId';
 
 import type { AvailabilityTimeBlockInput } from '../availability/interface';
+import type { LastSavedAt } from '../scheduleConflict';
 
 export const metadata = {
   title: '日程確定',
@@ -78,9 +79,10 @@ export default async function ScheduleConfirmPage({
 
   async function confirmTimeBlocksServerAction(
     timeBlocks: AvailabilityTimeBlockInput[],
+    lastSavedAt: LastSavedAt,
   ) {
     'use server';
-    return confirmScheduleTimeBlocksAction(id, { timeBlocks });
+    return confirmScheduleTimeBlocksAction(id, { timeBlocks, lastSavedAt });
   }
 
   return (

@@ -18,6 +18,7 @@ vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 const SESSION_ID = '01JSXSXN000000000000000001';
 const HOST = 'id-host';
 const MINUTE = 60_000;
+const SAVED_AT = '2026-12-08T03:00:00+00:00';
 
 const rpc = vi.fn();
 
@@ -44,6 +45,7 @@ const toRow = (slot: Slot) => ({
   // DB は UTC の +00:00 の形で返す
   start_at: new Date(block(slot).startAt).toISOString().replace('Z', '+00:00'),
   end_at: new Date(block(slot).endAt).toISOString().replace('Z', '+00:00'),
+  updated_at: SAVED_AT,
 });
 
 const createDb = ({
@@ -79,14 +81,29 @@ const createDb = ({
   } as unknown as Awaited<ReturnType<typeof createDbClient>>;
 };
 
-const mockDb = (options?: DbOptions) =>
-  vi.mocked(createDbClient).mockResolvedValue(createDb(options));
+/** 画面を開いたときの保存日時。mockDb で、いまの DB に合わせる */
+const opened: Record<'submit' | 'confirm', string | null> = {
+  submit: null,
+  confirm: null,
+};
+
+const mockDb = (options: DbOptions = {}) => {
+  opened.submit = options.submitted ? SAVED_AT : null;
+  opened.confirm = options.confirmed ? SAVED_AT : null;
+  return vi.mocked(createDbClient).mockResolvedValue(createDb(options));
+};
 
 const operations = {
   submit: (timeBlocks: AvailabilityTimeBlockInput[]) =>
-    saveAvailabilityTimeBlocksAction(SESSION_ID, { timeBlocks }),
+    saveAvailabilityTimeBlocksAction(SESSION_ID, {
+      timeBlocks,
+      lastSavedAt: opened.submit,
+    }),
   confirm: (timeBlocks: AvailabilityTimeBlockInput[]) =>
-    confirmScheduleTimeBlocksAction(SESSION_ID, { timeBlocks }),
+    confirmScheduleTimeBlocksAction(SESSION_ID, {
+      timeBlocks,
+      lastSavedAt: opened.confirm,
+    }),
 };
 const both = Object.values(operations);
 
@@ -254,6 +271,20 @@ describe('スケジュールの提出と日程の確定で受け付けない時�
       }
     },
   );
+
+  it('残していた過ぎた時間帯が、ほかの画面で外されていたら、開き直しを案内する', async () => {
+    const past: Slot = ['09T19:00', '09T22:00'];
+    const later: Slot = ['12T19:00', '12T22:00'];
+    for (const operate of both) {
+      mockDb({ submitted: [later], confirmed: [later] });
+      opened.submit = opened.confirm = '2026-12-07T03:00:00+00:00';
+      await expectRejected(
+        operate,
+        [block(past), block(later)],
+        'ほかの画面で先に保存されています。ページを開き直して、最新の内容を確かめてください',
+      );
+    }
+  });
 
   it(
     'スケジュールは100件まで受け付け、101件は拒否する',

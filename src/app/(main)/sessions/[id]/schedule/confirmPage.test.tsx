@@ -45,6 +45,17 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const confirmAction = vi.mocked(confirmScheduleTimeBlocksAction);
 
+const CONFIRMED_ROW = {
+  gameScheduleTimeBlockId: 'confirmed',
+  sessionId,
+  startAt: toUtc('12-12T19:00'),
+  endAt: toUtc('12-12T20:00'),
+  blockOrder: 1,
+  createdBy: HOST,
+  createdAt: toUtc('12-10T12:00'),
+  updatedAt: toUtc('12-10T12:00'),
+};
+
 const open = (options?: Parameters<typeof openSchedulePage>[1]) =>
   openSchedulePage('confirm', options);
 
@@ -391,7 +402,7 @@ describe('日程の確定画面の操作', () => {
     },
     async () => {
       const user = userEvent.setup();
-      confirmAction.mockResolvedValue(ok([]));
+      confirmAction.mockResolvedValue(ok([CONFIRMED_ROW]));
       await open({ minPlaytime: 180 });
       await addTimeBlock('12-12T19:00', '12-12T20:00');
       expect(await actionBar().findByText('時間不足')).toBeVisible();
@@ -405,7 +416,18 @@ describe('日程の確定画面の操作', () => {
         timeBlocks: [
           { startAt: toUtc('12-12T19:00'), endAt: toUtc('12-12T20:00') },
         ],
+        lastSavedAt: null,
       });
+
+      // 続けて確定するときは、いまの確定を最後の保存として送る
+      await waitFor(() => expect(confirmButton()).toBeEnabled());
+      await user.click(confirmButton());
+      await waitFor(() =>
+        expect(confirmAction).toHaveBeenLastCalledWith(
+          sessionId,
+          expect.objectContaining({ lastSavedAt: CONFIRMED_ROW.updatedAt }),
+        ),
+      );
     },
   );
 

@@ -98,6 +98,42 @@ test(
       );
     });
 
+    await test.step('カードのタイトル以外の、日付・人数・行動の案内を押しても詳細へのリンクになる', async () => {
+      const card = unscheduled
+        .getByRole('article')
+        .filter({ has: linkTo(page, `/sessions/${libraryId}`) });
+      for (const part of [
+        card.getByText('未定', { exact: true }),
+        card.getByText('1 / 5人'),
+        card.getByText('申請を確認', { exact: true }),
+      ]) {
+        // Story の中では画面を移れないので、押したリンクの行き先を読む
+        const pressed = page.evaluate(
+          () =>
+            new Promise<string | undefined>((resolve) =>
+              window.addEventListener(
+                'click',
+                (event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const { target } = event;
+                  resolve(
+                    target instanceof Element
+                      ? target.closest('a')?.pathname
+                      : undefined,
+                  );
+                },
+                { capture: true, once: true },
+              ),
+            ),
+        );
+        const box = await part.boundingBox();
+        if (!box) throw new Error('カードの中の表示がありません');
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        expect(await pressed).toBe(`/sessions/${libraryId}`);
+      }
+    });
+
     await test.step('参加予定の「もっと見る」で続きを読み込む', async () => {
       await expect(linkTo(scheduled, `/sessions/${harborId}`)).toHaveCount(0);
       await scheduled.getByRole('button', { name: 'もっと見る' }).click();
@@ -225,6 +261,40 @@ test(
     const entry = linkTo(monthCalendar(page), `/sessions/${starryId}?`);
     await expect(entry).toHaveCount(1);
     await expect(entry).toBeVisible();
+
+    await test.step('7列のマスの代わりに、日程か出したスケジュールがある日だけが日付の順に並ぶ', async () => {
+      const calendar = monthCalendar(page);
+      const days = calendar.getByRole('list', { name: '日ごとの予定' });
+      await calendar
+        .getByRole('switch', { name: '出したスケジュールを重ねる' })
+        .press('Space');
+      await expect(calendar.getByRole('table')).toHaveCount(0);
+      await expect
+        .poll(() =>
+          days
+            .locator(':scope > li > time')
+            .evaluateAll((dates) =>
+              dates.map((date) => date.getAttribute('datetime')),
+            ),
+        )
+        .toEqual([
+          '2026-11-01',
+          '2026-11-03',
+          '2026-11-08',
+          '2026-11-14',
+          '2026-11-15',
+        ]);
+    });
+
+    await test.step('「この月のセッション」には「日程調整・募集中」の組だけが出る', async () => {
+      const monthSessions = page.getByRole('complementary', {
+        name: 'この月のセッション',
+      });
+      await expect(monthSessions.getByRole('region')).toHaveCount(1);
+      await expect(
+        monthSessions.getByRole('region', { name: '日程調整・募集中' }),
+      ).toBeVisible();
+    });
   },
 );
 

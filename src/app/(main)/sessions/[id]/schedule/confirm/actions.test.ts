@@ -39,6 +39,7 @@ const input: ConfirmScheduleTimeBlocksValues = {
       endAt: '2026-11-15T11:00:00+09:00',
     },
   ],
+  lastSavedAt: null,
 };
 
 describe('confirmScheduleTimeBlocksActionのエラー返却形', () => {

@@ -140,6 +140,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
+          "sessions.list.sync.after-confirm-date",
           "sessions.schedule.confirm.detail-reflect",
           "sessions.schedule.confirm.replace",
           "sessions.schedule.confirm.save-persists"
@@ -547,6 +548,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
+          "sessions.list.sync.after-submit-availability",
           "sessions.schedule.submit.empty-is-unsubmitted",
           "sessions.schedule.submit.reflected-on-confirm",
           "sessions.schedule.submit.save-persists",

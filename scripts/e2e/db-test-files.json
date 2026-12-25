@@ -296,6 +296,10 @@
       "reason": "createDbClientを表の行だけを持つ代わりに差し替え、日程の2画面を開ける人と取得の失敗の表示を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/schedule/scheduleConflict.test.tsx",
+      "reason": "createDbClientを表の行だけを持つ代わりに差し替え、保存のRPCが競合を返したときの、提出と確定の画面の案内を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/schedule/submitPage.test.tsx",
       "reason": "createDbClientを表の行だけを持つ代わりに差し替え、スケジュールの提出画面の操作と表示を検証する。"
     },

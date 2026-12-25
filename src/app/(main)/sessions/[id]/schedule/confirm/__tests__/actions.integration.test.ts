@@ -40,6 +40,7 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
               () =>
                 confirmScheduleTimeBlocksAction(sessionId, {
                   timeBlocks: blocks,
+                  lastSavedAt: null,
                 }),
             );
             expect(result.success).toBe(true);
@@ -108,6 +109,7 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
                     fixture.session.timeBlock,
                     [2, 3],
                   ),
+                  lastSavedAt: before.blocks[0]?.updated_at ?? null,
                 }),
             );
             expect(result.success).toBe(false);
@@ -180,6 +182,7 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
               () =>
                 confirmScheduleTimeBlocksAction(fixture.session.sessionId, {
                   timeBlocks: invalid,
+                  lastSavedAt: before.blocks[0]?.updated_at ?? null,
                 }),
             );
             expect(result.success).toBe(false);
