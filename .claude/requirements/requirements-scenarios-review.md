@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: profile-mock-redesign（9934d3bf）、session-history-mock-redesign（2cea1c3b）
+- 関連する計画: profile-mock-redesign（9934d3bf）、session-history-mock-redesign（2cea1c3b）、scenario-review-post（fa4e55bf）
 
 ## 1. 目的
 
@@ -41,6 +41,10 @@
   kind: authorization
   status: active
   statement: ログイン済みの利用者が、他の利用者のレビューを編集または削除しようとすると、DB を直接呼んだ場合も拒否され、そのレビューは変わらない
+- id: scenarios.review.access.session-link
+  kind: authorization
+  status: active
+  statement: レビューに結び付けられるセッションは、投稿者が GM か、PL として参加が確定している、そのシナリオの完了したセッションだけ。それ以外のセッションに結び付けた投稿や、あとからの結び付けの変更は、DB を直接呼んだ場合も拒否され、保存されない
 - id: scenarios.review.access.edit-entry-own-only
   kind: behavior
   status: active
@@ -241,6 +245,10 @@
   kind: behavior
   status: active
   statement: 高評価順か低評価順で並べているときに投稿すると、並び順が新着順に変わり、自分のレビューが先頭に表示される
+- id: scenarios.review.post.from-session
+  kind: behavior
+  status: active
+  statement: 履歴の詳細から投稿したレビューは、投稿者がそのセッションの GM か確定した PL なら、そのセッションに結び付く。作成しただけの人と観戦した人のレビューは、セッションに結び付かない
 - id: scenarios.review.post.persists
   kind: behavior
   status: active

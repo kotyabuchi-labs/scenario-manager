@@ -29,7 +29,9 @@ type ReviewCardHeader =
       kind: 'scenario';
       scenario: Pick<ScenarioRow, 'scenarioId' | 'name'> | null;
       role: ReviewRole;
-    };
+    }
+  /** 投稿した本人だけに見せる、自分のレビュー */
+  | { kind: 'own' };
 
 type ReviewCardProps = {
   header: ReviewCardHeader;
@@ -88,11 +90,41 @@ export const ReviewCard = ({
                 : `${header.user.nickname}さんのレビュー`,
             }
           : {})}
+        {...(header.kind === 'own' ? { 'aria-label': 'あなたのレビュー' } : {})}
       >
-        <div className={styles.reviewCard_header}>
-          {header.kind === 'author' ? (
+        <div
+          className={styles.reviewCard_header({
+            singleLine: header.kind !== 'scenario',
+          })}
+        >
+          {header.kind === 'scenario' ? (
+            <div className={styles.reviewCard_scenario}>
+              {isNil(header.scenario) ? (
+                <span className={styles.reviewCard_title}>
+                  シナリオ情報なし
+                </span>
+              ) : (
+                <Link
+                  href={`/scenarios/${header.scenario.scenarioId}`}
+                  className={`group ${styles.reviewCard_title}`}
+                >
+                  <span className={underlineLabel}>{header.scenario.name}</span>
+                </Link>
+              )}
+              <p className={styles.reviewCard_meta}>
+                {!isNil(header.role)
+                  ? `${REVIEW_ROLE_LABELS[header.role]}・`
+                  : null}
+                {postedDate}
+              </p>
+            </div>
+          ) : (
             <div className={styles.reviewCard_author}>
-              {!isHidden ? (
+              {header.kind === 'own' ? (
+                <span className={styles.reviewCard_meta}>
+                  あなたのレビュー・シナリオの詳細に公開中
+                </span>
+              ) : !isHidden ? (
                 <>
                   <Avatar
                     src={header.user.image ?? ''}
@@ -116,7 +148,7 @@ export const ReviewCard = ({
                   <span className={styles.reviewCard_meta}>{postedDate}</span>
                 </>
               ) : null}
-              {!isOwn && onToggleHidden ? (
+              {header.kind === 'author' && !isOwn && onToggleHidden ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -161,27 +193,6 @@ export const ReviewCard = ({
                   </Button>
                 </div>
               ) : null}
-            </div>
-          ) : (
-            <div className={styles.reviewCard_scenario}>
-              {isNil(header.scenario) ? (
-                <span className={styles.reviewCard_title}>
-                  シナリオ情報なし
-                </span>
-              ) : (
-                <Link
-                  href={`/scenarios/${header.scenario.scenarioId}`}
-                  className={`group ${styles.reviewCard_title}`}
-                >
-                  <span className={underlineLabel}>{header.scenario.name}</span>
-                </Link>
-              )}
-              <p className={styles.reviewCard_meta}>
-                {!isNil(header.role)
-                  ? `${REVIEW_ROLE_LABELS[header.role]}・`
-                  : null}
-                {postedDate}
-              </p>
             </div>
           )}
           {!isNil(rating) ? (

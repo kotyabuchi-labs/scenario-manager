@@ -72,10 +72,16 @@ type ReviewTarget = {
   userReviewId: string;
 };
 
-/** シナリオの詳細と、書いた人のページに出ているレビューを読み直す。 */
+type NewReviewTarget = ReviewTarget & {
+  /** 遊んだセッション。結び付けられるかは DB が確かめる */
+  sessionId?: string | undefined;
+};
+
+/** シナリオの詳細・書いた人のページ・過去のセッションに出ているレビューを読み直す。 */
 const revalidateReviewPages = (scenarioId: string, userId: string) => {
   revalidatePath(`/scenarios/${scenarioId}`);
   revalidatePath(`/users/${userId}`);
+  revalidatePath('/(main)/sessions/history/[id]', 'page');
 };
 
 /** 評価の範囲と文字数を確かめる。画面の検証を通らない入力は、直せる理由を返す。 */
@@ -93,7 +99,7 @@ const parseReview = (input: ReviewFormInput) => {
  * ID は、保存を待たずに表示したレビューと同じものにするため、画面で採番する。
  */
 export const createReviewAction = async (
-  { scenarioId, userReviewId }: ReviewTarget,
+  { scenarioId, userReviewId, sessionId }: NewReviewTarget,
   input: ReviewFormInput,
   isPlayedMarked: boolean,
 ): Promise<Result<void, SaveFailure>> => {
@@ -110,6 +116,7 @@ export const createReviewAction = async (
     ...review.data,
     scenarioId,
     userReviewId,
+    sessionId,
     isPlayedMarked,
   });
   if (!result.success) {

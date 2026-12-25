@@ -1,7 +1,10 @@
 import type { ParticipantRole } from '@/components/blocks/ParticipantRoleBadge/labels';
 import type { SessionPhases } from '@/db/enum';
 import type { SessionScheduleRow } from '@/lib/sessionSchedule';
-import type { ScenarioDetail } from '../../../scenarios/[id]/interface';
+import type {
+  ScenarioDetail,
+  UserReview,
+} from '../../../scenarios/[id]/interface';
 import type { HistorySession, SessionDetail, User } from '../../interface';
 
 type EndedPhase = Extract<
@@ -23,6 +26,15 @@ type ConfirmedParticipant = Pick<User, 'userId' | 'image'> &
     nickname: NonNullable<User['nickname']>;
   };
 
+type OwnScenarioReview = {
+  /** まだ投稿していないときは null */
+  review: UserReview | null;
+  /** 読み込めなかったときは null */
+  isPlayed: boolean | null;
+  /** 投稿に結び付けるセッション。GM と PL のどちらでもない人（作成しただけの人・観戦した人）では undefined */
+  sessionId: SessionDetail['gameSessionId'] | undefined;
+};
+
 type EndedSessionView = Pick<
   SessionDetail,
   'gameSessionId' | 'sessionName' | 'completedAt'
@@ -37,6 +49,8 @@ type EndedSessionView = Pick<
   participants: ConfirmedParticipant[];
   viewerRole: ParticipantRole | null;
   currentUserId: User['userId'] | null;
+  /** 自分のレビュー。書けない人とセッションでは null、読み込めなかったときは unavailable */
+  ownReview: OwnScenarioReview | 'unavailable' | null;
 };
 
-export type { EndedSessionView };
+export type { EndedSessionView, OwnScenarioReview };

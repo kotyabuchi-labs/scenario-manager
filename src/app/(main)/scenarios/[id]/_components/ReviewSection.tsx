@@ -11,15 +11,17 @@ import {
 import { isNil } from 'ramda';
 
 import { REVIEW_SORT_OPTIONS } from '../interface';
-import { PlayedConfirmDialog } from './PlayedConfirmDialog';
 import { ReviewFormDialog } from './ReviewFormDialog';
 import { SectionLoadError } from './SectionLoadError';
 import * as styles from './styles';
-import { useOwnReview } from './useOwnReview';
 import { useScenarioReviews } from './useScenarioReviews';
 
-import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { ReviewCard } from '@/components/blocks/ReviewCard';
+import {
+  DeleteReviewDialog,
+  PlayedConfirmDialog,
+  useOwnReview,
+} from '@/components/blocks/ReviewEditor';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select';
@@ -383,16 +385,10 @@ export const ReviewSection = ({
         onClose={() => backToForm()}
         onPost={(isPlayedMarked) => post(isPlayedMarked)}
       />
-      <ConfirmDialog
-        tone="negative"
+      <DeleteReviewDialog
         open={dialog?.type === 'delete'}
-        onOpenChange={(details) => {
-          if (!details.open) closeDialog();
-        }}
-        title="レビューを削除しますか？"
-        description="削除したレビューは元に戻せません。"
-        confirmLabel="削除する"
-        onConfirm={handleDelete}
+        onClose={() => closeDialog()}
+        onDelete={handleDelete}
         onExitComplete={handleDeleteDialogClosed}
       />
     </div>

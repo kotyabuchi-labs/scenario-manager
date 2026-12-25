@@ -1,13 +1,13 @@
 import { isNil } from 'ramda';
 
 import {
+  getOwnReview,
   getScenarioDetail,
   getScenarioPlayedCount,
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
   getUserScenarioPreference,
-  hasPostedReview,
 } from './adapter';
 import { canEditScenario } from './canEditScenario';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
@@ -87,10 +87,13 @@ export const getScenarioDetailViewModel = async (
       isFavorite = null;
       isPlayed = null;
     }
-    hasOwnReview = valueOrNull(
-      await hasPostedReview(id, currentUserId),
-      '自分のレビュー',
-    );
+    const ownReviewResult = await getOwnReview(id, currentUserId);
+    if (ownReviewResult.success) {
+      hasOwnReview = !isNil(ownReviewResult.data);
+    } else {
+      logger.error`シナリオ詳細の自分のレビューを取得できませんでした: ${ownReviewResult.error}`;
+      hasOwnReview = null;
+    }
   }
 
   const sessions = valueOrNull(sessionsResult, '関連セッション');

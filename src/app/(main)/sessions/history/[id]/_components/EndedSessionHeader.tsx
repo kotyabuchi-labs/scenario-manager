@@ -14,6 +14,7 @@ import { formatCompactDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { systemColorStyle } from '@/lib/systemColor';
 
+import type { RefObject } from 'react';
 import type { EndedSessionView } from '../interface';
 
 type EndedSessionHeaderProps = {
@@ -26,11 +27,13 @@ type EndedSessionHeaderProps = {
     | 'gm'
     | 'completedAt'
   >;
+  titleRef?: RefObject<HTMLHeadingElement | null>;
 };
 
 /** 状態、閲覧者の役割、GM とシナリオへのリンクを見出しに添える。 */
 export const EndedSessionHeader = ({
   view: { sessionName, sessionPhase, scenario, viewerRole, gm, completedAt },
+  titleRef,
 }: EndedSessionHeaderProps) => {
   const system = scenario?.system;
   const completedOn =
@@ -59,7 +62,7 @@ export const EndedSessionHeader = ({
           </Badge>
         ) : null}
       </div>
-      <h1 tabIndex={-1} className={browseDetailTitle}>
+      <h1 ref={titleRef} tabIndex={-1} className={browseDetailTitle}>
         {sessionName || scenario?.name || '無題のセッション'}
       </h1>
       <div className={styles.endedHeader_meta}>

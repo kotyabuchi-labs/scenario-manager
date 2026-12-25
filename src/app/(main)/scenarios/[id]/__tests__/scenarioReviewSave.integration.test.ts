@@ -52,7 +52,7 @@ const TOO_LONG = 'あ'.repeat(2001);
 const LONGEST = 'あ'.repeat(2000);
 
 /** 確定した参加者が、1つだけ投稿していない状態。 */
-const SEEDS: ScenarioSeed[] = [
+const SEEDS: [ScenarioSeed, ScenarioSeed] = [
   {
     name: '投稿済み',
     likedBy: ['confirmed-player'],
@@ -65,6 +65,68 @@ const SEEDS: ScenarioSeed[] = [
     name: '未投稿',
     likedBy: ['confirmed-player'],
     reviews: [{ user: 'keeper-only', rating: 5 }],
+  },
+];
+
+const KEEPER = {
+  user: 'keeper-only',
+  type: 'KEEPER',
+  status: 'CONFIRMED',
+} as const;
+const PLAYER = {
+  user: 'confirmed-player',
+  type: 'PLAYER',
+  status: 'CONFIRMED',
+} as const;
+const [POSTED_SEED, UNPOSTED_SEED] = SEEDS;
+const COMPLETED = { session_phase: 'COMPLETED' } as const;
+
+/** 確定した参加者から見た関わり方の違うセッションを、2つのシナリオに置いた状態。 */
+const SESSION_SEEDS: ScenarioSeed[] = [
+  {
+    ...POSTED_SEED,
+    sessions: [
+      {
+        ...COMPLETED,
+        session_name: 'ほかのシナリオの卓',
+        participants: [KEEPER, PLAYER],
+      },
+    ],
+  },
+  {
+    ...UNPOSTED_SEED,
+    sessions: [
+      {
+        ...COMPLETED,
+        session_name: 'PLで遊んだ卓',
+        participants: [KEEPER, PLAYER],
+      },
+      {
+        ...COMPLETED,
+        session_name: 'GMをした卓',
+        participants: [{ ...PLAYER, type: 'KEEPER' }],
+      },
+      {
+        ...COMPLETED,
+        session_name: '観戦した卓',
+        participants: [KEEPER, { ...PLAYER, type: 'SPECTATOR' }],
+      },
+      {
+        ...COMPLETED,
+        session_name: '申請のままの卓',
+        participants: [KEEPER, { ...PLAYER, status: 'PENDING' }],
+      },
+      {
+        ...COMPLETED,
+        session_name: '参加していない卓',
+        participants: [KEEPER],
+      },
+      {
+        session_name: '進行中の卓',
+        session_phase: 'IN_PROGRESS',
+        participants: [KEEPER, PLAYER],
+      },
+    ],
   },
 ];
 
@@ -274,6 +336,112 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
           expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, CREATE, 'atomicity');
           completeIntegrationCheck(evidence, RPC, 'atomicity');
+        },
+      );
+    },
+  );
+
+  test(
+    'レビューは、GM か PL として遊び終えた、そのシナリオのセッションにだけ結び付けられる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-review-session-link',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'confirmed-player' }],
+        SESSION_SEEDS,
+        async (fixture, evidence) => {
+          const { playerId, unposted, run, client, recordReview } =
+            await openSeeds(fixture, 'confirmed-player');
+          const sessionIdOf = (name: string) => {
+            const sessionId = fixture.search.sessionIdByName.get(name);
+            if (isNil(sessionId)) throw new Error(`${name}がありません`);
+            return sessionId;
+          };
+          const before = await readSaved(unposted);
+          const refused = [
+            '観戦した卓',
+            '申請のままの卓',
+            '参加していない卓',
+            '進行中の卓',
+            'ほかのシナリオの卓',
+          ].map(sessionIdOf);
+          for (const sessionId of refused) {
+            const target = { scenarioId: unposted, userReviewId: ulid() };
+            expect(
+              await run(() =>
+                createReviewAction(
+                  { ...target, sessionId },
+                  { rating: 3 },
+                  true,
+                ),
+              ),
+            ).toEqual(SAVE_FAILED);
+            const { error } = await client.rpc('create_review', {
+              p_user_review_id: target.userReviewId,
+              p_scenario_id: unposted,
+              p_mark_played: true,
+              p_session_id: sessionId,
+            });
+            expect(error?.code).toBe('42501');
+          }
+          expect(await readSaved(unposted)).toEqual(before);
+          expect(revalidatePath).not.toHaveBeenCalled();
+
+          for (const [name, role] of [
+            ['PLで遊んだ卓', 'PL'],
+            ['GMをした卓', 'GM'],
+          ] as const) {
+            const sessionId = sessionIdOf(name);
+            const target = { scenarioId: unposted, userReviewId: ulid() };
+            const record = await recordReview(target.userReviewId, unposted);
+            expect(
+              await run(() =>
+                createReviewAction(
+                  { ...target, sessionId },
+                  { rating: 3 },
+                  false,
+                ),
+              ),
+            ).toEqual(SAVED);
+            await record();
+            expect(revalidatePath).toHaveBeenCalledWith(
+              '/(main)/sessions/history/[id]',
+              'page',
+            );
+            const { reviewPage } = await openDetail(
+              fixture,
+              'confirmed-player',
+              '未投稿',
+            );
+            expect(
+              reviewPage?.reviews.find(({ userId }) => userId === playerId),
+            ).toMatchObject({ sessionId, role });
+
+            // あとから、遊び終えていないセッションやほかのシナリオに付け替えられない。
+            const saved = await readSaved(unposted);
+            for (const values of [
+              ...refused.map((session_id) => ({ session_id })),
+              { scenario_id: scenarioIdOf(fixture, '投稿済み') },
+            ]) {
+              const { error } = await client
+                .from('user_reviews')
+                .update(values)
+                .eq('user_review_id', target.userReviewId);
+              expect(error?.code).toBe('42501');
+            }
+            expect(await readSaved(unposted)).toEqual(saved);
+            expect(await run(() => deleteReviewAction(target))).toEqual(SAVED);
+          }
+          completeIntegrationCheck(evidence, CREATE, 'authorization');
+          completeIntegrationCheck(evidence, RPC, 'authorization');
         },
       );
     },

@@ -1,15 +1,15 @@
 import { fn } from 'storybook/test';
 
-import { PlayedConfirmDialog } from './PlayedConfirmDialog';
+import { DeleteReviewDialog } from './DeleteReviewDialog';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Scenarios/詳細/Components/PlayedConfirmDialog',
-  component: PlayedConfirmDialog,
+  title: 'Blocks/DeleteReviewDialog',
+  component: DeleteReviewDialog,
   parameters: { layout: 'fullscreen' },
-  args: { open: true, onClose: fn(), onPost: fn() },
-} satisfies Meta<typeof PlayedConfirmDialog>;
+  args: { open: true, onClose: fn(), onDelete: fn(), onExitComplete: fn() },
+} satisfies Meta<typeof DeleteReviewDialog>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

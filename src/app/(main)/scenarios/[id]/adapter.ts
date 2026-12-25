@@ -28,7 +28,7 @@ const logger = getAppLogger(['app', 'scenarios']);
 
 type CreateReviewInput = ReviewFormValues &
   Pick<UserReview, 'userReviewId' | 'scenarioId'> & {
-    sessionId?: string;
+    sessionId?: string | undefined;
     isPlayedMarked: boolean;
   };
 
@@ -180,20 +180,21 @@ export const getScenarioReviews = async (
   }
 };
 
-/** 利用者が、そのシナリオのレビューを投稿済みかを調べる。 */
-export const hasPostedReview = async (
+/** 利用者がシナリオに投稿したレビュー。投稿していなければ null を返す。 */
+export const getOwnReview = async (
   scenarioId: string,
   userId: string,
-): Promise<Result<boolean>> => {
+): Promise<Result<UserReview | null>> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
       .from('user_reviews')
-      .select('user_review_id')
+      .select('*')
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId)
       .maybeSingle();
-    return isNil(error) ? ok(!isNil(data)) : err(new Error(error.message));
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok(isNil(data) ? null : camelCaseKeys(data));
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
