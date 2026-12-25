@@ -21,6 +21,7 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 
 - 確かめなくてよい呼び出し: 標準 lib の計算だけの型（`Math`・`URL`・`Date`・`Array` など。宣言が標準 lib にあるものだけ）、`useState`・`useOptimistic`・`setX` にその場の関数を渡す呼び出し、`preventDefault`・`stopPropagation`、`next/navigation` の `unstable_rethrow`（redirect の合図を投げ直すだけ）、`useRef` の DOM 要素の `focus`・`blur`、react-hook-form の `register('名前')` が渡す `onChange`（`register` に第2引数を渡したときは、独自の処理を足せるので未解決のまま）、jotai の書き込み atom のセッター（`atom(null, その場の関数)` で、相手が primitive atom のとき）。同じ名前を自作の型に置いても許さない。
 - nuqs の `useQueryState`・`useQueryStates` のセッターはローカルの状態として扱う。`shallow: false` でも同じで、URL の検索パラメーターを変えて同じページの Server Component を描き直すだけで、pathname も Action も変わらない。
+- TanStack Query の `useQuery`・`useInfiniteQuery` の戻り値から分割代入した `refetch`・`fetchNextPage` は、画面に出している取得をやり直す・続けるだけなので、`invalidateQueries` と同じく到達先を持たないものとして扱う。戻り値を変数に置いて `query.refetch()` と呼ぶ形は未解決のまま。
 - `error.tsx`・`global-error.tsx` の `retry`（`reset` はサーバーから取り直さないので扱わない）、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
 - 同じプロジェクトのフックの戻り値（return が1つの object literal で、spread・計算キーが無いもの）、`useCallback`・`useEffectEvent` に渡したその場の関数。
 - 同じファイルの export しない補助関数の引数の呼び出し。参照がすべてそのファイルの直接の呼び出しで、引数が書き換えられないときだけ。UI は呼び出しごとに、その呼び出しが渡したその場の関数だけをたどる（全呼び出し元の和集合にはしない）。core は全呼び出し元がその場の関数を渡すときだけ診断を出さず、引数に渡した関数参照への辺は残す。
@@ -50,7 +51,7 @@ UI 台帳は v1 から一度だけ移行し、その記録を `surface-migration
 - 保存するUI不足は `H` と完全一致させ、解消済みキーは `O − H` として記録した。
 - coreの `pending-baseline.json` とUI不足は分ける。UI不足を既存exceptionへ移しても、UI側の増加検査からは除外しない。
 
-保存先は `surface-pending.json` / `surface-migration.json`（抽出した目録はコミットしない）。あわせて登録済みtestの本文fingerprintを `legacy-tests.generated.json` へ同期する。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。無条件のv2初期化経路はない。
+保存先は `surface-pending.json` / `surface-migration.json`（抽出した目録はコミットしない）。あわせて登録済みtestの本文fingerprintを当時の目録（`legacy-tests.generated.json`。今は消して `test-registrations.generated.json` に移した）へ同期した。HEAD・作業ツリー・再列挙の未登録test、setup、groupは完全一致し、登録済みtestもfingerprint以外のidentityを保持する必要がある。後者の移行史は導入後に再生成しない。無条件のv2初期化経路はない。
 
 初回公開のevent baseに台帳がない場合は、既存M1の外部bootstrap承認に加え、固定v1祖先がHEADの祖先であることを確認する。承認値を移行ファイルに書いて代用できない。この初回取り込みでは固定祖先を保持する必要がある。通常v2の比較やdispatchから初期化経路へ戻ることはできない。
 

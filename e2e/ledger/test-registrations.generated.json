@@ -8967,6 +8967,23 @@
     {
       "file": ".storybook/tests/scenario-detail-operations.spec.ts",
       "titlePath": [
+        "シナリオのレビューの続きを読み込み、失敗してももう一度読み込める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオのレビューの続きを読み込み、失敗してももう一度読み込める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2af383af31acd0e21de9a8094b2ef2a0ba6c0be4e0606c1c4d23aea66902a848",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-review-load-more",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-detail-operations.spec.ts",
+      "titlePath": [
         "シナリオ詳細のレビューを並べ替え、ネタバレを開き、投稿者のページへ進める"
       ],
       "project": "",

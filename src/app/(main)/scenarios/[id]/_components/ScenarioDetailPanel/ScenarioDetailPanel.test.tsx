@@ -14,7 +14,7 @@ import {
 } from '../../sections';
 import {
   reviewFixture,
-  reviewFixtures,
+  reviewPageOf,
   scenarioFixture,
   sessionFixtures,
   videoFixture,
@@ -62,8 +62,7 @@ const defaultProps: ScenarioDetailPanelProps = {
   onTogglePlayed: async () => ok(undefined),
   sessions: [],
   videos: [],
-  reviews: [],
-  reviewTotalCount: 0,
+  reviewPage: reviewPageOf([]),
   isLoggedIn: true,
   canEdit: false,
 };
@@ -216,8 +215,7 @@ describe('ScenarioDetailPanel', () => {
       <ScenarioDetailPanel
         {...defaultProps}
         currentUserId="u1"
-        reviews={[reviewFixture]}
-        reviewTotalCount={1}
+        reviewPage={reviewPageOf([reviewFixture])}
       />,
     );
     // 編集の画面はまだ無いので、押しても何も起きない「編集」は出さない
@@ -231,8 +229,7 @@ describe('ScenarioDetailPanel', () => {
       <ScenarioDetailPanel
         {...defaultProps}
         currentUserId="u2"
-        reviews={[reviewFixture]}
-        reviewTotalCount={1}
+        reviewPage={reviewPageOf([reviewFixture])}
       />,
     );
     await user.click(
@@ -250,29 +247,6 @@ describe('ScenarioDetailPanel', () => {
       screen.getByRole('button', { name: 'はるかさんのレビューを再表示' }),
     );
     expect(screen.getByText('探索と会話を楽しめました。')).toBeInTheDocument();
-  });
-
-  it('レビューを評価の低い順に並べ替えられる', async () => {
-    const user = userEvent.setup();
-    render(
-      <ScenarioDetailPanel
-        {...defaultProps}
-        reviews={reviewFixtures}
-        reviewTotalCount={reviewFixtures.length}
-      />,
-    );
-    const reviews = within(screen.getByRole('region', { name: 'レビュー' }));
-    expect(
-      reviews.getAllByRole('link').map((link) => link.textContent),
-    ).toEqual(['レン', 'もふもふ']);
-
-    await user.click(
-      reviews.getByRole('combobox', { name: 'コメントの並び順' }),
-    );
-    await user.click(await screen.findByRole('option', { name: '低評価順' }));
-    expect(
-      reviews.getAllByRole('link').map((link) => link.textContent),
-    ).toEqual(['もふもふ', 'レン']);
   });
 
   it('ネタバレでない動画は最初から開ける', () => {
@@ -297,8 +271,7 @@ describe('ScenarioDetailPanel', () => {
     render(
       <ScenarioDetailPanel
         {...defaultProps}
-        reviews={[reviewFixture]}
-        reviewTotalCount={1}
+        reviewPage={reviewPageOf([reviewFixture])}
       />,
     );
     expect(screen.getByText('探索と会話を楽しめました。')).toBeInTheDocument();

@@ -54,7 +54,7 @@ const invalidFocusLook = { bg: 'bg.cardHover', outline: 'errorRing' } as const;
 export const fieldInvalid = {
   [invalidSelector]: {
     ...invalidLook,
-    _focus: invalidFocusLook,
+    _focusVisible: invalidFocusLook,
   },
 } as const;
 
@@ -78,7 +78,7 @@ export const fieldGroupInvalid = {
 // エラーの見た目は variants に置く（recipe の base は variants より下の層に出るので、base に置くとフォーカスのリングに負ける）
 export const fieldFocusStyles = {
   ring: fieldInvalid,
-  field: { ...fieldSurface, _focus: fieldFocus, ...fieldInvalid },
+  field: { ...fieldSurface, _focusVisible: fieldFocus, ...fieldInvalid },
 } as const;
 
 export const fieldGroupFocusStyles = {

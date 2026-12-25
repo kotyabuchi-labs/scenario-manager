@@ -209,12 +209,5 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
     }
-  },
-  {
-    "target": "surface:fa7980fc04b98c9022f87a4ec65256d95af263206e93987041e059c6c7d3981b",
-    "exempt": {
-      "reason": "UserReviewsSectionはkind: scenarioを指定するため、この利用者レビュー非表示ボタンは描画されない",
-      "reference": "src/app/(main)/users/[id]/_components/UserReviewsSection.tsx"
-    }
   }
 ]

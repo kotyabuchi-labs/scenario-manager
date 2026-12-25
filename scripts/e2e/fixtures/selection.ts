@@ -1,5 +1,5 @@
 import { type Inventories, mergeImpactGraphs } from '../impactGraph';
-import { type LegacyManifest, legacyKey } from '../legacy';
+import { legacyKey } from '../legacy';
 import { loadImpactRules } from '../loadImpactRules';
 import { verificationFixture } from './verification';
 
@@ -8,6 +8,7 @@ import type { PendingBaseline } from '../baseline';
 import type { GitChangedPath, GitSnapshot } from '../gitSnapshotSchema';
 import type { ImpactRules } from '../impactRulesSchema';
 import type { Inventory } from '../inventorySchema';
+import type { TestRegistrations } from '../testRegistrations';
 import type {
   VerificationPlan,
   VerificationRequirement,
@@ -230,26 +231,12 @@ export const impactFixture = () => {
       ],
     },
   };
-  const legacyTest = (
-    test: (typeof existing.discovery.tests)[number],
-    serialGroup: string | null,
-  ) => ({
-    ...test,
-    profile: 'app',
-    key: legacyKey('app', test),
-    fingerprint: 'a'.repeat(64),
-    serialGroup,
-  });
   const appBusiness = existing.plan.requirements.filter(
     ({ profile, kind }) => profile === 'app' && kind === 'business',
   );
-  const legacy: LegacyManifest = {
+  const legacy: TestRegistrations = {
     schemaVersion: 1,
-    tests: existing.discovery.tests
-      .filter(({ testId }) => testId.startsWith('old-skip'))
-      .map((test) => legacyTest(test, null)),
-    registered: [],
-    setups: [],
+    tests: [],
     groups: [
       {
         id: 'old-suite',

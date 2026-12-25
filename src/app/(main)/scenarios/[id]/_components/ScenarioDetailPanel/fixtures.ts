@@ -1,4 +1,5 @@
 import type {
+  ReviewPage,
   ReviewWithUser,
   ScenarioDetail,
   SessionWithKeeper,
@@ -100,6 +101,17 @@ export const reviewFixtures: ReviewWithUser[] = [
     },
   },
 ];
+
+/** 渡したレビューだけで、続きの無い1ページ目。 */
+export const reviewPageOf = (
+  reviews: ReviewWithUser[],
+  page: Partial<ReviewPage> = {},
+): ReviewPage => ({
+  reviews,
+  totalCount: reviews.length,
+  hasMore: false,
+  ...page,
+});
 
 export const sessionFixtures: SessionWithKeeper[] = [
   {

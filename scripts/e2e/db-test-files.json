@@ -272,6 +272,10 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewPage.test.ts",
+      "reason": "Supabase SDKの応答を固定するfetchに差し替え、レビューの1ページの件数・続きの有無と、件数だけ・一覧の取得の失敗の扱いを検証する。"
+    },
+    {
       "path": "src/components/blocks/SignupModal/__tests__/actions.test.ts",
       "reason": "Supabaseのクライアントをvi.fnに固定し、SDKのエラー型だけを使って、初回の登録Actionの失敗の理由と記録を検証する。"
     },

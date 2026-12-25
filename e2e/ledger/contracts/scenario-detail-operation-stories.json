@@ -698,5 +698,30 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:f62342785da0ea324700ed5a77fe6c3169c054c42f2870ca18d0adce5f85f119",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「続きの読み込みに失敗」Storyで「もっと見る」を押すと、読み込んでいる間は押せず、失敗すると表示済みの10件を残して「もう一度読み込む」に替わる。それを押すと失敗の表示が消えて残りの8件が下に足され、読み切るとボタンが消えて、足された最初のレビューへフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/ReviewSection.stories.tsx",
+          ".storybook/tests/scenario-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

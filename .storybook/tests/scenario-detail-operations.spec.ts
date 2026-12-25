@@ -129,6 +129,41 @@ test(
 );
 
 test(
+  'シナリオのレビューの続きを読み込み、失敗してももう一度読み込める',
+  {
+    tag: [
+      '@case:storybook-scenario-review-load-more',
+      '@variant:desktop-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    // この Story は、開くと「もっと見る」を1回押し、その読み込みだけが失敗する
+    await openStory(
+      page,
+      'pages-scenarios-詳細-components-reviewsection--load-more-failed',
+    );
+    const cards = page.getByRole('article');
+    const loading = page.getByRole('button', { name: /読み込み中/ });
+
+    await expect(loading).toBeDisabled();
+    await expect(page.getByRole('alert')).toContainText('読み込めませんでした');
+    await expect(cards).toHaveCount(10);
+
+    await page
+      .getByRole('button', { name: 'もう一度読み込む', exact: true })
+      .click();
+    await expect(cards).toHaveCount(18);
+    // 押したボタンが消えるので、足された最初のレビューへフォーカスが移る
+    await expect(cards.nth(10)).toBeFocused();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'もっと見る', exact: true }),
+    ).toHaveCount(0);
+  },
+);
+
+test(
   'シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める',
   {
     tag: [

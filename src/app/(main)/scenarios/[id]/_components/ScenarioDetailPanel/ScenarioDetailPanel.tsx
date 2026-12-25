@@ -38,8 +38,7 @@ export const ScenarioDetailPanel = ({
   sessions,
   nextSession,
   videos,
-  reviews,
-  reviewTotalCount,
+  reviewPage,
   playedCount,
   currentUserId,
   isFavorite,
@@ -155,9 +154,9 @@ export const ScenarioDetailPanel = ({
 
         <section id={ids.reviews} aria-labelledby={reviewsHeadingId}>
           <ReviewSection
+            key={scenarioId}
             headingId={reviewsHeadingId}
-            reviews={reviews}
-            totalCount={reviewTotalCount}
+            firstPage={reviewPage}
             {...(currentUserId ? { currentUserId } : {})}
             scenarioId={scenarioId}
             isPlayed={isPlayed}

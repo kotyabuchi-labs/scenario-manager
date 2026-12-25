@@ -30,7 +30,7 @@ export const combobox = defineSlotRecipe({
       ...fieldBorder,
       overflow: 'hidden',
       transition: 'all {durations.fast} {easings.standardOut}',
-      _focusWithin: { outline: 'focusRing' },
+      _focusVisibleWithin: { outline: 'focusRing' },
     },
     input: {
       w: 'full',
@@ -178,7 +178,7 @@ export const combobox = defineSlotRecipe({
           _hover: {
             '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
           },
-          _focusWithin: fieldFocus,
+          _focusVisibleWithin: fieldFocus,
         },
       },
     },

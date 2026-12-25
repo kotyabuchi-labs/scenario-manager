@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { legacyManifestSchema } from './legacy';
+import { testRegistrationsSchema } from './testRegistrations';
 
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
@@ -62,11 +62,11 @@ export const captureLegacySources = (
   root: string,
   input: unknown,
 ): LegacySourceSnapshot => {
-  const legacy = legacyManifestSchema.parse(input);
+  const legacy = testRegistrationsSchema.parse(input);
   const physicalRoot = realpathSync(root);
   const files = [
     ...new Set(
-      [...legacy.tests, ...legacy.registered]
+      legacy.tests
         .filter((entry) => entry.profile === 'app')
         .map((entry) => entry.file),
     ),

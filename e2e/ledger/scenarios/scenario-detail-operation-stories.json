@@ -94,6 +94,31 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "storybook-scenario-review-load-more",
+        "title": "シナリオのレビューの続きを読み込み、失敗してももう一度読み込める",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f62342785da0ea324700ed5a77fe6c3169c054c42f2870ca18d0adce5f85f119",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
         "caseId": "storybook-scenario-detail-related",
         "title": "シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める",
         "status": "implemented",

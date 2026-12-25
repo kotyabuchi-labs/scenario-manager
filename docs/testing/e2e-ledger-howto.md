@@ -9,8 +9,7 @@
 | `contracts/*.json` | 手書き | 入口ごとに、確かめる観点・期待・実行条件 |
 | `scenarios/*.json` | 手書き | caseごとに、どの入口のどの観点を、どの実行条件で確かめるか |
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
-| `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
-| `test-registrations.generated.json` | 自動 | tag で case に結んだ test の登録（上の目録から写す。読み手は順に移す） |
+| `test-registrations.generated.json` | 自動 | tag で case に結んだ test の登録と本文 fingerprint（profile を問わない） |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
 | `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
@@ -208,11 +207,11 @@ pnpm e2e:ledger:check --base <比較元のSHA>
 
 ## 手順2: 既にある app の test を直す・消す
 
-app の test は、すべて case に tag で結ぶ。runner は目録（`legacy-tests.generated.json`）の登録をそのまま選び、選んだ登録がすべて素の成功（skip・fixme・失敗を期待する印なし）で終わったかを照合する。
+app の test は、すべて case に tag で結ぶ。runner は登録目録（`test-registrations.generated.json`）の app の登録をそのまま選び、選んだ登録がすべて素の成功（skip・fixme・失敗を期待する印なし）で終わったかを照合する。
 
 | したいこと | 出るコード | やること |
 | --- | --- | --- |
-| tag の無い test を足す | `UNTAGGED_APP_TEST` | 足さない。case を作って tag を付ける（手順1） |
+| tag の無い test を足す（storybook・isolated も同じ） | `UNTAGGED_TEST` | 足さない。case を作って tag を付ける（手順1） |
 | test に skip・fixme・`test.fail` を付ける | `SKIPPED_APP_TEST` | 付けない。直すか、test を消して契約・case の実行条件を外す |
 | tag 付きの test の本文を直す | `STALE_ARTIFACT` | `pnpm e2e:ledger:update` で目録を更新する |
 | tag 付きの test を消す・別の variant に結び直す | `MISSING_REGISTRATION`、`MISSING_POLICY_MIGRATION` | 契約・case の実行条件を合わせ、外した実行条件の理由を手順3の `policy` に書く |
@@ -377,7 +376,7 @@ it(
 
 | コード | 原因 | 直し方 |
 | --- | --- | --- |
-| `STALE_ARTIFACT` | `legacy-tests.generated.json`・`test-registrations.generated.json` が今の test と合わない | `pnpm e2e:ledger:update` |
+| `STALE_ARTIFACT` | `test-registrations.generated.json` が今の test と合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
@@ -407,7 +406,7 @@ it(
 | `UNKNOWN_CASE_BINDING` | tag の case・binding が台帳に無い | `caseId`・`testBindings` を合わせる |
 | `AMBIGUOUS_EXECUTION` | profile・project・variant で実行条件が1つに決まらない | variant を分けるか、実行条件を足す |
 | `DUPLICATE_REGISTRATION` | 同じ test・binding が重複 | tag を直す |
-| `UNTAGGED_APP_TEST` | case の tag が無い app の test がある | 手順1。case を作って tag を付ける |
+| `UNTAGGED_TEST` | case の tag が無い test がある（app・storybook・isolated のどれでも） | 手順1。case を作って tag を付ける |
 | `SKIPPED_APP_TEST` | app の test に skip・fixme・失敗を期待する印がある | 手順2 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION`・`DUPLICATE_POLICY_MIGRATION` | 縮めた理由が無い・余っている・重複している | 手順3、または「active の criteria を下げる・消す」。対応する delta ごとに記録を1件にする |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |

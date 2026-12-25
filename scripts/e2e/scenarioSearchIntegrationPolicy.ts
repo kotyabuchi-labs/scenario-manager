@@ -50,6 +50,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'confirmed-player': 'confirmed-player',
   },
   'scenario-review-read': { anonymous: 'anonymous' },
+  'scenario-review-sort': { anonymous: 'anonymous' },
   'scenario-review-guest': { anonymous: 'anonymous' },
   'scenario-review-others': { outsider: 'outsider' },
   'scenario-review-single': { 'confirmed-player': 'confirmed-player' },

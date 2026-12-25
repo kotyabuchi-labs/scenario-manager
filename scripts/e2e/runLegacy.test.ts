@@ -5,10 +5,13 @@ import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
 import { runLocalCommand } from './environmentCommands';
 import { appFixture } from './fixtures/isolatedApp';
-import { createLegacyManifestFixture } from './fixtures/legacyManifest';
+import {
+  createLegacyManifestFixture,
+  currentLegacyFixture,
+} from './fixtures/legacyManifest';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
-import { buildLegacy, legacyManifestSchema } from './legacy';
+import { buildLegacy } from './legacy';
 import { runLegacyProject } from './legacyProjectRun';
 import { aggregateLegacyResults } from './legacyResults';
 import {
@@ -83,16 +86,10 @@ const setup = async () => {
   const directory = join(value.root, 'e2e', 'ledger');
   mkdirSync(directory, { recursive: true });
   writeFileSync(
-    join(directory, 'legacy-tests.generated.json'),
+    join(directory, 'test-registrations.generated.json'),
     JSON.stringify(legacy),
   );
-  const currentLegacy = legacyManifestSchema.parse({
-    ...structuredClone(legacy),
-    registered: structuredClone(legacy.registered).filter(
-      (entry) => entry.profile === 'app',
-    ),
-    setups: [],
-  });
+  const currentLegacy = currentLegacyFixture(legacy);
   const discovery = {
     schemaVersion: 1 as const,
     profile: 'app',

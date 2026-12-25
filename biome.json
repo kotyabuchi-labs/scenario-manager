@@ -107,6 +107,15 @@
     },
     {
       "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ],
+      "plugins": ["./biome-plugins/no-focus-condition.grit"]
+    },
+    {
+      "includes": [
         "e2e/ledger/*.generated.json",
         "e2e/ledger/criteria-pending/*.json",
         "e2e/ledger/surface-pending.json",

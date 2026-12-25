@@ -21,7 +21,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { CiSmokeReference } from './ciBootstrap';
-import type { LegacyManifest } from './legacy';
+import type { TestRegistrations } from './testRegistrations';
 
 type ShardArtifacts = {
   envelope: unknown;
@@ -38,7 +38,7 @@ export const aggregateCiPartition = (input: {
   eventPolicy: GithubEventPolicy;
   jobResults: Record<'planner' | CiShardId, string>;
   ledger: Ledger;
-  legacy: LegacyManifest;
+  legacy: TestRegistrations;
   smokeReference?: CiSmokeReference;
   surfaceMigrationHistoryDigest?: string;
   shards: Partial<Record<CiShardId, ShardArtifacts>>;
