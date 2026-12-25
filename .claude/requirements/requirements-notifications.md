@@ -211,7 +211,7 @@ GM（募集したセッションの作成者）:
 
 ### 5.3 行の文言と移る先
 
-1行目は種類と対象から組み立てる。2行目（補足）は、対象から組み立てられるものだけを出し、それ以外の種類では出さない（`notifications.decision.second-line-from-target`）。例外は一括拒否の理由で、通知の側に持つ。種類の言葉とアイコンは画面モックの通知のボードに従う。名前（セッション名・フィードバックの題名・利用者名）は表示するときの名前で、変更すると過去の通知の表示も変わる。
+1行目は種類と対象から組み立てる。2行目（補足）は、対象から組み立てられるものだけを出し、それ以外の種類では出さない（`notifications.decision.second-line-from-target`）。例外は主催者が書いた理由（一括拒否・参加者から外す・再調整）で、通知の側に持つ。種類の言葉とアイコンは画面モックの通知のボードに従う。名前（セッション名・フィードバックの題名・利用者名）は表示するときの名前で、変更すると過去の通知の表示も変わる。
 
 | 種類 | 種類の言葉 | 1行目 | 2行目 | 押すと移る先 |
 |------|------|------|------|------|
@@ -220,11 +220,12 @@ GM（募集したセッションの作成者）:
 | 参加者に追加された | 参加者 | 「セッション名」の参加者に追加されました | なし | セッション詳細 |
 | 確定した参加者が辞退した | 辞退 | 〜さんが「セッション名」を辞退しました | なし | セッション詳細 |
 | スケジュールの提出の依頼（承認と同時） | スケジュール | 「セッション名」への参加が承認されました。スケジュールを出してください | なし | スケジュールの提出の画面 |
-| スケジュールの提出の依頼（再調整） | スケジュール | 「セッション名」の日程を調整し直します。スケジュールを出してください | なし | スケジュールの提出の画面 |
+| スケジュールの提出の依頼（再調整） | スケジュール | 「セッション名」の日程を調整し直します。スケジュールを出してください | 主催者が書いた理由（書いたとき） | スケジュールの提出の画面 |
 | 日程が確定した | 日程 | 「セッション名」の日程が決まりました | 確定している日程の日時 | セッション詳細 |
 | セッションが中止された | 中止 | 「セッション名」が中止になりました | なし | セッション詳細 |
 | シナリオが決まった・変わった | シナリオ | 「セッション名」のシナリオが決まりました | シナリオ名 | セッション詳細 |
 | GM が交代した | 参加者 | 「セッション名」の GM が交代しました | なし | 全体公開ならセッション詳細。フォロワーのみなら移らない |
+| 参加者から外された | 参加者 | 「セッション名」の参加者から外れました | 主催者が書いた理由（書いたとき） | 全体公開ならセッション詳細。フォロワーのみなら移らない |
 | 承認待ちの申請がまとめて断られた | 参加申請 | 「セッション名」への参加申請は見送りになりました | 主催者が書いた理由（書いたとき） | 全体公開ならセッション詳細。フォロワーのみなら移らない |
 | キャラシの登録の依頼 | キャラシ提出 | 「セッション名」のキャラシを登録してください | なし | セッション詳細 |
 | フィードバックの状態が変わった | フィードバック | 「題名」が〜になりました | なし | フィードバックの詳細 |
@@ -254,8 +255,8 @@ GM（募集したセッションの作成者）:
   statement: 日程が調整中の「深海卓」で申請が承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュールを出してください」と表示される
 - id: notifications.display.schedule-requested-on-reschedule
   kind: behavior
-  status: planned
-  statement: 「深海卓」の日程の再調整が始まった通知は、1行目に「「深海卓」の日程を調整し直します。スケジュールを出してください」と表示される
+  status: active
+  statement: 「深海卓」の日程の再調整が始まった通知は、1行目に「「深海卓」の日程を調整し直します。スケジュールを出してください」、主催者が理由を書いたときは2行目にその理由が表示される
 - id: notifications.display.date-confirmed
   kind: behavior
   status: active
@@ -272,6 +273,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 「深海卓」の GM が交代した通知は、1行目に「「深海卓」の GM が交代しました」と表示され、2行目は表示されない
+- id: notifications.display.participant-removed
+  kind: behavior
+  status: active
+  statement: 「深海卓」の参加者から外された通知は、1行目に「「深海卓」の参加者から外れました」、主催者が理由を書いたときは2行目にその理由が表示される
 - id: notifications.display.bulk-rejected
   kind: behavior
   status: active
@@ -320,6 +325,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知を押しても、ほかの画面に移らず通知の一覧のまま残る
+- id: notifications.link.participant-removed
+  kind: behavior
+  status: active
+  statement: 全体公開のセッションの参加者から外された通知を押すと、そのセッションの詳細に移る
 - id: notifications.link.feedback
   kind: behavior
   status: active
@@ -378,7 +387,7 @@ GM（募集したセッションの作成者）:
   statement: 承認される前の申請を申請者が取り下げても、通知は作られない
 - id: notifications.create.schedule-requested-on-reschedule
   kind: invariant
-  status: planned
+  status: active
   statement: 確定していた日程の再調整が始まると、確定した参加者それぞれに、スケジュールの提出を依頼する通知が1件ずつ作られる
 - id: notifications.create.date-confirmed
   kind: invariant
@@ -392,6 +401,10 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: GM の枠の申請の承認で GM が置き換わると、前の GM に、GM が交代した通知が1件作られる
+- id: notifications.create.participant-removed
+  kind: invariant
+  status: active
+  statement: 主催者が確定した参加者を外すと、外された人に、参加者から外された通知が1件作られ、辞退の通知は誰にも作られない
 - id: notifications.create.no-notice-on-scenario-cleared
   kind: invariant
   status: active
@@ -625,7 +638,7 @@ GM（募集したセッションの作成者）:
   reason: 申請や辞退があったこと自体は、受け手にとって意味が残る。2026-12-12 に利用者が決めた
 - id: notifications.decision.no-trigger-operation-yet
   status: accepted
-  decision: フィードバックの統合の通知と、日程の再調整のスケジュールの依頼は、その操作がアプリにできるまで作らない（criteria は planned）
+  decision: フィードバックの統合の通知は、その操作がアプリにできるまで作らない（criteria は planned）
   reason: 統合はアプリに操作が無く、運営がダッシュボードで直接書き換えている。確定した日程を調整中に戻す操作も無い。操作した人が分からない書き込みでは通知を作らない（自分への通知を避けられず、テストの fixture でも通知ができてしまう）。2026-12-12 に利用者が決めた
 - id: notifications.decision.second-line-from-target
   status: accepted
