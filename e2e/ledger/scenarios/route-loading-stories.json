@@ -22,11 +22,6 @@
             "layer": "storybook"
           },
           {
-            "target": "loading:src/app/(main)/scenarios/import/loading.tsx",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
             "target": "loading:src/app/(main)/sessions/new/loading.tsx",
             "aspect": "render",
             "layer": "storybook"

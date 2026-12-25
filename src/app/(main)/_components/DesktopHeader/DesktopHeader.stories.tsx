@@ -81,22 +81,6 @@ export const ProfileSettings: Story = {
   },
 };
 
-/** シナリオ登録の入口から既存のダイアログを開く。 */
-export const ScenarioRegisterOpen: Story = {
-  name: 'シナリオ登録を開いた状態',
-  decorators: [withAuth(mockUser)],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'シナリオを登録' }),
-    );
-    const body = within(canvasElement.ownerDocument.body);
-    await expect(
-      await body.findByRole('dialog', { name: 'シナリオを登録' }),
-    ).toBeVisible();
-  },
-};
-
 /** フィードバック詳細にも投稿の入口を表示する。 */
 export const FeedbackDetail: Story = {
   name: 'フィードバック詳細',

@@ -1,13 +1,14 @@
 import { composeStories } from '@storybook/react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mockPush = vi.fn();
 
 // SpeedDialFABが依存するモジュールをモック
-const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
-    push,
+    push: mockPush,
     replace: vi.fn(),
     refresh: vi.fn(),
     back: vi.fn(),
@@ -35,6 +36,10 @@ import { LEAVE_REQUEST, LeaveRequest } from '@/lib/leaveGuard';
 const { Authenticated, Unauthenticated } = composeStories(stories);
 
 describe('SpeedDialFAB', () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+  });
+
   describe('レンダリング', () => {
     // SD-C01: FABボタンがレンダリングされる
     it('FABボタンがレンダリングされる', () => {
@@ -58,13 +63,13 @@ describe('SpeedDialFAB', () => {
 
       // 確認を取りやめたときに戻れるよう、隠れない要素にフォーカスがある
       expect(fab).toHaveFocus();
-      expect(push).not.toHaveBeenCalled();
+      expect(mockPush).not.toHaveBeenCalled();
 
       const request = stopped.mock.calls[0]?.[0];
       if (!(request instanceof LeaveRequest))
         throw new Error('離れる合図が届いていません');
       request.leave();
-      expect(push).toHaveBeenCalledExactlyOnceWith('/scenarios');
+      expect(mockPush).toHaveBeenCalledExactlyOnceWith('/scenarios');
     });
   });
 
@@ -173,6 +178,27 @@ describe('SpeedDialFAB', () => {
         screen.queryByRole('region', { name: 'クイック操作' }),
       ).not.toBeInTheDocument();
     });
+  });
+
+  describe('シナリオ登録', () => {
+    it(
+      '「シナリオ登録」を押すと、クイック操作を閉じて登録の画面へ移る',
+      { meta: { criteria: ['scenarios.new.entry.quick-action-to-form'] } },
+      async () => {
+        const user = userEvent.setup();
+        render(<Authenticated />);
+
+        await user.click(
+          screen.getByRole('button', { name: 'メニューを開く' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'シナリオ登録' }));
+
+        expect(mockPush.mock.calls).toEqual([['/scenarios/new']]);
+        expect(
+          screen.queryByRole('region', { name: 'クイック操作' }),
+        ).not.toBeInTheDocument();
+      },
+    );
   });
 
   describe('未認証ユーザー', () => {

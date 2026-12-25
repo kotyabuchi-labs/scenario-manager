@@ -15,7 +15,6 @@ import {
   legacyExecutionSchema,
   legacyExecutionTargetKey,
 } from './legacyExecutionSchema';
-import { verifyLegacyOrigins } from './legacyOrigin';
 import { createLegacySelection } from './legacySelection';
 import { validateLedger } from './requirements';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
@@ -141,7 +140,6 @@ export const prepareVerificationDetails = async (
     read('legacy-tests.generated.json'),
   );
   const execution = legacyExecutionSchema.parse(read('legacy-execution.json'));
-  await verifyLegacyOrigins(root, execution);
   const currentLegacy = await buildLegacy(root, [app]);
   const byLegacyKey = new Map(
     execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),

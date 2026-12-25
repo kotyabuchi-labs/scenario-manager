@@ -588,36 +588,6 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-      "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
-      "disposition": "replacement",
-      "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/scenarios/import-redirect.spec.ts",
-          "titlePath": [
-            "未認証リダイレクト",
-            "未認証ユーザーはインポートページからトップにリダイレクトされる"
-          ],
-          "project": "chromium",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "profile": "app",
-          "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "guest-scenario-import-login-prompt",
-        "variant": "guest-direct-navigation",
-        "binding": "main",
-        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]"
-      }
-    },
-    {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"サイドメニューはキーボードフォーカスで展開し、閉じた列ではアイコンだけでリンク名を保つ\"],0]",
       "fingerprint": "de51e9767c8f1285737768d7686ba5d59969bc879ccb9a359434f13cb396e0be",
       "disposition": "registered",
@@ -1927,18 +1897,18 @@
       }
     },
     {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
-      "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"シナリオの一覧から登録の画面へ進める\"],0]",
+      "fingerprint": "d0dd6e6daba43190712747306adfab569ace80fe1848d5ec15fa0d56a1e4e403",
       "disposition": "registered",
       "registration": {
-        "caseId": "auth-scenario-manual-entry-routes",
-        "variant": "manual-entry",
+        "caseId": "auth-scenario-create-route",
+        "variant": "scenario-create-link",
         "binding": "main"
       }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"セッション一覧から作成と履歴を開ける\"],0]",
-      "fingerprint": "197fb2e32d86c45db518265bf9ba6508e64e654556c32804e8103bc76b1234b1",
+      "fingerprint": "5297e5da6059895d0aed1e32e11a07af039436201eb1bf7bcf232ac5aedece7f",
       "disposition": "registered",
       "registration": {
         "caseId": "auth-session-personal-routes",
@@ -1948,7 +1918,7 @@
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"募集一覧から作成フォームを開ける\"],0]",
-      "fingerprint": "5a7a322ad36103cc4c0a91bec65f8eb3b7a77d5e704d6e6035104286eda6daa7",
+      "fingerprint": "25eff903495adbe3676d684d863338c2985fc96a73039756a09ca94f6d34a35c",
       "disposition": "registered",
       "registration": {
         "caseId": "auth-recruitment-create-route",
@@ -2100,205 +2070,6 @@
         "variant": "activity-tabs",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
-      "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
-      "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-      "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-      "disposition": "replacement",
-      "reason": "認証済みでインポート画面を開き、同じ画面の刷新後のページ表題とURLを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "ページタイトルが正しい"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-          "profile": "app",
-          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-auth-scenario-import-title",
-        "variant": "page-title",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-      "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-      "disposition": "replacement",
-      "reason": "認証済みの配布ページ読み込み画面で、案内領域にある現行のH1を確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "ページヘッダーが表示される"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-auth-scenario-import-heading",
-        "variant": "page-heading",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
-      "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-      "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
-      "disposition": "replacement",
-      "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "取り込むボタンが表示される"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "redesign-auth-import-page",
-        "variant": "submit-button",
-        "binding": "main",
-        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-      "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-      "disposition": "replacement",
-      "reason": "認証済みのインポート案内内に、BOOTHとTALTOが操作前から読み込めるサイトとして表示されることを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "対応サイト情報が表示される"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-auth-scenario-import-supported-sites",
-        "variant": "supported-sites",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
-      "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
-      "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
-      "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-      "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
-      "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
-      "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-      "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
-      "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
-      "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
-      "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-      "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 3はE2E_TEST_BOOTH_URLだけで外部Booth自動解析を開始する。E2E_LIVE_IMPORT未設定でも通信するためlocal互換では実行しない。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
-      "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 3が環境変数なしで固定Booth URL（items/99999999999）をServer Actionで解析するため、local互換では実行しない。"
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/landing.spec.ts\",[\"ログイン済みではトップの3か所が「ホームへ」になり、それぞれホームへ移動できる\"],0]",
@@ -2750,157 +2521,6 @@
       "replacement": {
         "caseId": "redesign-auth-scenario-actions",
         "variant": "create-session-link",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-      "disposition": "replacement",
-      "reason": "BOOTHの配布URLで現行の案内と入力を保持するリンク先を確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "BOOTH URLを入力するとインポート誘導バナーが表示される"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "booth",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-      "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-      "disposition": "replacement",
-      "reason": "対応URLで表示した案内が、入力のクリアで消えることを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "BOOTH URLを入力後に削除するとバナーが消える"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-          "profile": "app",
-          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "clear",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-      "disposition": "replacement",
-      "reason": "TALTOの配布URLで現行の案内と入力を保持するリンク先を確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "TALTO URLを入力するとインポート誘導バナーが表示される"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "talto",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-      "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-      "disposition": "replacement",
-      "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "バナーの「インポートへ移動」リンクが正しいURLに遷移する"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "profile": "app",
-          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "import-link",
-        "binding": "main",
-        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]"
-      }
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
-      "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-      "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-      "disposition": "replacement",
-      "reason": "対応URLで表示した案内が、非対応URLへの変更で消えることを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "非対応URLを入力してもバナーは表示されない"
-          ],
-          "project": "chromium-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-          "profile": "app",
-          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "unsupported",
         "binding": "main"
       }
     },
@@ -4919,36 +4539,6 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-      "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
-      "disposition": "replacement",
-      "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/scenarios/import-redirect.spec.ts",
-          "titlePath": [
-            "未認証リダイレクト",
-            "未認証ユーザーはインポートページからトップにリダイレクトされる"
-          ],
-          "project": "mobile-chrome",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
-          "profile": "app",
-          "fingerprint": "685158c9f175ae758b3cce807f778cc8883e354373bd2a36ef318f2bb7707e7f",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "guest-scenario-import-login-prompt",
-        "variant": "guest-direct-navigation",
-        "binding": "main",
-        "targetKey": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"インポート画面の認証案内\",\"未ログインでもクエリを保持したままログインを案内する\"],0]"
-      }
-    },
-    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
       "fingerprint": "e3500b3fdfedf6a4cf82c2055918e846ed04cf677f29a2aff85a7d491b1daf82",
       "disposition": "replacement",
@@ -5958,18 +5548,18 @@
       }
     },
     {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
-      "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"シナリオの一覧から登録の画面へ進める\"],0]",
+      "fingerprint": "d0dd6e6daba43190712747306adfab569ace80fe1848d5ec15fa0d56a1e4e403",
       "disposition": "registered",
       "registration": {
-        "caseId": "auth-scenario-manual-entry-routes",
-        "variant": "manual-entry",
+        "caseId": "auth-scenario-create-route",
+        "variant": "scenario-create-link",
         "binding": "main"
       }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"セッション一覧から作成と履歴を開ける\"],0]",
-      "fingerprint": "197fb2e32d86c45db518265bf9ba6508e64e654556c32804e8103bc76b1234b1",
+      "fingerprint": "5297e5da6059895d0aed1e32e11a07af039436201eb1bf7bcf232ac5aedece7f",
       "disposition": "registered",
       "registration": {
         "caseId": "auth-session-personal-routes",
@@ -5979,7 +5569,7 @@
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"募集一覧から作成フォームを開ける\"],0]",
-      "fingerprint": "5a7a322ad36103cc4c0a91bec65f8eb3b7a77d5e704d6e6035104286eda6daa7",
+      "fingerprint": "25eff903495adbe3676d684d863338c2985fc96a73039756a09ca94f6d34a35c",
       "disposition": "registered",
       "registration": {
         "caseId": "auth-recruitment-create-route",
@@ -6131,205 +5721,6 @@
         "variant": "activity-tabs",
         "binding": "main"
       }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"URL入力フィールドが表示される\"],0]",
-      "fingerprint": "4bd09ffab386c0b3719d43bc664fafaf0649f1c464c3b2df4a38ed27446fdce8",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"アクセシビリティ違反がない\"],0]",
-      "fingerprint": "cd99803c9f0ed3a30c3a7b3fefead3e51df8f75d9721c6598991af83edd793f9",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-      "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-      "disposition": "replacement",
-      "reason": "認証済みでインポート画面を開き、同じ画面の刷新後のページ表題とURLを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "ページタイトルが正しい"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
-          "profile": "app",
-          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-auth-scenario-import-title",
-        "variant": "page-title",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-      "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-      "disposition": "replacement",
-      "reason": "認証済みの配布ページ読み込み画面で、案内領域にある現行のH1を確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "ページヘッダーが表示される"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-auth-scenario-import-heading",
-        "variant": "page-heading",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
-      "fingerprint": "2afe94a22b92f1f6edd43793e201fb158834a6d0c23d51ddcfe69bff9282b0fb",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-      "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
-      "disposition": "replacement",
-      "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "取り込むボタンが表示される"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "839c9290d4c3a56f21796ced7f74d8970dcc9a20b34418c61c772b852f6cbf85",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "redesign-auth-import-page",
-        "variant": "submit-button",
-        "binding": "main",
-        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-      "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-      "disposition": "replacement",
-      "reason": "認証済みのインポート案内内に、BOOTHとTALTOが操作前から読み込めるサイトとして表示されることを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/import.spec.ts",
-          "titlePath": [
-            "インポートページ - Tier 1: ページ構造・バリデーション",
-            "対応サイト情報が表示される"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-auth-scenario-import-supported-sites",
-        "variant": "supported-sites",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
-      "fingerprint": "dd384e4f9c488a50e8987400459a0aad913bce6131dd3b9c12607a5dfa362f4e",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクをクリックすると /scenarios/new に遷移する\"],0]",
-      "fingerprint": "00c0f39853b1806beae5f453d0d8e8437ab39d0debe4774e11b3179726438432",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"空URLを送信するとエラーが表示される\"],0]",
-      "fingerprint": "4143135434b7d8347c93098db85cb16251188667193e73a116ed7debe084fada",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-      "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO URL解析後にフォームが表示される\"],0]",
-      "fingerprint": "1d555fc66548c8b0a944419b3c0364557b5903d743c24bbeb3b6888a0d113cda",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"TALTO解析後にプレイ人数・時間が表示される\"],0]",
-      "fingerprint": "8d9c5c8dbbc8a32abf7bda73d64fbbd6409a51285bc7e01b0427e9196a0776b4",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-      "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
-      "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"クエリなしでアクセスすると通常のURL入力フローが表示される\"],0]",
-      "fingerprint": "a484977420d62639484fe3bb56f2f26a31a3573715dafdaec678161eb36cb3da",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"対応外ドメインのURLクエリでエラーが表示される\"],0]",
-      "fingerprint": "2a9c2509f7d3365c2cc92fb034f366a2a6e7dedd1728d5b01ba90332d972d30c",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-      "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 3はE2E_TEST_BOOTH_URLだけで外部Booth自動解析を開始する。E2E_LIVE_IMPORT未設定でも通信するためlocal互換では実行しない。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"無効なURLクエリで自動解析→エラーバナー + URL入力済み\"],0]",
-      "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 3が環境変数なしで固定Booth URL（items/99999999999）をServer Actionで解析するため、local互換では実行しない。"
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/landing.spec.ts\",[\"ログイン済みではトップの3か所が「ホームへ」になり、それぞれホームへ移動できる\"],0]",
@@ -6761,157 +6152,6 @@
       "replacement": {
         "caseId": "redesign-auth-scenario-actions",
         "variant": "create-session-link",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-      "disposition": "replacement",
-      "reason": "BOOTHの配布URLで現行の案内と入力を保持するリンク先を確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "BOOTH URLを入力するとインポート誘導バナーが表示される"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "booth",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-      "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-      "disposition": "replacement",
-      "reason": "対応URLで表示した案内が、入力のクリアで消えることを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "BOOTH URLを入力後に削除するとバナーが消える"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
-          "profile": "app",
-          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "clear",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-      "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-      "disposition": "replacement",
-      "reason": "TALTOの配布URLで現行の案内と入力を保持するリンク先を確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "TALTO URLを入力するとインポート誘導バナーが表示される"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
-          "profile": "app",
-          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "talto",
-        "binding": "main"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-      "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-      "disposition": "replacement",
-      "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "バナーの「インポートへ移動」リンクが正しいURLに遷移する"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
-          "profile": "app",
-          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "import-link",
-        "binding": "main",
-        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]"
-      }
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
-      "fingerprint": "101b88dcea23002b6f3a66b6d9dc9b8ecb7647473eb720f2e01f7d892184adad",
-      "disposition": "local"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-      "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-      "disposition": "replacement",
-      "reason": "対応URLで表示した案内が、非対応URLへの変更で消えることを確認する。",
-      "origin": {
-        "revision": "246f7edd43f1b7590ebfd72eea76849d8771ec3b",
-        "registration": {
-          "file": "e2e/auth/scenario-new-banner.spec.ts",
-          "titlePath": [
-            "シナリオ新規登録 - インポート誘導バナー",
-            "非対応URLを入力してもバナーは表示されない"
-          ],
-          "project": "mobile-chrome-auth",
-          "repeatEachIndex": 0,
-          "expectedStatus": "passed",
-          "annotations": [],
-          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
-          "profile": "app",
-          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-          "serialGroup": null
-        }
-      },
-      "replacement": {
-        "caseId": "legacy-scenario-import-banner",
-        "variant": "unsupported",
         "binding": "main"
       }
     },

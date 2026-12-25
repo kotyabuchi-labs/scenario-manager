@@ -35,7 +35,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
-const boothUrl = 'https://booth.pm/ja/items/12345';
 const filledValues = {
   name: '潮騒の向こうへ',
   scenarioSystemId: 'coc7',
@@ -129,23 +128,6 @@ export const Failed: Story = {
     const message = await canvas.findByText(SCENARIO_CREATE_FAILED_MESSAGE);
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
-  },
-};
-
-export const ImportBanner: Story = {
-  name: '誘導の帯',
-  args: { defaultValues: { distributeUrl: boothUrl } },
-  play: async ({ canvas }) => {
-    const banner = await canvas.findByRole('note');
-    await expect(banner).toHaveTextContent(
-      'この配布ページからシナリオ情報を読み込めます。',
-    );
-    await expect(
-      within(banner).getByRole('link', { name: 'URLから読み込む' }),
-    ).toHaveAttribute(
-      'href',
-      `/scenarios/import?url=${encodeURIComponent(boothUrl)}`,
-    );
   },
 };
 

@@ -10,8 +10,10 @@ import {
 } from './adapter';
 import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
+import { getAppLogger } from '@/lib/logger';
 import { getPageViewerId } from '@/lib/pageViewerId';
 
+import type { Result } from '@/types/result';
 import type {
   ReviewWithUser,
   ScenarioDetail,
@@ -19,22 +21,35 @@ import type {
   VideoLinkWithSession,
 } from './interface';
 
+const logger = getAppLogger(['app', 'scenarios']);
+
+/** 節ごとの読み込みに失敗した値は、0件や未選択と区別するため null にする。 */
 export type ScenarioDetailViewModel = {
   scenario: ScenarioDetail;
-  reviews: ReviewWithUser[];
+  reviews: ReviewWithUser[] | null;
   reviewTotalCount: number;
-  sessions: SessionWithKeeper[];
+  sessions: SessionWithKeeper[] | null;
   nextSession: SessionWithKeeper | null;
-  videos: VideoLinkWithSession[];
-  playedCount: number;
+  videos: VideoLinkWithSession[] | null;
+  playedCount: number | null;
   currentUserId?: string;
-  isFavorite: boolean;
-  isPlayed: boolean;
+  isFavorite: boolean | null;
+  isPlayed: boolean | null;
   isLoggedIn: boolean;
   now: string;
 };
 
-/** 単独ページとインターセプト詳細で同じ表示データを組み立てる。 */
+/** 失敗を記録し、画面に「読み込めなかった」と伝える null に変える。 */
+const valueOrNull = <T>(result: Result<T>, target: string): T | null => {
+  if (result.success) return result.data;
+  logger.error`シナリオ詳細の${target}を取得できませんでした: ${result.error}`;
+  return null;
+};
+
+/**
+ * 単独ページとインターセプト詳細で同じ表示データを組み立てる。
+ * シナリオが無ければ null を返し、シナリオを読み込めなければ投げて error.tsx に再試行の画面を出させる。
+ */
 export const getScenarioDetailViewModel = async (
   id: string,
 ): Promise<ScenarioDetailViewModel | null> => {
@@ -42,36 +57,45 @@ export const getScenarioDetailViewModel = async (
 
   // Cloudflare Workers 環境での安定性を保つため、DB への読み取りは順次実行する。
   const scenarioResult = await getScenarioDetail(id);
-  if (!scenarioResult.success || isNil(scenarioResult.data)) return null;
+  if (!scenarioResult.success) {
+    logger.error`シナリオを取得できませんでした: ${scenarioResult.error}`;
+    throw new Error('シナリオを読み込めませんでした');
+  }
+  if (isNil(scenarioResult.data)) return null;
 
   const reviewsResult = await getScenarioReviews(id, 'newest', 10, 0);
   const sessionsResult = await getScenarioSessions(id, currentUserId);
   const videosResult = await getScenarioVideoLinks(id, 20);
   const playedCountResult = await getScenarioPlayedCount(id);
 
-  let isFavorite = false;
-  let isPlayed = false;
+  let isFavorite: boolean | null = false;
+  let isPlayed: boolean | null = false;
   if (!isNil(currentUserId)) {
-    const prefResult = await getUserScenarioPreference(id, currentUserId);
-    if (prefResult.success && prefResult.data) {
-      isFavorite = prefResult.data.isLike;
-      isPlayed = prefResult.data.isPlayed;
+    const preferenceResult = await getUserScenarioPreference(id, currentUserId);
+    if (preferenceResult.success) {
+      isFavorite = preferenceResult.data?.isLike ?? false;
+      isPlayed = preferenceResult.data?.isPlayed ?? false;
+    } else {
+      logger.error`シナリオ詳細の自分の記録を取得できませんでした: ${preferenceResult.error}`;
+      isFavorite = null;
+      isPlayed = null;
     }
   }
 
-  const sessions = sessionsResult.success ? sessionsResult.data : [];
+  const reviews = valueOrNull(reviewsResult, 'レビュー');
+  const sessions = valueOrNull(sessionsResult, '関連セッション');
   // 並び順・次回の開催・行の表示で同じ時刻を使う。
   const now = new Date();
 
   return {
     scenario: scenarioResult.data,
-    reviews: reviewsResult.success ? reviewsResult.data.reviews : [],
-    reviewTotalCount: reviewsResult.success ? reviewsResult.data.totalCount : 0,
-    sessions: sortRelatedSessions(sessions, now),
-    nextSession: pickNextSession(sessions, now),
+    reviews: reviews?.reviews ?? null,
+    reviewTotalCount: reviews?.totalCount ?? 0,
+    sessions: isNil(sessions) ? null : sortRelatedSessions(sessions, now),
+    nextSession: isNil(sessions) ? null : pickNextSession(sessions, now),
     now: now.toISOString(),
-    videos: videosResult.success ? videosResult.data : [],
-    playedCount: playedCountResult.success ? playedCountResult.data : 0,
+    videos: valueOrNull(videosResult, 'プレイ動画'),
+    playedCount: valueOrNull(playedCountResult, 'プレイ済みの人数'),
     ...(isNil(currentUserId) ? {} : { currentUserId }),
     isFavorite,
     isPlayed,

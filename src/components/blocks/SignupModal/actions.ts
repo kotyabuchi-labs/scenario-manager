@@ -6,6 +6,7 @@ import { ulid } from 'ulid';
 import { registerUserSchema } from './schema';
 
 import { isUserNameTakenError } from '@/db/helpers';
+import { isAuthUnavailable } from '@/lib/authError';
 import { getAppLogger } from '@/lib/logger';
 import { USER_NAME_TAKEN_MESSAGE, userNameSchema } from '@/lib/profileFields';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
@@ -60,10 +61,15 @@ export const registerUser = async (
     const supabase = await createClient();
     const {
       data: { user: authUser },
+      error: authError,
     } = await supabase.auth.getUser();
 
+    if (isAuthUnavailable(authError)) throw authError;
     if (isNil(authUser)) {
-      return { success: false, error: '認証されていません' };
+      return {
+        success: false,
+        error: `${REGISTRATION_FAILED_MESSAGE}。ログインが必要です`,
+      };
     }
 
     const userId = ulid();

@@ -8,14 +8,14 @@ import {
   searchScenarios,
   withScenarioFavorites,
 } from '@/app/(main)/scenarios/adapter';
-import { ok } from '@/types/result';
+import { getCurrentUserId } from '@/lib/currentUser';
+import { err, ok } from '@/types/result';
+
+import type { SearchResult } from '@/app/(main)/scenarios/interface';
+import type { CurrentUserFailure } from '@/lib/currentUser';
 
 vi.mock('@/app/(main)/scenarios/adapter');
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: null }, error: null }) },
-  }),
-}));
+vi.mock('@/lib/currentUser');
 
 const counts = { all: 0, fav: null, played: null, unplayed: null };
 
@@ -26,8 +26,12 @@ const search = (query: string) =>
 const searchedRange = () =>
   vi.mocked(searchScenarios).mock.lastCall?.slice(2, 4);
 
+const failViewer = (reason: CurrentUserFailure['reason']) =>
+  err({ reason, message: '' });
+
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(getCurrentUserId).mockResolvedValue(failViewer('unauthenticated'));
   vi.mocked(searchScenarios).mockResolvedValue(
     ok({ scenarios: [], totalCount: 0 }),
   );
@@ -73,5 +77,62 @@ describe('シナリオ検索 API の取得する範囲', () => {
     ])
       expect((await search(`?${query}`)).status, query).toBe(400);
     expect(searchScenarios).not.toHaveBeenCalled();
+  });
+});
+
+describe('シナリオ検索 API の分類の件数', () => {
+  const guest = { fav: null, played: null, unplayed: null };
+  const unavailable = {
+    fav: 'unavailable',
+    played: 'unavailable',
+    unplayed: 'unavailable',
+  };
+  const readCounts = async (query = '?is=fav') => {
+    const response = await search(query);
+    expect(response.status).toBe(200);
+    const { categoryCounts }: SearchResult = await response.json();
+    return categoryCounts;
+  };
+
+  it(
+    'ログイン済みで件数の取得だけに失敗すると、件数を取得できなかったと返し、ログインが要るとは返さない',
+    {
+      meta: {
+        criteria: ['scenarios.browse.error.category-counts-failed-keeps-list'],
+      },
+    },
+    async () => {
+      vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
+      vi.mocked(getScenarioCategoryCounts).mockResolvedValue(
+        err(new Error('db')),
+      );
+      expect(await readCounts()).toEqual({
+        all: 'unavailable',
+        ...unavailable,
+      });
+    },
+  );
+
+  it('未ログインか未登録なら、件数の取得に失敗しても、個人の分類にログインが要ると返す', async () => {
+    for (const reason of ['unauthenticated', 'unregistered'] as const) {
+      vi.mocked(getCurrentUserId).mockResolvedValue(failViewer(reason));
+      vi.mocked(getScenarioCategoryCounts).mockResolvedValue(
+        ok({ all: 3, ...guest }),
+      );
+      expect(await readCounts()).toEqual({ all: 3, ...guest });
+
+      vi.mocked(getScenarioCategoryCounts).mockResolvedValue(
+        err(new Error('db')),
+      );
+      expect(await readCounts()).toEqual({ all: 'unavailable', ...guest });
+    }
+  });
+
+  it('利用者を確認できないだけなら、個人の分類にログインが要るとは返さない', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(failViewer('unavailable'));
+    vi.mocked(getScenarioCategoryCounts).mockResolvedValue(
+      ok({ all: 3, ...guest }),
+    );
+    expect(await readCounts('')).toEqual({ all: 3, ...unavailable });
   });
 });

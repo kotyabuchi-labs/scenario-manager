@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DotsThree, X } from '@phosphor-icons/react/ssr';
 
 import { FeedbackModal } from '../FeedbackModal';
-import { ScenarioRegisterDialog } from '../ScenarioRegisterDialog';
 import { SpeedDialPanel } from './SpeedDialPanel';
 import { shareCurrentPage } from './share';
 import * as styles from './styles';
@@ -19,7 +18,6 @@ type SpeedDialFABProps = {
 export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const { isOpen, close, toggle } = useSpeedDial();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -59,15 +57,6 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
     setIsFeedbackOpen(details.open);
   };
 
-  const handleScenarioRegister = () => {
-    handleActionClose();
-    setIsScenarioRegisterOpen(true);
-  };
-
-  const handleScenarioRegisterOpenChange = (details: { open: boolean }) => {
-    setIsScenarioRegisterOpen(details.open);
-  };
-
   const handleShare = useCallback(async () => {
     shouldRestoreFocusRef.current = false;
     close();
@@ -103,7 +92,6 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
           isAuthenticated={isAuthenticated}
           onClose={handleLeave}
           onFeedbackOpen={handleFeedbackOpen}
-          onScenarioRegister={handleScenarioRegister}
           onShare={handleShare}
         />
       </section>
@@ -123,10 +111,6 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
       <FeedbackModal
         open={isFeedbackOpen}
         onOpenChange={handleFeedbackOpenChange}
-      />
-      <ScenarioRegisterDialog
-        open={isScenarioRegisterOpen}
-        onOpenChange={handleScenarioRegisterOpenChange}
       />
     </div>
   );

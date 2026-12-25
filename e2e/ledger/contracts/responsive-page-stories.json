@@ -6,14 +6,13 @@
       {
         "aspect": "render",
         "layers": ["storybook", "browser"],
-        "expectation": "アプリの枠を組み込んだページStoryでは、1920pxでメインナビゲーション、390pxでモバイルナビゲーションを表示する。各Storyでページの横幅は設定幅を1pxより多く超えず、表示を確認する間に認証・RESTの各パスへのリクエストが発生しない。 認証済みで /sessions を開くと、PCではヘッダー、モバイルではクイック操作を通じて作成画面へ進み、「セッションを作成」の見出しを表示できる。 認証済みで /recruitments を開くと、PCでは「セッションを募集」、モバイルではクイック操作の「セッション募集」から /sessions/new に進める。",
+        "expectation": "アプリの枠を組み込んだページStoryでは、1920pxでメインナビゲーション、390pxでモバイルナビゲーションを表示する。各Storyでページの横幅は設定幅を1pxより多く超えず、表示を確認する間に認証・RESTの各パスへのリクエストが発生しない。 認証済みで /sessions を開くと、PCではヘッダー、モバイルではクイック操作を通じて作成画面へ進み、「セッションを作成」の見出しを表示できる。 認証済みで /recruitments を開くと、PCでは「セッションを募集」、モバイルではクイック操作の「セッション募集」から /sessions/new に進める。 認証済みで /scenarios を開くと、PCではヘッダーの「シナリオを登録」、モバイルではクイック操作の「シナリオ登録」から /scenarios/new に進み、「シナリオを登録」の見出しを表示できる。",
         "basis": [
           ".storybook/tests/pages.spec.ts",
           "src/app/(main)/sessions/SessionsPage.stories.tsx",
           "src/app/(main)/sessions/history/SessionHistoryPage.stories.tsx",
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           "src/app/(main)/scenarios/new/ScenarioNewPage.stories.tsx",
-          "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx",
           "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
@@ -75,20 +74,6 @@
             "project": "",
             "runtime": "storybook",
             "variant": "scenario-create-390",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "scenario-import-1920",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "scenario-import-390",
             "actorBindings": []
           },
           {
@@ -174,6 +159,30 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "recruitment-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "scenario-create-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "scenario-create-link",
             "actorBindings": [
               {
                 "role": "operator",
@@ -328,38 +337,6 @@
             "project": "",
             "runtime": "storybook",
             "variant": "scenario-create-390",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
-    "target": "function:src/app/(main)/scenarios/import/_components/ImportPageContent.tsx#ImportPageContent",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "シナリオ取込のURL入力Storyでは、1920px・390pxとも「配布ページから読み込む」のh1を表示する。",
-        "basis": [
-          ".storybook/tests/pages.spec.ts",
-          "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "scenario-import-1920",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "scenario-import-390",
             "actorBindings": []
           }
         ]

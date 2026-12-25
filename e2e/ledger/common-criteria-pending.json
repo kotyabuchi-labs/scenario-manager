@@ -124,26 +124,6 @@
       "common.error.write-result",
       "common.error.zero-affected"
     ],
-    "action:src/app/(main)/scenarios/import/actions.ts#createImportedScenarioAction": [
-      "common.error.action-reason",
-      "common.error.atomic-operation",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.precondition-read",
-      "common.error.retry-duplicate",
-      "common.error.safe-response",
-      "common.error.visibility-unknown",
-      "common.error.write-result"
-    ],
-    "action:src/app/(main)/scenarios/import/actions.ts#parseScenarioUrlAction": [
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.read-result",
-      "common.error.safe-response",
-      "common.error.visibility-unknown"
-    ],
     "action:src/app/(main)/scenarios/new/actions.ts#createScenarioAction": [
       "common.error.action-reason",
       "common.error.atomic-operation",
@@ -754,15 +734,6 @@
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
-    "page:src/app/(main)/scenarios/import/page.tsx": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.partial-read",
-      "common.error.read-empty-distinction",
-      "common.error.read-retry",
-      "common.error.safe-message",
-      "common.error.unregistered-prompt"
-    ],
     "page:src/app/(main)/scenarios/new/page.tsx": [
       "common.error.announce",
       "common.error.login-prompt",
@@ -1027,15 +998,6 @@
       "common.error.read-retry",
       "common.error.refresh-preserve",
       "common.error.safe-message"
-    ],
-    "surface:103f2853f2883702a3216b5cdb0cd649363a0ffc9b3c3e731c272ecb84d230e1": [
-      "common.error.announce",
-      "common.error.input-preserve",
-      "common.error.login-prompt",
-      "common.error.pending-submit",
-      "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
-      "common.error.unregistered-prompt"
     ],
     "surface:10b5037093a2438600d0a3b6abc613bc7c783349a5cef15dc38a5d385a52f503": [
       "common.error.announce",
@@ -2366,15 +2328,6 @@
       "common.error.read-retry",
       "common.error.refresh-preserve",
       "common.error.safe-message",
-      "common.error.unregistered-prompt"
-    ],
-    "surface:f1171558f65471f23eed63862ecad2996ab1e75a8e7f2b131ca4fbc4aa140021": [
-      "common.error.announce",
-      "common.error.input-preserve",
-      "common.error.login-prompt",
-      "common.error.pending-submit",
-      "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:f367844003ed179a54951ebec1c0311bf73215f4156950ade59cb361b48877b1": [

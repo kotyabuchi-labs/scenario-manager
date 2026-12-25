@@ -9,5 +9,7 @@ export default function ErrorPage({
   /** サーバーから取り直す（境界の状態だけを戻す reset では、同じ失敗を描き直す） */
   retry: () => void;
 }) {
-  return <RouteError message="シナリオの取得に失敗しました" onRetry={retry} />;
+  return (
+    <RouteError message="シナリオを読み込めませんでした" onRetry={retry} />
+  );
 }

@@ -25,7 +25,6 @@ type SpeedDialPanelProps = {
   isAuthenticated: boolean;
   onClose: () => void;
   onFeedbackOpen: () => void;
-  onScenarioRegister: () => void;
   onShare: () => void;
 };
 
@@ -33,7 +32,6 @@ export const SpeedDialPanel = ({
   isAuthenticated,
   onClose,
   onFeedbackOpen,
-  onScenarioRegister,
   onShare,
 }: SpeedDialPanelProps) => {
   const router = useRouter();
@@ -60,7 +58,7 @@ export const SpeedDialPanel = ({
           <button
             type="button"
             className={styles.speedDialFAB_menuItem}
-            onClick={onScenarioRegister}
+            onClick={() => handleNavigate('/scenarios/new')}
           >
             <BookOpenText size={20} className={iconClass} />
             シナリオ登録
