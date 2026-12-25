@@ -8,6 +8,7 @@ import { ProfileSettings } from './ProfileSettings';
 
 import { err, ok } from '@/types/result';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../actions', () => ({
   updateProfile: vi.fn(),
   updateDiscordDmPreference: vi.fn(),

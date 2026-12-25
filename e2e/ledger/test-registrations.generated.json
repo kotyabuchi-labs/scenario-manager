@@ -5786,15 +5786,15 @@
     {
       "file": "e2e/isolated/session-application.spec.ts",
       "titlePath": [
-        "ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない"
+        "ログインが切れてから参加申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る"
       ],
       "project": "chromium",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない\"],0]",
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"ログインが切れてから参加申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る\"],0]",
       "profile": "isolated",
-      "fingerprint": "b99f1a900f144964bf63c14ef7f791599a4168cc6c66750b4c12ab7170cf7f45",
+      "fingerprint": "6a582b84fb664e255b9b4851ddd801243b3fc239b83185cff3ecfb2694273e1b",
       "serialGroup": null,
       "caseId": "session-application-signed-out",
       "variant": "signed-out",

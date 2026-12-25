@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
@@ -33,9 +33,11 @@ export const SessionFormContainer = (props: SessionFormContainerProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
-  const { draft, keepDraftForLogin, removeDraft } = useFormDraft({
+  const [draft, setDraft] = useState<SessionDraft>();
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: DRAFT_NAME,
     parse: parseSessionDraft,
+    onRestore: (restored) => setDraft(restored),
   });
 
   const handleSubmit = (

@@ -15,6 +15,7 @@ import { ok } from '@/types/result';
 
 import type { ComponentProps } from 'react';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../actions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../actions')>()),
   cancelSessionAction: vi.fn(),

@@ -101,7 +101,7 @@ test(
 
 // 開発ビルドは Server Action の Error の文言も画面に送るので、本番ビルドでだけ確かめられる
 test(
-  'ログインが切れてから参加申請を送ると、理由がダイアログに出て、申請は作られない',
+  'ログインが切れてから参加申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る',
   {
     tag: [
       '@case:session-application-signed-out',
@@ -123,13 +123,27 @@ test(
     });
     await expect(dialog).toBeVisible();
 
+    const message = dialog.getByRole('textbox', { name: /一言メッセージ/ });
+    await message.fill('初参加です');
+
     const cookies = await context.cookies();
     await context.clearCookies();
     await dialog.getByRole('button', { name: '申請を送る' }).click();
 
-    await expect(dialog.getByRole('alert')).toHaveText('ログインが必要です');
+    await expect(
+      page
+        .getByRole('dialog', { name: 'ログイン / 新規登録', exact: true })
+        .getByText(/参加を申請できませんでした/),
+    ).toBeVisible();
+    // ログインの画面には進まず、ログインし直して戻ってきた状態を作る
     await context.addCookies(cookies);
-    await applicant.goto(sessionId);
+    await page.reload();
+    await expect(
+      page.getByText('ログインの前に入力していた内容を戻しました'),
+    ).toBeVisible();
+    await expect(message).toHaveValue('初参加です');
+    await dialog.getByRole('button', { name: 'キャンセル' }).click();
+    await expect(dialog).toBeHidden();
     await expect(applicant.participateButton).toBeVisible();
   },
 );

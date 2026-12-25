@@ -39,6 +39,7 @@ export const AuthPromptDialog = ({
       closeOnInteractOutside
       description={request?.message}
       initialFocus={() => continueRef.current}
+      finalFocus={() => request?.finalFocusRef?.current ?? null}
       footer={
         <>
           <ModalDismissButton onClick={onClose}>あとで</ModalDismissButton>

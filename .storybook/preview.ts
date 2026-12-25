@@ -1,6 +1,6 @@
 import '../src/app/globals.css';
 
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { sb } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
@@ -39,6 +39,12 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
   beforeEach: holdNotificationSummary,
+  // 部品テストでは loaders が動かない。各テストの vi.mock より先に読み込まないよう、ここで import する
+  loaders: [
+    async () => ({
+      AuthProvider: (await import('../src/context')).AuthProvider,
+    }),
+  ],
   decorators: [
     (Story, context) =>
       createElement(
@@ -56,7 +62,12 @@ const preview: Preview = {
             // Story の parameters.queryData（StoryQueryData の形）
             initialData: context.parameters.queryData,
           },
-          createElement(Story),
+          // ログインしている人が要る Story は、自分の AuthProvider で上書きする
+          createElement(
+            context.loaded.AuthProvider ?? Fragment,
+            null,
+            createElement(Story),
+          ),
         ),
         process.env.NODE_ENV === 'development' &&
           context.viewMode === 'story' &&

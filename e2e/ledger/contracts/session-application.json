@@ -201,7 +201,7 @@
       {
         "aspect": "authorization",
         "layers": ["browser", "integration"],
-        "expectation": "ActionはCookieから解決した本人のIDだけを使用する。認証済み非参加者は、余分な他人のuserIdを持つ入力でも本人名義でのみ申請できる。匿名はログイン要求、CONFIRMEDの本人は既存参加行による重複拒否を確認し、拒否時は参加行・親状態を保持して再検証を要求しない。Action境界の観測とする。ブラウザーでは、本番ビルドで申請のダイアログを開いたあとログインが切れた状態で送ると、ダイアログに「ログインが必要です」が出て、申請は作られない。",
+        "expectation": "ActionはCookieから解決した本人のIDだけを使用する。認証済み非参加者は、余分な他人のuserIdを持つ入力でも本人名義でのみ申請できる。匿名はログイン要求、CONFIRMEDの本人は既存参加行による重複拒否を確認し、拒否時は参加行・親状態を保持して再検証を要求しない。Action境界の観測とする。ブラウザーでは、本番ビルドで申請のダイアログを開いたあとログインが切れた状態で送ると、ログインの案内が開き、申請は作られない。ログインし直すと、送った入力が戻る。",
         "basis": [
           "e2e/isolated/session-application.spec.ts",
           "docs/plans/e2e-ledger-rollout.md#step-6-1-契約と専用fixtureを追加",

@@ -183,7 +183,7 @@
 - id: sessions.schedule.submit.leave-guard
   kind: behavior
   status: active
-  statement: 「未保存の変更があります」が表示されている間に提出画面から離れようとすると、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と変更はそのまま残る
+  statement: 「未保存の変更があります」が表示されている間に提出画面から離れようとすると、ログインが切れて入力を残したとき（common.login-expired.leave）を除き、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と変更はそのまま残る
 - id: sessions.schedule.submit.reflected-on-confirm
   kind: behavior
   status: active
@@ -252,7 +252,7 @@
 - id: sessions.schedule.confirm.leave-guard
   kind: behavior
   status: active
-  statement: 「選択中の日程」を変えたまま確定せずに確定画面から離れようとすると、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と選択はそのまま残る
+  statement: 「選択中の日程」を変えたまま確定せずに確定画面から離れようとすると、ログインが切れて入力を残したとき（common.login-expired.leave）を除き、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と選択はそのまま残る
 - id: sessions.schedule.confirm.button-disabled
   kind: behavior
   status: active
@@ -465,7 +465,7 @@
 - id: sessions.schedule.error.submit-failed
   kind: behavior
   status: active
-  statement: スケジュールの保存に失敗すると「スケジュールを保存できませんでした。」に続けて理由が表示され、保存しようとした時間帯は「あなたのスケジュール」に残り、もう一度保存できる
+  statement: スケジュールの保存にログインが切れていたこと以外の理由で失敗すると「スケジュールを保存できませんでした。」に続けて理由が表示され、保存しようとした時間帯は「あなたのスケジュール」に残り、もう一度保存できる
 - id: sessions.schedule.error.confirm-input-overlap
   kind: behavior
   status: active
@@ -473,7 +473,7 @@
 - id: sessions.schedule.error.confirm-failed
   kind: behavior
   status: active
-  statement: 日程の確定に失敗すると「日程を確定できませんでした。」に続けて理由が表示され、「選択中の日程」は選んだまま残り、もう一度確定できる
+  statement: 日程の確定にログインが切れていたこと以外の理由で失敗すると「日程を確定できませんでした。」に続けて理由が表示され、「選択中の日程」は選んだまま残り、もう一度確定できる
 - id: sessions.schedule.error.conflict
   kind: behavior
   status: active

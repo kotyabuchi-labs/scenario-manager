@@ -7,7 +7,9 @@ import { PencilSimple, X } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateCharacterSheetAction } from '../../actions';
+import { CHARACTER_SHEET_FAILED_MESSAGE } from '../../messages';
 import { type CharacterSheetValues, characterSheetSchema } from '../../schema';
+import { parseCharacterSheetDraft } from '../../sessionFormDrafts';
 import * as styles from '../../styles';
 import { useFocusOnSaveError } from '../useFocusOnSaveError';
 
@@ -17,6 +19,8 @@ import { FieldError } from '@/components/elements/field-error/field-error';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
 import { ParticipantTypes } from '@/db/enum';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 type CharacterSheetEditProps = {
   sessionId: string;
@@ -47,6 +51,15 @@ export const CharacterSheetEdit = ({
     },
   });
 
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-character-sheet:${sessionId}`,
+    parse: parseCharacterSheetDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      setIsEditing(true);
+    },
+  });
+
   const onSubmit = (data: CharacterSheetValues) => {
     setServerError(null);
     const normalizedUrl = data.url === '' ? null : data.url;
@@ -56,14 +69,21 @@ export const CharacterSheetEdit = ({
       try {
         const result = await updateCharacterSheetAction(sessionId, data.url);
         if (result.success) markSessionListsDirty();
-        if (!result.success) {
+        if (!result.success && isLoginExpired(result.error)) {
+          keepDraftForLogin(
+            'キャラシを保存できませんでした',
+            data,
+            saveButtonRef,
+          );
+        } else if (!result.success) {
           setServerError(result.error.message);
         } else {
+          removeDraft();
           setIsEditing(false);
           reset({ url: normalizedUrl ?? '' });
         }
       } catch {
-        setServerError('更新に失敗しました');
+        setServerError(CHARACTER_SHEET_FAILED_MESSAGE);
       }
     });
   };

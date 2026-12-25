@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
@@ -19,6 +19,7 @@ import {
   createScenarioDraft,
   getScenarioDraftNote,
   parseScenarioDraft,
+  type ScenarioDraft,
   toFormInput,
 } from './scenarioDraft';
 import { scenarioFormSchema } from './schema';
@@ -50,10 +51,12 @@ export const ScenarioForm = ({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
-  const { draft, keepDraftForLogin, removeDraft } = useFormDraft({
+  const [draft, setDraft] = useState<ScenarioDraft>();
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: DRAFT_NAME,
     parse: parseScenarioDraft,
     getNote: getScenarioDraftNote,
+    onRestore: (restored) => setDraft(restored),
   });
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
