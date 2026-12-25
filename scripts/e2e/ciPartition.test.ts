@@ -61,17 +61,11 @@ describe('CIの有効計画とowner分割', () => {
       'CI_FIXED_SMOKE',
     ]);
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    expect(plans.storybook.allowedExtraTests).toEqual([]);
     for (const id of ['legacy-desktop', 'legacy-mobile'] as const)
-      expect(plans[id]).toEqual({
-        schemaVersion: 1,
-        requirements: [],
-        allowedExtraTests: [],
-      });
+      expect(plans[id]).toEqual({ schemaVersion: 1, requirements: [] });
     expect(manifest.shards[3]).toMatchObject({
       id: 'legacy-desktop',
       requiredKeys: [],
-      extraKeys: [],
     });
     expect(manifest.fixedSmoke.legacyKeys).toEqual(
       input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
@@ -120,7 +114,7 @@ describe('CIの有効計画とowner分割', () => {
     expect(() => createCiPartitionManifest(input)).toThrow(/appの登録/u);
   });
 
-  it('全件では分割の和が全登録・全legacy extrasと一致する', () => {
+  it('全件では分割の和が全登録と一致する', () => {
     const input = fullRunFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
     expect(manifest.effectivePlanDigest).toBe(
@@ -136,10 +130,6 @@ describe('CIの有効計画とowner分割', () => {
         .map(({ key }) => key)
         .sort(),
     ).toEqual(input.fullPlan.requirements.map(({ key }) => key).sort());
-    expect([
-      ...plans['legacy-desktop'].allowedExtraTests,
-      ...plans['legacy-mobile'].allowedExtraTests,
-    ]).toEqual(input.fullPlan.allowedExtraTests);
   });
 
   it('キューではshardをすべて空にし、app登録と移行目録の照合は残す', () => {
@@ -207,7 +197,7 @@ describe('CIの有効計画とowner分割', () => {
 
   it('app必須のreplacementが移行目録から消えた場合は失敗する', () => {
     const input = ciPartitionFixture();
-    input.legacy.registered.pop();
+    input.legacy.registered.shift();
     expect(() => createCiPartitionManifest(input)).toThrow(/移行目録/u);
   });
 
@@ -262,25 +252,27 @@ describe('CI固定smokeの完全性', () => {
     expect(() => createCiPartitionManifest(input)).toThrow(/Storybook smoke/u);
   });
 
-  it('旧testを同数の異なるcanonical keyで置き換えても通さない', () => {
+  it('app smokeを同数の異なるcanonical keyで置き換えても通さない', () => {
     const input = ciPartitionFixture();
-    const row = input.legacy.tests[0];
-    const extra = input.fullPlan.allowedExtraTests[0];
-    if (row === undefined || extra === undefined)
+    const row = input.legacy.registered.find(
+      ({ caseId }) => caseId === APP_SMOKE_CASE,
+    );
+    const smoke = input.fullPlan.requirements.find(
+      ({ claim }) => claim?.caseId === APP_SMOKE_CASE,
+    );
+    if (row === undefined || smoke === undefined)
       throw new Error('fixture不足');
     row.titlePath = ['別の既存test'];
     row.key = legacyKey(row.profile, row);
-    extra.test.titlePath = row.titlePath;
-    extra.legacy.key = row.key;
+    smoke.test.titlePath = row.titlePath;
     input.changeDecision.fullPlanDigest = digestVerificationPlan(
       input.fullPlan,
     );
-    expect(input.legacy.tests).toHaveLength(14);
     expect(() => createCiPartitionManifest(input)).toThrow(/exact key/u);
   });
 
   it('app smokeのcaseはPRの固定smokeに含めず、全件イベントで流す', () => {
-    const input = ciPartitionFixture(false, 'case');
+    const input = ciPartitionFixture();
     const { manifest, plans } = createCiPartitionManifest(input);
     const smokeKeys = input.fullPlan.requirements
       .filter(({ claim }) => claim?.caseId === APP_SMOKE_CASE)
@@ -324,7 +316,7 @@ describe('CI固定smokeの完全性', () => {
     'missing-row',
     'planned',
   ] as const)('app smokeのcaseが%sなら拒否する', (failure) => {
-    const input = ciPartitionFixture(false, 'case');
+    const input = ciPartitionFixture();
     const smokeCase = input.ledger.scenarios[0]?.cases.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,
     );
@@ -355,26 +347,5 @@ describe('CI固定smokeの完全性', () => {
       input.fullPlan,
     );
     expect(() => createCiPartitionManifest(input)).toThrow(/legacy smoke/u);
-  });
-
-  it.each([
-    'missing',
-    'deferred-live',
-  ] as const)('legacy smokeの%sを拒否する', (failure) => {
-    const input = ciPartitionFixture();
-    const extra = input.fullPlan.allowedExtraTests[0];
-    if (extra === undefined) throw new Error('fixture不足');
-    if (failure === 'missing') input.fullPlan.allowedExtraTests.shift();
-    else
-      extra.legacy = {
-        key: extra.legacy.key,
-        fingerprint: extra.legacy.fingerprint,
-        disposition: 'deferred-live',
-        reason: 'fixture',
-      };
-    input.changeDecision.fullPlanDigest = digestVerificationPlan(
-      input.fullPlan,
-    );
-    expect(() => createCiPartitionManifest(input)).toThrow(/exact key/u);
   });
 });

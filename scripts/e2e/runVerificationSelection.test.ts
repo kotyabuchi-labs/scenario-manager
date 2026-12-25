@@ -111,7 +111,6 @@ const setup = (profiles: string[]) => {
   const plan = {
     schemaVersion: 1 as const,
     requirements,
-    allowedExtraTests: [],
   };
   const { stageId: _stageId, ...context } = base.stage.context;
   context.selectionDigest = digestVerificationPlan(plan);

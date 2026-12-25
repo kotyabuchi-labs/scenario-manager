@@ -163,7 +163,6 @@ export const runChangedVerification = async (
         selectionDigest: digestVerificationPlan({
           schemaVersion: 1,
           requirements: [],
-          allowedExtraTests: [],
         }),
         requiredKeys: [],
         failedRequiredKeys: [],

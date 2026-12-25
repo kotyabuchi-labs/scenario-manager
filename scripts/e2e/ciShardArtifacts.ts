@@ -57,6 +57,5 @@ export const validateCiShardArtifacts = (input: {
     business: plan.requirements.filter(({ kind }) => kind === 'business')
       .length,
     support: plan.requirements.filter(({ kind }) => kind !== 'business').length,
-    extras: plan.allowedExtraTests.length,
   };
 };

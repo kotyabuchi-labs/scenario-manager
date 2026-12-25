@@ -72,7 +72,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 3: 履歴の検査・延期・退役と、移行記録の3欄を消す
 
 ### Step 3-1. checkLegacy を消す
-- [x] 完了
+- [x] 完了（PR #358）
 - `legacy.ts` から `checkLegacy`・`legacyMigrationSchema` を消し、staticGate で比較元の目録の中身を読む処理を消す（比較元の目録の有無は、初回導入の判定に使うので Batch 8 まで残す）。tag の無い app の test は、実行台帳に行が無ければ `EXECUTION_MISSING`、`registered`・`replacement` 以外の行で通そうとすると `UNTAGGED_APP_TEST` で止まる。実行台帳に頼らずに止める形は、実行台帳を消す Batch 5 で fixture の app の test に tag を付けるのと一緒に行う
 
 ### Step 3-2. deferredLive と appRetire を消す
@@ -89,11 +89,12 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 4: legacy extras（allowedExtraTests）を消す
 
 ### Step 4-1. 検証計画・結果・receipt から extras を外す
-- [ ] 完了
+- [x] 完了
 - `verificationSchema.ts`・`verificationPlan.ts`・`verifyResults.ts`・`verificationReceipt.ts`・`verificationRun.ts`・`runVerificationStages.ts`・`prepareVerification.ts`・`runChangedVerification.ts`・`selectionShadow.ts`・`ciDiagnostics.ts`
 
 ### Step 4-2. CI の分割から extras を外す
-- [ ] 完了
+- [x] 完了
+- 固定 smoke の local の分岐（extras で流していた）も、ここで `fixedAppSmokeCase` だけにした。`ciBootstrap.ts` の `legacySmokeMode` も消した（local の区分そのものは Batch 6）
 - `ciPartition.ts`・`ciShardArtifacts.ts`・`projectSelection.ts`（`legacyExtraKeys`）、fixtures とテスト
 
 ### Review Checkpoint: Batch 4（区切りでまとめる（区切り: Batch 6））

@@ -99,7 +99,7 @@ const setup = () => {
     };
   });
   const prepared: Awaited<ReturnType<typeof prepareVerification>> = {
-    plan: { schemaVersion: 1, requirements, allowedExtraTests: [] },
+    plan: { schemaVersion: 1, requirements },
     inputs: {
       schemaVersion: 1,
       algorithm: 'sha256',

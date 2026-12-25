@@ -232,25 +232,34 @@ export const impactFixture = () => {
       ],
     },
   };
+  const legacyTest = (
+    test: (typeof existing.discovery.tests)[number],
+    serialGroup: string | null,
+  ) => ({
+    ...test,
+    profile: 'app',
+    key: legacyKey('app', test),
+    fingerprint: 'a'.repeat(64),
+    serialGroup,
+  });
+  const appBusiness = existing.plan.requirements.filter(
+    ({ profile, kind }) => profile === 'app' && kind === 'business',
+  );
   const legacy: LegacyManifest = {
     schemaVersion: 1,
-    tests: fullPlan.allowedExtraTests.map(({ profile, test, legacy }) => ({
-      ...test,
-      profile,
-      key: legacyKey(profile, test),
-      fingerprint: legacy.fingerprint,
-      serialGroup: 'old-suite',
-    })),
+    tests: existing.discovery.tests
+      .filter(({ testId }) => testId.startsWith('old-skip'))
+      .map((test) => legacyTest(test, null)),
     registered: [],
     setups: [],
     groups: [
       {
         id: 'old-suite',
         profile: 'app',
-        file: 'e2e/old.spec.ts',
+        file: 'e2e/sample.spec.ts',
         project: 'desktop',
         reason: '直列',
-        testKeys: fullPlan.allowedExtraTests.map(({ legacy }) => legacy.key),
+        testKeys: appBusiness.map(({ test }) => legacyKey('app', test)),
       },
     ],
   };
