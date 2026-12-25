@@ -258,6 +258,7 @@ describe('Zodの検証でたどるschemaの書き方', () => {
       export function string(): ZodType;
       export function number(): ZodType;
       export function uuid(params?: Params): ZodType;
+      export function unknown(): ZodType;
       export function object<T>(shape: T): ZodObject<T>;
       export function refine<T>(fn: (value: T) => unknown, params?: Params): $ZodCheck<T>;
     `,
@@ -286,10 +287,10 @@ describe('Zodの検証でたどるschemaの書き方', () => {
     };
   };
 
-  it('uuid・length・positive・datetimeだけのschemaはsafeParseを解決する', () => {
+  it('uuid・length・positive・datetime・unknownだけのschemaはsafeParseを解決する', () => {
     expect(
       read(
-        'export const schema = z.object({ id: z.uuid(), code: z.string().length(26).datetime({ message: "x" }), count: z.number().positive() });',
+        'export const schema = z.object({ id: z.uuid(), code: z.string().length(26).datetime({ message: "x" }), count: z.number().positive(), raw: z.unknown() });',
       ).codes,
     ).toEqual([]);
   });

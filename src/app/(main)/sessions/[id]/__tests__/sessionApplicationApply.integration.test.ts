@@ -60,7 +60,7 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
             );
             expect(result.success).toBe(true);
 
-            const saved = await snapshot(kind);
+            const saved = await snapshot();
             expect(saved.session).toEqual(initial.session);
             const ownRows = saved.participants.filter(
               (row) => row.user_id === userId,
@@ -168,7 +168,7 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
             success: false,
             error: { message: '一言メッセージは200文字以内で入力してください' },
           });
-          expect(await snapshot('applicant')).toEqual(initial);
+          expect(await snapshot()).toEqual(initial);
           expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, TARGET, 'validation');
         },

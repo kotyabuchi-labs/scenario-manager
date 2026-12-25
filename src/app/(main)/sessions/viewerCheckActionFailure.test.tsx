@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockSession } from './[id]/__mocks__/detailMocks';
@@ -15,7 +16,9 @@ import { SessionActions } from './[id]/_components/SessionActions';
 import { ToolsSection } from './[id]/_components/ToolsSection';
 import { WithdrawDialog } from './[id]/_components/WithdrawDialog';
 import { cancelApplicationAction } from './[id]/actions';
+import { ApplicationApprovalContent } from './[id]/applications/_components/ApplicationApprovalContent';
 import { ApplicationCard } from './[id]/applications/_components/ApplicationCard';
+import applicationsMeta from './[id]/applications/ApplicationsPage.stories';
 import { SubmitAvailabilityWorkspace } from './[id]/schedule/availability/_components/SubmitAvailabilityWorkspace';
 import { saveAvailabilityTimeBlocksAction } from './[id]/schedule/availability/actions';
 import { ScheduleConfirmContent } from './[id]/schedule/confirm/_components/ScheduleConfirmContent';
@@ -250,79 +253,102 @@ describe('利用者を確認できないときのセッションの操作', () =
     },
   );
 
-  // 一括拒否がまだ無い（#141）ので、sessions.participation.error.viewer-reason とは結ばない
-  it('参加の申請・取り消し・辞退・承認・拒否は、確認できなかった理由をエラーとして出す', async () => {
-    const application = {
-      sessionId,
-      userId,
-      participantType: 'PLAYER',
-      participantStatus: 'PENDING',
-      appliedAt: timestamp,
-      applicationMessage: null,
-      approvedAt: null,
-      user: {
+  it(
+    '参加の申請・取り消し・辞退・承認・拒否・一括拒否は、確認できなかった理由をエラーとして出す',
+    { meta: { criteria: ['sessions.participation.error.viewer-reason'] } },
+    async () => {
+      const application = {
+        sessionId,
         userId,
-        userName: 'alice',
-        nickname: 'アリス',
-        image: null,
-        bio: null,
-      },
-    } as const;
-    const card = (
-      <ApplicationCard
-        application={application}
-        sessionId={sessionId}
-        canReview
-        keeper={null}
-      />
-    );
-    const operations: Operation[] = [
-      {
-        name: '申請',
-        ui: (
-          <ParticipationRequestDialog
-            {...dialogProps}
-            participantCount={1}
-            scheduleLabel="12月13日"
-            hasKeeper
-          />
-        ),
-        operate: (user) => pressInDialog(user, '申請を送る'),
-      },
-      {
-        name: '申請の取り消し',
-        ui: (
-          <CancelApplicationDialog
-            {...dialogProps}
-            onCancel={cancelApplicationAction}
-          />
-        ),
-        operate: (user) => pressInDialog(user, '申請を取り消す'),
-      },
-      {
-        name: '辞退',
-        ui: <WithdrawDialog {...dialogProps} />,
-        operate: async (user) => {
-          await user.type(await screen.findByRole('textbox'), '体調不良');
-          await pressInDialog(user, '辞退する');
+        participantType: 'PLAYER',
+        participantStatus: 'PENDING',
+        appliedAt: timestamp,
+        applicationMessage: null,
+        approvedAt: null,
+        user: {
+          userId,
+          userName: 'alice',
+          nickname: 'アリス',
+          image: null,
+          bio: null,
         },
-      },
-      {
-        name: '承認',
-        ui: card,
-        operate: (user) => press(user, 'アリスの申請を承認する'),
-      },
-      {
-        name: '拒否',
-        ui: card,
-        operate: async (user) => {
-          await press(user, 'アリスの申請を拒否する');
-          await pressInDialog(user, '拒否する');
+      } as const;
+      const card = (
+        <ApplicationCard
+          application={application}
+          sessionId={sessionId}
+          canReview
+          keeper={null}
+        />
+      );
+      const operations: Operation[] = [
+        {
+          name: '申請',
+          ui: (
+            <ParticipationRequestDialog
+              {...dialogProps}
+              participantCount={1}
+              scheduleLabel="12月13日"
+              hasKeeper
+            />
+          ),
+          operate: (user) => pressInDialog(user, '申請を送る'),
         },
-      },
-    ];
-    for (const operation of operations) await expectReason(operation);
-  });
+        {
+          name: '申請の取り消し',
+          ui: (
+            <CancelApplicationDialog
+              {...dialogProps}
+              onCancel={cancelApplicationAction}
+            />
+          ),
+          operate: (user) => pressInDialog(user, '申請を取り消す'),
+        },
+        {
+          name: '辞退',
+          ui: <WithdrawDialog {...dialogProps} />,
+          operate: async (user) => {
+            await user.type(await screen.findByRole('textbox'), '体調不良');
+            await pressInDialog(user, '辞退する');
+          },
+        },
+        {
+          name: '承認',
+          ui: card,
+          operate: (user) => press(user, 'アリスの申請を承認する'),
+        },
+        {
+          name: '拒否',
+          ui: card,
+          operate: async (user) => {
+            await press(user, 'アリスの申請を拒否する');
+            await pressInDialog(user, '拒否する');
+          },
+        },
+        {
+          name: '一括拒否',
+          ui: (
+            <NuqsTestingAdapter>
+              <ApplicationApprovalContent
+                {...applicationsMeta.args}
+                sessionId={sessionId}
+                applications={[application]}
+                summary={{
+                  ...applicationsMeta.args.summary,
+                  sessionPhase: 'PREPARATION',
+                }}
+              />
+            </NuqsTestingAdapter>
+          ),
+          operate: async (user) => {
+            await press(user, '承認待ちをすべて拒否する');
+            await pressInDialog(user, 'すべて拒否する');
+          },
+        },
+      ];
+      for (const operation of operations) await expectReason(operation);
+    },
+  );
 
   it(
     'スケジュールの保存と日程の確定は、確認できなかった理由を出す',

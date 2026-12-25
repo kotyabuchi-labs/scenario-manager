@@ -9,8 +9,16 @@ import {
   READ_ERROR_MESSAGE,
   readOperation,
 } from '@/app/(main)/notifications/messages';
+import {
+  createLoginExpiredRequest,
+  useAuthPrompt,
+} from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
+import {
+  isLoginExpired,
+  type SaveFailure,
+  saveFailureMessage,
+} from '@/lib/saveFailureMessage';
 
 import type { Result } from '@/types/result';
 import type { NotificationItem } from '../../interface';
@@ -28,7 +36,8 @@ const withRead = (
 
 /**
  * 通知を既読にする操作。押した時点で既読として出し（楽観的更新）、
- * 失敗したら未読に戻して画面の上部で知らせる（read.rollback-on-failure / read.error-message / read.error-reason）。
+ * 失敗したら未読に戻して画面の上部で知らせる（read.rollback-on-failure / read.failure-message / read.error-unconfirmed）。
+ * ログインが切れていたら、代わりにログインの案内を開く。
  * 成功した分はこの画面を開いている間、既読のまま出す。
  */
 export const useNotificationRead = (notifications: NotificationItem[]) => {
@@ -40,6 +49,8 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
   );
   const { addMessage, clearOperation } = useSystemMessageActions();
 
+  const openAuthPrompt = useAuthPrompt();
+
   const markRead = (
     operation: string,
     ids: string[],
@@ -50,6 +61,12 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
     startTransition(async () => {
       markOptimistic(new Set(ids));
       const result = await save();
+      if (!result.success && isLoginExpired(result.error)) {
+        openAuthPrompt(
+          createLoginExpiredRequest(READ_ERROR_MESSAGE, { isInputKept: false }),
+        );
+        return;
+      }
       if (!result.success) {
         addMessage(
           'danger',

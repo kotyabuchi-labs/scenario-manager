@@ -57,6 +57,7 @@ test(
         preview.getByRole('heading', { name: '深海卓 第3回', exact: true }),
       ).toBeVisible();
       await expect(preview.getByText('初めての方も歓迎します')).toBeVisible();
+      await expect(preview.getByRole('link')).toHaveCount(0);
     });
 
     await test.step('目次の項目は節へのリンクで、押すと今いる節になる', async () => {
@@ -328,5 +329,51 @@ test(
     const submit = form.getByRole('button', { name: /作成中/ });
     await expect(submit).toBeVisible();
     await expect(submit).toHaveAttribute('aria-disabled', 'true');
+  },
+);
+
+test(
+  '参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる',
+  {
+    tag: [
+      '@case:storybook-session-new-search-failed',
+      '@variant:search-failed-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const form = await openStory(page, 'pages-sessions-作成--search-failed');
+
+    await test.step('参加者の検索', async () => {
+      const search = form.getByRole('combobox', { name: 'メンバーを招待' });
+      await search.fill('ama');
+      const alert = form
+        .getByRole('alert')
+        .filter({ hasText: '利用者を検索できませんでした' });
+      await expect(alert).toBeVisible({ timeout: 15_000 });
+      await alert.getByRole('button', { name: '再試行' }).click();
+      await expect(page.getByRole('option', { name: /雨宮/ })).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(alert).toHaveCount(0);
+      await expect(search).toBeFocused();
+      await search.press('Escape');
+    });
+
+    await test.step('シナリオの検索', async () => {
+      await form
+        .getByRole('button', { name: 'シナリオを検索', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', { name: 'シナリオを選ぶ' });
+      const alert = dialog
+        .getByRole('alert')
+        .filter({ hasText: 'シナリオを検索できませんでした' });
+      await expect(alert).toBeVisible({ timeout: 15_000 });
+      await alert.getByRole('button', { name: '再試行' }).click();
+      await expect(dialog.getByRole('radio')).toHaveCount(3, {
+        timeout: 15_000,
+      });
+      await expect(alert).toHaveCount(0);
+    });
   },
 );

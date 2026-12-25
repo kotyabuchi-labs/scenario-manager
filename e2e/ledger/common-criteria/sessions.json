@@ -1212,5 +1212,317 @@
         }
       }
     ]
+  },
+  {
+    "target": "rpc:get_session_manager_notes",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しは拒否し、主催者・本人と分からない人には値を返さない",
+            "evidence": [
+              {
+                "case": "session-private-fields",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "GMメモの読み出しに失敗すると、対象のセッションのIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-manager-notes-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "GMメモの読み出しに失敗すると、値が無いこととして返さず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-manager-notes-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DBのエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-manager-notes-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-allowed",
+            "expectation": "主催者・本人と確かめられない人には、値を返さない",
+            "evidence": [
+              {
+                "case": "session-private-fields",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_session_participant_private_fields",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20261225050000_add_session_private_field_readers.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しは拒否し、主催者・本人と分からない人には値を返さない",
+            "evidence": [
+              {
+                "case": "session-private-fields",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "キャラシの URL と一言メッセージの読み出しに失敗すると、対象のセッションのIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-participant-private-fields-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "キャラシの URL と一言メッセージの読み出しに失敗すると、値が無いこととして返さず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-participant-private-fields-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DBのエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-participant-private-fields-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-allowed",
+            "expectation": "主催者・本人と確かめられない人には、値を返さない",
+            "evidence": [
+              {
+                "case": "session-private-fields",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:reject_pending_applications",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/applications/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、先に消した申請も元に戻る",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-reason",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225061000_reject_pending_applications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、申請を残す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-denied",
+                "variants": ["anonymous", "outsider", "applicant"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "承認待ちの申請のDELETEと通知のINSERTを1文で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225061000_reject_pending_applications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "reject-pending-applications-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、受け付けない状態なら申請を変えない",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-phase-denied",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "拒否したあとでもう一度呼んでも、対象が無いので通知は増えない",
+            "evidence": [
+              {
+                "case": "session-bulk-reject",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "reject-pending-applications-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "通知を作れなければ、件数ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-bulk-reject-reason",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "no-pending",
+            "expectation": "承認待ちが残っていなければ0を返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-bulk-reject",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

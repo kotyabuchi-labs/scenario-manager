@@ -113,7 +113,6 @@ export const selectImpacts = (input: SelectInput) => {
     const selectedCases = new Set<string>();
     const selectedTargets = new Set<string>();
     const graphTargets = [...impactedNodes].filter((id) => contracts.has(id));
-    const scopedLegacyPaths = new Set(reachedPaths);
     const isSource = graph.sourcePaths.has(path) || graph.byPath.has(path);
     const isDirectTest =
       !isSource && fullPlan.requirements.some(({ test }) => test.file === path);
@@ -146,13 +145,6 @@ export const selectImpacts = (input: SelectInput) => {
       isClassified = true;
       for (const target of rule.targets) selectedTargets.add(target);
       for (const id of rule.caseIds) selectedCases.add(id);
-      for (const entry of legacy.tests)
-        if (
-          rule.legacyPaths.some((pattern) =>
-            matchesImpactPath(entry.file, pattern),
-          )
-        )
-          scopedLegacyPaths.add(entry.file);
       reasons.push(
         selectionReason('FEATURE_RULE', {
           changedPaths,
@@ -219,15 +211,8 @@ export const selectImpacts = (input: SelectInput) => {
         }),
       );
 
-    const legacyRelated = legacy.tests.some(({ file }) =>
-      scopedLegacyPaths.has(file),
-    );
-    if (legacyRelated) {
-      isClassified = true;
-      gap(selectionReason('LEGACY_UNMIGRATED', { changedPaths }));
-    }
     for (const group of legacy.groups) {
-      if (scopedLegacyPaths.has(group.file))
+      if (reachedPaths.has(group.file))
         reasons.push(
           selectionReason('LEGACY_SERIAL_SUITE', {
             changedPaths,
@@ -258,11 +243,7 @@ export const selectImpacts = (input: SelectInput) => {
     // 未解決の呼出元が変更先を隠せるため、変更元と同じfileの診断だけに限定しない。
     if (isSource && graph.unresolvedPaths.size > 0)
       widen(selectionReason('UNKNOWN_DEPENDENCY', { changedPaths }), true);
-    if (
-      !isDirectTest &&
-      !legacyRelated &&
-      /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(path)
-    )
+    if (!isDirectTest && /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(path))
       gap(selectionReason('UNREGISTERED_TEST', { changedPaths }));
     if (typeChanges.has(path))
       widen(selectionReason('UNKNOWN_CHANGE', { changedPaths }), true);
@@ -316,8 +297,6 @@ export const selectImpacts = (input: SelectInput) => {
     );
   if (mayAffectUnregistered && baseline.items.length > 0)
     gap(selectionReason('BASELINE_RELATED', { changedPaths: [...paths] }));
-  if (mayAffectUnregistered && legacy.tests.length > 0)
-    gap(selectionReason('LEGACY_UNMIGRATED', { changedPaths: [...paths] }));
 
   const isRequested = ({ claim }: VerificationPlan['requirements'][number]) =>
     !isDocsOnly && (isFull || (!isNil(claim) && caseIds.has(claim.caseId)));
@@ -361,9 +340,7 @@ export const selectImpacts = (input: SelectInput) => {
     coverageGaps: normalized(coverageGaps),
     coverageStatus: coverageGaps.length > 0 ? 'insufficient' : 'no-known-gaps',
     legacyPolicy:
-      !isDirect &&
-      (requested.some(({ profile }) => profile === 'app') ||
-        coverageGaps.some(({ code }) => code === 'LEGACY_UNMIGRATED'))
+      !isDirect && requested.some(({ profile }) => profile === 'app')
         ? 'legacy-local'
         : 'omit',
   });

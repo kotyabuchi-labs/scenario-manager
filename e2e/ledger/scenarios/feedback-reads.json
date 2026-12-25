@@ -1,12 +1,18 @@
 [
   {
     "scenarioId": "feedback-reads",
-    "title": "運営だけが読む項目の読み取り",
+    "title": "フィードバックの読み取りの範囲",
     "cases": [
       {
-        "caseId": "feedback-moderation-info-guest-deny",
-        "title": "ログインしていない人は、運営だけが読む項目の関数を呼べない",
+        "caseId": "feedback-reads-guest-deny",
+        "title": "ログインしていない人は、投稿・コメント・状態の履歴・票のどれも読めない",
         "status": "implemented",
+        "satisfies": [
+          "feedback.access.guest-cannot-read",
+          "feedback.vote.access.guest-cannot-read",
+          "feedback.access.admin-note-private",
+          "feedback.access.context-private"
+        ],
         "layer": "integration",
         "fixture": "notification",
         "roles": ["operator"],
@@ -35,8 +41,12 @@
       },
       {
         "caseId": "feedback-moderation-info-private",
-        "title": "運営以外の利用者は、一覧・詳細・関数のどれからも運営だけが読む値を受け取らない",
+        "title": "運営以外の利用者は、運営メモと送ったときの情報をどの経路からも読めない",
         "status": "implemented",
+        "satisfies": [
+          "feedback.access.admin-note-private",
+          "feedback.access.context-private"
+        ],
         "layer": "integration",
         "fixture": "notification",
         "roles": ["operator"],

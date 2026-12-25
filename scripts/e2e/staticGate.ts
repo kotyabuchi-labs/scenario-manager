@@ -50,6 +50,7 @@ import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { withSurfaceNodes } from './surfaceProjection';
+import { toTestRegistrations } from './testRegistrations';
 import {
   readRevisionFile,
   readRevisionLedger,
@@ -65,6 +66,7 @@ export const ARTIFACTS = {
   inventory: 'e2e/ledger/inventory.generated.json',
   baseline: 'e2e/ledger/pending-baseline.json',
   legacy: 'e2e/ledger/legacy-tests.generated.json',
+  registrations: 'e2e/ledger/test-registrations.generated.json',
   migrations: 'e2e/ledger/migrations.json',
   commonPending: COMMON_PENDING_PATH,
 } as const;
@@ -222,13 +224,17 @@ export const checkStaticState = async ({
   )
     throw new Error('UI差分のbase/headが固定入力と一致しません。');
   const issues: LedgerIssue[] = [];
-  if (readArtifact(root, ARTIFACTS.legacy) !== serialize(state.legacy))
-    issues.push({
-      code: 'STALE_ARTIFACT',
-      subject: ARTIFACTS.legacy,
-      message:
-        '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
-    });
+  for (const [path, value] of [
+    [ARTIFACTS.legacy, state.legacy],
+    [ARTIFACTS.registrations, toTestRegistrations(state.legacy)],
+  ] as const)
+    if (readArtifact(root, path) !== serialize(value))
+      issues.push({
+        code: 'STALE_ARTIFACT',
+        subject: path,
+        message:
+          '再抽出結果と保存物が一致しません。明示的に更新し差分を確認してください',
+      });
   const head = baselineSchema.parse(
     parseArtifact(readArtifact(root, ARTIFACTS.baseline), ARTIFACTS.baseline),
   );

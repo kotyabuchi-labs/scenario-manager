@@ -452,6 +452,31 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-scenario-search-error",
+        "title": "基本情報の編集でシナリオの検索に失敗したら、ダイアログの「再試行」で候補を出せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-operation-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:6811a78a14f5c61b1b7164a2f3a7589a435165c0b329166e83d5f1c5f254b144",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-search-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

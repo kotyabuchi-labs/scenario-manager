@@ -44,6 +44,9 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
     [isUnavailable, addMessage],
   );
 
+  const isLoginNeeded =
+    request?.isLoginExpired === true || (!isAuthenticated && !isNewUser);
+
   const handleContinue = () => {
     // 開いたままだと、失敗の知らせが案内の後ろに隠れる
     setRequest(null);
@@ -54,7 +57,7 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
     <AuthPromptContext value={openAuthPrompt}>
       {children}
       <AuthPromptDialog
-        open={request !== null && !isAuthenticated && !isNewUser}
+        open={request !== null && isLoginNeeded}
         request={request}
         onClose={() => setRequest(null)}
         onContinue={handleContinue}

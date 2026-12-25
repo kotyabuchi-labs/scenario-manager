@@ -2350,196 +2350,6 @@
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "「セッションを取り消す」がメニュー内に表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "19d0a83b86c726754f30605d713c61aa42ba6d0c0ed1c5e477a565662dce13ab",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-cancel-menu-control",
-      "variant": "visible",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "「募集を締め切る」ボタンが表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "82981f3b554331bea98787b1a8e3b48e5dd8d98fca76a7517b6f9771ff0da34f",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-recruit-close-control",
-      "variant": "visible",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "「申請管理」「スケジュールを提出」が利用可能"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
-      "profile": "app",
-      "fingerprint": "e79813741d13a32807d45c9b1b18728488e35011545055c72c8da09a53f1f815",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-recruit-owner-controls",
-      "variant": "recruiting-links",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "フェーズステッパーに「募集中」が表示される"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "19c8ffc4620e34b0e33e4d76d9699c727b351c1d2aa16975516c0c62bcfb36b0",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-current-phase",
-      "variant": "recruiting",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "キャンセル操作",
-        "セッションをキャンセルできる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
-      "profile": "app",
-      "fingerprint": "fd9a8a8ac5e9e7b4cf7b831e03beee9ca38aa31238913cf1dd7a2a27e6890b6f",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-cancel-confirmation",
-      "variant": "cancelled",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "スケジュール提出",
-        "スケジュールを追加して保存できる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-      "profile": "app",
-      "fingerprint": "7dd485bbffaa08ec907d2967cb979a84875d7f799f07a116f68302b7cc4ea07f",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-confirm-recommendation",
-      "variant": "submit-availability",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "募集締切（RECRUITING → PREPARATION）",
-        "募集を締め切るとPREPARATIONフェーズに遷移する"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "e0f02e261aa140253e3400972e0225bdeea7245d45cd2d5942822801aaacce09",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-close-recruiting",
-      "variant": "preparation",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "日程確定（PREPARATION フェーズ）",
-        "おすすめ候補を選択して日程を確定できる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
-      "profile": "app",
-      "fingerprint": "7c4343778bb712451e2c85b6057515b142b2816c4c9d345ad47ccbc15ce16b68",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-confirm-recommendation",
-      "variant": "recommendation",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "日程確定（PREPARATION フェーズ）",
-        "日程確定ページにアクセスできる"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
-      "profile": "app",
-      "fingerprint": "cd7271cfd811f58e323b455dbecd3f106c1e4cf003939f815692364fe3e2d567",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-preparation-confirm-page",
-      "variant": "access",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "日程確定（PREPARATION フェーズ）",
-        "日程確定ページの構造が正しい"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]",
-      "profile": "app",
-      "fingerprint": "dc355532c4dbbd5e9cd5045ae0f4226e99387f76a49dc44341bb736f02821f61",
-      "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "caseId": "legacy-session-preparation-confirm-page",
-      "variant": "calendar",
-      "binding": "main"
-    },
-    {
       "file": "e2e/auth/session-routing.desktop.spec.ts",
       "titlePath": [
         "セッション一覧と詳細のルーティング",
@@ -5154,196 +4964,6 @@
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "「セッションを取り消す」がメニュー内に表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "19d0a83b86c726754f30605d713c61aa42ba6d0c0ed1c5e477a565662dce13ab",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-cancel-menu-control",
-      "variant": "visible",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "「募集を締め切る」ボタンが表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "82981f3b554331bea98787b1a8e3b48e5dd8d98fca76a7517b6f9771ff0da34f",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-recruit-close-control",
-      "variant": "visible",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "「申請管理」「スケジュールを提出」が利用可能"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
-      "profile": "app",
-      "fingerprint": "e79813741d13a32807d45c9b1b18728488e35011545055c72c8da09a53f1f815",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-recruit-owner-controls",
-      "variant": "recruiting-links",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "RECRUITING フェーズ",
-        "フェーズステッパーに「募集中」が表示される"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "19c8ffc4620e34b0e33e4d76d9699c727b351c1d2aa16975516c0c62bcfb36b0",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-current-phase",
-      "variant": "recruiting",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "キャンセル操作",
-        "セッションをキャンセルできる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
-      "profile": "app",
-      "fingerprint": "fd9a8a8ac5e9e7b4cf7b831e03beee9ca38aa31238913cf1dd7a2a27e6890b6f",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-cancel-confirmation",
-      "variant": "cancelled",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "スケジュール提出",
-        "スケジュールを追加して保存できる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-      "profile": "app",
-      "fingerprint": "7dd485bbffaa08ec907d2967cb979a84875d7f799f07a116f68302b7cc4ea07f",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-confirm-recommendation",
-      "variant": "submit-availability",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "募集締切（RECRUITING → PREPARATION）",
-        "募集を締め切るとPREPARATIONフェーズに遷移する"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "e0f02e261aa140253e3400972e0225bdeea7245d45cd2d5942822801aaacce09",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-close-recruiting",
-      "variant": "preparation",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "日程確定（PREPARATION フェーズ）",
-        "おすすめ候補を選択して日程を確定できる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
-      "profile": "app",
-      "fingerprint": "7c4343778bb712451e2c85b6057515b142b2816c4c9d345ad47ccbc15ce16b68",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-confirm-recommendation",
-      "variant": "recommendation",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "日程確定（PREPARATION フェーズ）",
-        "日程確定ページにアクセスできる"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
-      "profile": "app",
-      "fingerprint": "cd7271cfd811f58e323b455dbecd3f106c1e4cf003939f815692364fe3e2d567",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-preparation-confirm-page",
-      "variant": "access",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "titlePath": [
-        "セッションライフサイクル",
-        "日程確定（PREPARATION フェーズ）",
-        "日程確定ページの構造が正しい"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]",
-      "profile": "app",
-      "fingerprint": "dc355532c4dbbd5e9cd5045ae0f4226e99387f76a49dc44341bb736f02821f61",
-      "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "caseId": "legacy-session-preparation-confirm-page",
-      "variant": "calendar",
-      "binding": "main"
-    },
-    {
       "file": "e2e/auth/session-subpages.spec.ts",
       "titlePath": [
         "スケジュール提出ページ",
@@ -6362,7 +5982,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "ce642c4cb1995a66b29e74416c91ccdd99e526cf202281609718108b361b0ce7",
+      "fingerprint": "7de8eb990daa5c8f8c68e0538b564f17a9dd1c0e9a0020d47d7ce11571f21339",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
@@ -6396,7 +6016,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
       "profile": "isolated",
-      "fingerprint": "29ed4781d9df1500ba217e62453dbf085182032e93be1a652e789198742505a2",
+      "fingerprint": "a21c6aab9d16e391fe854129a1ec60a8f0f30273ec287b30e067a1ec44ca3d15",
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",
@@ -6906,7 +6526,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "ce642c4cb1995a66b29e74416c91ccdd99e526cf202281609718108b361b0ce7",
+      "fingerprint": "7de8eb990daa5c8f8c68e0538b564f17a9dd1c0e9a0020d47d7ce11571f21339",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
@@ -6940,7 +6560,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
       "profile": "isolated",
-      "fingerprint": "29ed4781d9df1500ba217e62453dbf085182032e93be1a652e789198742505a2",
+      "fingerprint": "a21c6aab9d16e391fe854129a1ec60a8f0f30273ec287b30e067a1ec44ca3d15",
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",
@@ -7877,7 +7497,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "6953f3739ac6edbbd6130d8ecdd438da66d6fbb51abcf78556c6b4fd59f085b0",
+      "fingerprint": "4ad8dd0489077ad690a26b137eab472402dcb65173176fdd3b8f6d3a8f7b1f18",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -7894,7 +7514,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "6953f3739ac6edbbd6130d8ecdd438da66d6fbb51abcf78556c6b4fd59f085b0",
+      "fingerprint": "4ad8dd0489077ad690a26b137eab472402dcb65173176fdd3b8f6d3a8f7b1f18",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",
@@ -8625,7 +8245,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "928b5e4334422aede73f2996211bb41575f7608dbfb72c98e18eaa040e77870f",
+      "fingerprint": "447cdc10654ac8980e3e8a5715a11822cbce7ffda2fc5b7baceedfa6b4b9d262",
       "serialGroup": null,
       "caseId": "storybook-privacy-page",
       "variant": "desktop",
@@ -8642,7 +8262,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "928b5e4334422aede73f2996211bb41575f7608dbfb72c98e18eaa040e77870f",
+      "fingerprint": "447cdc10654ac8980e3e8a5715a11822cbce7ffda2fc5b7baceedfa6b4b9d262",
       "serialGroup": null,
       "caseId": "storybook-privacy-page",
       "variant": "mobile",
@@ -9773,6 +9393,23 @@
     {
       "file": ".storybook/tests/session-applications.spec.ts",
       "titlePath": [
+        "承認待ちの申請は、件数を確かめ、理由を書いてまとめて拒否できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-applications.spec.ts\",[\"承認待ちの申請は、件数を確かめ、理由を書いてまとめて拒否できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ecd1da6b7a3200676e390ebbaa611b2c036c62460f6058ce22f28e211136664a",
+      "serialGroup": null,
+      "caseId": "storybook-session-bulk-reject",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-applications.spec.ts",
+      "titlePath": [
         "権限を確認できなかったときは、再試行でページを読み直す"
       ],
       "project": "",
@@ -9994,6 +9631,23 @@
     {
       "file": ".storybook/tests/session-detail-operations.spec.ts",
       "titlePath": [
+        "基本情報の編集でシナリオの検索に失敗したら、ダイアログの「再試行」で候補を出せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"基本情報の編集でシナリオの検索に失敗したら、ダイアログの「再試行」で候補を出せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bcdffd420f3a13bd808daeb907582632b415d4f7833cc706c07d332abed18b51",
+      "serialGroup": null,
+      "caseId": "storybook-session-detail-scenario-search-error",
+      "variant": "scenario-search-failed-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-detail-operations.spec.ts",
+      "titlePath": [
         "申請の取り消しの確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている"
       ],
       "project": "",
@@ -10206,7 +9860,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"セッション作成の入力欄・切り替え・メンバーの招待・目次を操作でき、入力が募集のプレビューに映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "966f6a8b4a47575d391709cd8865cd95781ad2fbe5424ff8f70678883332dcde",
+      "fingerprint": "f59c8f69a10e55abd49ef917b74dfd17b9f6d046e3f4209485c16f7c0bc7b7a8",
       "serialGroup": null,
       "caseId": "storybook-session-new-inputs",
       "variant": "empty-1920",
@@ -10227,6 +9881,23 @@
       "serialGroup": null,
       "caseId": "storybook-session-new-submit",
       "variant": "submitting-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-new-form.spec.ts",
+      "titlePath": [
+        "参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ceb2f6b4136602098b9d709eb81b7db9e409ecedb3d74bfb2f15a54cf6b49dd3",
+      "serialGroup": null,
+      "caseId": "storybook-session-new-search-failed",
+      "variant": "search-failed-1920",
       "binding": "main"
     },
     {
@@ -10512,7 +10183,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "fingerprint": "a07adf25e4552c8cfd9e5116762fff6bb3f61e33915abd18f275e38d294c220e",
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "desktop",
@@ -10529,7 +10200,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "fingerprint": "a07adf25e4552c8cfd9e5116762fff6bb3f61e33915abd18f275e38d294c220e",
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "mobile",
@@ -10572,44 +10243,6 @@
   ],
   "setups": [],
   "groups": [
-    {
-      "id": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
-      "profile": "app",
-      "project": "mobile-chrome-auth",
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "reason": "ASTで宣言されたserial suite全体を選択する",
-      "testKeys": [
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
-        "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]"
-      ]
-    },
-    {
-      "id": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529",
-      "profile": "app",
-      "project": "chromium-auth",
-      "file": "e2e/auth/session-lifecycle.spec.ts",
-      "reason": "ASTで宣言されたserial suite全体を選択する",
-      "testKeys": [
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
-        "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]"
-      ]
-    },
     {
       "id": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8",
       "profile": "app",

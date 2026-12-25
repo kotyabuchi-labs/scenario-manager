@@ -15,17 +15,26 @@ import { PlayConditionSection } from './PlayConditionSection';
 import { ScenarioCreationSidebar } from './ScenarioCreationSidebar';
 import { ScenarioListPreview } from './ScenarioListPreview';
 import { ScenarioSubmitBar } from './ScenarioSubmitBar';
+import {
+  createScenarioDraft,
+  getScenarioDraftNote,
+  parseScenarioDraft,
+  toFormInput,
+} from './scenarioDraft';
 import { scenarioFormSchema } from './schema';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { ScrollArea } from '@/components/elements/scroll-area';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { useImageUpload } from '@/hooks/useImageUpload';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { ScenarioSystem, Tag } from '../../interface';
 import type { ScenarioFormInput, ScenarioFormValues } from './schema';
 
 const CREATE_OPERATION = 'scenario-create';
+const DRAFT_NAME = 'scenario-create';
 
 type ScenarioFormProps = {
   systems: ScenarioSystem[];
@@ -41,6 +50,11 @@ export const ScenarioForm = ({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
+  const { draft, keepDraftForLogin, removeDraft } = useFormDraft({
+    name: DRAFT_NAME,
+    parse: parseScenarioDraft,
+    getNote: getScenarioDraftNote,
+  });
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
   const formMethod = useForm<ScenarioFormInput, unknown, ScenarioFormValues>({
@@ -61,6 +75,8 @@ export const ScenarioForm = ({
       tagIds: [],
       ...defaultValues,
     },
+    // 戻す入力が見つかったら、フォームの中身を入れ替える
+    ...(isNil(draft) ? {} : { values: toFormInput(draft) }),
   });
   const { control, handleSubmit, setValue, formState } = formMethod;
   const missingFields = useWatch({
@@ -82,6 +98,13 @@ export const ScenarioForm = ({
       clearImageUrl: () => setValue('scenarioImageUrl', ''),
     });
 
+  const handleLoginExpired = (data: ScenarioFormValues) => {
+    keepDraftForLogin(
+      'シナリオを登録できませんでした',
+      createScenarioDraft(data),
+    );
+  };
+
   const onSubmit = (data: ScenarioFormValues) => {
     clearOperation(CREATE_OPERATION);
     startTransition(async () => {
@@ -91,6 +114,10 @@ export const ScenarioForm = ({
       if (!isNil(data.scenarioImage)) {
         const uploadResult = await uploadScenarioImage(data.scenarioImage);
         if (!uploadResult.success) {
+          if (isLoginExpired(uploadResult.error)) {
+            handleLoginExpired(data);
+            return;
+          }
           addMessage('danger', uploadResult.error.message, CREATE_OPERATION);
           return;
         }
@@ -102,13 +129,16 @@ export const ScenarioForm = ({
         scenarioImageUrl: imageUrl,
       });
 
-      if (!result.success) {
+      if (!result.success && isLoginExpired(result.error)) {
+        handleLoginExpired(data);
+      } else if (!result.success) {
         addMessage(
           'danger',
           result.error?.message ?? 'シナリオを登録できませんでした',
           CREATE_OPERATION,
         );
       } else {
+        removeDraft();
         cleanupPreview();
         addMessage('success', 'シナリオを登録しました', CREATE_OPERATION);
         router.push(`/scenarios/${result.data.scenarioId}`);

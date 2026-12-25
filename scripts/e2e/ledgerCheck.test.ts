@@ -96,7 +96,6 @@ describe('単独の静的台帳CLI', () => {
       baselineDigest: baseline,
       registrations: 1,
       pendingItems: fixture.baseline.items.length,
-      legacyTests: fixture.legacy.tests.length,
       ...surface.receipt,
       issues: [],
       policyDeltas: [],

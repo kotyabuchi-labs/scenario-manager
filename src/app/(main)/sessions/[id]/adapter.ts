@@ -1,7 +1,10 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { characterSheetRequestStatusSchema } from './schema';
+import {
+  CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
+  characterSheetRequestStatusSchema,
+} from './schema';
 
 import {
   ParticipantStatuses,
@@ -59,9 +62,11 @@ const transformUserRef = (
 /** 参加者リストを変換する（WITHDRAWN除外済み前提） */
 const transformParticipants = (
   rawParticipants: Array<Record<string, unknown>>,
+  sheetUrlByUserId: PrivateFields['sheetUrlByUserId'],
 ) =>
   rawParticipants.map((p) => ({
     ...camelCaseKeys(p),
+    characterSheetUrl: sheetUrlByUserId.get(String(p.user_id)) ?? null,
     user: camelCaseKeys(toRecord(p.users)),
   }));
 
@@ -79,6 +84,47 @@ const transformScenario = (raw: unknown) => {
 const transformLinks = (rawLinks: unknown): SessionLink[] =>
   toRecordArray(rawLinks).map((l) => camelCaseKeys(l) as SessionLink);
 
+type PrivateFields = {
+  sessionMemo: string | null;
+  sheetUrlByUserId: ReadonlyMap<string, string | null>;
+};
+
+const NO_PRIVATE_FIELDS: PrivateFields = {
+  sessionMemo: null,
+  sheetUrlByUserId: new Map(),
+};
+
+/** 閲覧者が見てよい値だけを、DB の関数から取得する（GMメモは主催者、キャラシの URL は主催者と本人）。 */
+const getPrivateFields = async (
+  sessionId: string,
+): Promise<Result<PrivateFields>> => {
+  const supabase = await createDbClient();
+  const args = { p_session_id: sessionId };
+  const [notes, participants] = await Promise.all([
+    supabase
+      .rpc('get_session_manager_notes', args, { get: true })
+      .select('session_memo')
+      .maybeSingle(),
+    supabase
+      .rpc('get_session_participant_private_fields', args, { get: true })
+      .select('user_id, character_sheet_url'),
+  ]);
+  const error = notes.error ?? participants.error;
+  if (!isNil(error)) {
+    logger.error`主催者・本人だけの値の取得エラー（sessionId: ${sessionId}）: ${error.message}`;
+    return err(new Error('セッションの情報を取得できませんでした'));
+  }
+  return ok({
+    sessionMemo: notes.data?.session_memo ?? null,
+    sheetUrlByUserId: new Map(
+      (participants.data ?? []).map((row) => [
+        row.user_id,
+        row.character_sheet_url,
+      ]),
+    ),
+  });
+};
+
 // ========================================
 // 公開関数
 // ========================================
@@ -94,7 +140,7 @@ export class SessionNotFoundError extends Error {
 
 export const getSessionDetail = async (
   sessionId: string,
-  includeScheduleTimeBlocks = true,
+  isSignedIn: boolean,
 ): Promise<Result<SessionDetail>> => {
   try {
     const supabase = await createDbClient();
@@ -102,7 +148,7 @@ export const getSessionDetail = async (
     // 匿名ロールに確定日程テーブルの参照権限はない。公開詳細は
     // game_sessions.schedule_date を表示する。認証済みの閲覧では
     // RLSで許可された詳細枠だけを取得する。
-    const scheduleTimeBlocksQuery = includeScheduleTimeBlocks
+    const scheduleTimeBlocksQuery = isSignedIn
       ? supabase
           .from('game_schedule_time_blocks')
           .select('*')
@@ -113,20 +159,30 @@ export const getSessionDetail = async (
     const [
       { data, error },
       { data: scheduleTimeBlocks, error: scheduleTimeBlocksError },
+      privateFields,
     ] = await Promise.all([
       supabase
         .from('game_sessions')
         .select(`
-          *,
+          game_session_id, scenario_id, session_phase, keeper_id, created_at, updated_at,
+          session_name, session_description, scheduled_at, recruited_player_count, tools,
+          is_beginner_friendly, visibility, completed_at, created_by_id,
+          max_participant_count, remaining_seat_count, schedule_date, schedule_phase,
+          schedule_confirmed_at,
           keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
           creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
           scenarios(*, scenario_systems(*)),
-          session_participants(*, users(user_id, user_name, nickname, image)),
+          session_participants(
+            session_id, user_id, participant_type, participant_status, created_at,
+            updated_at, applied_at, approved_at, has_character_sheet,
+            users(user_id, user_name, nickname, image)
+          ),
           session_links(*)
         `)
         .eq('game_session_id', sessionId)
         .maybeSingle(),
       scheduleTimeBlocksQuery,
+      isSignedIn ? getPrivateFields(sessionId) : ok(NO_PRIVATE_FIELDS),
     ]);
 
     if (error) {
@@ -137,6 +193,8 @@ export const getSessionDetail = async (
       logger.error`セッション詳細取得(確定日程)エラー: ${scheduleTimeBlocksError.message}`;
       return err(new Error(scheduleTimeBlocksError.message));
     }
+
+    if (!privateFields.success) return privateFields;
 
     if (isNil(data)) {
       return err(new SessionNotFoundError());
@@ -158,12 +216,16 @@ export const getSessionDetail = async (
     // 上記の transform ヘルパーで型安全に変換済み。
     const sessionDetail = {
       ...sessionBase,
+      sessionMemo: privateFields.data.sessionMemo,
       scenario: transformScenario(data.scenarios),
       scheduleTimeBlocks: toRecordArray(scheduleTimeBlocks).map(
         (block) =>
           camelCaseKeys(block) as SessionDetail['scheduleTimeBlocks'][number],
       ),
-      participants: transformParticipants(rawParticipants),
+      participants: transformParticipants(
+        rawParticipants,
+        privateFields.data.sheetUrlByUserId,
+      ),
       links: transformLinks(data.session_links),
       keeper: transformUserRef(data.keeper),
       creator,
@@ -421,7 +483,7 @@ export const updateSessionBasicInfo = async (
     if (data.maxParticipantCount > 0) {
       const { count, error: countError } = await supabase
         .from('session_participants')
-        .select('*', { count: 'exact' })
+        .select('user_id', { count: 'exact' })
         .eq('session_id', sessionId)
         .eq('participant_type', ParticipantTypes.PLAYER.value)
         .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
@@ -640,7 +702,7 @@ export const requestCharacterSheets = async (
     if (error) {
       // RPC の英語のメッセージは画面に出さず、ログにだけ残す
       logger.error`キャラシの依頼RPCエラー: ${error.message}`;
-      return err(userFacingError('キャラシの登録を促せませんでした'));
+      return err(userFacingError(CHARACTER_SHEET_REQUEST_FAILED_MESSAGE));
     }
     const parsed = characterSheetRequestStatusSchema.safeParse(data);
     if (!parsed.success) {
@@ -650,6 +712,6 @@ export const requestCharacterSheets = async (
     return ok(parsed.data);
   } catch (e) {
     logger.error`requestCharacterSheets 予期しないエラー: ${e}`;
-    return err(userFacingError('キャラシの登録を促せませんでした'));
+    return err(userFacingError(CHARACTER_SHEET_REQUEST_FAILED_MESSAGE));
   }
 };

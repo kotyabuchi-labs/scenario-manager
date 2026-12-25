@@ -476,20 +476,32 @@ GM（募集したセッションの作成者）:
   statement: 既読にする操作が失敗すると、既読にした行は未読の表示に戻り、未読の件数も元に戻る
 - id: notifications.read.error-message
   kind: behavior
-  status: active
+  status: retired
   statement: 既読にする操作が失敗すると、画面の上部に既読にできなかったことを知らせるメッセージが表示される
+- id: notifications.read.failure-message
+  kind: behavior
+  status: active
+  statement: 既読にする操作がログインが切れていたこと以外の理由で失敗すると、画面の上部に既読にできなかったことを知らせるメッセージが表示される
 - id: notifications.remind.once-per-day-message
   kind: behavior
   status: active
   statement: 同じ日の2回目にキャラシの登録を促すボタンを押すと、「今日はもう送りました」と表示される
 - id: notifications.remind.error-message
   kind: behavior
-  status: active
+  status: retired
   statement: 1日1回の制限以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
-- id: notifications.remind.error-reason
+- id: notifications.remind.failure-message
   kind: behavior
   status: active
+  statement: 1日1回の制限とログインが切れていたこと以外の理由でキャラシの登録を促す操作が失敗すると、画面の上部に送れなかったことを知らせるメッセージが表示される
+- id: notifications.remind.error-reason
+  kind: behavior
+  status: retired
   statement: キャラシの登録を促す操作が、権限が無い・ログインが必要・利用者を確認できないのどれかで失敗すると、送れなかったことを知らせる文に続けて、その理由が表示される
+- id: notifications.remind.error-permission-or-unconfirmed
+  kind: behavior
+  status: active
+  statement: キャラシの登録を促す操作が、権限が無い・利用者を確認できないのどちらかで失敗すると、送れなかったことを知らせる文に続けて、その理由が表示される
 - id: notifications.error.list-load
   kind: behavior
   status: active
@@ -516,8 +528,12 @@ GM（募集したセッションの作成者）:
   statement: ベル用の通知の取得に失敗しているとき、PCのパネルの「再試行」を押して取得に成功すると、未読の件数と通知が表示され、確認できなかった旨の表示が消える
 - id: notifications.read.error-reason
   kind: behavior
-  status: active
+  status: retired
   statement: 既読にする操作が、ログインが切れていたか利用者を確認できなかったために失敗すると、既読にできなかったことに続けて、その理由（requirements-auth-viewer.md の 7 の文言）が表示される
+- id: notifications.read.error-unconfirmed
+  kind: behavior
+  status: active
+  statement: 既読にする操作が、利用者を確認できなかったために失敗すると、既読にできなかったことに続けて、その理由（requirements-auth-viewer.md の 7 の文言）が表示される
 ```
 
 ## 8. 非機能要件
@@ -677,7 +693,7 @@ GM（募集したセッションの作成者）:
   reason: 2026-12-14 に利用者が決めた。3桁以上でバッジの幅が崩れないようにする
 - id: notifications.decision.error-at-top
   status: accepted
-  decision: 既読にする操作とキャラシの登録を促す操作の失敗は、画面の上部にメッセージで知らせる
+  decision: 既読にする操作とキャラシの登録を促す操作の失敗は、画面の上部にメッセージで知らせる。ログインが切れていたときは、代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
   reason: 2026-12-14 に利用者が決めた。「すべて既読にする」のように行に結びつかない操作の失敗も同じ場所に出せる
 - id: notifications.decision.bell-failure-mark
   status: accepted

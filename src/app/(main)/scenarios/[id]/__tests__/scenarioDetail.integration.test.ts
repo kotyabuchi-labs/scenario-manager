@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -48,7 +49,7 @@ const RELATED_SESSIONS: readonly RelatedSessionSeed[] = [
     session_name: '限定で申請中',
     visibility: 'FOLLOWERS_ONLY',
     participants: [
-      { user: 'confirmed-player', type: 'PLAYER', status: 'PENDING' },
+      { user: 'confirmed-player', type: 'KEEPER', status: 'PENDING' },
     ],
   },
   {
@@ -114,6 +115,12 @@ describe.sequential('シナリオ詳細の DB の結果', () => {
             expect(
               sessions?.map(({ sessionName }) => sessionName).sort(),
             ).toEqual([...VISIBLE_SESSIONS[variant]].sort());
+            // GM の枠に申請しただけの人は、本人にも GM として出さない。
+            expect(
+              sessions
+                ?.filter(({ keeper }) => isNil(keeper))
+                .map(({ sessionName }) => sessionName),
+            ).toEqual(variant === 'confirmed-player' ? ['限定で申請中'] : []);
             completeIntegrationCheck(evidence, PAGE, 'authorization');
           },
         );

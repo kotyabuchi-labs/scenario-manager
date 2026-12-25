@@ -449,7 +449,7 @@
         "layer": "storybook",
         "fixture": "session-list-stories",
         "roles": [],
-        "satisfies": ["notifications.remind.error-message"],
+        "satisfies": ["notifications.remind.failure-message"],
         "checks": [
           {
             "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",

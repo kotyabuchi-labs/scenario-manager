@@ -27,7 +27,6 @@ export const selectionReasonSchema = z.strictObject({
     'LEGACY_SERIAL_SUITE',
     'RETIRED_RULE_REFERENCE',
     'PLANNED_CASE',
-    'LEGACY_UNMIGRATED',
     'BASELINE_RELATED',
     'LEGACY_DATABASE_UNVERIFIED',
     'DOCS_ALLOWLIST',

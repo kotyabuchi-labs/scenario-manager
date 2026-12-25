@@ -56,7 +56,9 @@ const fetchUpcoming: typeof fetch = async (input) => {
 beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
-    vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
+    vi.fn(function ResizeObserver() {
+      return { observe: vi.fn(), disconnect: vi.fn() };
+    }),
   );
 });
 

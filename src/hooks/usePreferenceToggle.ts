@@ -1,8 +1,15 @@
 import { useOptimistic, useTransition } from 'react';
 
-import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import {
+  createLoginExpiredRequest,
+  useAuthPrompt,
+} from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
+import {
+  isLoginExpired,
+  type SaveFailure,
+  saveFailureMessage,
+} from '@/lib/saveFailureMessage';
 
 import type { Result } from '@/types/result';
 
@@ -18,7 +25,7 @@ type PreferenceToggleOptions = {
   loginMessage: string;
 };
 
-/** 保存中は押下状態を先に反映し、失敗時は確定済みの値に戻して画面上部で知らせる。 */
+/** 保存中は押下状態を先に反映し、失敗時は確定済みの値に戻して画面上部で知らせる。ログインが切れていたら、ログインの案内を開く。 */
 export const usePreferenceToggle = ({
   operation,
   value,
@@ -47,6 +54,10 @@ export const usePreferenceToggle = ({
       try {
         const result = await onToggle(nextValue);
         if (result.success) onSaved(nextValue);
+        else if (isLoginExpired(result.error))
+          openAuthPrompt(
+            createLoginExpiredRequest(errorMessage, { isInputKept: false }),
+          );
         else
           addMessage(
             'danger',

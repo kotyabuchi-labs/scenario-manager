@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
 import { ledgerSchema } from '../../../e2e/ledger/schema';
-import { APP_SMOKE_CASE, BOOTSTRAP_SMOKE_REVISION } from '../ciBootstrap';
+import { APP_SMOKE_CASE } from '../ciBootstrap';
 import { githubEventPolicySchema } from '../githubEventSchema';
 import { legacyKey, legacyManifestSchema } from '../legacy';
 import { selectionDecisionSchema, selectionReason } from '../selectionSchema';
@@ -20,18 +20,8 @@ export const fixtureInputDigest = createHash('sha256')
   .update('[]')
   .digest('hex');
 
-const bootstrapTitles = [
-  ['スモークテスト', 'ランディングページが表示される'],
-  ['スモークテスト', 'サービスについてのページに権利表記を表示する'],
-  ['スモークテスト', 'シナリオ一覧ページが表示される'],
-  ['アクセシビリティ', 'ランディングページにa11y違反がない'],
-  ['アクセシビリティ', 'シナリオ一覧ページにa11y違反がない'],
-  ['アクセシビリティ', 'セッション一覧ページにa11y違反がない'],
-  ['アクセシビリティ', 'シナリオ詳細ページにa11y違反がない'],
-];
-
-/** 固定 smoke を app smoke の case に結んだ head を作る。比較元（reference）は旧testのまま。 */
-export const ciPartitionFixture = (isBootstrap = false) => {
+/** 固定 smoke を app smoke の case に結んだ head と、同じ登録を持つ比較元（reference）を作る。 */
+export const ciPartitionFixture = () => {
   const existing = verificationFixture();
   const template = existing.plan.requirements.find(
     ({ kind }) => kind === 'business',
@@ -146,9 +136,7 @@ export const ciPartitionFixture = (isBootstrap = false) => {
       const test = {
         ...appRow.test,
         file: 'e2e/smoke.spec.ts',
-        titlePath: isBootstrap
-          ? [...(bootstrapTitles[index] ?? [])]
-          : [`smoke-${index}`],
+        titlePath: [`smoke-${index}`],
         testId: `${project}-smoke-${index}`,
         project,
         tags: [],
@@ -158,18 +146,7 @@ export const ciPartitionFixture = (isBootstrap = false) => {
   );
   const legacy = legacyManifestSchema.parse({
     schemaVersion: 1,
-    tests: smokeTests.map((test) => ({
-      profile: 'app',
-      key: legacyKey('app', test),
-      fingerprint: 'a'.repeat(64),
-      serialGroup: null,
-      file: test.file,
-      titlePath: test.titlePath,
-      project: test.project,
-      repeatEachIndex: test.repeatEachIndex,
-      expectedStatus: test.expectedStatus,
-      annotations: test.annotations,
-    })),
+    tests: [],
     registered: [
       {
         profile: 'app',
@@ -186,11 +163,25 @@ export const ciPartitionFixture = (isBootstrap = false) => {
         variant: appExecution.variant,
         binding: 'main',
       },
+      ...smokeTests.map((test, index) => ({
+        profile: 'app',
+        key: legacyKey('app', test),
+        fingerprint: 'a'.repeat(64),
+        serialGroup: null,
+        file: test.file,
+        titlePath: test.titlePath,
+        project: test.project,
+        repeatEachIndex: test.repeatEachIndex,
+        expectedStatus: test.expectedStatus,
+        annotations: test.annotations,
+        caseId: APP_SMOKE_CASE,
+        variant: `smoke-${index % 7}`,
+        binding: 'main',
+      })),
     ],
     setups: [],
     groups: [],
   });
-  const reference = structuredClone(legacy);
   const smokeRows: VerificationRequirement[] = smokeTests.map((test, index) => {
     const variant = `smoke-${index % 7}`;
     const execution = { ...appExecution, project: test.project, variant };
@@ -207,15 +198,7 @@ export const ciPartitionFixture = (isBootstrap = false) => {
       claim: { caseId: APP_SMOKE_CASE, variant, binding: 'main' },
     };
   });
-  legacy.registered.push(
-    ...legacy.tests.map((entry, index) => ({
-      ...entry,
-      caseId: APP_SMOKE_CASE,
-      variant: `smoke-${index % 7}`,
-      binding: 'main',
-    })),
-  );
-  legacy.tests = [];
+  const reference = structuredClone(legacy);
   const [scenario] = ledger.scenarios;
   const [appCase] = scenario?.cases ?? [];
   if (isNil(scenario) || isNil(appCase)) throw new Error('fixture不足');
@@ -276,11 +259,7 @@ export const ciPartitionFixture = (isBootstrap = false) => {
     ledger,
     legacy,
     smokeReference: {
-      kind: isBootstrap
-        ? ('approved-bootstrap-origin' as const)
-        : ('static-base' as const),
-      revision: isBootstrap ? BOOTSTRAP_SMOKE_REVISION : staticBaseSha,
-      isBootstrap,
+      revision: staticBaseSha,
       legacy: reference,
     },
     appRow,

@@ -89,6 +89,8 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'user-detail-history-limit': { anonymous: 'anonymous' },
   'user-detail-recruitments': { 'confirmed-player': 'confirmed-player' },
   'user-detail-reviews': { anonymous: 'anonymous' },
+  'session-scenario-filter-outage': { 'creator-only': 'creator-only' },
+  'session-scenario-search-guest': { anonymous: 'anonymous' },
   'session-list-guest': { anonymous: 'anonymous' },
   'session-list-scope': {
     'creator-only': 'creator-only',
@@ -162,6 +164,13 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-close-keeps-pending': { 'creator-only': 'creator-only' },
   'session-withdraw-phase': { 'confirmed-player': 'confirmed-player' },
   'session-approve-role-changed': { 'creator-only': 'creator-only' },
+  'session-private-fields': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
   'session-keeper-approval': { 'creator-only': 'creator-only' },
   'session-keeper-replaced': {
     'creator-only': 'creator-only',
@@ -179,6 +188,17 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     applicant: 'confirmed-player',
   },
   'session-reject-invalid': { 'creator-only': 'creator-only' },
+  'session-bulk-reject': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-bulk-reject-phase-denied': { 'creator-only': 'creator-only' },
+  'session-bulk-reject-reason': { 'creator-only': 'creator-only' },
+  'session-bulk-reject-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    applicant: 'confirmed-player',
+  },
   'session-self-confirm-denied': { outsider: 'outsider' },
   'session-review-seats': { 'creator-only': 'creator-only' },
   'session-review-unlimited': { 'creator-only': 'creator-only' },

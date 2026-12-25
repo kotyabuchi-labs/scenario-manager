@@ -27,7 +27,16 @@ type Feedback = NonNullable<NotificationItem['feedback']>;
 type NotificationType = NotificationItem['type'];
 
 /** 受け手が外れたセッションの通知の種類。受け手がセッションを読めないことがある。 */
-type LeftSessionNotificationType = 'KEEPER_REPLACED';
+const LEFT_SESSION_TYPES = [
+  'KEEPER_REPLACED',
+  'APPLICATION_REJECTED',
+] as const satisfies NotificationType[];
+type LeftSessionNotificationType = (typeof LEFT_SESSION_TYPES)[number];
+
+const isLeftSessionNotificationType = (
+  type: NotificationType,
+): type is LeftSessionNotificationType =>
+  LEFT_SESSION_TYPES.some((leftType) => leftType === type);
 
 /** セッションの通知の種類（NotificationTypes の category が session のもの）。外れたセッションの通知は除く。 */
 type SessionNotificationType = Exclude<
@@ -106,20 +115,43 @@ const sessionLines = (
   }
 };
 
+/** 外れたセッションの通知の文言。申請を断られた理由は、申請の行が消えるので通知が持つ。 */
+const leftSessionLines = (
+  type: LeftSessionNotificationType,
+  name: string,
+  rejectionReason: string | null,
+): NotificationLines => {
+  switch (type) {
+    case 'KEEPER_REPLACED':
+      return { title: `「${name}」の GM が交代しました`, detail: null };
+    case 'APPLICATION_REJECTED':
+      return {
+        title: `「${name}」への参加申請は見送りになりました`,
+        detail: rejectionReason,
+      };
+    default: {
+      const unhandled: never = type;
+      return unhandled;
+    }
+  }
+};
+
 /**
- * GM が交代した通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
+ * 外れたセッションの通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
  * 全体公開のセッションだけ詳細に移れる（notifications.link.left-session-followers-only）。
  */
-const keeperReplacedView = ({
-  type,
-  session,
-  left_session_name: name,
-}: NotificationItem): NotificationRowView | null => {
+const leftSessionView = (
+  type: LeftSessionNotificationType,
+  {
+    session,
+    left_session_name: name,
+    rejection_reason: rejectionReason,
+  }: NotificationItem,
+): NotificationRowView | null => {
   if (isNil(name)) return null;
   return {
     kind: NotificationTypes[type].label,
-    title: `「${name}」の GM が交代しました`,
-    detail: null,
+    ...leftSessionLines(type, name, rejectionReason),
     href:
       session?.visibility === 'PUBLIC'
         ? notificationHref({
@@ -159,7 +191,7 @@ export const buildNotificationView = (
   item: NotificationItem,
 ): NotificationRowView | null => {
   const { type } = item;
-  if (type === 'KEEPER_REPLACED') return keeperReplacedView(item);
+  if (isLeftSessionNotificationType(type)) return leftSessionView(type, item);
 
   const kind = NotificationTypes[type].label;
 

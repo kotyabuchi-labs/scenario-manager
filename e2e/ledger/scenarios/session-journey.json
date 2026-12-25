@@ -30,6 +30,31 @@
             "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/renderActionButton",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/SessionPhaseStepper.tsx#SessionPhaseStepper",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:1fe8f18e7d96e4f1ff7b1d8ca51158569906bd65992edd8ebe4135bd78efbfb2",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [
@@ -94,6 +119,36 @@
           },
           {
             "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/renderActionButton",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/SessionActions.tsx#SessionActions/renderActionsMenu",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/SessionPhaseStepper.tsx#SessionPhaseStepper",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:9ab81bc772571795f32b211848353613c84d4227528d6e76fdc30d99631cf254",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
             "aspect": "render",
             "layer": "browser"
           }

@@ -285,7 +285,7 @@ describe('PRのCIの直接関係だけの選択', () => {
     expect(decision.requestedRequiredKeys).toEqual(nonAppKeys(input));
   });
 
-  it('appのケースと未移行の旧テストは流さず、回した分を残す', () => {
+  it('appのケースは流さず、回した分を残す', () => {
     const input = impactFixture();
     const app = direct(input, 'e2e/sample.spec.ts');
     expect(app).toMatchObject({
@@ -303,13 +303,6 @@ describe('PRのCIの直接関係だけの選択', () => {
         caseIds: [...new Set(appCases)].sort(),
       }),
     );
-    expect(direct(input, 'e2e/old.spec.ts')).toMatchObject({
-      requestedRequiredKeys: [],
-      legacyPolicy: 'omit',
-      coverageGaps: expect.arrayContaining([
-        expect.objectContaining({ code: 'LEGACY_UNMIGRATED' }),
-      ]),
-    });
   });
 
   describe('full-only の印が付いた通しの case', () => {
@@ -366,10 +359,9 @@ describe('PRのCIの直接関係だけの選択', () => {
     });
   });
 
-  it('広い変更では、全体に残る不足と未移行の旧テストも回した分として残す', () => {
+  it('広い変更では、全体に残る不足を重複なく回した分として残す', () => {
     const { coverageGaps } = direct(impactFixture(), button);
-    const codes = coverageGaps.map(({ code }) => code);
-    expect(codes).toContain('LEGACY_UNMIGRATED');
+    expect(coverageGaps.map(({ code }) => code)).toContain('BROAD_CHANGE');
     expect(new Set(coverageGaps.map((gap) => JSON.stringify(gap))).size).toBe(
       coverageGaps.length,
     );
@@ -481,6 +473,13 @@ describe('実行単位への拡張', () => {
   it('appの一部caseから起動しても既存ownerの全登録を照合する', () => {
     const input = choose(changed('e2e/sample.spec.ts'));
     expect(input.decision.mode).toBe('partial');
+    expect(input.decision.reasons).toContainEqual(
+      expect.objectContaining({
+        code: 'LEGACY_SERIAL_SUITE',
+        ruleIds: ['old-suite'],
+        changedPaths: ['e2e/sample.spec.ts'],
+      }),
+    );
     expect(input.decision.requestedRequiredKeys).toHaveLength(4);
     expect(input.effective?.supportKeys).toHaveLength(1);
     expect(

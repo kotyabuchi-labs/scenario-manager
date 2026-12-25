@@ -37,6 +37,14 @@ export const updateSession = async (request: NextRequest) => {
     error,
   } = await supabase.auth.getUser();
 
+  // 開いている画面での操作（Server Action）でログインが切れたと分かったとき、Cookie を消す応答を付けると、
+  // Next が画面を描き直してログインの案内に替え、入力中のフォームが消える。
+  // 操作には未ログインとして伝え、ブラウザーの Cookie は次に画面を開いたときに消す。
+  const isServerAction = request.headers.has('next-action');
+  if (isServerAction && !user && !isAuthUnavailable(error)) {
+    return NextResponse.next({ request });
+  }
+
   // 未ログインのホームはランディングが代わりになる。
   // ほかのログインが必要な画面は、各ページで LoginRequired を出してその場でログインを促す。
   const isHomeRoute = request.nextUrl.pathname.startsWith('/home');

@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baselineDigest } from './baseline';
-import {
-  APP_SMOKE_CASE,
-  BOOTSTRAP_SMOKE_KEY_DIGEST,
-  BOOTSTRAP_SMOKE_REVISION,
-} from './ciBootstrap';
+import { APP_SMOKE_CASE, readCiSmokeReference } from './ciBootstrap';
 import { readCiLedgers } from './ciContext';
 import {
   createCiPartitionManifest,
@@ -15,7 +11,6 @@ import { assertCiStaticReport, digestCiSurfaceHistory } from './ciStaticReport';
 import { ciPartitionFixture } from './fixtures/ciPartition';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
-import { assertGitCommit, gitRead } from './gitObjects';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
 import { legacyKey } from './legacy';
@@ -28,11 +23,6 @@ import {
 import { readRevisionFile } from './trustedRevision';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
-vi.mock('./gitObjects', async (original) => ({
-  ...(await original<typeof import('./gitObjects')>()),
-  assertGitCommit: vi.fn(),
-  gitRead: vi.fn(),
-}));
 vi.mock('./ledger', async (original) => ({
   ...(await original<typeof import('./ledger')>()),
   loadLedger: vi.fn(),
@@ -55,8 +45,8 @@ vi.mock('./surfaceReceipt', async (original) => ({
 const root = 'fixture-ci-root';
 const baseline = { schemaVersion: 1 as const, items: [] };
 
-const setup = (isBootstrap = true) => {
-  const input = ciPartitionFixture(isBootstrap);
+const setup = () => {
+  const input = ciPartitionFixture();
   const { eventPolicy: policy } = input;
   if (policy.event !== 'pull_request')
     throw new Error('PR fixtureがありません。');
@@ -71,7 +61,7 @@ const setup = (isBootstrap = true) => {
     head: policy.head,
     eventPolicy: policy,
     issues: [],
-    isBootstrap,
+    isBootstrap: false,
     baselineDigest: baselineDigest(baseline),
   };
   vi.mocked(loadLedger).mockResolvedValue(input.ledger);
@@ -81,16 +71,11 @@ const setup = (isBootstrap = true) => {
       : JSON.stringify(input.legacy),
   );
   vi.mocked(readRevisionFile).mockImplementation((_root, revision, path) => {
-    if (revision === BOOTSTRAP_SMOKE_REVISION && path === ARTIFACTS.legacy)
-      return JSON.stringify(input.smokeReference.legacy);
-    if (revision === policy.staticBase.sha && !isBootstrap)
-      return path === ARTIFACTS.baseline
-        ? JSON.stringify(baseline)
-        : JSON.stringify(input.smokeReference.legacy);
-    return undefined;
+    if (revision !== policy.staticBase.sha) return undefined;
+    return path === ARTIFACTS.baseline
+      ? JSON.stringify(baseline)
+      : JSON.stringify(input.smokeReference.legacy);
   });
-  vi.mocked(assertGitCommit).mockReturnValue(BOOTSTRAP_SMOKE_REVISION);
-  vi.mocked(gitRead).mockReturnValue(Buffer.alloc(0));
   return { input, policy, report };
 };
 
@@ -98,7 +83,7 @@ const options = { inventory: inventoryFixture() };
 
 beforeEach(() => vi.resetAllMocks());
 
-describe('初回PRの固定legacy smoke比較元', () => {
+describe('PRの固定legacy smoke比較元', () => {
   it('履歴移行の証拠を現在のイベントとworkflow・固定入力へ結び付ける', async () => {
     const { input, policy, report } = setup();
     const raw = {
@@ -151,32 +136,18 @@ describe('初回PRの固定legacy smoke比較元', () => {
     ).toBeUndefined();
   });
 
-  it('承認済み静的証拠と固定祖先の14キーを照合し、元の差分判断を残してapp以外の全件にする', async () => {
+  it('静的比較元の目録とsmokeのkey digestを結び付ける', async () => {
     const { input, policy, report } = setup();
     const ledgers = await readCiLedgers(root, policy, report, report, options);
     const { manifest, plans } = createCiPartitionManifest({
       ...input,
       ...ledgers,
     });
-    expect(gitRead).toHaveBeenCalledExactlyOnceWith(root, [
-      'merge-base',
-      '--is-ancestor',
-      BOOTSTRAP_SMOKE_REVISION,
-      policy.head,
-    ]);
-    expect(manifest.smokeReference).toEqual({
-      kind: 'approved-bootstrap-origin',
-      isBootstrap: true,
-      revision: BOOTSTRAP_SMOKE_REVISION,
-      keyDigest: BOOTSTRAP_SMOKE_KEY_DIGEST,
+    expect(manifest.smokeReference).toMatchObject({
+      revision: policy.staticBase.sha,
     });
     expect(manifest.changeDecision).toEqual(input.changeDecision);
-    expect(plans['legacy-desktop'].requirements).toEqual([]);
-    expect(manifest.projectionReasons).toContainEqual(
-      expect.objectContaining({ code: 'FORCED_FULL' }),
-    );
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
-    expect(plans.isolated.requirements).toEqual([input.isolatedRow]);
     expect(validateCiPartitionManifest({ ...ledgers, manifest }).plans).toEqual(
       plans,
     );
@@ -187,23 +158,7 @@ describe('初回PRの固定legacy smoke比較元', () => {
     );
   });
 
-  it('通常PRはイベントbaseの目録を使い、固定祖先の探索も全件追加もしない', async () => {
-    const { input, policy, report } = setup(false);
-    const ledgers = await readCiLedgers(root, policy, report, report, options);
-    const { manifest, plans } = createCiPartitionManifest({
-      ...input,
-      ...ledgers,
-    });
-    expect(gitRead).not.toHaveBeenCalled();
-    expect(manifest.smokeReference).toMatchObject({
-      kind: 'static-base',
-      revision: policy.staticBase.sha,
-      isBootstrap: false,
-    });
-    expect(plans.storybook.requirements).toEqual([input.storyRow]);
-  });
-
-  it('承認済み初回を示す静的証拠がない場合は固定祖先を使わない', async () => {
+  it('静的証拠が成功でなければ比較元を使わない', async () => {
     const { policy, report } = setup();
     await expect(
       readCiLedgers(
@@ -214,23 +169,13 @@ describe('初回PRの固定legacy smoke比較元', () => {
         options,
       ),
     ).rejects.toThrow();
-    await expect(
-      readCiLedgers(
-        root,
-        policy,
-        { ...report, isBootstrap: false },
-        report,
-        options,
-      ),
-    ).rejects.toThrow(/baseline/u);
-    expect(gitRead).not.toHaveBeenCalled();
   });
 
   it.each([
-    ARTIFACTS.baseline,
-    ARTIFACTS.legacy,
-  ])('比較元の片側だけが欠ける場合はbootstrapとして補わない（%s）', async (missing) => {
-    const { input, policy, report } = setup(missing === ARTIFACTS.baseline);
+    [ARTIFACTS.baseline, /由来/u],
+    [ARTIFACTS.legacy, /比較元/u],
+  ] as const)('比較元の片側だけが欠ける場合は失敗する（%s）', async (missing, message) => {
+    const { input, policy, report } = setup();
     vi.mocked(readRevisionFile).mockImplementation((_root, _revision, path) =>
       path === missing
         ? undefined
@@ -242,38 +187,41 @@ describe('初回PRの固定legacy smoke比較元', () => {
     );
     await expect(
       readCiLedgers(root, policy, report, report, options),
-    ).rejects.toThrow(/比較元/u);
-    expect(gitRead).not.toHaveBeenCalled();
+    ).rejects.toThrow(message);
   });
 
   it.each([
-    'object',
-    'ancestor',
-  ] as const)('固定originの%sが証明できなければ失敗する', async (proof) => {
-    const { policy, report } = setup();
-    const fail = () => {
-      throw new Error('固定originを検証できません');
-    };
-    if (proof === 'object')
-      vi.mocked(assertGitCommit).mockImplementationOnce(fail);
-    else vi.mocked(gitRead).mockImplementationOnce(fail);
-    await expect(
-      readCiLedgers(root, policy, report, report, options),
-    ).rejects.toThrow(/固定origin/u);
+    ARTIFACTS.baseline,
+    ARTIFACTS.legacy,
+  ])('比較元に%sが無ければ固定smokeの比較元を読まない', (missing) => {
+    const { input, policy } = setup();
+    vi.mocked(readRevisionFile).mockImplementation((_root, _revision, path) =>
+      path === missing
+        ? undefined
+        : JSON.stringify(
+            path === ARTIFACTS.baseline
+              ? baseline
+              : input.smokeReference.legacy,
+          ),
+    );
+    expect(() => readCiSmokeReference(root, policy)).toThrow(missing);
   });
 
-  it('固定originに同数の別キーがある場合も拒否する', async () => {
+  it('比較元のsmokeに同数の別キーがある場合も拒否する', async () => {
     const { input, policy, report } = setup();
-    const entry = input.smokeReference.legacy.tests[0];
+    const entry = input.smokeReference.legacy.registered.find(
+      ({ caseId }) => caseId === APP_SMOKE_CASE,
+    );
     if (entry === undefined) throw new Error('fixture不足');
     entry.titlePath = ['別の登録'];
     entry.key = legacyKey(entry.profile, entry);
-    await expect(
-      readCiLedgers(root, policy, report, report, options),
-    ).rejects.toThrow(/key digest/u);
+    const ledgers = await readCiLedgers(root, policy, report, report, options);
+    expect(() => createCiPartitionManifest({ ...input, ...ledgers })).toThrow(
+      /exact key/u,
+    );
   });
 
-  it('現行smokeを同数の別キーに置換しても固定originと一致しない', async () => {
+  it('現行smokeを同数の別キーに置換しても比較元と一致しない', async () => {
     const { input, policy, report } = setup();
     const entry = input.legacy.registered.find(
       ({ caseId }) => caseId === APP_SMOKE_CASE,

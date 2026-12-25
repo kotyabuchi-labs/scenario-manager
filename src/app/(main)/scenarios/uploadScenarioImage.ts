@@ -1,14 +1,17 @@
 import { err, ok, type Result } from '@/types/result';
 
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+
 const UPLOAD_FAILED_MESSAGE = '画像のアップロードに失敗しました';
 
 /**
  * シナリオの画像を /api/upload に送り、保存先の URL を返す。
  * サーバーが返したエラーの文言があればそれを、無ければ共通の文言を失敗として返す。
+ * ログインが切れていたときは、保存の失敗と同じ形で理由を付ける。
  */
 export const uploadScenarioImage = async (
   file: File,
-): Promise<Result<string>> => {
+): Promise<Result<string, SaveFailure>> => {
   try {
     const formData = new FormData();
     formData.append('file', file);
@@ -24,11 +27,16 @@ export const uploadScenarioImage = async (
     };
 
     if (!response.ok) {
-      return err(new Error(uploadResult.error ?? UPLOAD_FAILED_MESSAGE));
+      const message = uploadResult.error ?? UPLOAD_FAILED_MESSAGE;
+      return err(
+        response.status === 401
+          ? { reason: 'unauthenticated', message }
+          : { message },
+      );
     }
 
     return ok(uploadResult.url ?? '');
   } catch {
-    return err(new Error(UPLOAD_FAILED_MESSAGE));
+    return err({ message: UPLOAD_FAILED_MESSAGE });
   }
 };

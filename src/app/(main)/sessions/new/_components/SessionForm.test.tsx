@@ -388,6 +388,7 @@ describe('SessionForm', () => {
     await waitFor(() => {
       expect(handleSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ creatorParticipantType: 'SPECTATOR' }),
+        { scenario: null, members: [] },
       );
     });
   });
@@ -447,6 +448,7 @@ describe('SessionForm', () => {
             tools: 'Discord',
             isBeginnerFriendly: true,
           }),
+          { scenario: null, members: [] },
         );
       });
     });

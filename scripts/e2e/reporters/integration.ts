@@ -45,7 +45,7 @@ const titlesFor = (test: TestCase) => {
   return titles;
 };
 
-/** Vitest 3.2.4の標準API値と、許可したtask metadataだけを保存する。error本文や秘密envは転記しない。 */
+/** Vitest 4.1.12の標準API値と、許可したtask metadataだけを保存する。error本文や秘密envは転記しない。 */
 export default class IntegrationReporter implements Reporter {
   private context: Vitest | undefined;
   private tests = new Map<string, IntegrationTestResult>();
@@ -126,7 +126,6 @@ export default class IntegrationReporter implements Reporter {
         version: context.version,
         project: project.config.name,
         pool: project.config.pool,
-        fileParallelism: project.config.fileParallelism,
         maxWorkers: project.config.maxWorkers,
         includeTaskLocation: project.config.includeTaskLocation,
       },

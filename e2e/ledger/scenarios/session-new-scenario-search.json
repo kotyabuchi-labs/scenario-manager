@@ -1,0 +1,69 @@
+[
+  {
+    "scenarioId": "session-new-scenario-search",
+    "title": "セッションに使うシナリオの検索",
+    "cases": [
+      {
+        "caseId": "session-scenario-filter-outage",
+        "title": "招待した人のプレイ状況を取得できなければ、どの絞り込みでも、絞り込めた結果としてシナリオを返さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.new.rule.filter-failure"]
+      },
+      {
+        "caseId": "session-scenario-search-guest",
+        "title": "ログインしていない呼び出しは、理由を返して断り、シナリオを返さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

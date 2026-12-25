@@ -3,16 +3,26 @@
 import { getScenarioById, searchScenarios } from '../../scenarios/adapter';
 import { createSession } from './adapter';
 import { SESSION_CREATE_FAILED_MESSAGE, sessionFormSchema } from './schema';
+import {
+  MEMBER_SEARCH_FAILED,
+  MEMBER_SEARCH_FAILED_MESSAGE,
+  SCENARIO_SEARCH_FAILED,
+  SCENARIO_SEARCH_FAILED_MESSAGE,
+  SMART_FILTER_FAILED_MESSAGE,
+} from './searchFailedMessages';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { saveFailureMessage } from '@/lib/saveFailureMessage';
+import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ScenarioWithRelations } from '@/app/(main)/scenarios/interface';
 import type { Database } from '@/db/types';
+import type { ActionFailure } from '@/lib/actionFailure';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ScenarioSummary } from './interface';
 import type { SessionFormValues } from './schema';
@@ -76,30 +86,31 @@ export const createSessionAction = async (
  */
 export const searchUsersAction = async (
   query: string,
-): Promise<Result<UserSummary[]>> => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
+): Promise<Result<UserSummary[], ActionFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err({
+      message: saveFailureMessage(MEMBER_SEARCH_FAILED, viewer.error),
+    });
   }
 
   if (query.length < 2) {
     return ok([]);
   }
 
-  const escaped = query.replace(/%/g, '\\%').replace(/_/g, '\\_');
+  const supabase = await createClient();
+  const { operator, pattern } = containsFilter(query);
+  const filter = `${operator}.${quoteFilterValue(pattern)}`;
 
   const { data, error } = await supabase
     .from('users')
     .select('user_id, user_name, nickname, image')
-    .or(`user_name.ilike.%${escaped}%,nickname.ilike.%${escaped}%`)
+    .or(`user_name.${filter},nickname.${filter}`)
     .limit(10);
 
   if (error) {
-    return err(new Error('ユーザーの検索に失敗しました'));
+    logger.error`招待する利用者を検索できませんでした: ${error}`;
+    return err({ message: MEMBER_SEARCH_FAILED_MESSAGE });
   }
 
   return ok(data);
@@ -140,33 +151,30 @@ export const searchScenariosForSessionAction = async (params: {
     userId: string;
     participantType: 'PLAYER' | 'SPECTATOR' | 'KEEPER';
   }>;
-}): Promise<Result<ScenarioSummary[]>> => {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  if (!authUser) {
-    return err(new Error('ログインが必要です'));
+}): Promise<Result<ScenarioSummary[], ActionFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) {
+    return err({
+      message: saveFailureMessage(SCENARIO_SEARCH_FAILED, viewer.error),
+    });
   }
 
   if (params.scenarioId) {
     const scenarioResult = await getScenarioById(params.scenarioId);
     if (!scenarioResult.success) {
-      return err(scenarioResult.error);
+      logger.error`シナリオを ID で検索できませんでした: ${scenarioResult.error}`;
+      return err({ message: SCENARIO_SEARCH_FAILED_MESSAGE });
     }
 
     if (!scenarioResult.data) {
       return ok([]);
     }
 
-    const filtered = await applySmartFilters(
+    return applySmartFilters(
       [toScenarioSummary(scenarioResult.data)],
       params.smartFilters,
       params.invitedMembers ?? [],
-      supabase,
     );
-    return ok(filtered);
   }
 
   const searchParams = {
@@ -177,20 +185,18 @@ export const searchScenariosForSessionAction = async (params: {
   const result = await searchScenarios(searchParams, 'newest', 20, 0);
 
   if (!result.success) {
-    return err(result.error);
+    logger.error`セッションに使うシナリオを検索できませんでした: ${result.error}`;
+    return err({ message: SCENARIO_SEARCH_FAILED_MESSAGE });
   }
 
-  const summaries = result.data.scenarios.map(toScenarioSummary);
-
-  const filtered = await applySmartFilters(
-    summaries,
+  return applySmartFilters(
+    result.data.scenarios.map(toScenarioSummary),
     params.smartFilters,
     params.invitedMembers ?? [],
-    supabase,
   );
-  return ok(filtered);
 };
 
+/** メンバーのプレイ状況で絞り込む。状況を取得できなければ、絞り込んでいない結果を返さずに失敗にする。 */
 const applySmartFilters = async (
   scenarios: ScenarioSummary[],
   filters:
@@ -205,16 +211,15 @@ const applySmartFilters = async (
     userId: string;
     participantType: 'PLAYER' | 'SPECTATOR' | 'KEEPER';
   }>,
-  supabase: Awaited<ReturnType<typeof createClient>>,
-): Promise<ScenarioSummary[]> => {
-  if (!filters) return scenarios;
-  if (scenarios.length === 0) return scenarios;
+): Promise<Result<ScenarioSummary[], ActionFailure>> => {
+  if (!filters) return ok(scenarios);
+  if (scenarios.length === 0) return ok(scenarios);
   if (
     !filters.unplayedByPlayers &&
     !filters.canKeeper &&
     !filters.ownedByMembers
   ) {
-    return scenarios;
+    return ok(scenarios);
   }
 
   const playerIds = Array.from(
@@ -253,6 +258,7 @@ const applySmartFilters = async (
   >();
 
   if (preferenceUserIds.size > 0) {
+    const supabase = await createClient();
     const scenarioIds = scenarios.map((s) => s.scenarioId);
     const { data: preferences, error } = await supabase
       .from('user_scenario_preferences')
@@ -261,10 +267,11 @@ const applySmartFilters = async (
       .in('user_id', Array.from(preferenceUserIds));
 
     if (error) {
-      return scenarios;
+      logger.error`メンバーのプレイ状況を取得できませんでした: ${error}`;
+      return err({ message: SMART_FILTER_FAILED_MESSAGE });
     }
 
-    for (const pref of preferences ?? []) {
+    for (const pref of preferences) {
       const scenarioId = pref.scenario_id;
       const userId = pref.user_id;
       const current = prefMap.get(scenarioId) ?? new Map();
@@ -280,7 +287,7 @@ const applySmartFilters = async (
   const getPref = (scenarioId: string, userId: string) =>
     prefMap.get(scenarioId)?.get(userId) ?? null;
 
-  return scenarios.filter((scenario) => {
+  const filtered = scenarios.filter((scenario) => {
     const scenarioId = scenario.scenarioId;
 
     if (filters.unplayedByPlayers && playerIds.length > 0) {
@@ -310,4 +317,5 @@ const applySmartFilters = async (
 
     return true;
   });
+  return ok(filtered);
 };

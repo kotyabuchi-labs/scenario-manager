@@ -765,7 +765,7 @@
   reason: 運営がまとめて回答や整理をするときに止まらないようにするため
 - id: feedback.decision.error-message-policy
   status: accepted
-  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ
+  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
   reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため
   rejected:
     - サーバーが返した文をそのまま出す: DB の生のエラー文が出る

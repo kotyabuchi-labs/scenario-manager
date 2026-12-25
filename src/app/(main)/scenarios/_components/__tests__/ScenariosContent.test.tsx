@@ -41,11 +41,9 @@ beforeEach(() => {
   window.history.replaceState(window.history.state, '', '/scenarios');
   vi.stubGlobal(
     'ResizeObserver',
-    vi.fn(() => ({
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    })),
+    vi.fn(function ResizeObserver() {
+      return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+    }),
   );
   vi.stubGlobal(
     'matchMedia',

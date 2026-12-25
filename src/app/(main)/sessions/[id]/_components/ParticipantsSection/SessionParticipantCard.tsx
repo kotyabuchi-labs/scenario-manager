@@ -21,11 +21,10 @@ export const SessionParticipantCard = ({
   isSessionCreator,
   isManager = false,
 }: SessionParticipantCardProps) => {
-  const { user, participantType, characterSheetUrl } = participant;
+  const { user, participantType, characterSheetUrl, hasCharacterSheet } =
+    participant;
   const displayName = user.nickname || user.userName;
   const isPlayer = participantType === ParticipantTypes.PLAYER.value;
-  const hasCharacterSheet =
-    participant.hasCharacterSheet ?? Boolean(characterSheetUrl);
   const showMissing =
     isPlayer && !hasCharacterSheet && (isManager || isCurrentUser);
   const status = !isPlayer

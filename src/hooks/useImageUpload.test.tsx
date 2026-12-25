@@ -42,7 +42,7 @@ const select = async (width: number, height: number) => {
       files: [new File(['original'], 'cover.png', { type: 'image/png' })],
     }),
   );
-  const canvas = browser.toBlob.mock.contexts[0] as HTMLCanvasElement;
+  const canvas = browser.toBlob.mock.contexts.at(-1) as HTMLCanvasElement;
   return {
     saved: setImageValue.mock.lastCall?.[0],
     size: [canvas.width, canvas.height],

@@ -109,6 +109,56 @@
         ]
       },
       {
+        "caseId": "storybook-session-bulk-reject",
+        "title": "承認待ちの申請は、件数を確かめ、理由を書いてまとめて拒否できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-applications-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:7a3bfa8a2fdb6fad680c7b23493678646fc5030b23025cb2bfcbfe06beeeb1b2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:81cfb86ddb561a96ff53bdd3a93e4c149ca01d51eeb16590d575011105164072",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4fd3d1e1747539b19afa6666b67f35749c6f1710020b57dfb21447cfa0f6a026",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0add66551c78b99b0aa90967d9db09c5f9719b7af4b3ee485384a2f0827359b0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c98d7c895e18b19a0353236a7be247b79a25bac09504b0ae5c838eb6e73709e3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b3aef354df5be1dafcbda314df00f0d170f6201a9bf4f52059697e57e0b67672",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
         "caseId": "storybook-session-permission-retry",
         "title": "権限を確認できなかったときは、再試行でページを読み直す",
         "status": "implemented",

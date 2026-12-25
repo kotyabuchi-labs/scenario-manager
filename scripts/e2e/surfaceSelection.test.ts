@@ -46,7 +46,6 @@ const selectionInput = (handler = 'save') => {
         paths: [{ kind: 'directory', path: 'src/app/sessions' }],
         caseIds: ['calendar-a'],
         targets: [],
-        legacyPaths: [],
       },
     ],
     alwaysFull: [],

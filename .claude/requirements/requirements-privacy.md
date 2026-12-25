@@ -32,7 +32,7 @@
 
 ## 4. 利用者の流れ
 
-1. トップのフッターか「サービスについて」から、プライバシーポリシーを開く
+1. 「サービスについて」・プロフィール設定・トップのフッターのどれかから、プライバシーポリシーを開く（置き場所の理由は [requirements-terms.md](requirements-terms.md) の `terms.decision.entry-from-about`）
 2. 集める情報・使いみち・見える範囲・消し方を読む
 3. 情報の修正や削除を求めたいときは、ページの問い合わせ先にメールを送る
 
@@ -72,6 +72,10 @@
   kind: behavior
   status: active
   statement: 「サービスについて」のページに「プライバシーポリシーを見る」のリンクが表示され、リンク先はプライバシーポリシーのページである
+- id: privacy.entry.settings
+  kind: behavior
+  status: active
+  statement: プロフィール設定のアカウントの欄の下に「プライバシーポリシー」のリンクが表示され、リンク先はプライバシーポリシーのページである
 - id: privacy.entry.login-prompt
   kind: behavior
   status: active
@@ -131,7 +135,7 @@
 - id: privacy.decision.no-cookie-banner
   status: accepted
   decision: Cookie の同意の画面は置かず、使う目的と外部への送信をプライバシーポリシーで示す
-  reason: Cookie とブラウザーの保存領域はログインと表示の設定だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
+  reason: Cookie とブラウザーの保存領域は、ログインと表示の設定と、ログインが切れたときの入力を本人に戻すこと（requirements-common-login-expired.md）だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
 - id: privacy.decision.operator-on-request
   status: accepted
   decision: 運営者の氏名と住所はページに載せず、請求に応じて遅滞なく回答すると書く

@@ -1142,5 +1142,83 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:0a1d2eb318df0047b7000847f2becfcd1d63028dfb5e2e97cf3f9d62c1cc4cbe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで、募集のプレビューに映したセッション名は見出しの文字で、移動先のあるリンクにはなっていない。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/components/blocks/SessionCard/SessionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d55eeb9c1b224f952c15205c7e55d4774528aa0f61dac5002b6202cf10124676",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの検索の失敗のセッション作成Storyで、参加者の検索の失敗の「再試行」を押すと、失敗の表示が消えて候補が出て、検索欄にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c7eda9a0b28685d95ecc1e04581d128d8923eefd106e2af5c8d4a2cac7026ce5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの検索の失敗のセッション作成Storyで、シナリオの検索の失敗の「再試行」を押すと、失敗の表示が消えて候補が3件出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

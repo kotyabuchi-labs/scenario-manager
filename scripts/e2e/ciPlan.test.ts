@@ -105,7 +105,6 @@ const selectionFixture = () => {
       baselineDigest: 'a'.repeat(64),
       registrations: 3,
       pendingItems: 0,
-      legacyTests: 14,
     },
     checkpoint: vi.fn(async (phase: string) => {
       order.push(phase);

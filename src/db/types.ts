@@ -477,6 +477,7 @@ export type Database = {
           left_session_name: string | null;
           notification_id: string;
           recipient_id: string;
+          rejection_reason: string | null;
           session_id: string | null;
           type: Database['public']['Enums']['notification_type'];
         };
@@ -491,6 +492,7 @@ export type Database = {
           is_read?: boolean;
           notification_id?: string;
           recipient_id: string;
+          rejection_reason?: string | null;
           session_id?: string | null;
           type: Database['public']['Enums']['notification_type'];
         };
@@ -505,6 +507,7 @@ export type Database = {
           is_read?: boolean;
           notification_id?: string;
           recipient_id?: string;
+          rejection_reason?: string | null;
           session_id?: string | null;
           type?: Database['public']['Enums']['notification_type'];
         };
@@ -840,6 +843,7 @@ export type Database = {
           approved_at: string | null;
           character_sheet_url: string | null;
           created_at: string;
+          has_character_sheet: boolean;
           participant_status: Database['public']['Enums']['participant_status'];
           participant_type: Database['public']['Enums']['participant_type'];
           session_id: string;
@@ -853,6 +857,7 @@ export type Database = {
           approved_at?: string | null;
           character_sheet_url?: string | null;
           created_at?: string;
+          has_character_sheet?: never;
           participant_status?: Database['public']['Enums']['participant_status'];
           participant_type?: Database['public']['Enums']['participant_type'];
           session_id: string;
@@ -866,6 +871,7 @@ export type Database = {
           approved_at?: string | null;
           character_sheet_url?: string | null;
           created_at?: string;
+          has_character_sheet?: never;
           participant_status?: Database['public']['Enums']['participant_status'];
           participant_type?: Database['public']['Enums']['participant_type'];
           session_id?: string;
@@ -1263,6 +1269,23 @@ export type Database = {
           page_url: string;
         }[];
       };
+      get_session_manager_notes: {
+        Args: { p_session_id: string };
+        Returns: {
+          cancel_reason: string;
+          completion_note: string;
+          session_memo: string;
+        }[];
+      };
+      get_session_participant_private_fields: {
+        Args: { p_session_id: string };
+        Returns: {
+          application_message: string;
+          character_sheet_url: string;
+          user_id: string;
+          withdrawal_reason: string;
+        }[];
+      };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
       left_session_name: {
@@ -1331,6 +1354,10 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      reject_pending_applications: {
+        Args: { p_reason: string; p_session_id: string };
+        Returns: number;
       };
       request_character_sheets: {
         Args: { p_session_id: string };
@@ -1404,6 +1431,7 @@ export type Database = {
       notification_type:
         | 'APPLICATION_RECEIVED'
         | 'APPLICATION_APPROVED'
+        | 'APPLICATION_REJECTED'
         | 'PARTICIPANT_ADDED'
         | 'PARTICIPANT_WITHDRAWN'
         | 'KEEPER_REPLACED'
@@ -1574,6 +1602,7 @@ export const Constants = {
       notification_type: [
         'APPLICATION_RECEIVED',
         'APPLICATION_APPROVED',
+        'APPLICATION_REJECTED',
         'PARTICIPANT_ADDED',
         'PARTICIPANT_WITHDRAWN',
         'KEEPER_REPLACED',

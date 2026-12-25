@@ -84,7 +84,7 @@ describe('Session Detail Adapter', () => {
   describe('getSessionDetail', () => {
     // T-SD-001: 存在しないsessionIdでエラーを返す
     it('存在しないsessionIdでエラーを返す', async () => {
-      const result = await getSessionDetail(NON_EXISTENT_SESSION_ID);
+      const result = await getSessionDetail(NON_EXISTENT_SESSION_ID, true);
 
       if (!result.success) {
         // DB接続エラーかセッション未存在エラーのどちらか
@@ -99,7 +99,7 @@ describe('Session Detail Adapter', () => {
 
     // T-SD-002: Result型が返される
     it('Result型が返される', async () => {
-      const result = await getSessionDetail(NON_EXISTENT_SESSION_ID);
+      const result = await getSessionDetail(NON_EXISTENT_SESSION_ID, true);
 
       // success プロパティを持つオブジェクトが返される
       expect(result).toHaveProperty('success');
@@ -115,7 +115,7 @@ describe('Session Detail Adapter', () => {
 
     // T-SD-003: 存在しないIDで「セッションが見つかりません」エラーメッセージを返す
     it('存在しないIDで「セッションが見つかりません」エラーメッセージを返す', async () => {
-      const result = await getSessionDetail(NON_EXISTENT_SESSION_ID);
+      const result = await getSessionDetail(NON_EXISTENT_SESSION_ID, true);
 
       if (!result.success) {
         // DB接続エラーまたはセッション未存在エラー
@@ -138,7 +138,7 @@ describe('Session Detail Adapter', () => {
 
     // T-SD-004: 実際のセッションIDで詳細を取得できる
     it('実際のセッションIDで詳細を取得できる', async () => {
-      const result = await getSessionDetail(sessionId);
+      const result = await getSessionDetail(sessionId, true);
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -165,7 +165,7 @@ describe('Session Detail Adapter', () => {
 
     // T-SD-005: WITHDRAWN参加者が除外される
     it('WITHDRAWN参加者が除外される', async () => {
-      const result = await getSessionDetail(sessionId);
+      const result = await getSessionDetail(sessionId, true);
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -182,7 +182,7 @@ describe('Session Detail Adapter', () => {
   describe('buildSessionTimeline', () => {
     // T-ST-001: セッション詳細からタイムラインを生成できる
     it('セッション詳細からタイムラインを生成できる', async () => {
-      const detailResult = await getSessionDetail(sessionId);
+      const detailResult = await getSessionDetail(sessionId, true);
 
       expect(detailResult.success).toBe(true);
       if (detailResult.success) {
@@ -204,7 +204,7 @@ describe('Session Detail Adapter', () => {
 
     // T-ST-002: タイムラインが新しい順でソートされている
     it('タイムラインが新しい順でソートされている', async () => {
-      const detailResult = await getSessionDetail(sessionId);
+      const detailResult = await getSessionDetail(sessionId, true);
 
       expect(detailResult.success).toBe(true);
       if (detailResult.success) {
@@ -452,7 +452,7 @@ describe('Session Detail Adapter', () => {
     // T-UP-001: 正しいupdated_atでフェーズを更新できる
     it('正しいupdated_atでフェーズを更新できる', async () => {
       // 現在のupdated_atを取得
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -527,7 +527,7 @@ describe('Session Detail Adapter', () => {
 
     // T-CS2-001: 正しいupdated_atでセッションを完了できる
     it('正しいupdated_atでセッションを完了できる', async () => {
-      const detail = await getSessionDetail(completeTargetSessionId);
+      const detail = await getSessionDetail(completeTargetSessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -543,7 +543,7 @@ describe('Session Detail Adapter', () => {
     it('noteを指定してセッションを完了できる', async () => {
       const noteSession = await createTestSession({ keeperUserId: userId });
 
-      const detail = await getSessionDetail(noteSession.game_session_id);
+      const detail = await getSessionDetail(noteSession.game_session_id, true);
       expect(detail.success).toBe(true);
       if (!detail.success) {
         await cleanupSessions([noteSession.game_session_id]);
@@ -620,7 +620,7 @@ describe('Session Detail Adapter', () => {
 
     // T-BI-001: 正しいupdated_atで基本情報を更新できる
     it('正しいupdated_atで基本情報を更新できる', async () => {
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -669,7 +669,7 @@ describe('Session Detail Adapter', () => {
 
     // T-BI-004: maxParticipantCount=0（制限なし）で更新できる
     it('maxParticipantCount=0（制限なし）で更新できる', async () => {
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -685,7 +685,7 @@ describe('Session Detail Adapter', () => {
     // T-BI-005: 無制限→有限に変更できる
     it('無制限→有限に変更できる', async () => {
       // 現在maxParticipantCount=0（T-BI-004で設定済み）の状態から有限に変更
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -700,7 +700,7 @@ describe('Session Detail Adapter', () => {
 
     // T-BI-006: 有限→有限でmaxを増加できる
     it('有限→有限でmaxを増加できる', async () => {
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -715,7 +715,7 @@ describe('Session Detail Adapter', () => {
 
     // T-BI-007: scenarioId を指定してシナリオを設定できる
     it('scenarioId を指定してシナリオを設定できる', async () => {
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -730,7 +730,7 @@ describe('Session Detail Adapter', () => {
 
     // T-BI-008: scenarioId を null にしてシナリオを解除できる
     it('scenarioId を null にしてシナリオを解除できる', async () => {
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 
@@ -745,7 +745,7 @@ describe('Session Detail Adapter', () => {
 
     // T-BI-009: 存在しない scenarioId で FK違反エラー
     it('存在しない scenarioId で FK違反エラーを返す', async () => {
-      const detail = await getSessionDetail(sessionId);
+      const detail = await getSessionDetail(sessionId, true);
       expect(detail.success).toBe(true);
       if (!detail.success) return;
 

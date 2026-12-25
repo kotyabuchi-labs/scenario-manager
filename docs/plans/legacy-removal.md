@@ -19,7 +19,7 @@ develop 向けの PR は直接関係するテストだけを流す（`legacyPoli
 |---|---|
 | `legacy-tests.generated.json` | `ciBootstrap.readCiSmokeReference`（固定 smoke の key の照合）、staticGate の `checkLegacy` |
 | `migrations.json` | `migrationsSchema`（strictObject）、`REMOVED_MIGRATION_HISTORY` の完全一致（staticGate.ts） |
-| `impact-rules.json` | `loadImpactRules`（`legacyPaths` は `.default([])`） |
+| `impact-rules.json` | `loadImpactRules`（`legacyPaths` は省略できる欄） |
 | `legacy-execution.json` | staticGate の `checkBaseline` |
 
 CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`、stage kind `'legacy'`、`legacyPolicy` の値は1回の実行の中の成果物で、比較元とは照合されない。必須チェックは `E2E verification gate` だけなので、job 名を変えても branch protection に影響しない。
@@ -32,8 +32,8 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 | appRetire・deferredLive・legacy の移動記録・origin の照合 | 消す（legacyAppRetire・legacyDeferredLive・legacyMigrationAudit・legacyOrigin） | 守る対象が無くなる |
 | tag 無しの app test | 履歴との比較（`NEW_LEGACY` など）をやめ、今の状態だけを見る `UNTAGGED_APP_TEST` で止める | 比較元を読まずに済む |
 | `migrations.json` の `legacy`・`appRetire`・`deferredLive` | 3欄をデータと schema から消す。消す PR（Batch 3）だけ、比較元を parse する前に3欄を落とす関数を置き、Batch 5 で必ず消す | 比較元を strict に parse しているので1回では消せない。欄を残し続けると死んだデータを抱える |
-| 目録 | 2段階で移す。Batch 7 で `shared-seed-tests.generated.json` を並べて書き出し、Batch 8 で読み手を切り替えて旧ファイルを消す | ciBootstrap が比較元の同じパスを読むため |
-| `impact-rules.json` の `legacyPaths` | 先にデータを消し（default があるので比較元の parse は通る）、Batch 8 で schema の欄を消す | 互換の層を書かずに済む |
+| 目録 | 2段階で移す。Batch 7 で `test-registrations.generated.json` を並べて書き出し、Batch 8 で読み手を切り替えて旧ファイルを消す。名前は中身に合わせる（app だけでなく storybook・isolated の tag 付き test も載る） | ciBootstrap が比較元の同じパスを読むため |
+| `impact-rules.json` の `legacyPaths` | 先にデータを消し（欄は省略できるので比較元の parse は通る）、Batch 8 で schema の欄を消す | 互換の層を書かずに済む |
 | 初回導入（bootstrap）で過去コミットの目録を読む分岐 | 消す（ciBootstrap の approved-bootstrap-origin、surfaceReceipt・surfaceMigrationOrigin の目録の parse） | 新しい schema では過去の目録を読めない。develop と main には baseline があるので通らない |
 | `allowedExtraTests`（legacy extras） | schema から消す | 未紐づけの test を流すためだけの欄で、前提の状態では常に空 |
 | 改名 | `playwright.shared-seed.config.ts`、`runSharedSeed.ts`、`sharedSeed*.ts`、`pnpm test:e2e:shared-seed`、CI の `E2E shared-seed-desktop/mobile`、`legacyPolicy` → `sharedSeedPolicy: 'omit' \| 'run'`、stage kind `'shared-seed'`、`legacyKey` → `registrationKey` | 2026-12-16 の案 |
@@ -117,23 +117,23 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 ## Batch 6: 差分選択から未紐づけ test の理由を消す
 
 ### Step 6-1. LEGACY_UNMIGRATED と legacy.tests の参照を消す
-- [ ] 完了
+- [x] 完了
 - `select.ts`・`selectionSchema.ts`・`selectionNoOp.ts`・`ledgerCheck.ts`
 
 ### Step 6-2. 固定 smoke の local 区分と bootstrap の分岐を消す
-- [ ] 完了
+- [x] 完了
 - `ciBootstrap.ts` の `'local'` と approved-bootstrap-origin、`ciPartition.ts` の `fixedPrSmoke` の local の分岐
 
 ### Step 6-3. impact-rules.json の legacyPaths のデータを消す
-- [ ] 完了
+- [x] 完了
 
 ### Review Checkpoint: Batch 6（区切り。比較元は Batch 4 の開始時）
 
-## Batch 7: 共有 seed の目録を新しいファイルにも書き出す
+## Batch 7: tag で結んだ test の登録目録を新しいファイルにも書き出す
 
 ### Step 7-1. 新しい schema と書き出し
-- [ ] 完了
-- `sharedSeedManifestSchema`（tag 付きの行と groups）と変換を足し、`ledgerRefresh.ts` で `e2e/ledger/shared-seed-tests.generated.json` も書く。`STALE_ARTIFACT` と `stagedLedger.ts` で新旧の両方を見る
+- [x] 完了
+- `testRegistrations.ts` の `testRegistrationsSchema`（tag 付きの行と groups）と変換を足し、`ledgerRefresh.ts` で `e2e/ledger/test-registrations.generated.json` も書く。`STALE_ARTIFACT` と `stagedLedger.ts` で新旧の両方を見る
 
 ### Review Checkpoint: Batch 7（区切りでまとめる（区切り: Batch 8））
 
@@ -141,11 +141,13 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 
 ### Step 8-1. パスと schema を切り替える
 - [ ] 完了
-- `ARTIFACTS.legacy` → `ARTIFACTS.sharedSeed`、`.registered` → `.tests`。旧 schema と `legacy-tests.generated.json` を消す
+- 読み手を `ARTIFACTS.legacy` から `ARTIFACTS.registrations` に、`.registered` を `.tests` に切り替える。旧 schema と `legacy-tests.generated.json` を消す
+- 新しい目録は tag の付いた行だけを持つので、storybook・isolated の tag の無い test も静的ゲートで止める（今は app だけを `UNTAGGED_APP_TEST` で止めている）
 
 ### Step 8-2. 過去コミットを読む処理と legacyPaths の欄を消す
 - [ ] 完了
-- `surfaceReceipt.ts`・`surfaceMigrationOrigin.ts` の目録の parse、`impactRulesSchema.ts` の欄、`select.ts` の `rule.legacyPaths`
+- `surfaceReceipt.ts`・`surfaceMigrationOrigin.ts` の目録の parse、`impactRulesSchema.ts` の欄
+- PR の初回導入の承認（`staticGate.ts` の `bootstrapApproval`、`ledgerCheck.ts` と `test.yml` の `E2E_LEDGER_BOOTSTRAP_APPROVAL`）。Batch 6 で CI の固定 smoke が比較元の目録を必須にしたので、CI では使い道が無い
 
 ### Review Checkpoint: Batch 8（区切り。比較元は Batch 7 の開始時）
 
@@ -165,7 +167,8 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 
 ### Step 10-2. 目録（ファイル数が多ければ別の PR）
 - [ ] 完了
-- `legacy.ts` → `sharedSeedManifest.ts`、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
+- `legacy.ts` の残り（列挙と key）→ `testRegistrations.ts`、`legacySource.ts` → `testSourceFingerprint.ts`、`legacyKey` → `registrationKey`
+- `ciBootstrap.ts` → `ciSmokeReference.ts`（Batch 6 で bootstrap の処理が無くなり、固定 smoke の照合だけが残った）
 
 ### Review Checkpoint: Batch 10（区切りでまとめる（区切り: Batch 11））
 
@@ -206,7 +209,7 @@ CI の shard id（legacy-desktop/mobile）、receipt の `legacyLocalRequested`�
 | 5 | legacyExecution*、legacyReplacement・legacyGuestMigration、fixtures/legacyRevision、legacySelection・legacyResults・legacyProjectRun・runLegacy・prepareVerification、staticGate、stagedLedger、docs | 約18 / +120 / −350（約 −1500） |
 | 6 | select.ts、selectionSchema、selectionNoOp、ledgerCheck、ciBootstrap、ciPartition、fixtures/selection、impact-rules.json、e2e-selection.md | 12 / +10 / −260 |
 | 7 | legacy、ledgerRefresh、staticGate、stagedLedger、新しい目録 | 7 / +110 / −0 |
-| 8 | staticGate、legacy、ciContext、ciBootstrap、ciPartition、legacySelection・legacyResults・legacySourceGuard、ledgerRefresh、surfaceReceipt、surfaceMigrationOrigin、impactRulesSchema、select.ts、旧目録 | 約15 / +40 / −120 |
+| 8 | staticGate、legacy、ciContext、ciBootstrap、ciPartition、legacySelection・legacyResults・legacySourceGuard、ledgerRefresh、surfaceReceipt、surfaceMigrationOrigin、impactRulesSchema、ledgerCheck、test.yml、旧目録 | 約15 / +40 / −120 |
 | 9 | e2e/fixtures/legacy*、playwright 設定、legacySetup、fixtureSchema、テスト、tdd-workflow.md | 約15 / ±150 |
 | 10 | runner の改名とテスト、package.json、legacyKey と目録の改名 | 約12 / ±150 ＋ 約24 / ±120 |
 | 11 | selection・receipt・CI の schema と実装、test.yml、docs 7本、skills | 約15 / ±250 |

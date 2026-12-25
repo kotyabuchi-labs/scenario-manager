@@ -11,8 +11,16 @@ import {
   readOperation,
 } from '@/app/(main)/notifications/messages';
 import { notificationKeys } from '@/app/(main)/notifications/notificationQueries';
+import {
+  createLoginExpiredRequest,
+  useAuthPrompt,
+} from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
+import {
+  isLoginExpired,
+  type SaveFailure,
+  saveFailureMessage,
+} from '@/lib/saveFailureMessage';
 
 import type {
   NotificationItem,
@@ -21,7 +29,7 @@ import type {
 import type { Result } from '@/types/result';
 
 /**
- * ベルの要約を先に既読へ書き換え、保存に失敗したら元に戻して画面の上部で知らせる。
+ * ベルの要約を先に既読へ書き換え、保存に失敗したら元に戻して画面の上部で知らせる。ログインが切れていたら、ログインの案内を開く。
  * パネルの「すべて既読にする」はすべての種類の通知を既読にする。
  * 要約は PC とスマホのヘッダーが同じ query のキャッシュを共有するので、useOptimistic ではなく
  * キャッシュを書き換える（TanStack Query の楽観的更新）。
@@ -30,6 +38,8 @@ export const useSummaryRead = () => {
   const queryClient = useQueryClient();
   const [, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
+
+  const openAuthPrompt = useAuthPrompt();
 
   const markRead = (
     operation: string,
@@ -51,11 +61,18 @@ export const useSummaryRead = () => {
       const result = await save();
       if (!result.success) {
         queryClient.setQueryData(notificationKeys.summary, previous);
-        addMessage(
-          'danger',
-          saveFailureMessage(READ_ERROR_MESSAGE, result.error),
-          operation,
-        );
+        if (isLoginExpired(result.error))
+          openAuthPrompt(
+            createLoginExpiredRequest(READ_ERROR_MESSAGE, {
+              isInputKept: false,
+            }),
+          );
+        else
+          addMessage(
+            'danger',
+            saveFailureMessage(READ_ERROR_MESSAGE, result.error),
+            operation,
+          );
       }
       // 保存の前に始まった取り直し（画面の移動など）が古い未読を書き戻すので、取り直す。
       // 書き換えは「確認できていない」状態も消すので、保存に失敗したときも確かめ直す

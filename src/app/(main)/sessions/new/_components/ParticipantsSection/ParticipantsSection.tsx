@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
@@ -19,10 +19,11 @@ import { ParticipantTypes } from '@/db/enum';
 import type { UserSummary } from '../../actions';
 import type { SessionFormInput } from '../../schema';
 
-type MemberUserMap = Map<string, UserSummary>;
-
 type ParticipantsSectionProps = {
   id?: string;
+  /** 招待した人の表示の情報。入力の値は ID だけなので別に受け取る */
+  memberUsers: UserSummary[];
+  onMemberAdd: (user: UserSummary) => void;
 };
 
 const creatorRoleDescriptions = {
@@ -39,33 +40,22 @@ const creatorRoleItems: RadioGroupItem[] = Object.values(ParticipantTypes).map(
   }),
 );
 
-export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
+export const ParticipantsSection = ({
+  id,
+  memberUsers,
+  onMemberAdd,
+}: ParticipantsSectionProps) => {
   const headingId = useId();
   const { control } = useFormContext<SessionFormInput>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'invitedMembers',
   });
-  const [memberUsers, setMemberUsers] = useState<MemberUserMap>(
-    () => new Map(),
-  );
 
   const handleMemberSelect = (user: UserSummary) => {
     if (fields.some((f) => f.userId === user.user_id)) return;
     append({ userId: user.user_id, participantType: 'PLAYER' });
-    setMemberUsers((prev) => new Map(prev).set(user.user_id, user));
-  };
-
-  const handleMemberRemove = (index: number) => {
-    const field = fields[index];
-    remove(index);
-    if (field) {
-      setMemberUsers((prev) => {
-        const next = new Map(prev);
-        next.delete(field.userId);
-        return next;
-      });
-    }
+    onMemberAdd(user);
   };
 
   return (
@@ -105,7 +95,9 @@ export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
       {fields.length > 0 ? (
         <ul className={styles.membersList}>
           {fields.map((field, index) => {
-            const user = memberUsers.get(field.userId);
+            const user = memberUsers.find(
+              ({ user_id }) => user_id === field.userId,
+            );
             if (isNil(user)) return null;
             return (
               <Controller
@@ -117,7 +109,7 @@ export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
                     user={user}
                     role={value ?? field.participantType}
                     onRoleChange={onChange}
-                    onRemove={() => handleMemberRemove(index)}
+                    onRemove={() => remove(index)}
                   />
                 )}
               />

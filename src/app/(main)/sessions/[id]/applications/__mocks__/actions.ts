@@ -18,3 +18,10 @@ export const rejectApplicationAction = fn<
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const rejectAllApplicationsAction = fn<
+  typeof Actions.rejectAllApplicationsAction
+>(async () => {
+  await waitForMockAction();
+  return ok(4);
+});

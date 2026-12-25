@@ -4,6 +4,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { useSystemMessageActions } from './useSystemMessage';
 
 import { logout } from '@/app/(auth)/logout/actions';
+import { clearFormDrafts } from '@/lib/formDraft';
 
 const LOGOUT_OPERATION = 'logout';
 const LOGOUT_FAILED_MESSAGE =
@@ -16,6 +17,8 @@ export const useLogout = () => {
 
   const handleLogout = () => {
     clearOperation(LOGOUT_OPERATION);
+    // 同じ端末を使う次の人に、書きかけの入力を残さない
+    clearFormDrafts();
     startTransition(async () => {
       try {
         const result = await logout();

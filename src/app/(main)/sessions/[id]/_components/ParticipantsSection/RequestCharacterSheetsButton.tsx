@@ -4,10 +4,16 @@ import { useId, useTransition } from 'react';
 import { BellRinging } from '@phosphor-icons/react/ssr';
 
 import { requestCharacterSheetsAction } from '../../actions';
+import { CHARACTER_SHEET_REQUEST_FAILED_MESSAGE } from '../../schema';
 import * as styles from '../../styles';
 
+import {
+  createLoginExpiredRequest,
+  useAuthPrompt,
+} from '@/components/blocks/AuthPrompt';
 import { Button } from '@/components/elements/button/button';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { MessageLevel } from '@/store/systemMessage';
@@ -42,6 +48,7 @@ export const RequestCharacterSheetsButton = ({
   const hintId = useId();
   const [isPending, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
+  const openAuthPrompt = useAuthPrompt();
   const operation = `character-sheet-request:${sessionId}`;
   const hasTargets = pendingCount > 0;
 
@@ -50,6 +57,14 @@ export const RequestCharacterSheetsButton = ({
     clearOperation(operation);
     startTransition(async () => {
       const result = await requestCharacterSheetsAction(sessionId);
+      if (!result.success && isLoginExpired(result.error)) {
+        openAuthPrompt(
+          createLoginExpiredRequest(CHARACTER_SHEET_REQUEST_FAILED_MESSAGE, {
+            isInputKept: false,
+          }),
+        );
+        return;
+      }
       if (!result.success) {
         addMessage('danger', result.error.message, operation);
         return;

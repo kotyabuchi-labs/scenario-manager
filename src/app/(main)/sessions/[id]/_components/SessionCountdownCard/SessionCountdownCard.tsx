@@ -59,8 +59,7 @@ export const SessionCountdownCard = ({
         )
       : [];
   const submittedCount = confirmedPlayers.filter(
-    ({ hasCharacterSheet, characterSheetUrl }) =>
-      hasCharacterSheet ?? Boolean(characterSheetUrl),
+    ({ hasCharacterSheet }) => hasCharacterSheet,
   ).length;
 
   return (

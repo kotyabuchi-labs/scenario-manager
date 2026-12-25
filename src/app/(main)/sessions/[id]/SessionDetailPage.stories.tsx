@@ -6,6 +6,8 @@ import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
 import { LoginPrompt } from '../_components/LoginPrompt';
 import { SessionsBrowse } from '../_components/SessionsBrowse';
 import ErrorPage from '../error';
+import { searchScenariosForSessionAction } from '../new/actions';
+import { SCENARIO_SEARCH_FAILED_MESSAGE } from '../new/searchFailedMessages';
 import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
 import contentMeta, {
@@ -122,7 +124,11 @@ export const AsParticipantWithoutSheet: Story = {
       ...meta.args.session,
       ...ParticipantContent.args?.session,
       participants: (ParticipantContent.args?.session?.participants ?? []).map(
-        (participant) => ({ ...participant, characterSheetUrl: null }),
+        (participant) => ({
+          ...participant,
+          characterSheetUrl: null,
+          hasCharacterSheet: false,
+        }),
       ),
     },
   },
@@ -168,6 +174,15 @@ export const CancelApplicationFailed: Story = {
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
       err({ message: '申請の取り消しに失敗しました' }),
+    );
+  },
+};
+/** 基本情報の編集で、シナリオの検索が最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
+export const ScenarioSearchFailed: Story = {
+  name: 'シナリオの検索に失敗',
+  beforeEach: () => {
+    mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
+      err({ message: SCENARIO_SEARCH_FAILED_MESSAGE }),
     );
   },
 };

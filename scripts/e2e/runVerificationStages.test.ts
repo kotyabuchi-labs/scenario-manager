@@ -125,7 +125,7 @@ const setup = () => {
       context: hooks.context,
       profile: entry.profile,
       runner: vitest ? 'vitest' : 'playwright',
-      version: vitest ? '3.2.4' : '1.57.0',
+      version: vitest ? '4.1.12' : '1.57.0',
       tests: [
         {
           testId: entry.test.testId,

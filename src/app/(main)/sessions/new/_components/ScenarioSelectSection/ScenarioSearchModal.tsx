@@ -16,6 +16,8 @@ import {
 import { isNil } from 'ramda';
 
 import { searchScenariosForSessionAction } from '../../actions';
+import { SCENARIO_SEARCH_FAILED_MESSAGE } from '../../searchFailedMessages';
+import { SearchFailure } from '../SearchFailure';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
@@ -25,6 +27,7 @@ import { Select } from '@/components/elements/select';
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 import { systemColorStyle } from '@/lib/systemColor';
 import { systemTint } from '@/styles/systemColor';
+import { err } from '@/types/result';
 
 import type { ScenarioSummary, SystemSummary } from '../../interface';
 import type { ParticipantType } from '../ParticipantsSection/MemberListItem';
@@ -78,6 +81,7 @@ export const ScenarioSearchModal = ({
     canKeeper: true,
     ownedByMembers: true,
   });
+  const [failureMessage, setFailureMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const smartFilterLabelId = useId();
   const idInputRef = useRef<HTMLInputElement>(null);
@@ -85,6 +89,10 @@ export const ScenarioSearchModal = ({
   const listRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasOpenRef = useRef(false);
+  // 待っている間に条件が変わったら、前の条件の結果や失敗を出さない
+  const latestSearchRef = useRef(0);
+  // 押したボタンは再描画で消えるので、描き直したあとに検索欄へフォーカスを戻す
+  const focusTargetRef = useRef<'id' | 'name' | null>(null);
   const invitedMembersRef = useRef(invitedMembers);
   invitedMembersRef.current = invitedMembers;
 
@@ -93,6 +101,13 @@ export const ScenarioSearchModal = ({
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const target = focusTargetRef.current;
+    if (isNil(target)) return;
+    focusTargetRef.current = null;
+    (target === 'id' ? idInputRef : nameInputRef).current?.focus();
+  });
 
   const doSearch = useCallback(
     (
@@ -111,7 +126,11 @@ export const ScenarioSearchModal = ({
         clearTimeout(timerRef.current);
       }
 
+      latestSearchRef.current += 1;
+      const searchNumber = latestSearchRef.current;
+
       const execute = () => {
+        setFailureMessage(null);
         startTransition(async () => {
           const scenarioId = extractScenarioId(idInput);
           if (idInput.trim().length > 0 && !scenarioId) {
@@ -132,11 +151,20 @@ export const ScenarioSearchModal = ({
             smartFilters: filters,
             invitedMembers: invitedMembersRef.current,
           };
-          const result = await searchScenariosForSessionAction(params);
-          if (result.success) {
-            setResults(result.data);
-            setSelectedId(null);
+          let result: Awaited<
+            ReturnType<typeof searchScenariosForSessionAction>
+          >;
+          try {
+            result = await searchScenariosForSessionAction(params);
+          } catch {
+            result = err({ message: SCENARIO_SEARCH_FAILED_MESSAGE });
           }
+          if (latestSearchRef.current !== searchNumber) return;
+
+          // 前の条件の候補を残すと、今の条件に合うものと取り違える
+          setResults(result.success ? result.data : []);
+          setSelectedId(null);
+          setFailureMessage(result.success ? null : result.error.message);
         });
       };
 
@@ -182,6 +210,11 @@ export const ScenarioSearchModal = ({
     doSearch(idOrUrl, query, systemId, nextFilters);
   };
 
+  const handleRetry = () => {
+    focusTargetRef.current = isIdMode ? 'id' : 'name';
+    doSearch(idOrUrl, query, systemId, smartFilters, true, true);
+  };
+
   const handleConfirm = () => {
     const selected = results.find((s) => s.scenarioId === selectedId);
     if (selected) {
@@ -195,6 +228,9 @@ export const ScenarioSearchModal = ({
   };
 
   const handleExitComplete = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    latestSearchRef.current += 1;
+    setFailureMessage(null);
     setIdOrUrl('');
     setQuery('');
     setSystemId(null);
@@ -303,7 +339,7 @@ export const ScenarioSearchModal = ({
                       onClick={() => {
                         setIdOrUrl('');
                         doSearch('', query, systemId, smartFilters);
-                        idInputRef.current?.focus();
+                        focusTargetRef.current = 'id';
                       }}
                       aria-label="入力を消す"
                       aria-controls="scenario-id-or-url-input"
@@ -337,7 +373,7 @@ export const ScenarioSearchModal = ({
                       onClick={() => {
                         setQuery('');
                         doSearch(idOrUrl, '', systemId, smartFilters);
-                        nameInputRef.current?.focus();
+                        focusTargetRef.current = 'name';
                       }}
                       aria-label="入力を消す"
                       aria-controls="scenario-search-input"
@@ -454,6 +490,8 @@ export const ScenarioSearchModal = ({
           <output className={styles.scenarioList_empty} aria-live="polite">
             検索中...
           </output>
+        ) : !isNil(failureMessage) ? (
+          <SearchFailure message={failureMessage} onRetry={handleRetry} />
         ) : (
           <p className={styles.scenarioList_empty}>
             {idOrUrl.length > 0 || query.length > 0

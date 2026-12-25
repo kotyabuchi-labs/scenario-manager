@@ -13,8 +13,12 @@ import { searchParamsParsers } from '../searchParams';
 import * as styles from '../styles';
 import { ApplicationCard } from './ApplicationCard';
 import { ApplicationsSidePanel } from './ApplicationsSidePanel';
+import { BulkRejectControl } from './BulkRejectControl';
 
-import { isEndedPhase } from '@/app/(main)/sessions/sessionPhase';
+import {
+  canBulkReject,
+  isEndedPhase,
+} from '@/app/(main)/sessions/sessionPhase';
 import {
   BrowsePanel,
   BrowsePanelHeader,
@@ -36,7 +40,10 @@ type ApplicationApprovalContentProps = {
   backHref: Route;
 };
 
-type OptimisticAction = { userId: string; status: OptimisticStatus };
+type OptimisticAction = {
+  userIds: readonly string[];
+  status: OptimisticStatus;
+};
 
 // 共通部品は label が無いと value を読み上げるため、表示文字と同じ label を渡す。
 const SORT_OPTIONS = (
@@ -65,6 +72,8 @@ export const ApplicationApprovalContent = ({
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [notice, setNotice] = useState<{ message: string } | null>(null);
+  // 一括拒否の失敗。object にして、同じ文言でもう一度失敗したときも見出しへ戻す
+  const [bulkError, setBulkError] = useState<{ message: string } | null>(null);
   const [params, setParams] = useQueryStates(searchParamsParsers, {
     history: 'replace',
     scroll: false,
@@ -72,14 +81,18 @@ export const ApplicationApprovalContent = ({
   });
   const [optimisticStatuses, updateOptimisticStatuses] = useOptimistic(
     EMPTY_OPTIMISTIC_STATUSES,
-    (current, { userId, status }: OptimisticAction) =>
-      new Map(current).set(userId, status),
+    (current, { userIds, status }: OptimisticAction) =>
+      new Map([
+        ...current,
+        ...userIds.map((userId) => [userId, status] as const),
+      ]),
   );
 
   const { status, sort, q } = params;
   const canReview = !isEndedPhase(summary.sessionPhase);
   const {
     counts,
+    pendingUserIds,
     items,
     visibleCount,
     occupied,
@@ -93,9 +106,10 @@ export const ApplicationApprovalContent = ({
   );
 
   // 操作したボタンは承認・拒否のあと一覧から消えるため、フォーカスを一覧の見出しへ移す。
+  // 一括拒否は、失敗したときも見出しへ移す（どの申請のカードにも結び付かないため）。
   useEffect(() => {
-    if (!isNil(notice)) headingRef.current?.focus();
-  }, [notice]);
+    if (!isNil(notice) || !isNil(bulkError)) headingRef.current?.focus();
+  }, [notice, bulkError]);
 
   return (
     <div className={styles.layoutContainer}>
@@ -141,6 +155,29 @@ export const ApplicationApprovalContent = ({
               }
             />
 
+            {canBulkReject(summary.sessionPhase) ? (
+              <BulkRejectControl
+                sessionId={sessionId}
+                pendingCount={counts.pending}
+                isReviewing={optimisticStatuses.size > 0}
+                onSubmitStart={() => setBulkError(null)}
+                onStart={() =>
+                  updateOptimisticStatuses({
+                    userIds: pendingUserIds,
+                    status: 'REJECTED',
+                  })
+                }
+                onSucceeded={(message) => setNotice({ message })}
+                onFailed={(message) => setBulkError({ message })}
+              />
+            ) : null}
+
+            {isNil(bulkError) ? null : (
+              <p role="alert" className={styles.card_errorMessage}>
+                {bulkError.message}
+              </p>
+            )}
+
             {visibleCount === 0 ? (
               <Card className={styles.approval_empty} padding="none">
                 <strong className={styles.approval_emptyTitle}>
@@ -169,7 +206,10 @@ export const ApplicationApprovalContent = ({
                       canReview={canReview}
                       keeper={keeper}
                       onStatusChange={(userId, next) =>
-                        updateOptimisticStatuses({ userId, status: next })
+                        updateOptimisticStatuses({
+                          userIds: [userId],
+                          status: next,
+                        })
                       }
                       onSucceeded={(message) => setNotice({ message })}
                     />

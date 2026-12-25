@@ -33,7 +33,6 @@ export const impactRulesFixture: ImpactRules = {
       paths: [{ kind: 'directory', path: 'src/features/scenarios' }],
       caseIds: [],
       targets: [scenarioTarget],
-      legacyPaths: [],
     },
     {
       id: 'sessions',
@@ -41,7 +40,6 @@ export const impactRulesFixture: ImpactRules = {
       paths: [{ kind: 'directory', path: 'src/features/sessions' }],
       caseIds: ['calendar-a', 'calendar-b', 'rpc'],
       targets: [],
-      legacyPaths: [{ kind: 'file', path: 'e2e/old.spec.ts' }],
     },
   ],
   alwaysFull: [
