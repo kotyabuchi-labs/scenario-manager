@@ -16,6 +16,7 @@ const meta = {
   parameters: { layout: 'centered' },
   args: {
     feedbackId: 'feedback-1',
+    status: 'NEW',
     initialHasVoted: false,
     initialVoteCount: 12,
   },
@@ -48,6 +49,16 @@ export const ZeroVotes: Story = {
 export const Large: Story = {
   name: '大',
   args: { size: 'large', initialHasVoted: true },
+};
+
+export const Closed: Story = {
+  name: '完了（投票できない）',
+  args: { status: 'DONE' },
+};
+
+export const VoteStateUnknown: Story = {
+  name: '投票の状態を取得できない',
+  args: { initialHasVoted: null },
 };
 
 export const VoteFailed: Story = {

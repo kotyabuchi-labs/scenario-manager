@@ -466,12 +466,19 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: true, officialComment: false },
     statusHistory: false,
   },
+  'feedback-vote-closed': {
+    operators: { applicant: 'applicant', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: true, officialComment: false },
+    statusHistory: true,
+  },
   'feedback-vote-user-deleted': {
     operators: { applicant: 'applicant' },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: true, officialComment: false },
-    statusHistory: false,
+    statusHistory: true,
   },
   // 画像と要素の付いた投稿の削除と、要素の画像の取得。投稿は Action が作る。
   'feedback-delete-images': {
@@ -875,6 +882,10 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  'signup-atomic': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
   'signup-user-name-check': {
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
@@ -893,6 +904,10 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   'discord-delivery-record': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-dm-opt-in': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

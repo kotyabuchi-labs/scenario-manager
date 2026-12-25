@@ -14,7 +14,10 @@ import { isValidUlid } from '@/lib/validateUlid';
 
 import type { SearchParams } from 'nuqs/server';
 
-/** 詳細の表示データに閲覧者の権限と一覧の検索条件を組み合わせる。 */
+/**
+ * 詳細の表示データに閲覧者の権限と一覧の検索条件を組み合わせる。
+ * 本体か閲覧者を取得できなければ投げ、同じ階層の error.tsx が受ける。
+ */
 export const getFeedbackDetailViewModel = async (
   id: string,
   searchParams: Promise<SearchParams>,
@@ -24,15 +27,17 @@ export const getFeedbackDetailViewModel = async (
   const { supabase, user: authUser } = await getFeedbackAuth();
   if (isNil(authUser)) return null;
 
-  const { data: user } = await selectCurrentUser(supabase)
+  const { data: user, error: userError } = await selectCurrentUser(supabase)
     .select('user_id, role')
     .maybeSingle();
+  if (!isNil(userError)) throw userError;
 
   const [result, filters] = await Promise.all([
     getFeedbackById(id, user?.user_id),
     loadFeedbackSearchParams(searchParams),
   ]);
-  if (!result.success || isNil(result.data)) notFound();
+  if (!result.success) throw result.error;
+  if (isNil(result.data)) notFound();
 
   // 画像の API は未登録の人を断る。渡すと、登録を終えたあとも読み込みの失敗が画面に残る
   const feedback = isNil(user)

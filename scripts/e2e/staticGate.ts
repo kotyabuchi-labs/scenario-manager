@@ -516,7 +516,7 @@ export const checkStaticState = async ({
           execution,
           migrations: migration?.deferredLive ?? [],
         });
-    // 機能の削除で外した app の実行先は、記録があるときだけ削除を認める
+    // 退役させた app の test は、記録があるときだけ削除を認める
     const appRetire = isNil(execution)
       ? { issues: [], retired: new Set<string>() }
       : checkAppRetireMigrations({
@@ -530,7 +530,10 @@ export const checkStaticState = async ({
         .filter(
           ({ code, key }) =>
             !(code === 'CHANGED_LEGACY' && deferredLive.rebaselined.has(key)) &&
-            !(code === 'REMOVED_LEGACY' && deferredLive.retired.has(key)),
+            !(
+              code === 'REMOVED_LEGACY' &&
+              (deferredLive.retired.has(key) || appRetire.retired.has(key))
+            ),
         )
         .map(({ key, ...issue }) => ({ ...issue, subject: key })),
       ...deferredLive.issues,

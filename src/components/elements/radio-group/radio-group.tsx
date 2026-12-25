@@ -33,7 +33,7 @@ type RadioGroupItem = {
   leadingVisual?: ReactNode;
 };
 
-type RadioGroupVariant = 'chip' | 'list' | 'card';
+type RadioGroupVariant = 'chip' | 'list' | 'card' | 'segment';
 
 type RadioGroupProps = {
   /** 選択肢リスト */
@@ -51,7 +51,8 @@ type RadioGroupProps = {
   /** 横方向に配置 */
   orientation?: 'horizontal' | 'vertical';
   /**
-   * 見た目。chip: チップ（既定） / list: 縦並びの一覧 / card: 説明つきの選択カード
+   * 見た目。chip: チップ（既定） / list: 縦並びの一覧 / card: 説明つきの選択カード /
+   * segment: 1つの帯の中の切り替え
    * @default 'chip'
    */
   variant?: RadioGroupVariant;

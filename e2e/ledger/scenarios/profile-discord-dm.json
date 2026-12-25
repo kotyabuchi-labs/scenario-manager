@@ -79,7 +79,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.save-accept", "auth.dm.save-decline"]
       },
       {
         "caseId": "profile-dm-guest-deny",
@@ -206,7 +207,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["auth.dm.atomic-answer"]
       }
     ]
   }

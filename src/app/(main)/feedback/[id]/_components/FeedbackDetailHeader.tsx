@@ -42,6 +42,7 @@ export const FeedbackDetailHeader = ({
     <header className={styles.detailHeader}>
       <VoteButton
         feedbackId={feedback.feedbackId}
+        status={status}
         initialHasVoted={feedback.hasVoted}
         initialVoteCount={feedback.voteCount}
         size="large"

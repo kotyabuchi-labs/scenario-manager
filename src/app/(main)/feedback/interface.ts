@@ -40,9 +40,12 @@ type FeedbackDetail = Omit<FeedbackRow, 'screenshotUrl'> & {
   /** 添付を取得するための認証付きURL。添付がない場合は null。 */
   screenshotUrl: string | null;
   user: FeedbackUser;
-  comments: CommentWithUser[];
-  hasVoted: boolean;
-  mergedFeedbacks: MergedFeedback[];
+  /** 取得できなかったときは null。 */
+  comments: CommentWithUser[] | null;
+  /** 取得できなかったときは null。 */
+  hasVoted: boolean | null;
+  /** 取得できなかったときは null。 */
+  mergedFeedbacks: MergedFeedback[] | null;
   statusHistory: FeedbackStatusHistory[];
   /** 運営以外に渡すとき、添えられていないときは null。 */
   element: FeedbackElementDetail | null;
