@@ -74,7 +74,7 @@ describe('SignupModal', () => {
   );
 
   it(
-    '1手順目で、続けると利用規約に同意したことになると示し、入力を残したまま新しいタブで開ける',
+    '1手順目で、続けると利用規約に同意したものとみなされると示し、入力を残したまま新しいタブで開ける',
     { meta: { criteria: ['terms.entry.signup'] } },
     async () => {
       const user = userEvent.setup();
@@ -88,12 +88,12 @@ describe('SignupModal', () => {
       });
       expect(link).toBeVisible();
       expect(link.closest('p')).toHaveTextContent(
-        /^続けると、利用規約.*に同意したことになります/,
+        /^続けると、利用規約.*に同意したものとみなされます/,
       );
       expect(
         screen.getByRole('button', { name: '次へ' }),
       ).toHaveAccessibleDescription(
-        /続けると、利用規約.*に同意したことになります/,
+        /続けると、利用規約.*に同意したものとみなされます/,
       );
       expect(link).toHaveAttribute('href', '/terms');
       expect(link).toHaveAttribute('target', '_blank');
