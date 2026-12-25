@@ -47,7 +47,8 @@ export const parseOptionalNumber = (value: string | number | undefined) => {
 // 空文字列をundefinedに変換して数値としてバリデーション
 const optionalNumberString = (min: number, max: number, message: string) =>
   z
-    .union([z.string(), z.number(), z.undefined()])
+    .union([z.string(), z.number()])
+    .optional()
     .transform(parseOptionalNumber)
     .pipe(z.number().min(min, message).max(max, message).optional());
 
