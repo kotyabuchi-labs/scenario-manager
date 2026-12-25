@@ -26,6 +26,9 @@ vi.mock('@/lib/supabase/server', () => ({
     from: () => ({ select: () => ({ or: filterUsers }) }),
   })),
 }));
+vi.mock('@/lib/currentUser', () => ({
+  getCurrentUserId: async () => ({ success: true, data: 'viewer' }),
+}));
 vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
   revalidateSession: vi.fn(),
 }));

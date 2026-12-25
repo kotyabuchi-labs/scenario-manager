@@ -77,6 +77,16 @@ for (const { variant, viewport, suffix } of devices) {
         await expect(link).toBeVisible();
         await expect(link).toHaveAttribute('href', '/terms');
       });
+
+      await test.step('プロフィール設定のリンク', async () => {
+        await openStory(page, `pages-profile-設定--default${suffix}`);
+        const link = page
+          .getByRole('main')
+          .getByRole('link', { name: '利用規約', exact: true });
+        await expect(link).toHaveAttribute('href', '/terms');
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toBeInViewport();
+      });
     },
   );
 }

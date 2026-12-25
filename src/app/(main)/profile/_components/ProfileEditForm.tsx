@@ -5,6 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { updateProfile } from '../actions';
+import { PolicyLinks } from './PolicyLinks';
 import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
 import { ProfileFormFooter } from './ProfileFormFooter';
@@ -140,6 +141,7 @@ export const ProfileEditForm = ({
           </form>
           <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
           <ProfileAccountSection {...account} isSaving={isBusy} />
+          <PolicyLinks />
         </div>
       </BrowsePanel>
     </div>

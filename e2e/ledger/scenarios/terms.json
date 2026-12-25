@@ -31,6 +31,11 @@
             "target": "surface:f28aec63e6862499b53a1194be30c6f7f238c2c53987067b1ce4e93ecab87b72",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:6fc2100140aeb18088825af790b3bf591c0cffd317aa4d84bb2da9849d21e7f1",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [

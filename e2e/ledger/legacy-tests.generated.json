@@ -8279,7 +8279,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "928b5e4334422aede73f2996211bb41575f7608dbfb72c98e18eaa040e77870f",
+      "fingerprint": "447cdc10654ac8980e3e8a5715a11822cbce7ffda2fc5b7baceedfa6b4b9d262",
       "serialGroup": null,
       "caseId": "storybook-privacy-page",
       "variant": "desktop",
@@ -8296,7 +8296,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "928b5e4334422aede73f2996211bb41575f7608dbfb72c98e18eaa040e77870f",
+      "fingerprint": "447cdc10654ac8980e3e8a5715a11822cbce7ffda2fc5b7baceedfa6b4b9d262",
       "serialGroup": null,
       "caseId": "storybook-privacy-page",
       "variant": "mobile",
@@ -9665,6 +9665,23 @@
     {
       "file": ".storybook/tests/session-detail-operations.spec.ts",
       "titlePath": [
+        "基本情報の編集でシナリオの検索に失敗したら、ダイアログの「再試行」で候補を出せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"基本情報の編集でシナリオの検索に失敗したら、ダイアログの「再試行」で候補を出せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bcdffd420f3a13bd808daeb907582632b415d4f7833cc706c07d332abed18b51",
+      "serialGroup": null,
+      "caseId": "storybook-session-detail-scenario-search-error",
+      "variant": "scenario-search-failed-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-detail-operations.spec.ts",
+      "titlePath": [
         "申請の取り消しの確認は失敗のエラーを出し、閉じて開き直すとエラーが消えている"
       ],
       "project": "",
@@ -9830,6 +9847,23 @@
       "serialGroup": null,
       "caseId": "storybook-session-new-submit",
       "variant": "submitting-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-new-form.spec.ts",
+      "titlePath": [
+        "参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ceb2f6b4136602098b9d709eb81b7db9e409ecedb3d74bfb2f15a54cf6b49dd3",
+      "serialGroup": null,
+      "caseId": "storybook-session-new-search-failed",
+      "variant": "search-failed-1920",
       "binding": "main"
     },
     {
@@ -10115,7 +10149,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "fingerprint": "a07adf25e4552c8cfd9e5116762fff6bb3f61e33915abd18f275e38d294c220e",
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "desktop",
@@ -10132,7 +10166,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "227a14fa3ff4eb501ca69b36e94bf54649a6a585311aebaaed34fee12e741ee1",
+      "fingerprint": "a07adf25e4552c8cfd9e5116762fff6bb3f61e33915abd18f275e38d294c220e",
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "mobile",

@@ -114,3 +114,13 @@ export const beginnerTitle = css({
   flexWrap: 'wrap',
   gap: '2',
 });
+
+export const searchFailure_container = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '3',
+  py: '2',
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
