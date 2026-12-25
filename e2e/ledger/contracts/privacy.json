@@ -130,5 +130,71 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:25ca960c51811f43e816a4416fb3735ad7e15beb9004571956c391d734355764",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "クイック操作を開くと、高さの低い画面でも末尾の「プライバシーポリシー」が送らずに見え、プロフィール設定ではアカウントの欄の下に「プライバシーポリシー」が表示される。どちらもリンク先がプライバシーポリシーのページである。",
+        "basis": [
+          ".claude/requirements/requirements-privacy.md",
+          ".storybook/tests/privacy-page.spec.ts",
+          "src/components/blocks/PolicyLinks/PolicyLinks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7e50c58a0ab1b6cb5e27feae80bdeedcb1eb8d3ad0641f139bca31a17f571460",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "クイック操作の「プライバシーポリシー」を押すと、クイック操作が閉じる。",
+        "basis": [
+          ".claude/requirements/requirements-privacy.md",
+          ".storybook/tests/privacy-page.spec.ts",
+          "src/components/blocks/PolicyLinks/PolicyLinks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

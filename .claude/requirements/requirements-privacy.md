@@ -32,7 +32,7 @@
 
 ## 4. 利用者の流れ
 
-1. トップのフッターか「サービスについて」から、プライバシーポリシーを開く
+1. クイック操作・プロフィール設定・トップのフッター・「サービスについて」のどれかから、プライバシーポリシーを開く（置き場所の理由は [requirements-terms.md](requirements-terms.md) の `terms.decision.entry-in-quick-action`）
 2. 集める情報・使いみち・見える範囲・消し方を読む
 3. 情報の修正や削除を求めたいときは、ページの問い合わせ先にメールを送る
 
@@ -72,6 +72,14 @@
   kind: behavior
   status: active
   statement: 「サービスについて」のページに「プライバシーポリシーを見る」のリンクが表示され、リンク先はプライバシーポリシーのページである
+- id: privacy.entry.quick-action
+  kind: behavior
+  status: active
+  statement: ログインの有無によらず、どの画面でもクイック操作を開くと「プライバシーポリシー」のリンクが表示され、押すとクイック操作が閉じてプライバシーポリシーのページに移る
+- id: privacy.entry.settings
+  kind: behavior
+  status: active
+  statement: プロフィール設定のアカウントの欄の下に「プライバシーポリシー」のリンクが表示され、リンク先はプライバシーポリシーのページである
 - id: privacy.entry.login-prompt
   kind: behavior
   status: active

@@ -201,6 +201,50 @@ describe('SpeedDialFAB', () => {
     );
   });
 
+  describe('規約とプライバシーポリシー', () => {
+    const expectPolicyLinks = async (Story: typeof Authenticated) => {
+      const user = userEvent.setup();
+      render(<Story />);
+      const menuName = { name: 'クイック操作' };
+
+      for (const [name, href] of [
+        ['利用規約', '/terms'],
+        ['プライバシーポリシー', '/privacy'],
+      ] as const) {
+        await user.click(
+          screen.getByRole('button', { name: 'メニューを開く' }),
+        );
+        const menu = within(screen.getByRole('region', menuName));
+        const link = menu.getByRole('link', { name });
+        expect(link).toHaveAttribute('href', href);
+
+        await user.click(link);
+
+        expect(screen.queryByRole('region', menuName)).toBeNull();
+      }
+    };
+
+    it(
+      'ログイン済みで、利用規約とプライバシーポリシーへのリンクを表示し、押すと閉じる',
+      {
+        meta: {
+          criteria: ['terms.entry.quick-action', 'privacy.entry.quick-action'],
+        },
+      },
+      () => expectPolicyLinks(Authenticated),
+    );
+
+    it(
+      '未ログインで、利用規約とプライバシーポリシーへのリンクを表示し、押すと閉じる',
+      {
+        meta: {
+          criteria: ['terms.entry.quick-action', 'privacy.entry.quick-action'],
+        },
+      },
+      () => expectPolicyLinks(Unauthenticated),
+    );
+  });
+
   describe('未認証ユーザー', () => {
     // SD-C04: 未認証ユーザーに4項目表示される
     it('4項目のメニューが表示される', async () => {

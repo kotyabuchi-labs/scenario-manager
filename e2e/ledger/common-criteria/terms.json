@@ -59,5 +59,19 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:9a77ae3a8ab89e2ec68c3a20346f6243f6adc9284bc7b52643c85e8dfb9fff39",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PolicyLinks/PolicyLinks.tsx"
+    }
+  },
+  {
+    "target": "surface:25ca960c51811f43e816a4416fb3735ad7e15beb9004571956c391d734355764",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PolicyLinks/PolicyLinks.tsx"
+    }
   }
 ]

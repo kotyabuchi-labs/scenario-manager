@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 
 import * as styles from './styles';
 
+import { PolicyLinks } from '@/components/blocks/PolicyLinks';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 import { canLeave } from '@/lib/leaveGuard';
@@ -152,6 +153,7 @@ export const SpeedDialPanel = ({
         <Info size={20} className={iconClass} />
         サービスについて
       </button>
+      <PolicyLinks onNavigate={onClose} />
     </>
   );
 };

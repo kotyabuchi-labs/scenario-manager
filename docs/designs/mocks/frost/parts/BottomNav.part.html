@@ -62,6 +62,10 @@
                     <span class="u">{{a.label}}</span>
                   </button>
                 </sc-for>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; column-gap: 16px">
+                  <a href="Terms.dc.html" class="u-host" style="display: inline-flex; align-items: center; min-height: 36px; font-size: 12px; color: #5f6962"><span class="u">利用規約</span></a>
+                  <a href="Privacy.dc.html" class="u-host" style="display: inline-flex; align-items: center; min-height: 36px; font-size: 12px; color: #5f6962"><span class="u">プライバシーポリシー</span></a>
+                </div>
               </section>
             </sc-if>
 
@@ -225,6 +229,7 @@ class Component extends DCLogic {
       { label: 'シナリオ検索', icon: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4' },
       { label: 'シェア', icon: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4' },
       { label: 'フィードバック', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z' },
+      { label: 'サービスについて', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.01' },
     ].map((a, i) => ({ ...a, focus: i === 0 ? FOCUS : '' }));
     const rules = [
       { k: '形', v: '画面の下に浮かぶカプセル（高さ 68、角丸 34、内側 5）と、離して右に置く丸いボタン（68）。下から 20px＋safe area、左右 16px。' },
@@ -233,7 +238,7 @@ class Component extends DCLogic {
       { k: '選んでいるタブ', v: '残りの幅（102）を使い、アイコンの下に名前（12px・700）を出す。白い小さなカプセル（角丸 29、影）、文字 #151e18、アイコンの線を 2 に太くする。aria-current="page"。' },
       { k: '切り替えの動き', v: '白いカプセルは前のタブから次のタブへ滑って移る（left と幅、360ms）。タブの幅は 320ms で広がる・縮む。アイコンは 8px 上へ動き、名前は 10px 下から浮き上がって出る（60ms 遅らせる）。曲線はどれも cubic-bezier(0.3, 0.7, 0.2, 1)。' },
       { k: '印', v: '対応が必要な件数は accent の丸に白い数字（通知のベルと同じ形）。件数を出さない新着は 10px の点。どちらもタブの aria-label に「（対応が必要 2件）」のように言葉で入れる。' },
-      { k: 'クイック操作', v: '丸いボタンで開く。開くと accent の地に ×、幕を敷き、ボタンの上にメニュー（幅 248、角丸 26）を出す。最初の項目にフォーカス。Escape・幕・× で閉じ、丸いボタンにフォーカスを戻す。' },
+      { k: 'クイック操作', v: '丸いボタンで開く。開くと accent の地に ×、幕を敷き、ボタンの上にメニュー（幅 248、角丸 26）を出す。いちばん下に「利用規約」「プライバシーポリシー」の小さなリンク（12px、中央）を並べる。低い画面でも送らずに見えるよう、メニューは画面の上端 16px 手前まで伸ばせる。最初の項目にフォーカス。Escape・幕・× で閉じ、丸いボタンにフォーカスを戻す。' },
       { k: '読み進めるとき', v: '下へスクロールすると、選んでいるタブだけの小さなカプセル（高さ 52）と小さな丸いボタン（52）に縮む。上へ戻すか、縮んだタブを押すと元に戻る。消してしまわない。' },
       { k: 'ヘッダーへ移すもの', v: '通知（ベルと件数）とマイページ（アバター）はスマホのヘッダーの右に置く。下のナビには入れない。スマホのベルはパネルを出さず、押すと通知の画面へ移る。' },
     ];

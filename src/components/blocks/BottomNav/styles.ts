@@ -339,7 +339,8 @@ export const speedDial_menu = cva({
     bottom: '[calc(100% + 24px)]',
     right: '0',
     width: '[min(248px, calc(100vw - 32px))]',
-    maxH: '[60dvh]',
+    // 低い画面でも末尾の項目まで見えるよう、ボタンの上から画面の上端 16px 手前まで使う
+    maxH: '[calc(100dvh - var(--mobile-bottom-nav-height) - 28px)]',
     overflowY: 'auto',
     p: '2',
     bg: 'bg.card',

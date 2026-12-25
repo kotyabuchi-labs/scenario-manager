@@ -13,6 +13,7 @@ import { PROFILE_SAVE_FAILED_MESSAGE } from './schema';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { PolicyLinks } from '@/components/blocks/PolicyLinks';
 import { saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { ComponentProps } from 'react';
@@ -140,6 +141,7 @@ export const ProfileEditForm = ({
           </form>
           <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
           <ProfileAccountSection {...account} isSaving={isBusy} />
+          <PolicyLinks />
         </div>
       </BrowsePanel>
     </div>

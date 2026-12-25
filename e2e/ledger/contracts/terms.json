@@ -130,5 +130,71 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:9a77ae3a8ab89e2ec68c3a20346f6243f6adc9284bc7b52643c85e8dfb9fff39",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "クイック操作を開くと、高さの低い画面でも末尾の「利用規約」が送らずに見え、プロフィール設定ではアカウントの欄の下に「利用規約」が表示される。どちらもリンク先が利用規約のページである。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/components/blocks/PolicyLinks/PolicyLinks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9871771a998704b791b547bb5d90a75abcb47aaefb7dcbd55dcef2690cd76974",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "クイック操作の「利用規約」を押すと、クイック操作が閉じる。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/components/blocks/PolicyLinks/PolicyLinks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]
