@@ -34,9 +34,9 @@ pnpm e2e:verify:changed --base HEAD --all
 
 判定できない変更は全件へ拡大するか失敗する。変更パスが未知だから、またはグラフ構築に失敗したからという理由で0件にはしない。Playwright の有効なタイトルが test-list の形式で表現できない場合は専用理由を保存して無絞り込みの全件へ戻す。登録IDの不一致は失敗のままにする。
 
-### develop向けのPR
+### PRのCI
 
-baseがdevelopのPRのCIだけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` とmain向けのPRは、上の手順のまま。
+PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` は、上の手順のまま。
 
 - 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録とlegacy-localは流さない。
 - 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。

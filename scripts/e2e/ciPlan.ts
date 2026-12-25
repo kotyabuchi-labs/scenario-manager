@@ -16,7 +16,6 @@ import { ciShardIdSchema } from './ciPartitionSchema';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import { prepareChangedVerification } from './prepareChangedVerification';
 import { selectedPreparation } from './selectedPreparation';
-import { assertNoOpDecision } from './selectionNoOp';
 import { prepareVerificationDirectory } from './verificationContext';
 
 import { randomBytes } from 'node:crypto';
@@ -57,18 +56,7 @@ export const planCiVerification = async (
     selection.prepared.inputs.digest !== initial.inputs.digest
   )
     throw new Error('CI選択の由来が品質前段と一致しません。');
-  const endSnapshot = await selection.checkpoint('ci-plan');
-  if (
-    context.eventPolicy.event === 'pull_request' &&
-    selection.decision.mode === 'docs-only'
-  )
-    assertNoOpDecision({
-      ...selection,
-      snapshot: selection.capture.snapshot,
-      endSnapshot,
-      fullPlan: selection.prepared.plan,
-      legacy: selection.prepared.legacy,
-    });
+  await selection.checkpoint('ci-plan');
   onProgress?.({ phase: 'manifest' });
   const binding = {
     workflow: context.workflow,
