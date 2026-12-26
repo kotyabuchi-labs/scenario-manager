@@ -40,6 +40,12 @@ const base: NotificationItem = {
 
 /** 種類ごとの通知の例。文言は要件定義書の criteria の例に合わせる。 */
 export const notificationExamples = {
+  applicationReceived: {
+    ...base,
+    type: 'APPLICATION_RECEIVED',
+    actor: yuzu,
+    session: session('夜明けのない図書館'),
+  },
   // URLを知っている人だけのセッションは、招待されても行を読めないので、名前と ID だけが返る
   sessionInvited: {
     ...base,
@@ -47,12 +53,6 @@ export const notificationExamples = {
     actor: { user_id: 'user-aoi', nickname: 'あおい', image: null },
     left_session_name: '深海卓',
     left_session_link_id: 'session-link-only',
-  },
-  applicationReceived: {
-    ...base,
-    type: 'APPLICATION_RECEIVED',
-    actor: yuzu,
-    session: session('夜明けのない図書館'),
   },
   applicationApproved: {
     ...base,
