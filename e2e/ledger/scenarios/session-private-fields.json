@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "session-private-fields",
-        "title": "主催者だけの値・主催者と本人だけの値・申請中の参加は、見てよい人にだけ返る",
+        "title": "主催者だけの値・主催者と本人だけの値・申請中と承認前に取り下げた参加は、見てよい人にだけ返る",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -101,7 +101,8 @@
           "sessions.detail.access.completion-note-db",
           "sessions.detail.access.sheet-url-db",
           "sessions.participation.access.private-fields-db",
-          "sessions.participation.access.pending-rows-db"
+          "sessions.participation.access.pending-rows-db",
+          "sessions.participation.access.unapproved-withdrawal-db"
         ]
       }
     ]

@@ -232,12 +232,13 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "未ログインで呼ぶと42501で拒否される。作成者とGM以外のログイン中の人には、本人の行だけが返る。3つの列を表から直接読む・絞り込む・埋め込むのは、作成者とGMを含む誰でも42501で拒否される。申請中の行は、主催者と本人以外には返らない。",
+        "expectation": "未ログインで呼ぶと42501で拒否される。作成者とGM以外のログイン中の人には、本人の行だけが返る。3つの列を表から直接読む・絞り込む・埋め込むのは、作成者とGMを含む誰でも42501で拒否される。申請中の行と承認される前に取り下げた行は、主催者と本人以外には返らない。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
           "supabase/migrations/20261225050000_add_session_private_field_readers.sql",
-          "supabase/migrations/20261226130000_restrict_session_private_fields.sql"
+          "supabase/migrations/20261226130000_restrict_session_private_fields.sql",
+          "supabase/migrations/20261226200000_hide_unapproved_withdrawals.sql"
         ],
         "executions": [
           {

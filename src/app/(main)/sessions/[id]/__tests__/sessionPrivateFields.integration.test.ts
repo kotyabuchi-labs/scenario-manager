@@ -81,7 +81,7 @@ const byUserId = (a: { user_id: string }, b: { user_id: string }) =>
 describe.sequential('主催者・本人だけに見せる値の読み出し', () => {
   for (const { variant, isManager, rows, values } of VIEWERS)
     test(
-      `主催者だけの値・主催者と本人だけの値・申請中の参加は、見てよい人にだけ返る（${variant}）`,
+      `主催者だけの値・主催者と本人だけの値・申請中と承認前に取り下げた参加は、見てよい人にだけ返る（${variant}）`,
       {
         meta: {
           ledger: {
@@ -248,6 +248,55 @@ describe.sequential('主催者・本人だけに見せる値の読み出し', ()
                     valuesOf(actor).application_message,
                   ]),
                 ),
+              );
+            }
+
+            // 承認される前に取り下げた申請は、申請中と同じ人にだけ見える。確定したあとの辞退は、確定の参加と同じに見える。
+            const WITHDRAWALS = [
+              {
+                label: '一度も承認されていない',
+                applied_at: '2026-12-02T00:00:00Z',
+                approved_at: null,
+                visibleRows: rows,
+              },
+              {
+                label: '確定したあとに申請し直して取り下げた',
+                applied_at: '2026-12-02T00:00:00Z',
+                approved_at: '2026-12-01T00:00:00Z',
+                visibleRows: rows,
+              },
+              {
+                label: '確定したあとに辞退した',
+                applied_at: '2026-12-01T00:00:00Z',
+                approved_at: '2026-12-02T00:00:00Z',
+                visibleRows: PARTICIPANTS,
+              },
+            ];
+            for (const {
+              label,
+              applied_at,
+              approved_at,
+              visibleRows,
+            } of WITHDRAWALS) {
+              const withdrawn = await admin
+                .from('session_participants')
+                .update({
+                  participant_status: 'WITHDRAWN',
+                  applied_at,
+                  approved_at,
+                })
+                .eq('session_id', sessionId)
+                .eq('user_id', idOf('outsider'));
+              expect(withdrawn.error, label).toBeNull();
+
+              const found = await client
+                .from('session_participants')
+                .select('user_id')
+                .eq('session_id', sessionId);
+              expect(found.data?.sort(byUserId), label).toEqual(
+                visibleRows
+                  .map((actor) => ({ user_id: idOf(actor) }))
+                  .sort(byUserId),
               );
             }
 

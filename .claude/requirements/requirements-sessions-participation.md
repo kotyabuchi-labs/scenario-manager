@@ -77,6 +77,10 @@
   kind: authorization
   status: active
   statement: 申請中の参加は、どの経路で読み出しても主催者とその申請者本人にだけ返り、ほかの利用者と未ログインの利用者には返らない
+- id: sessions.participation.access.unapproved-withdrawal-db
+  kind: authorization
+  status: active
+  statement: 承認される前に申請者が取り下げて辞退済みになった参加は、前に確定していた人が申請し直した分も含めて、どの経路で読み出しても主催者とその申請者本人にだけ返り、ほかの利用者と未ログインの利用者には返らない
 - id: sessions.participation.access.applications-page-login
   kind: behavior
   status: active
@@ -853,6 +857,12 @@
   reason: 申請できる人を、セッションを見られる人とそろえる（sessions.decision.access-db-enforced）。声をかけ直すなら、主催者が参加者を直接加えられる
   rejected:
     - 辞退した人を関係者として扱い続ける: 抜けたあとの募集の内容まで見え続ける
+- id: sessions.decision.participation-unapproved-withdrawal-private
+  status: accepted
+  decision: 承認される前に取り下げた申請の記録は、申請中の参加と同じく、主催者（作成者と GM）と本人だけが読める。確定したあとの辞退は、そのセッションを見られる人が読める
+  reason: 2026-12-26 にユーザーが決めた。申請中は主催者と本人だけに見せていたのに、取り下げるとほかの人にも申請したことが分かってしまう。確定したあとの辞退は、提出済みのスケジュールを「参加していない人」として参加者に見せるのに使う（sessions.decision.schedule-withdrawn-kept）
+  rejected:
+    - 辞退済みの参加をすべて主催者と本人だけにする: 辞退した人のスケジュールを、ほかの参加者の画面で見分けられなくなる
 - id: sessions.decision.participation-dropped-old-features
   status: accepted
   decision: 旧要件の申請のダイアログにあった「あなたのプロフィールが主催者に表示されます」の注意書きは作らない。辞退したセッションが参加予定の一覧から消えることは、予定の一覧の要件定義書に任せる

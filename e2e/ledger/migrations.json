@@ -662,6 +662,16 @@
       ]
     },
     {
+      "base": "03187ddfba099f87d6066ea122ef2b1480f92263",
+      "policy": [
+        {
+          "deltaId": "8cc952175c966378109b5090c9e091ff14cec52507e2dbd1d3a02ed16e792e7b",
+          "reason": "承認される前に取り下げた参加の行も主催者と本人だけに絞ったので、その確かめを足した。元の約束と確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        }
+      ]
+    },
+    {
       "base": "cbc40b54659e0a165c0bcf20c9d1645fd2ec02c4",
       "policy": [
         {
