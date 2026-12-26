@@ -84,6 +84,11 @@ const resources = (): FixtureResource[] => [
     recipientId: actor('keeper-only').appUserId,
     actorId: actor('confirmed-player').appUserId,
   },
+  {
+    kind: 'user_follows',
+    followerId: actor('outsider').appUserId,
+    followeeId: actor('keeper-only').appUserId,
+  },
 ];
 
 const codes = (
@@ -117,7 +122,7 @@ const codes = (
 };
 
 describe('シナリオ検索fixtureのjournalの照合', () => {
-  it('複数のシナリオ・タグ・利用者の設定行・セッション・日程・通知を持つ記録を通す', () => {
+  it('複数のシナリオ・タグ・利用者の設定行・セッション・日程・通知・フォローを持つ記録を通す', () => {
     expect(codes()).toEqual([]);
   });
 
