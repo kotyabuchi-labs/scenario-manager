@@ -253,12 +253,12 @@ test(
       await expect(
         preview.getByText('誰でも募集一覧から見られます。'),
       ).toBeVisible();
-      await toggle(
-        page,
-        form.getByRole('switch', { name: 'フォロワー限定公開', exact: true }),
-      );
+      await form.getByText('フォロワーのみ', { exact: true }).click();
       await expect(
-        preview.getByText('フォロワーだけに公開されます。'),
+        form.getByRole('radio', { name: 'フォロワーのみ', exact: true }),
+      ).toBeChecked();
+      await expect(
+        preview.getByText('GMのフォロワーだけが見られます。'),
       ).toBeVisible();
     });
 

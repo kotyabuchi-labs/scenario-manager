@@ -11,6 +11,7 @@ const {
   ApplicationRejectedUnviewable,
   ParticipantAdded,
   ParticipantRemoved,
+  ParticipantRemovedLinkOnly,
   ParticipantRemovedUnviewable,
   ParticipantRemovedWithoutMessage,
   ParticipantWithdrawn,
@@ -334,6 +335,14 @@ describe('通知の行の移る先', () => {
       }
     },
   );
+
+  it('URL を知っている人だけのセッションから外された通知は、行を読めなくても詳細に移る', () => {
+    render(<ParticipantRemovedLinkOnly />);
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/sessions/session-link-only',
+    );
+  });
 
   it(
     '全体公開のセッションの参加者から外された通知は、そのセッションの詳細に移る',

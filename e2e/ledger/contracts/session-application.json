@@ -6,12 +6,13 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "PUBLIC/RECRUITINGの所有卓に認証済みの本人が申請すると、本人の複合キーにPLAYER/PENDINGが1件作られる。200文字の一言、applied_at、利用者の新規リクエストからの再取得、他参加者行・親のphaseと募集席の保持、および成功時の詳細path再検証1回を確認する。ブラウザーでは通常操作後に再読込し、別の主催者contextで該当申請を観測する。通知のfixtureでは、申請者の申請でセッションの作成者と作成者でないGMに参加申請が届いた通知（APPLICATION_RECEIVED、操作した人は申請者）が1件ずつでき、辞退した申請者の再申請でももう1件ずつでき、作成者がGMを兼ねるときは作成者に1件だけでき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。作られた通知が未読で始まることも確認する。",
+        "expectation": "PUBLIC/RECRUITINGの所有卓に認証済みの本人が申請すると、本人の複合キーにPLAYER/PENDINGが1件作られる。200文字の一言、applied_at、利用者の新規リクエストからの再取得、他参加者行・親のphaseと募集席の保持、および成功時の詳細path再検証1回を確認する。ブラウザーでは通常操作後に再読込し、別の主催者contextで該当申請を観測する。通知のfixtureでは、申請者の申請でセッションの作成者と作成者でないGMに参加申請が届いた通知（APPLICATION_RECEIVED、操作した人は申請者）が1件ずつでき、辞退した申請者の再申請でももう1件ずつでき、作成者がGMを兼ねるときは作成者に1件だけでき、ほかの利用者には通知ができないことを、各利用者のJWTで通知を読み直して確認する。作られた通知が未読で始まることも確認する。URL を知っている人だけの募集にも、受け取った URL から開いて申請できる。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.application-received",
           ".claude/requirements/requirements-notifications.md#notifications.create.unread-on-create",
           "docs/plans/e2e-ledger-rollout.md#step-6-1-契約と専用fixtureを追加",
           "docs/plans/e2e-ledger-rollout.md#step-6-2-uiとintegrationの証拠を接続",
+          "e2e/isolated/session-journey.spec.ts",
           "src/app/(main)/sessions/[id]/actions.ts:325",
           "src/app/(main)/sessions/participantAdapter.ts:84"
         ],
@@ -193,6 +194,38 @@
               {
                 "role": "observer",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }

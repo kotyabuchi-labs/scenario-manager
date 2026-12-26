@@ -6,9 +6,10 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "セッション作成者が自分の募集詳細URLを直接開くと、同じセッションIDの詳細へリダイレクトされる。遷移先に作成したセッション名の見出しが表示され、詳細面に応じた目次のナビゲーションまたはボタンと、セッション一覧を指すリンクが確認できる。 未ログインで募集詳細を開くと、募集本文と申請カードが表示され、主催者向けの操作は表示されない。",
+        "expectation": "セッション作成者が自分の募集詳細URLを直接開くと、同じセッションIDの詳細へリダイレクトされる。遷移先に作成したセッション名の見出しが表示され、詳細面に応じた目次のナビゲーションまたはボタンと、セッション一覧を指すリンクが確認できる。 未ログインで募集詳細を開くと、募集本文と申請カードが表示され、主催者向けの操作は表示されない。URL を知っている人だけの募集の URL を未ログインで開くと、全体公開に変えたあとと同じ内容が表示される。",
         "basis": [
           "e2e/auth/session-subpages.spec.ts",
+          "e2e/isolated/session-journey.spec.ts",
           "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx"
         ],
         "executions": [
@@ -57,6 +58,38 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
               }
             ]
           }
@@ -94,6 +127,29 @@
               {
                 "role": "operator",
                 "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "URL を知っている人だけのセッションでは、検索エンジンに載せない指定（noindex）がメタデータに入り、全体公開のセッションには入らない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/sessionMetadata.ts",
+          "src/app/(main)/sessions/__tests__/sessionAccess.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
               }
             ]
           }

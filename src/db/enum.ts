@@ -258,6 +258,10 @@ export const SessionVisibilities = {
     value: 'FOLLOWERS_ONLY',
     label: 'フォロワーのみ',
   },
+  LINK_ONLY: {
+    value: 'LINK_ONLY',
+    label: 'URLを知っている人だけ',
+  },
 } as const satisfies {
   [Visibility in Enums<'session_visibility'>]: {
     value: Visibility;

@@ -19,6 +19,7 @@ export class SessionDetailPage extends BasePage {
   // 基本情報セクション
   readonly basicInfoSection: Locator;
   readonly descriptionSection: Locator;
+  readonly copyUrlButton: Locator;
 
   // 参加者セクション
   readonly participantsSection: Locator;
@@ -58,6 +59,10 @@ export class SessionDetailPage extends BasePage {
     // セクション
     this.basicInfoSection = page.getByRole('region', {
       name: '基本情報',
+      exact: true,
+    });
+    this.copyUrlButton = this.basicInfoSection.getByRole('button', {
+      name: 'URLをコピー',
       exact: true,
     });
     this.descriptionSection = page.getByRole('region', {
@@ -106,6 +111,15 @@ export class SessionDetailPage extends BasePage {
     // ストリーミング中は、表示用のセクションと非表示のコピーが一時的に共存する。
     await this.basicInfoSection.filter({ visible: true }).waitFor();
     await expect(this.basicInfoSection).toHaveCount(1);
+  }
+
+  /** 基本情報に表示している公開範囲 */
+  get visibility() {
+    return this.basicInfoSection
+      .getByRole('term')
+      .filter({ hasText: /^公開範囲$/ })
+      .locator('..')
+      .getByRole('definition');
   }
 
   /** 参加申請ボタンをクリック */

@@ -2813,10 +2813,10 @@
     }
   },
   {
-    "target": "surface:f2358b16deee83d49e25e3fed89ab90ab03aa7a05c58530e3df7107ecb66292b",
+    "target": "surface:05df24ed43254d84192b5120d9b92d50f2a541171251a84ac9d76931a8a3c0fc",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/elements/switch/switch.tsx"
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
     }
   },
   {
@@ -5209,5 +5209,12 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:4f116bbe669798a012eec495e5edf2c711b58c868873775237a946b08a8f89ff",
+    "exempt": {
+      "reason": "開いている画面の URL から作った文字列をクリップボードに入れるだけで、通信しない",
+      "reference": "src/hooks/useCopyToClipboard.ts"
+    }
   }
 ]

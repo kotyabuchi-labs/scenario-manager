@@ -13,7 +13,7 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
-import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
+import { SessionVisibilityField } from '@/components/blocks/SessionVisibilityField';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
@@ -29,9 +29,11 @@ const emptySchedule = { from: '', to: '' };
 
 type OtherSectionProps = {
   id?: string;
+  /** 選んだ公開範囲の説明を書いた要素の id */
+  visibilityNoteId?: string | undefined;
 };
 
-export const OtherSection = ({ id }: OtherSectionProps) => {
+export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
   const headingId = useId();
   const dateLabelId = useId();
   const dateDescriptionId = useId();
@@ -263,16 +265,16 @@ export const OtherSection = ({ id }: OtherSectionProps) => {
         </div>
       </div>
 
-      <div className={styles.settingSurface}>
+      <div className={styles.visibilityField}>
         <Controller
           name="visibility"
           control={control}
           render={({ field }) => (
-            <SessionVisibilitySwitch
+            <SessionVisibilityField
               value={field.value}
-              onChange={field.onChange}
-              appearance="setting"
-              description="オンにすると、フォロワーだけが募集を見られます"
+              onChange={(visibility) => field.onChange(visibility)}
+              orientation="horizontal"
+              describedBy={visibilityNoteId}
             />
           )}
         />

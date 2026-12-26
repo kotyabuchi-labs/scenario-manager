@@ -9,10 +9,11 @@ import type { NotificationCategory } from './searchParams';
 
 // 表示で文言と移る先を組み立てるのに要る対象を埋め込む（text-built-on-display）。
 // left_session_name は、外れて読めなくなったセッションの名前（GM の交代・申請の一括拒否・参加者から外された通知だけ）。
+// left_session_link_id は、そのセッションが URL を知っている人だけのときの ID。読めなくても、URL を開けば見られる。
 // users を指す外部キーが2本（受け手・操作した人）あるので、操作した人は外部キーを名指しする。
 const NOTIFICATION_SELECT = `
   notification_id, type, is_read, created_at, feedback_status, organizer_message,
-  left_session_name,
+  left_session_name, left_session_link_id,
   actor:users!notifications_actor_id_fkey(user_id, nickname, image),
   session:game_sessions(
     game_session_id, session_name, schedule_phase,
