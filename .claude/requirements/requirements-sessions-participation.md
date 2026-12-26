@@ -77,6 +77,10 @@
   kind: authorization
   status: active
   statement: 申請中の参加は、どの経路で読み出しても主催者とその申請者本人にだけ返り、ほかの利用者と未ログインの利用者には返らない
+- id: sessions.participation.access.unapproved-withdrawal-db
+  kind: authorization
+  status: active
+  statement: 承認される前に申請者が取り下げて辞退済みになった参加は、前に確定していた人が申請し直した分も含めて、どの経路で読み出しても主催者とその申請者本人にだけ返り、ほかの利用者と未ログインの利用者には返らない
 - id: sessions.participation.access.applications-page-login
   kind: behavior
   status: active
@@ -329,6 +333,14 @@
   kind: behavior
   status: active
   statement: 確定した参加者として登録されている GM が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示され、参加していない作成者には表示されない
+- id: sessions.participation.withdraw.creator-entry
+  kind: behavior
+  status: active
+  statement: プレイヤーか観戦者の枠で参加が確定している作成者が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示される
+- id: sessions.participation.withdraw.creator-note
+  kind: behavior
+  status: active
+  statement: 参加が確定している作成者が「辞退する」を押すと、辞退のダイアログに「辞退しても、作成者としてセッションの管理を続けられます。」が表示される
 - id: sessions.participation.withdraw.persists
   kind: behavior
   status: active
@@ -809,6 +821,10 @@
   reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる。入口は、GM には参加者の操作カードが無く、普段使わない操作なので「セッションの操作」のメニューに置く。参加者向けの「GM に連絡を送る」という案内は、GM 本人には当てはまらないので出さない
   rejected:
     - GM には辞退を出さない: GM が抜けるには、ほかの人の GM の申請を待つしかなくなる
+- id: sessions.decision.participation-creator-withdraw
+  status: accepted
+  decision: 参加している作成者も、GM と同じく「セッションの操作」から辞退できる。辞退しても作成者としての管理は続けられ、そのことをダイアログに書く。GM でない作成者には、参加者と同じ「GM に連絡を送る」の案内も出す
+  reason: 2026-12-26 にユーザーが、作成者と GM でできることをそろえると決めた。プレイヤーや観戦者として参加している作成者だけ、抜ける入口が無かった
 - id: sessions.decision.participation-bulk-reject-atomic
   status: accepted
   decision: 一括拒否は、申請の拒否と通知の作成を DB の関数1回（1つのトランザクション）で行う
@@ -853,6 +869,12 @@
   reason: 申請できる人を、セッションを見られる人とそろえる（sessions.decision.access-db-enforced）。声をかけ直すなら、主催者が参加者を直接加えられる
   rejected:
     - 辞退した人を関係者として扱い続ける: 抜けたあとの募集の内容まで見え続ける
+- id: sessions.decision.participation-unapproved-withdrawal-private
+  status: accepted
+  decision: 承認される前に取り下げた申請の記録は、申請中の参加と同じく、主催者（作成者と GM）と本人だけが読める。確定したあとの辞退は、そのセッションを見られる人が読める
+  reason: 2026-12-26 にユーザーが決めた。申請中は主催者と本人だけに見せていたのに、取り下げるとほかの人にも申請したことが分かってしまう。確定したあとの辞退は、提出済みのスケジュールを「参加していない人」として参加者に見せるのに使う（sessions.decision.schedule-withdrawn-kept）
+  rejected:
+    - 辞退済みの参加をすべて主催者と本人だけにする: 辞退した人のスケジュールを、ほかの参加者の画面で見分けられなくなる
 - id: sessions.decision.participation-dropped-old-features
   status: accepted
   decision: 旧要件の申請のダイアログにあった「あなたのプロフィールが主催者に表示されます」の注意書きは作らない。辞退したセッションが参加予定の一覧から消えることは、予定の一覧の要件定義書に任せる

@@ -205,6 +205,7 @@ export const SessionForm = ({
                 scenario={selectedScenario}
                 creatorName={creatorName}
                 currentUserId={currentUserId}
+                memberUsers={memberUsers}
                 noteId={visibilityNoteId}
               />
             </form>

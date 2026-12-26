@@ -32,15 +32,14 @@ describe('募集カードの描画', () => {
     expect(screen.getByText(session.systemName)).toBeInTheDocument();
     expect(screen.getByText('募集中')).toBeInTheDocument();
     expect(screen.getByText(session.sessionDescription)).toBeInTheDocument();
-    expect(screen.queryByText('GM', { exact: true })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('GM', { exact: true }).closest('[aria-hidden="true"]'),
+    ).toBeNull();
     expect(screen.queryByText('主催')).not.toBeInTheDocument();
     expect(screen.queryByText('GM未定')).not.toBeInTheDocument();
-    const creator = screen.getByText('しおり');
-    expect(creator).toBeVisible();
-    expect(creator).toHaveTextContent('作成者 しおり');
-    expect(
-      screen.getByText('作成者').closest('[aria-hidden="true"]'),
-    ).toBeNull();
+    const keeper = screen.getByText('しおり');
+    expect(keeper).toBeVisible();
+    expect(keeper).toHaveTextContent('GM しおり');
     expect(screen.getByText('し')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('avatar')).toHaveAttribute('data-size', 'xs');
     expect(screen.getByText('3〜4時間')).toBeInTheDocument();
@@ -63,7 +62,7 @@ describe('募集カードの描画', () => {
     expect(undecidedBadge.compareDocumentPosition(phaseBadge)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(screen.getByText('しおり')).toBeVisible();
+    expect(screen.getByText('しおり')).toHaveTextContent('作成者 しおり');
   });
 
   it('フォロワーのみの募集だけに、そのチップを表示する', () => {
@@ -81,14 +80,14 @@ describe('募集カードの描画', () => {
     expect(screen.getByText('フォロワーのみ')).toBeVisible();
   });
 
-  it('作成者名が空で日程未定・定員なしの募集を表示する', () => {
+  it('主催の名前が空で日程未定・定員なしの募集を表示する', () => {
     render(
       <RecruitmentSessionCard
         heading="h2"
         session={{
           ...session,
           scheduleDate: null,
-          creatorName: ' ',
+          organizerName: ' ',
           remainingSeatCount: null,
           maxPlayer: null,
         }}

@@ -8,7 +8,7 @@ export const recruitmentCardFixture = {
   scenarioName: '月蝕の灯台守',
   systemName: 'クトゥルフ神話TRPG',
   systemColor: 'oklch(0.674 0.103 245)',
-  creatorName: 'しおり',
+  organizerName: 'しおり',
   isKeeperUndecided: false,
   sessionPhase: 'RECRUITING',
   scheduleDate: '2026-12-13',

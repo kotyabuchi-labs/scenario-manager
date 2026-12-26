@@ -1,4 +1,4 @@
-import { isNil } from 'ramda';
+import { groupBy, isNil } from 'ramda';
 
 import { getCalendarRange, isCalendarMonthInRange } from './calendarRange';
 import { aggregateHistoryOverview } from './historyOverview';
@@ -92,7 +92,7 @@ export const searchPublicSessions = async (
         game_session_id, session_name, session_phase, scenario_id, created_at,
         session_description, is_beginner_friendly,
         max_participant_count, remaining_seat_count, visibility,
-        schedule_date, schedule_phase, created_by_id,
+        schedule_date, schedule_phase, created_by_id, keeper_id,
         creator:users!game_sessions_created_by_id_fkey(nickname),
         scenario:${scenarioRelation}(
           scenario_id, name, min_playtime, max_playtime,
@@ -219,10 +219,11 @@ export const searchPublicSessions = async (
       // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
       supabase
         .from('session_participants')
-        .select('session_id')
+        .select('session_id, user_id, user:users(nickname)')
         .in('session_id', sessionIds)
         .eq('participant_type', ParticipantTypes.KEEPER.value)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value),
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+        .order('user_id', { ascending: true }),
       // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
       supabase
         .from('session_participants')
@@ -238,8 +239,9 @@ export const searchPublicSessions = async (
     if (participantsResult.error)
       return err(new Error(participantsResult.error.message));
 
-    const keeperSessionIds = new Set(
-      keepersResult.data.map((keeper) => keeper.session_id),
+    const keepersBySession = groupBy(
+      ({ session_id }) => session_id,
+      keepersResult.data,
     );
     const countMap = new Map<string, number>();
     for (const p of participantsResult.data) {
@@ -248,6 +250,10 @@ export const searchPublicSessions = async (
 
     const sessions: PublicSession[] = (result ?? []).map((session) => {
       const scenario = session.scenario;
+      const keepers = keepersBySession[session.game_session_id] ?? [];
+      const keeper =
+        keepers.find(({ user_id }) => user_id === session.keeper_id) ??
+        keepers[0];
 
       return {
         gameSessionId: session.game_session_id,
@@ -266,8 +272,9 @@ export const searchPublicSessions = async (
           blocksResult.data.get(session.game_session_id) ?? [],
         ),
         schedulePhase: session.schedule_phase ?? null,
-        creatorName: session.creator?.nickname ?? null,
-        isKeeperUndecided: !keeperSessionIds.has(session.game_session_id),
+        organizerName:
+          (isNil(keeper) ? session.creator : keeper.user)?.nickname ?? null,
+        isKeeperUndecided: isNil(keeper),
         participantCount:
           session.max_participant_count === 0
             ? (countMap.get(session.game_session_id) ?? 0)

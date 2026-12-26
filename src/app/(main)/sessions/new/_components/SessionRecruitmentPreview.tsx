@@ -11,6 +11,7 @@ import {
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
 
+import type { UserSummary } from '../../memberSearch/actions';
 import type { ScenarioSummary } from '../interface';
 import type { SessionFormInput } from '../schema';
 
@@ -18,6 +19,8 @@ type SessionRecruitmentPreviewProps = {
   scenario: ScenarioSummary | null;
   creatorName: string;
   currentUserId?: string | undefined;
+  /** 招待した人の表示の情報 */
+  memberUsers?: UserSummary[];
   /** 公開範囲の説明に付ける id */
   noteId?: string | undefined;
 };
@@ -26,6 +29,7 @@ export const SessionRecruitmentPreview = ({
   scenario,
   creatorName,
   currentUserId,
+  memberUsers,
   noteId,
 }: SessionRecruitmentPreviewProps) => {
   const { control } = useFormContext<SessionFormInput>();
@@ -70,6 +74,7 @@ export const SessionRecruitmentPreview = ({
     scenario,
     creatorName,
     currentUserId,
+    memberUsers,
   );
   return (
     <aside

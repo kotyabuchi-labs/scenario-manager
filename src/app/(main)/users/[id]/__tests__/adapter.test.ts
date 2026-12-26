@@ -283,7 +283,7 @@ describe('getHostedRecruitments', () => {
         {
           gameSessionId: 'recruiting',
           sessionDescription: '参加者募集中',
-          creatorName: 'テストユーザー',
+          organizerName: 'テストユーザー',
           isKeeperUndecided: true,
           sessionPhase: 'RECRUITING',
           participantCount: 1,

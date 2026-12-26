@@ -30,6 +30,13 @@
 
 失敗時の振る舞いは ## 7 が正本。
 
+```criteria
+- id: sessions.new.preview.organizer-name
+  kind: behavior
+  status: active
+  statement: 作成画面の「募集での見え方」には、作成者が GM なら作成者の名前が、作成者が GM でなければ招待の並びで最初の GM の名前が、GM がいなければ作成者の名前が表示される
+```
+
 ## 6. 業務ルールと不変条件
 
 ```criteria

@@ -200,7 +200,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "合成データを用いる一覧Storyでは1920px・390pxとも最初のカードの枠線がなく、「星降る夜の約束」のカードに募集状態、作成者、プレイ時間、残り席数、募集詳細リンクを表示し、GMの項目を表示しない。",
+        "expectation": "合成データを用いる一覧Storyでは1920px・390pxとも最初のカードの枠線がなく、「星降る夜の約束」のカードに募集状態、GM、プレイ時間、残り席数、募集詳細リンクを表示する。",
         "basis": [
           "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           ".storybook/tests/recruitment-detail.spec.ts"

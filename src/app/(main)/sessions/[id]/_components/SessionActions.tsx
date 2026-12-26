@@ -132,13 +132,14 @@ export const SessionActions = ({
   };
   const { addMessage } = useSystemMessageActions();
 
-  // 参加者として登録されている GM だけが辞退できる
-  const isConfirmedKeeper = session.participants.some(
+  // 主催者は、参加者としても登録されているときだけ辞退できる
+  const isConfirmedParticipant = session.participants.some(
     ({ userId, participantStatus: status }) =>
       userId === currentUserId &&
-      userId === session.keeper?.userId &&
       status === ParticipantStatuses.CONFIRMED.value,
   );
+  const isKeeper = currentUserId === session.keeper?.userId;
+  const isCreator = currentUserId === session.creator.userId;
   const actions = getAvailableSessionActions(
     session.sessionPhase,
     session.schedulePhase,
@@ -146,7 +147,7 @@ export const SessionActions = ({
     participantStatus,
     session.gameSessionId,
     hasAvailabilitySubmission,
-    isConfirmedKeeper,
+    isConfirmedParticipant,
   );
 
   if (actions.length === 0 && openDialog === null) return null;
@@ -181,7 +182,7 @@ export const SessionActions = ({
     dialog: NonNullable<typeof openDialog>,
     open: boolean,
   ) => {
-    if (open && dialog === 'withdraw') setIsKeeperWithdraw(isConfirmedKeeper);
+    if (open && dialog === 'withdraw') setIsKeeperWithdraw(isKeeper);
     setOpenDialog(open ? dialog : null);
   };
 
@@ -349,6 +350,7 @@ export const SessionActions = ({
       <WithdrawDialog
         sessionId={session.gameSessionId}
         isKeeper={isKeeperWithdraw}
+        isCreator={isCreator}
         open={openDialog === 'withdraw'}
         onOpenChange={({ open }) => changeDialog('withdraw', open)}
       />

@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { SESSION_VISIBILITY_NOTES } from '@/components/blocks/SessionVisibilityField';
 import {
   ParticipantTypes,
@@ -10,6 +12,7 @@ import {
 } from '@/lib/sessionSchedule';
 
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
+import type { UserSummary } from '../memberSearch/actions';
 import type { ScenarioSummary } from './interface';
 import type { SessionFormInput } from './schema';
 
@@ -33,6 +36,7 @@ export const toRecruitmentPreview = (
   scenario: ScenarioSummary | null,
   creatorName: string,
   currentUserId?: string,
+  memberUsers: UserSummary[] = [],
 ): RecruitmentCardSession => {
   // 自分を招待した場合は、作成者の参加種別を優先する。
   const participants = new Map(
@@ -50,6 +54,16 @@ export const toRecruitmentPreview = (
     (values.creatorParticipantType === ParticipantTypes.SPECTATOR.value
       ? 0
       : 1);
+  const isCreatorKeeper =
+    values.creatorParticipantType === ParticipantTypes.KEEPER.value;
+  // 作成の処理と同じく、招待の並びで最初の GM をセッションの GM とみなす。
+  const [invitedKeeperId] =
+    [...participants].find(
+      ([, type]) => type === ParticipantTypes.KEEPER.value,
+    ) ?? [];
+  const invitedKeeper = memberUsers.find(
+    ({ user_id }) => user_id === invitedKeeperId,
+  );
   const seats = Math.max(0, values.recruitedPlayerCount || 0);
   const capacity = confirmedCount + seats;
 
@@ -67,10 +81,11 @@ export const toRecruitmentPreview = (
     scenarioName: scenario?.name ?? '',
     systemName: scenario?.systemName ?? '',
     systemColor: scenario?.systemColor ?? null,
-    creatorName,
-    isKeeperUndecided:
-      values.creatorParticipantType !== ParticipantTypes.KEEPER.value &&
-      !invitedParticipantTypes.includes(ParticipantTypes.KEEPER.value),
+    organizerName:
+      isCreatorKeeper || isNil(invitedKeeper)
+        ? creatorName
+        : invitedKeeper.nickname,
+    isKeeperUndecided: !isCreatorKeeper && isNil(invitedKeeperId),
     sessionPhase: SessionPhases.RECRUITING.value,
     scheduleDate: schedule?.date ?? null,
     maxPlayer: capacity || null,

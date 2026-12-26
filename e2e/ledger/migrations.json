@@ -687,6 +687,16 @@
       ]
     },
     {
+      "base": "e00b9b9db2780b1946e3a96f5c8bd3e7a8aea864",
+      "policy": [
+        {
+          "deltaId": "8cc952175c966378109b5090c9e091ff14cec52507e2dbd1d3a02ed16e792e7b",
+          "reason": "承認される前に取り下げた参加の行も主催者と本人だけに絞ったので、その確かめを足した。元の約束と確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        }
+      ]
+    },
+    {
       "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
       "policy": [
         {
@@ -833,6 +843,16 @@
           "deltaId": "b54ee52f35e52f3c5d4879889f727f9f455d532844041c27901fcae16621e6b9",
           "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
           "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        }
+      ]
+    },
+    {
+      "base": "e00b9b9db2780b1946e3a96f5c8bd3e7a8aea864",
+      "policy": [
+        {
+          "deltaId": "8630dea90e2bed38d52e9c560de83f8ab5ce346bc0b5049460466cbc1690ec52",
+          "reason": "募集のカードに出す名前を作成者から GM に変えた（GM が決まっていないときだけ作成者）ので、期待の文章とテストを新しい約束に直した",
+          "reference": ".claude/requirements/requirements-recruitments.md の recruitments.decision.card-organizer-name"
         }
       ]
     },

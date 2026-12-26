@@ -23,6 +23,8 @@ type WithdrawDialogProps = {
   sessionId: string;
   /** 辞退する人がセッションの GM か（GM がいなくなることを知らせる） */
   isKeeper?: boolean;
+  /** 辞退する人がセッションの作成者か（辞退しても管理を続けられることを知らせる） */
+  isCreator?: boolean;
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
 };
@@ -36,10 +38,13 @@ const KEEPER_WARNING = (
   </>
 );
 
+const CREATOR_NOTE = '辞退しても、作成者としてセッションの管理を続けられます。';
+
 /** セッションの参加者が辞退の理由を入力するダイアログ */
 export const WithdrawDialog = ({
   sessionId,
   isKeeper = false,
+  isCreator = false,
   open,
   onOpenChange,
 }: WithdrawDialogProps) => {
@@ -133,7 +138,14 @@ export const WithdrawDialog = ({
       }}
       onExitComplete={handleExitComplete}
       title="セッションから辞退しますか？"
-      description={isKeeper ? KEEPER_WARNING : undefined}
+      description={
+        isKeeper || isCreator ? (
+          <>
+            {isKeeper ? KEEPER_WARNING : null}
+            {isCreator ? CREATOR_NOTE : null}
+          </>
+        ) : undefined
+      }
       size="md"
       initialFocus={() => reasonRef.current}
       showCloseButton={!isPending}

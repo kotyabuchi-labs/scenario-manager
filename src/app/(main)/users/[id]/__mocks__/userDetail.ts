@@ -206,7 +206,7 @@ export const ownUserViewModel: UserViewModel = {
       sessionDescription:
         '初めての方も歓迎です。キャラ作成から一緒にやります。ボイセで、雰囲気重視のゆったり進行です。',
       systemName: cthulhu,
-      creatorName: shiori.nickname,
+      organizerName: shiori.nickname,
       isBeginnerFriendly: true,
       scheduleDate: '2026-12-13',
       schedulePhase: 'CONFIRMED',
@@ -223,7 +223,7 @@ export const ownUserViewModel: UserViewModel = {
       sessionDescription:
         '1名決まったので、もう1名を募集しています。日程は参加が決まってから調整します。',
       systemName: emoklore,
-      creatorName: shiori.nickname,
+      organizerName: shiori.nickname,
       sessionPhase: 'PREPARATION',
       isBeginnerFriendly: true,
       isKeeperUndecided: true,
