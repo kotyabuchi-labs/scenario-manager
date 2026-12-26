@@ -31,6 +31,7 @@ export const publicSessionSearchSchema = z
     dateFrom: dateSchema.optional(),
     dateTo: dateSchema.optional(),
     q: z.string().max(PUBLIC_SEARCH_KEYWORD_MAX_LENGTH).optional(),
+    following: z.stringbool().default(false),
     sort: z
       .enum(['date_asc', 'created_desc', 'seats_desc'])
       .default('date_asc'),

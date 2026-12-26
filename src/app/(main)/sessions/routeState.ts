@@ -1,25 +1,17 @@
 import { isNil } from 'ramda';
 
+import {
+  historySearchParamsParsers,
+  publicSearchParamsParsers,
+  upcomingSearchParamsParsers,
+} from './searchParams';
+
 import type { Route } from 'next';
 
 const PARAMS = {
-  '/recruitments': [
-    'systems',
-    'phases',
-    'dateFrom',
-    'dateTo',
-    'q',
-    'publicSort',
-  ],
-  '/sessions': [
-    'upcomingSort',
-    'view',
-    'month',
-    'day',
-    'availability',
-    'group',
-  ],
-  '/sessions/history': ['roles', 'statuses', 'historySystems', 'historySort'],
+  '/recruitments': Object.keys(publicSearchParamsParsers),
+  '/sessions': Object.keys(upcomingSearchParamsParsers),
+  '/sessions/history': Object.keys(historySearchParamsParsers),
 } as const;
 
 type SessionListPath = keyof typeof PARAMS;

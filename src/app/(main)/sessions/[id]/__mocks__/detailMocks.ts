@@ -123,6 +123,7 @@ const mockSession: SessionDetail = {
   sessionMemo: 'プレイヤーBの承認を忘れずに。次回までにNPCの設定を確認。',
   scenarioId: '01HSCENARIO000000000000001',
   keeperId: '01HKEEPER00000000000000001',
+  organizerId: '01HKEEPER00000000000000001',
   createdById: '01HCREATOR0000000000000001',
   maxParticipantCount: 5,
   remainingSeatCount: 3,

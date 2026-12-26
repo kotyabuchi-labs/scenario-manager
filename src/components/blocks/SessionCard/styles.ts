@@ -35,14 +35,17 @@ export const sessionCard_body = css({
 });
 
 export const sessionCard_header = css({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'start',
   gap: '2',
 });
 
 export const sessionCard_chips = css({
   display: 'flex',
+  // 状態の印と並べてこの幅を取れないときは、印を次の行に送る
+  flexGrow: '1',
+  flexBasis: '32',
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: '2',
@@ -53,6 +56,7 @@ export const sessionCard_chips = css({
 
 export const sessionCard_statusChips = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   gap: '2',
 });

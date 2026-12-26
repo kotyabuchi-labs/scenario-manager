@@ -178,6 +178,7 @@ describe.sequential('GM の枠の申請の承認', () => {
               session: {
                 ...initial.session,
                 keeper_id: newKeeperId,
+                organizer_id: newKeeperId,
                 updated_at: expect.any(String),
               },
               participants: initial.participants.map((row) => {

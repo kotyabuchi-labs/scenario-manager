@@ -20,7 +20,7 @@ import type { RecruitmentFiltersProps } from '../RecruitmentFilters';
 
 type RecruitmentFilterDialogProps = Pick<
   RecruitmentFiltersProps,
-  'systems' | 'values'
+  'systems' | 'isLoggedIn' | 'values'
 > & {
   totalCount: number | undefined;
   queryLengthAlert: ReactNode;
@@ -36,12 +36,14 @@ const normalize = ({
   phases,
   dateFrom,
   dateTo,
+  following,
   q,
 }: SearchFormValues) => ({
   systems: [...systems].sort(),
   phases: [...phases].sort(),
   dateFrom: dateFrom ?? '',
   dateTo: dateTo ?? '',
+  following,
   q,
 });
 
@@ -53,6 +55,7 @@ const normalize = ({
  */
 export const RecruitmentFilterDialog = ({
   systems,
+  isLoggedIn,
   values,
   totalCount,
   queryLengthAlert,
@@ -108,12 +111,13 @@ export const RecruitmentFilterDialog = ({
         <FormProvider {...methods}>
           <RecruitmentFilterFields
             systems={systems}
+            isLoggedIn={isLoggedIn}
             keywordError={errors.q?.message}
             dateError={dateError}
             // defaultValues は適用中の条件に合わせ直した時点で変わる。入力途中の日付の文字を残さない
             datePickerKey={`${JSON.stringify(defaultValues)}:${resetCount}`}
             portalled
-            phaseSurface="subtle"
+            optionSurface="subtle"
             onSelect={() => {
               // 範囲のエラーは適用したときに出し、直したらその場で消す
               if (dateError) void trigger();

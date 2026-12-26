@@ -1,4 +1,8 @@
-import { ParticipantTypes, SessionPhases } from '@/db/enum';
+import {
+  ParticipantTypes,
+  SessionPhases,
+  SessionVisibilities,
+} from '@/db/enum';
 import {
   compareSessionSchedules,
   toSessionSchedule,
@@ -19,6 +23,7 @@ type RecruitmentPreviewFields = Pick<
   | 'isBeginnerFriendly'
   | 'creatorParticipantType'
   | 'invitedMembers'
+  | 'visibility'
 >;
 
 /** 作成時の確定参加者と追加募集枠から、募集カードの表示に必要な値を作る。 */
@@ -72,5 +77,6 @@ export const toRecruitmentPreview = (
     minPlaytime: scenario?.minPlaytime ?? null,
     maxPlaytime: scenario?.maxPlaytime ?? null,
     isBeginnerFriendly: values.isBeginnerFriendly ?? false,
+    visibility: values.visibility ?? SessionVisibilities.PUBLIC.value,
   };
 };

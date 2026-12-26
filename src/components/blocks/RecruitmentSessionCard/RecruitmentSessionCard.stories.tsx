@@ -40,6 +40,23 @@ export const KeeperUndecided: Story = {
   args: { session: { ...session, isKeeperUndecided: true } },
 };
 
+export const FollowersOnly: Story = {
+  name: 'フォロワーのみ',
+  args: { session: { ...session, visibility: 'FOLLOWERS_ONLY' } },
+};
+
+export const FollowersOnlyKeeperUndecidedMobile: Story = {
+  name: 'フォロワーのみ・GM未定（スマホ）',
+  args: {
+    session: {
+      ...session,
+      visibility: 'FOLLOWERS_ONLY',
+      isKeeperUndecided: true,
+    },
+  },
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
 export const WithoutScenario: Story = {
   name: 'シナリオ無し',
   args: {

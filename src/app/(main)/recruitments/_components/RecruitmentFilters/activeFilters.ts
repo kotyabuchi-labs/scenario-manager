@@ -6,14 +6,24 @@ import type { SearchFormValues } from './schema';
 
 type SystemOption = Pick<ScenarioSystem, 'systemId' | 'name'>;
 
+/** フォローしている人が主催する募集に絞る条件の名前。 */
+export const FOLLOWING_LABEL = 'フォロー中の主催者';
+
 export type RecruitmentFilterChip = {
-  key: 'q' | 'phases' | 'date' | `system:${string}`;
+  key: 'q' | 'phases' | 'following' | 'date' | `system:${string}`;
   label: string;
 };
 
 /** 一覧の見出しに表示する、適用中の募集条件を返す。 */
 export const getRecruitmentFilterChips = (
-  { systems: selectedSystems, phases, dateFrom, dateTo, q }: SearchFormValues,
+  {
+    systems: selectedSystems,
+    phases,
+    following,
+    dateFrom,
+    dateTo,
+    q,
+  }: SearchFormValues,
   systems: readonly SystemOption[],
 ): RecruitmentFilterChip[] => {
   const chips: RecruitmentFilterChip[] = [];
@@ -28,6 +38,8 @@ export const getRecruitmentFilterChips = (
         : '状態の選択なし',
     });
   }
+
+  if (following) chips.push({ key: 'following', label: FOLLOWING_LABEL });
 
   for (const systemId of new Set(selectedSystems)) {
     chips.push({
@@ -56,6 +68,8 @@ export const removeChip = (
       return { ...values, q: '' };
     case 'phases':
       return { ...values, phases: [...PUBLIC_SEARCH_PHASES] };
+    case 'following':
+      return { ...values, following: false };
     case 'date':
       return { ...values, dateFrom: '', dateTo: '' };
     default:

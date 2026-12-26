@@ -8,7 +8,7 @@ import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { DateBlock } from '@/components/elements/DateBlock';
-import { ParticipantTypes } from '@/db/enum';
+import { ParticipantTypes, SessionVisibilities } from '@/db/enum';
 import { systemColorStyle } from '@/lib/systemColor';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -28,6 +28,7 @@ type SessionCardProps = {
   phase: string;
   isBeginnerFriendly?: boolean | undefined;
   isKeeperUndecided?: boolean | undefined;
+  isFollowersOnly?: boolean | undefined;
   description?: string | null | undefined;
   meta: ReactNode;
   action?: string | undefined;
@@ -49,6 +50,7 @@ export const SessionCard = ({
   phase,
   isBeginnerFriendly,
   isKeeperUndecided,
+  isFollowersOnly,
   description,
   meta,
   action,
@@ -82,6 +84,11 @@ export const SessionCard = ({
             ) : null}
           </div>
           <div className={styles.sessionCard_statusChips}>
+            {isFollowersOnly ? (
+              <Badge size="xs" variant="subtle">
+                {SessionVisibilities.FOLLOWERS_ONLY.label}
+              </Badge>
+            ) : null}
             {isKeeperUndecided ? (
               <Badge size="xs" variant="subtle">
                 {ParticipantTypes.KEEPER.shortLabel}未定

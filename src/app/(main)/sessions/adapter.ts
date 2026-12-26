@@ -55,7 +55,9 @@ import type { UpcomingListGroup } from './upcomingGroups';
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * 公開セッションを検索
+ * 募集中・準備中のセッションを検索する。
+ *
+ * 主催者で絞ったとき（keeperId・followerId）だけ、閲覧者が読めるフォロワーのみのセッションも含める。
  */
 export const searchPublicSessions = async (
   params: PublicSearchParams,
@@ -71,10 +73,15 @@ export const searchPublicSessions = async (
     const supabase = await createDbClient();
     const keyword = params.scenarioName;
     const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
-    const { keeperId, systemIds } = params;
-    // 主催中の募集には、シナリオ未登録のセッションも含める。
+    const { keeperId, followerId, systemIds } = params;
+    // フォローの表は未ログインでは読めないので、絞るときだけ結ぶ。
+    const organizerRelation = isNil(followerId)
+      ? 'users!game_sessions_organizer_id_fkey(user_id)'
+      : 'users!game_sessions_organizer_id_fkey!inner(user_id, user_follows!user_follows_followee_id_fkey!inner(follower_id))';
+    const isOrganizerSpecified = !isNil(keeperId) || !isNil(followerId);
+    // 主催者で絞ったときは、シナリオ未登録のセッションも含める。
     const scenarioRelation =
-      isNil(keeperId) || (systemIds?.length ?? 0) > 0
+      !isOrganizerSpecified || (systemIds?.length ?? 0) > 0
         ? 'scenarios!inner'
         : 'scenarios';
 
@@ -84,7 +91,7 @@ export const searchPublicSessions = async (
         `
         game_session_id, session_name, session_phase, scenario_id, created_at,
         session_description, is_beginner_friendly,
-        max_participant_count, remaining_seat_count,
+        max_participant_count, remaining_seat_count, visibility,
         schedule_date, schedule_phase, created_by_id,
         creator:users!game_sessions_created_by_id_fkey(nickname),
         scenario:${scenarioRelation}(
@@ -92,14 +99,30 @@ export const searchPublicSessions = async (
           scenario_system_id,
           system:scenario_systems!inner(name, color)
         ),
+        followed_organizer:${organizerRelation},
         keyword_scenario:scenarios(),
         keeper_participant:session_participants(user_id)
       ` as const,
         { count: 'exact' },
       )
       .in('session_phase', targetPhases)
-      // 公開検索には、閲覧者が誰でも全体公開のセッションだけを出す。
-      .eq('visibility', SessionVisibilities.PUBLIC.value);
+      // 主催者で絞らない検索には、閲覧者が誰でも全体公開のセッションだけを出す。
+      .in(
+        'visibility',
+        isOrganizerSpecified
+          ? [
+              SessionVisibilities.PUBLIC.value,
+              SessionVisibilities.FOLLOWERS_ONLY.value,
+            ]
+          : [SessionVisibilities.PUBLIC.value],
+      );
+
+    if (!isNil(followerId)) {
+      query = query.eq(
+        'followed_organizer.user_follows.follower_id' as string,
+        followerId,
+      );
+    }
 
     if (!isNil(keeperId)) {
       // 作成後に決まった GM は keeper_id に入らないので、確定した GM の参加者も見る。
@@ -231,6 +254,7 @@ export const searchPublicSessions = async (
         sessionName: session.session_name,
         sessionDescription: session.session_description,
         isBeginnerFriendly: session.is_beginner_friendly,
+        visibility: session.visibility,
         sessionPhase: session.session_phase,
         scenarioId: session.scenario_id ?? '',
         scenarioName: scenario?.name ?? '',

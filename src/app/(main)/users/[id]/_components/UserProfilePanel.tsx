@@ -2,6 +2,8 @@ import { useId } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { FollowButton } from './FollowButton';
+import { FollowPeople } from './FollowPeople';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
@@ -16,6 +18,7 @@ type UserProfilePanelProps = Pick<
   UserViewModel,
   | 'user'
   | 'isOwnProfile'
+  | 'follow'
   | 'memberSince'
   | 'lastLoginDate'
   | 'playStats'
@@ -28,6 +31,7 @@ const systemTones = ['blue', 'purple', 'gray'] as const;
 export const UserProfilePanel = ({
   user,
   isOwnProfile,
+  follow,
   memberSince,
   lastLoginDate,
   playStats,
@@ -35,7 +39,7 @@ export const UserProfilePanel = ({
   titleRef,
 }: UserProfilePanelProps) => {
   const headingId = useId();
-  const { nickname, userName, bio, image } = user;
+  const { userId, nickname, userName, bio, image } = user;
   const { gmCount, plCount, frequentSystems } = playStats;
   const stats = [
     { label: 'GM', value: gmCount },
@@ -63,7 +67,16 @@ export const UserProfilePanel = ({
             {nickname}
           </h1>
           <span className={styles.profile_handle}>@{userName}</span>
+          {follow.type === 'other' ? (
+            <FollowButton
+              userId={userId}
+              nickname={nickname}
+              isFollowing={follow.isFollowing}
+              isLoggedIn={follow.isLoggedIn}
+            />
+          ) : null}
         </div>
+        {follow.type === 'own' ? <FollowPeople people={follow.people} /> : null}
 
         <p className={styles.profile_bio}>
           {bio?.trim() ? bio : '自己紹介はまだありません'}

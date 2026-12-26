@@ -12,6 +12,8 @@ export const searchFormSchema = z
     phases: z.array(publicSessionPhaseSchema),
     dateFrom: z.string().optional(),
     dateTo: z.string().optional(),
+    /** フォロー中の主催者の募集だけにするか */
+    following: z.boolean(),
     q: z
       .string()
       .max(
@@ -48,5 +50,6 @@ export const DEFAULT_SEARCH_FORM_VALUES: SearchFormValues = {
   phases: [...PUBLIC_SEARCH_PHASES],
   dateFrom: '',
   dateTo: '',
+  following: false,
   q: '',
 };

@@ -17,7 +17,8 @@ type ChildTable =
   | 'feedback_votes'
   | 'feedback_elements'
   | 'feedback_status_history'
-  | 'notifications';
+  | 'notifications'
+  | 'user_follows';
 type ChildSource = { table: ChildTable; column: string };
 
 /** 親の種類ごとに、UI・RPC・トリガーが親の下に作る行の表と、親を指す列。 */
@@ -29,6 +30,8 @@ const SOURCES: Record<'users' | 'game_sessions' | 'feedbacks', ChildSource[]> =
       { table: 'notifications', column: 'recipient_id' },
       { table: 'notifications', column: 'actor_id' },
       { table: 'feedback_status_history', column: 'changed_by' },
+      { table: 'user_follows', column: 'follower_id' },
+      { table: 'user_follows', column: 'followee_id' },
     ],
     game_sessions: [
       { table: 'game_schedule_time_blocks', column: 'session_id' },
@@ -83,6 +86,12 @@ const toResource = (table: ChildTable, data: Record<string, unknown>) => {
         feedbackId: data.feedback_id,
         changedAt: data.changed_at,
         changedBy: data.changed_by,
+      };
+    case 'user_follows':
+      return {
+        kind: table,
+        followerId: data.follower_id,
+        followeeId: data.followee_id,
       };
     case 'notifications':
       return {

@@ -163,7 +163,7 @@ const leftSessionLines = (
 
 /**
  * 外れたセッションの通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
- * 全体公開のセッションだけ詳細に移れる（notifications.link.left-session-followers-only）。
+ * 今もセッションを読める人（全体公開か、主催者のフォロワー）だけ詳細に移れる。
  */
 const leftSessionView = (
   type: LeftSessionNotificationType,
@@ -178,14 +178,13 @@ const leftSessionView = (
     kind: NotificationTypes[type].label,
     ...leftSessionLines(type, name, organizerMessage),
     isDetailFull: true,
-    href:
-      session?.visibility === 'PUBLIC'
-        ? notificationHref({
-            category: 'session',
-            type,
-            sessionId: session.game_session_id,
-          })
-        : null,
+    href: isNil(session)
+      ? null
+      : notificationHref({
+          category: 'session',
+          type,
+          sessionId: session.game_session_id,
+        }),
   };
 };
 

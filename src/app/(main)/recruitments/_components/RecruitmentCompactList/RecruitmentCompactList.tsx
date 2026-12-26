@@ -37,7 +37,10 @@ type RecruitmentCompactListProps = {
   sessions: PublicSession[];
   selectedSessionId?: string;
   listQuery: string;
-  filters: Pick<RecruitmentFiltersProps, 'systems' | 'values' | 'onChange'>;
+  filters: Pick<
+    RecruitmentFiltersProps,
+    'systems' | 'isLoggedIn' | 'values' | 'onChange'
+  >;
   publicSort: PublicSortOption;
   /** まだ取得できていないときは undefined */
   totalCount: number | undefined;
@@ -80,7 +83,7 @@ export const RecruitmentCompactList = ({
   const visibleSelectedId = sessions.find(
     (session) => session.gameSessionId === selectedSessionId,
   )?.gameSessionId;
-  const { values, systems, onChange } = filters;
+  const { values, systems, isLoggedIn, onChange } = filters;
   const activeFilterCount = getRecruitmentFilterChips(values, systems).length;
 
   // 取得後に選択中の行が表示されたときや、別の詳細に切り替えたときに追従する。
@@ -143,6 +146,7 @@ export const RecruitmentCompactList = ({
           isFilterOpen ? (
             <RecruitmentFilterDialog
               systems={systems}
+              isLoggedIn={isLoggedIn}
               values={values}
               totalCount={totalCount}
               queryLengthAlert={queryLengthAlert}
