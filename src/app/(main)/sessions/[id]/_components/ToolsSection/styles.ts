@@ -31,9 +31,10 @@ export const linkItem_icon = cva({
   },
   variants: {
     linkType: {
+      // 公式ロゴは Discord の色の地に白で置く
       discord: {
-        bg: 'purple.subtle',
-        color: 'purple.default',
+        bg: 'brand.discord',
+        color: 'icon.white',
       },
       ccfolia: {
         bg: 'info.subtle',

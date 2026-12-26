@@ -57,6 +57,9 @@ const Subject = ({
         data: undefined,
         isLoading: false,
         isError: false,
+        isFetching: false,
+        isPlaceholderData: false,
+        errorUpdateCount: 0,
         refetch: vi.fn(),
       }}
       fetcher={fetcher}

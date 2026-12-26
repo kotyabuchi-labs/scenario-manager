@@ -392,12 +392,12 @@
       },
       {
         "caseId": "storybook-request-character-sheets-no-targets",
-        "title": "未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を添える",
+        "title": "未登録のプレイヤーがいないと、ボタンを押せない状態で出し、理由を読み上げに添える",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "session-list-stories",
         "roles": [],
-        "satisfies": ["notifications.remind.no-targets-disabled"],
+        "satisfies": ["notifications.remind.no-targets-button"],
         "checks": [
           {
             "target": "surface:fe4910ccac44156b1279a39f59988ee24bc166e25bea3f0baffd2d832cebba04",

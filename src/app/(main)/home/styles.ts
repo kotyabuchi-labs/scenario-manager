@@ -328,6 +328,7 @@ export const loadError = cva({
 
 export const emptyStateText = css({
   fontSize: 'md',
+  color: 'text.secondary',
   textAlign: 'center',
 });
 

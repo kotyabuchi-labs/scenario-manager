@@ -38,7 +38,7 @@ export const TimelineSection = ({ events }: TimelineSectionProps) => {
           ))}
         </ol>
       ) : (
-        <p className={styles.emptyText}>まだイベントはありません</p>
+        <p className={styles.emptyText}>まだ記録はありません</p>
       )}
     </section>
   );

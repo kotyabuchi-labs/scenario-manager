@@ -39,7 +39,7 @@ const RESULT_MESSAGES = {
 
 /**
  * キャラシが未登録のプレイヤーに、登録を促す通知を送るボタン（GM・作成者向け）。
- * 促す相手がいなければ押せない状態で出し、理由を添える。結果は画面の上部で知らせる。
+ * 促す相手がいなければ押せない状態で出し、理由は読み上げにだけ添える。結果は画面の上部で知らせる。
  */
 export const RequestCharacterSheetsButton = ({
   sessionId,

@@ -1,3 +1,5 @@
+import { waitForMockRetry } from '../../../../../.storybook/mocks/actionDelay';
+
 import type {
   FeedbackCounts,
   FeedbackSearchResponse,
@@ -169,17 +171,23 @@ const manyFeedbacks: FeedbackWithUser[] = [
 ];
 
 let hasFailedOnce = false;
+let hasRecovered = false;
 
 /** 再試行の Story ごとに、最初の取得を失敗させ直す。 */
 export const resetFeedbacksFailingOnce = () => {
   hasFailedOnce = false;
+  hasRecovered = false;
 };
 
-/** 最初の取得だけ失敗し、再試行すると1ページに収まらない一覧を返す。 */
+/** 最初の取得だけ失敗し、再試行すると少し待ってから1ページに収まらない一覧を返す。 */
 export const fetchFeedbacksFailingOnce: typeof fetch = async (input) => {
   if (!hasFailedOnce) {
     hasFailedOnce = true;
     return new Response(null, { status: 500 });
+  }
+  if (!hasRecovered) {
+    await waitForMockRetry();
+    hasRecovered = true;
   }
   return searchFeedbacks(manyFeedbacks, input);
 };

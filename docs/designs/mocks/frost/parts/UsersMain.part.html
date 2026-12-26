@@ -1,5 +1,6 @@
 @@META {"title":"ユーザー一覧（淡い緑）","nav":"none"}
 @@CSS
+.ncard{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;row-gap:3px!important}.ncard>span:nth-child(1){grid-column:1;grid-row:1 / span 2;align-self:center;justify-self:start;aspect-ratio:1}.ncard>span:nth-child(2){display:contents!important}.ncard>span:nth-child(2)>*,.ncard>span:nth-child(2)>sc-if>*{grid-column:2}.ncard>span:nth-child(3){grid-column:3;grid-row:1 / span 2}
 .chk{background:transparent;border:1px solid transparent;transition:background-color 140ms ease}
 .chk:hover{background:rgba(255,255,255,.45)}
 @@BODY
@@ -20,7 +21,7 @@
           </div>
           <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
               <li>
-                <a href="Applications.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                <a href="Applications.dc.html" class="nrow u-host ncard" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">参加申請</span>
@@ -33,7 +34,7 @@
                 </a>
               </li>
               <li>
-                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                <a href="FeedbackDetail.dc.html" class="nrow u-host ncard" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
@@ -46,7 +47,7 @@
                 </a>
               </li>
               <li>
-                <a href="ScheduleSubmit.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                <a href="ScheduleSubmit.dc.html" class="nrow u-host ncard" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
@@ -59,7 +60,7 @@
                 </a>
               </li>
               <li>
-                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                <a href="FeedbackDetail.dc.html" class="nrow u-host ncard" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5zM8.5 9h7M8.5 12h4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
@@ -71,7 +72,7 @@
                 </a>
               </li>
               <li>
-                <a href="SessionsDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                <a href="SessionsDetail.dc.html" class="nrow u-host ncard" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
                   <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #d9eadf; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M9 15l2 2 4-4"></path></svg></span>
                   <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">日程</span>

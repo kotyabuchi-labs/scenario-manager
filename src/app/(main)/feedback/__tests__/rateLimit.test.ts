@@ -169,7 +169,8 @@ describe('投稿とコメントの回数の制限と、DB が断ったときの�
 
         expect(await post('数えられない投稿')).toEqual(
           err({
-            message: '送信に失敗しました。時間をおいてもう一度お試しください。',
+            message:
+              'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
           }),
         );
         expect(await comment('数えられないコメント')).toEqual(

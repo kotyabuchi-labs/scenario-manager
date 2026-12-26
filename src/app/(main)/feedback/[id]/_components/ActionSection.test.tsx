@@ -114,7 +114,7 @@ describe('作者の操作', () => {
 
     const alert = await content.findByRole('alert');
     expect(alert).toHaveTextContent(
-      '削除に失敗しました。時間をおいて再度お試しください',
+      '投稿を削除できませんでした。時間をおいて再度お試しください',
     );
     expect(alert.nextElementSibling).toContainElement(confirm);
     expect(dialog).toBeVisible();

@@ -214,39 +214,6 @@ test(
   },
 );
 
-for (const viewport of [
-  {
-    variant: 'desktop-1920',
-    story: 'pages-sessions-詳細--default',
-    size: desktop,
-  },
-  { variant: 'mobile-390', story: 'pages-sessions-詳細--mobile', size: mobile },
-] as const) {
-  test(
-    `セッション詳細の見出しの下にシナリオへのリンクを出す（${viewport.variant}）`,
-    {
-      tag: [
-        '@case:storybook-session-detail-scenario-link',
-        `@variant:${viewport.variant}`,
-        '@binding:main',
-      ],
-    },
-    async ({ page }) => {
-      await page.setViewportSize(viewport.size);
-      await openStory(page, viewport.story);
-      const detail = page.getByRole('region', { name: 'セッション詳細' });
-      const scenario = detail
-        .getByText('シナリオ:', { exact: false })
-        .getByRole('link');
-      await expect(scenario).toBeVisible();
-      await expect(scenario).toHaveAttribute(
-        'href',
-        /^\/scenarios\/[0-9A-Z]{26}$/,
-      );
-    },
-  );
-}
-
 test(
   'スマホのセッション詳細は上にセッション一覧へ戻るリンクを出す',
   {

@@ -163,6 +163,7 @@ export const CharacterSheetEdit = ({
           status="secondary"
           size="xs"
           aria-label="キャラクターシートURLを編集"
+          className={styles.participants_csEditButton}
           disabled={isPending}
           onClick={() => setIsEditing(true)}
         >
@@ -174,6 +175,7 @@ export const CharacterSheetEdit = ({
           size="xs"
           variant="subtle"
           status="secondary"
+          className={styles.participants_csEditButton}
           disabled={isPending}
           onClick={() => setIsEditing(true)}
         >

@@ -417,7 +417,7 @@ describe('フィードバックを送る', () => {
 
   it(
     '送れなかったときは、入力を残して知らせ、もう一度送れる',
-    { meta: { criteria: ['feedback.error.post-failed'] } },
+    { meta: { criteria: ['feedback.error.post-failed-named'] } },
     async () => {
       let isDown = true;
       const { user, dialog, title, description, submit, reload } =
@@ -433,7 +433,7 @@ describe('フィードバックを送る', () => {
       await user.click(submit());
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^送信に失敗しました。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを送信できませんでした。時間をおいてもう一度お試しください。$/,
       );
       expect(title()).toHaveValue('送り直す声');
       expect(description()).toHaveValue('残る本文');

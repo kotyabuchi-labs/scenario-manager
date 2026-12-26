@@ -63,6 +63,16 @@ test(
         ]);
     });
 
+    await test.step('左の列で状態を選ぶと、その状態に絞り込まれる', async () => {
+      const filter = page.getByRole('radiogroup', { name: '状態' });
+      await filter.locator('label').filter({ hasText: 'すべて' }).click();
+      await expect(filter.getByRole('radio', { name: /すべて/ })).toBeChecked();
+      await filter.locator('label').filter({ hasText: '承認待ち' }).click();
+      await expect(
+        filter.getByRole('radio', { name: /承認待ち/ }),
+      ).toBeChecked();
+    });
+
     const rejectButton = akane.getByRole('button', {
       name: 'あかねの申請を拒否する',
       exact: true,

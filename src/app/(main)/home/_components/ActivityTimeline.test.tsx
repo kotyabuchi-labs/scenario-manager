@@ -29,7 +29,7 @@ describe('ActivityTimeline', () => {
       );
       expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
       expect(screen.queryByRole('tablist')).toBeNull();
-      expect(screen.queryByText('最近のアクティビティはありません')).toBeNull();
+      expect(screen.queryByText(/動きはありません$/)).toBeNull();
     },
   );
 
@@ -106,10 +106,8 @@ describe('ActivityTimeline', () => {
 
     render(<Empty />);
 
-    expect(screen.getByText('最近のアクティビティはありません')).toBeVisible();
+    expect(screen.getByText('最近の動きはありません')).toBeVisible();
     await user.click(screen.getByRole('tab', { name: 'シナリオ' }));
-    expect(
-      screen.getByText('シナリオのアクティビティはありません'),
-    ).toBeVisible();
+    expect(screen.getByText('シナリオの動きはありません')).toBeVisible();
   });
 });

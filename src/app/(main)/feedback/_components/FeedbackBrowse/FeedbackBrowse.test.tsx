@@ -92,12 +92,10 @@ const renderList = (
   return { unmount, queryClient };
 };
 
-/** 失敗の表示から再試行し、取得中に失敗の表示が消えるまで待つ。 */
-const retryUntilAlertClears = async () => {
+/** 失敗の表示から再試行し、取り直し中の表示になるまで待つ。 */
+const retryUntilPending = async () => {
   fireEvent.click(await screen.findByRole('button', { name: '再試行' }));
-  await waitFor(() =>
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
-  );
+  expect(await screen.findByRole('button', { name: /再取得中/ })).toBeVisible();
 };
 
 describe('FeedbackBrowse', () => {
@@ -337,13 +335,13 @@ describe('FeedbackBrowse', () => {
           unavailable(),
           retried.promise,
         );
-        await retryUntilAlertClears();
+        await retryUntilPending();
         retried.resolve(unavailable());
 
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('一覧を取得できませんでした。');
         expect(
-          within(alert).getByRole('button', { name: '再試行' }),
+          await within(alert).findByRole('button', { name: '再試行' }),
         ).toBeVisible();
         expect(screen.queryByText(SETTLED_TEXT)).not.toBeInTheDocument();
         expect(screen.queryByText(/ログイン/)).not.toBeInTheDocument();
@@ -374,8 +372,9 @@ describe('FeedbackBrowse', () => {
         fireEvent.click(
           await screen.findByRole('button', { name: 'もっと見る' }),
         );
-        await retryUntilAlertClears();
+        await retryUntilPending();
         retried.resolve(unavailable());
+        await screen.findByRole('button', { name: '再試行' });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
           '一覧を取得できませんでした。',
@@ -408,8 +407,9 @@ describe('FeedbackBrowse', () => {
         await screen.findByRole('link', { name: '1件目' });
         // 投票のあとと、詳細を閉じたときに、一覧を取り直す。
         void queryClient.invalidateQueries({ queryKey: feedbackListKey });
-        await retryUntilAlertClears();
+        await retryUntilPending();
         retried.resolve(unavailable());
+        await screen.findByRole('button', { name: '再試行' });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
           '一覧を取得できませんでした。',

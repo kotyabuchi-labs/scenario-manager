@@ -144,7 +144,12 @@ describe('利用者を確認できないときのセッションの操作', () =
         {
           name: 'リンクの追加',
           ui: (
-            <ToolsSection sessionId={sessionId} userRole="manager" links={[]} />
+            <ToolsSection
+              sessionId={sessionId}
+              userRole="manager"
+              canViewLinks
+              links={[]}
+            />
           ),
           operate: async (user) => {
             await press(user, 'リンクを追加');
@@ -159,6 +164,7 @@ describe('利用者を確認できないときのセッションの操作', () =
             <ToolsSection
               sessionId={sessionId}
               userRole="manager"
+              canViewLinks
               links={[link]}
             />
           ),
@@ -173,6 +179,7 @@ describe('利用者を確認できないときのセッションの操作', () =
             <ToolsSection
               sessionId={sessionId}
               userRole="manager"
+              canViewLinks
               links={[link]}
             />
           ),

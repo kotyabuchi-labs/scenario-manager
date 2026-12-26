@@ -204,6 +204,21 @@ export const participants_csEditWrap = css({
   minW: '0',
 });
 
+// カードの行の高さを文字の行にそろえるため、ボタンは低くして、押せる範囲は ::after で 36px に保つ
+export const participants_csEditButton = css({
+  position: 'relative',
+  h: '4.5',
+  minH: '4.5',
+  _after: {
+    content: '""',
+    position: 'absolute',
+    insetX: '0',
+    top: '[50%]',
+    h: '9',
+    translate: '[0 -50%]',
+  },
+});
+
 export const participants_csLink = css({
   color: 'text.body',
   _hover: { textDecoration: 'underline' },
@@ -274,10 +289,8 @@ export const participants_remind = css({
   gap: '1',
 });
 
-export const participants_remindHint = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-});
+// 押せない理由は画面に出さず、読み上げにだけ伝える
+export const participants_remindHint = css({ srOnly: true });
 
 export const emptyText = css({
   fontSize: 'sm',
@@ -647,14 +660,10 @@ export const detailChip = css({
   fontWeight: 'semibold',
 });
 
-export const detailScenario = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  overflowWrap: 'anywhere',
-});
 export const detailScenarioLink = css({
   color: 'text.body',
   fontWeight: 'semibold',
+  textDecoration: 'underline',
   _hover: { textDecoration: 'underline' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });

@@ -103,7 +103,9 @@ const saveError = 'このユーザーIDは既に使用されています';
 export const Failed: Story = {
   name: '更新失敗',
   beforeEach: () => {
-    mocked(updateProfile).mockResolvedValue(err({ message: saveError }));
+    mocked(updateProfile).mockResolvedValue(
+      err({ message: saveError, field: 'userName' }),
+    );
   },
   play: async ({ canvas, userEvent }) => {
     const userName = canvas.getByRole('textbox', { name: /ユーザーID/ });

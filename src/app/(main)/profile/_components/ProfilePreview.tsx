@@ -30,7 +30,8 @@ export const ProfilePreview = ({
     name: ['nickname', 'userName', 'bio'],
   });
   const displayName = nickname.trim() ? nickname : '表示名';
-  const displayBio = bio.trim() ? bio : '自己紹介はまだありません';
+  const isBioEmpty = !bio.trim();
+  const displayBio = isBioEmpty ? '自己紹介はまだありません' : bio;
 
   return (
     <BrowsePanel layout="list" aria-labelledby="profile-settings-title">
@@ -48,7 +49,9 @@ export const ProfilePreview = ({
           />
           <strong className={styles.preview_name}>{displayName}</strong>
           <span className={styles.preview_handle}>@{userName}</span>
-          <p className={styles.preview_bio}>{displayBio}</p>
+          <p className={styles.preview_bio} data-empty={isBioEmpty}>
+            {displayBio}
+          </p>
         </div>
         <LinkButton
           href={`/users/${userId}`}
@@ -60,8 +63,7 @@ export const ProfilePreview = ({
           <ArrowRight aria-hidden="true" />
         </LinkButton>
         <p className={styles.field_hint}>
-          プロフィール画像は Discord のアイコンを使います。変えるときは Discord
-          側で変更してください。
+          プロフィール画像には Discord のアイコンが表示されます。
         </p>
       </div>
     </BrowsePanel>

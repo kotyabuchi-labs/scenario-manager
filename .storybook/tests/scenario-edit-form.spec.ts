@@ -11,8 +11,10 @@ const DETAIL_PATH = '/scenarios/scenario-seaside';
 const openStory = async (page: Page, story: string, viewport = desktop) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(viewport);
+  // Storybook のアドオンも表示のたびに同じページで axe を流す。AxeBuilder と重なると
+  // 「Axe is already running」で落ちるので、アドオンの自動の検査を止めて開く。
   await page.goto(
-    `/iframe.html?id=${encodeURIComponent(`${PAGE_STORY}--${story}`)}&viewMode=story`,
+    `/iframe.html?id=${encodeURIComponent(`${PAGE_STORY}--${story}`)}&viewMode=story&globals=a11y.manual:!true`,
   );
   await expect(page.locator('#storybook-root')).not.toBeEmpty({
     timeout: 30_000,

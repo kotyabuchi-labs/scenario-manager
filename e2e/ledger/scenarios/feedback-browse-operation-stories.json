@@ -72,7 +72,7 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+            "target": "surface:8936d7c80a111d432f3c811d5d8d3f7fa0915bda23f833aef38913794ef009ab",
             "aspect": "render",
             "layer": "storybook"
           },

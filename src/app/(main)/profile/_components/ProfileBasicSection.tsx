@@ -89,7 +89,8 @@ export const ProfileBasicSection = ({
         </label>
         <Textarea
           id="bio"
-          rows={6}
+          rows={4}
+          autoGrow
           readOnly={isPending}
           aria-invalid={bioHasError}
           hasError={bioHasError}

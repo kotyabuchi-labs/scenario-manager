@@ -48,13 +48,13 @@ export const detailStoryArgs = {
     {
       ...videoFixture,
       scenarioId: scenario.scenarioId,
-      videoUrl: 'https://example.com/videos/haruka',
+      videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     },
     {
       ...videoFixture,
       videoLinkId: 'v2',
       scenarioId: scenario.scenarioId,
-      videoUrl: 'https://example.com/videos/ren',
+      videoUrl: 'https://www.nicovideo.jp/watch/sm9',
       spoiler: false,
       user: { userId: 'u3', nickname: 'レン' },
     },

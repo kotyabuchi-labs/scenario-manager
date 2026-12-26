@@ -43,6 +43,10 @@ export const prepareSharedSeed = async (
   )
     throw new Error('共有 seed の所有journalが不正です。');
   const namespace = `legacy-${journal.ownerTag}`;
+  // 検索は名前を空白で語に分けて部分一致で探す。番号を独立した語にすると、
+  // namespace の16進数に同じ数字の並びがあるとき、全シナリオに一致してしまう。
+  const scenarioName = (number: number) =>
+    `${namespace} scenario-${String(number).padStart(2, '0')}`;
   const actors = await createCaseActors(connection, journal);
   const actor = actors['creator-only'];
   const session = await createSessionFixture(connection, journal, actors);
@@ -59,7 +63,7 @@ export const prepareSharedSeed = async (
     },
   );
   const scenarioValues: Database['public']['Tables']['scenarios']['Update'] = {
-    name: `${namespace} scenario 01`,
+    name: scenarioName(1),
     description: `${namespace} 詳細表示と一覧のためのシナリオです。`,
     min_player: 1,
     max_player: 4,
@@ -109,7 +113,7 @@ export const prepareSharedSeed = async (
       scenario_id: id,
       created_by_id: creator,
       scenario_system_id: scenario.data.scenario_system_id,
-      name: `${namespace} scenario ${String(index + 2).padStart(2, '0')}`,
+      name: scenarioName(index + 2),
       description: `${namespace} 一覧のページ切替と詳細表示を確認するシナリオです。`,
       source_type: 'manual',
       min_player: 1,

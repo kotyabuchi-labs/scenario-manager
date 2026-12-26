@@ -178,8 +178,8 @@ describe('プロフィール設定を開く', () => {
   );
 
   it(
-    'プロフィール画像は Discord のアイコンで、変える欄は無く、Discord 側で変える案内がある',
-    { meta: { criteria: ['profile.view.avatar-from-discord'] } },
+    'プロフィール画像は Discord のアイコンで、変える欄は無く、Discord のアイコンを使う案内がある',
+    { meta: { criteria: ['profile.view.avatar-discord-icon'] } },
     async () => {
       await openPage();
 
@@ -188,7 +188,11 @@ describe('プロフィール設定を開く', () => {
           .getByRole('img', { name: 'あかねのプロフィール画像' })
           .getAttribute('src'),
       ).toContain(encodeURIComponent('/api/avatars/akane.webp'));
-      expect(preview().getByText(/Discord 側で変更してください/)).toBeVisible();
+      expect(
+        preview().getByText(
+          /プロフィール画像には Discord のアイコンが表示されます/,
+        ),
+      ).toBeVisible();
       expect(document.querySelector('input[type="file"]')).toBeNull();
       expect(
         form()
@@ -532,7 +536,7 @@ describe('更新', () => {
 
   it(
     '使われているユーザーIDなら、そのことを表示し、直してもう一度更新できる',
-    { meta: { criteria: ['profile.input.user-name-taken'] } },
+    { meta: { criteria: ['profile.input.user-name-taken-field'] } },
     () =>
       expectRetryAfter(
         () =>

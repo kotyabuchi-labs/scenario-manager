@@ -353,7 +353,7 @@ describe('SessionCompactList', () => {
     const alert = await screen.findByRole('alert');
     await user.click(within(alert).getByRole('button', { name: '再試行' }));
     expect(
-      await screen.findByText('該当するセッションはありません'),
+      await screen.findByText('日程調整中・募集中のセッションはありません'),
     ).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('0件')).toBeInTheDocument();

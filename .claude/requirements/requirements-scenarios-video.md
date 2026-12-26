@@ -95,6 +95,10 @@
   kind: behavior
   status: active
   statement: プレイ動画の読み込みに失敗すると、プレイ動画の節に「読み込めませんでした」と表示され、0件のときの表示は出さない
+- id: scenarios.video.list.platform
+  kind: behavior
+  status: active
+  statement: YouTube とニコニコ動画の動画の行には、配信元の名前（「YouTube」「ニコニコ動画」）が表示される
 ```
 
 ### 5.2 ネタバレ

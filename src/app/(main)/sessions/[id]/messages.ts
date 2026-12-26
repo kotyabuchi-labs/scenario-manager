@@ -1,7 +1,8 @@
 /** 保存できなかったときの文。応答が返らないときは画面側でも使う。 */
 export const BASIC_INFO_FAILED_MESSAGE = '基本情報の更新に失敗しました';
 export const MEMO_FAILED_MESSAGE = 'メモの更新に失敗しました';
-export const CHARACTER_SHEET_FAILED_MESSAGE = '更新に失敗しました';
+export const CHARACTER_SHEET_FAILED_MESSAGE =
+  'キャラシの URL を保存できませんでした';
 export const ADD_PARTICIPANT_FAILED_MESSAGE = '参加者を追加できませんでした';
 /** 参加者を追加する画面で、加える人が選ばれていないとき */
 export const ADD_PARTICIPANT_USER_REQUIRED_MESSAGE =

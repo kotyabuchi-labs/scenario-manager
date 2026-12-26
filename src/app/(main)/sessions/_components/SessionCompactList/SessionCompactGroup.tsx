@@ -8,7 +8,8 @@ import { SessionCompactRow } from './SessionCompactRow';
 import { SessionCompactRowsSkeleton } from './SessionCompactRowsSkeleton';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
+import { getRetryState } from '@/lib/queryRetry';
 
 import type {
   InfiniteData,
@@ -39,8 +40,8 @@ export const SessionCompactGroup = ({
   const visibleSelectedId = sessions.find(
     ({ gameSessionId }) => gameSessionId === selectedSessionId,
   )?.gameSessionId;
-  const isInitialLoading = isNil(query.data) && query.isFetching;
-  const hasError = query.isError && !query.isFetching;
+  const { hasError, isRetrying } = getRetryState(query);
+  const isInitialLoading = isNil(query.data) && query.isFetching && !isRetrying;
   const count =
     showCount && !hasError ? query.data?.pages[0]?.totalCount : undefined;
 
@@ -83,19 +84,20 @@ export const SessionCompactGroup = ({
       ) : null}
       {hasError ? (
         <div role="alert" className={styles.compactList_notice}>
-          <p>一覧を取得できませんでした。もう一度お試しください。</p>
-          <Button
-            type="button"
-            size="sm"
+          <p>
+            セッションの一覧を取得できませんでした。もう一度お試しください。
+          </p>
+          <RetryButton
             onClick={() => void query.refetch({ cancelRefetch: false })}
-          >
-            再試行
-          </Button>
+            loading={isRetrying}
+          />
         </div>
       ) : null}
       {query.isSuccess && !query.isFetching && sessions.length === 0 ? (
         <p className={styles.compactList_notice}>
-          該当するセッションはありません
+          {group === 'scheduled'
+            ? '日程が決まったセッションはありません'
+            : '日程調整中・募集中のセッションはありません'}
         </p>
       ) : null}
     </section>

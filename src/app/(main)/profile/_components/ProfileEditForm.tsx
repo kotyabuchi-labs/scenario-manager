@@ -57,7 +57,7 @@ const getStatus = (
   return { tone: 'neutral', message: '変更はありません' };
 };
 
-/** 編集フォームの送信・取り消しを扱い、結果を下部に表示する。 */
+/** 編集フォームの送信・取り消しを扱い、結果は下部に、欄が原因の失敗はその欄の下に表示する。 */
 export const ProfileEditForm = ({
   discordDmEnabled,
   account,
@@ -65,6 +65,7 @@ export const ProfileEditForm = ({
   const {
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isDirty, isSubmitting },
   } = useFormContext<ProfileFormValues>();
   const formId = useId();
@@ -100,6 +101,12 @@ export const ProfileEditForm = ({
             setFeedback({ success: true });
           } else if (isLoginExpired(result.error)) {
             keepDraftForLogin('プロフィールを更新できませんでした', values);
+          } else if (!('reason' in result.error) && result.error.field) {
+            setError(
+              result.error.field,
+              { message: result.error.message },
+              { shouldFocus: true },
+            );
           } else {
             setFeedback({
               success: false,

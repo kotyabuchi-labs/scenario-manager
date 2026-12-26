@@ -80,13 +80,13 @@ export const NotificationsContent = ({
                   未読 {unread.length}件
                 </p>
               </div>
-              <NotificationViewFilter
-                value={view}
-                onChange={(next) => setParams({ view: next })}
-              />
               <MarkAllReadButton
                 hasUnread={unread.length > 0}
                 onClick={() => markAllRead(category, unread)}
+              />
+              <NotificationViewFilter
+                value={view}
+                onChange={(next) => setParams({ view: next })}
               />
             </div>
             {shown.length > 0 ? (

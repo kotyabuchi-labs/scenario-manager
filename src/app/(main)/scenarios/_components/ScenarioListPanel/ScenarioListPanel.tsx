@@ -19,6 +19,7 @@ import {
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import {
   Select,
   type SelectItem,
@@ -64,6 +65,7 @@ export type ScenarioListPanelProps = {
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   onRetry?: () => void;
+  isRetrying?: boolean;
   /** 一覧は取得でき、お気に入りの状態だけを確認できなかった */
   isFavoriteUnknown?: boolean;
   /** compact 時: 空状態からの「条件をリセット」 */
@@ -106,6 +108,7 @@ export const ScenarioListPanel = ({
   isLoadingMore = false,
   onLoadMore,
   onRetry,
+  isRetrying = false,
   isFavoriteUnknown = false,
   onResetFilters,
   listHref,
@@ -139,8 +142,6 @@ export const ScenarioListPanel = ({
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
   );
-  // 「もっと見る」の取得中に、押していない「再試行」を読み込み中にしない
-  const isRetrying = isFetching && !(isFavoriteUnknown && isLoadingMore);
   const errorNotice = onRetry ? (
     <div
       role="alert"
@@ -151,17 +152,12 @@ export const ScenarioListPanel = ({
           ? 'お気に入りの状態を確認できませんでした'
           : 'シナリオの取得に失敗しました'}
       </span>
-      <Button
-        type="button"
+      <RetryButton
         variant="outline"
         status="secondary"
-        size="sm"
         onClick={onRetry}
         loading={isRetrying}
-        loadingText="読み込み中..."
-      >
-        再試行
-      </Button>
+      />
     </div>
   ) : null;
 

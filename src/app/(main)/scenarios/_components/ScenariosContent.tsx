@@ -27,6 +27,7 @@ import {
 } from '@/components/blocks/FilterPanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useAuth } from '@/context';
+import { getRetryState } from '@/lib/queryRetry';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { ScenarioSystem, SortOption, Tag } from '../interface';
@@ -137,7 +138,6 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
     !isListError &&
     !isDetailOpen &&
     scenarios.some(({ isFavorite }) => isNil(isFavorite));
-  const isError = isListError || isFavoriteUnknown;
   const latestPage = data?.pages.at(-1);
 
   // FilterPanel の選択肢へ変換
@@ -187,6 +187,13 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       void refetch({ cancelRefetch: false });
     }
   };
+  const { hasError, isRetrying } = getRetryState({
+    data,
+    isError: isListError,
+    isFetching,
+    isPlaceholderData,
+    errorUpdateCount,
+  });
   const listHref = serializeSearchParams(SCENARIO_LIST_PATH, {
     ...committed,
     sort,
@@ -202,14 +209,18 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       categoryCounts={latestPage?.categoryCounts}
       sort={sort}
       onSortChange={handleSortChange}
-      isLoading={isPending}
+      isLoading={isPending && !isRetrying}
       isFetching={isFetching}
       isShowingPreviousData={isPlaceholderData}
-      hasMore={hasNextPage && !isPlaceholderData && !isListError}
+      hasMore={hasNextPage && !isPlaceholderData && !hasError}
       isLoadingMore={isFetchingNextPage}
       onLoadMore={loadNextPage}
       isFavoriteUnknown={isFavoriteUnknown}
-      {...(isError ? { onRetry: retry } : {})}
+      {...(hasError || isFavoriteUnknown ? { onRetry: retry } : {})}
+      // 「もっと見る」の取得中に、押していない「再試行」を読み込み中にしない
+      isRetrying={
+        isRetrying || (isFavoriteUnknown && isFetching && !isFetchingNextPage)
+      }
       onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
       listHref={listHref}
       variant={isDetailOpen ? 'compact' : 'grid'}

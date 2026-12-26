@@ -2,8 +2,15 @@ import { filterByCategory } from '../../filterByCategory';
 import { NOTIFICATION_CATEGORY_FILTERS } from '../../searchParams';
 import * as styles from './styles';
 
-import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
+import { Badge } from '@/components/elements/badge';
 import { Divider } from '@/components/elements/Divider';
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
+import { host } from '@/components/elements/selection-indicator/styles';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { NotificationItem } from '../../interface';
 import type { NotificationCategory } from '../../searchParams';
@@ -31,13 +38,12 @@ export const NotificationCategories = ({
 
   return (
     <BrowsePanel aria-labelledby="notification-categories-title">
-      <div className={styles.categories_body}>
-        <h2
+      <div className={`${styles.categories_body} ${host}`}>
+        <SelectionIndicator />
+        <BrowsePanelHeader
           id="notification-categories-title"
-          className={styles.categories_title}
-        >
-          通知の種類
-        </h2>
+          title="通知の種類"
+        />
         <ul
           aria-labelledby="notification-categories-title"
           className={styles.categories_list}
@@ -47,13 +53,15 @@ export const NotificationCategories = ({
               <button
                 type="button"
                 aria-pressed={selected === category}
-                className={styles.categories_item}
+                className={`group ${styles.categories_item}`}
                 onClick={() => onSelect(category)}
               >
-                <span>{CATEGORY_NAMES[category]}</span>
-                <span className={styles.categories_count}>
-                  {countOf(category)}
+                <span className={underlineLabel}>
+                  {CATEGORY_NAMES[category]}
                 </span>
+                <Badge size="sm" variant="muted">
+                  {countOf(category)}
+                </Badge>
               </button>
             </li>
           ))}

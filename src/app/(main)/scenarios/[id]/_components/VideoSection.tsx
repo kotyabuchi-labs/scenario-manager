@@ -50,6 +50,16 @@ const getPlatform = (url: string): 'youtube' | 'niconico' | 'unknown' => {
 };
 
 /**
+ * 表示するプラットフォーム名を返す。対応外の配信先はホスト名を出す
+ */
+const getPlatformLabel = (url: string): string | null => {
+  const platform = getPlatform(url);
+  if (platform === 'youtube') return 'YouTube';
+  if (platform === 'niconico') return 'ニコニコ動画';
+  return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : null;
+};
+
+/**
  * サムネイルURLを取得する
  */
 const getThumbnailUrl = (url: string): string | null => {
@@ -96,6 +106,7 @@ const VideoRow = ({
 }) => {
   const thumbnailUrl = getThumbnailUrl(video.videoUrl);
   const title = getVideoTitle(video);
+  const platformLabel = getPlatformLabel(video.videoUrl);
   const labelContext = `${video.user.nickname}の投稿、${position}件目`;
 
   return (
@@ -159,6 +170,7 @@ const VideoRow = ({
           <div className={styles.videoRow_meta}>
             <FilmSlate size={12} aria-hidden="true" />
             <span>
+              {isNil(platformLabel) ? null : `${platformLabel}・`}
               投稿者:{' '}
               <Link
                 href={`/users/${video.user.userId}`}

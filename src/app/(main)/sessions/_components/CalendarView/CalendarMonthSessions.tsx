@@ -9,7 +9,7 @@ import { SessionCompactRowsSkeleton } from '../SessionCompactList/SessionCompact
 import * as compactStyles from '../SessionCompactList/styles';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 
 import type { ComponentProps } from 'react';
 import type { getCalendarMonthSessions } from '../../calendarMonth';
@@ -22,6 +22,7 @@ type CalendarMonthSessionsProps = {
         isLoading: boolean;
         isEmpty: boolean;
         isError: boolean;
+        isRetrying: boolean;
         onRetry: () => void;
       }
     | undefined;
@@ -80,13 +81,10 @@ export const CalendarMonthSessions = ({
           {visibleScheduled.isError ? (
             <div className={compactStyles.compactList_notice}>
               <p>この月のセッションを取得できませんでした。</p>
-              <Button
-                type="button"
-                size="sm"
+              <RetryButton
                 onClick={visibleScheduled.onRetry}
-              >
-                再試行
-              </Button>
+                loading={visibleScheduled.isRetrying}
+              />
             </div>
           ) : null}
           {visibleScheduled.isEmpty ? (

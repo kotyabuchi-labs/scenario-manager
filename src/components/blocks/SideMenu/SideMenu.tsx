@@ -7,6 +7,7 @@ import { getSideMenuItems, isNavItemActive } from './navItems';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
 import { useAuth } from '@/context';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -65,6 +66,7 @@ export const SideMenu = () => {
   return (
     <aside className={styles.sideMenu} aria-label="メインナビゲーション">
       <div className={styles.panel}>
+        <SelectionIndicator tone="muted" />
         <Link
           href="/home"
           className={`group ${styles.brand}`}

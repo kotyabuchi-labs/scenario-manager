@@ -117,6 +117,11 @@ export const radioGroup_item = cva({
         _checked: {
           bg: 'bg.card',
           _hover: { bg: 'bg.card' },
+          // 滑る面（SelectionIndicator）があるときは、項目側の面を出さない
+          '[data-indicator=ready] &': {
+            bg: 'transparent',
+            _hover: { bg: 'transparent' },
+          },
         },
       },
       card: {

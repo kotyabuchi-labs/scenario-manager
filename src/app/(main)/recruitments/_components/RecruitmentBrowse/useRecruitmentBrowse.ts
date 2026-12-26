@@ -16,6 +16,7 @@ import { DEFAULT_SEARCH_FORM_VALUES } from '../RecruitmentFilters/schema';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
+import { getRetryState } from '@/lib/queryRetry';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { PublicSortOption } from '../../../sessions/interface';
@@ -58,6 +59,8 @@ export const useRecruitmentBrowse = (
     hasNextPage,
     fetchNextPage,
     refetch,
+    isPlaceholderData,
+    errorUpdateCount,
   } = useInfiniteQuery({
     ...publicListQueryOptions(viewerId ?? null, query, fetcher),
     enabled: isListVisible,
@@ -114,6 +117,15 @@ export const useRecruitmentBrowse = (
     void handleSearch(DEFAULT_SEARCH_FORM_VALUES);
   };
 
+  // 戻り値に展開すると E2E の抽出器がほかの操作まで追えなくなるので、名前を取り出す
+  const { hasError, isRetrying } = getRetryState({
+    data,
+    isError: isError && !isInvalidSearch,
+    isFetching,
+    isPlaceholderData,
+    errorUpdateCount,
+  });
+
   return {
     values,
     publicSort: queryParams.publicSort,
@@ -130,7 +142,8 @@ export const useRecruitmentBrowse = (
     isFetching,
     isLoading: isFetching || (isPending && isListVisible),
     isFetchingNextPage,
-    isError: isError && !isInvalidSearch,
+    hasError,
+    isRetrying,
     isInvalidSearch,
     hasNextPage,
     retry,

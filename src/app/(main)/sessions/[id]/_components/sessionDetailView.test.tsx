@@ -147,16 +147,16 @@ describe('セッション詳細の見出し', () => {
   );
 
   it(
-    'シナリオが決まっていれば、シナリオの詳細へのリンクを表示する',
-    { meta: { criteria: ['sessions.detail.view.scenario-link'] } },
+    'シナリオが決まっていれば、基本情報のシナリオ名がシナリオの詳細へのリンクになる',
+    { meta: { criteria: ['sessions.detail.view.basic-info-scenario-link'] } },
     async () => {
       await openSessionDetail();
       expect(
-        intro().getByRole('link', { name: '深淵の呼び声' }),
+        region('基本情報').getByRole('link', { name: '深淵の呼び声' }),
       ).toHaveAttribute('href', '/scenarios/01HSCENARIO000000000000001');
 
       await openSessionDetail({ session: createDetail({ scenario: null }) });
-      expect(intro().queryByRole('link')).toBeNull();
+      expect(region('基本情報').queryByRole('link')).toBeNull();
     },
   );
 
@@ -459,9 +459,10 @@ describe('セッション詳細の本文', () => {
 
   it(
     '会場・ツールにリンクをラベルで並べ、ラベルが無ければ種類の名前、リンクが無ければ案内を表示する',
-    { meta: { criteria: ['sessions.detail.links.list'] } },
+    { meta: { criteria: ['sessions.detail.links.member-list'] } },
     async () => {
       await openSessionDetail({
+        viewerId: CREATOR_ID,
         session: createDetail({
           links: [
             createLink({ linkId: 'a', label: '卓のサーバー' }),
@@ -490,7 +491,10 @@ describe('セッション詳細の本文', () => {
         ['その他', 'https://example.com/'],
       ]);
 
-      await openSessionDetail({ session: createDetail({ links: [] }) });
+      await openSessionDetail({
+        viewerId: CREATOR_ID,
+        session: createDetail({ links: [] }),
+      });
       expect(
         region('会場・ツール').getByText('リンクはまだ追加されていません'),
       ).toBeVisible();
@@ -731,13 +735,13 @@ describe('セッション詳細のタイムライン', () => {
 
 describe('出来事の無いタイムライン', () => {
   it(
-    '「まだイベントはありません」を表示する',
-    { meta: { criteria: ['sessions.detail.timeline.empty'] } },
+    '「まだ記録はありません」を表示する',
+    { meta: { criteria: ['sessions.detail.timeline.empty-named'] } },
     () => {
       // 画面では作成の出来事が必ずあるので、欄だけを描く
       render(<TimelineSection events={[]} />);
       const timeline = region('タイムライン');
-      expect(timeline.getByText('まだイベントはありません')).toBeVisible();
+      expect(timeline.getByText('まだ記録はありません')).toBeVisible();
       expect(timeline.queryByRole('list')).toBeNull();
     },
   );
