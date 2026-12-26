@@ -54,6 +54,8 @@ export const SCHEDULE_RESCHEDULE = {
   operator: 'creator-only',
   observer: 'confirmed-player',
 } as const;
+/** 再調整の case で、候補を作るために参加者と一緒にスケジュールを出し直す GM。 */
+export const SCHEDULE_RESCHEDULE_COMPANION = 'keeper-only';
 /** 日程の fixture で、立場と variant が1通りに決まる case。 */
 const SCHEDULE_ROUND_TRIPS = [SCHEDULE_SUBMIT, SCHEDULE_RESCHEDULE];
 const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';

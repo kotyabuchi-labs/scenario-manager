@@ -798,6 +798,14 @@ export const scheduleEvidenceFixture = () => {
             ...actors
               .filter(({ kind }) => kind === entry.observer)
               .map((observer) => attachment('fixture-used-actor', observer)),
+            // 再調整の case では、GM もスケジュールを出し直す
+            ...actors
+              .filter(
+                ({ kind }) =>
+                  entry.caseId === SCHEDULE_RESCHEDULE.caseId &&
+                  kind === 'keeper-only',
+              )
+              .map((keeper) => attachment('fixture-used-actor', keeper)),
           ],
         },
       ],
