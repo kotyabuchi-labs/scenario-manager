@@ -10,6 +10,7 @@ import {
 } from '../discordApi';
 import { DAY_MS, NEW_SCENARIO_WINDOW_MS } from './constants';
 import {
+  isReminderTime,
   planNewScenarioNotifications,
   planScheduleReminders,
   planUpcomingSessionNotifications,
@@ -81,7 +82,8 @@ const collectJobs = async (
     fetchNotifyGuilds(env),
     fetchRecentScenarios(env, new Date(now.getTime() - NEW_SCENARIO_WINDOW_MS)),
     fetchUpcomingScheduleBlocks(env, now, new Date(now.getTime() + DAY_MS)),
-    fetchAdjustingSessions(env),
+    // リマインドにしか使わないので、送る時間帯だけ取得する
+    isReminderTime(now) ? fetchAdjustingSessions(env) : ok<SessionRow[]>([]),
   ]);
   for (const result of [guilds, scenarios, blocks, adjusting]) {
     if (!result.success) logger.error`通知対象の取得に失敗: ${result.error}`;

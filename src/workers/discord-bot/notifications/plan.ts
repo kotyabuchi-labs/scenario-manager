@@ -17,6 +17,11 @@ import type {
 
 /** リマインドを送る日本時間の時刻（夜にまとめて1日1回） */
 export const REMINDER_HOUR_JST = 20;
+
+/** リマインドを送る時間帯（日本時間20時台）か */
+export const isReminderTime = (now: Date): boolean =>
+  toJstHour(now) === REMINDER_HOUR_JST;
+
 /** 新着通知の説明文の最大長（Embed description の上限 4096 より十分短く） */
 const DESCRIPTION_MAX_LENGTH = 200;
 /** 終了・中止したセッションには通知しない */
@@ -192,7 +197,7 @@ export const planScheduleReminders = ({
   users: UserRow[];
   appBaseUrl: string;
 }): NotificationJob[] => {
-  if (toJstHour(now) !== REMINDER_HOUR_JST) return [];
+  if (!isReminderTime(now)) return [];
   const dateKey = toJstDateKey(now);
 
   return sessions.flatMap((session) => {

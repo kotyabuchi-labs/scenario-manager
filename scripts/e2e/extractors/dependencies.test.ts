@@ -2212,6 +2212,38 @@ describe('依存抽出の実装由来と生成物境界', () => {
     ).toBe(true);
   });
 
+  it('PostgrestClient は第2引数の schema が public のときだけ DB 依存として確定する', () => {
+    const { result } = extract({
+      ...fixture,
+      'node_modules/@supabase/postgrest-js/index.d.ts': `
+        export interface Query { select(): unknown; }
+        export declare class PostgrestClient {
+          constructor(url: string, options?: { schema?: string });
+          from(table: string): Query;
+        }`,
+      'src/restClient.ts': `
+        import { PostgrestClient } from '@supabase/postgrest-js';
+        const create = (url: string) => new PostgrestClient(url, { schema: 'public' });
+        export function known() { create('fixture-url').from('rest_public'); }
+        export function omitted() { new PostgrestClient('fixture-url').from('rest_default'); }
+        export function hidden() { new PostgrestClient('fixture-url', { schema: 'private' }).from('rest_private'); }
+        export function dynamic(schema: string) { new PostgrestClient('fixture-url', { schema }).from('rest_dynamic'); }`,
+    });
+    expect(
+      result.edges
+        .filter((edge) => edge.to.startsWith('table:rest_'))
+        .map((edge) => [edge.from, edge.to]),
+    ).toEqual([
+      ['function:src/restClient.ts#known', 'table:rest_public'],
+      ['function:src/restClient.ts#omitted', 'table:rest_default'],
+    ]);
+    expect(
+      result.diagnostics
+        .filter((item) => item.source?.file === 'src/restClient.ts')
+        .map((item) => item.code),
+    ).toEqual(['UNRESOLVED_DB_SCHEMA', 'UNRESOLVED_DB_SCHEMA']);
+  });
+
   it('型注釈・as・satisfiesでSDK型を付けたlocal fakeをDB実装と確定しない', () => {
     const { result } = extractBoundary();
     expect(result.nodes.some((node) => node.id.includes('not_database'))).toBe(

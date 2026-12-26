@@ -136,6 +136,16 @@ export const createDatabaseResolver = (
     if (ts.isShorthandPropertyAssignment(found)) return found.name;
     return null;
   };
+  const hasPublicSchemaProperty = (
+    options: ts.Expression,
+    bindings: Bindings,
+  ) => {
+    const schema = property(options, 'schema', bindings);
+    return (
+      schema === undefined ||
+      (schema !== null && literal(value(schema, bindings)) === 'public')
+    );
+  };
   const publicOptions = (
     options: ts.Expression | undefined,
     bindings: Bindings,
@@ -143,23 +153,31 @@ export const createDatabaseResolver = (
     if (!options) return true;
     const db = property(options, 'db', bindings);
     if (db === undefined) return true;
-    if (db === null) return false;
-    const schema = property(db, 'schema', bindings);
-    return (
-      schema === undefined ||
-      (schema !== null && literal(value(schema, bindings)) === 'public')
-    );
+    return db !== null && hasPublicSchemaProperty(db, bindings);
   };
+  const isClassConstructor = (
+    call: Call,
+    declaration: ts.SignatureDeclaration | ts.JSDocSignature,
+    className: string,
+  ) =>
+    ts.isNewExpression(call) &&
+    ts.isConstructorDeclaration(declaration) &&
+    ts.isClassDeclaration(declaration.parent) &&
+    declaration.parent.name?.text === className;
+  /** DB だけを使う PostgrestClient の生成か。schema は第2引数に直接渡す。 */
+  const isRestFactory = (
+    call: Call,
+    declaration: ts.SignatureDeclaration | ts.JSDocSignature,
+  ) =>
+    sdkFile(declaration) &&
+    isClassConstructor(call, declaration, 'PostgrestClient');
   const isFactory = (
     call: Call,
     declaration: ts.SignatureDeclaration | ts.JSDocSignature,
   ) => {
     if (!sdkFile(declaration, true)) return false;
-    if (ts.isNewExpression(call) && ts.isConstructorDeclaration(declaration))
-      return (
-        ts.isClassDeclaration(declaration.parent) &&
-        declaration.parent.name?.text === 'SupabaseClient'
-      );
+    if (ts.isNewExpression(call))
+      return isClassConstructor(call, declaration, 'SupabaseClient');
     return (
       ts.isFunctionDeclaration(declaration) &&
       declaration.name &&
@@ -197,6 +215,10 @@ export const createDatabaseResolver = (
         return literal(expression.arguments?.[0]) === 'public';
       if (declaration && isFactory(expression, declaration))
         return publicOptions(expression.arguments?.[2], bindings);
+      if (declaration && isRestFactory(expression, declaration)) {
+        const options = expression.arguments?.[1];
+        return !options || hasPublicSchemaProperty(options, bindings);
+      }
       const fn = index.resolveFunction(expression.expression);
       if (fn) {
         // parameterへ渡すobjectはwrapper内で変異し得るため、副作用statementを許可しない。
