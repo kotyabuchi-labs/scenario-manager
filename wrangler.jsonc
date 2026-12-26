@@ -6,7 +6,48 @@
   "main": ".open-next/worker.js",
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // 存在しない URL への大量アクセスで課金されないよう、下の一覧に無いパスは Worker を動かさず 404.html を返す。
+    // 画面や API を足したら、ここにも足す（漏れは src/__tests__/workerRoutes.test.ts が検出する）。
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/",
+      "/about",
+      "/api/avatars/*",
+      "/api/feedback/elements/*",
+      "/api/feedback/screenshots/*",
+      "/api/feedback/search",
+      "/api/notifications/summary",
+      "/api/scenarios/*",
+      "/api/sessions/calendar",
+      "/api/sessions/calendar/availability",
+      "/api/sessions/history",
+      "/api/sessions/history/overview",
+      "/api/sessions/search",
+      "/api/sessions/upcoming",
+      "/api/upload",
+      "/auth/callback",
+      "/feedback",
+      "/feedback/*",
+      "/home",
+      "/logout",
+      "/notifications",
+      "/privacy",
+      "/profile",
+      "/recruitments",
+      "/recruitments/*",
+      "/scenarios",
+      "/scenarios/*",
+      "/sessions",
+      "/sessions/*",
+      "/terms",
+      "/users/*",
+      // Next.js が画面とは別に配るもの
+      "/_next/image",
+      "/apple-icon.png",
+      "/manifest.webmanifest",
+      "/robots.txt"
+    ]
   },
   // 同じ IP から 1 分あたり 600 回（Cloudflare の拠点ごと）を超えたら 429 を返す。
   // 携帯回線のように多くの人が 1 つの IP を共有する場合でも、普通に使う範囲では届かない値にしている。
@@ -35,7 +76,9 @@
       "enabled": true,
       "head_sampling_rate": 1,
       "persist": true,
-      "invocation_logs": true
+      // アクセス1件ごとの記録は、大量アクセスのときログの従量課金になり、Workers の支出の上限でも止まらない。
+      // アプリが出すエラー・警告のログは、これを切っても残る。
+      "invocation_logs": false
     },
     "traces": {
       "enabled": false,

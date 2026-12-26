@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- アプリに無い URL のとき、Worker を動かさずに返すページ（wrangler.jsonc の not_found_handling）。
+     アプリの CSS は読めないので、色は src/styles/tokens/ の緑のトーンの値を写している。 -->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ページが見つかりません | シナプレ管理くん</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: oklch(0.913 0.0072 155);
+        color: oklch(0.347 0.0231 155);
+        font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      }
+      main {
+        padding: 24px;
+        text-align: center;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+      }
+      h1 {
+        margin: 16px 0 24px;
+        font-size: 20px;
+      }
+      a {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: oklch(0.42 0.075 155);
+        color: oklch(0.987 0.0017 155);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover {
+        background: oklch(0.37 0.075 155);
+      }
+      a:focus-visible {
+        outline: 2px solid oklch(0.42 0.075 155);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/mascot.png" alt="" />
+      <h1>ページが見つかりません</h1>
+      <a href="/">トップページへ</a>
+    </main>
+  </body>
+</html>
