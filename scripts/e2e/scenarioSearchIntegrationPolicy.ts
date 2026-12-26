@@ -288,6 +288,18 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     outsider: 'outsider',
     'confirmed-player': 'confirmed-player',
   },
+  'session-invite': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-invite-race': { 'creator-only': 'creator-only' },
+  'session-invite-members': { 'creator-only': 'creator-only' },
+  'session-invite-state': { 'creator-only': 'creator-only' },
+  'session-invite-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
   'session-self-confirm-denied': { outsider: 'outsider' },
   'session-review-seats': { 'creator-only': 'creator-only' },
   'session-review-unlimited': { 'creator-only': 'creator-only' },

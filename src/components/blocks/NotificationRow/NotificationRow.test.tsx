@@ -22,6 +22,7 @@ const {
   ScheduleRequestedOnRescheduleWithoutMessage,
   DateConfirmed,
   SessionCancelled,
+  SessionInvited,
   CharacterSheetRequested,
   ActorDeleted,
   FeedbackStatusChanged,
@@ -39,6 +40,22 @@ const readLines = () => {
 };
 
 describe('通知の行の文言', () => {
+  it(
+    '招待の通知は、1行目に「あおいさんから「深海卓」に招待されました」を出し、押すと募集の詳細に移る',
+    { meta: { criteria: ['notifications.display.session-invited'] } },
+    () => {
+      render(<SessionInvited />);
+      expect(readLines()).toEqual({
+        title: 'あおいさんから「深海卓」に招待されました',
+        detail: null,
+      });
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/recruitments/session-link-only',
+      );
+    },
+  );
+
   it('参加申請が届いた通知は、1行目に「ゆずさんが「夜明けのない図書館」に参加を申請しました」を出す', () => {
     render(<ApplicationReceived />);
     expect(readLines().title).toBe(

@@ -218,6 +218,10 @@
       "reason": "所有fixtureと実利用者JWTで日程確定RPCの認可と原子性を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、URL を知っている人だけの募集へ招待できる人と状態、招待の通知が1件に保たれること、参加が変わらないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/__tests__/calendar.integration.test.ts",
       "reason": "既存カレンダー4条件を独立fixtureと利用者JWTで検証し、空結果による偽成功を防ぐ。"
     },

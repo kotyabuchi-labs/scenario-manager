@@ -92,7 +92,7 @@ export const getRecruitmentPreviewNote = (
   const note =
     SESSION_VISIBILITY_NOTES[visibility ?? SessionVisibilities.PUBLIC.value];
   if (visibility === SessionVisibilities.LINK_ONLY.value) {
-    return `${note}作成したあとに、URLを送ってメンバーを誘えます。`;
+    return `${note}作成後に、招待かURLでメンバーを誘えます。`;
   }
   if (hasScenario) return note;
   const listed = 'シナリオを設定すると募集一覧に表示されます。';

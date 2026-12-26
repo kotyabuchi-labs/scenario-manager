@@ -105,6 +105,11 @@ export const memberCandidates = css({
   gap: '1.5',
 });
 
+export const memberCandidates_label = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
 export const memberCandidate = css({
   position: 'relative',
   display: 'flex',
@@ -136,7 +141,7 @@ export const memberSearch_spinner = css({
   animation: 'spin',
 });
 
-export const memberCandidate_radio = css({ srOnly: true });
+export const memberCandidate_input = css({ srOnly: true });
 
 export const memberCandidate_names = css({
   display: 'flex',

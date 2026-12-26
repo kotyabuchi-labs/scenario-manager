@@ -1,17 +1,12 @@
 'use client';
 
-import { useEffect, useId, useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  MagnifyingGlass,
-  SpinnerGap,
-  UserPlus,
-} from '@phosphor-icons/react/ssr';
+import { UserPlus } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { SearchFailure } from '../../../_components/SearchFailure';
 import { useMemberSearch } from '../../../memberSearch/useMemberSearch';
 import { addParticipantAction } from '../../actions';
 import {
@@ -20,7 +15,7 @@ import {
 } from '../../messages';
 import { type AddParticipantValues, addParticipantSchema } from '../../schema';
 import { parseAddParticipantDraft } from '../../sessionFormDrafts';
-import { visuallyHidden } from '../../styles';
+import { getMemberStatusLabel, MemberSearchField } from '../MemberPicker';
 import { getParticipantTypeOptions } from '../participantTypeOptions';
 import * as styles from '../styles';
 import { MemberCandidates } from './MemberCandidates';
@@ -28,11 +23,9 @@ import { MEMBERS_UNKNOWN_OUTCOME } from './unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
-import { FieldError } from '@/components/elements/field-error/field-error';
-import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { RadioGroup } from '@/components/elements/radio-group';
-import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
+import { ParticipantTypes } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
@@ -51,19 +44,6 @@ type AddParticipantDialogProps = {
 
 const NOT_SELECTED: string = '';
 
-/** すでに参加者の一覧にいる利用者の状態。選べるなら null */
-const getStatusLabel = (
-  participants: SessionParticipantView[],
-  targetUserId: string,
-) => {
-  const status = participants.find(
-    ({ userId }) => userId === targetUserId,
-  )?.participantStatus;
-  if (status === ParticipantStatuses.CONFIRMED.value) return '参加中';
-  if (status === ParticipantStatuses.PENDING.value) return '申請中';
-  return null;
-};
-
 /** 主催者が、参加していない利用者を確定した参加者として加えるダイアログと、開くボタン */
 export const AddParticipantDialog = ({
   sessionId,
@@ -72,8 +52,6 @@ export const AddParticipantDialog = ({
   isFull,
 }: AddParticipantDialogProps) => {
   const formId = useId();
-  const queryId = `${formId}-query`;
-  const errorId = `${formId}-user-error`;
   const seatId = `${formId}-seat`;
   const seatFullId = `${formId}-seat-full`;
   const noteId = `${formId}-note`;
@@ -124,9 +102,12 @@ export const AddParticipantDialog = ({
     },
   });
 
-  const candidates = (isNil(restoredUser) ? results : [restoredUser]).map(
-    (user) => ({ user, status: getStatusLabel(participants, user.user_id) }),
-  );
+  const candidates = (
+    isNil(restoredUser) ? (results ?? []) : [restoredUser]
+  ).map((user) => ({
+    user,
+    status: getMemberStatusLabel(participants, user.user_id),
+  }));
   const userId = useWatch({ control, name: 'userId' });
   // 検索の結果が入れ替わって候補から消えた人は、選んでいない扱いにする
   const selectedUser =
@@ -140,12 +121,6 @@ export const AddParticipantDialog = ({
       disabled: isFull && value === ParticipantTypes.PLAYER.value,
     }),
   );
-
-  // 選ばずに追加しようとしたら、選び直せる検索欄へ移す。スマホで知らせが画面の外になるため
-  const userError = errors.userId;
-  useEffect(() => {
-    if (!isNil(userError)) inputRef.current?.focus();
-  }, [userError, inputRef]);
 
   const handleOpenChange = ({ open }: { open: boolean }) => {
     if (open) {
@@ -254,35 +229,17 @@ export const AddParticipantDialog = ({
         className={styles.dialog_form}
         noValidate
       >
-        <div className={styles.dialog_field}>
-          <label htmlFor={queryId} className={styles.dialog_label}>
-            利用者を探す
-          </label>
-          <Input
-            ref={inputRef}
-            id={queryId}
-            size="form"
-            focusStyle="field"
-            value={query}
-            onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder="表示名かユーザーID"
-            autoComplete="off"
-            prefix={<MagnifyingGlass aria-hidden="true" />}
-            suffix={
-              isSearching ? (
-                <SpinnerGap
-                  className={styles.memberSearch_spinner}
-                  aria-hidden="true"
-                />
-              ) : null
-            }
-            aria-busy={isSearching}
-            aria-invalid={!isNil(userError)}
-            aria-describedby={isNil(userError) ? undefined : errorId}
-          />
-          {isNil(failureMessage) ? null : (
-            <SearchFailure message={failureMessage} onRetry={retry} />
-          )}
+        <MemberSearchField
+          inputRef={inputRef}
+          query={query}
+          isSearching={isSearching}
+          hasNoMatch={hasNoMatch}
+          matchCount={candidates.length}
+          failureMessage={failureMessage}
+          error={errors.userId}
+          onQueryChange={handleQueryChange}
+          onRetry={retry}
+        >
           {candidates.length > 0 ? (
             <MemberCandidates
               candidates={candidates}
@@ -290,16 +247,7 @@ export const AddParticipantDialog = ({
               onSelect={handleSelect}
             />
           ) : null}
-          <output className={styles.dialog_note}>
-            {hasNoMatch ? '一致する利用者がいません' : null}
-            {results.length > 0 ? (
-              <span className={visuallyHidden}>
-                候補が{results.length}人います
-              </span>
-            ) : null}
-          </output>
-          <FieldError id={errorId} error={userError} />
-        </div>
+        </MemberSearchField>
         <div className={styles.dialog_field}>
           <span id={seatId} className={styles.dialog_label}>
             参加の枠

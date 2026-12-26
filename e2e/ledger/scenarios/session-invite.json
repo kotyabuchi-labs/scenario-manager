@@ -1,0 +1,257 @@
+[
+  {
+    "scenarioId": "session-invite",
+    "title": "アプリの中での招待の規則",
+    "cases": [
+      {
+        "caseId": "session-invite",
+        "title": "主催者が招待すると、招待された人に通知が1件だけ届き、参加は変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#getInviteCandidatesAction",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_session_invited_user_ids",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.invite.not-participation",
+          "sessions.invite.once",
+          "notifications.create.session-invited"
+        ]
+      },
+      {
+        "caseId": "session-invite-race",
+        "title": "2人の主催者が同時に同じ人を招待しても、届く通知は1件になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.invite.once"]
+      },
+      {
+        "caseId": "session-invite-members",
+        "title": "主催者と、申請中・確定の参加者には届かず、辞退した人には届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "session-invite-state",
+        "title": "URL を知っている人だけの募集中のセッションでなければ、招待を受け付けず、通知は届かない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.invite.recruiting-link-only"]
+      },
+      {
+        "caseId": "session-invite-denied",
+        "title": "主催者でない人は招待できず、招待済みの人も分からない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#getInviteCandidatesAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_session_invited_user_ids",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:invite_to_session",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.invite.not-organizer-denied"]
+      }
+    ]
+  }
+]

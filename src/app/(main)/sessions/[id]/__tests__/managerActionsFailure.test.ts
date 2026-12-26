@@ -7,6 +7,10 @@ import {
   removeParticipantAction,
   rescheduleSessionAction,
 } from '../actions';
+import {
+  getInviteCandidatesAction,
+  inviteToSessionAction,
+} from '../invite/actions';
 
 import { getCurrentUserId } from '@/lib/currentUser';
 import { createDbClient } from '@/lib/supabase/server';
@@ -40,7 +44,10 @@ const MANAGED = [{ keeper_id: null, created_by_id: MANAGER_ID }];
 const failure = () => Response.json({ message: CAUSE }, { status: 500 });
 
 /** 主催者の確認と DB の関数に、決まった応答を返す DB につなぐ。呼ばれたパスを返す。 */
-const connect = (respond: { session: () => Response; rpc: () => Response }) => {
+const connect = (respond: {
+  session: (pathname: string) => Response;
+  rpc: () => Response;
+}) => {
   const paths: string[] = [];
   vi.mocked(createDbClient).mockResolvedValue(
     createClient<Database>('https://db.test', 'key', {
@@ -48,7 +55,9 @@ const connect = (respond: { session: () => Response; rpc: () => Response }) => {
         fetch: async (input) => {
           const { pathname } = new URL(String(input));
           paths.push(pathname.replace('/rest/v1', ''));
-          return pathname.includes('/rpc/') ? respond.rpc() : respond.session();
+          return pathname.includes('/rpc/')
+            ? respond.rpc()
+            : respond.session(pathname);
         },
       },
     }),
@@ -89,7 +98,16 @@ const reschedule = {
   unreadable: null,
 };
 
-type Operation = typeof add | typeof remove | typeof reschedule;
+const invite = {
+  run: () => inviteToSessionAction(SESSION_ID, { userIds: [PARTICIPANT_ID] }),
+  rpc: '/rpc/invite_to_session',
+  done: 1,
+  failed: err({ message: '招待を送れませんでした' }),
+  log: '招待を送る処理のエラー',
+  unreadable: '招待した人数を読めませんでした',
+};
+
+type Operation = typeof add | typeof remove | typeof reschedule | typeof invite;
 
 const expectViewerReason = async ({ run, done }: Operation) => {
   for (const reason of [
@@ -227,5 +245,94 @@ describe('日程の再調整を始められないとき', () => {
       },
     },
     () => expectWriteFailure(reschedule),
+  );
+});
+
+describe('招待を送れないとき', () => {
+  it(
+    '利用者を確認できない理由をそのまま返し、DB の関数を呼ばない',
+    { meta: { commonEvidence: ['session-invite-viewer'] } },
+    () => expectViewerReason(invite),
+  );
+
+  it(
+    '主催者かどうかを確認できなければ、DB の関数を呼ばずに失敗を返し、原因を記録する',
+    { meta: { commonEvidence: ['session-invite-manager-check'] } },
+    () => expectManagerCheck(invite),
+  );
+
+  it(
+    'DB の関数の失敗と読めない応答を成功にせず、内部の文言を出さずに原因を記録する',
+    {
+      meta: {
+        commonEvidence: [
+          'session-invite-write-failure',
+          'invite-to-session-rpc-failure',
+        ],
+      },
+    },
+    () => expectWriteFailure(invite),
+  );
+});
+
+describe('招待の候補を読めないとき', () => {
+  const FAILED = 'フォロー中の人を読み込めませんでした';
+  const run = () => getInviteCandidatesAction(SESSION_ID);
+
+  it(
+    '利用者を確認できない理由ごとに案内を分け、招待済みの人を読まない',
+    { meta: { commonEvidence: ['session-invite-candidates-viewer'] } },
+    async () => {
+      const messages: unknown[] = [];
+      for (const reason of [
+        'unauthenticated',
+        'unregistered',
+        'unavailable',
+      ] as const) {
+        const paths = connect({
+          session: () => Response.json(MANAGED),
+          rpc: () => Response.json([]),
+        });
+        vi.mocked(getCurrentUserId).mockResolvedValue(
+          err({ reason, message: `理由 ${reason}` }),
+        );
+        const result = await run();
+        expect(result).toMatchObject({ success: false });
+        messages.push(!result.success && result.error.message);
+        expect(paths).toEqual([]);
+      }
+      expect(new Set(messages).size).toBe(3);
+    },
+  );
+
+  it(
+    '主催者かどうか・フォロー中の人・招待済みの人を読めなければ、空の候補ではなく失敗を返し、内部の文言を出さずに原因を記録する',
+    {
+      meta: {
+        commonEvidence: [
+          'session-invite-candidates-failure',
+          'session-invited-user-ids-rpc-failure',
+        ],
+      },
+    },
+    async () => {
+      const invited = () => Response.json([]);
+      const tables = (follows: () => Response) => (pathname: string) =>
+        pathname.endsWith('/user_follows') ? follows() : Response.json(MANAGED);
+      for (const { log, ...respond } of [
+        { session: failure, rpc: invited, log: CAUSE },
+        {
+          session: tables(failure),
+          rpc: invited,
+          log: 'フォロー中の取得に失敗しました',
+        },
+        { session: tables(() => Response.json([])), rpc: failure, log: CAUSE },
+      ]) {
+        logError.mockClear();
+        connect(respond);
+        expect(await run()).toEqual(err({ message: FAILED }));
+        expect(logError).toHaveBeenCalledWith(expect.stringContaining(log));
+      }
+    },
   );
 });

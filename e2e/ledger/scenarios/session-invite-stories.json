@@ -1,0 +1,113 @@
+[
+  {
+    "scenarioId": "session-invite-stories",
+    "title": "招待のダイアログの操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-invite",
+        "title": "主催者は「招待を送る」から、フォロー中の人や探した人を選んで招待できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-invite-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:5905a03756f8bde8f7afbce01043bb37e4adb4d1c3a4c50ac62ed2e4aca6693a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3d784d3bde61579ef586223feca521038af4d0da75570f66832e8d605b18783c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fdaddc18b79a59c3b8e0779174fbc912a9de429cf6847c7528702dfc1c1953d0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e932e5d315795f4b546064f9ba64aacbf50a2252ef416be0140c1cab016140e7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b949e6df69dd00189fc29c4eeedda41c2b6844d7d46d52e6e7312c4fd0db14fc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d550dcbf1f4ae79bb1145951380f35aac3f8d8255762125908d074f88591b5d9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c6ede4c4ef94485c38037b7d93c84e07f236fbcc4f8a06f0c0f9735498ed6ccf",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-session-invite-load-failed",
+        "title": "招待の候補を読み込めないとき、「再試行」で読み込み直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-invite-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "invite-load-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:ce631a59ae6403cf88d9492af4b528acc1c8c7e1ab823b73cdba8952586845a3",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-session-invite-search-failed",
+        "title": "招待する人の検索に失敗したとき、「再試行」で同じ名前で探し直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-invite-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "invite-search-failed-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:e8296ea18e9784e07659092a9bb79e083342394b28982af4705eef71ae0a06ce",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

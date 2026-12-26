@@ -8,7 +8,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Sessions/詳細/Components/InviteCard',
   component: InviteCard,
-  args: { sessionId: mockSession.gameSessionId },
+  args: {
+    sessionId: mockSession.gameSessionId,
+    participants: mockSession.participants,
+    organizerIds: [mockSession.creator.userId],
+  },
 } satisfies Meta<typeof InviteCard>;
 
 export default meta;
