@@ -952,6 +952,7 @@ describe('セッションの進行と操作の表示', () => {
         expect(await menuItems()).toEqual([
           ...(isAdjusting ? ['スケジュールを提出'] : []),
           '募集を再開する',
+          ...(isAdjusting ? [] : ['日程を再調整する']),
           'セッションを取り消す',
         ]);
       }

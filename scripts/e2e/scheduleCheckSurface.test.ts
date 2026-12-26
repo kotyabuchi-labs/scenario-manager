@@ -175,12 +175,17 @@ export default function FeedbackPage() { return <VoteButton /> }`,
     aspect: 'render',
     layer: 'browser',
   }));
-  // 提出の case は、確定の case と同じ対象を別の実行条件で確かめる
-  const submit = value.ledger.scenarios
+  // 提出と再調整の case は、確定の case と同じ対象を別の実行条件で確かめる
+  const roundTrips = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
-    .find(({ caseId }) => caseId === 'schedule-submit-persist');
-  if (!submit) throw new Error('スケジュールの提出のfixtureがありません');
-  submit.checks = confirm.checks;
+    .filter(({ caseId }) =>
+      ['schedule-submit-persist', 'session-reschedule-persist'].includes(
+        caseId,
+      ),
+    );
+  if (roundTrips.length !== 2)
+    throw new Error('スケジュールの提出と再調整のfixtureがありません');
+  for (const roundTrip of roundTrips) roundTrip.checks = confirm.checks;
   value.ledger.profiles = [
     {
       id: 'isolated',
@@ -231,7 +236,10 @@ export default function FeedbackPage() { return <VoteButton /> }`,
           basis: ['docs/fixture.md'],
           executions:
             item === confirm
-              ? [...item.executions, ...submit.executions]
+              ? [
+                  ...item.executions,
+                  ...roundTrips.flatMap(({ executions }) => executions),
+                ]
               : item.executions,
         },
       ],
@@ -305,7 +313,7 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   ).toHaveLength(3);
   expect(
     rawIssues.filter(({ code }) => code === 'UNEXPECTED_CHECK'),
-  ).toHaveLength(14);
+  ).toHaveLength(18);
   vi.mocked(discover).mockResolvedValue(value.discovery);
   const build = inventoryModule.buildInventory;
   vi.spyOn(inventoryModule, 'buildInventory').mockImplementation((...args) =>

@@ -85,6 +85,21 @@ export const getConfirmedTimeBlocks = <T>(
   blocks: T[],
 ): T[] => (schedulePhase === SchedulePhases.ADJUSTING.value ? [] : blocks);
 
+/**
+ * 日程を決めたときに選んだ、これから開く日程のブロックを返す。
+ * 再調整のときに残した「実際に遊んだ日」は、決め直した時点で始まっているので除く。すべて始まっていれば、そのまま返す。
+ */
+export const getNewlyConfirmedTimeBlocks = <T extends Pick<Block, 'startAt'>>(
+  blocks: T[],
+  confirmedAt: string,
+): T[] => {
+  const confirmedTime = Date.parse(withUtcOffsetFallback(confirmedAt));
+  const newlyConfirmed = blocks.filter(
+    ({ startAt }) => Date.parse(startAt) > confirmedTime,
+  );
+  return newlyConfirmed.length > 0 ? newlyConfirmed : blocks;
+};
+
 /** RLSで読める確定ブロックを優先し、読めない場合は既存summaryを使う。 */
 export const toSessionSchedule = (
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
@@ -207,5 +222,9 @@ export const formatSessionTime = ({
   if (!startTime && !endTime) return '';
   return `${startTime ?? ''}〜${endDate ? `${formatSessionDate(endDate)} ` : ''}${endTime ?? ''}`;
 };
+
+/** 日程を「12月7日（土）19:00〜22:00」形式にする。 */
+export const formatSessionSchedule = (schedule: SessionScheduleRow): string =>
+  `${formatSessionDateLong(schedule.date)}${formatSessionTime(schedule)}`;
 
 export type { SessionScheduleRow };

@@ -4954,5 +4954,260 @@
         ]
       }
     ]
+  },
+  {
+    "target": "surface:dfa88017504d2b6ab7401e5e0c2998241def79c874c5c798822d868f7ba76a88",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:7c5bc326b484aadbd24379e71ff687ca979a88756a5fc3d016672ed5485f3043",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:80e157859f33023f7084b7b11d7efe838b3e23a7c728b64b9bb8f660bd78a088",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:343c7128128a522150593b4de111e54977e872098f87c4c52e36dc82813dc8be",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:7b74b4adcbc45549ada3a7888b63f7bb32f226bdf7e880a50feadd06fe3035a9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "日程の再調整を始める操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-reschedule-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "日程の再調整を始める操作に失敗しても、ダイアログは開いたまま、入力が残る",
+            "evidence": [
+              {
+                "unit": "session-reschedule-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/sessionActionsModel.ts"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-reschedule-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして日程を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-reschedule-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/sessionActionsModel.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:bd4ebe376c5603f79536a0a7d6cb70e25c04badc1d33163669489d9a44d70472",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:061e71849ae8a98c5639171eddfa359ebdc0c824760bce4cdd215923ccd7472c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:55a638a583ad8d5d6cdb156b888aa930767a6be6fbd4745ef13d757491f37542",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:f0c0a8c36a02b59009dea1717186b096088e75f180fc66a38ddbb70f647fcd92",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:671194a0211d4eabe2f2fec8c67c56f8cab583c2d24052f4c03e20837430d2dc",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンによる固定の更新で、入力フォームの送信を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      }
+    ]
   }
 ]

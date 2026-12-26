@@ -6090,6 +6090,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/session-reschedule.spec.ts",
+      "titlePath": [
+        "日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-reschedule.spec.ts\",[\"日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "aa775169eccf7ff70072902169fe9a2b1f0078d595129373e4c61903be44cc32",
+      "serialGroup": null,
+      "caseId": "session-reschedule-persist",
+      "variant": "reschedule",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/discord-dm-prompt.spec.ts",
       "titlePath": [
         "未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない"
@@ -6699,6 +6716,23 @@
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-reschedule.spec.ts",
+      "titlePath": [
+        "日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-reschedule.spec.ts\",[\"日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "aa775169eccf7ff70072902169fe9a2b1f0078d595129373e4c61903be44cc32",
+      "serialGroup": null,
+      "caseId": "session-reschedule-persist",
+      "variant": "reschedule",
       "binding": "main"
     },
     {
@@ -10322,6 +10356,23 @@
       "serialGroup": null,
       "caseId": "storybook-session-schedule-four-time-forms",
       "variant": "multiple-dates",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-reschedule.spec.ts",
+      "titlePath": [
+        "主催者はセッションの操作のメニューから、遊んだ日を選んで日程の再調整を始められる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-reschedule.spec.ts\",[\"主催者はセッションの操作のメニューから、遊んだ日を選んで日程の再調整を始められる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9512e6579cff5c72421b843ddae95ebb1bcf544263c6a6eb243a4166c1d6c058",
+      "serialGroup": null,
+      "caseId": "storybook-session-reschedule",
+      "variant": "manager-1920",
       "binding": "main"
     },
     {

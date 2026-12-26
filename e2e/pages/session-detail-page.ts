@@ -165,6 +165,25 @@ export class SessionDetailPage extends BasePage {
     await expect(dialog).toBeHidden();
   }
 
+  /** 「セッションの操作」のメニューから、メッセージを添えて日程の再調整を始める */
+  async reschedule(message: string) {
+    await this.clickMoreActionsMenu();
+    await this.page
+      .getByRole('menuitem', { name: '日程を再調整する', exact: true })
+      .click();
+    const dialog = this.page.getByRole('dialog', {
+      name: '日程の再調整',
+      exact: true,
+    });
+    await dialog
+      .getByRole('textbox', { name: '参加者へのメッセージ', exact: true })
+      .fill(message);
+    await dialog
+      .getByRole('button', { name: '再調整を始める', exact: true })
+      .click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 参加者のカード */
   participantCard(name: string) {
     return this.participantsSection.getByRole('listitem').filter({

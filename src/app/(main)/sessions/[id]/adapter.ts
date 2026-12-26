@@ -20,6 +20,7 @@ import { getAppLogger } from '@/lib/logger';
 import {
   formatSessionDateLong,
   getFirstSessionSchedule,
+  getNewlyConfirmedTimeBlocks,
   withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
@@ -292,7 +293,10 @@ export const buildSessionTimeline = (
     !isNil(session.scheduleConfirmedAt)
   ) {
     const schedule = getFirstSessionSchedule(
-      session.scheduleTimeBlocks,
+      getNewlyConfirmedTimeBlocks(
+        session.scheduleTimeBlocks,
+        session.scheduleConfirmedAt,
+      ),
       session.scheduleDate,
     );
     if (schedule) {

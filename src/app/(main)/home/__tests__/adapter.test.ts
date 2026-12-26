@@ -241,6 +241,47 @@ describe('getHomeTodos', () => {
     });
   });
 
+  it(
+    '再調整中に、前に提出した時間帯がすべて過ぎている人には、提出待ちとして返す',
+    { meta: { criteria: ['sessions.schedule.reschedule.home-todo'] } },
+    async () => {
+      const rescheduledAt = '2026-11-02T00:00:00Z';
+      const past = '2000-01-01T00:00:00Z';
+      const future = '2999-01-01T00:00:00Z';
+      const submissions = [
+        { id: 'past', rescheduled: rescheduledAt, end: past },
+        { id: 'future', rescheduled: rescheduledAt, end: future },
+        { id: 'first-time', rescheduled: null, end: past },
+      ];
+      mockDbFetch().mockImplementation(async (request) => {
+        const query = new URL(String(request)).searchParams;
+        switch (queryKind(query)) {
+          case 'participating':
+            return Response.json(submissions.map(({ id }) => session(id)));
+          case 'submitted':
+            // 1件だけ取るので、いちばん遅く終わる時間帯で決める
+            expect(query.get('submission.order')).toBe('end_at.desc');
+            return Response.json(
+              submissions.map(({ id, rescheduled, end }) => ({
+                game_session_id: id,
+                rescheduled_at: rescheduled,
+                submission: [{ end_at: end }],
+              })),
+            );
+          default:
+            return Response.json([]);
+        }
+      });
+
+      expect(await getHomeTodos('viewer')).toEqual({
+        success: true,
+        data: [
+          { kind: 'availability', gameSessionId: 'past', sessionName: 'past' },
+        ],
+      });
+    },
+  );
+
   it.each([
     'applications',
     'hosted',

@@ -5,15 +5,48 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "主催者（作成者とGM）が、日程が確定済みの募集中・準備中・進行中のセッションで再調整を始めると、残すと選んだ過ぎた日程を除いて確定した日程が無くなり、日程の調整中に戻る。進行中は準備中になり、ほかのフェーズは変わらない。提出済みのスケジュールと参加者は変わらず、操作した人を除く確定した参加者に、前後の空白を除いたメッセージ（空なら無し）の付いた通知が1件ずつできる。残した日程の開始時刻が過ぎていても、確定し直すまで進行中にならない。再調整の前から開いていた確定画面の保存は競合として受け付けない。",
+        "layers": ["browser", "integration"],
+        "expectation": "主催者（作成者とGM）が、日程が確定済みの募集中・準備中・進行中のセッションで再調整を始めると、残すと選んだ過ぎた日程を除いて確定した日程が無くなり、日程の調整中に戻る。進行中は準備中になり、ほかのフェーズは変わらない。提出済みのスケジュールと参加者は変わらず、操作した人を除く確定した参加者に、前後の空白を除いたメッセージ（空なら無し）の付いた通知が1件ずつできる。残した日程の開始時刻が過ぎていても、確定し直すまで進行中にならない。再調整の前から開いていた確定画面の保存は競合として受け付けない。画面では、参加者の提出画面が開けるようになって前の時間帯が残り、直して保存すると、その時間から主催者の候補が作られて確定し直せる。",
         "basis": [
           ".claude/requirements/requirements-sessions-schedule.md",
           "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
           "supabase/migrations/20261226101000_reschedule_session.sql",
-          ".claude/requirements/requirements-notifications.md"
+          ".claude/requirements/requirements-notifications.md",
+          "e2e/isolated/session-reschedule.spec.ts"
         ],
         "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "reschedule",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "reschedule",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
           {
             "profile": "integration",
             "project": "integration",

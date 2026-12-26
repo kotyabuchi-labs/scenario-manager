@@ -31,7 +31,8 @@ type SessionActionDescriptor = {
     | 'cancelSession'
     | 'complete'
     | 'closeRecruiting'
-    | 'reopenRecruiting';
+    | 'reopenRecruiting'
+    | 'reschedule';
   href?: Route<string>;
 };
 
@@ -129,6 +130,18 @@ const getManagerActions = (
       icon: 'check-circle',
       variant: 'primary',
       dialog: 'complete',
+    });
+  }
+
+  if (schedulePhase === SchedulePhases.CONFIRMED.value) {
+    actions.push({
+      id: 'reschedule',
+      placement: 'menu',
+      type: 'button',
+      label: '日程を再調整する',
+      icon: 'calendar',
+      variant: 'secondary',
+      dialog: 'reschedule',
     });
   }
 

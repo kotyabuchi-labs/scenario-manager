@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   calcTotalTimeBlockMinutes,
+  clipToFutureTimeBlocks,
   formatMinutesLabel,
+  getUpcomingTimeBlocks,
   hasThirtyMinuteBoundary,
   isOverlappingTimeBlock,
   isSameTimeBlock,
@@ -92,5 +94,28 @@ describe('formatMinutesLabel', () => {
 
   it('小数は切り捨てる', () => {
     expect(formatMinutesLabel(90.7)).toBe('1時間30分');
+  });
+
+  it('終わった時間帯を除き、途中のものは次の30分の区切りから使えるようにする', () => {
+    vi.useFakeTimers({ now: new Date('2026-03-01T12:10:00.000Z') });
+    try {
+      const block = (startAt: string, endAt: string) => ({
+        startAt: `2026-03-01T${startAt}:00.000Z`,
+        endAt: `2026-03-01T${endAt}:00.000Z`,
+      });
+      const ended = block('10:00', '12:00');
+      const almostEnded = block('10:00', '12:30');
+      const started = block('11:00', '14:00');
+      const later = block('15:00', '18:00');
+      const all = [ended, almostEnded, started, later];
+
+      expect(getUpcomingTimeBlocks(all)).toEqual([almostEnded, started, later]);
+      expect(clipToFutureTimeBlocks(all)).toEqual([
+        block('12:30', '14:00'),
+        later,
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

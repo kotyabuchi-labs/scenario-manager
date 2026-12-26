@@ -639,10 +639,7 @@ describe('日程の確定画面の操作', () => {
   it('過ぎた時間帯は理由を出して加えず、確定済みのものは外しても戻せる', async () => {
     const user = userEvent.setup();
     await open({
-      submissions: submittedByAll(
-        ['12-09T19:00', '12-09T22:00'],
-        ['12-08T19:00', '12-08T22:00'],
-      ),
+      submissions: submittedByAll(['12-10T13:00', '12-10T16:00']),
       confirmed: [['12-09T19:00', '12-09T22:00']],
     });
 
@@ -650,21 +647,26 @@ describe('日程の確定画面の操作', () => {
     expect((await region('日程を追加').findByRole('alert')).textContent).toBe(
       '過ぎた時間帯は追加できません',
     );
-    // 理由は、押した候補の行に出る
-    const past = candidate('12/8 (火) 19:00〜22:00');
-    await user.click(past);
+    // 画面を開いている間に始まった候補。理由は、押した候補の行に出る
+    vi.setSystemTime(new Date('2026-12-10T13:10+09:00'));
+    const started = candidate('12/10 (木) 13:00〜16:00');
+    await user.click(started);
     expect(recommendations().getByRole('alert').textContent).toBe(
       '過ぎた時間帯は追加できません',
     );
-    expect(past.closest('li')).toContainElement(
+    expect(started.closest('li')).toContainElement(
       recommendations().getByRole('alert'),
     );
     expect(selected()).toEqual(['12/9 (水) 19:00から22:00']);
 
-    await user.click(candidate('12/9 (水) 19:00〜22:00'));
+    await user.click(
+      region('選択中の日程').getByRole('button', { name: /を削除$/ }),
+    );
     expect(selected()).toEqual([]);
-    await user.click(candidate('12/9 (水) 19:00〜22:00'));
-    expect(selected()).toEqual(['12/9 (水) 19:00から22:00']);
+    await addTimeBlock('12-09T19:00', '12-09T22:00');
+    await waitFor(() =>
+      expect(selected()).toEqual(['12/9 (水) 19:00から22:00']),
+    );
   });
 });
 
@@ -920,4 +922,57 @@ describe('おすすめ候補の並び', () => {
       expect(candidate(night, midnight)).not.toHaveTextContent('同日で完結');
     },
   );
+});
+
+describe('日程の再調整中の確定画面', () => {
+  it(
+    '遊んだ日程として残した日程が、選択中の日程に入っている',
+    { meta: { criteria: ['sessions.schedule.reschedule.played-preselected'] } },
+    async () => {
+      await open({
+        isRescheduling: true,
+        confirmed: [['12-05T19:00', '12-05T22:00']],
+        submissions: submittedByAll(['12-19T19:00', '12-19T22:00']),
+      });
+
+      expect(selected()).toEqual(['12/5 (土) 19:00から22:00']);
+      // 過ぎた日ではなく、これから決める日を選んだ状態で開く
+      await waitFor(() =>
+        expect(region('日程を追加').getByLabelText('開始')).toHaveDisplayValue(
+          /^2026-12-19T/,
+        ),
+      );
+    },
+  );
+
+  it('遊んだ日だけが残り、おすすめ候補が無ければ、今日を選んだ状態で開く', async () => {
+    await open({
+      isRescheduling: true,
+      confirmed: [['12-05T19:00', '12-05T22:00']],
+      submissions: submittedByAll(['12-05T19:00', '12-05T22:00']),
+    });
+
+    await waitFor(() =>
+      expect(region('日程を追加').getByLabelText('開始')).toHaveDisplayValue(
+        /^2026-12-10T/,
+      ),
+    );
+  });
+
+  it('おすすめ候補に、過ぎた時間を含めない', async () => {
+    vi.setSystemTime(new Date('2026-12-10T12:10+09:00'));
+    await open({
+      submissions: submittedByAll(
+        ['12-09T19:00', '12-09T22:00'],
+        // いま続いている時間帯は、次の区切りから使える
+        ['12-10T11:00', '12-10T16:00'],
+        ['12-19T19:00', '12-19T22:00'],
+      ),
+    });
+
+    const times = candidateTimes();
+    expect(times).toContain('12/10 (木) 12:30〜16:00');
+    expect(times).toContain('12/19 (土) 19:00〜22:00');
+    expect(times.join()).not.toMatch(/12\/9|11:00/);
+  });
 });

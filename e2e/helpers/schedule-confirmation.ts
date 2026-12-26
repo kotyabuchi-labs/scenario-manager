@@ -51,7 +51,7 @@ const scheduleDateLabel = (iso: string, spaced: boolean) => {
   return `${month}/${day}${spaced ? ' ' : ''}(${weekday})`;
 };
 
-const scheduleTimeLabel = (
+export const scheduleTimeLabel = (
   block: AvailabilityTimeBlockInput,
   spaced: boolean,
 ) => {

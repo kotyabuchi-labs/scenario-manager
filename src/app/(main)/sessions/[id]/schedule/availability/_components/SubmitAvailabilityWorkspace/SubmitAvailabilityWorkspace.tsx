@@ -21,6 +21,7 @@ import { useTimeBlocksDraft } from '../useTimeBlocksDraft';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import {
+  getUpcomingTimeBlocks,
   hasNewPastTimeBlock,
   isOverlappingTimeBlock,
   isSameTimeBlock,
@@ -102,11 +103,10 @@ export const SubmitAvailabilityWorkspace = ({
   const [draftTimeBlocks, setDraftTimeBlocks] = useState(
     savedSchedule.timeBlocks,
   );
-  const [selectedDate, setSelectedDate] = useState(() =>
-    savedSchedule.timeBlocks[0]
-      ? new Date(savedSchedule.timeBlocks[0].startAt)
-      : new Date(),
-  );
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const [upcoming] = getUpcomingTimeBlocks(savedSchedule.timeBlocks);
+    return isNil(upcoming) ? new Date() : new Date(upcoming.startAt);
+  });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
   const [isPending, startTransition] = useTransition();
@@ -123,8 +123,8 @@ export const SubmitAvailabilityWorkspace = ({
       parse: parseAvailabilityDraft,
       onRestore: (timeBlocks) => {
         setDraftTimeBlocks(timeBlocks);
-        const [first] = timeBlocks;
-        if (!isNil(first)) setSelectedDate(new Date(first.startAt));
+        const [upcoming] = getUpcomingTimeBlocks(timeBlocks);
+        if (!isNil(upcoming)) setSelectedDate(new Date(upcoming.startAt));
       },
     });
   // 保存に失敗すると変更が残るので、応答を待つ間も離れる前に確かめる

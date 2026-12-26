@@ -74,6 +74,31 @@ export const hasNewPastTimeBlock = (
   );
 };
 
+/** 終わっていない時間帯だけを返す。 */
+export const getUpcomingTimeBlocks = <T extends TimeBlockLike>(
+  timeBlocks: readonly T[],
+): T[] => {
+  const now = Date.now();
+  return timeBlocks.filter((block) => parseTime(block.endAt) > now);
+};
+
+/**
+ * これから使える部分だけを返す。
+ * 途中まで過ぎた時間帯は、次の30分の区切りから始まるように縮める。
+ */
+export const clipToFutureTimeBlocks = <T extends TimeBlockLike>(
+  timeBlocks: readonly T[],
+): T[] => {
+  const earliest = normalizeToThirtyMinutes(new Date().toISOString(), 'ceil');
+  return timeBlocks
+    .filter((block) => parseTime(block.endAt) > parseTime(earliest))
+    .map((block) =>
+      parseTime(block.startAt) < parseTime(earliest)
+        ? { ...block, startAt: earliest }
+        : block,
+    );
+};
+
 export const isOverlappingTimeBlock = (
   a: TimeBlockLike,
   b: TimeBlockLike,

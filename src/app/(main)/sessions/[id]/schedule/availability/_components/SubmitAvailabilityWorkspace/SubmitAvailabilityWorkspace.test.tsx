@@ -87,6 +87,7 @@ const workspaceData: AvailabilityWorkspaceData = {
   sessionId,
   sessionName: '月の裏側',
   minPlaytimeMinutes: 180,
+  isRescheduling: false,
   currentUserId: myId,
   members: [me, host, player, spectator, unsubmitted],
   myAvailabilityTimeBlocks: [makeRow(myBlock)],

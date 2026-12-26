@@ -70,6 +70,7 @@ const makeWorkspaceData = ({
     sessionId,
     sessionName: '深海卓 第2回',
     minPlaytimeMinutes: MIN_PLAYTIME_MINUTES,
+    isRescheduling: false,
     currentUserId: hostUserId,
     members: buildScheduleMembers({
       participants: [

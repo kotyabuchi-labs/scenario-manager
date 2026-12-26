@@ -7,8 +7,7 @@ import { SeatMeter } from './SeatMeter';
 import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Card } from '@/components/elements/card/card';
 import {
-  formatSessionDateLong,
-  formatSessionTime,
+  formatSessionSchedule,
   toSessionSchedule,
 } from '@/lib/sessionSchedule';
 
@@ -40,9 +39,7 @@ export const SessionSummaryCard = ({
           {summary.sessionName}
         </h2>
         <p className={styles.summary_date}>
-          {isNil(schedule)
-            ? '日程は未定です'
-            : `${formatSessionDateLong(schedule.date)}${formatSessionTime(schedule)}`}
+          {isNil(schedule) ? '日程は未定です' : formatSessionSchedule(schedule)}
         </p>
         <SeatMeter max={summary.maxParticipantCount} occupied={occupied} />
         <p className={styles.summary_spectators}>観戦者 {spectatorCount}人</p>

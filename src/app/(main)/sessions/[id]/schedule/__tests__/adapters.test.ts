@@ -97,6 +97,9 @@ const mockScheduleQueries = (includeUnsubmitted = true) => {
 
 beforeEach(() => {
   createDbClient.mockReset();
+  // どの時間帯もこれからになる日
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-01T00:00Z') });
+  return () => vi.useRealTimers();
 });
 
 describe('スケジュールの提出画面のデータ取得', () => {

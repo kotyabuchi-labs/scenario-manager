@@ -146,6 +146,8 @@ export class ScheduleConfirmPage extends BasePage {
 
   /** モバイルでは候補のシートを開いてから、選択した日程を読む。 */
   private async withCandidates(check: () => Promise<void>) {
+    // 読み込み中はシートを開くボタンがまだ無く、PC の画面と取り違える
+    await expect(this.actionBar).toBeVisible();
     if (!(await this.candidatesToggle.isVisible())) {
       await check();
       return;

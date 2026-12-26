@@ -1,0 +1,287 @@
+'use client';
+
+import { useId, useRef, useState, useTransition } from 'react';
+import { useController, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CalendarBlank } from '@phosphor-icons/react/ssr';
+import { useRouter } from 'next/navigation';
+import { partition } from 'ramda';
+
+import { rescheduleSessionAction } from '../actions';
+import { RESCHEDULE_FAILED_MESSAGE } from '../messages';
+import {
+  ORGANIZER_MESSAGE_MAX_LENGTH,
+  type RescheduleValues,
+  rescheduleSchema,
+} from '../schema';
+import { parseRescheduleDraft } from '../sessionFormDrafts';
+import * as styles from './styles';
+
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { Button } from '@/components/elements/button/button';
+import { Checkbox } from '@/components/elements/checkbox/checkbox';
+import { FieldError } from '@/components/elements/field-error/field-error';
+import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
+import {
+  formatSessionSchedule,
+  toSessionSchedule,
+} from '@/lib/sessionSchedule';
+
+import type { SessionDetailView } from '../../interface';
+
+const SCHEDULE_UNKNOWN_OUTCOME =
+  '結果を確認できませんでした。ページを再読み込みして、日程を確かめてください';
+
+type RescheduleDialogProps = {
+  sessionId: string;
+  /** 確定している日程 */
+  timeBlocks: SessionDetailView['scheduleTimeBlocks'];
+  /** 日程の行が無いセッションで表示する開催日 */
+  scheduleDate: SessionDetailView['scheduleDate'];
+  open: boolean;
+  onOpenChange: (details: { open: boolean }) => void;
+};
+
+const toScheduleLabels = (
+  timeBlocks: RescheduleDialogProps['timeBlocks'],
+  scheduleDate: RescheduleDialogProps['scheduleDate'],
+) => toSessionSchedule(timeBlocks, scheduleDate).map(formatSessionSchedule);
+
+/** 主催者が確定した日程を取り消し、参加者にスケジュールの見直しを頼むダイアログ */
+export const RescheduleDialog = ({
+  sessionId,
+  timeBlocks,
+  scheduleDate,
+  open,
+  onOpenChange,
+}: RescheduleDialogProps) => {
+  const formId = useId();
+  const messageId = `${formId}-message`;
+  const countId = `${messageId}-count`;
+  const errorId = `${messageId}-error`;
+  const noteId = `${formId}-note`;
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const router = useRouter();
+  const { addMessage } = useSystemMessageActions();
+  const [isPending, startTransition] = useTransition();
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<RescheduleValues>({
+    resolver: zodResolver(rescheduleSchema),
+    defaultValues: { keptTimeBlockIds: [], message: '' },
+  });
+  const { field: keptField } = useController({
+    control,
+    name: 'keptTimeBlockIds',
+  });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-reschedule:${sessionId}`,
+    parse: parseRescheduleDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
+
+  const { ref: registerMessageRef, ...messageField } = register('message');
+  const messageLength = useWatch({ control, name: 'message' }).length;
+
+  const now = Date.now();
+  const [startedBlocks, upcomingBlocks] = partition(
+    ({ startAt }) => Date.parse(startAt) <= now,
+    timeBlocks,
+  );
+  const hasStarted = startedBlocks.length > 0;
+  const cancelledLabels = toScheduleLabels(
+    upcomingBlocks,
+    hasStarted ? null : scheduleDate,
+  );
+
+  const handleClose = () => {
+    if (isPending) return;
+    onOpenChange({ open: false });
+  };
+
+  const handleExitComplete = () => {
+    reset();
+    setServerError(null);
+  };
+
+  const onSubmit = (data: RescheduleValues) => {
+    if (isPending) return;
+    setServerError(null);
+
+    startTransition(async () => {
+      try {
+        const result = await rescheduleSessionAction(sessionId, {
+          ...data,
+          // 入力を戻すまでの間に無くなった日程は、画面で外せないので送らない
+          keptTimeBlockIds: data.keptTimeBlockIds.filter((id) =>
+            startedBlocks.some(
+              ({ gameScheduleTimeBlockId }) => gameScheduleTimeBlockId === id,
+            ),
+          ),
+        });
+
+        if (!result.success && isLoginExpired(result.error)) {
+          keepDraftForLogin(RESCHEDULE_FAILED_MESSAGE, data);
+          return;
+        }
+        if (!result.success) {
+          setServerError(result.error.message);
+          return;
+        }
+
+        removeDraft();
+        markSessionListsDirty();
+        onOpenChange({ open: false });
+        addMessage('success', '日程の再調整を始めました');
+        router.refresh();
+      } catch {
+        setServerError(SCHEDULE_UNKNOWN_OUTCOME);
+      }
+    });
+  };
+
+  const footer = (
+    <>
+      <ModalDismissButton onClick={handleClose} disabled={isPending}>
+        キャンセル
+      </ModalDismissButton>
+      <Button
+        type="submit"
+        status="danger"
+        size="md"
+        loading={isPending}
+        loadingText="再調整を始めています..."
+        form={formId}
+        aria-describedby={noteId}
+      >
+        再調整を始める
+      </Button>
+    </>
+  );
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(details) => {
+        if (!details.open) handleClose();
+      }}
+      onExitComplete={handleExitComplete}
+      title="日程の再調整"
+      size="md"
+      dismissible={!isPending}
+      // 遊んだ日を選ぶ欄があるときは、読み飛ばさないよう先頭から始める
+      initialFocus={() => (hasStarted ? null : messageRef.current)}
+      alert={serverError}
+      footer={footer}
+    >
+      <form
+        id={formId}
+        onSubmit={handleSubmit(onSubmit)}
+        className={styles.dialog_form}
+        noValidate
+      >
+        {cancelledLabels.length > 0 ? (
+          <div className={styles.dialog_field}>
+            <h3 className={styles.dialog_label}>取り消す日程</h3>
+            <ul className={styles.reschedule_dates}>
+              {cancelledLabels.map((label) => (
+                <li key={label} className={styles.reschedule_date}>
+                  <CalendarBlank
+                    size={18}
+                    className={styles.reschedule_dateIcon}
+                    aria-hidden
+                  />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {hasStarted ? (
+          <fieldset
+            className={styles.reschedule_played}
+            aria-describedby={noteId}
+          >
+            <legend className={styles.dialog_label}>実際に遊んだ日</legend>
+            {startedBlocks.map((block) => {
+              const id = block.gameScheduleTimeBlockId;
+              return (
+                <Checkbox
+                  key={id}
+                  variant="card"
+                  checked={keptField.value.includes(id)}
+                  disabled={isPending}
+                  onCheckedChange={({ checked }) =>
+                    keptField.onChange(
+                      checked === true
+                        ? [...keptField.value, id]
+                        : keptField.value.filter((kept) => kept !== id),
+                    )
+                  }
+                >
+                  {toScheduleLabels([block], null).join('')}
+                </Checkbox>
+              );
+            })}
+          </fieldset>
+        ) : null}
+        <div className={styles.dialog_field}>
+          <label htmlFor={messageId} className={styles.dialog_label}>
+            参加者へのメッセージ
+            <span className={styles.optionalBadge} aria-hidden>
+              任意
+            </span>
+          </label>
+          <Textarea
+            id={messageId}
+            {...messageField}
+            ref={(node) => {
+              messageRef.current = node;
+              registerMessageRef(node);
+            }}
+            placeholder={
+              hasStarted
+                ? '例: 人数が揃わなかったため、別の日に延期します'
+                : '例: 体調不良のため、別の日に変更させてください'
+            }
+            rows={3}
+            maxLength={ORGANIZER_MESSAGE_MAX_LENGTH}
+            readOnly={isPending}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={
+              errors.message ? `${countId} ${errorId}` : countId
+            }
+          />
+          <p id={countId} className={styles.charCount()}>
+            {messageLength} / {ORGANIZER_MESSAGE_MAX_LENGTH}文字
+          </p>
+          {errors.message ? (
+            <div id={errorId}>
+              <FieldError error={errors.message} />
+            </div>
+          ) : null}
+        </div>
+        <p id={noteId} className={styles.dialog_note}>
+          {hasStarted
+            ? '選ばなかった日程は取り消され、提出済みのスケジュールは残ります。'
+            : '提出済みのスケジュールを残したまま、参加者に見直しを依頼します。'}
+        </p>
+      </form>
+    </Modal>
+  );
+};
+
+export type { RescheduleDialogProps };

@@ -315,6 +315,61 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.schedule.access.reschedule-manager-only"]
+      },
+      {
+        "caseId": "session-reschedule-persist",
+        "title": "日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "schedule",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#rescheduleSessionAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "reschedule",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "reschedule",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.schedule.reschedule.start",
+          "sessions.schedule.reschedule.keep-submissions",
+          "sessions.schedule.reschedule.candidates"
+        ]
       }
     ]
   }

@@ -168,7 +168,7 @@ export const Preparation: Story = {
       scheduleDate: '2026-12-06T11:00:00Z',
       scheduleTimeBlocks: [
         {
-          gameScheduleTimeBlockId: 'date-1',
+          gameScheduleTimeBlockId: '01HDATE0000000000000000001',
           startAt: '2026-12-06T11:00:00Z',
           endAt: '2026-12-06T15:00:00Z',
         },
@@ -195,12 +195,12 @@ export const MultipleDates: Story = {
       scheduleDate: '2026-11-08T11:00:00Z',
       scheduleTimeBlocks: [
         {
-          gameScheduleTimeBlockId: 'date-2',
+          gameScheduleTimeBlockId: '01HDATE0000000000000000002',
           startAt: '2026-11-08T11:00:00Z',
           endAt: '2026-11-08T14:00:00Z',
         },
         {
-          gameScheduleTimeBlockId: 'date-3',
+          gameScheduleTimeBlockId: '01HDATE0000000000000000003',
           startAt: '2026-11-10T11:00:00Z',
           endAt: '2026-11-10T14:00:00Z',
         },

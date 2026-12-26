@@ -17,6 +17,8 @@ export type AvailabilityWorkspaceData = {
   sessionId: string;
   sessionName: string;
   minPlaytimeMinutes: number | null;
+  /** 一度確定した日程を取り消して、調整し直しているか */
+  isRescheduling: boolean;
   currentUserId: string;
   members: ScheduleMember[];
   myAvailabilityTimeBlocks: AvailabilityTimeBlockRow[];
