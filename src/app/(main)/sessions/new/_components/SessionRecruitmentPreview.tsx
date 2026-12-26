@@ -9,6 +9,7 @@ import { creationLayout } from '@/components/blocks/CreationLayout';
 import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
 import { SessionVisibilities } from '@/db/enum';
 
+import type { UserSummary } from '../../memberSearch/actions';
 import type { ScenarioSummary } from '../interface';
 import type { SessionFormInput } from '../schema';
 
@@ -16,12 +17,15 @@ type SessionRecruitmentPreviewProps = {
   scenario: ScenarioSummary | null;
   creatorName: string;
   currentUserId?: string | undefined;
+  /** 招待した人の表示の情報 */
+  memberUsers?: UserSummary[];
 };
 
 export const SessionRecruitmentPreview = ({
   scenario,
   creatorName,
   currentUserId,
+  memberUsers,
 }: SessionRecruitmentPreviewProps) => {
   const { control } = useFormContext<SessionFormInput>();
   const [
@@ -65,6 +69,7 @@ export const SessionRecruitmentPreview = ({
     scenario,
     creatorName,
     currentUserId,
+    memberUsers,
   );
   const visibilityNote =
     visibility === SessionVisibilities.FOLLOWERS_ONLY.value

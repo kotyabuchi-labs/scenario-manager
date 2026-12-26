@@ -44,7 +44,7 @@ const createPublicSession = (
   systemColor: 'oklch(0.674 0.103 245)',
   scheduleDate: null,
   schedulePhase: 'ADJUSTING',
-  creatorName: 'しおり',
+  organizerName: 'しおり',
   isKeeperUndecided: false,
   participantCount: 2,
   maxPlayer: 4,

@@ -9,7 +9,7 @@ import {
   type SessionCardProps,
 } from '@/components/blocks/SessionCard';
 import { Avatar } from '@/components/elements/avatar';
-import { SessionVisibilities } from '@/db/enum';
+import { ParticipantTypes, SessionVisibilities } from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 import { formatSeatLabel, getRecruitmentDate } from '@/lib/recruitmentCard';
 
@@ -34,7 +34,7 @@ export const RecruitmentSessionCard = ({
       ? null
       : formatPlaytime(session.minPlaytime, session.maxPlaytime);
   const seats = formatSeatLabel(session.remainingSeatCount, session.maxPlayer);
-  const creatorName = session.creatorName?.trim();
+  const organizerName = session.organizerName?.trim();
 
   return (
     <SessionCard
@@ -58,14 +58,21 @@ export const RecruitmentSessionCard = ({
       description={session.sessionDescription}
       meta={
         <>
-          {creatorName ? (
+          {organizerName ? (
             <SessionCardMeta
-              screenReaderLabel="作成者"
+              screenReaderLabel={
+                session.isKeeperUndecided
+                  ? '作成者'
+                  : ParticipantTypes.KEEPER.shortLabel
+              }
               icon={
-                <Avatar size="xs" initial={Array.from(creatorName)[0] ?? ''} />
+                <Avatar
+                  size="xs"
+                  initial={Array.from(organizerName)[0] ?? ''}
+                />
               }
             >
-              {creatorName}
+              {organizerName}
             </SessionCardMeta>
           ) : null}
           {duration ? (
