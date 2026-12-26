@@ -5794,7 +5794,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/schedule-submission.spec.ts\",[\"参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる\"],0]",
       "profile": "isolated",
-      "fingerprint": "d6d6c29871139ed72d604cdd7c00d6ad6d962ffbec759669ed44d2d61f6b4571",
+      "fingerprint": "282af7301344e92c9f8ea0771ab6d9a63e7457f554ab4e7fe6c5fc5cf679ec12",
       "serialGroup": null,
       "caseId": "schedule-submit-persist",
       "variant": "submit",
@@ -6100,10 +6100,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-reschedule.spec.ts\",[\"日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる\"],0]",
       "profile": "isolated",
-      "fingerprint": "aa775169eccf7ff70072902169fe9a2b1f0078d595129373e4c61903be44cc32",
+      "fingerprint": "ffe0fa505f89815b39b5541f12dd1f1180375f6b9e0c261ea1667bdfac2dbec0",
       "serialGroup": null,
       "caseId": "session-reschedule-persist",
       "variant": "reschedule",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/user-follow.spec.ts",
+      "titlePath": [
+        "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/user-follow.spec.ts\",[\"主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "b4374716f9df445a81c367f262494cc1263b9c2aa07a1a9c5012bdbceac9538a",
+      "serialGroup": null,
+      "caseId": "session-detail-follow-persist",
+      "variant": "detail",
       "binding": "main"
     },
     {
@@ -6440,7 +6457,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/schedule-submission.spec.ts\",[\"参加者が保存したスケジュールは、開き直した提出画面と、主催者の確定画面に使われる\"],0]",
       "profile": "isolated",
-      "fingerprint": "d6d6c29871139ed72d604cdd7c00d6ad6d962ffbec759669ed44d2d61f6b4571",
+      "fingerprint": "282af7301344e92c9f8ea0771ab6d9a63e7457f554ab4e7fe6c5fc5cf679ec12",
       "serialGroup": null,
       "caseId": "schedule-submit-persist",
       "variant": "submit",
@@ -6729,10 +6746,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-reschedule.spec.ts\",[\"日程の再調整を始めると、参加者は前のスケジュールから直せ、主催者は出し直した時間で確定し直せる\"],0]",
       "profile": "isolated",
-      "fingerprint": "aa775169eccf7ff70072902169fe9a2b1f0078d595129373e4c61903be44cc32",
+      "fingerprint": "ffe0fa505f89815b39b5541f12dd1f1180375f6b9e0c261ea1667bdfac2dbec0",
       "serialGroup": null,
       "caseId": "session-reschedule-persist",
       "variant": "reschedule",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/user-follow.spec.ts",
+      "titlePath": [
+        "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/user-follow.spec.ts\",[\"主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "b4374716f9df445a81c367f262494cc1263b9c2aa07a1a9c5012bdbceac9538a",
+      "serialGroup": null,
+      "caseId": "session-detail-follow-persist",
+      "variant": "detail",
       "binding": "main"
     },
     {
@@ -7588,6 +7622,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/login-progress.spec.ts",
+      "titlePath": [
+        "ログイン中は後ろの画面を押せず、「キャンセル」かEscapeで元の画面に戻れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/login-progress.spec.ts\",[\"ログイン中は後ろの画面を押せず、「キャンセル」かEscapeで元の画面に戻れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f9c9782398b3724b65a08f2332d3c7a072c17e0f3b01ca00b1a4a14af93423dc",
+      "serialGroup": null,
+      "caseId": "storybook-login-progress-cancel",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/notification-bell.spec.ts",
       "titlePath": [
         "スマホの幅ではベルから通知の画面へ移る（390px）"
@@ -7666,7 +7717,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "e6d87816beb758ebf265691fbe5d566f836660fca08f72438c552307b7234626",
+      "fingerprint": "cc6bd5a6c103e62f2858013d51ffab0a5062ece5eac454e125855180124ed395",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -7683,7 +7734,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "e6d87816beb758ebf265691fbe5d566f836660fca08f72438c552307b7234626",
+      "fingerprint": "cc6bd5a6c103e62f2858013d51ffab0a5062ece5eac454e125855180124ed395",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",
@@ -10747,6 +10798,57 @@
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-follow.spec.ts",
+      "titlePath": [
+        "フォローの一覧を読み込めなくても、人数の代わりの印から開いて読み込み直せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-follow.spec.ts\",[\"フォローの一覧を読み込めなくても、人数の代わりの印から開いて読み込み直せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "518b1a33aa90caadedbb5e05b8a67307fd3b1809fad9c7221937e03c9605a288",
+      "serialGroup": null,
+      "caseId": "storybook-user-follow-load-failed",
+      "variant": "own-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-follow.spec.ts",
+      "titlePath": [
+        "フォロー中の主催者のページには、フォロワーのみの募集が印つきで並び、フォローはキーボードでやめられる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-follow.spec.ts\",[\"フォロー中の主催者のページには、フォロワーのみの募集が印つきで並び、フォローはキーボードでやめられる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "b6a951f468c97ef42cd24e7289ab4814452b373f2cc2bd7399c1d1b12e6b7b1b",
+      "serialGroup": null,
+      "caseId": "storybook-user-follow-organizer",
+      "variant": "followed-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/user-follow.spec.ts",
+      "titlePath": [
+        "自分のページで、フォロワーの一覧をキーボードだけで開き、確認してから外せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/user-follow.spec.ts\",[\"自分のページで、フォロワーの一覧をキーボードだけで開き、確認してから外せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "27cc2f8075b01e9e758963dd2a14431fcd434329102e10f6b482076a6185aa7b",
+      "serialGroup": null,
+      "caseId": "storybook-user-follow-people",
+      "variant": "own-1920",
       "binding": "main"
     },
     {

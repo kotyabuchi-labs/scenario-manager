@@ -19,6 +19,10 @@ const { createClient: createSupabaseClient } = await vi.importActual<
   typeof import('@supabase/supabase-js')
 >('@supabase/supabase-js');
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/lib/currentUser');
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -583,7 +587,7 @@ describe('主催中の募集', () => {
 
   it(
     '募集のカードを、件数と一緒に表示する',
-    { meta: { criteria: ['users.recruitments.list'] } },
+    { meta: { criteria: ['users.recruitments.viewable-list'] } },
     async () => {
       await openPage({
         recruitments: [recruitmentRow('募集の卓'), recruitmentRow('次の卓')],

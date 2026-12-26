@@ -223,6 +223,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
 }));
 
+/** Discord の認証を開いている別ウィンドウ */
+const loginPopup = { closed: false, close: vi.fn() };
+
 const discordCdn = vi.fn<() => Promise<Response>>();
 
 /** サーバーで描く画面の中身の代わり。登録済みかどうかで内容が変わる */
@@ -280,7 +283,9 @@ const returnFromDiscord = async (
   if (isNil(script)) throw new Error('コールバックのスクリプトがありません');
   const callbackWindow = {
     name: windowName,
-    close: vi.fn(),
+    close: vi.fn(() => {
+      loginPopup.closed = true;
+    }),
     location: { replace: vi.fn<(url: string) => void>() },
     sessionStorage: window.sessionStorage,
   };
@@ -331,6 +336,8 @@ const signupDialog = () =>
   screen.queryByRole('dialog', { name: 'プロフィール設定' });
 const authPrompt = () =>
   screen.queryByRole('dialog', { name: 'ログイン / 新規登録' });
+const loginProgress = () =>
+  screen.queryByRole('dialog', { name: 'Discordでログイン中' });
 /** PC とスマホのヘッダー（出し分けは CSS なので、jsdom には両方ある） */
 const headers = () => screen.getAllByRole('banner');
 const userMenu = () =>
@@ -379,7 +386,11 @@ beforeEach(() => {
     data: { url: AUTHORIZE_URL },
     error: null,
   });
-  vi.spyOn(window, 'open').mockReturnValue(window);
+  vi.spyOn(window, 'open').mockImplementation(() => {
+    loginPopup.closed = false;
+    // 別ウィンドウのうち、アプリが使うのは閉じたかと閉じる操作だけ
+    return loginPopup as unknown as Window;
+  });
   vi.stubGlobal('innerWidth', PC_WIDTH);
   discordCdn.mockImplementation(
     async () =>
@@ -431,6 +442,10 @@ describe('ログインの入口', () => {
         );
 
         await waitFor(expectDiscordAuthStarted);
+        await user.click(
+          await screen.findByRole('button', { name: 'キャンセル' }),
+        );
+        await waitFor(() => expect(loginProgress()).toBeNull());
       }
     },
   );
@@ -787,7 +802,11 @@ describe('認証を始めた画面への戻り', () => {
   /** もう一度ログインを始められる（未ログインのまま、入口が使える） */
   const expectCanLoginAgain = async (
     user: ReturnType<typeof userEvent.setup>,
-  ) => startLoginFromHeader(user, headers()[0]);
+  ) => {
+    // 別ウィンドウが閉じたことは、少し遅れて分かる
+    await waitFor(() => expect(loginProgress()).toBeNull(), { timeout: 3000 });
+    await startLoginFromHeader(user, headers()[0]);
+  };
 
   it(
     'ヘッダーかクイック操作から認証すると、検索条件とフラグメントを含めて元の URL に戻る',
@@ -841,6 +860,79 @@ describe('認証を始めた画面への戻り', () => {
   );
 
   it(
+    'PC で認証している間は、ログイン中と出して後ろの画面を操作させず、終わると操作できる',
+    { meta: { criteria: ['auth.login.progress-block'] } },
+    async () => {
+      register();
+      const user = await openPage(START);
+      await startLoginFromHeader(user, headers()[0]);
+
+      expect(
+        await screen.findByRole('dialog', { name: 'Discordでログイン中' }),
+      ).toBeVisible();
+      // 後ろの画面は、マウスでも支援技術でも触れない
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'ログイン' })).toBeNull(),
+      );
+      expect(document.body).toHaveStyle({ pointerEvents: 'none' });
+
+      await returnFromDiscord('discord-auth');
+
+      await waitFor(() => expect(loginProgress()).toBeNull());
+      await user.click(await userMenu());
+      expect(
+        await screen.findByRole('menuitem', { name: 'プロフィール設定' }),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    'ログイン中の表示の「キャンセル」かEscapeで、別ウィンドウを閉じて元の画面に戻る',
+    { meta: { criteria: ['auth.login.progress-cancel'] } },
+    async () => {
+      for (const way of ['キャンセル', 'Escape']) {
+        loginPopup.close.mockClear();
+        const user = await openPage(START);
+        await startLoginFromHeader(user, headers()[0]);
+        const cancel = await screen.findByRole('button', {
+          name: 'キャンセル',
+        });
+
+        if (way === 'Escape') await user.keyboard('{Escape}');
+        else await user.click(cancel);
+
+        await waitFor(() => expect(loginProgress(), way).toBeNull());
+        expect(loginPopup.close, way).toHaveBeenCalledOnce();
+        expect(currentUrl(), way).toBe(START);
+        expect(screen.queryByText(LOGIN_FAILURE), way).toBeNull();
+        await expectCanLoginAgain(user);
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    '認証の途中で別ウィンドウを閉じると、ログイン中の表示が消え、もう一度始められる',
+    { meta: { criteria: ['auth.login.popup-closed'] } },
+    async () => {
+      const user = await openPage(START);
+      await startLoginFromHeader(user, headers()[0]);
+      await screen.findByRole('dialog', { name: 'Discordでログイン中' });
+
+      loginPopup.closed = true;
+
+      await waitFor(() => expect(loginProgress()).toBeNull(), {
+        timeout: 3000,
+      });
+      expect(currentUrl()).toBe(START);
+      expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
+      // 閉じた認証の行き先を、ほかのタブで終わったログインに使わない
+      expect(window.sessionStorage.getItem(AUTH_STARTED_AT_KEY)).toBeNull();
+      await expectCanLoginAgain(user);
+    },
+  );
+
+  it(
     '認証をキャンセルすると、エラーを出さずに認証を始めた画面へ戻る',
     { meta: { criteria: ['auth.login.cancel'] } },
     async () => {
@@ -849,6 +941,9 @@ describe('認証を始めた画面への戻り', () => {
       await startLoginFromHeader(user, headers()[0]);
       const popup = await returnFromDiscord('discord-auth', CANCELED);
       expect(popup.close).toHaveBeenCalledOnce();
+      await waitFor(() => expect(loginProgress()).toBeNull(), {
+        timeout: 3000,
+      });
       expect(currentUrl()).toBe(START);
       expect(router.push).not.toHaveBeenCalled();
       expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();

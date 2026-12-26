@@ -1,4 +1,8 @@
-import { emptyUserViewModel, ownUserViewModel } from '../__mocks__/userDetail';
+import {
+  emptyUserViewModel,
+  otherUserViewModel,
+  ownUserViewModel,
+} from '../__mocks__/userDetail';
 import { UserProfilePanel } from './UserProfilePanel';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -15,6 +19,7 @@ const meta = {
     playStats,
     reviewCount,
     isOwnProfile: true,
+    follow: ownUserViewModel.follow,
   },
 } satisfies Meta<typeof UserProfilePanel>;
 
@@ -24,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const OwnProfile: Story = { name: '本人' };
 export const OtherProfile: Story = {
   name: '他人',
-  args: { isOwnProfile: false },
+  args: { isOwnProfile: false, follow: otherUserViewModel.follow },
 };
 export const Empty: Story = {
   name: '自己紹介・最終ログインなし',
@@ -35,5 +40,6 @@ export const Empty: Story = {
     playStats: emptyUserViewModel.playStats,
     reviewCount: 0,
     isOwnProfile: false,
+    follow: emptyUserViewModel.follow,
   },
 };

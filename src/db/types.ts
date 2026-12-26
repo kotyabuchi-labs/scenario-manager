@@ -375,6 +375,7 @@ export type Database = {
           is_beginner_friendly: boolean;
           keeper_id: string | null;
           max_participant_count: number;
+          organizer_id: string;
           recruited_player_count: number | null;
           remaining_seat_count: number;
           rescheduled_at: string | null;
@@ -401,6 +402,7 @@ export type Database = {
           is_beginner_friendly?: boolean;
           keeper_id?: string | null;
           max_participant_count?: number;
+          organizer_id?: never;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -427,6 +429,7 @@ export type Database = {
           is_beginner_friendly?: boolean;
           keeper_id?: string | null;
           max_participant_count?: number;
+          organizer_id?: never;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -454,6 +457,13 @@ export type Database = {
           {
             foreignKeyName: 'game_sessions_keeper_id_users_user_id_fk';
             columns: ['keeper_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'game_sessions_organizer_id_fkey';
+            columns: ['organizer_id'];
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
@@ -922,6 +932,39 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      user_follows: {
+        Row: {
+          created_at: string;
+          followee_id: string;
+          follower_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          followee_id: string;
+          follower_id: string;
+        };
+        Update: {
+          created_at?: string;
+          followee_id?: string;
+          follower_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_follows_followee_id_fkey';
+            columns: ['followee_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'user_follows_follower_id_fkey';
+            columns: ['follower_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
       };
       user_reviews: {
         Row: {

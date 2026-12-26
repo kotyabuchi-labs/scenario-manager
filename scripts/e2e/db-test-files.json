@@ -266,6 +266,10 @@
       "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否と、運営だけが使う項目を利用者が決められないことを検証する。"
     },
     {
+      "path": "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、フォローする・やめる・フォロワーを外すActionの保存と一覧の並び、未ログイン・なり代わり・重複・自分自身へのフォローの拒否、フォローしていることが本人たちのほかに読めないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
     },
@@ -418,6 +422,10 @@
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/reviewActions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにレビューの保存の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/users/[id]/follow/__tests__/actions.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにフォローの保存の失敗を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/managerActionsFailure.test.ts",

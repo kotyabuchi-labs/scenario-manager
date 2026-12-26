@@ -150,6 +150,47 @@ describe('募集一覧', () => {
     );
   });
 
+  it(
+    '未ログインの一覧には「フォロー中の主催者」を出さず、その条件が付いた URL でも絞らずに取得する',
+    { meta: { criteria: ['users.follow.recruitments.filter-guest'] } },
+    async () => {
+      const urlFor = async (viewerId: string | null) => {
+        const fetcher = vi
+          .fn<typeof fetch>()
+          .mockResolvedValue(Response.json(result('港町の募集')));
+        render(
+          <RecruitmentBrowse
+            systems={[]}
+            viewerId={viewerId}
+            fetcher={fetcher}
+          />,
+          {
+            wrapper: createQueryTestWrapper({
+              queryClient: createTestQueryClient(),
+              searchParams: '?following=true',
+            }),
+          },
+        );
+        expect(await screen.findByText('港町の募集')).toBeVisible();
+        return String(fetcher.mock.calls[0]?.[0]);
+      };
+
+      expect(await urlFor(null)).not.toContain('following');
+      expect(
+        screen.queryByRole('checkbox', { name: 'フォロー中の主催者' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /フォロー中の主催者/ }),
+      ).not.toBeInTheDocument();
+
+      cleanup();
+      expect(await urlFor('viewer')).toContain('following=true');
+      expect(
+        screen.getByRole('checkbox', { name: 'フォロー中の主催者' }),
+      ).toBeChecked();
+    },
+  );
+
   it('最初の取得中は空状態を表示せず、0件と分かってから表示する', async () => {
     const queryClient = createTestQueryClient();
     const request = Promise.withResolvers<Response>();

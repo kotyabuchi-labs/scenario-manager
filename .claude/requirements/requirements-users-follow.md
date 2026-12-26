@@ -1,8 +1,8 @@
 # フォロー 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （DialogsFollow・UserDetail・RecruitMain）
-- 関連する計画: なし
+- 関連する計画: `docs/plans/session-visibility.md`
 
 ## 1. 目的
 
@@ -20,23 +20,23 @@
 ```criteria
 - id: users.follow.access.login-required
   kind: authorization
-  status: planned
+  status: active
   statement: 未ログインの利用者がフォローの操作を直接呼んでも拒否され、フォローは増えない
 - id: users.follow.access.own-only
   kind: authorization
-  status: planned
+  status: active
   statement: ログイン済みの利用者が、ほかの利用者になり代わってフォローする・フォローをやめる操作を直接呼んでも拒否され、フォローは変わらない
 - id: users.follow.access.private-relations
   kind: authorization
-  status: planned
+  status: active
   statement: ある利用者が別の利用者をフォローしていることは、その2人のほかの利用者（未ログインを含む）がどの経路で読み出しても1件も返らない
 - id: users.follow.access.button-hidden-self
   kind: behavior
-  status: planned
+  status: active
   statement: 自分の利用者のページには「フォローする」が表示されない
 - id: users.follow.access.guest-button
   kind: behavior
-  status: planned
+  status: active
   statement: 未ログインの利用者が利用者のページで「フォローする」を押すと、ログインの案内が開く
 ```
 
@@ -66,15 +66,15 @@
 ```criteria
 - id: users.follow.toggle.on
   kind: behavior
-  status: planned
+  status: active
   statement: ログイン済みの利用者がほかの利用者のページで「フォローする」を押すと、サーバーの応答を待たずに「フォロー中」に変わる
 - id: users.follow.toggle.off
   kind: behavior
-  status: planned
+  status: active
   statement: 「フォロー中」を押すと、サーバーの応答を待たずに「フォローする」に戻る
 - id: users.follow.toggle.persists
   kind: behavior
-  status: planned
+  status: active
   statement: フォローしたあとに再読み込みしても、その利用者のページは「フォロー中」のまま表示される
 ```
 
@@ -83,19 +83,19 @@
 ```criteria
 - id: users.follow.list.own
   kind: behavior
-  status: planned
+  status: active
   statement: 自分の利用者のページに「フォロー中」と「フォロワー」の人数が表示され、押すとその人たちの一覧が新しい順に開く
 - id: users.follow.list.others-hidden
   kind: behavior
-  status: planned
+  status: active
   statement: ほかの利用者のページには、フォロー中とフォロワーの人数も一覧も表示されない
 - id: users.follow.list.empty
   kind: behavior
-  status: planned
+  status: active
   statement: フォロワーがいない利用者が一覧を開くと「まだフォロワーはいません」、フォロー中の人がいなければ「まだ誰もフォローしていません」と表示される
 - id: users.follow.list.remove-follower
   kind: behavior
-  status: planned
+  status: active
   statement: フォロワーの一覧で、その人のメニューの「フォロワーから外す」を押して確認すると、その人が一覧から消え、再読み込みしても戻らない
 ```
 
@@ -104,16 +104,16 @@
 ```criteria
 - id: users.follow.recruitments.filter
   kind: behavior
-  status: planned
+  status: active
   statement: ログイン済みの利用者が募集の一覧で「フォロー中の主催者」に絞ると、フォローしている人が主催する募集中のセッションのうち、全体公開とフォロワーのみのものが並ぶ
 - id: users.follow.recruitments.filter-guest
   kind: behavior
-  status: planned
+  status: active
   statement: 未ログインの利用者の募集の一覧には「フォロー中の主催者」の絞り込みが表示されない
 - id: users.follow.recruitments.profile
   kind: behavior
-  status: planned
-  statement: フォロワーが主催者の利用者のページを開くと、「主催中の募集」にフォロワーのみの募集も並び、カードに「フォロワーのみ」と表示される
+  status: active
+  statement: フォロワーが GM の利用者のページを開くと、「主催中の募集」に、その人が GM のフォロワーのみの募集も並び、カードに「フォロワーのみ」と表示される
 ```
 
 ## 6. 業務ルールと不変条件
@@ -121,12 +121,16 @@
 ```criteria
 - id: users.follow.rule.unique
   kind: invariant
-  status: planned
+  status: active
   statement: 同じ利用者を同時に2回フォローしても、フォローは1件だけになる
 - id: users.follow.rule.no-self
   kind: invariant
-  status: planned
+  status: active
   statement: 自分自身へのフォローは、どの経路から作ろうとしても作られない
+- id: users.follow.rule.already-done
+  kind: invariant
+  status: active
+  statement: フォロー済みの人のフォロー、フォローしていない人のフォローの解除、フォロワーでない人を外す操作は、フォローを変えずに成功する
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -136,11 +140,11 @@
 ```criteria
 - id: users.follow.error.toggle-failed
   kind: behavior
-  status: planned
+  status: active
   statement: フォローする・やめる操作に失敗すると、押す前の表示に戻り、失敗したことが表示される
 - id: users.follow.error.remove-failed
   kind: behavior
-  status: planned
+  status: active
   statement: フォロワーを外す操作に失敗すると、その人は一覧に残り、失敗したことが表示される
 ```
 
@@ -149,7 +153,7 @@
 ```criteria
 - id: users.follow.a11y.toggle-state
   kind: constraint
-  status: planned
+  status: active
   statement: フォローのボタンは、相手の表示名と、フォロー中かどうかが支援技術に伝わる
 ```
 

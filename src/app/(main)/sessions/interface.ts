@@ -231,6 +231,8 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 // 公開卓検索パラメータ
 type PublicSearchParams = {
   keeperId?: GameSessionRow['keeperId'];
+  /** この利用者がフォローしている人が主催する募集に絞る */
+  followerId?: string;
   systemIds?: string[];
   phases?: PublicSearchPhase[];
   dateFrom?: Date;

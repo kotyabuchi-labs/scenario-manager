@@ -86,6 +86,7 @@ export const RecruitmentBrowse = ({
 
   const filters = {
     systems,
+    isLoggedIn: !isNil(viewerId),
     values,
     onChange: handleSearch,
     onClear: handleReset,

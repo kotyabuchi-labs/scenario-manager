@@ -432,6 +432,7 @@ describe('募集詳細の左の一覧の絞り込み', () => {
       <Dialog.Root open modal={false}>
         <RecruitmentFilterDialog
           systems={systems}
+          isLoggedIn={false}
           values={values}
           totalCount={2}
           queryLengthAlert={null}

@@ -250,7 +250,7 @@ describe.sequential('利用者のページの DB の結果', () => {
   );
 
   test(
-    '主催中の募集は、本人が GM の公開の募集中・準備中だけを、開催日の早い順に並べる',
+    '主催中の募集は、本人が GM の募集中・準備中のうち見る人が読めるものを、開催日の早い順に並べる',
     {
       meta: {
         ledger: {
@@ -276,7 +276,7 @@ describe.sequential('利用者のページの DB の結果', () => {
         [{ role: 'operator', actor: SUBJECT }],
         [
           {
-            // 本人は限定の募集も読めるので、公開だけに絞ることを確かめられる。作った人は、どれも本人ではない
+            // 作った人は、どれも本人ではない
             name: '募集のシナリオ',
             sessions: [
               hosted('日程が未定', null),
@@ -309,16 +309,19 @@ describe.sequential('利用者のページの DB の結果', () => {
           },
         ],
         async (fixture, evidence) => {
-          const { hostedRecruitments } = await openUser(fixture, SUBJECT);
-
-          expect(
-            hostedRecruitments.map(({ sessionName }) => sessionName),
-          ).toEqual([
+          const namesFor = async (viewer: typeof SUBJECT | 'outsider') => {
+            const { hostedRecruitments } = await openUser(fixture, viewer);
+            return hostedRecruitments.map(({ sessionName }) => sessionName);
+          };
+          const publicNames = [
             '早い日程で準備中',
             'あとからGM',
             '遅い日程',
             '日程が未定',
-          ]);
+          ];
+
+          expect(await namesFor(SUBJECT)).toEqual(['限定', ...publicNames]);
+          expect(await namesFor('outsider')).toEqual(publicNames);
           completeIntegrationCheck(evidence, PAGE, 'response');
         },
       );

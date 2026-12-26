@@ -1,0 +1,106 @@
+[
+  {
+    "target": "surface:1503c24eb0e01246043496be8cd7948ca5326f2a9c1de7667637094fa551dee1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "トップで別ウィンドウの認証を待っている間は、ログイン中の表示が後ろの画面を覆う。「キャンセル」を押すと、表示が消えて元の画面を操作できる。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/_components/landing/LandingPage.stories.tsx",
+          ".storybook/tests/login-progress.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:684ee236e9cd02a4b8515c4871328bdeebdb29aecdc4a6ace3416d76841585f6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "トップで別ウィンドウの認証を待っている間は、ログイン中の表示が後ろの画面を覆う。Escape を押すと、表示が消えて元の画面を操作できる。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/_components/landing/LandingPage.stories.tsx",
+          ".storybook/tests/login-progress.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:90ea084c864306b4b66b9642475f4848c87f2f93436e97177be9fd9500a11858",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "アプリの共通の画面で別ウィンドウの認証を待っている間は、ログイン中の表示が後ろの画面を覆う。「キャンセル」を押すと、表示が消えて元の画面を操作できる。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
+          ".storybook/tests/login-progress.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dafc77f4aa332d4e762a4bf137d47f8de51b428924680b12bca4d1e05b4c6c69",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "アプリの共通の画面で別ウィンドウの認証を待っている間は、ログイン中の表示が後ろの画面を覆う。Escape を押すと、表示が消えて元の画面を操作できる。",
+        "basis": [
+          ".claude/requirements/requirements-auth.md",
+          "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.stories.tsx",
+          ".storybook/tests/login-progress.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

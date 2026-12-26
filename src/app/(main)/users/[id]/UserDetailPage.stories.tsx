@@ -4,6 +4,7 @@ import {
 } from '../../../../../.storybook/components/PageStoryFrame';
 import {
   emptyUserViewModel,
+  followedUserViewModel,
   otherUserViewModel,
   ownUserViewModel,
 } from './__mocks__/userDetail';
@@ -63,6 +64,28 @@ export const OtherProfile: Story = {
 export const OtherProfileMobile: Story = {
   ...OtherProfile,
   name: '他人（スマホ）',
+  globals: mobile,
+};
+
+export const Followed: Story = {
+  name: 'フォロー中の主催者',
+  args: { viewModel: followedUserViewModel },
+};
+export const FollowedMobile: Story = {
+  ...Followed,
+  name: 'フォロー中の主催者（スマホ）',
+  globals: mobile,
+};
+
+export const FollowLoadFailed: Story = {
+  name: 'フォローの一覧を読み込めない',
+  args: {
+    viewModel: { ...ownUserViewModel, follow: { type: 'own', people: null } },
+  },
+};
+export const FollowLoadFailedMobile: Story = {
+  ...FollowLoadFailed,
+  name: 'フォローの一覧を読み込めない（スマホ）',
   globals: mobile,
 };
 

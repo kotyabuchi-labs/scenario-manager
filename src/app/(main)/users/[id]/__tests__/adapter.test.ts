@@ -274,7 +274,7 @@ describe('getHostedRecruitments', () => {
       return Response.json([]);
     });
 
-  it('本人が GM の公開募集を、シナリオ未登録も含めて取得する', async () => {
+  it('本人が GM の募集を、シナリオ未登録とフォロワーのみも含めて取得する', async () => {
     const requests = mockPublicSearch();
 
     expect(await getHostedRecruitments(userId)).toMatchObject({
@@ -296,7 +296,7 @@ describe('getHostedRecruitments', () => {
     );
     expect(query?.get('keeper_participant.user_id')).toBe('eq.user-1');
     expect(query?.get('created_by_id')).toBeNull();
-    expect(query?.get('visibility')).toBe('eq.PUBLIC');
+    expect(query?.get('visibility')).toBe('in.(PUBLIC,FOLLOWERS_ONLY)');
     expect(query?.get('session_phase')).toBe('in.(RECRUITING,PREPARATION)');
     expect(query?.get('select')).toContain('scenario:scenarios(');
   });
@@ -309,7 +309,7 @@ describe('getHostedRecruitments', () => {
     const query = requests[0]?.searchParams;
     expect(query?.has('or')).toBe(false);
     expect(query?.has('keeper_participant.user_id')).toBe(false);
-    expect(query?.get('visibility')).toBe('eq.PUBLIC');
+    expect(query?.get('visibility')).toBe('in.(PUBLIC)');
     expect(query?.get('select')).toContain('scenario:scenarios!inner(');
   });
 });

@@ -26,6 +26,7 @@ export const UserDetailContent = ({ viewModel }: UserDetailContentProps) => {
   const {
     user,
     isOwnProfile,
+    follow,
     memberSince,
     lastLoginDate,
     playStats,
@@ -41,6 +42,7 @@ export const UserDetailContent = ({ viewModel }: UserDetailContentProps) => {
         <UserProfilePanel
           user={user}
           isOwnProfile={isOwnProfile}
+          follow={follow}
           memberSince={memberSince}
           lastLoginDate={lastLoginDate}
           playStats={playStats}

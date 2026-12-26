@@ -1,3 +1,4 @@
+import { OpenLoginPopup } from '../../../../.storybook/mocks/loginPopup';
 import { LandingPage } from './LandingPage';
 
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -46,4 +47,18 @@ export const LoggedInMobile: Story = {
   name: 'ログイン済み（スマホ）',
   ...LoggedIn,
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+/** 別ウィンドウでの認証が終わるまで、後ろの画面を操作できない。 */
+export const LoginWaiting: Story = {
+  ...Guest,
+  name: 'ログイン中',
+  decorators: [
+    (Story) => (
+      <>
+        <OpenLoginPopup />
+        <Story />
+      </>
+    ),
+  ],
 };

@@ -1,12 +1,8 @@
 import { getAllSystems } from '../adapter';
-import {
-  buildSessionTimeline,
-  getSessionDetail,
-  SessionNotFoundError,
-} from './adapter';
+import { buildSessionTimeline, getSessionDetail } from './adapter';
 import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
-import { ParticipantStatuses, SessionVisibilities } from '@/db/enum';
+import { ParticipantStatuses } from '@/db/enum';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { canViewSessionLinks } from '@/lib/sessionLinks';
 import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
@@ -116,7 +112,7 @@ export const toSessionDetailView = (
   },
 });
 
-/** 閲覧者の役割を判定し、フォロワー限定セッションの公開範囲を適用する。 */
+/** 閲覧者の役割を判定する。公開範囲は DB が守るので、読めたセッションは見せてよい。 */
 export const resolveSessionViewer = (
   session: SessionDetail,
   currentUserId: string | null,
@@ -133,14 +129,7 @@ export const resolveSessionViewer = (
     : participant
       ? 'participant'
       : 'guest';
-  // フォローの仕組みがまだ無いため、フォロワー限定は作成者・GM・参加者だけに見せる。
-  // それ以外の人には、存在を明かさないよう見つからないとして返す。
-  if (
-    session.visibility === SessionVisibilities.FOLLOWERS_ONLY.value &&
-    userRole === 'guest'
-  )
-    return err(new SessionNotFoundError());
-  return ok({ userRole, participant });
+  return { userRole, participant };
 };
 
 export const loadSessionDetailView = async (id: string) => {
@@ -152,9 +141,10 @@ export const loadSessionDetailView = async (id: string) => {
   if (!detail.success) return err(detail.error);
   if (!systems.success) return err(systems.error);
   const session = detail.data;
-  const viewer = resolveSessionViewer(session, currentUserId);
-  if (!viewer.success) return viewer;
-  const { userRole, participant } = viewer.data;
+  const { userRole, participant } = resolveSessionViewer(
+    session,
+    currentUserId,
+  );
   const availability = currentUserId
     ? await hasUserAvailabilitySubmission(id, currentUserId)
     : ok(false);

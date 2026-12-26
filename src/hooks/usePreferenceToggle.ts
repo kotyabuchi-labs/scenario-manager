@@ -9,6 +9,7 @@ import {
   isLoginExpired,
   type SaveFailure,
   saveFailureMessage,
+  UNKNOWN_SAVE_OUTCOME,
 } from '@/lib/saveFailureMessage';
 
 import type { Result } from '@/types/result';
@@ -65,7 +66,7 @@ export const usePreferenceToggle = ({
             operation,
           );
       } catch {
-        addMessage('danger', errorMessage, operation);
+        addMessage('danger', UNKNOWN_SAVE_OUTCOME, operation);
       }
     });
   };

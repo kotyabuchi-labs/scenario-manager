@@ -13,6 +13,7 @@ const systems = [
 const defaultValues: SearchFormValues = {
   systems: [],
   phases: ['RECRUITING', 'PREPARATION'],
+  following: false,
   dateFrom: '',
   dateTo: '',
   q: '',
@@ -21,6 +22,7 @@ const defaultValues: SearchFormValues = {
 const activeValues: SearchFormValues = {
   systems: ['coc', 'emo'],
   phases: ['RECRUITING'],
+  following: true,
   dateFrom: '2026-12-01',
   dateTo: '2026-12-15',
   q: '月蝕',
@@ -36,6 +38,7 @@ describe('getRecruitmentFilterChips', () => {
     expect(chips.map(({ key, label }) => ({ key, label }))).toEqual([
       { key: 'q', label: '月蝕' },
       { key: 'phases', label: '募集中' },
+      { key: 'following', label: 'フォロー中の主催者' },
       { key: 'system:coc', label: 'クトゥルフ神話TRPG' },
       { key: 'system:emo', label: 'エモクロアTRPG' },
       { key: 'date', label: '2026-12-01から2026-12-15まで' },
@@ -75,6 +78,7 @@ describe('removeChip', () => {
     expect(results).toEqual([
       { ...activeValues, q: '' },
       { ...activeValues, phases: defaultValues.phases },
+      { ...activeValues, following: false },
       { ...activeValues, systems: ['emo'] },
       { ...activeValues, systems: ['coc'] },
       { ...activeValues, dateFrom: '', dateTo: '' },
@@ -82,6 +86,7 @@ describe('removeChip', () => {
     expect(activeValues).toEqual({
       q: '月蝕',
       phases: ['RECRUITING'],
+      following: true,
       systems: ['coc', 'emo'],
       dateFrom: '2026-12-01',
       dateTo: '2026-12-15',

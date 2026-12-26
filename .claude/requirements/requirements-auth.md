@@ -94,6 +94,18 @@
   kind: behavior
   status: active
   statement: ログインの案内で「あとで」を押すと、ダイアログが閉じて元の画面を利用できる
+- id: auth.login.progress-block
+  kind: behavior
+  status: active
+  statement: PCで認証の別ウィンドウを開いてから、認証が終わって戻り先の画面に切り替わるまで、元のウィンドウにはログイン中であることが表示され、後ろの画面を操作できない
+- id: auth.login.progress-cancel
+  kind: behavior
+  status: active
+  statement: 元のウィンドウのログイン中の表示で「キャンセル」かEscapeを押すと、認証の別ウィンドウと表示が閉じ、未ログインのまま元の画面を操作できる
+- id: auth.login.popup-closed
+  kind: behavior
+  status: active
+  statement: 認証の途中で別ウィンドウを閉じると、ログイン中の表示が消え、エラーを出さずに未ログインのまま元の画面を操作でき、もう一度ログインを始められる
 - id: auth.login.home-guest
   kind: behavior
   status: active
@@ -350,6 +362,13 @@
   reason: 結果は開いているすべてのタブに届くので、ほかのタブで見ていた画面まで移ると、見ていた場所を失う
   rejected:
     - どのタブも同じように移る: 以前の動き。ログインを始めていないタブまでホームへ移っていた
+- id: auth.decision.login-progress
+  status: accepted
+  decision: 元の画面を止めるのは、別ウィンドウで認証するPCだけにする。別ウィンドウが閉じたら自動で元に戻し、「キャンセル」とEscapeでもやめられるようにする
+  reason: 認証の途中で元の画面を操作すると、ログインを二重に始めたり、戻る前に別の画面へ移ったりする（ユーザーの依頼 2026-12-26）
+  rejected:
+    - スマホでも止める: 同じタブで認証先へ移るので、操作できる元の画面が残らない
+    - キャンセルを置かない: 別ウィンドウがほかのウィンドウの後ろに隠れると、元の画面からやめられない
 - id: auth.decision.unavailable-header
   status: accepted
   decision: 利用者を確認できないときは、ヘッダーのログインのボタンの場所に知らせと再試行を出し、再試行では画面ごと読み直す。PC より狭い幅では、その間だけ配色の切り替えを出さない

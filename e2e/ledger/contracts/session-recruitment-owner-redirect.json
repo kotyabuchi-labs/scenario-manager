@@ -65,7 +65,7 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "関係者でない人（未ログインと、ログイン中の無関係な人）がフォロワーのみのセッションの URL を開くと、存在しない ID と同じ 404 の「見つからない」になる。",
+        "expectation": "関係者でもフォロワーでもない人（未ログインと、ログイン中の無関係な人）がフォロワーのみのセッションの URL を開くと、存在しない ID と同じ 404 の「見つからない」になる。",
         "basis": [
           ".claude/requirements/requirements-sessions.md",
           "src/app/(main)/sessions/__tests__/sessionAccess.integration.test.ts",

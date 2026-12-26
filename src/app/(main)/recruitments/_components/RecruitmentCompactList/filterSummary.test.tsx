@@ -10,6 +10,7 @@ const defaultValues: SearchFormValues = {
   phases: ['RECRUITING', 'PREPARATION'],
   dateFrom: '',
   dateTo: '',
+  following: false,
 };
 
 describe('formatFilterSummary', () => {
@@ -29,7 +30,7 @@ describe('formatFilterSummary', () => {
     ).toBe('募集中・準備中 / 12月1日から / 開催日順');
   });
 
-  it('状態、キーワード、システム、開催日の範囲、並び順を要約する', () => {
+  it('状態、キーワード、主催者、システム、開催日の範囲、並び順を要約する', () => {
     expect(
       formatFilterSummary(
         {
@@ -38,6 +39,7 @@ describe('formatFilterSummary', () => {
           systems: ['coc', 'emo'],
           dateFrom: '2026-12-01',
           dateTo: '2026-12-20',
+          following: true,
         },
         [
           { systemId: 'coc', name: 'クトゥルフ神話TRPG' },
@@ -46,7 +48,7 @@ describe('formatFilterSummary', () => {
         'created_desc',
       ),
     ).toBe(
-      '募集中 / 灯台 / クトゥルフ神話TRPG・エモクロアTRPG / 12月1日から12月20日まで / 新着順',
+      '募集中 / 灯台 / フォロー中の主催者 / クトゥルフ神話TRPG・エモクロアTRPG / 12月1日から12月20日まで / 新着順',
     );
   });
 

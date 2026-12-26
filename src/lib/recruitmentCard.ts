@@ -12,7 +12,11 @@ import type {
 
 type RecruitmentCardSession = Pick<
   GameSessionRow,
-  'sessionName' | 'sessionDescription' | 'isBeginnerFriendly' | 'scheduleDate'
+  | 'sessionName'
+  | 'sessionDescription'
+  | 'isBeginnerFriendly'
+  | 'scheduleDate'
+  | 'visibility'
 > &
   Pick<ScenarioRow, 'minPlaytime' | 'maxPlaytime'> & {
     scenarioName: ScenarioRow['name'];

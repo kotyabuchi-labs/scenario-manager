@@ -137,7 +137,7 @@
       },
       {
         "caseId": "user-detail-recruitments",
-        "title": "主催中の募集は、本人が GM の公開の募集中・準備中だけを、開催日の早い順に並べる",
+        "title": "主催中の募集は、本人が GM の募集中・準備中のうち見ている人が読めるものだけを、開催日の早い順に並べる",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -164,7 +164,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["users.recruitments.list"]
+        "satisfies": ["users.recruitments.viewable-list"]
       },
       {
         "caseId": "user-detail-reviews",

@@ -21,12 +21,17 @@ const systems = [
 const defaultValues: SearchFormValues = {
   systems: [],
   phases: ['RECRUITING', 'PREPARATION'],
+  following: false,
   dateFrom: '',
   dateTo: '',
   q: '',
 };
 
-const setup = (values = defaultValues, acceptsChange = true) => {
+const setup = (
+  values = defaultValues,
+  acceptsChange = true,
+  isLoggedIn = false,
+) => {
   const user = userEvent.setup();
   const onChange = vi.fn<(next: SearchFormValues) => boolean>(
     () => acceptsChange,
@@ -35,6 +40,7 @@ const setup = (values = defaultValues, acceptsChange = true) => {
   const panel = (currentValues: SearchFormValues) => (
     <RecruitmentFilters
       systems={systems}
+      isLoggedIn={isLoggedIn}
       values={currentValues}
       onChange={onChange}
       onClear={onClear}
@@ -86,6 +92,28 @@ describe('RecruitmentFilters', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('ログイン済みなら「フォロー中の主催者」を選んだ時点で反映し、もう一度押すと外す', async () => {
+    const { user, onChange } = setup(defaultValues, true, true);
+    const following = within(
+      screen.getByRole('group', { name: '主催者' }),
+    ).getByRole('checkbox', { name: 'フォロー中の主催者' });
+    expect(following).not.toBeChecked();
+
+    await user.click(following);
+    await waitFor(() =>
+      expect(onChange).toHaveBeenNthCalledWith(1, {
+        ...defaultValues,
+        following: true,
+      }),
+    );
+    expect(following).toBeChecked();
+
+    await user.click(following);
+    await waitFor(() =>
+      expect(onChange).toHaveBeenNthCalledWith(2, defaultValues),
+    );
+  });
+
   it('チップを押した時点でゲームシステムを追加し、再度押すと外す', async () => {
     const { user, onChange } = setup();
     const system = screen.getByRole('button', { name: 'クトゥルフ神話TRPG' });
@@ -115,6 +143,7 @@ describe('RecruitmentFilters', () => {
       expect(onChange).toHaveBeenCalledWith({
         ...defaultValues,
         phases: ['PREPARATION'],
+        following: false,
       }),
     );
     expect(recruiting).not.toBeChecked();
@@ -124,6 +153,7 @@ describe('RecruitmentFilters', () => {
       expect(onChange).toHaveBeenNthCalledWith(2, {
         ...defaultValues,
         phases: [],
+        following: false,
       }),
     );
   });
@@ -246,6 +276,7 @@ describe('RecruitmentFilters', () => {
     const { user, onChange, onClear } = setup({
       q: '灯台守',
       phases: ['PREPARATION'],
+      following: false,
       systems: ['emo'],
       dateFrom: '2026-12-01',
       dateTo: '2026-12-15',

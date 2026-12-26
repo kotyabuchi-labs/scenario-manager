@@ -118,6 +118,11 @@ export const fixtureResourceSchema = z.discriminatedUnion('kind', [
     sessionId: ulid,
     createdBy: ulid,
   }),
+  z.strictObject({
+    kind: z.literal('user_follows'),
+    followerId: ulid,
+    followeeId: ulid,
+  }),
   // トリガーが作る。操作した人は退会で null になる。
   z.strictObject({
     kind: z.literal('notifications'),
@@ -142,6 +147,8 @@ export const fixtureResourceKey = (resource: FixtureResource): string => {
       return `${resource.kind}:${resource.scenarioId}:${resource.userId}`;
     case 'scenario_tags':
       return `${resource.kind}:${resource.scenarioId}:${resource.tagId}`;
+    case 'user_follows':
+      return `${resource.kind}:${resource.followerId}:${resource.followeeId}`;
     default:
       return `${resource.kind}:${resource.id}`;
   }
@@ -256,6 +263,9 @@ export const fixtureManifestSchema = z
         (resource.kind === 'game_schedule_time_blocks' &&
           has('game_sessions', resource.sessionId) &&
           has('users', resource.createdBy)) ||
+        (resource.kind === 'user_follows' &&
+          has('users', resource.followerId) &&
+          has('users', resource.followeeId)) ||
         (resource.kind === 'notifications' &&
           has('users', resource.recipientId));
       if (!valid)

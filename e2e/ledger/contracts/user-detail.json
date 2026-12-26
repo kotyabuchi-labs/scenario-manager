@@ -41,12 +41,13 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "利用者のページの表示データの、遊んだセッションの一覧・GM と PL の回数・よく遊ぶシステムは、見ている人が読めるセッションだけから作られる。未ログインと、参加していない利用者には公開のセッションの分だけ、GM と確定した参加者には限定のセッションの分も入る。",
+        "expectation": "利用者のページの表示データの、遊んだセッションの一覧・GM と PL の回数・よく遊ぶシステムは、見ている人が読めるセッションだけから作られる。未ログインと、参加していない利用者には公開のセッションの分だけ、GM と確定した参加者には限定のセッションの分も入る。誰が誰をフォローしているかは、その2人のほかには、表への問い合わせでも利用者のページの表示データでも1件も返らない。",
         "basis": [
           ".claude/requirements/requirements-users.md",
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
           "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
-          "src/app/(main)/users/[id]/viewModel.ts",
-          "src/app/(main)/users/[id]/adapter.ts"
+          "src/app/(main)/users/[id]/adapter.ts",
+          "src/app/(main)/users/[id]/viewModel.ts"
         ],
         "executions": [
           {
@@ -102,13 +103,14 @@
       {
         "aspect": "response",
         "layers": ["integration"],
-        "expectation": "利用者のページの表示データの、遊んだセッションは、本人が GM だったか参加が確定した完了・中止のものだけを、開催日時の新しい順に100件まで返す。GM と PL の回数は、その上限に関係なく完了したものをすべて数え、中止と観戦を含めない。主催中の募集は、本人が GM の公開の募集中・準備中だけを、開催日の早い順（未定は最後）に返す。レビューは、本人が書いた分だけを新しい順に返す。",
+        "expectation": "利用者のページの表示データの、遊んだセッションは、本人が GM だったか参加が確定した完了・中止のものだけを、開催日時の新しい順に100件まで返す。GM と PL の回数は、その上限に関係なく完了したものをすべて数え、中止と観戦を含めない。主催中の募集は、本人が GM の募集中・準備中のうち見ている人が読めるものだけを、開催日の早い順（未定は最後）に返す。レビューは、本人が書いた分だけを新しい順に返す。フォロー中とフォロワーの一覧は、本人のページにだけ、新しい順に入る。",
         "basis": [
           ".claude/requirements/requirements-users.md",
+          "src/app/(main)/sessions/adapter.ts",
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
           "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
-          "src/app/(main)/users/[id]/viewModel.ts",
           "src/app/(main)/users/[id]/adapter.ts",
-          "src/app/(main)/sessions/adapter.ts"
+          "src/app/(main)/users/[id]/viewModel.ts"
         ],
         "executions": [
           {

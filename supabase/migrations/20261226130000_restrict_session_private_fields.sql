@@ -9,7 +9,7 @@ GRANT SELECT (
   session_name, session_description, scheduled_at, recruited_player_count, tools,
   is_beginner_friendly, visibility, completed_at, created_by_id,
   max_participant_count, remaining_seat_count, schedule_date, schedule_phase,
-  schedule_confirmed_at, rescheduled_at
+  schedule_confirmed_at, rescheduled_at, organizer_id
 ) ON public.game_sessions TO anon, authenticated;
 
 REVOKE SELECT ON public.session_participants FROM anon, authenticated;

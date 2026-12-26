@@ -164,5 +164,9 @@
   {
     "id": "session-schedule-stories",
     "actors": []
+  },
+  {
+    "id": "user-follow-stories",
+    "actors": []
   }
 ]

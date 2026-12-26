@@ -36,6 +36,12 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'confirmed-player': 'confirmed-player',
     outsider: 'outsider',
   },
+  'user-follow-persist': { 'confirmed-player': 'confirmed-player' },
+  'user-follow-deny': { anonymous: 'anonymous' },
+  'user-follow-others': { outsider: 'outsider' },
+  'user-follow-private': { anonymous: 'anonymous', outsider: 'outsider' },
+  'user-follow-unique': { 'confirmed-player': 'confirmed-player' },
+  'user-follow-invalid-target': { 'confirmed-player': 'confirmed-player' },
   'scenario-detail-played-count': {
     anonymous: 'anonymous',
     'confirmed-player': 'confirmed-player',
@@ -140,6 +146,9 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   },
   'session-access-apply-denied': { outsider: 'outsider' },
   'session-access-withdraw': { 'confirmed-player': 'confirmed-player' },
+  'session-search-following': { outsider: 'outsider' },
+  'session-access-followers': { outsider: 'outsider' },
+  'session-access-follower-notice': { outsider: 'outsider' },
   'session-access-not-found': { anonymous: 'anonymous', outsider: 'outsider' },
   'session-access-search': {
     'creator-only': 'creator-only',

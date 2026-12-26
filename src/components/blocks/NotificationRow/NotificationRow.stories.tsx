@@ -47,9 +47,9 @@ export const ApplicationRejected: Story = {
   args: { notification: notificationExamples.applicationRejected },
 };
 
-export const ApplicationRejectedFollowersOnly: Story = {
-  name: '申請が見送られた（フォロワーのみ・理由なし）',
-  args: { notification: notificationExamples.applicationRejectedFollowersOnly },
+export const ApplicationRejectedUnviewable: Story = {
+  name: '申請が見送られた（見られないセッション・理由なし）',
+  args: { notification: notificationExamples.applicationRejectedUnviewable },
 };
 
 export const ParticipantAdded: Story = {
@@ -82,9 +82,14 @@ export const KeeperReplaced: Story = {
   args: { notification: notificationExamples.keeperReplaced },
 };
 
-export const KeeperReplacedFollowersOnly: Story = {
-  name: 'GM が交代した（フォロワーのみ）',
-  args: { notification: notificationExamples.keeperReplacedFollowersOnly },
+export const ParticipantRemovedUnviewable: Story = {
+  name: '参加者から外された（見られないセッション）',
+  args: { notification: notificationExamples.participantRemovedUnviewable },
+};
+
+export const KeeperReplacedUnviewable: Story = {
+  name: 'GM が交代した（見られないセッション）',
+  args: { notification: notificationExamples.keeperReplacedUnviewable },
 };
 
 export const ScheduleRequestedOnApproval: Story = {

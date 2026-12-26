@@ -84,8 +84,7 @@
           "sessions.access.public-anyone",
           "sessions.access.followers-only-anon-denied",
           "sessions.access.followers-only-members",
-          "sessions.access.followers-only-others-denied",
-          "sessions.access.followers-only-withdrawn-denied"
+          "sessions.access.followers-only-unrelated-denied"
         ]
       },
       {
@@ -232,7 +231,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "sessions.access.followers-only-withdrawn-denied",
+          "sessions.access.followers-only-unrelated-denied",
           "sessions.access.followers-only-apply-denied"
         ]
       },
@@ -287,7 +286,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.access.followers-only-not-found"]
+        "satisfies": ["sessions.access.followers-only-unrelated-not-found"]
       },
       {
         "caseId": "session-access-search",
@@ -343,6 +342,103 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.access.search-public-only"]
+      },
+      {
+        "caseId": "session-access-followers",
+        "title": "フォロワーのみのセッションは、GM（決まっていなければ作成者）をフォローしている間だけ読めて申請できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.access.followers-can-view",
+          "sessions.access.followers-apply",
+          "sessions.access.unfollow-denied"
+        ]
+      },
+      {
+        "caseId": "session-access-follower-notice",
+        "title": "参加者でなくなった人への3種類の通知は、今も見られるフォロワーなら詳細に移れ、フォローをやめると移れない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/sessions/(browse)/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.link.left-session-follower"]
+      },
+      {
+        "caseId": "session-search-following",
+        "title": "「フォロー中の主催者」での検索と主催者のページには、フォローしている人が主催する全体公開とフォロワーのみの募集が並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/sessions/search/route.ts#GET",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.follow.recruitments.filter"]
       }
     ]
   }

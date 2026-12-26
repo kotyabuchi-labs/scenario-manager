@@ -34,7 +34,13 @@ const sessions = [
 ];
 const filters = {
   systems,
-  values: { q: '', phases: DEFAULT_PUBLIC_PHASES, systems: [] },
+  isLoggedIn: true,
+  values: {
+    q: '',
+    phases: DEFAULT_PUBLIC_PHASES,
+    systems: [],
+    following: false,
+  },
   onChange: () => true,
 };
 

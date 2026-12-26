@@ -1,0 +1,48 @@
+[
+  {
+    "scenarioId": "login-progress-stories",
+    "title": "別ウィンドウで認証している間の元の画面",
+    "cases": [
+      {
+        "caseId": "storybook-login-progress-cancel",
+        "title": "ログイン中は後ろの画面を押せず、「キャンセル」かEscapeで元の画面に戻れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:1503c24eb0e01246043496be8cd7948ca5326f2a9c1de7667637094fa551dee1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:684ee236e9cd02a4b8515c4871328bdeebdb29aecdc4a6ace3416d76841585f6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:90ea084c864306b4b66b9642475f4848c87f2f93436e97177be9fd9500a11858",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:dafc77f4aa332d4e762a4bf137d47f8de51b428924680b12bca4d1e05b4c6c69",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]
