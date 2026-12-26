@@ -113,7 +113,6 @@ const ownReview = () =>
   section().getByRole('article', { name: 'あなたのレビュー' });
 
 const fill = async (user: User) => {
-  await user.click(star(4));
   for (const [field, text] of [
     [openComment(), WRITTEN.openComment],
     [spoilerComment(), WRITTEN.spoilerComment],
@@ -122,6 +121,8 @@ const fill = async (user: User) => {
     await user.click(field);
     await user.paste(text);
   }
+  // 星は、押した次の描画でもう一度フォーカスを取る。先に押すと、続けて貼り付けた感想が入らないことがある
+  await user.click(star(4));
 };
 const expectFilled = async () => {
   await waitFor(() => expect(openComment()).toHaveValue(WRITTEN.openComment));
