@@ -8,6 +8,7 @@ import {
   completeSessionSchema,
   participationRequestSchema,
   removeParticipantSchema,
+  rescheduleSchema,
   sessionBasicInfoSchema,
   sessionLinkSchema,
   sessionMemoSchema,
@@ -72,6 +73,9 @@ export const parseAddParticipantDraft = (value: unknown) =>
 
 export const parseCancelSessionDraft = (value: unknown) =>
   cancelSessionSchema.safeParse(value).data;
+
+export const parseRescheduleDraft = (value: unknown) =>
+  rescheduleSchema.safeParse(value).data;
 
 export const parseCompleteSessionDraft = (value: unknown) =>
   completeSessionSchema.safeParse(value).data;

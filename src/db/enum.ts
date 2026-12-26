@@ -211,6 +211,11 @@ export const NotificationTypes = {
     label: 'スケジュール',
     category: 'session',
   },
+  SCHEDULE_REQUESTED_ON_RESCHEDULE: {
+    value: 'SCHEDULE_REQUESTED_ON_RESCHEDULE',
+    label: 'スケジュール',
+    category: 'session',
+  },
   DATE_CONFIRMED: {
     value: 'DATE_CONFIRMED',
     label: '日程',

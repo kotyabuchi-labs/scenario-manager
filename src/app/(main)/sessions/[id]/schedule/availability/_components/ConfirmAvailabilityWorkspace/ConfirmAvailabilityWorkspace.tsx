@@ -28,6 +28,7 @@ import * as styles from './styles';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import {
+  getUpcomingTimeBlocks,
   hasNewPastTimeBlock,
   isOverlappingTimeBlock,
   isSameTimeBlock,
@@ -140,9 +141,11 @@ export const ConfirmAvailabilityWorkspace = ({
   const [selectedTimeBlocks, setSelectedTimeBlocks] = useState(savedTimeBlocks);
   const [selectedDate, setSelectedDate] = useState(() => {
     const firstBlock =
-      selectedTimeBlocks[0] ??
+      getUpcomingTimeBlocks(selectedTimeBlocks)[0] ??
       recommendationGroups.find((group) => group.items.length > 0)?.items[0]
-        ?.timeBlocks[0];
+        ?.timeBlocks[0] ??
+      // 再調整中に残っている過ぎた日は遊んだ日なので、これから決める日として開かない
+      (workspaceData.isRescheduling ? undefined : selectedTimeBlocks[0]);
     return isNil(firstBlock) ? new Date() : new Date(firstBlock.startAt);
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);

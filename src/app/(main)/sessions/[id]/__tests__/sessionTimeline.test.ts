@@ -69,6 +69,30 @@ describe('セッションのタイムライン', () => {
     ).toBe('日程を12月6日（日）8:00に確定');
   });
 
+  it('遊んだ日を残して決め直したときは、新しく決まった日程を出す', () => {
+    const block = (id: string, start: string, end: string) => ({
+      gameScheduleTimeBlockId: id,
+      sessionId: session.gameSessionId,
+      startAt: start,
+      endAt: end,
+      blockOrder: 1,
+      createdAt: confirmedAt,
+      updatedAt: confirmedAt,
+      createdBy: session.createdById,
+    });
+    const events = buildSessionTimeline({
+      ...session,
+      scheduleConfirmedAt: '2026-12-07T01:00:00Z',
+      scheduleTimeBlocks: [
+        block('played', startAt, '2026-12-06T03:00:00Z'),
+        block('next', '2026-12-19T10:00:00Z', '2026-12-19T13:00:00Z'),
+      ],
+    });
+    expect(
+      events.find(({ type }) => type === 'date_confirmed')?.description,
+    ).toBe('日程を12月19日（土）19:00に確定');
+  });
+
   it('確定日時がNULLの既存セッションは確定イベントを出さない', () => {
     const events = buildSessionTimeline({
       ...session,

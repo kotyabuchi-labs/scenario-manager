@@ -196,6 +196,16 @@ describe('日程・参加申請・投票のbrowser実行証跡', () => {
     );
   });
 
+  it('再調整のcaseで、GMが出し直した証拠が欠けると拒否する', () => {
+    const { input, data } = fixture();
+    const index = input.expected.findIndex(
+      ({ caseId }) => caseId === 'session-reschedule-persist',
+    );
+    expect(codes(input)).toEqual([]);
+    at(at(data, index).result.results, 0).attachments.pop();
+    expect(codes(input)).toEqual(['USED_ACTOR_MISMATCH']);
+  });
+
   it('申請caseに日程のactor rosterを流用できない', () => {
     const { input, data } = fixture();
     const application = at(data, 4);

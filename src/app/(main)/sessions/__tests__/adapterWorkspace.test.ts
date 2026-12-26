@@ -71,7 +71,11 @@ class Query {
   or(value: string) {
     return this.filter('or', '', value);
   }
-  order(column: string, options: { ascending: boolean }) {
+  order(
+    column: string,
+    options: { ascending: boolean; referencedTable?: string },
+  ) {
+    if (options.referencedTable !== undefined) return this;
     this.call.orders.push([column, options.ascending]);
     return this;
   }
@@ -191,6 +195,12 @@ class Query {
           ),
         ),
       );
+      if (selected.includes('submission:')) {
+        rows = rows.map((row) => ({
+          ...row,
+          submission: matchingChildren(row, 'submission.user_id', 'viewer'),
+        }));
+      }
       if (selected.includes('pending_applications:')) {
         rows = rows.map((row) => ({
           ...row,
@@ -470,6 +480,86 @@ describe('セッション一覧の取得契約', () => {
       },
     ]);
   });
+
+  it('再調整中に残した遊んだ日を、参加予定と募集の開催日に使わない', async () => {
+    data.game_sessions = [
+      { ...session('rescheduled', 'RECRUITING', null, true) },
+      {
+        ...session('confirmed', 'RECRUITING', '2026-11-01', true),
+        schedule_phase: 'CONFIRMED',
+      },
+    ];
+    data.game_schedule_time_blocks = ['rescheduled', 'confirmed'].map((id) => ({
+      game_schedule_time_block_id: id,
+      session_id: id,
+      start_at: '2026-11-01T01:00:00Z',
+      end_at: '2026-11-01T03:00:00Z',
+    }));
+    vi.mocked(createDbClient).mockResolvedValue({
+      from: (table: string) => new Query(table),
+      auth: { getUser: async () => ({ data: { user: { id: 'viewer' } } }) },
+    } as never);
+
+    for (const result of [
+      await getUpcomingSessions('viewer'),
+      await searchPublicSessions({}),
+    ]) {
+      if (!result.success) throw result.error;
+      expect(
+        Object.fromEntries(
+          result.data.sessions.map(({ gameSessionId, scheduleTimeBlocks }) => [
+            gameSessionId,
+            scheduleTimeBlocks,
+          ]),
+        ),
+      ).toEqual({
+        rescheduled: [],
+        confirmed: [
+          { startAt: '2026-11-01T01:00:00Z', endAt: '2026-11-01T03:00:00Z' },
+        ],
+      });
+    }
+  });
+
+  it(
+    '再調整中に、前に提出した時間帯がすべて過ぎている人のカードは、スケジュールの提出を促す',
+    { meta: { criteria: ['sessions.schedule.reschedule.list-action'] } },
+    async () => {
+      const rescheduledAt = '2026-11-02T00:00:00Z';
+      const past = '2000-01-01T00:00:00Z';
+      const future = '2999-01-01T00:00:00Z';
+      const cases = [
+        { id: 'past', rescheduled: rescheduledAt, end: past },
+        { id: 'future', rescheduled: rescheduledAt, end: future },
+        { id: 'first-time', rescheduled: null, end: past },
+      ];
+      data.game_sessions = cases.map(({ id, rescheduled }) => ({
+        ...session(id, 'PREPARATION', null, true),
+        rescheduled_at: rescheduled,
+      }));
+      data.session_availability_time_blocks = cases.map(({ id, end }) => ({
+        session_id: id,
+        user_id: 'viewer',
+        end_at: end,
+      }));
+
+      const result = await getUpcomingSessions('viewer', 'date_asc', 20);
+
+      if (!result.success) throw result.error;
+      expect(
+        Object.fromEntries(
+          result.data.sessions.map(({ gameSessionId, actionLabel }) => [
+            gameSessionId,
+            actionLabel,
+          ]),
+        ),
+      ).toEqual({
+        past: 'スケジュールを提出',
+        future: '詳細を見る',
+        'first-time': '詳細を見る',
+      });
+    },
+  );
 
   it('カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する', async () => {
     const hosted = {

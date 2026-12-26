@@ -10,6 +10,7 @@ import {
   cancelSessionAction,
   completeSessionAction,
   removeParticipantAction,
+  rescheduleSessionAction,
   updateBasicInfoAction,
   updateCharacterSheetAction,
   updateMemoAction,
@@ -70,6 +71,17 @@ const link = {
   createdAt: '2026-02-01T10:00:00Z',
   updatedAt: '2026-02-01T10:00:00Z',
 } as const;
+/** 開始時刻を過ぎた日程 */
+const startedBlock = {
+  gameScheduleTimeBlockId: '01JNPAYED00000000000000001',
+  sessionId: mockSession.gameSessionId,
+  startAt: '2026-03-07T11:00:00Z',
+  endAt: '2026-03-07T14:00:00Z',
+  blockOrder: 1,
+  createdBy: CREATOR_ID,
+  createdAt: '2026-03-01T00:00:00Z',
+  updatedAt: '2026-03-01T00:00:00Z',
+};
 
 beforeEach(() => {
   mockVisibleClientRects();
@@ -288,6 +300,33 @@ const forms: Form[] = [
       expect(field('プレイヤーの人さんへのメッセージ')).toHaveValue(
         '連絡が取れなかったため',
       ),
+  },
+  {
+    form: '日程の再調整',
+    viewerId: CREATOR_ID,
+    session: {
+      sessionPhase: 'IN_PROGRESS',
+      schedulePhase: 'CONFIRMED',
+      scheduleTimeBlocks: [startedBlock],
+    },
+    action: rescheduleSessionAction,
+    fill: async (user) => {
+      await user.click(button('セッションの操作'));
+      await user.click(
+        await screen.findByRole('menuitem', { name: '日程を再調整する' }),
+      );
+      await screen.findByRole('dialog', { name: '日程の再調整' });
+      await user.click(screen.getByRole('checkbox', { name: /^3月7日/ }));
+      await user.type(field('参加者へのメッセージ'), '人数が揃わなかったため');
+    },
+    submit: '再調整を始める',
+    summary: '日程の再調整を始められませんでした',
+    expectInput: () => {
+      expect(screen.getByRole('checkbox', { name: /^3月7日/ })).toBeChecked();
+      expect(field('参加者へのメッセージ')).toHaveValue(
+        '人数が揃わなかったため',
+      );
+    },
   },
   {
     form: 'セッションの取り消し',

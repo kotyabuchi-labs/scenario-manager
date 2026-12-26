@@ -92,6 +92,21 @@ export const ScheduleRequestedOnApproval: Story = {
   args: { notification: notificationExamples.scheduleRequestedOnApproval },
 };
 
+export const ScheduleRequestedOnReschedule: Story = {
+  name: '日程の再調整が始まった',
+  args: { notification: notificationExamples.scheduleRequestedOnReschedule },
+};
+
+export const ScheduleRequestedOnRescheduleWithoutMessage: Story = {
+  name: '日程の再調整が始まった（メッセージなし）',
+  args: {
+    notification: {
+      ...notificationExamples.scheduleRequestedOnReschedule,
+      organizer_message: null,
+    },
+  },
+};
+
 export const DateConfirmed: Story = {
   name: '日程が決まった',
   args: { notification: notificationExamples.dateConfirmed },

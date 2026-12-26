@@ -30,6 +30,7 @@ const session = {
   schedulePhase: 'ADJUSTING',
   scheduleDate: null,
   scheduleConfirmedAt: null,
+  rescheduledAt: null,
   sessionDescription: '',
   isBeginnerFriendly: false,
   visibility: 'FOLLOWERS_ONLY',
@@ -105,6 +106,26 @@ describe('詳細の公開範囲', () => {
     );
     expect(view.remainingSeatCount).toBe(0);
     expect(view.tools).toBe('ココフォリア');
+  });
+
+  it('再調整中は、残した遊んだ日を確定した日程として渡さない', () => {
+    const played = {
+      gameScheduleTimeBlockId: 'played',
+      startAt: '2026-01-01T01:00:00Z',
+      endAt: '2026-01-01T03:00:00Z',
+    };
+    const viewOf = (schedulePhase: SessionDetail['schedulePhase']) =>
+      toSessionDetailView(
+        {
+          ...session,
+          schedulePhase,
+          scheduleTimeBlocks: [played],
+        } as SessionDetail,
+        'manager',
+        'owner',
+      ).scheduleTimeBlocks;
+    expect(viewOf('ADJUSTING')).toEqual([]);
+    expect(viewOf('CONFIRMED')).toEqual([played]);
   });
 
   it('ゲストに私有列を渡さず提出済みだけ表示できる', () => {

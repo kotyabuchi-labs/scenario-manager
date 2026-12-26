@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
+import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, toRecord } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -91,7 +92,7 @@ export const getApplicationSessionSummary = async (
       supabase
         .from('game_sessions')
         .select(
-          'session_name, session_phase, schedule_date, max_participant_count, remaining_seat_count, keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name, nickname)',
+          'session_name, session_phase, schedule_phase, schedule_date, max_participant_count, remaining_seat_count, keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name, nickname)',
         )
         .eq('game_session_id', sessionId)
         .maybeSingle(),
@@ -128,7 +129,10 @@ export const getApplicationSessionSummary = async (
             userName: data.keeper.user_name,
             nickname: data.keeper.nickname,
           },
-      scheduleTimeBlocks: (scheduleTimeBlocks ?? []).map((block) => ({
+      scheduleTimeBlocks: getConfirmedTimeBlocks(
+        data.schedule_phase,
+        scheduleTimeBlocks ?? [],
+      ).map((block) => ({
         startAt: block.start_at,
         endAt: block.end_at,
       })),

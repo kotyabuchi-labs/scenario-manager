@@ -234,6 +234,40 @@ export const dialog_note = css({
   color: 'text.secondary',
 });
 
+// 再調整ダイアログ: 取り消す日程と、実際に遊んだ日の選択
+export const reschedule_dates = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
+export const reschedule_date = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '3',
+  px: '4',
+  py: '3.5',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const reschedule_dateIcon = css({
+  flexShrink: '0',
+  color: 'text.secondary',
+});
+
+export const reschedule_played = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+  m: '0',
+  p: '0',
+  border: 'none',
+  '& > legend': { mb: '2' },
+});
+
 // 警告ボックス（辞退ダイアログ用、極薄赤背景）
 export const dialog_warningBox = css({
   display: 'flex',

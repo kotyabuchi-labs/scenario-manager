@@ -6,7 +6,9 @@ import { FeedbackStatuses, NotificationTypes } from '@/db/enum';
 import {
   formatSessionDateLong,
   formatSessionTime,
+  getConfirmedTimeBlocks,
   getFirstSessionSchedule,
+  getNewlyConfirmedTimeBlocks,
 } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
@@ -60,13 +62,19 @@ const isSessionNotificationType = (
 const actorName = (actor: NotificationItem['actor']) =>
   isNil(actor) ? '退会したユーザー' : `${actor.nickname}さん`;
 
-/** 表示する時点で確定している日程のうち、いちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
-const confirmedSchedule = (session: Session): string | null => {
+/** 表示する時点で確定している日程のうち、通知のあとに始まるいちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
+const confirmedSchedule = (
+  session: Session,
+  notifiedAt: string,
+): string | null => {
   const schedule = getFirstSessionSchedule(
-    session.schedule_blocks.map(({ start_at, end_at }) => ({
-      startAt: start_at,
-      endAt: end_at,
-    })),
+    getNewlyConfirmedTimeBlocks(
+      getConfirmedTimeBlocks(
+        session.schedule_phase,
+        session.schedule_blocks,
+      ).map(({ start_at, end_at }) => ({ startAt: start_at, endAt: end_at })),
+      notifiedAt,
+    ),
     null,
   );
   if (isNil(schedule)) return null;
@@ -77,7 +85,11 @@ const confirmedSchedule = (session: Session): string | null => {
 
 const sessionLines = (
   type: SessionNotificationType,
-  actor: NotificationItem['actor'],
+  {
+    actor,
+    created_at: createdAt,
+    organizer_message: organizerMessage,
+  }: NotificationItem,
   session: Session,
 ): NotificationLines => {
   const name = `「${session.session_name}」`;
@@ -101,10 +113,15 @@ const sessionLines = (
         title: `${name}への参加が承認されました。スケジュール調整に参加してください`,
         detail: null,
       };
+    case 'SCHEDULE_REQUESTED_ON_RESCHEDULE':
+      return {
+        title: `${name}の日程を再調整します。スケジュールを見直してください`,
+        detail: organizerMessage,
+      };
     case 'DATE_CONFIRMED':
       return {
         title: `${name}の日程が決まりました`,
-        detail: confirmedSchedule(session),
+        detail: confirmedSchedule(session, createdAt),
       };
     case 'SESSION_CANCELLED':
       return { title: `${name}が中止になりました`, detail: null };
@@ -208,8 +225,8 @@ export const buildNotificationView = (
     if (isNil(item.session)) return null;
     return {
       kind,
-      ...sessionLines(type, item.actor, item.session),
-      isDetailFull: false,
+      ...sessionLines(type, item, item.session),
+      isDetailFull: !isNil(item.organizer_message),
       href: notificationHref({
         category: 'session',
         type,

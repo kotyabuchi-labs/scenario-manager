@@ -47,6 +47,17 @@ export const SCHEDULE_SUBMIT = {
   operator: 'confirmed-player',
   observer: 'creator-only',
 } as const;
+/** 主催者が日程の再調整を始め、参加者が出し直す case。 */
+export const SCHEDULE_RESCHEDULE = {
+  caseId: 'session-reschedule-persist',
+  variant: 'reschedule',
+  operator: 'creator-only',
+  observer: 'confirmed-player',
+} as const;
+/** 再調整の case で、候補を作るために参加者と一緒にスケジュールを出し直す GM。 */
+export const SCHEDULE_RESCHEDULE_COMPANION = 'keeper-only';
+/** 日程の fixture で、立場と variant が1通りに決まる case。 */
+const SCHEDULE_ROUND_TRIPS = [SCHEDULE_SUBMIT, SCHEDULE_RESCHEDULE];
 const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';
 const FEEDBACK_VOTE_FIXTURE = 'feedback-vote';
 const FEEDBACK_VOTE_RENDER_TARGETS = [
@@ -147,11 +158,11 @@ const hasExpectedIsolatedActors = ({
     );
   if (fixture === FEEDBACK_VOTE_FIXTURE)
     return operator === 'outsider' && isNil(observer) && variant === 'voter';
-  if (caseId === SCHEDULE_SUBMIT.caseId)
-    return (
-      operator === SCHEDULE_SUBMIT.operator &&
-      observer === SCHEDULE_SUBMIT.observer &&
-      variant === SCHEDULE_SUBMIT.variant
+  const roundTrip = SCHEDULE_ROUND_TRIPS.find((item) => item.caseId === caseId);
+  if (!isNil(roundTrip))
+    return isDeepStrictEqual(
+      { caseId, variant, operator, observer },
+      roundTrip,
     );
   return (
     (isReadOnly
@@ -354,16 +365,19 @@ export const createScheduleExpectations = (
       )
         throw new Error('日程確定の必要4条件が不足しています。');
     }
-    if (
-      expected.filter(
-        (entry) =>
-          entry.caseId === SCHEDULE_SUBMIT.caseId &&
-          entry.fixture === 'schedule' &&
-          entry.test.project === project &&
-          entry.binding === 'main',
-      ).length !== 1
-    )
-      throw new Error('スケジュールの提出の必要2条件が不足しています。');
+    for (const { caseId } of SCHEDULE_ROUND_TRIPS)
+      if (
+        expected.filter(
+          (entry) =>
+            entry.caseId === caseId &&
+            entry.fixture === 'schedule' &&
+            entry.test.project === project &&
+            entry.binding === 'main',
+        ).length !== 1
+      )
+        throw new Error(
+          'スケジュールの提出と再調整の必要2条件が不足しています。',
+        );
     if (
       expected.filter(
         (entry) =>

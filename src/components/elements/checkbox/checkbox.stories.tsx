@@ -70,6 +70,21 @@ export const WithLabel: Story = {
 };
 
 /**
+ * 1件ずつが面になった選択肢
+ */
+export const Card: Story = {
+  name: '面の選択肢',
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <Checkbox variant="card" defaultChecked>
+        11月29日（日）20:00〜23:00
+      </Checkbox>
+      <Checkbox variant="card">12月6日（日）20:00〜23:00</Checkbox>
+    </div>
+  ),
+};
+
+/**
  * 制御コンポーネント
  */
 export const Controlled: Story = {

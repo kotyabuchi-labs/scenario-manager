@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: session-flow（6a40b053）、sessions-mock-redesign（9f8dc1de）、dialogs-mock-redesign（800056d8）、session-member-changes（0038a83d）
+- 関連する計画: session-flow（6a40b053）、sessions-mock-redesign（9f8dc1de）、dialogs-mock-redesign（800056d8）、session-member-changes（0038a83d）、session-reschedule（2b5e9b20）
 
 ## 1. 目的
 

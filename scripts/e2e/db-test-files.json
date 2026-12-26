@@ -150,6 +150,10 @@
       "reason": "所有fixtureと実利用者JWTで、キャラシの登録を促すActionとRPCが未登録の確定したプレイヤーにだけ依頼の通知を作り、GM・作成者以外と不正なIDを拒否し、同じ日の2回目と同時の呼び出しと促す相手のいない呼び出しで通知を増やさないことを検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、日程の再調整を始められる人と状態、残せる日程、日程・フェーズ・通知のそろい方、確定し直すまで進行中にならないこと、古い確定画面の保存の拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionApplicationApply.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、参加申請Actionの本人拘束、入力拒否と保存状態の再取得を検証する。"
     },
@@ -416,7 +420,7 @@
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにレビューの保存の失敗を検証する。"
     },
     {
-      "path": "src/app/(main)/sessions/[id]/__tests__/changeMembersFailure.test.ts",
+      "path": "src/app/(main)/sessions/[id]/__tests__/managerActionsFailure.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに参加者を加える・外す操作の失敗を検証する。"
     }
   ]

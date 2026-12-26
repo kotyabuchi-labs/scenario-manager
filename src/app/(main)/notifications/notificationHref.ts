@@ -20,6 +20,7 @@ export const notificationHref = (target: NotificationTarget): Route => {
     case 'APPLICATION_RECEIVED':
       return `${sessionPath}/applications` as Route;
     case 'SCHEDULE_REQUESTED_ON_APPROVAL':
+    case 'SCHEDULE_REQUESTED_ON_RESCHEDULE':
       return `${sessionPath}/schedule/availability` as Route;
     default:
       return sessionPath as Route;

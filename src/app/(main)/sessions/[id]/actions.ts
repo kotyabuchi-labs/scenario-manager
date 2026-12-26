@@ -18,6 +18,7 @@ import {
   deleteSessionLink,
   getSessionPhase,
   requestCharacterSheets,
+  rescheduleSession,
   updateCharacterSheetUrl,
   updateSessionBasicInfo,
   updateSessionMemo,
@@ -31,6 +32,7 @@ import {
   CHARACTER_SHEET_FAILED_MESSAGE,
   MEMO_FAILED_MESSAGE,
   REMOVE_PARTICIPANT_FAILED_MESSAGE,
+  RESCHEDULE_FAILED_MESSAGE,
 } from './messages';
 import {
   addParticipantSchema,
@@ -41,6 +43,7 @@ import {
   completeSessionSchema,
   participationRequestSchema,
   removeParticipantSchema,
+  rescheduleSchema,
   sessionBasicInfoSchema,
   sessionLinkSchema,
   sessionMemoSchema,
@@ -67,6 +70,7 @@ import type {
   CompleteSessionValues,
   ParticipationRequestValues,
   RemoveParticipantValues,
+  RescheduleValues,
   SessionBasicInfoValues,
   SessionLinkValues,
   WithdrawValues,
@@ -548,6 +552,45 @@ export const removeParticipantAction = async (
     );
     if (!result.success) {
       logger.error`参加者を外す処理のエラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 確定した日程を取り消し、参加者にスケジュールの見直しを頼む
+ */
+export const rescheduleSessionAction = async (
+  sessionId: string,
+  input: RescheduleValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = RESCHEDULE_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  const parsed = rescheduleSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+    }
+
+    const result = await rescheduleSession(sessionId, parsed.data);
+    if (!result.success) {
+      logger.error`日程の再調整のエラー: ${result.error}`;
       return err(toActionFailure(result.error, failureMessage));
     }
 

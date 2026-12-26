@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「通知」「ヘッダーの通知を確認できないとき」ボードと、全画面のヘッダーの簡易通知）
-- 関連する計画: notifications（3324cf67）、session-member-changes（0038a83d）
+- 関連する計画: notifications（3324cf67）、session-member-changes（0038a83d）、session-reschedule（2b5e9b20）
 
 ## 1. 目的
 
@@ -260,7 +260,7 @@ GM（募集したセッションの作成者）:
   statement: 日程が調整中の「深海卓」で申請が承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュール調整に参加してください」と表示される
 - id: notifications.display.schedule-requested-on-reschedule
   kind: behavior
-  status: planned
+  status: active
   statement: 「深海卓」の日程の再調整が始まった通知は、1行目に「「深海卓」の日程を再調整します。スケジュールを見直してください」、主催者がメッセージを書いたときは2行目にそのメッセージが表示される
 - id: notifications.display.date-confirmed
   kind: behavior
@@ -404,7 +404,7 @@ GM（募集したセッションの作成者）:
   statement: 承認される前の申請を申請者が取り下げても、通知は作られない
 - id: notifications.create.schedule-requested-on-reschedule
   kind: invariant
-  status: planned
+  status: active
   statement: 確定していた日程の再調整が始まると、確定した参加者それぞれに、スケジュールの提出を依頼する通知が1件ずつ作られる
 - id: notifications.create.date-confirmed
   kind: invariant

@@ -25,7 +25,11 @@ import {
   SCENARIO_CREATE_FIXTURE,
   SCENARIO_CREATE_ROLES,
 } from './scenarioCreateIsolatedPolicy';
-import { APPLICATION_SIGNED_OUT_CASE } from './scheduleCheckExpectations';
+import {
+  APPLICATION_SIGNED_OUT_CASE,
+  SCHEDULE_RESCHEDULE,
+  SCHEDULE_RESCHEDULE_COMPANION,
+} from './scheduleCheckExpectations';
 import { sessionDetailCase } from './sessionDetailIsolatedPolicy';
 import {
   SESSION_JOURNEY_FIXTURE,
@@ -383,6 +387,9 @@ const checkFixture = (
   const requiredActors = [
     expected.operator,
     ...(!isNil(expected.observer) ? [expected.observer] : []),
+    ...(expected.caseId === SCHEDULE_RESCHEDULE.caseId
+      ? [SCHEDULE_RESCHEDULE_COMPANION]
+      : []),
   ];
   if (
     used.length !== requiredActors.length ||

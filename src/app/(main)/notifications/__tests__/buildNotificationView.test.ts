@@ -55,6 +55,15 @@ describe('通知の表示の組み立て', () => {
     ).toBeNull();
   });
 
+  it('日程が決まったあとに再調整が始まったら、残した遊んだ日を2行目に出さない', () => {
+    expect(
+      buildNotificationView({
+        ...notificationExamples.dateConfirmed,
+        session: { ...confirmedSession(), schedule_phase: 'ADJUSTING' },
+      })?.detail,
+    ).toBeNull();
+  });
+
   it('枠が複数あるときは、いちばん早い日程を出す', () => {
     const session = confirmedSession();
     expect(
@@ -72,5 +81,25 @@ describe('通知の表示の組み立て', () => {
         },
       })?.detail,
     ).toBe('12月5日（土） 13:00〜18:00');
+  });
+
+  it('遊んだ日を残して決め直したときは、新しく決まった日程を出す', () => {
+    const session = confirmedSession();
+    expect(
+      buildNotificationView({
+        ...notificationExamples.dateConfirmed,
+        created_at: '2026-12-07T01:00:00+00:00',
+        session: {
+          ...session,
+          schedule_blocks: [
+            ...session.schedule_blocks,
+            {
+              start_at: '2026-12-19T04:00:00+00:00',
+              end_at: '2026-12-19T09:00:00+00:00',
+            },
+          ],
+        },
+      })?.detail,
+    ).toBe('12月19日（土） 13:00〜18:00');
   });
 });

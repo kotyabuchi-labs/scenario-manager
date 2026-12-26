@@ -1,7 +1,12 @@
 import { revalidatePath } from 'next/cache';
+import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addParticipantAction, removeParticipantAction } from '../actions';
+import {
+  addParticipantAction,
+  removeParticipantAction,
+  rescheduleSessionAction,
+} from '../actions';
 
 import { getCurrentUserId } from '@/lib/currentUser';
 import { createDbClient } from '@/lib/supabase/server';
@@ -73,7 +78,18 @@ const remove = {
   unreadable: '参加者を外した結果を読めませんでした',
 };
 
-type Operation = typeof add | typeof remove;
+// 結果の値を返さない関数なので、読めない応答は無い
+const reschedule = {
+  run: () =>
+    rescheduleSessionAction(SESSION_ID, { keptTimeBlockIds: [], message: '' }),
+  rpc: '/rpc/reschedule_session',
+  done: null,
+  failed: err({ message: '日程の再調整を始められませんでした' }),
+  log: '日程の再調整のエラー',
+  unreadable: null,
+};
+
+type Operation = typeof add | typeof remove | typeof reschedule;
 
 const expectViewerReason = async ({ run, done }: Operation) => {
   for (const reason of [
@@ -113,7 +129,9 @@ const expectWriteFailure = async ({
 }: Operation) => {
   for (const { rpc, cause } of [
     { rpc: failure, cause: CAUSE },
-    { rpc: () => Response.json(null), cause: unreadable },
+    ...(isNil(unreadable)
+      ? []
+      : [{ rpc: () => Response.json(null), cause: unreadable }]),
   ]) {
     logError.mockClear();
     const paths = connect({ session: () => Response.json(MANAGED), rpc });
@@ -182,5 +200,32 @@ describe('参加者を外せないとき', () => {
       },
     },
     () => expectWriteFailure(remove),
+  );
+});
+
+describe('日程の再調整を始められないとき', () => {
+  it(
+    '利用者を確認できない理由をそのまま返し、DB の関数を呼ばない',
+    { meta: { commonEvidence: ['session-reschedule-viewer'] } },
+    () => expectViewerReason(reschedule),
+  );
+
+  it(
+    '主催者かどうかを確認できなければ、DB の関数を呼ばずに失敗を返し、原因を記録する',
+    { meta: { commonEvidence: ['session-reschedule-manager-check'] } },
+    () => expectManagerCheck(reschedule),
+  );
+
+  it(
+    'DB の関数の失敗を成功にせず、内部の文言を出さずに原因を記録する',
+    {
+      meta: {
+        commonEvidence: [
+          'session-reschedule-write-failure',
+          'reschedule-session-rpc-failure',
+        ],
+      },
+    },
+    () => expectWriteFailure(reschedule),
   );
 });

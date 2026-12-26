@@ -22,6 +22,7 @@ export const DETAIL_ACTIONS = {
   complete: `${ACTIONS}#completeSessionAction`,
   phase: `${ACTIONS}#updateSessionPhaseAction`,
   cancel: `${ACTIONS}#cancelSessionAction`,
+  reschedule: `${ACTIONS}#rescheduleSessionAction`,
 } as const;
 
 const REVIEW_ACTIONS =

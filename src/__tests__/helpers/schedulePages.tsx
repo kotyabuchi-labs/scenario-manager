@@ -69,6 +69,8 @@ type OpenOptions = {
   minPlaytime?: number | null;
   phase?: Tables<'game_sessions'>['session_phase'];
   schedulePhase?: Tables<'game_sessions'>['schedule_phase'];
+  /** 確定した日程を取り消して、調整し直しているか */
+  isRescheduling?: boolean;
   failing?: readonly TableName[];
   /** ログインの案内など、アプリの外枠が置く部品で画面を包む */
   Wrapper?: ComponentType<PropsWithChildren>;
@@ -81,6 +83,7 @@ const createDb = ({
   minPlaytime = 180,
   phase = 'PREPARATION',
   schedulePhase = 'ADJUSTING',
+  isRescheduling = false,
   failing = [],
 }: OpenOptions) => {
   const timestamps = { created_at: SUBMITTED_AT, updated_at: SUBMITTED_AT };
@@ -94,6 +97,7 @@ const createDb = ({
           keeper_id: GM,
           session_phase: phase,
           schedule_phase: schedulePhase,
+          rescheduled_at: isRescheduling ? SUBMITTED_AT : null,
           scenario: { min_playtime: minPlaytime },
         },
       ],

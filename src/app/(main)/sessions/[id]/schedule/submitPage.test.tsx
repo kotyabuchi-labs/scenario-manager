@@ -580,3 +580,66 @@ describe('スケジュールの提出画面', () => {
     expect(others().queryByRole('alert')).toBeNull();
   });
 });
+
+describe('日程の再調整中の提出画面', () => {
+  /** 画面の見出しの横の案内 */
+  const guide = () =>
+    screen.getByRole('heading', { level: 1 }).parentElement?.parentElement;
+  const RESCHEDULING = '日程の再調整中です。';
+  const ADD_NEW =
+    '前に提出した日時はすべて過ぎているので、新しいスケジュールを追加してください';
+
+  it(
+    'これからの時間帯を提出済みなら、前の時間帯を出し、変更があれば直して保存するよう伝える',
+    { meta: { criteria: ['sessions.schedule.reschedule.review-guide'] } },
+    async () => {
+      const submissions = [
+        [PLAYER, '12-05T19:00', '12-05T22:00'],
+        [PLAYER, '12-19T19:00', '12-19T22:00'],
+      ] as const;
+      await open({ isRescheduling: true, submissions });
+
+      expect(guide()).toHaveTextContent(
+        `${RESCHEDULING}参加できる日時に変更があれば、直して保存してください`,
+      );
+      expect(mine()).toHaveLength(2);
+      // 過ぎた日ではなく、これからの日を選んだ状態で開く
+      expect(
+        screen.getByRole('region', { name: '12月19日（土）に追加' }),
+      ).toBeVisible();
+
+      await open({ submissions });
+      expect(guide()).not.toHaveTextContent('再調整');
+    },
+  );
+
+  it(
+    '提出した時間帯がすべて過ぎていたら、新しいスケジュールを追加するよう促す',
+    { meta: { criteria: ['sessions.schedule.reschedule.future-hint'] } },
+    async () => {
+      const past = [PLAYER, '12-09T19:00', '12-09T22:00'] as const;
+      await open({ isRescheduling: true, submissions: [past] });
+      expect(guide()).toHaveTextContent(`${RESCHEDULING}${ADD_NEW}`);
+      expect(
+        screen.getByRole('region', { name: '12月10日（木）に追加' }),
+      ).toBeVisible();
+
+      // いま続いている時間帯は、まだ過ぎていない
+      await open({
+        isRescheduling: true,
+        submissions: [past, [PLAYER, '12-10T11:00', '12-10T13:00']],
+      });
+      expect(guide()).not.toHaveTextContent(ADD_NEW);
+    },
+  );
+
+  it('まだ提出していない人には、再調整中であることだけを添える', async () => {
+    await open({
+      isRescheduling: true,
+      submissions: [[GM, '12-19T19:00', '12-19T22:00']],
+    });
+    expect(guide()).toHaveTextContent(
+      `${RESCHEDULING}参加できる時間を出すと、GMが日程を決めやすくなります`,
+    );
+  });
+});

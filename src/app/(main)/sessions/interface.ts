@@ -85,7 +85,11 @@ type SessionDetailView = Pick<
         system: Pick<ScenarioSystem, 'name' | 'color'> | null;
       })
     | null;
-  scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  /** 確定している日程。再調整中は、残した遊んだ日を含めない */
+  scheduleTimeBlocks: Pick<
+    GameScheduleTimeBlock,
+    'gameScheduleTimeBlockId' | 'startAt' | 'endAt'
+  >[];
   participants: SessionParticipantView[];
   links: SessionLink[];
   keeper: Pick<User, 'userId' | 'userName'> | null;

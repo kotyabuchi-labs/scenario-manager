@@ -377,6 +377,7 @@ export type Database = {
           max_participant_count: number;
           recruited_player_count: number | null;
           remaining_seat_count: number;
+          rescheduled_at: string | null;
           scenario_id: string | null;
           schedule_date: string | null;
           schedule_confirmed_at: string | null;
@@ -402,6 +403,7 @@ export type Database = {
           max_participant_count?: number;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
+          rescheduled_at?: string | null;
           scenario_id?: string | null;
           schedule_date?: string | null;
           schedule_confirmed_at?: string | null;
@@ -427,6 +429,7 @@ export type Database = {
           max_participant_count?: number;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
+          rescheduled_at?: string | null;
           scenario_id?: string | null;
           schedule_date?: string | null;
           schedule_confirmed_at?: string | null;
@@ -1387,6 +1390,14 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: string;
       };
+      reschedule_session: {
+        Args: {
+          p_kept_time_block_ids: string[];
+          p_message: string;
+          p_session_id: string;
+        };
+        Returns: undefined;
+      };
       search_scenarios: {
         Args: {
           p_author?: string;
@@ -1480,6 +1491,7 @@ export type Database = {
         | 'PARTICIPANT_REMOVED'
         | 'KEEPER_REPLACED'
         | 'SCHEDULE_REQUESTED_ON_APPROVAL'
+        | 'SCHEDULE_REQUESTED_ON_RESCHEDULE'
         | 'DATE_CONFIRMED'
         | 'SESSION_CANCELLED'
         | 'CHARACTER_SHEET_REQUESTED'
@@ -1652,6 +1664,7 @@ export const Constants = {
         'PARTICIPANT_REMOVED',
         'KEEPER_REPLACED',
         'SCHEDULE_REQUESTED_ON_APPROVAL',
+        'SCHEDULE_REQUESTED_ON_RESCHEDULE',
         'DATE_CONFIRMED',
         'SESSION_CANCELLED',
         'CHARACTER_SHEET_REQUESTED',

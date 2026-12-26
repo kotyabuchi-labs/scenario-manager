@@ -19,6 +19,7 @@ const session = (
   game_session_id: sessionIds[name],
   session_name: name,
   visibility: 'PUBLIC',
+  schedule_phase: blocks.length > 0 ? 'CONFIRMED' : 'ADJUSTING',
   schedule_blocks: blocks,
 });
 
@@ -97,6 +98,13 @@ export const notificationExamples = {
     type: 'SCHEDULE_REQUESTED_ON_APPROVAL',
     session: session('深海卓'),
   },
+  scheduleRequestedOnReschedule: {
+    ...base,
+    type: 'SCHEDULE_REQUESTED_ON_RESCHEDULE',
+    session: session('深海卓'),
+    organizer_message:
+      'GMの都合がつかなくなりました。来週以降で調整させてください',
+  },
   dateConfirmed: {
     ...base,
     type: 'DATE_CONFIRMED',
@@ -165,6 +173,7 @@ export const makeApprovedNotification = (
     game_session_id: `session-${index}`,
     session_name: `卓${index}`,
     visibility: 'PUBLIC',
+    schedule_phase: 'ADJUSTING',
     schedule_blocks: [],
   },
   ...overrides,

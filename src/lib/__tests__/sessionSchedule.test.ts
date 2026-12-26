@@ -4,6 +4,7 @@ import {
   formatSessionDate,
   formatSessionDateLong,
   formatSessionTime,
+  getConfirmedTimeBlocks,
   toSessionSchedule,
 } from '../sessionSchedule';
 
@@ -23,6 +24,13 @@ describe('セッション日程表示', () => {
     ]);
     expect(formatSessionDate(rows[0]?.date ?? '')).toBe('11/1(日)');
     expect(rows.map(formatSessionTime)).toEqual(['23:00〜11/2(月) 01:00']);
+  });
+  it('調整中のセッションに残した遊んだ日は、開催日として使わない', () => {
+    const blocks = [
+      { startAt: '2026-11-01T14:00:00Z', endAt: '2026-11-01T16:00:00Z' },
+    ];
+    expect(getConfirmedTimeBlocks('ADJUSTING', blocks)).toEqual([]);
+    expect(getConfirmedTimeBlocks('CONFIRMED', blocks)).toEqual(blocks);
   });
   it('summaryのoffsetなし時刻をそのまま保つ', () => {
     expect(toSessionSchedule([], '2026-11-03T20:00:00')).toEqual([

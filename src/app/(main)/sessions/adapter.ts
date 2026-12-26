@@ -18,6 +18,7 @@ import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,
+  getConfirmedTimeBlocks,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
@@ -236,8 +237,10 @@ export const searchPublicSessions = async (
         systemName: scenario?.system?.name ?? '',
         systemColor: scenario?.system?.color ?? null,
         scheduleDate: session.schedule_date ?? null,
-        scheduleTimeBlocks:
+        scheduleTimeBlocks: getConfirmedTimeBlocks(
+          session.schedule_phase,
           blocksResult.data.get(session.game_session_id) ?? [],
+        ),
         schedulePhase: session.schedule_phase ?? null,
         creatorName: session.creator?.nickname ?? null,
         isKeeperUndecided: !keeperSessionIds.has(session.game_session_id),
@@ -621,7 +624,10 @@ export const getUpcomingSessions = async (
       const management = managedRoles.get(gameSessionId);
       const card = {
         ...session,
-        scheduleTimeBlocks: blocksResult.data.get(gameSessionId) ?? [],
+        scheduleTimeBlocks: getConfirmedTimeBlocks(
+          session.schedulePhase,
+          blocksResult.data.get(gameSessionId) ?? [],
+        ),
         myRole: management?.isKeeper
           ? ParticipantTypes.KEEPER.value
           : (membership?.participant_type ?? null),

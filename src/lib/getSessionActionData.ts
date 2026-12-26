@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { err, ok } from '@/types/result';
 
@@ -12,7 +14,7 @@ type SessionActionTarget =
   | { kind: 'todo' }
   | { kind: 'page'; sessionIds: string[] };
 
-/** 主催卓の未処理申請と本人の提出済みセッションを一括取得する。 */
+/** 主催卓の未処理申請と本人の提出済みセッションを一括取得する。提出済みの見方は Discord の催促（notifications/plan.ts）とそろえる。 */
 export const getSessionActionData = async (
   supabase: Awaited<ReturnType<typeof createDbClient>>,
   userId: string,
@@ -39,11 +41,12 @@ export const getSessionActionData = async (
   let submissionsQuery = supabase
     .from('game_sessions')
     .select(
-      'game_session_id, submission:session_availability_time_blocks!inner(user_id)',
+      'game_session_id, rescheduled_at, submission:session_availability_time_blocks!inner(end_at)',
     )
     .neq('session_phase', SessionPhases.COMPLETED.value)
     .neq('session_phase', SessionPhases.CANCELLED.value)
     .eq('submission.user_id', userId)
+    .order('end_at', { referencedTable: 'submission', ascending: false })
     .limit(1, { referencedTable: 'submission' });
 
   if (target.kind === 'todo') {
@@ -69,8 +72,13 @@ export const getSessionActionData = async (
   if (applications.error) return err(new Error(applications.error.message));
   if (submissions.error) return err(new Error(submissions.error.message));
 
+  const now = Date.now();
   for (const session of submissions.data) {
-    submittedSessionIds.add(session.game_session_id);
+    // 再調整中は、前に提出した時間帯がすべて過ぎていれば、出し直しが要るので未提出と同じに扱う
+    const hasUsableSubmission =
+      isNil(session.rescheduled_at) ||
+      session.submission.some(({ end_at }) => Date.parse(end_at) > now);
+    if (hasUsableSubmission) submittedSessionIds.add(session.game_session_id);
   }
   const pendingApplications = applications.data.map((session) => ({
     gameSessionId: session.game_session_id,

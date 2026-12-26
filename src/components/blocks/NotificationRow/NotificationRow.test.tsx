@@ -16,6 +16,8 @@ const {
   KeeperReplaced,
   KeeperReplacedFollowersOnly,
   ScheduleRequestedOnApproval,
+  ScheduleRequestedOnReschedule,
+  ScheduleRequestedOnRescheduleWithoutMessage,
   DateConfirmed,
   SessionCancelled,
   CharacterSheetRequested,
@@ -139,6 +141,29 @@ describe('通知の行の文言', () => {
   );
 
   it(
+    '日程の再調整が始まった通知は、1行目に「「深海卓」の日程を再調整します。スケジュールを見直してください」、2行目に主催者のメッセージを出す',
+    {
+      meta: {
+        criteria: ['notifications.display.schedule-requested-on-reschedule'],
+      },
+    },
+    () => {
+      const title =
+        '「深海卓」の日程を再調整します。スケジュールを見直してください';
+      const { unmount } = render(<ScheduleRequestedOnReschedule />);
+      expect(readLines()).toEqual({
+        title,
+        detail: 'GMの都合がつかなくなりました。来週以降で調整させてください',
+      });
+      unmount();
+
+      // メッセージが無ければ2行目を出さない
+      render(<ScheduleRequestedOnRescheduleWithoutMessage />);
+      expect(readLines()).toEqual({ title, detail: null });
+    },
+  );
+
+  it(
     'キャラシの依頼の通知は、1行目に「「深海卓」のキャラシを登録してください」を出す',
     { meta: { criteria: ['notifications.display.character-sheet-requested'] } },
     () => {
@@ -239,11 +264,17 @@ describe('通知の行の移る先', () => {
     'スケジュールの提出の依頼を押すと、そのセッションのスケジュールの提出の画面に移る',
     { meta: { criteria: ['notifications.link.schedule-requested'] } },
     () => {
-      render(<ScheduleRequestedOnApproval />);
-      expect(screen.getByRole('link')).toHaveAttribute(
-        'href',
-        '/sessions/session-deepsea/schedule/availability',
-      );
+      for (const Story of [
+        ScheduleRequestedOnApproval,
+        ScheduleRequestedOnReschedule,
+      ]) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByRole('link')).toHaveAttribute(
+          'href',
+          '/sessions/session-deepsea/schedule/availability',
+        );
+        unmount();
+      }
     },
   );
 

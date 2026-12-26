@@ -27,8 +27,10 @@ import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
 import {
   cancelApplicationAction,
   deleteLinkAction,
+  rescheduleSessionAction,
   updateSessionPhaseAction,
 } from './actions';
+import { RESCHEDULE_FAILED_MESSAGE } from './messages';
 
 import { err } from '@/types/result';
 
@@ -212,6 +214,16 @@ export const ReopenRecruitingFailed: Story = {
 export const MultipleDates: Story = {
   ...MultipleDatesContent,
   name: '複数日程',
+};
+/** 日程の再調整が最初の1回だけ失敗する主催者。どちらの日程も開始時刻を過ぎている。 */
+export const RescheduleFailed: Story = {
+  ...MultipleDatesContent,
+  name: '日程の再調整に失敗',
+  beforeEach: () => {
+    mocked(rescheduleSessionAction).mockResolvedValueOnce(
+      err({ message: RESCHEDULE_FAILED_MESSAGE }),
+    );
+  },
 };
 export const InProgress: Story = { ...InProgressContent, name: '開催中' };
 export const Completed: Story = { ...CompletedContent, name: '完了' };

@@ -8,6 +8,7 @@ export const ADD_PARTICIPANT_FAILED_MESSAGE = '参加者を追加できません
 export const ADD_PARTICIPANT_USER_REQUIRED_MESSAGE =
   '追加する利用者を選んでください';
 export const REMOVE_PARTICIPANT_FAILED_MESSAGE = '参加者を外せませんでした';
+export const RESCHEDULE_FAILED_MESSAGE = '日程の再調整を始められませんでした';
 export const APPLICATION_FAILED_MESSAGE = '参加申請に失敗しました';
 
 /** 参加申請の途中でログインが切れていたときに、ログインの案内に添える文 */

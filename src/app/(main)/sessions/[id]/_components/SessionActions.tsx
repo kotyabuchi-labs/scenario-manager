@@ -23,6 +23,7 @@ import { CancelSessionDialog } from './CancelSessionDialog';
 import { CompleteSessionDialog } from './CompleteSessionDialog';
 import { ParticipationRequestDialog } from './ParticipationRequestDialog';
 import { ReopenRecruitingDialog } from './ReopenRecruitingDialog';
+import { RescheduleDialog } from './RescheduleDialog';
 import {
   getAvailableSessionActions,
   getSessionActionGroups,
@@ -39,8 +40,7 @@ import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import {
-  formatSessionDateLong,
-  formatSessionTime,
+  formatSessionSchedule,
   getFirstSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
@@ -59,7 +59,7 @@ const getScheduleLabel = ({
 }: SessionDetailView): string => {
   const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
   if (!isNil(schedule)) {
-    return `${formatSessionDateLong(schedule.date)}${formatSessionTime(schedule)}`;
+    return formatSessionSchedule(schedule);
   }
   if (schedulePhase === SchedulePhases.ADJUSTING.value) {
     return '日程調整中';
@@ -363,6 +363,13 @@ export const SessionActions = ({
         sessionName={session.sessionName}
         open={openDialog === 'cancelSession'}
         onOpenChange={({ open }) => changeDialog('cancelSession', open)}
+      />
+      <RescheduleDialog
+        sessionId={session.gameSessionId}
+        timeBlocks={session.scheduleTimeBlocks}
+        scheduleDate={session.scheduleDate}
+        open={openDialog === 'reschedule'}
+        onOpenChange={({ open }) => changeDialog('reschedule', open)}
       />
       <CompleteSessionDialog
         sessionId={session.gameSessionId}

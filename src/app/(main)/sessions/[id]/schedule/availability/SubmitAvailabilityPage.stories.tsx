@@ -113,6 +113,7 @@ const buildWorkspaceData = (
     sessionId: SESSION_ID,
     sessionName: '雪山密室セッション',
     minPlaytimeMinutes: 360,
+    isRescheduling: false,
     currentUserId: CURRENT_USER_ID,
     members: buildScheduleMembers({
       participants: people.map(({ userId, participantType }) => ({
@@ -263,6 +264,23 @@ export const OtherPersonUnsubmitted: Story = {
   },
 };
 
+/** 日程の再調整中。前に提出した時間帯が残っていて、直せる。 */
+export const Rescheduling: Story = {
+  name: '再調整中',
+  args: { workspaceData: { ...workspaceData, isRescheduling: true } },
+};
+
+/** 日程の再調整中で、前に提出した時間帯がすべて過ぎている。 */
+export const ReschedulingAllPast: Story = {
+  name: '再調整中ですべて過ぎたあと',
+  args: {
+    workspaceData: {
+      ...buildWorkspaceData(subMonths(new Date(), 1), true),
+      isRescheduling: true,
+    },
+  },
+};
+
 /** 変更を保存しないまま離れようとすると、確認が出る。 */
 export const Leaving: Story = {
   name: '保存せずに離れる',
@@ -277,5 +295,17 @@ export const Leaving: Story = {
 
 export const Mobile: Story = {
   name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const MobileRescheduling: Story = {
+  ...Rescheduling,
+  name: '再調整中（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const MobileReschedulingAllPast: Story = {
+  ...ReschedulingAllPast,
+  name: '再調整中ですべて過ぎたあと（スマホ）',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
