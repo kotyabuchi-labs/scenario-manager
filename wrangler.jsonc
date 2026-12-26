@@ -9,6 +9,8 @@
     "binding": "ASSETS",
     // 存在しない URL への大量アクセスで課金されないよう、下の一覧に無いパスは Worker を動かさず 404.html を返す。
     // 画面や API を足したら、ここにも足す（漏れは src/__tests__/workerRoutes.test.ts が検出する）。
+    // run_worker_first を使うとき、OpenNext のビルドが求める値。/404 のような拡張子の無い別名では配らない。
+    "html_handling": "none",
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/",

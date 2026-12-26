@@ -18,6 +18,8 @@ const GENERATED_PATHS = [
 
 const wranglerSchema = z.object({
   assets: z.object({
+    // run_worker_first と一緒に使うとき、OpenNext のビルドはこの値でないと止まる
+    html_handling: z.literal('none'),
     not_found_handling: z.literal('404-page'),
     run_worker_first: z.array(z.string()),
   }),
