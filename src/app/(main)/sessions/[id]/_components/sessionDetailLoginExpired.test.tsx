@@ -17,6 +17,10 @@ import {
   upsertLinkAction,
   withdrawFromSessionAction,
 } from '../actions';
+import {
+  getInviteCandidatesAction,
+  inviteToSessionAction,
+} from '../invite/actions';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
@@ -41,6 +45,10 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('../actions', () => import('@/__tests__/helpers/sessionDetailActions'));
+vi.mock('../invite/actions', () => ({
+  getInviteCandidatesAction: vi.fn(),
+  inviteToSessionAction: vi.fn(),
+}));
 vi.mock('../../memberSearch/actions', () => ({ searchUsersAction: vi.fn() }));
 vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
@@ -273,6 +281,37 @@ const forms: Form[] = [
     expectInput: () => {
       expect(screen.getByRole('radio', { name: /代役の人/ })).toBeChecked();
       expect(screen.getByRole('radio', { name: '観戦者' })).toBeChecked();
+    },
+  },
+  {
+    form: '招待',
+    viewerId: CREATOR_ID,
+    session: { visibility: 'LINK_ONLY' },
+    action: inviteToSessionAction,
+    fill: async (user) => {
+      vi.mocked(getInviteCandidatesAction).mockResolvedValue(
+        ok({
+          following: [
+            {
+              user_id: '01HNEWC0MER000000000000001',
+              user_name: 'daiyaku',
+              nickname: '代役の人',
+              image: null,
+            },
+          ],
+          invitedUserIds: [],
+        }),
+      );
+      await user.click(button('招待を送る'));
+      await user.click(
+        await screen.findByRole('checkbox', { name: /代役の人/ }),
+      );
+    },
+    submit: '1人に送る',
+    summary: '招待を送れませんでした',
+    expectInput: () => {
+      expect(screen.getByRole('checkbox', { name: /代役の人/ })).toBeChecked();
+      expect(button('1人に送る')).toBeVisible();
     },
   },
   {

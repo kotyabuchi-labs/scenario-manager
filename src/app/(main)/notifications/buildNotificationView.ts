@@ -30,31 +30,32 @@ type Session = NonNullable<NotificationItem['session']>;
 type Feedback = NonNullable<NotificationItem['feedback']>;
 type NotificationType = NotificationItem['type'];
 
-/** 受け手が外れたセッションの通知の種類。受け手がセッションを読めないことがある。 */
-const LEFT_SESSION_TYPES = [
+/** 参加していない人に届く通知の種類（招待された・外れた）。受け手がセッションを読めないことがある。 */
+const NON_MEMBER_TYPES = [
+  'SESSION_INVITED',
   'KEEPER_REPLACED',
   'APPLICATION_REJECTED',
   'PARTICIPANT_REMOVED',
 ] as const satisfies NotificationType[];
-type LeftSessionNotificationType = (typeof LEFT_SESSION_TYPES)[number];
+type NonMemberNotificationType = (typeof NON_MEMBER_TYPES)[number];
 
-const isLeftSessionNotificationType = (
+const isNonMemberNotificationType = (
   type: NotificationType,
-): type is LeftSessionNotificationType =>
-  LEFT_SESSION_TYPES.some((leftType) => leftType === type);
+): type is NonMemberNotificationType =>
+  NON_MEMBER_TYPES.some((nonMemberType) => nonMemberType === type);
 
-/** セッションの通知の種類（NotificationTypes の category が session のもの）。外れたセッションの通知は除く。 */
+/** セッションの通知の種類（NotificationTypes の category が session のもの）。参加していない人に届く通知は除く。 */
 type SessionNotificationType = Exclude<
   {
     [Type in NotificationType]: (typeof NotificationTypes)[Type]['category'] extends 'session'
       ? Type
       : never;
   }[NotificationType],
-  LeftSessionNotificationType
+  NonMemberNotificationType
 >;
 
 const isSessionNotificationType = (
-  type: Exclude<NotificationType, LeftSessionNotificationType>,
+  type: Exclude<NotificationType, NonMemberNotificationType>,
 ): type is SessionNotificationType =>
   NotificationTypes[type].category === 'session';
 
@@ -135,13 +136,18 @@ const sessionLines = (
   }
 };
 
-/** 外れたセッションの通知の文言。主催者が書いた理由・メッセージは、通知が持つ。 */
-const leftSessionLines = (
-  type: LeftSessionNotificationType,
+/** 参加していない人に届く通知の文言。主催者が書いた理由・メッセージは、通知が持つ。 */
+const nonMemberLines = (
+  type: NonMemberNotificationType,
   name: string,
-  organizerMessage: string | null,
+  { actor, organizer_message: organizerMessage }: NotificationItem,
 ): NotificationLines => {
   switch (type) {
+    case 'SESSION_INVITED':
+      return {
+        title: `${actorName(actor)}から「${name}」に招待されました`,
+        detail: null,
+      };
     case 'KEEPER_REPLACED':
       return { title: `「${name}」の GM が交代しました`, detail: null };
     case 'APPLICATION_REJECTED':
@@ -162,24 +168,24 @@ const leftSessionLines = (
 };
 
 /**
- * 外れたセッションの通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
+ * 参加していない人に届く通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
  * 詳細に移れるのは、今もセッションを読める人（全体公開か、主催者のフォロワー）と、
  * URL を開けば見られるセッション（left_session_link_id）のときだけ。
  */
-const leftSessionView = (
-  type: LeftSessionNotificationType,
-  {
+const nonMemberView = (
+  type: NonMemberNotificationType,
+  item: NotificationItem,
+): NotificationRowView | null => {
+  const {
     session,
     left_session_name: name,
     left_session_link_id: linkId,
-    organizer_message: organizerMessage,
-  }: NotificationItem,
-): NotificationRowView | null => {
+  } = item;
   if (isNil(name)) return null;
   const sessionId = session?.game_session_id ?? linkId;
   return {
     kind: NotificationTypes[type].label,
-    ...leftSessionLines(type, name, organizerMessage),
+    ...nonMemberLines(type, name, item),
     isDetailFull: true,
     href: isNil(sessionId)
       ? null
@@ -215,7 +221,7 @@ export const buildNotificationView = (
   item: NotificationItem,
 ): NotificationRowView | null => {
   const { type } = item;
-  if (isLeftSessionNotificationType(type)) return leftSessionView(type, item);
+  if (isNonMemberNotificationType(type)) return nonMemberView(type, item);
 
   const kind = NotificationTypes[type].label;
 

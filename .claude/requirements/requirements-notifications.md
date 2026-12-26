@@ -248,7 +248,7 @@ GM（募集したセッションの作成者）:
   statement: 「夜明けのない図書館」の参加者に追加された通知は、1行目に「「夜明けのない図書館」の参加者に追加されました」と表示される
 - id: notifications.display.session-invited
   kind: behavior
-  status: planned
+  status: active
   statement: あおいさんから「深海卓」に招待された通知は、1行目に「あおいさんから「深海卓」に招待されました」と表示され、押すと募集の詳細が開く
 - id: notifications.display.participant-withdrawn
   kind: behavior
@@ -420,7 +420,7 @@ GM（募集したセッションの作成者）:
   statement: GM の枠の申請の承認で GM が置き換わると、前の GM に、GM が交代した通知が1件作られる
 - id: notifications.create.session-invited
   kind: invariant
-  status: planned
+  status: active
   statement: 主催者が募集への招待を送ると、選ばれた利用者に、招待された通知が1件作られる
 - id: notifications.create.participant-removed
   kind: invariant

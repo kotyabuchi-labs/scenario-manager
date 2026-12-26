@@ -56,6 +56,18 @@ const readPeople = async (
   }
 };
 
+/** 本人のフォロー中を、新しい順に読む。 */
+export const getFollowing = async (
+  userId: string,
+): Promise<Result<FollowPerson[]>> => {
+  try {
+    return ok(await readPeople(userId, 'following'));
+  } catch (error) {
+    logger.error`フォロー中の取得に失敗しました（userId: ${userId}）: ${error}`;
+    return err(new Error('フォロー中の取得に失敗しました'));
+  }
+};
+
 /** 本人のフォロー中とフォロワーを読む。DB は、本人がかかわるフォローしか返さない。 */
 export const getFollowPeople = async (
   userId: string,

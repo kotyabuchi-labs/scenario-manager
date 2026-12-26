@@ -197,7 +197,13 @@ export const BasicInfoSection = ({
           </dl>
         )}
         {canInvite && !isEditing && (
-          <InviteCard sessionId={session.gameSessionId} />
+          <InviteCard
+            sessionId={session.gameSessionId}
+            participants={session.participants}
+            organizerIds={[session.creator, keeper].flatMap((organizer) =>
+              isNil(organizer) ? [] : [organizer.userId],
+            )}
+          />
         )}
       </section>
       {optimisticInfo.sessionDescription && (

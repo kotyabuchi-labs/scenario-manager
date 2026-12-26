@@ -1,3 +1,4 @@
+export const INVALID_SESSION_ID_MESSAGE = '無効なセッションIDです';
 /** 保存できなかったときの文。応答が返らないときは画面側でも使う。 */
 export const BASIC_INFO_FAILED_MESSAGE = '基本情報の更新に失敗しました';
 export const MEMO_FAILED_MESSAGE = 'メモの更新に失敗しました';

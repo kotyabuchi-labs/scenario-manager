@@ -4549,14 +4549,14 @@
     }
   },
   {
-    "target": "surface:594a7fa3a9e9ab045a861e1e83c1f4f1c3a8b4eaf0a657fa6ac724f38f96e326",
+    "target": "surface:d419f75fc9ba11305385491c8fb2d71166820e7d43b6f5f61caea04c3c78a08d",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
     }
   },
   {
-    "target": "surface:8856a5b4bd9052cfbf007cb77c747d7c2cd1c9b752733d23312f35961881ccab",
+    "target": "surface:59ca69ea536c7f25a3aed636d61382b10470e92124be2c27ca6df048dba0817f",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -4687,7 +4687,7 @@
     ]
   },
   {
-    "target": "surface:036a7a3b066cb03fc1b1cf5a7d09db8fdb7b39b1e9c1b22af98ed87b1bb5e2a5",
+    "target": "surface:8476f55e97827c3dcfbeb498526d959c4961024432f9d2e59bbe99c2d4746064",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/MemberCandidates.tsx"
@@ -4825,7 +4825,7 @@
     ]
   },
   {
-    "target": "surface:5256a7d70e62623f0d0074605e7278babf60dede22a258b98328a84e94c8665f",
+    "target": "surface:8cb5c70977a1067fe802a5ed81857f6621d0cc7965fea013c7a4960bb721e949",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -5211,10 +5211,1184 @@
     ]
   },
   {
-    "target": "surface:4f116bbe669798a012eec495e5edf2c711b58c868873775237a946b08a8f89ff",
+    "target": "surface:676e6f83feb5731cbfb9b08c405204b93df0976fba3ce8aa2ecb60306c0ef506",
     "exempt": {
       "reason": "開いている画面の URL から作った文字列をクリップボードに入れるだけで、通信しない",
       "reference": "src/hooks/useCopyToClipboard.ts"
     }
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "URLを知っている人だけの募集中でなければ、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-invite-state",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-invite-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "通知の追加は1つのINSERT文だけで、途中まで書いた状態が残らない",
+          "reference": "supabase/migrations/20261227101000_invite_to_session.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-invite-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、招待する関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-invite-viewer"
+              },
+              {
+                "unit": "session-invite-manager-check"
+              },
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "通知を足すだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261227101000_invite_to_session.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か招待する関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-invite-manager-check"
+              },
+              {
+                "unit": "session-invite-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、招待する関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-invite-manager-check"
+              },
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "state",
+            "expectation": "公開範囲と状態は、通知を作るのと同じDBの関数の中で確かめ、当たらなければ通知を作らない",
+            "evidence": [
+              {
+                "case": "session-invite-state",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "招待済みの人をもう一度招待しても、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-invite",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-invite-manager-check"
+              },
+              {
+                "unit": "session-invite-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときと結果を読めないときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-invite-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "no-one",
+            "expectation": "選んだ人の全員が招待済みか参加中のときは、成功ではなく、開き直して確かめる案内を返す",
+            "evidence": [
+              {
+                "case": "session-invite",
+                "variants": ["creator-only", "keeper-only"]
+              },
+              {
+                "case": "session-invite-members",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#getInviteCandidatesAction",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害で、別々の案内を返す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、候補を返さない",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-viewer"
+              },
+              {
+                "unit": "session-invite-candidates-failure"
+              },
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か候補の読み出しに失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "読み出しのどれかに失敗すると、空の候補ではなく失敗を返す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "主催者と確かめられない人には、招待済みの人を返さない",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-viewer"
+              },
+              {
+                "unit": "session-invite-candidates-failure"
+              },
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:invite_to_session",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/invite/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "通知の追加は1つのINSERT文だけで、途中まで書いた状態が残らない",
+          "reference": "supabase/migrations/20261227101000_invite_to_session.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261227101000_invite_to_session.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、通知を作らない",
+            "evidence": [
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "通知を足すだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261227101000_invite_to_session.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "invite-to-session-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "公開範囲と状態を関数の中で確かめ、当たらなければ通知を作らない",
+            "evidence": [
+              {
+                "case": "session-invite-state",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "招待済みの人をもう一度招待しても、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-invite",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "invite-to-session-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "受け付けないときは、件数ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-invite-state",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "no-one",
+            "expectation": "誰にも届けなければ0を返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-invite",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_session_invited_user_ids",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261227101000_invite_to_session.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "主催者と確かめられない呼び出しには、1人も返さない",
+            "evidence": [
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "session-invited-user-ids-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数が失敗すると、招待した人がいないことにせず失敗を返す",
+            "evidence": [
+              {
+                "unit": "session-invited-user-ids-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "session-invited-user-ids-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-manager",
+            "expectation": "主催者と確かめられない人には、招待済みの人を返さない",
+            "evidence": [
+              {
+                "case": "session-invite-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:3d784d3bde61579ef586223feca521038af4d0da75570f66832e8d605b18783c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:b949e6df69dd00189fc29c4eeedda41c2b6844d7d46d52e6e7312c4fd0db14fc",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:e932e5d315795f4b546064f9ba64aacbf50a2252ef416be0140c1cab016140e7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:d550dcbf1f4ae79bb1145951380f35aac3f8d8255762125908d074f88591b5d9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:5905a03756f8bde8f7afbce01043bb37e4adb4d1c3a4c50ac62ed2e4aca6693a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "フォロー中の人の読み込みに失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "候補の読み込みに失敗しても、検索して選んだ人は、読み込み直したあとも選ばれたまま残る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、フォロー中の人の読み込みができなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗したとき、候補がいないこととは別に、フォロー中の人の読み込みができなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "失敗の表示の「再試行」を押すと、失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "開くたびに読み直し、開いた時点では残すべき候補が出ていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、決まった案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、失敗の文に続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:ce631a59ae6403cf88d9492af4b528acc1c8c7e1ab823b73cdba8952586845a3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "フォロー中の人の読み込みに失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "候補の読み込みに失敗しても、検索して選んだ人は、読み込み直したあとも選ばれたまま残る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、フォロー中の人の読み込みができなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗したとき、候補がいないこととは別に、フォロー中の人の読み込みができなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "失敗の表示の「再試行」を押すと、失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗の表示から読み込み直す操作で、押す時点では残すべき候補が出ていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、決まった案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、失敗の文に続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-invite-candidates-retry"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:fdaddc18b79a59c3b8e0779174fbc912a9de429cf6847c7528702dfc1c1953d0",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "利用者の検索に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "検索に失敗しても、検索欄に入れた文字と選んだ人が残り、「再試行」で同じ文字で検索する",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、利用者の検索ができなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗したとき、候補がいないこととは別に、利用者の検索ができなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "失敗の表示の「再試行」を押すと、失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "語を変えた検索で、前の語の候補は今の語の結果ではないので残さない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、決まった案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、失敗の文に続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-invite-search"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:e8296ea18e9784e07659092a9bb79e083342394b28982af4705eef71ae0a06ce",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "利用者の検索に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "検索に失敗しても、検索欄に入れた文字と選んだ人が残り、「再試行」で同じ文字で検索する",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、利用者の検索ができなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗したとき、候補がいないこととは別に、利用者の検索ができなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "失敗の表示の「再試行」を押すと、失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、決まった案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、失敗の文に続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-invite-search-retry"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:c6ede4c4ef94485c38037b7d93c84e07f236fbcc4f8a06f0c0f9735498ed6ccf",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "招待を送る操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-invite-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "招待を送る操作に失敗しても、ダイアログは開いたまま、選んだ人が残る",
+            "evidence": [
+              {
+                "unit": "session-invite-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-invite-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存の操作で一覧取得を独自に実行しない。候補の読み込みの失敗は、開く操作と検索の操作で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存の操作で一覧取得を独自に実行しない。候補の読み込みの失敗は、開く操作と検索の操作で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存の操作で一覧取得を独自に実行しない。候補の読み込みの失敗は、開く操作と検索の操作で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-invite-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-invite-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteCard.tsx"
+        }
+      }
+    ]
   }
 ]

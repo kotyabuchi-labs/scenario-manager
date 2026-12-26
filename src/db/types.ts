@@ -1336,6 +1336,10 @@ export type Database = {
           page_url: string;
         }[];
       };
+      get_session_invited_user_ids: {
+        Args: { p_session_id: string };
+        Returns: string[];
+      };
       get_session_manager_notes: {
         Args: { p_session_id: string };
         Returns: {
@@ -1352,6 +1356,10 @@ export type Database = {
           user_id: string;
           withdrawal_reason: string;
         }[];
+      };
+      invite_to_session: {
+        Args: { p_session_id: string; p_user_ids: string[] };
+        Returns: number;
       };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
@@ -1534,6 +1542,7 @@ export type Database = {
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
       notification_type:
+        | 'SESSION_INVITED'
         | 'APPLICATION_RECEIVED'
         | 'APPLICATION_APPROVED'
         | 'APPLICATION_REJECTED'
@@ -1707,6 +1716,7 @@ export const Constants = {
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
       notification_type: [
+        'SESSION_INVITED',
         'APPLICATION_RECEIVED',
         'APPLICATION_APPROVED',
         'APPLICATION_REJECTED',

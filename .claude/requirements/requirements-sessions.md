@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: [session-visibility](../../docs/plans/session-visibility.md)
+- 関連する計画: session-visibility（2df36e59）
 
 ## 1. 目的
 
@@ -104,7 +104,7 @@
   statement: ログイン済みの利用者は、URL を知っている人だけのセッションの ID を指定して参加を申請できる
 - id: sessions.invite.not-organizer-denied
   kind: authorization
-  status: planned
+  status: active
   statement: 作成者でも GM でもない利用者が、招待を送る操作を実行すると「この操作を行う権限がありません」のエラーになり、通知は届かない
 - id: sessions.access.link-only-page
   kind: behavior
@@ -174,23 +174,23 @@
 ```criteria
 - id: sessions.invite.entry
   kind: behavior
-  status: planned
+  status: active
   statement: URL を知っている人だけの募集中のセッションの詳細では、主催者に「招待を送る」が表示される
 - id: sessions.invite.following-first
   kind: behavior
-  status: planned
+  status: active
   statement: 「招待を送る」のダイアログを開くと、検索する前は自分がフォローしている人が候補に並ぶ
 - id: sessions.invite.search
   kind: behavior
-  status: planned
+  status: active
   statement: 「招待を送る」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
 - id: sessions.invite.status
   kind: behavior
-  status: planned
-  statement: 「招待を送る」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」、招待を送った利用者には「招待済み」が添えられ、どれも選べない
+  status: active
+  statement: 「招待を送る」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」、招待を送った利用者には「招待済み」、参加者の一覧にいない作成者と GM には「主催者」が添えられ、どれも選べない
 - id: sessions.invite.done
   kind: behavior
-  status: planned
+  status: active
   statement: 候補から1人以上を選んで送り、成功すると、ダイアログが閉じ、招待を送った人数が表示される
 ```
 
@@ -201,15 +201,15 @@
 ```criteria
 - id: sessions.invite.not-participation
   kind: invariant
-  status: planned
+  status: active
   statement: 主催者が招待を送っても、招待された利用者の参加は申請中にも確定にもならない（通知は `notifications.create.session-invited`）
 - id: sessions.invite.once
   kind: invariant
-  status: planned
+  status: active
   statement: 招待された通知が残っている間に同じ利用者をもう一度招待しても、招待の通知は増えない
 - id: sessions.invite.recruiting-link-only
   kind: invariant
-  status: planned
+  status: active
   statement: URL を知っている人だけの募集中のセッションでなければ、招待はサーバーが受け付けず、通知は届かない
 ```
 
@@ -232,8 +232,12 @@
   statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
 - id: sessions.invite.error
   kind: behavior
-  status: planned
+  status: active
   statement: 招待を送る操作に失敗すると、ダイアログは開いたまま、選んだ利用者を保ってエラーが表示される
+- id: sessions.invite.limit
+  kind: constraint
+  status: active
+  statement: 1回に招待できるのは50人までで、51人以上を選んで送ると「1回に招待できるのは50人までです」のエラーになり、招待は送られない
 ```
 
 ## 8. 非機能要件
@@ -267,13 +271,17 @@
 - id: sessions.decision.invite-notice-only
   status: accepted
   decision: URL を知っている人だけの募集では、URL のコピーに加えて、アプリの中で利用者を選んで招待を送れる。招待は通知を届けるだけで、受け取った人は参加を申請し、主催者が承認する
-  reason: 2026-12-25 にユーザーが、アプリの中でも招待を送りたいと決めた。URL を受け取った人と同じ流れにすると、席と枠の決め方が1つで済む。承認を挟まずに確定させる手段は「参加者を追加」にある
+  reason: 2026-12-25 にユーザーが、アプリの中でも招待を送りたいと決めた。URL を受け取った人と同じ流れにすると、席と枠の決め方が1つで済む。承認を挟まずに確定させる手段は「参加者を追加」にある。招待したあとに公開範囲を狭めても、届いた通知のセッションの名前は残る。招待した時点で知らせた内容なので、さかのぼって隠さない
   rejected:
     - 招待した人は承認なしで参加できる: 招待が席の数より多いときの扱いと、承諾待ちの状態が増える
 - id: sessions.decision.invite-link-only-scope
   status: accepted
-  decision: 招待を送れるのは、URL を知っている人だけの募集中のセッションだけにする。同じ人には1つのセッションにつき1回だけ送れる
+  decision: 招待を送れるのは、URL を知っている人だけの募集中のセッションだけにする。同じ人には、招待の通知が残っている間はもう一度送れない
   reason: 全体公開とフォロワーのみの募集は一覧から見つけられる。何度も送れると、望まない人に通知が届き続ける
+- id: sessions.decision.invite-limit
+  status: accepted
+  decision: 1回に招待できる人数を50人までにする
+  reason: 1つの卓に誘う人数には十分で、画面を通さない呼び出しで大勢に通知を届けることを抑える。期間あたりの回数は、使われ方を見てから決めるので制限しない
 - id: sessions.decision.access-link-only-by-id
   status: accepted
   decision: URL を知っている人だけのセッションは、ID を指定した読み出しだけを DB で許し、条件での一覧の読み出しには返さない

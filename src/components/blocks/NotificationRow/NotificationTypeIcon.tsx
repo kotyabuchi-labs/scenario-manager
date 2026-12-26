@@ -5,6 +5,7 @@ import {
   ChatCentered,
   ChatCenteredText,
   Check,
+  EnvelopeSimple,
   FileText,
   UserCheck,
   UserMinus,
@@ -20,6 +21,8 @@ type NotificationTypeIconProps = { type: Enums<'notification_type'> };
 /** 通知の種類のアイコン（モックの types に合わせる）。大きさは親の文字の大きさに従う。 */
 export const NotificationTypeIcon = ({ type }: NotificationTypeIconProps) => {
   switch (type) {
+    case 'SESSION_INVITED':
+      return <EnvelopeSimple />;
     case 'APPLICATION_RECEIVED':
       return <UserPlus />;
     case 'APPLICATION_APPROVED':

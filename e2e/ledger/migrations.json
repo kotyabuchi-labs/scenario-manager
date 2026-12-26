@@ -2540,6 +2540,56 @@
           "reference": "e2e/ledger/contracts/session-new-form-stories.json#surface:095ebf1ae110e0457c562c46af7769abbeed38c24bf8cbbdb09c6c15ec1c3ca1"
         }
       ]
+    },
+    {
+      "base": "19bd6d35cdc61b3c553f7cc90ebed9da2062cf5c",
+      "policy": [
+        {
+          "deltaId": "36b4a2b7d213c5a3bc553a9e8455d7e2ec22198df30b955b583fce02ed0d59e9",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:8476f55e97827c3dcfbeb498526d959c4961024432f9d2e59bbe99c2d4746064"
+        },
+        {
+          "deltaId": "4b208f1e148f72d34f4661704aae3c0e4f90ad991fffca1d44868de132d46dbf",
+          "reason": "「メンバーを招待」の欄に「招待を送る」を足して並べ直したので、「URLをコピー」の操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じテストで確かめている",
+          "reference": "e2e/ledger/contracts/session-detail-actions.json#surface:676e6f83feb5731cbfb9b08c405204b93df0976fba3ce8aa2ecb60306c0ef506"
+        },
+        {
+          "deltaId": "678b423e9d43b6a3b266cefee740639a511d1980adc5fd124809680e04ba27e2",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:d419f75fc9ba11305385491c8fb2d71166820e7d43b6f5f61caea04c3c78a08d"
+        },
+        {
+          "deltaId": "8193e150bf9955864a97d726ae0e2a06436ee36e7010569ad3fcac7a68a34bd7",
+          "reason": "「メンバーを招待」の欄に「招待を送る」を足して並べ直したので、「URLをコピー」の操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じテストで確かめている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.copy-link"
+        },
+        {
+          "deltaId": "86e02e3b8c8faa4ecdd20b1905b3898de7b51ae90c5a399c165a85da82d1278a",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:8cb5c70977a1067fe802a5ed81857f6621d0cc7965fea013c7a4960bb721e949"
+        },
+        {
+          "deltaId": "8ab789fc4d466a0d95de8a564530d9f28867c1c7fa9cd961a18e7baf3f79e844",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:59ca69ea536c7f25a3aed636d61382b10470e92124be2c27ca6df048dba0817f"
+        },
+        {
+          "deltaId": "b483a5ed9b0b18aaf400ff23fdd81d1f300d9c19145cdee2ed521dfedc4c86cd",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.add-search"
+        },
+        {
+          "deltaId": "cffda04096fbd73779d5f6e4ef1ec01df350589973bfc3c7d3b3ef0857dd758a",
+          "reason": "URL を知っている人だけの募集への申請を、受け取った URL からではなく、招待の通知から開いて行うようにした。URL から開けることは、未ログインの人で確かめている",
+          "reference": ".claude/requirements/requirements-notifications.md の notifications.display.session-invited"
+        },
+        {
+          "deltaId": "f5c8ceba0de6c15c6f91ab0b1a5ee8d7e1be652668bab46e1d6c45cf95452fb7",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.add-search"
+        }
+      ]
     }
   ]
 }

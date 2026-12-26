@@ -110,6 +110,10 @@
     "actors": []
   },
   {
+    "id": "session-invite-stories",
+    "actors": []
+  },
+  {
     "id": "session-member-changes-stories",
     "actors": []
   },

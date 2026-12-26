@@ -25,6 +25,7 @@ type Tone = 'info' | 'success' | 'neutral';
 // 種類ごとの地の色（モックの types に合わせる）。アイコンは NotificationTypeIcon に分ける
 // （台帳の抽出は、対応表から引いた部品を追えない）
 const TYPE_TONE = {
+  SESSION_INVITED: 'info',
   APPLICATION_RECEIVED: 'info',
   APPLICATION_APPROVED: 'success',
   APPLICATION_REJECTED: 'neutral',

@@ -1,0 +1,543 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#inviteToSessionAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "主催者（作成者とGM）が、URLを知っている人だけの募集中のセッションに利用者を招待すると、その人に、招待した人とセッションの名前の付いた通知が1件でき、招待した人数が返る。参加と席は変わらない。画面では、招待された人が通知から募集の詳細を開いて申請でき、招待した人の候補には「招待済み」と出る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql",
+          "e2e/isolated/session-journey.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookieから解決した主催者だけが招待できる。匿名はログイン要求、参加者と参加していない人は権限なしで拒否し、通知は届かない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "招待済みの人・主催者・申請中か確定の参加者には届けず、誰にも届かなければ成功にしない。辞退した人には届く。ほかの公開範囲・募集中でないセッションでは、今の状態ではできないことを示して受け付けない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/invite/actions.ts#getInviteCandidatesAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "作成者にもGMにも、どちらが招待した人でも、招待の通知が残っている利用者を招待済みとして返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "主催者でない人には、候補も招待済みの人も返さず、ログイン要求か権限なしを返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:invite_to_session",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者（作成者とGM）が、URLを知っている人だけの募集中のセッションに利用者を招待すると、その人に、招待した人とセッションの付いた通知が1件でき、参加と席は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "匿名・参加者・参加していない人の直接の呼び出しは42501で拒否し、通知を作らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "招待済みの人・同じ呼び出しの中の重複・主催者・申請中か確定の参加者には通知を作らず、作った件数だけを返す。URLを知っている人だけの募集中でなければPT409、51人以上なら22023で受け付けない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "2人の主催者が同じ人への招待を同時に4回呼んでも、できる通知は1件で、件数を1と返すのも1回だけになる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "本人のJWTでRPCを直接呼んでも、主催者でなければ通知は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:get_session_invited_user_ids",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "主催者に、招待の通知が残っている利用者のIDを返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "主催者でない人には、招待済みの人を1人も返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions.md",
+          "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+          "supabase/migrations/20261227101000_invite_to_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
