@@ -142,6 +142,10 @@
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWTで、作成者と複数の GM のうち誰が主催者かと、外された作成者・2人目以降の GM ができる操作を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、参加者を外せる人と状態、席・GM・通知のそろい方、申請し直し、表への直接の書き込みの拒否を検証する。"
     },

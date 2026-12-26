@@ -10,7 +10,8 @@ type ScheduleParticipant = Pick<
 
 type BuildScheduleMembersInput = {
   participants: readonly ScheduleParticipant[];
-  hostUserId: Tables<'game_sessions'>['created_by_id'];
+  /** 主催の印は作成者に付ける。参加していない作成者は、主催者の間だけ対象に入れる */
+  session: Pick<Tables<'game_sessions'>, 'created_by_id' | 'manager_ids'>;
   userNames: ReadonlyMap<ScheduleMember['userId'], ScheduleMember['userName']>;
   submittedUserIds: ReadonlySet<ScheduleMember['userId']>;
   currentUserId: ScheduleMember['userId'] | null;
@@ -27,7 +28,7 @@ const PARTICIPANT_TYPE_ORDER = {
 /** 確定済みの参加者と主催者からスケジュールの対象者を組み立てる。 */
 export const buildScheduleMembers = ({
   participants,
-  hostUserId,
+  session,
   userNames,
   submittedUserIds,
   currentUserId,
@@ -38,7 +39,12 @@ export const buildScheduleMembers = ({
       participant_type,
     ]),
   );
-  if (!participantTypes.has(hostUserId)) {
+  const hostUserId = session.created_by_id;
+  // GM に外された作成者は、主催者でも参加者でもないので対象に入れない
+  if (
+    session.manager_ids.includes(hostUserId) &&
+    !participantTypes.has(hostUserId)
+  ) {
     participantTypes.set(hostUserId, ParticipantTypes.KEEPER.value);
   }
 

@@ -14,7 +14,7 @@
 |--------|-----------|-------------|
 | 未ログイン | なし | ベルを見る、通知の画面で通知を見る |
 | ログイン済み | 自分あての通知を読む・既読にする | 他人の通知を読む・既読にする、通知を作る、既読以外の内容を書き換える |
-| セッションの GM・作成者 | キャラシ未登録のプレイヤーに登録を促す | （GM・作成者でないセッションでは促せない） |
+| セッションの主催者（GM・作成者。[requirements-sessions-participation.md](requirements-sessions-participation.md) の 2） | キャラシ未登録のプレイヤーに登録を促す | （GM・作成者でないセッションでは促せない） |
 
 ```criteria
 - id: notifications.access.guest-no-bell
@@ -48,11 +48,11 @@
 - id: notifications.access.remind-gm-only
   kind: authorization
   status: active
-  statement: セッションの GM でも作成者でもない利用者が、そのセッションでキャラシの登録を促す操作を直接実行すると拒否され、通知は作られない
+  statement: セッションの主催者でない利用者が、そのセッションでキャラシの登録を促す操作を直接実行すると拒否され、通知は作られない
 - id: notifications.access.remind-button-gm-only
   kind: behavior
   status: active
-  statement: セッション詳細のキャラシの登録を促すボタンは、そのセッションの GM と作成者にだけ表示される
+  statement: セッション詳細のキャラシの登録を促すボタンは、そのセッションの主催者にだけ表示される
 ```
 
 ## 3. 範囲
@@ -373,11 +373,11 @@ GM（募集したセッションの作成者）:
 - id: notifications.create.application-received
   kind: invariant
   status: active
-  statement: プレイヤーがセッションに参加を申請すると、そのセッションの作成者に、参加申請が届いた通知が1件作られる
+  statement: プレイヤーがセッションに参加を申請すると、そのセッションの主催者である作成者に、参加申請が届いた通知が1件作られる
 - id: notifications.create.application-received-keeper
   kind: invariant
   status: active
-  statement: 作成者でない GM がいるセッションに、利用者がどの枠でも参加を申請すると、その GM にも、参加申請が届いた通知が1件作られる
+  statement: 作成者でない GM がいるセッションに、利用者がどの枠でも参加を申請すると、その GM のそれぞれにも、参加申請が届いた通知が1件作られる
 - id: notifications.create.application-approved
   kind: invariant
   status: active
@@ -441,7 +441,7 @@ GM（募集したセッションの作成者）:
 - id: notifications.create.character-sheet-requested
   kind: invariant
   status: active
-  statement: GM か作成者がキャラシの登録を促すと、そのセッションの確定したプレイヤーのうちキャラシが未登録の人それぞれに、キャラシの登録を依頼する通知が1件ずつ作られ、登録済みの人には作られない
+  statement: 主催者がキャラシの登録を促すと、そのセッションの確定したプレイヤーのうちキャラシが未登録の人それぞれに、キャラシの登録を依頼する通知が1件ずつ作られ、登録済みの人には作られない
 - id: notifications.create.feedback-status-changed
   kind: invariant
   status: active
@@ -703,8 +703,8 @@ GM（募集したセッションの作成者）:
   reason: 狭い画面に幅400のパネルを出すと通知の画面とほぼ同じになり、2つを持つ意味が無い。「すべて既読にする」も通知の画面にある
 - id: notifications.decision.recipients
   status: accepted
-  decision: 参加申請と辞退の通知はセッションの作成者と GM に（同じ人なら1件）、キャンセルとシナリオが決まった・変わった通知は確定した参加者と申請中の利用者に、日程の通知は確定した参加者に、一括拒否の通知は断られた申請者に、GM が交代した通知は前の GM に届ける。承認前の申請の取り下げは通知しない
-  reason: 申請と辞退は、承認の権限を持つ主催者（作成者と GM）が知る必要がある。作成者だけにすると、作成者でない GM が申請に気づけない（2026-12-19 にユーザーが決めた）。取り下げは承認前なので GM への通知は要らない（取り下げは申請中のときだけできる。sessions.participation.rule.cancel-pending-only）。キャンセルは、申請中の人も予定を立てているため知らせる
+  decision: 参加申請と辞退の通知はセッションの主催者のそれぞれに（GM に外された作成者には、GM がいる間は届けない）、キャンセルとシナリオが決まった・変わった通知は確定した参加者と申請中の利用者に、日程の通知は確定した参加者に、一括拒否の通知は断られた申請者に、GM が交代した通知は前の GM に届ける。承認前の申請の取り下げは通知しない
+  reason: 申請と辞退は、承認の権限を持つ主催者が知る必要がある。作成者だけにすると、作成者でない GM が申請に気づけない（2026-12-19 にユーザーが決めた）。取り下げは承認前なので GM への通知は要らない（取り下げは申請中のときだけできる。sessions.participation.rule.cancel-pending-only）。キャンセルは、申請中の人も予定を立てているため知らせる
 - id: notifications.decision.list-all-show-in-pages
   status: accepted
   decision: 通知の画面は180日分の通知を1回で取得し、種類と「未読だけ / すべて」の絞り込みは画面の中で行う。表示は新しい順に30件ずつで、「もっと見る」で続きを出す

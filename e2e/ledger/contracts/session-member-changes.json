@@ -6,13 +6,15 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "主催者（作成者とGM）が募集中・進行中のセッションで確定した参加者を外すと、その参加だけが辞退済みになり、プレイヤーなら席が1つ戻る（観戦なら変わらない）。外された人にだけ、前後の空白を除いたメッセージ（空なら無し）とセッションの名前の付いた通知が1件でき、辞退の通知は誰にもできない。もう一度外すと、成功ではなく読み込み直しの案内を返す。作成者がGMを外すとGMが空になる。外された人は、今も読めるセッションにだけ申請し直せる。画面では、再読み込みしても参加者の欄に出ない。",
+        "expectation": "主催者（作成者とGM）が募集中・進行中のセッションで確定した参加者を外すと、その参加だけが辞退済みになり、プレイヤーなら席が1つ戻る（観戦なら変わらない）。外された人にだけ、前後の空白を除いたメッセージ（空なら無し）とセッションの名前の付いた通知が1件でき、辞退の通知は誰にもできない。もう一度外すと、成功ではなく読み込み直しの案内を返す。1人だけのGMを外すとGMが空になり、ほかにGMがいれば最も早く確定した人がGMになる。GMが作成者を外すと、作成者は主催者でなくなり、GMが1人もいなくなるか、参加が再び確定すると主催者に戻る。外された人は、今も読めるセッションにだけ申請し直せる。画面では、再読み込みしても参加者の欄に出ない。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
           "supabase/migrations/20261225141000_change_session_members.sql",
           ".claude/requirements/requirements-notifications.md",
-          "e2e/isolated/session-detail.spec.ts"
+          "e2e/isolated/session-detail.spec.ts",
+          "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
+          "supabase/migrations/20261226210000_unify_session_managers.sql"
         ],
         "executions": [
           {
@@ -68,11 +70,13 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "Cookieから解決した作成者とGMだけが参加者を外せる。匿名はログイン要求、参加者と参加していない人は権限なしで拒否する。GMは作成者も自分も外せず、外されたGMは主催者の操作ができない。",
+        "expectation": "Cookieから解決した作成者とGM（2人目以降も含む）だけが参加者を外せる。匿名はログイン要求、参加者と参加していない人は権限なしで拒否する。自分は外せない。外されたGMと、GMのいるセッションで外された作成者は、主催者の操作（編集・申請の承認・参加者を外す・日程の確定）ができない。自分で辞退した作成者は続けられる。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
-          "supabase/migrations/20261225141000_change_session_members.sql"
+          "supabase/migrations/20261225141000_change_session_members.sql",
+          "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
+          "supabase/migrations/20261226210000_unify_session_managers.sql"
         ],
         "executions": [
           {
@@ -171,12 +175,14 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "作成者とGMのJWTで、確定した参加者が辞退済みになり、席とGMがそろい、外された人に通知が1件できてtrueを返す。確定した参加者でなければfalseを返し、何も変えない。",
+        "expectation": "作成者とGMのJWTで、確定した参加者が辞退済みになり、席とGMと主催者がそろい、外された人に通知が1件できてtrueを返す。確定した参加者でなければfalseを返し、何も変えない。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
           "supabase/migrations/20261225141000_change_session_members.sql",
-          ".claude/requirements/requirements-notifications.md"
+          ".claude/requirements/requirements-notifications.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
+          "supabase/migrations/20261226210000_unify_session_managers.sql"
         ],
         "executions": [
           {
@@ -208,11 +214,13 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "作成者とGMのJWTだけが実行できる。匿名・参加者・参加していない人・外された前のGMと、作成者か自分を外す操作は権限エラーになる。",
+        "expectation": "作成者とGMのJWTだけが実行できる。匿名・参加者・参加していない人・外された前のGMと作成者、自分を外す操作は権限エラーになる。GMと作成者が同時に互いを外すと、先の1人だけが成功し、もう1人は権限エラーになる。",
         "basis": [
           ".claude/requirements/requirements-sessions-participation.md",
           "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
-          "supabase/migrations/20261225141000_change_session_members.sql"
+          "supabase/migrations/20261225141000_change_session_members.sql",
+          "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
+          "supabase/migrations/20261226210000_unify_session_managers.sql"
         ],
         "executions": [
           {

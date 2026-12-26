@@ -95,6 +95,7 @@ const createDb = ({
           session_name: '深海卓 第2回',
           created_by_id: HOST,
           keeper_id: GM,
+          manager_ids: [GM, HOST],
           session_phase: phase,
           schedule_phase: schedulePhase,
           rescheduled_at: isRescheduling ? SUBMITTED_AT : null,

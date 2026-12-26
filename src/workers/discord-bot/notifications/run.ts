@@ -8,7 +8,6 @@ import {
   sendChannelMessage,
   sendDirectMessage,
 } from '../discordApi';
-import { managerIdsOf } from '../sessionManagers';
 import { DAY_MS, NEW_SCENARIO_WINDOW_MS } from './constants';
 import {
   isReminderTime,
@@ -114,7 +113,7 @@ const collectJobs = async (
   const participantRows = participants.success ? participants.data : [];
   const userIds = uniq([
     ...participantRows.map((p) => p.user_id),
-    ...sessions.flatMap(managerIdsOf),
+    ...sessions.flatMap(({ manager_ids }) => manager_ids),
   ]);
   const users = isEmpty(userIds)
     ? ok<UserRow[]>([])

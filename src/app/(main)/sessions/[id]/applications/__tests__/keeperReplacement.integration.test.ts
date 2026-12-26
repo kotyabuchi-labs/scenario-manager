@@ -179,6 +179,7 @@ describe.sequential('GM の枠の申請の承認', () => {
                 ...initial.session,
                 keeper_id: newKeeperId,
                 organizer_id: newKeeperId,
+                manager_ids: [newKeeperId, pendingId],
                 updated_at: expect.any(String),
               },
               participants: initial.participants.map((row) => {
@@ -274,7 +275,7 @@ describe.sequential('GM の枠の申請の承認', () => {
             keeper: 'creator-only',
             participants: [
               participant('creator-only', 'KEEPER'),
-              // もう1人の GM の枠の参加者は、GM ではないので残る
+              // 入れ替わるのはセッションの GM だけなので、もう1人の GM は残る
               participant('keeper-only', 'KEEPER'),
               KEEPER_APPLICANT,
               participant('confirmed-player', 'PLAYER', 'PENDING'),

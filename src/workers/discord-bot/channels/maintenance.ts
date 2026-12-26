@@ -2,7 +2,6 @@ import { isEmpty, isNil, uniq } from 'ramda';
 import { z } from 'zod';
 
 import { MINUTE_MS } from '../notifications/constants';
-import { managerIdsOf } from '../sessionManagers';
 import { createBudget } from './budget';
 import { CLOSED_PHASES } from './constants';
 import {
@@ -81,7 +80,7 @@ const loadData = async (
   if (!scheduleStarts.success) return scheduleStarts;
   const userIds = uniq([
     ...members.data.map((m) => m.user_id),
-    ...sessions.data.flatMap(managerIdsOf),
+    ...sessions.data.flatMap(({ manager_ids }) => manager_ids),
   ]);
   const users = isEmpty(userIds)
     ? ok<ChannelUserRow[]>([])

@@ -63,6 +63,7 @@ const mockScheduleQueries = (includeUnsubmitted = true) => {
         game_session_id: SESSION_ID,
         session_name: 'テストセッション',
         created_by_id: 'host',
+        manager_ids: ['host'],
         scenario: { min_playtime: 180 },
       },
     ],

@@ -75,7 +75,7 @@ export const getAvailabilityWorkspaceData = async (
     const { data: session, error: sessionError } = await supabase
       .from('game_sessions')
       .select(
-        'game_session_id, session_name, created_by_id, rescheduled_at, scenario:scenarios(min_playtime)',
+        'game_session_id, session_name, created_by_id, manager_ids, rescheduled_at, scenario:scenarios(min_playtime)',
       )
       .eq('game_session_id', sessionId)
       .maybeSingle();
@@ -157,7 +157,7 @@ export const getAvailabilityWorkspaceData = async (
     );
     const members = buildScheduleMembers({
       participants: confirmedParticipants,
-      hostUserId: session.created_by_id,
+      session,
       userNames,
       submittedUserIds: new Set(timeBlocks.map(({ user_id }) => user_id)),
       currentUserId,

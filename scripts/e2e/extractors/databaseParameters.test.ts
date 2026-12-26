@@ -40,6 +40,7 @@ const extract = (code: string, files: Record<string, string> = {}) => {
       }
       export declare class PostgrestFilterBuilder {
         eq(column: string, value: string): PostgrestFilterBuilder;
+        contains(column: string, value: string[]): PostgrestFilterBuilder;
         range(from: number, to: number): PostgrestFilterBuilder;
         order(column: string): PostgrestFilterBuilder;
       }
@@ -60,7 +61,7 @@ describe('閉じた関数へ渡されるDBクライアント', () => {
   it('同じmodule内の複数の実クライアントを同じtableへ結び付ける', () => {
     const result = extract(`
       const load = (client: SupabaseClient) =>
-        client.from('session_rows').select('id').eq('name', 'test').range(0, 10);
+        client.from('session_rows').select('id').eq('name', 'test').contains('tags', ['a']).range(0, 10);
       const wrap = (client: SupabaseClient) => load(client);
       export const direct = () => load(createClient('', ''));
       export const throughHelper = () => {

@@ -21,8 +21,8 @@ import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 type WithdrawDialogProps = {
   sessionId: string;
-  /** 辞退する人がセッションの GM か（GM がいなくなることを知らせる） */
-  isKeeper?: boolean;
+  /** 辞退する人がただ1人の GM か（GM がいなくなることを知らせる） */
+  isLastKeeper?: boolean;
   /** 辞退する人がセッションの作成者か（辞退しても管理を続けられることを知らせる） */
   isCreator?: boolean;
   open: boolean;
@@ -43,7 +43,7 @@ const CREATOR_NOTE = '辞退しても、作成者としてセッションの管�
 /** セッションの参加者が辞退の理由を入力するダイアログ */
 export const WithdrawDialog = ({
   sessionId,
-  isKeeper = false,
+  isLastKeeper = false,
   isCreator = false,
   open,
   onOpenChange,
@@ -139,9 +139,9 @@ export const WithdrawDialog = ({
       onExitComplete={handleExitComplete}
       title="セッションから辞退しますか？"
       description={
-        isKeeper || isCreator ? (
+        isLastKeeper || isCreator ? (
           <>
-            {isKeeper ? KEEPER_WARNING : null}
+            {isLastKeeper ? KEEPER_WARNING : null}
             {isCreator ? CREATOR_NOTE : null}
           </>
         ) : undefined
@@ -159,7 +159,7 @@ export const WithdrawDialog = ({
         className={styles.dialog_form}
         noValidate
       >
-        {isKeeper ? null : (
+        {isLastKeeper ? null : (
           <div className={styles.dialog_warningBox} role="note">
             <Warning
               size={16}

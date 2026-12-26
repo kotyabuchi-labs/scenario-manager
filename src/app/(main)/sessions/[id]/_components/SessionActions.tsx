@@ -17,6 +17,7 @@ import { isNil } from 'ramda';
 import { isSessionFull } from '../../participantCount';
 import { sessionSubpageHref } from '../../routeState';
 import { cancelApplicationAction, updateSessionPhaseAction } from '../actions';
+import { isLastKeeper } from '../lastKeeper';
 import * as styles from '../styles';
 import { CancelApplicationDialog } from './CancelApplicationDialog';
 import { CancelSessionDialog } from './CancelSessionDialog';
@@ -115,7 +116,7 @@ export const SessionActions = ({
     string | null
   >(null);
   // 辞退が保存されると GM でなくなるため、ダイアログの文言は開いたときの立場のまま保つ
-  const [isKeeperWithdraw, setIsKeeperWithdraw] = useState(false);
+  const [isLastKeeperWithdraw, setIsLastKeeperWithdraw] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -138,7 +139,7 @@ export const SessionActions = ({
       userId === currentUserId &&
       status === ParticipantStatuses.CONFIRMED.value,
   );
-  const isKeeper = currentUserId === session.keeper?.userId;
+  const isOnlyKeeper = isLastKeeper(session.participants, currentUserId);
   const isCreator = currentUserId === session.creator.userId;
   const actions = getAvailableSessionActions(
     session.sessionPhase,
@@ -182,7 +183,7 @@ export const SessionActions = ({
     dialog: NonNullable<typeof openDialog>,
     open: boolean,
   ) => {
-    if (open && dialog === 'withdraw') setIsKeeperWithdraw(isKeeper);
+    if (open && dialog === 'withdraw') setIsLastKeeperWithdraw(isOnlyKeeper);
     setOpenDialog(open ? dialog : null);
   };
 
@@ -349,7 +350,7 @@ export const SessionActions = ({
       />
       <WithdrawDialog
         sessionId={session.gameSessionId}
-        isKeeper={isKeeperWithdraw}
+        isLastKeeper={isLastKeeperWithdraw}
         isCreator={isCreator}
         open={openDialog === 'withdraw'}
         onOpenChange={({ open }) => changeDialog('withdraw', open)}

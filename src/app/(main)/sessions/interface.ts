@@ -48,7 +48,10 @@ type TimelineEvent = {
 };
 
 // セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。
-type SessionDetail = Omit<GameSession, 'completionNote' | 'cancelReason'> & {
+type SessionDetail = Omit<
+  GameSession,
+  'completionNote' | 'cancelReason' | 'creatorRemovedAt'
+> & {
   scenario:
     | (Scenario & {
         system: ScenarioSystem;

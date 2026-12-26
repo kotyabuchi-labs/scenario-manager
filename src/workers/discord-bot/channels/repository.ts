@@ -74,7 +74,7 @@ export const fetchChannelSession = (env: DiscordBotEnv, sessionId: string) =>
       createBotDbClient(env)
         .from('game_sessions')
         .select(
-          'game_session_id, session_name, session_phase, schedule_phase, keeper_id, created_by_id, recruited_player_count, max_participant_count',
+          'game_session_id, session_name, session_phase, schedule_phase, manager_ids, recruited_player_count, max_participant_count',
         )
         .eq('game_session_id', sessionId)
         .limit(1),
