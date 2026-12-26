@@ -1,4 +1,4 @@
-import { equals, isEmpty, isNil, uniq } from 'ramda';
+import { equals, isEmpty, isNil } from 'ramda';
 
 import {
   grantMemberPermission,
@@ -150,6 +150,10 @@ export const syncSessionChannels = async (
       }
       continue;
     }
+    // サーバーにいない人は、どのチャンネルでも付与に失敗する。1回確かめたら残りは呼ばない
+    if (action.kind === 'grant' && unreachable.includes(action.discordUserId)) {
+      continue;
+    }
     const applied = await applyAction(env, action);
     if (!applied.success) {
       // 記録を更新しないことで、次回は同じ差分を最初からやり直す（どの操作も繰り返して問題ない）
@@ -170,7 +174,7 @@ export const syncSessionChannels = async (
     record.session_id,
     {
       channels: plan.channels,
-      syncedMembers: withoutMembers(plan.syncedMembers, uniq(unreachable)),
+      syncedMembers: withoutMembers(plan.syncedMembers, unreachable),
       ...(isNil(renamedTo) ? {} : { categoryName: renamedTo }),
       // 終了後に再開されたセッションは削除予定を取り消す
       deleteAfter: null,

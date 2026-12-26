@@ -296,13 +296,18 @@ const classify = (filename) => {
     return 'dotenv-config';
   if (/\/node_modules\/dotenv\/lib\/main\.js$/.test(normalized))
     return 'dotenv';
-  if (/\/node_modules\/@supabase\/(supabase-js|ssr)\/dist\//.test(normalized))
+  if (
+    /\/node_modules\/@supabase\/(supabase-js|postgrest-js|ssr)\/dist\//.test(
+      normalized,
+    )
+  )
     return 'supabase';
   return null;
 };
 const blockedExports = {
   createClient: () => deny('sdk.createClient'),
   SupabaseClient: () => deny('sdk.SupabaseClient'),
+  PostgrestClient: () => deny('sdk.PostgrestClient'),
   createServerClient: () => deny('sdk.createServerClient'),
   createBrowserClient: () => deny('sdk.createBrowserClient'),
   config: () => deny('dotenv.config'),

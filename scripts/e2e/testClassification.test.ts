@@ -108,6 +108,17 @@ describe('getTestProjects', () => {
     expect(() => getTestProjects(root)).toThrow('存在しません');
   });
 
+  it('PostgrestClient を使うテストも、登録が無ければ拒否する', () => {
+    const root = createFixture();
+    writeFile(
+      root,
+      'src/rest.test.ts',
+      "import { PostgrestClient } from '@supabase/postgrest-js';",
+    );
+    writeManifest(root, []);
+    expect(() => getTestProjects(root)).toThrow('未登録のDB依存');
+  });
+
   it('存在しない登録を拒否する', () => {
     const root = createFixture();
     writeManifest(root, ['src/missing.test.ts']);

@@ -233,6 +233,79 @@ describe('runChannelMaintenance: 同期', () => {
     );
   });
 
+  it('サーバーにいない人への付与は1回で打ち切り、ほかの人には付ける', async () => {
+    const spectator = '01J00000000000000000000006';
+    const spectatorDiscord = '300000000000000003';
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(
+      ok([
+        confirmedPlayer,
+        {
+          ...confirmedPlayer,
+          user_id: spectator,
+          participant_type: 'SPECTATOR',
+        },
+      ]),
+    );
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([
+        record({
+          channels: CHANNELS.map((channel) =>
+            channel.channel_id === 'general'
+              ? { ...channel, audience: 'members' }
+              : channel,
+          ),
+        }),
+      ]),
+    );
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        { user_id: GM, discord_account_id: GM_DISCORD },
+        { user_id: PL, discord_account_id: PL_DISCORD },
+        { user_id: spectator, discord_account_id: spectatorDiscord },
+      ]),
+    );
+    vi.mocked(grantMemberPermission).mockImplementation(
+      async (_env, _channelId, discordUserId) =>
+        discordUserId === PL_DISCORD ? err(notFound(10013)) : ok(undefined),
+    );
+    await runChannelMaintenance(env, now);
+    expect(
+      vi
+        .mocked(grantMemberPermission)
+        .mock.calls.map(([, channelId, userId]) => [channelId, userId]),
+    ).toEqual([
+      ['general', PL_DISCORD],
+      ['general', spectatorDiscord],
+    ]);
+    expect(updateRecord).toHaveBeenCalledWith(
+      env,
+      SESSION,
+      expect.objectContaining({
+        syncedMembers: {
+          keepers: [GM_DISCORD],
+          players: [],
+          spectators: [spectatorDiscord],
+        },
+      }),
+      now,
+    );
+  });
+
+  it('手動で消されたチャンネルがあっても、同じ人への残りの付与は続ける', async () => {
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok([confirmedPlayer]));
+    vi.mocked(grantMemberPermission).mockImplementation(
+      async (_env, channelId) =>
+        channelId === 'general' ? err(notFound(10003)) : ok(undefined),
+    );
+    await runChannelMaintenance(env, now);
+    expect(grantMemberPermission).toHaveBeenCalledWith(
+      env,
+      'pc1',
+      PL_DISCORD,
+      expect.any(BigInt),
+    );
+  });
+
   it('手動で消されたチャンネルへの操作は成功扱いにする', async () => {
     vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok([confirmedPlayer]));
     vi.mocked(grantMemberPermission).mockResolvedValue(err(notFound(10003)));
