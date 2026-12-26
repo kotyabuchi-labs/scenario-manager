@@ -482,6 +482,78 @@ describe('辞退', () => {
   );
 
   it(
+    'プレイヤーか観戦者で参加している作成者の操作のメニューに辞退が出て、終わったセッションには出ない',
+    { meta: { criteria: ['sessions.participation.withdraw.creator-entry'] } },
+    async () => {
+      const user = userEvent.setup();
+      for (const participantType of ['PLAYER', 'SPECTATOR'] as const) {
+        const participants = [
+          gm,
+          { ...player, userId: CREATOR_ID, participantType },
+        ];
+        for (const sessionPhase of [
+          'RECRUITING',
+          'PREPARATION',
+          'IN_PROGRESS',
+        ] as const) {
+          await openAs(CREATOR_ID, { sessionPhase, participants });
+          await user.click(
+            screen.getByRole('button', { name: 'セッションの操作' }),
+          );
+          expect(
+            await screen.findByRole('menuitem', { name: '辞退する' }),
+          ).toBeVisible();
+        }
+        for (const sessionPhase of ['COMPLETED', 'CANCELLED'] as const) {
+          await openAs(CREATOR_ID, { sessionPhase, participants });
+          expect(screen.queryByText('辞退する')).toBeNull();
+        }
+      }
+    },
+  );
+
+  it(
+    '作成者が辞退を開くと、辞退しても管理を続けられることを説明として伝える',
+    { meta: { criteria: ['sessions.participation.withdraw.creator-note'] } },
+    async () => {
+      const user = userEvent.setup();
+      const openWithdraw = async (participantType: 'PLAYER' | 'KEEPER') => {
+        const self = { ...player, userId: CREATOR_ID, participantType };
+        const isKeeper = participantType === 'KEEPER';
+        await openAs(CREATOR_ID, {
+          participants: isKeeper ? [self] : [gm, self],
+          ...(isKeeper
+            ? {
+                keeperId: CREATOR_ID,
+                keeper: { userId: CREATOR_ID, userName: 'creator' },
+              }
+            : {}),
+        });
+        await user.click(
+          screen.getByRole('button', { name: 'セッションの操作' }),
+        );
+        await user.click(
+          await screen.findByRole('menuitem', { name: '辞退する' }),
+        );
+        return screen.findByRole('dialog', {
+          name: 'セッションから辞退しますか？',
+        });
+      };
+      const asPlayer = await openWithdraw('PLAYER');
+      expect(asPlayer).toHaveAccessibleDescription(
+        '辞退しても、作成者としてセッションの管理を続けられます。',
+      );
+      expect(
+        within(asPlayer).getByText('GMに参加辞退の連絡を送ります。'),
+      ).toBeVisible();
+      const asKeeper = await openWithdraw('KEEPER');
+      expect(asKeeper).toHaveAccessibleDescription(
+        /GMがいなくなります。.*作成者としてセッションの管理を続けられます。/,
+      );
+    },
+  );
+
+  it(
     'GM が操作のメニューから辞退を開くと、GM がいなくなることを説明として伝える',
     {
       meta: {

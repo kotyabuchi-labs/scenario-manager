@@ -30,7 +30,7 @@ describe('toRecruitmentPreview', () => {
       scenarioName: scenarioFixture.name,
       systemName: scenarioFixture.systemName,
       systemColor: scenarioFixture.systemColor,
-      creatorName: 'あおい',
+      organizerName: 'あおい',
       isKeeperUndecided: false,
       scheduleDate: '2026-12-06',
       sessionPhase: 'RECRUITING',
@@ -48,14 +48,24 @@ describe('toRecruitmentPreview', () => {
       {
         ...filledSessionValues,
         creatorParticipantType: 'PLAYER',
-        invitedMembers: [{ userId: 'keeper', participantType: 'KEEPER' }],
+        invitedMembers: [
+          { userId: 'keeper', participantType: 'KEEPER' },
+          { userId: 'second', participantType: 'KEEPER' },
+        ],
       },
       scenarioFixture,
       'あおい',
       'creator',
+      [
+        { user_id: 'second', user_name: 'b', nickname: 'なつき', image: null },
+        { user_id: 'keeper', user_name: 'a', nickname: 'はるか', image: null },
+      ],
     );
 
-    expect(session.isKeeperUndecided).toBe(false);
+    expect(session).toMatchObject({
+      isKeeperUndecided: false,
+      organizerName: 'はるか',
+    });
   });
 
   it('作成者も招待した人もGMでなければGM未定として扱う', () => {
@@ -73,7 +83,10 @@ describe('toRecruitmentPreview', () => {
       'creator',
     );
 
-    expect(session.isKeeperUndecided).toBe(true);
+    expect(session).toMatchObject({
+      isKeeperUndecided: true,
+      organizerName: 'あおい',
+    });
   });
 
   it('日程未定・シナリオ未選択・追加募集0人を扱う', () => {
@@ -97,7 +110,7 @@ describe('toRecruitmentPreview', () => {
       scenarioName: '',
       systemName: '',
       systemColor: null,
-      creatorName: '',
+      organizerName: '',
       isKeeperUndecided: true,
       scheduleDate: null,
       minPlaytime: null,

@@ -47,6 +47,12 @@ export const Default: Story = { name: '既定' };
 /** GM が辞退するとき。GM がいなくなることを知らせる。 */
 export const Keeper: Story = { name: 'GM の辞退', args: { isKeeper: true } };
 
+/** 参加している作成者が辞退するとき。辞退しても管理を続けられることを知らせる。 */
+export const Creator: Story = {
+  name: '作成者の辞退',
+  args: { isCreator: true },
+};
+
 const errorMessage =
   '辞退できませんでした。時間をおいてもう一度お試しください。';
 

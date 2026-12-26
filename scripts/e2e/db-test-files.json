@@ -296,6 +296,10 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/app/(main)/recruitments/recruitmentCardOrganizer.test.tsx",
+      "reason": "Supabaseのクライアントを固定の行を返すmockに差し替え、募集の検索の結果からカードに出す主催の名前を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/memberSearch/__tests__/actions.test.ts",
       "reason": "利用者の検索のActionの問い合わせの組み立てと、利用者の確認・DBの失敗の返し方を検証し、Supabaseクライアントはmockする。"
     },

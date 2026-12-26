@@ -18,6 +18,7 @@ type SessionRow = Pick<
   | 'session_phase'
   | 'schedule_phase'
   | 'keeper_id'
+  | 'created_by_id'
   | 'rescheduled_at'
 >;
 type ScheduleBlockRow = Pick<

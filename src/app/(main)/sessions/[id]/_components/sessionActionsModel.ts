@@ -47,7 +47,7 @@ const getManagerActions = (
   schedulePhase: string,
   sessionId: string,
   hasAvailabilitySubmission: boolean,
-  isConfirmedKeeper: boolean,
+  isConfirmedParticipant: boolean,
 ): SessionActionDescriptor[] => {
   const actions: SessionActionDescriptor[] = [];
   const availabilityActionLabel = hasAvailabilitySubmission
@@ -145,7 +145,7 @@ const getManagerActions = (
     });
   }
 
-  if (isConfirmedKeeper) {
+  if (isConfirmedParticipant) {
     actions.push({
       id: 'withdraw',
       placement: 'menu',
@@ -247,7 +247,7 @@ const getAvailableSessionActions = (
   participantStatus?: string,
   sessionId?: string,
   hasAvailabilitySubmission = false,
-  isConfirmedKeeper = false,
+  isConfirmedParticipant = false,
 ): SessionActionDescriptor[] => {
   if (isEndedPhase(phase)) return [];
 
@@ -258,7 +258,7 @@ const getAvailableSessionActions = (
         schedulePhase,
         sessionId ?? '',
         hasAvailabilitySubmission,
-        isConfirmedKeeper,
+        isConfirmedParticipant,
       );
     case 'participant':
       return getParticipantActions(

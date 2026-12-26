@@ -847,6 +847,16 @@
       ]
     },
     {
+      "base": "e00b9b9db2780b1946e3a96f5c8bd3e7a8aea864",
+      "policy": [
+        {
+          "deltaId": "8630dea90e2bed38d52e9c560de83f8ab5ce346bc0b5049460466cbc1690ec52",
+          "reason": "募集のカードに出す名前を作成者から GM に変えた（GM が決まっていないときだけ作成者）ので、期待の文章とテストを新しい約束に直した",
+          "reference": ".claude/requirements/requirements-recruitments.md の recruitments.decision.card-organizer-name"
+        }
+      ]
+    },
+    {
       "base": "5f95c8afff18f1341b0761173614f92d21566dc9",
       "policy": [
         {

@@ -205,6 +205,10 @@
   kind: behavior
   status: active
   statement: 確定画面には、主催者と確定した参加者のうちスケジュールを提出した人数と全体の人数が「スケジュールの提出 {提出した人数} / {全体の人数}人」と表示され、未提出の人がいるときはその名前が添えられる
+- id: sessions.schedule.confirm.ready-reminder
+  kind: behavior
+  status: active
+  statement: 日程を調整中のセッションで、確定した参加者の全員がスケジュールを提出しているとき、全員のスケジュールが揃ったことを知らせる Discord の DM が GM と作成者のそれぞれに届き、GM が決まっていないセッションでは作成者に届く
 - id: sessions.schedule.confirm.calendar-count
   kind: behavior
   status: active
@@ -376,7 +380,7 @@
 - id: sessions.schedule.reschedule.reminder-ready
   kind: behavior
   status: active
-  statement: 再調整中のセッションの GM に、全員のスケジュールが揃ったことを知らせる Discord の DM が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
+  statement: 再調整中のセッションで、全員のスケジュールが揃ったことを知らせる Discord の DM（受け取る人は `sessions.schedule.confirm.ready-reminder`）が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
 - id: sessions.schedule.reschedule.entry
   kind: behavior
   status: active
@@ -608,6 +612,10 @@
 ## 9. 決定事項
 
 ```decisions
+- id: sessions.decision.schedule-ready-reminder-managers
+  status: accepted
+  decision: 全員のスケジュールが揃ったことを知らせる Discord の DM は、日程を確定できる GM と作成者の両方に送る
+  reason: 2026-12-26 にユーザーが、作成者と GM をそろえると決めた。GM だけに送っていたので、GM が決まっていないセッションでは誰にも届かなかった
 - id: sessions.decision.schedule-time-blocks
   status: accepted
   decision: スケジュールと日程は、日をまたいでよい開始と終了の時間帯で表し、30分単位で選ぶ

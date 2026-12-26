@@ -39,6 +39,7 @@ const session = (overrides: Partial<SessionRow> = {}): SessionRow => ({
   session_phase: 'PREPARATION',
   schedule_phase: 'CONFIRMED',
   keeper_id: 'u-gm',
+  created_by_id: 'u-gm',
   rescheduled_at: null,
   ...overrides,
 });
@@ -217,7 +218,36 @@ describe('planScheduleReminders', () => {
     expect(jobs[0]?.message.content).toContain('スケジュール');
   });
 
-  it('全員提出済みなら GM に日程確定のリマインドを送る', () => {
+  it(
+    '全員提出済みなら、GM と作成者のそれぞれに、GM が未定なら作成者に、日程確定のリマインドを送る',
+    { meta: { criteria: ['sessions.schedule.confirm.ready-reminder'] } },
+    () => {
+      const recipientsOf = (
+        managers: Pick<SessionRow, 'keeper_id' | 'created_by_id'>,
+        submissions = participants.map((p) => submitted(p.user_id)),
+      ) =>
+        planScheduleReminders({
+          now: at20Jst,
+          sessions: [session({ schedule_phase: 'ADJUSTING', ...managers })],
+          participants,
+          availabilities: submissions,
+          users,
+          appBaseUrl: APP,
+        })
+          .filter(({ message }) => message.content?.includes('揃いました'))
+          .map(({ target }) => target);
+      const dm = (discordUserId: string) => ({ kind: 'dm', discordUserId });
+
+      const keeperAndCreator = { keeper_id: 'u-gm', created_by_id: 'u-pl1' };
+      expect(recipientsOf(keeperAndCreator)).toEqual([dm('d-gm'), dm('d-pl1')]);
+      expect(recipientsOf({ keeper_id: null, created_by_id: 'u-pl1' })).toEqual(
+        [dm('d-pl1')],
+      );
+      expect(recipientsOf(keeperAndCreator, [submitted('u-gm')])).toEqual([]);
+    },
+  );
+
+  it('全員提出済みで GM が作成者なら、日程確定のリマインドを1通だけ送る', () => {
     const jobs = planScheduleReminders({
       now: at20Jst,
       sessions: [adjusting],
@@ -305,7 +335,11 @@ describe('planScheduleReminders', () => {
     const jobs = planScheduleReminders({
       now: at20Jst,
       sessions: [
-        session({ schedule_phase: 'ADJUSTING', keeper_id: 'u-optout' }),
+        session({
+          schedule_phase: 'ADJUSTING',
+          keeper_id: 'u-optout',
+          created_by_id: 'u-optout',
+        }),
       ],
       participants: optoutGm,
       availabilities: optoutGm.map((p) => submitted(p.user_id)),
