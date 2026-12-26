@@ -33,7 +33,7 @@ const respondInOrder = (...responses: DbResponse[]) => {
 };
 
 const managedSession: DbResponse = {
-  data: { keeper_id: MANAGER_ID, created_by_id: MANAGER_ID },
+  data: { manager_ids: [MANAGER_ID] },
   error: null,
 };
 const reviewableSession: DbResponse = {

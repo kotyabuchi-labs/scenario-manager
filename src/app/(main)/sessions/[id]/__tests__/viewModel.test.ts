@@ -45,6 +45,7 @@ const session = {
   links: [],
   keeper: null,
   creator: { userId: 'owner', userName: 'owner' },
+  managerIds: ['owner'],
   participants: [
     {
       userId: 'player',

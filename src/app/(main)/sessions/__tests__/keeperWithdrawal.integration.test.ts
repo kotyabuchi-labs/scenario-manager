@@ -111,7 +111,7 @@ describe.sequential('GM の辞退', () => {
             participant_status: 'CONFIRMED',
           });
 
-          // 確定した GM の行が消えたときも、GM は空になる
+          // 確定した GM の行が消えたときは、残っている GM に替わり、いなければ空になる
           for (const { error } of [
             await admin
               .from('session_participants')
@@ -126,13 +126,18 @@ describe.sequential('GM の辞退', () => {
             expect(error).toBeNull();
           }
           expect((await readKeeper()).data).toEqual({ keeper_id: keeperId });
-          const removed = await admin
-            .from('session_participants')
-            .delete()
-            .eq('session_id', session.sessionId)
-            .eq('user_id', keeperId);
-          expect(removed.error).toBeNull();
-          expect((await readKeeper()).data).toEqual({ keeper_id: null });
+          for (const [removedId, nextId] of [
+            [keeperId, applicantId],
+            [applicantId, null],
+          ] as const) {
+            const removed = await admin
+              .from('session_participants')
+              .delete()
+              .eq('session_id', session.sessionId)
+              .eq('user_id', removedId);
+            expect(removed.error).toBeNull();
+            expect((await readKeeper()).data).toEqual({ keeper_id: nextId });
+          }
           completeIntegrationCheck(evidence, WITHDRAW, 'persist');
         },
         { session: { pendingApplicant: true } },

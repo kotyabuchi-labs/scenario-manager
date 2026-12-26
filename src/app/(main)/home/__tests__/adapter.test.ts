@@ -122,10 +122,9 @@ describe('getHomeTodos', () => {
         },
       ];
       const rows = sessions.flatMap(({ id, createdBy, keeper, statuses }) => {
-        const owners = query.get('or') ?? '';
-        const isHosted =
-          owners.includes(`created_by_id.eq.${createdBy}`) ||
-          owners.includes(`keeper_id.eq.${keeper}`);
+        const isHosted = [createdBy, keeper].some(
+          (userId) => query.get('manager_ids') === `cs.{${userId}}`,
+        );
         if (!isHosted) return [];
 
         const applications = statuses
@@ -197,9 +196,7 @@ describe('getHomeTodos', () => {
           return Response.json([]);
         case 'hosted':
           // created と kept には本人の参加者行がない。
-          expect(query.get('or')).toBe(
-            '(created_by_id.eq.viewer,keeper_id.eq.viewer)',
-          );
+          expect(query.get('manager_ids')).toBe('cs.{viewer}');
           return Response.json(
             ['created', 'kept', 'both', 'submitted-host'].map(session),
           );
@@ -366,7 +363,7 @@ describe('getUpcomingSessions', () => {
     expect(membership?.get('participant_status')).toBe('neq.WITHDRAWN');
     const sessions = requests[1]?.searchParams;
     expect(sessions?.get('or')).toBe(
-      '(created_by_id.eq.viewer,keeper_id.eq.viewer,game_session_id.in.(player,guest,keeper))',
+      '(manager_ids.cs.{viewer},game_session_id.in.(player,guest,keeper))',
     );
     expect(sessions?.getAll('session_phase')).toEqual([
       'neq.COMPLETED',
@@ -438,9 +435,7 @@ describe('getUpcomingSessions', () => {
     const result = await getUpcomingSessions('viewer');
 
     const query = new URL(String(fetch.mock.calls[1]?.[0])).searchParams;
-    expect(query.get('or')).toBe(
-      '(created_by_id.eq.viewer,keeper_id.eq.viewer)',
-    );
+    expect(query.get('or')).toBe('(manager_ids.cs.{viewer})');
     expect(result).toMatchObject({
       success: true,
       data: {
@@ -549,9 +544,7 @@ describe('getSessionDatesForRange', () => {
         expect(searchParams.get('user_id')).toBe('eq.viewer');
         expect(searchParams.get('participant_status')).toBe('neq.WITHDRAWN');
       } else {
-        expect(searchParams.get('or')).toBe(
-          '(keeper_id.eq.viewer,created_by_id.eq.viewer)',
-        );
+        expect(searchParams.get('manager_ids')).toBe('cs.{viewer}');
       }
     }
     if (!result.success) throw result.error;
@@ -659,9 +652,7 @@ describe('getRecentActivity', () => {
     expect(participants?.get('select')).toContain(
       'session:game_sessions!inner(session_name)',
     );
-    expect(participants?.get('session.or')).toBe(
-      '(keeper_id.eq.viewer,created_by_id.eq.viewer)',
-    );
+    expect(participants?.get('session.manager_ids')).toBe('cs.{viewer}');
     const reviews = limitQueries.find(({ pathname }) =>
       pathname.endsWith('/user_reviews'),
     )?.searchParams;

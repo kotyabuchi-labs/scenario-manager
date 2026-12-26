@@ -68,8 +68,8 @@ class Query {
   gte(column: string, value: unknown) {
     return this.filter('gte', column, value);
   }
-  or(value: string) {
-    return this.filter('or', '', value);
+  contains(column: string, value: string[]) {
+    return this.filter('contains', column, value);
   }
   order(
     column: string,
@@ -142,13 +142,14 @@ class Query {
     rows = rows.filter((row) =>
       this.call.filters.every(([op, column, value]) => {
         const current = row[column];
-        if (op === 'or')
+        // 主催者は、テストの行では作成者と GM の2人
+        if (op === 'contains')
           return (
-            typeof value === 'string' &&
-            ((value.includes('created_by_id.eq.viewer') &&
-              row.created_by_id === 'viewer') ||
-              (value.includes('keeper_id.eq.viewer') &&
-                row.keeper_id === 'viewer'))
+            column === 'manager_ids' &&
+            Array.isArray(value) &&
+            value.every((userId) =>
+              [row.created_by_id, row.keeper_id].includes(userId),
+            )
           );
         if (op === 'limit') return true;
         if (

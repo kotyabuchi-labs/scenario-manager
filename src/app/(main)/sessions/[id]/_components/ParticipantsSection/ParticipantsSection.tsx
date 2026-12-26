@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { countConfirmedParticipants } from '../../../participantCount';
 import { sessionSubpageHref } from '../../../routeState';
 import { isEndedPhase } from '../../../sessionPhase';
+import { isLastKeeper } from '../../lastKeeper';
 import * as styles from '../../styles';
 import { AddParticipantDialog } from './AddParticipantDialog';
 import { ParticipantMenu } from './ParticipantMenu';
@@ -88,7 +89,8 @@ export const ParticipantsSection = ({
     setRemoveTarget({
       userId,
       name: user.nickname || user.userName,
-      isKeeper: userId === keeperUserId,
+      isLastKeeper: isLastKeeper(participants, userId),
+      isCreator: userId === creatorUserId,
     });
     setIsRemoveOpen(true);
   };
@@ -154,9 +156,7 @@ export const ParticipantsSection = ({
               isSessionCreator={participant.userId === creatorUserId}
               isManager={isManager}
               menu={
-                canChangeMembers &&
-                participant.userId !== currentUserId &&
-                participant.userId !== creatorUserId ? (
+                canChangeMembers && participant.userId !== currentUserId ? (
                   <ParticipantMenu
                     name={
                       participant.user.nickname || participant.user.userName

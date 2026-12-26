@@ -42,8 +42,12 @@
 ```criteria
 - id: sessions.new.rule.invited-keeper
   kind: invariant
-  status: active
+  status: retired
   statement: 作成者が GM 以外の枠で参加するセッションを、GM として招待した人を入れて作ると、招待の並びで最初の GM がそのセッションの GM になり、主催者として扱われる
+- id: sessions.new.rule.invited-keepers-manage
+  kind: invariant
+  status: active
+  statement: GM として招待した人を入れてセッションを作ると、招待した GM は全員が主催者として扱われる。作成者が GM でなければ、招待の並びで最初の GM がそのセッションの GM になる
 - id: sessions.new.rule.filter-failure
   kind: invariant
   status: active
@@ -87,11 +91,16 @@
 
 ```decisions
 - id: sessions.decision.new-invited-keeper
-  status: accepted
+  status: superseded
+  supersededBy: sessions.decision.new-invited-keepers-equal
   decision: 作成のときに GM として招待した人を、セッションの GM（主催者）として登録する。GM を2人以上招待したときは、招待の並びで最初の人を GM にし、ほかの人は GM の枠の参加者のままにする
   reason: 2026-12-24 にユーザーが決めた。招待した GM が申請を承認できず、申請や辞退の通知も届かなかった
   rejected:
     - 参加者としてだけ登録する: GM として招いた人が、申請の承認も日程の確定もできない
+- id: sessions.decision.new-invited-keepers-equal
+  status: accepted
+  decision: 作成のときに GM として招待した人は、2人以上いても全員をセッションの主催者にする。一覧などに1人だけ出す GM は、招待の並びで最初の人にする
+  reason: 2026-12-26 にユーザーが、2人目以降の GM も GM と同じ権限にすると決めた。同じ GM の枠なのに、申請の承認や日程の確定ができる人とできない人がいた
 ```
 
 ## 10. 未決定事項

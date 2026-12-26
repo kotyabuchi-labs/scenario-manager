@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 
 import { removeParticipantAction } from '../../actions';
 import {
+  creatorLosesManagementWarning,
   KEEPER_LEAVES_WARNING,
   REMOVE_PARTICIPANT_FAILED_MESSAGE,
 } from '../../messages';
@@ -197,7 +198,9 @@ export const RemoveParticipantDialog = ({
             maxLength={ORGANIZER_MESSAGE_MAX_LENGTH}
             aria-invalid={Boolean(errors.message)}
             aria-describedby={
-              errors.message ? `${countId} ${errorId}` : countId
+              errors.message
+                ? `${noteId} ${countId} ${errorId}`
+                : `${noteId} ${countId}`
             }
           />
           <p id={countId} className={styles.charCount()}>
@@ -210,7 +213,12 @@ export const RemoveParticipantDialog = ({
           ) : null}
         </div>
         <p id={noteId} className={styles.dialog_note}>
-          {target?.isKeeper ? <strong>{KEEPER_LEAVES_WARNING}</strong> : null}
+          {target?.isLastKeeper ? (
+            <strong>{KEEPER_LEAVES_WARNING}</strong>
+          ) : null}
+          {target?.isCreator ? (
+            <strong>{creatorLosesManagementWarning(name)}</strong>
+          ) : null}
           メッセージを書かなくても、外したことは本人に通知されます。
         </p>
       </form>

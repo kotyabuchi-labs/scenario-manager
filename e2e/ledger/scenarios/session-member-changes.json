@@ -279,8 +279,145 @@
         "satisfies": ["sessions.participation.access.remove-manager-only"]
       },
       {
-        "caseId": "session-remove-creator-denied",
-        "title": "作成者でない GM は、作成者も自分も外せない",
+        "caseId": "session-remove-self-denied",
+        "title": "主催者は、自分を参加者から外せない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.access.remove-self-denied"]
+      },
+      {
+        "caseId": "session-remove-creator",
+        "title": "GM が作成者を外すと、作成者は主催者でなくなり、主催者あての通知も届かず、主催者の操作と値の読み出しが DB の直接の呼び出しでも拒否される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.participation.rule.remove-creator-by-keeper",
+          "sessions.participation.access.removed-creator-denied"
+        ]
+      },
+      {
+        "caseId": "session-removed-creator-returns",
+        "title": "GM に外された作成者は、GM が1人もいなくなるか、参加が再び確定すると、主催者に戻る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.participation.rule.removed-creator-returns-without-keeper",
+          "sessions.participation.rule.removed-creator-returns-on-confirm",
+          "sessions.participation.rule.removed-creator-withdrawal-notice"
+        ]
+      },
+      {
+        "caseId": "session-co-keeper-manages",
+        "title": "2人目の GM も、最初の GM と同じく主催者の操作ができ、GMメモを読める",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -312,7 +449,112 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.participation.access.remove-creator-denied"]
+        "satisfies": ["sessions.participation.access.co-keeper-manages"]
+      },
+      {
+        "caseId": "session-next-keeper",
+        "title": "GM が辞退するか外されると、残っている GM のうち最も早く確定した人が GM になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.next-keeper"]
+      },
+      {
+        "caseId": "session-creator-withdraw",
+        "title": "参加している作成者が自分で辞退しても、主催者の操作を続けられる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.participation.rule.creator-withdraw-keeps-management"
+        ]
+      },
+      {
+        "caseId": "session-remove-each-other",
+        "title": "GM と作成者が同時に互いを外すと、先に外した1人だけが成功し、主催者が残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:remove_session_participant",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.remove-each-other"]
       },
       {
         "caseId": "session-participants-direct-write-denied",

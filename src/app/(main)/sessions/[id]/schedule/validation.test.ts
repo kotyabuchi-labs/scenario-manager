@@ -61,7 +61,7 @@ const createDb = ({
           {
             game_session_id: SESSION_ID,
             created_by_id: HOST,
-            keeper_id: null,
+            manager_ids: [HOST],
             session_phase: 'PREPARATION',
             schedule_phase: 'ADJUSTING',
           },

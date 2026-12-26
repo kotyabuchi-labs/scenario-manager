@@ -28,6 +28,7 @@ const queryMethods = new Set([
   'lt',
   'in',
   'is',
+  'contains',
   'not',
   'or',
   'filter',

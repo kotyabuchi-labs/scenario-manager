@@ -99,7 +99,7 @@ describe('buildConfirmCalendarDays', () => {
       { user_id: 'player-3', participant_type: 'PLAYER' },
       { user_id: 'spectator', participant_type: 'SPECTATOR' },
     ],
-    hostUserId: 'host',
+    session: { created_by_id: 'host', manager_ids: ['host'] },
     userNames: new Map(),
     submittedUserIds: new Set([
       'host',

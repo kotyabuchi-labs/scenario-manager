@@ -2432,6 +2432,101 @@
       ]
     },
     {
+      "base": "19bd6d35cdc61b3c553f7cc90ebed9da2062cf5c",
+      "policy": [
+        {
+          "deltaId": "07d812d9ba9fca1f97c290f7f29594c946ab11b07984c6691859641feced4694",
+          "reason": "GM が2人以上いるときの辞退で、残る GM に入れ替わることと、辞退した作成者が管理を続けられることの確認を足した。これまでの確認は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.rule.next-keeper"
+        },
+        {
+          "deltaId": "09d84de5adc74335c6d905e6e0e0dbf8f2adc775d62160c56f577f2e26cfa41e",
+          "reason": "作成者も「参加者から外す」の対象になったため、自分以外の全員に出る新しい約束 remove.entry-others に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.remove.entry-others"
+        },
+        {
+          "deltaId": "12cedea5bb7af688864c89cb65403aa19e60894e6636517fa88ae1af308a03b1",
+          "reason": "作成者は外せないという約束をやめたので、その拒否のケースを消した。代わりに、自分を外せないことと作成者を外せることのケースを足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-self-denied"
+        },
+        {
+          "deltaId": "1700362fa41ceac4021451296cde1db47da3225389b8dd459b1c9630dd323abb",
+          "reason": "招待した2人目以降の GM も同じ権限にすると決めたため、1人目だけに権限を付ける約束を invited-keepers-manage に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-new.md#sessions.new.rule.invited-keepers-manage"
+        },
+        {
+          "deltaId": "1c121c4aacb85645e976f39d2e70f90b0e7a8229dad63c9a82513aad468fbd33",
+          "reason": "GM が作成者を外せるようにしたため、拒否を確かめるケースは成り立たない。外せることは session-remove-creator で確かめる。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-creator"
+        },
+        {
+          "deltaId": "21da4abf011d825c42a69cd5c43f04e599fcf97a188c0f190c187ccc84b1413b",
+          "reason": "GM が2人以上いるときは GM がいなくならないので、最後の GM を外すときだけ警告する約束 last-keeper-warning に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.remove.last-keeper-warning"
+        },
+        {
+          "deltaId": "26047e931c243feb51a6c22014c5f86a5fff500a0495a3a1a344dd1d53d5623f",
+          "reason": "外せない相手を作成者から自分自身に変え、外された作成者が操作できないことの確認を足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-self-denied"
+        },
+        {
+          "deltaId": "4984b942026ad6b2c7c9cab6114dbe0260ab7789d0bbf218219257994653496a",
+          "reason": "作成者も外せるようにしたため、自分自身を外せない約束 access.remove-self-denied に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.remove-self-denied"
+        },
+        {
+          "deltaId": "517d6222e8fb4ddf7eae2a0ee935ab97c852b6e238dfaed75e2ea4dbfc7818a5",
+          "reason": "招待した GM の全員が主催者として扱われることを確かめるように変えた。",
+          "reference": ".claude/requirements/requirements-sessions-new.md#sessions.new.rule.invited-keepers-manage"
+        },
+        {
+          "deltaId": "79a5adef4a8f72cb6afc8571167bd50cbd5dbcc5ecb48db16a3e1f13d93e9976",
+          "reason": "外せない相手を作成者から自分自身に変え、DB の関数を直接呼んだときも同じことを確かめる。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-self-denied"
+        },
+        {
+          "deltaId": "937e02a0ac27e4122e4ae82e9d72fb1450738cb350d22b5b84eddc8245fd1422",
+          "reason": "作成者を外したときに管理の権限も無くなることの確認を足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-creator"
+        },
+        {
+          "deltaId": "f34b40c0a7c63bde7af4b5acd77f9e7c97b7bb7ae4575a071ef61bfe297971d1",
+          "reason": "作成者を外したとき・GM が互いに外し合うときの DB の結果の確認を足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-creator"
+        },
+        {
+          "deltaId": "0685a9a7bf99b1cc3b84f3ce8ba68c42515b7cbd2dd4222a66ee2303dd70ad32",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "15ce40e6990195c4e84fb0fb248e00ac79bd03889c57948a4493933a26237865",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "4df2ffdaee3dd0f14a018e75cd101623aa83c75d9b8077a5028a7fc1b7a81609",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "60fc9343d989f6ba8821091546935fd080ecfadf3d2696846a2eda055ab51f1a",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "ef49c8303e94c0b92077f049ef2571c050b876242bc729b08b3088ac408e2850",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "feb333d0353c6c7f3241cc4efce0778370a0b969ee5eb3ea95433d9f45ca1a23",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        }
+      ]
+    },
+    {
       "base": "1ccde7ed87faff63ef17e6124601c069022049ac",
       "policy": [
         {

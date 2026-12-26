@@ -173,7 +173,7 @@ export const getSessionDetail = cache(
           session_name, session_description, scheduled_at, recruited_player_count, tools,
           is_beginner_friendly, visibility, completed_at, created_by_id,
           max_participant_count, remaining_seat_count, schedule_date, schedule_phase,
-          schedule_confirmed_at,
+          schedule_confirmed_at, manager_ids,
           keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
           creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
           scenarios(*, scenario_systems(*)),

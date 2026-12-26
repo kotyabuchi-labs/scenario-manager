@@ -10,7 +10,7 @@
 
 ## 2. 利用者と権限
 
-「主催者」はセッションの作成者と GM を指す（作成者と GM は別の利用者でありうる）。セッション詳細を見られる利用者（閲覧の権限）は [requirements-sessions.md](requirements-sessions.md) の ## 2 に従う。参加の申請・承認・辞退の権限は [requirements-sessions-participation.md](requirements-sessions-participation.md) の 2。表は概要で、約束の正本は下の criteria。
+「主催者」はセッションの作成者と GM を指す（定義は [requirements-sessions-participation.md](requirements-sessions-participation.md) の ## 2）。作成者と GM は別の利用者でありうる。セッション詳細を見られる利用者（閲覧の権限）は [requirements-sessions.md](requirements-sessions.md) の ## 2 に従う。参加の申請・承認・辞退の権限は [requirements-sessions-participation.md](requirements-sessions-participation.md) の 2。表は概要で、約束の正本は下の criteria。
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|

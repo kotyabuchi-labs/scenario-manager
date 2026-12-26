@@ -591,6 +591,21 @@ describe('辞退', () => {
       expect(withdrawFromSessionAction).toHaveBeenCalledExactlyOnceWith(id, {
         reason: '都合がつかなくなった',
       });
+
+      // ほかにも GM がいれば、抜けても GM はいなくならない
+      await openAs(gm.userId, {
+        participants: [
+          gm,
+          createMember('2人目のGMの人', { participantType: 'KEEPER' }),
+        ],
+      });
+      await openMenu();
+      await user.click(screen.getByRole('menuitem', { name: '辞退する' }));
+      expect(
+        await screen.findByRole('dialog', {
+          name: 'セッションから辞退しますか？',
+        }),
+      ).not.toHaveTextContent('GMがいなくなります');
     },
   );
 

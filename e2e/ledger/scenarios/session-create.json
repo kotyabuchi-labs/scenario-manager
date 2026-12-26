@@ -112,7 +112,7 @@
       },
       {
         "caseId": "session-create-invited-keeper",
-        "title": "GM として招待した人をセッションの GM にし、主催者の操作を許す",
+        "title": "GM として招待した人の並びで最初の人をセッションの GM にし、招待した GM の全員に主催者の操作を許す",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -139,7 +139,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.new.rule.invited-keeper"]
+        "satisfies": ["sessions.new.rule.invited-keepers-manage"]
       }
     ]
   }

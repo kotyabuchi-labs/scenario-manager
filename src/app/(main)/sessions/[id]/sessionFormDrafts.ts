@@ -48,12 +48,13 @@ export const parseParticipationDraft = (value: unknown) =>
 export const parseWithdrawDraft = (value: unknown) =>
   withdrawSchema.safeParse(value).data;
 
-/** 外す人が分かるよう、名前と GM かどうかも残す */
+/** 外す人が分かるよう、名前と、外すと何が起きるかも残す */
 const removeParticipantDraftSchema = removeParticipantSchema.extend({
   target: z.object({
     userId: z.string(),
     name: z.string(),
-    isKeeper: z.boolean(),
+    isLastKeeper: z.boolean(),
+    isCreator: z.boolean(),
   }),
 });
 

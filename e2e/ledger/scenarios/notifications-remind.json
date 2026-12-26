@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "notifications-create-character-sheet-requested",
-        "title": "GM・作成者が促すと、未登録の確定したプレイヤーにだけ依頼の通知が1件できる",
+        "title": "主催者が促すと、未登録の確定したプレイヤーにだけ依頼の通知が1件できる",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -57,7 +57,7 @@
       },
       {
         "caseId": "notifications-remind-deny",
-        "title": "GM・作成者以外が促す操作を拒否し、通知を作らない",
+        "title": "主催者以外が促す操作を拒否し、通知を作らない",
         "status": "implemented",
         "satisfies": ["notifications.access.remind-gm-only"],
         "layer": "integration",
@@ -112,7 +112,7 @@
       },
       {
         "caseId": "notifications-remind-rpc-deny",
-        "title": "GM・作成者以外が RPC を直接呼んでも拒否され、通知は作られない",
+        "title": "主催者以外が RPC を直接呼んでも拒否され、通知は作られない",
         "status": "implemented",
         "satisfies": ["notifications.access.remind-gm-only"],
         "layer": "integration",

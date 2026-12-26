@@ -321,7 +321,15 @@ describe.sequential('参加の出来事の通知', () => {
         [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           const { actors, session } = fixture;
-          const changed = await createIntegrationAdminClient()
+          const admin = createIntegrationAdminClient();
+          // GM の役割は参加者の行で決まるので、元の GM の役割も外して作成者だけを GM にする
+          const demoted = await admin
+            .from('session_participants')
+            .update({ participant_type: 'PLAYER' })
+            .eq('session_id', session.sessionId)
+            .eq('user_id', actors['keeper-only'].identity.appUserId);
+          expect(demoted.error).toBeNull();
+          const changed = await admin
             .from('game_sessions')
             .update({ keeper_id: actors['creator-only'].identity.appUserId })
             .eq('game_session_id', session.sessionId);

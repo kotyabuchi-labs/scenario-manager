@@ -10,7 +10,7 @@
 
 ## 2. 利用者と権限
 
-「主催者」はセッションの作成者と GM を指す（作成者と GM は別の利用者でありうる）。セッション詳細を見られる利用者（閲覧の権限）は [requirements-sessions.md](requirements-sessions.md) の ## 2 に従う。表は概要で、約束の正本は下の criteria。
+「主催者」はセッションの作成者と GM を指す（GM の枠で参加が確定している人は、2人以上いても全員が GM）。GM に外された作成者は、GM がいる間は主催者に含めない（5.5）。作成者と GM は別の利用者でありうる。セッション詳細を見られる利用者（閲覧の権限）は [requirements-sessions.md](requirements-sessions.md) の ## 2 に従う。表は概要で、約束の正本は下の criteria。
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
@@ -18,7 +18,7 @@
 | ログイン済み（参加していない） | 募集中のセッションに申請する | 他人の名義で申請する |
 | 申請中の本人 | 自分の申請を取り消す | 自分の申請を承認する |
 | 確定した参加者 | 辞退する | 他人を辞退させる |
-| 主催者 | 申請を承認・拒否する、参加申請の管理画面を開く、確定した参加者を外す、参加者を直接加える | 作成者を外す |
+| 主催者 | 申請を承認・拒否する、参加申請の管理画面を開く、確定した参加者を外す、参加者を直接加える | 自分を外す（辞退する） |
 
 ```criteria
 - id: sessions.participation.access.guest-apply-prompts-login
@@ -59,16 +59,28 @@
   statement: 作成者でも GM でもない利用者が、確定した参加者を外す操作を実行すると「この操作を行う権限がありません」のエラーになり、その人の参加は確定のまま残る
 - id: sessions.participation.access.remove-creator-denied
   kind: authorization
-  status: active
+  status: retired
   statement: 作成者でない GM が、参加しているセッションの作成者を外そうとすると、DB を直接呼んだ場合も拒否され、作成者の参加は確定のまま残る
+- id: sessions.participation.access.remove-self-denied
+  kind: authorization
+  status: active
+  statement: 主催者が自分を参加者から外そうとすると、DB を直接呼んだ場合も拒否され、自分の参加は確定のまま残る
+- id: sessions.participation.access.removed-creator-denied
+  kind: authorization
+  status: active
+  statement: GM のいるセッションで、GM に参加者から外された作成者が、セッションの編集・申請の承認・参加者を外す操作・日程の確定をすると、DB を直接呼んだ場合も拒否され、GMメモ・リンク・申請中の参加も読み出せない
+- id: sessions.participation.access.co-keeper-manages
+  kind: authorization
+  status: active
+  statement: GM の枠で参加が確定している人は、同じセッションの2人目以降の GM でも、最初の GM と同じく、セッションの編集・申請の承認・参加者を外す操作・日程の確定ができ、GMメモを読み出せる
 - id: sessions.participation.access.add-manager-only
   kind: authorization
   status: active
-  statement: 作成者でも GM でもない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
+  statement: 主催者でない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
 - id: sessions.participation.access.member-controls-manager-only
   kind: behavior
   status: active
-  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、作成者と GM のどちらにも表示され、ほかの利用者には表示されない
+  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、主催者に表示され、ほかの利用者には表示されない
 - id: sessions.participation.access.private-fields-db
   kind: authorization
   status: active
@@ -328,7 +340,7 @@
 - id: sessions.participation.withdraw.keeper-warning
   kind: behavior
   status: active
-  statement: セッションの GM が「辞退する」を押すと、辞退のダイアログに「GM がいなくなります」が表示される
+  statement: 1人だけの GM が「辞退する」を押すと、辞退のダイアログに「GM がいなくなります」が表示される
 - id: sessions.participation.withdraw.keeper-entry
   kind: behavior
   status: active
@@ -354,8 +366,12 @@
 ```criteria
 - id: sessions.participation.remove.entry
   kind: behavior
-  status: active
+  status: retired
   statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、自分と作成者を除く確定した参加者のカードのメニューに「参加者から外す」が表示される
+- id: sessions.participation.remove.entry-others
+  kind: behavior
+  status: active
+  statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、作成者を含む、自分以外の確定した参加者のカードのメニューに「参加者から外す」が表示される
 - id: sessions.participation.remove.confirm
   kind: behavior
   status: active
@@ -370,8 +386,16 @@
   statement: 参加者を外したあとに再読み込みしても、外した人は参加者の欄に表示されない
 - id: sessions.participation.remove.keeper-warning
   kind: behavior
-  status: active
+  status: retired
   statement: 作成者が GM を外そうとすると、確認に「GMがいなくなります」が表示される
+- id: sessions.participation.remove.last-keeper-warning
+  kind: behavior
+  status: active
+  statement: 1人だけの GM を外そうとすると、確認に「GMがいなくなります」が表示され、ほかにも GM がいるときは表示されない
+- id: sessions.participation.remove.creator-note
+  kind: behavior
+  status: active
+  statement: 作成者を外そうとすると、確認に「{名前}さんは、GMがいる間はセッションの管理もできなくなります」が表示される
 ```
 
 ### 5.6 参加者を直接加える
@@ -511,7 +535,7 @@
 - id: sessions.participation.rule.keeper-withdraw-vacates
   kind: invariant
   status: active
-  statement: セッションの GM が辞退すると、そのセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る
+  statement: 1人だけの GM が辞退すると、そのセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る
 - id: sessions.participation.rule.remove-leaves
   kind: invariant
   status: active
@@ -519,7 +543,35 @@
 - id: sessions.participation.rule.remove-keeper-vacates
   kind: invariant
   status: active
-  statement: 作成者が GM を外すと、そのセッションの GM は空になり、作成者でない前の GM は主催者として扱われなくなる
+  statement: 作成者が1人だけの GM を外すと、そのセッションの GM は空になり、作成者でない前の GM は主催者として扱われなくなる
+- id: sessions.participation.rule.next-keeper
+  kind: invariant
+  status: active
+  statement: セッションの GM が辞退するか外されたとき、ほかに GM の枠で参加が確定している人が残っていれば、その中で最も早く確定した人がセッションの GM になる
+- id: sessions.participation.rule.remove-creator-by-keeper
+  kind: invariant
+  status: active
+  statement: GM が、参加が確定している作成者を外すと、作成者の参加は辞退済みになり、作成者は主催者として扱われなくなって、参加申請などの主催者あての通知も届かなくなる
+- id: sessions.participation.rule.remove-each-other
+  kind: invariant
+  status: active
+  statement: GM と作成者が同時に互いを参加者から外すと、先に外した1人の操作だけが成功し、もう1人の操作は権限が無いとして拒否される
+- id: sessions.participation.rule.removed-creator-withdrawal-notice
+  kind: invariant
+  status: active
+  statement: GM に外された作成者がいるセッションで、1人だけの GM が辞退すると、主催者に戻った作成者に、参加者が辞退した通知が1件作られる
+- id: sessions.participation.rule.removed-creator-returns-without-keeper
+  kind: invariant
+  status: active
+  statement: GM に外された作成者は、そのセッションの GM が1人もいなくなると、主催者として扱われる
+- id: sessions.participation.rule.removed-creator-returns-on-confirm
+  kind: invariant
+  status: active
+  statement: GM に外された作成者は、参加が再び確定すると、主催者として扱われる
+- id: sessions.participation.rule.creator-withdraw-keeps-management
+  kind: invariant
+  status: active
+  statement: 参加が確定している作成者が自分で辞退しても、主催者として扱われ続ける
 - id: sessions.participation.rule.remove-ended-rejected
   kind: invariant
   status: active
@@ -699,7 +751,7 @@
 - id: sessions.participation.a11y.keeper-warning-described
   kind: constraint
   status: active
-  statement: GM が開いた辞退のダイアログでは、「GM がいなくなります」がダイアログの説明として読み上げられる
+  statement: 1人だけの GM が開いた辞退のダイアログでは、「GM がいなくなります」がダイアログの説明として読み上げられる
 - id: sessions.participation.a11y.review-error-announced
   kind: constraint
   status: active
@@ -817,7 +869,7 @@
   reason: 2026-12-19 にユーザーが決めた。交代は前の GM を参加から外すので、誰が外れるかを確認の中で示し、誤って押しても何も起きない側から始める
 - id: sessions.decision.participation-keeper-withdraw
   status: accepted
-  decision: GM も辞退できる。辞退するとセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る。辞退のダイアログで GM がいなくなることを示す
+  decision: GM も辞退できる。辞退したとき、ほかに GM がいればその人が GM を引き継ぎ、いなければ GM は空になって GM の枠の申請を承認できる状態に戻る。1人だけの GM には、辞退のダイアログで GM がいなくなることを示す
   reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる。入口は、GM には参加者の操作カードが無く、普段使わない操作なので「セッションの操作」のメニューに置く。参加者向けの「GM に連絡を送る」という案内は、GM 本人には当てはまらないので出さない
   rejected:
     - GM には辞退を出さない: GM が抜けるには、ほかの人の GM の申請を待つしかなくなる
@@ -849,9 +901,18 @@
     - 外した人の申請し直しを止める: 拒否した人と扱いがずれる。望まない申請は主催者が拒否できる
     - 参加の記録ごと消す: 参加に戻したときに、スケジュールとキャラシを出し直すことになる
 - id: sessions.decision.participation-remove-creator
-  status: accepted
+  status: superseded
+  supersededBy: sessions.decision.participation-managers-equal
   decision: 作成者は誰にも外せない。GM は作成者が外せる
   reason: 作成者は GM でなくても主催者で、外すとセッションの持ち主がいなくなる
+- id: sessions.decision.participation-managers-equal
+  status: accepted
+  decision: 作成者と GM は同じ権限を持ち、GM も参加が確定している作成者を外せる。外された作成者は、GM がいる間は管理の操作もできない。GM の枠で参加している人が2人以上いれば、全員が同じ権限を持ち、互いに外せる
+  reason: 2026-12-26 にユーザーが、GM は主催者と同じか、それ以上の権限を持つものとして、差をそろえると決めた。GM が1人もいなくなったら作成者が主催者に戻るので、管理する人のいないセッションはできない
+  rejected:
+    - 外された作成者も管理を続けられる: 外したはずの人が、申請の承認や日程の変更を続けられる
+    - 自分で辞退した作成者からも管理を外す: 参加しない幹事として管理を続ける使い方（sessions.decision.participation-creator-withdraw）ができなくなる
+    - 外された作成者にセッションを見えなくする: GM が抜けて主催者に戻ったときに気づけない
 - id: sessions.decision.participation-add-direct
   status: accepted
   decision: 作ったあとのセッションにも、主催者が参加者を直接加えられる。加えた人は確定になり、本人の承諾は待たない
