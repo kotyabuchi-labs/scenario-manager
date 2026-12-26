@@ -55,7 +55,6 @@ export const LongLabel = {
   args: {
     ...Default.args,
     label: '参加しているセッションの日程が決まったときに通知を受け取る',
-    appearance: 'setting',
   },
 } satisfies Story;
 

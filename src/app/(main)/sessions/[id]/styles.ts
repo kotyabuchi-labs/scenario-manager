@@ -359,6 +359,11 @@ export const basicInfoEdit_error = css({
   color: 'error.text',
 });
 
+export const basicInfoEdit_note = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
 export const basicInfoEdit_actions = css({
   display: 'flex',
   alignItems: 'center',

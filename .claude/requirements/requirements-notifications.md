@@ -328,8 +328,8 @@ GM（募集したセッションの作成者）:
   statement: 全体公開のセッションの、一括拒否の通知か GM が交代した通知を押すと、そのセッションの詳細に移る
 - id: notifications.link.left-session-link-only
   kind: behavior
-  status: planned
-  statement: URL を知っている人だけのセッションの、一括拒否・GM の交代・参加者から外された通知を押すと、そのセッションの詳細に移る
+  status: active
+  statement: 完了していない、URL を知っている人だけのセッションの、一括拒否・GM の交代・参加者から外された通知を押すと、そのセッションの詳細に移る
 - id: notifications.link.left-session-follower
   kind: behavior
   status: active

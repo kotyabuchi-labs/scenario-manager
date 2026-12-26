@@ -163,28 +163,27 @@ const leftSessionLines = (
 
 /**
  * 外れたセッションの通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
- * 今もセッションを読める人（全体公開か、主催者のフォロワー）だけ詳細に移れる。
+ * 詳細に移れるのは、今もセッションを読める人（全体公開か、主催者のフォロワー）と、
+ * URL を開けば見られるセッション（left_session_link_id）のときだけ。
  */
 const leftSessionView = (
   type: LeftSessionNotificationType,
   {
     session,
     left_session_name: name,
+    left_session_link_id: linkId,
     organizer_message: organizerMessage,
   }: NotificationItem,
 ): NotificationRowView | null => {
   if (isNil(name)) return null;
+  const sessionId = session?.game_session_id ?? linkId;
   return {
     kind: NotificationTypes[type].label,
     ...leftSessionLines(type, name, organizerMessage),
     isDetailFull: true,
-    href: isNil(session)
+    href: isNil(sessionId)
       ? null
-      : notificationHref({
-          category: 'session',
-          type,
-          sessionId: session.game_session_id,
-        }),
+      : notificationHref({ category: 'session', type, sessionId }),
   };
 };
 

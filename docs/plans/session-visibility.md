@@ -105,7 +105,7 @@
 
 ### Step 5-1. ID を渡した読み出しだけを許す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.access.link-only-open`, `sessions.access.link-only-enumerate-denied`, `sessions.access.link-only-apply`
 - 対象ファイル: `supabase/migrations/`（値の追加と、使う規則を別のファイルに分ける）・`src/lib/supabase/server.ts`・`sessions/[id]/adapter.ts`・`sessions/participantAdapter.ts`・`sessionAccess.integration.test.ts`
@@ -113,29 +113,29 @@
 
 ### Step 5-2. ページと通知
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.access.link-only-page`, `sessions.access.link-only-unlisted`, `sessions.access.link-only-noindex`, `notifications.link.left-session-link-only`
-- 対象ファイル: `recruitments/[id]/page.tsx`・`sessions/(browse)/[id]/page.tsx`・`sessions/history/[id]/page.tsx`・`notifications/{adapter,buildNotificationView}.ts`・`e2e/isolated/session-visibility.spec.ts`
+- 対象ファイル: `recruitments/[id]/page.tsx`・`sessions/(browse)/[id]/page.tsx`・`sessions/history/[id]/page.tsx`・`notifications/{adapter,buildNotificationView}.ts`・`e2e/isolated/session-journey.spec.ts`
 
 ### Review Checkpoint: Batch 5
 
-- [ ] criteria の受け入れテスト・軽い検査。区切りでまとめる（区切り: Batch 6）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] criteria の受け入れテスト・軽い検査。区切りでまとめる（区切り: Batch 6）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 6: 公開範囲を選ぶ
 
 ### Step 6-1. 3択の入力と表示
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.visibility.choices`, `sessions.visibility.default`, `sessions.visibility.created`, `sessions.visibility.changed`, `sessions.visibility.copy-link`
 - 対象ファイル: `src/components/blocks/SessionVisibilityField/`（新規。`SessionVisibilitySwitch/` は消す）・`sessions/sessionVisibilitySchema.ts`・`src/db/enum.ts`・`sessions/new/{schema.ts,_components/OtherSection.tsx,_components/SessionRecruitmentPreview.tsx}`・`sessions/[id]/_components/BasicInfoSection/`・Story
 
 ### Review Checkpoint: Batch 6（区切り・PR 2本目）
 
-- [ ] criteria の受け入れテスト・`pnpm check`・軽い検査・`pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow`
-- [ ] `/review-diff` → 指摘修正 → コミット → PR
+- [x] criteria の受け入れテスト・`pnpm check`・軽い検査・`pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow`
+- [x] `/review-diff` → 指摘修正 → コミット → PR
 
 ## Batch 7: 招待
 

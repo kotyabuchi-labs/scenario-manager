@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Copy, ImageBroken } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -10,6 +10,7 @@ import { useImageLoadError } from './useImageLoadError';
 import { ElementSummary } from '@/components/blocks/FeedbackElement';
 import * as elementStyles from '@/components/blocks/FeedbackElement/styles';
 import { Button } from '@/components/elements/button/button';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
 import type { FeedbackElementDetail } from '../../interface';
 
@@ -32,20 +33,9 @@ export const FeedbackElementInfo = ({
 }: FeedbackElementInfoProps) => {
   const headingId = useId();
   const { hasLoadError, imageRef, handleError } = useImageLoadError();
-  const [copyResult, setCopyResult] = useState<'success' | 'error' | null>(
-    null,
-  );
+  const { copyResult, copy } = useCopyToClipboard();
 
-  const handleCopy = async () => {
-    // 続けて押しても、結果が出し直されて読み上げられるようにする
-    setCopyResult(null);
-    try {
-      await navigator.clipboard.writeText(selector);
-      setCopyResult('success');
-    } catch {
-      setCopyResult('error');
-    }
-  };
+  const handleCopy = () => copy(selector);
 
   return (
     <section aria-labelledby={headingId} className={styles.adminInfo}>

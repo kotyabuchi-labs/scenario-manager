@@ -250,6 +250,77 @@
         ],
         "testBindings": ["main"],
         "selection": "full-only"
+      },
+      {
+        "caseId": "session-journey-link-only",
+        "title": "URLを知っている人だけの募集は、一覧に出ずに URL から開いて申請でき、全体公開に変えると一覧に出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-journey",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateBasicInfoAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/recruitments/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:4f116bbe669798a012eec495e5edf2c711b58c868873775237a946b08a8f89ff",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "link-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.access.link-only-page",
+          "sessions.access.link-only-unlisted",
+          "sessions.visibility.created",
+          "sessions.visibility.changed"
+        ]
       }
     ]
   }

@@ -130,9 +130,7 @@ describe('基本情報の編集', () => {
         String(changed.maxParticipantCount),
       );
       await user.click(form.getByRole('checkbox', { name: '初心者歓迎' }));
-      await user.click(
-        form.getByRole('switch', { name: 'フォロワー限定公開' }),
-      );
+      await user.click(form.getByRole('radio', { name: 'フォロワーのみ' }));
       await user.click(form.getByRole('button', { name: '保存' }));
 
       const expectChanged = () => {
@@ -145,7 +143,7 @@ describe('基本情報の編集', () => {
         expect(definitionList(region('基本情報'))).toEqual(
           expect.arrayContaining([
             ['最大人数', '6人（PL）'],
-            ['公開範囲', 'フォロワー限定公開'],
+            ['公開範囲', 'フォロワーのみ'],
           ]),
         );
         expect(region('募集内容').getByText('新しい募集文')).toBeVisible();

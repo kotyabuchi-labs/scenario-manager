@@ -1,4 +1,4 @@
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
 export const labeledSwitch_row = css({
   display: 'flex',
@@ -15,22 +15,13 @@ export const labeledSwitch_text = css({
   _disabled: { cursor: 'not-allowed' },
 });
 
-export const labeledSwitch_label = cva({
-  base: { color: 'text.title' },
-  variants: {
-    appearance: {
-      default: { fontSize: 'sm', fontWeight: 'bold' },
-      setting: { fontSize: 'bodyCompact', fontWeight: 'medium' },
-    },
-  },
+export const labeledSwitch_label = css({
+  fontSize: 'sm',
+  fontWeight: 'bold',
+  color: 'text.title',
 });
 
-export const labeledSwitch_description = cva({
-  base: { color: 'text.secondary' },
-  variants: {
-    appearance: {
-      default: { fontSize: 'xs' },
-      setting: { fontSize: 'supporting', lineHeight: 'supporting' },
-    },
-  },
+export const labeledSwitch_description = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
 });

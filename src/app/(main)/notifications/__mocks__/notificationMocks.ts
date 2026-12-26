@@ -31,6 +31,7 @@ const base: NotificationItem = {
   feedback_status: null,
   organizer_message: null,
   left_session_name: null,
+  left_session_link_id: null,
   actor: null,
   session: null,
   feedback: null,
@@ -96,6 +97,13 @@ export const notificationExamples = {
     ...base,
     type: 'PARTICIPANT_REMOVED',
     left_session_name: '深海卓',
+  },
+  // URLを知っている人だけのセッションは、外れて行を読めなくなっても、URL を開けば見られる
+  participantRemovedLinkOnly: {
+    ...base,
+    type: 'PARTICIPANT_REMOVED',
+    left_session_name: '深海卓',
+    left_session_link_id: 'session-link-only',
   },
   scheduleRequestedOnApproval: {
     ...base,

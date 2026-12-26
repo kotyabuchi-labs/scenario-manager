@@ -11,11 +11,15 @@ import {
   parseBasicInfoDraft,
 } from '../../sessionFormDrafts';
 import * as styles from '../../styles';
+import { InviteCard } from '../InviteCard';
 import { BasicInfoEditForm } from './BasicInfoEditForm';
 
-import { FOLLOWERS_ONLY_LABEL } from '@/components/blocks/SessionVisibilitySwitch';
 import { Button } from '@/components/elements/button/button';
-import { ParticipantTypes, SessionVisibilities } from '@/db/enum';
+import {
+  ParticipantTypes,
+  SessionPhases,
+  SessionVisibilities,
+} from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
@@ -87,6 +91,10 @@ export const BasicInfoSection = ({
   const keeperParticipant = session.participants.find(
     ({ userId }) => userId === keeper?.userId,
   );
+  const canInvite =
+    showEditButton &&
+    session.sessionPhase === SessionPhases.RECRUITING.value &&
+    optimisticInfo.visibility === SessionVisibilities.LINK_ONLY.value;
   const items: [string, ReactNode][] = [
     [
       'シナリオ',
@@ -115,12 +123,7 @@ export const BasicInfoSection = ({
         ? '制限なし'
         : `${optimisticInfo.maxParticipantCount}人（${ParticipantTypes.PLAYER.shortLabel}）`,
     ],
-    [
-      '公開範囲',
-      optimisticInfo.visibility === SessionVisibilities.FOLLOWERS_ONLY.value
-        ? FOLLOWERS_ONLY_LABEL
-        : '公開',
-    ],
+    ['公開範囲', SessionVisibilities[optimisticInfo.visibility].label],
     [
       ParticipantTypes.KEEPER.shortLabel,
       keeperParticipant?.user.nickname ?? keeper?.userName ?? '未設定',
@@ -192,6 +195,9 @@ export const BasicInfoSection = ({
               </div>
             ))}
           </dl>
+        )}
+        {canInvite && !isEditing && (
+          <InviteCard sessionId={session.gameSessionId} />
         )}
       </section>
       {optimisticInfo.sessionDescription && (

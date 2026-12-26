@@ -87,6 +87,11 @@ export const ParticipantRemovedUnviewable: Story = {
   args: { notification: notificationExamples.participantRemovedUnviewable },
 };
 
+export const ParticipantRemovedLinkOnly: Story = {
+  name: '参加者から外された（URLを知っている人だけのセッション）',
+  args: { notification: notificationExamples.participantRemovedLinkOnly },
+};
+
 export const KeeperReplacedUnviewable: Story = {
   name: 'GM が交代した（見られないセッション）',
   args: { notification: notificationExamples.keeperReplacedUnviewable },
