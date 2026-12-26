@@ -196,6 +196,11 @@ export const NotificationTypes = {
     label: '辞退',
     category: 'session',
   },
+  PARTICIPANT_REMOVED: {
+    value: 'PARTICIPANT_REMOVED',
+    label: '参加者',
+    category: 'session',
+  },
   KEEPER_REPLACED: {
     value: 'KEEPER_REPLACED',
     label: '参加者',

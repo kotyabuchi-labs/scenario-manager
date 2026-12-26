@@ -2,11 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { searchUsersAction } from '../../memberSearch/actions';
 import { mockSession } from '../__mocks__/detailMocks';
 import {
+  addParticipantAction,
   applyToSessionAction,
   cancelSessionAction,
   completeSessionAction,
+  removeParticipantAction,
   updateBasicInfoAction,
   updateCharacterSheetAction,
   updateMemoAction,
@@ -37,6 +40,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('../actions', () => import('@/__tests__/helpers/sessionDetailActions'));
+vi.mock('../../memberSearch/actions', () => ({ searchUsersAction: vi.fn() }));
 vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
   getSessionDetail: vi.fn(),
@@ -232,6 +236,58 @@ const forms: Form[] = [
     summary: '辞退できませんでした',
     expectInput: () =>
       expect(field('辞退の理由')).toHaveValue('体調が悪いため'),
+  },
+  {
+    form: '参加者の追加',
+    viewerId: CREATOR_ID,
+    action: addParticipantAction,
+    fill: async (user) => {
+      await user.click(button('参加者を追加'));
+      await screen.findByRole('dialog', { name: '参加者を追加' });
+      vi.mocked(searchUsersAction).mockResolvedValue(
+        ok([
+          {
+            user_id: '01HNEWC0MER000000000000001',
+            user_name: 'daiyaku',
+            nickname: '代役の人',
+            image: null,
+          },
+        ]),
+      );
+      await user.type(field('利用者を探す'), '代役');
+      await user.click(await screen.findByRole('radio', { name: /代役の人/ }));
+      await user.click(screen.getByRole('radio', { name: '観戦者' }));
+    },
+    submit: '追加する',
+    summary: '参加者を追加できませんでした',
+    expectInput: () => {
+      expect(screen.getByRole('radio', { name: /代役の人/ })).toBeChecked();
+      expect(screen.getByRole('radio', { name: '観戦者' })).toBeChecked();
+    },
+  },
+  {
+    form: '参加者を外す',
+    viewerId: CREATOR_ID,
+    action: removeParticipantAction,
+    fill: async (user) => {
+      await user.click(button('プレイヤーの人の操作'));
+      await user.click(
+        await screen.findByRole('menuitem', { name: '参加者から外す' }),
+      );
+      await screen.findByRole('dialog', {
+        name: 'プレイヤーの人さんを参加者から外す',
+      });
+      await user.type(
+        field('プレイヤーの人さんへのメッセージ'),
+        '連絡が取れなかったため',
+      );
+    },
+    submit: '外す',
+    summary: '参加者を外せませんでした',
+    expectInput: () =>
+      expect(field('プレイヤーの人さんへのメッセージ')).toHaveValue(
+        '連絡が取れなかったため',
+      ),
   },
   {
     form: 'セッションの取り消し',

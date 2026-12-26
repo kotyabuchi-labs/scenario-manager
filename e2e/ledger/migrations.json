@@ -1637,6 +1637,106 @@
       ]
     },
     {
+      "base": "43f770aeeef961f113b7c389727d8bff7e9263b3",
+      "policy": [
+        {
+          "deltaId": "fd69aaea8df02c80fd39dac9c66f1e42a431152aa3f37bb39a4428d0053a6be3",
+          "reason": "準備中から募集中に戻す操作（募集の再開）を足したので、変えられるフェーズの約束を sessions.detail.rule.phase-transitions-reopen に置き換えた。確かめていた2件の case は新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md#sessions.decision.detail-reopen"
+        },
+        {
+          "deltaId": "0f3f61501c08ba5530c7a8f49b095ce48a59d1d093b1b1f77877ee2801211b76",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "41968b3eac603708b1b25d4d43579bdf3eed43f90ade1234d2c0e19c85afed7a",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "7f29fa0387f0e32dbce98abef527bb0bb6b785222877da59da9b1177a833f468",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "dc6249dfd0eeff876188a973e83d8a871b9ca0aa89d1fd874c60d2e81ed8e2a6",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "ec3d0b78140e83b37253d2a2ed8cf2c729c9adb1eb22400a47a1435457eb041f",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "1c0b8ec71b10b162b94a191e0494c79e0900a378d68816106348b203fa49ec46",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "1cd44b51ed1fb0e414b2a1c3bd8aec7bde80dadd1d001722232169d8655480cf",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "40f28127c7c788ba30c52566d186c56309f49181abb3ab49fed0350051ba6111",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "454a6029e3dce7ada785ea8bd43794aee2a6f475bb2f9c9dd1876a1cf98a1c4f",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "6c93458464911bfe19431bddba52c139ca21dba6aec56dfd2a7dc82a5bd99343",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "6d77b77e937bb79e4bc1552f9ca8682f64b2be5e2b92085bcadd3037a5f529e3",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "7186b7ed3608f7cbd61452d53e1b3acab8592de7a33c95f66e6050b392d237f9",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "7f1b19e7829b54f6c1e73228e955a8fd03163d3e55aab07dfab3d407239147cd",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "bf4d0db51c5bcc4b5334038374ae8d73d5401960ccb8c027ea8ef7e30825b8c0",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "c4fbcb3736c1aa5609c932d08b73d3cd88d933204b1a050319fbc6729c4e8993",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "d01ec54234848870e78971817c2365d3aa83a9be30fe95a8b695059aee35088d",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "ee566bcc7a48f464045cd72b67424cd8d18f254977c5f88093d94c4e0942f430",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "ef51123d8a4e83e7eba26ad96f69b70adeebf6b3191c3413fe371200406e8164",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        }
+      ]
+    },
+    {
       "base": "652ef55a10fff16031747f8aef2e234d151d461b",
       "policy": [
         {

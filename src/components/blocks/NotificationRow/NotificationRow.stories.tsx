@@ -62,6 +62,21 @@ export const ParticipantWithdrawn: Story = {
   args: { notification: notificationExamples.participantWithdrawn },
 };
 
+export const ParticipantRemoved: Story = {
+  name: '参加者から外された',
+  args: { notification: notificationExamples.participantRemoved },
+};
+
+export const ParticipantRemovedWithoutMessage: Story = {
+  name: '参加者から外された（メッセージなし）',
+  args: {
+    notification: {
+      ...notificationExamples.participantRemoved,
+      organizer_message: null,
+    },
+  },
+};
+
 export const KeeperReplaced: Story = {
   name: 'GM が交代した',
   args: { notification: notificationExamples.keeperReplaced },

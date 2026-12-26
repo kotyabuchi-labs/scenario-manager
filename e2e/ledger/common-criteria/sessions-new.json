@@ -95,80 +95,99 @@
     ]
   },
   {
-    "target": "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction",
+    "target": "action:src/app/(main)/sessions/memberSearch/actions.ts#searchUsersAction",
     "criteria": [
       {
-        "id": "common.error.action-reason",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.atomic-operation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
-      },
-      {
         "id": "common.error.auth-distinction",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "member-search-viewer"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.authorization-unknown",
-        "conditions": []
-      },
-      {
-        "id": "common.error.destructive-compensation",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、利用者を探さない",
+            "evidence": [
+              {
+                "unit": "member-search-viewer"
+              },
+              {
+                "case": "session-member-search-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.diagnostic-log",
-        "conditions": []
-      },
-      {
-        "id": "common.error.precondition-read",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの問い合わせに失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "member-search-read-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.read-result",
-        "conditions": []
-      },
-      {
-        "id": "common.error.retry-duplicate",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの問い合わせに失敗すると、一致する人がいなかった結果ではなく失敗を返す",
+            "evidence": [
+              {
+                "unit": "member-search-read-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.safe-response",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "member-search-read-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.visibility-unknown",
-        "conditions": []
-      },
-      {
-        "id": "common.error.write-result",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
-      },
-      {
-        "id": "common.error.zero-affected",
-        "notApplicable": {
-          "reason": "読み取り専用入口で更新・後片付けは行わない",
-          "reference": "src/app/(main)/sessions/new/actions.ts"
-        }
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、見つかった利用者を返さない",
+            "evidence": [
+              {
+                "unit": "member-search-viewer"
+              },
+              {
+                "case": "session-member-search-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -787,7 +806,7 @@
     }
   },
   {
-    "target": "surface:c7eda9a0b28685d95ecc1e04581d128d8923eefd106e2af5c8d4a2cac7026ce5",
+    "target": "surface:c383bf3eccc46f6a5299b12b3405c00d459497136b3e15a552919e09b1d7ba3e",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -835,14 +854,14 @@
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -877,7 +896,7 @@
         "id": "common.error.refresh-preserve",
         "notApplicable": {
           "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -898,7 +917,7 @@
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -1051,7 +1070,7 @@
     }
   },
   {
-    "target": "surface:d55eeb9c1b224f952c15205c7e55d4774528aa0f61dac5002b6202cf10124676",
+    "target": "surface:bd1a56c5c292c2de85a1dd30bdfe96dfe5cb201718bc0171324c522671eb51ac",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -1099,14 +1118,14 @@
         "id": "common.error.optimistic-rollback",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
         "id": "common.error.pending-submit",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -1141,7 +1160,7 @@
         "id": "common.error.refresh-preserve",
         "notApplicable": {
           "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {
@@ -1162,7 +1181,7 @@
         "id": "common.error.unknown-outcome-ui",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/sessions/new/_components/SearchFailure.tsx"
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
         }
       },
       {

@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { mockSystems, mockUserSummaries } from '../__mocks__/sessionFormMocks';
+import { mockUserSummaries } from '../../memberSearch/__mocks__/userSummaries';
+import { mockSystems } from '../__mocks__/sessionFormMocks';
 import { SessionFormContainer } from './SessionFormContainer';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
@@ -93,7 +94,7 @@ const open = () => {
   return userEvent.setup();
 };
 const memberInput = () =>
-  screen.getByRole('combobox', { name: 'メンバーを招待' });
+  screen.getByRole('combobox', { name: '参加者を追加' });
 const memberOption = () =>
   screen.findByRole('option', { name: new RegExp(member.nickname) });
 

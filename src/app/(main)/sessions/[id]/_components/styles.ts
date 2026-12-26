@@ -98,6 +98,71 @@ export const participantTypeCard_radio = css({
   },
 });
 
+// 参加者を追加するダイアログ: 検索で見つかった利用者
+export const memberCandidates = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+});
+
+export const memberCandidate = css({
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '3',
+  px: '3.5',
+  py: '2.5',
+  borderRadius: '2xl',
+  borderStyle: 'solid',
+  borderWidth: 'hairline',
+  borderColor: 'transparent',
+  bg: 'bg.subtle',
+  cursor: 'pointer',
+  _hover: { bg: 'bg.muted' },
+  _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '0.5' },
+  '&:has(input:checked)': {
+    bg: 'bg.cardHover',
+    borderColor: 'primary.text',
+  },
+  '&:has(input:disabled)': {
+    bg: 'bg.subtle',
+    opacity: 'disabled',
+    cursor: 'not-allowed',
+  },
+});
+
+export const memberSearch_spinner = css({
+  color: 'text.secondary',
+  animation: 'spin',
+});
+
+export const memberCandidate_radio = css({ srOnly: true });
+
+export const memberCandidate_names = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.5',
+  flex: '1',
+  minW: '0',
+  overflowWrap: 'anywhere',
+});
+
+export const memberCandidate_nickname = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const memberCandidate_userName = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const memberCandidate_check = css({
+  flexShrink: '0',
+  color: 'primary.text',
+});
+
 export const participantTypeCard_content = css({
   display: 'flex',
   flexDirection: 'column',
@@ -159,6 +224,13 @@ export const dialog_field = css({
 export const dialog_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
+  color: 'text.secondary',
+});
+
+/** 送信ボタンのすぐ上に置く補足 */
+export const dialog_note = css({
+  fontSize: 'sm',
+  lineHeight: 'relaxed',
   color: 'text.secondary',
 });
 

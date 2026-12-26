@@ -1,7 +1,7 @@
 import { expect, fn, mocked } from 'storybook/test';
 
-import { searchUsersAction } from '../../actions';
-import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../searchFailedMessages';
+import { searchUsersAction } from '../../../memberSearch/actions';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../../memberSearch/messages';
 import { MemberSearchInput } from './MemberSearchInput';
 
 import { err } from '@/types/result';

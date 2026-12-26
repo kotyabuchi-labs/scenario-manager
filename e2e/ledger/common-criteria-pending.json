@@ -362,14 +362,6 @@
       "common.error.safe-response",
       "common.error.visibility-unknown"
     ],
-    "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction": [
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.read-result",
-      "common.error.safe-response",
-      "common.error.visibility-unknown"
-    ],
     "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction": [
       "common.error.auth-distinction",
       "common.error.authorization-unknown",
@@ -1405,14 +1397,6 @@
       "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
-    "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.pending-submit",
-      "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
-      "common.error.unregistered-prompt"
-    ],
     "surface:70678b224862e38163176b94a46ca9d24f9874119f34f4ca6ad21eb603457f18": [
       "common.error.announce",
       "common.error.input-preserve",
@@ -2411,6 +2395,14 @@
       "common.error.read-retry",
       "common.error.refresh-preserve",
       "common.error.safe-message",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:fe4910ccac44156b1279a39f59988ee24bc166e25bea3f0baffd2d832cebba04": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd": [

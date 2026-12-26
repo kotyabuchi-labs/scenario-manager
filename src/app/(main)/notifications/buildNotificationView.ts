@@ -17,6 +17,8 @@ type NotificationRowView = {
   kind: string;
   title: string;
   detail: string | null;
+  /** detail を途中で切らずに全文出すか。主催者の書いた文は、ほかに読む場所が無いので全文を出す */
+  isDetailFull: boolean;
   /** 移る先が無い通知は null */
   href: Route | null;
 };
@@ -30,6 +32,7 @@ type NotificationType = NotificationItem['type'];
 const LEFT_SESSION_TYPES = [
   'KEEPER_REPLACED',
   'APPLICATION_REJECTED',
+  'PARTICIPANT_REMOVED',
 ] as const satisfies NotificationType[];
 type LeftSessionNotificationType = (typeof LEFT_SESSION_TYPES)[number];
 
@@ -115,11 +118,11 @@ const sessionLines = (
   }
 };
 
-/** 外れたセッションの通知の文言。申請を断られた理由は、申請の行が消えるので通知が持つ。 */
+/** 外れたセッションの通知の文言。主催者が書いた理由・メッセージは、通知が持つ。 */
 const leftSessionLines = (
   type: LeftSessionNotificationType,
   name: string,
-  rejectionReason: string | null,
+  organizerMessage: string | null,
 ): NotificationLines => {
   switch (type) {
     case 'KEEPER_REPLACED':
@@ -127,7 +130,12 @@ const leftSessionLines = (
     case 'APPLICATION_REJECTED':
       return {
         title: `「${name}」への参加申請は見送りになりました`,
-        detail: rejectionReason,
+        detail: organizerMessage,
+      };
+    case 'PARTICIPANT_REMOVED':
+      return {
+        title: `「${name}」の参加者から外れました`,
+        detail: organizerMessage,
       };
     default: {
       const unhandled: never = type;
@@ -145,13 +153,14 @@ const leftSessionView = (
   {
     session,
     left_session_name: name,
-    rejection_reason: rejectionReason,
+    organizer_message: organizerMessage,
   }: NotificationItem,
 ): NotificationRowView | null => {
   if (isNil(name)) return null;
   return {
     kind: NotificationTypes[type].label,
-    ...leftSessionLines(type, name, rejectionReason),
+    ...leftSessionLines(type, name, organizerMessage),
+    isDetailFull: true,
     href:
       session?.visibility === 'PUBLIC'
         ? notificationHref({
@@ -200,6 +209,7 @@ export const buildNotificationView = (
     return {
       kind,
       ...sessionLines(type, item.actor, item.session),
+      isDetailFull: false,
       href: notificationHref({
         category: 'session',
         type,
@@ -214,6 +224,7 @@ export const buildNotificationView = (
   return {
     kind,
     ...lines,
+    isDetailFull: false,
     href: notificationHref({
       category: 'feedback',
       feedbackId: item.feedback.feedback_id,

@@ -134,8 +134,16 @@
       "reason": "専用fixtureと利用者JWT・匿名で、シナリオの登録ActionとRPCの保存・原子性・重複の拒否・回数の上限、未ログインの登録・アップロードと直接の書き込みの拒否、失敗した登録の画像の後片付け、登録者を削除したあとの行を検証する。画像の保存先だけをメモリー上のバケットに替える。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/addParticipant.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、参加者を直接加えられる人と状態、席・GM・通知のそろい方、同時の追加を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/cancelSession.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、参加者を外せる人と状態、席・GM・通知のそろい方、申請し直し、表への直接の書き込みの拒否を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/requestCharacterSheets.integration.test.ts",
@@ -230,6 +238,10 @@
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、セッション一覧のAPIの範囲・区画・並び・人数、次の開催、本人のスケジュールだけが返ることを検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/memberSearch/__tests__/searchUsers.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、セッションに加える利用者の検索のActionが、一致する利用者だけを返し、未ログインのときは返さないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/new/__tests__/scenarioSearchForSession.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、セッションに使うシナリオの検索のActionが、招待した人のプレイ状況を取得できないときと未ログインのときにシナリオを返さないことを検証する。"
     },
@@ -275,6 +287,10 @@
     }
   ],
   "mockedFiles": [
+    {
+      "path": "src/app/(main)/sessions/memberSearch/__tests__/actions.test.ts",
+      "reason": "利用者の検索のActionの問い合わせの組み立てと、利用者の確認・DBの失敗の返し方を検証し、Supabaseクライアントはmockする。"
+    },
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewPage.test.ts",
       "reason": "Supabase SDKの応答を固定するfetchに差し替え、レビューの1ページの件数・続きの有無と、件数だけ・一覧の取得の失敗の扱いを検証する。"
@@ -398,6 +414,10 @@
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/reviewActions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにレビューの保存の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/changeMembersFailure.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに参加者を加える・外す操作の失敗を検証する。"
     }
   ]
 }

@@ -10,6 +10,8 @@ const {
   ApplicationRejected,
   ApplicationRejectedFollowersOnly,
   ParticipantAdded,
+  ParticipantRemoved,
+  ParticipantRemovedWithoutMessage,
   ParticipantWithdrawn,
   KeeperReplaced,
   KeeperReplacedFollowersOnly,
@@ -66,6 +68,26 @@ describe('通知の行の文言', () => {
       expect(readLines().title).toBe(
         'ゆずさんが「夜明けのない図書館」を辞退しました',
       );
+    },
+  );
+
+  it(
+    '参加者から外された通知は、1行目に「「深海卓」の参加者から外れました」、2行目に主催者のメッセージを出す',
+    { meta: { criteria: ['notifications.display.participant-removed'] } },
+    () => {
+      const { unmount } = render(<ParticipantRemoved />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」の参加者から外れました',
+        detail: '連絡が取れないため、今回は席を空けさせてください',
+      });
+      unmount();
+
+      // メッセージが無ければ2行目を出さない
+      render(<ParticipantRemovedWithoutMessage />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」の参加者から外れました',
+        detail: null,
+      });
     },
   );
 
@@ -284,6 +306,18 @@ describe('通知の行の移る先', () => {
         expect(screen.queryByRole('button')).toBeNull();
         unmount();
       }
+    },
+  );
+
+  it(
+    '全体公開のセッションの参加者から外された通知は、そのセッションの詳細に移る',
+    { meta: { criteria: ['notifications.link.participant-removed'] } },
+    () => {
+      render(<ParticipantRemoved />);
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/sessions/session-deepsea',
+      );
     },
   );
 

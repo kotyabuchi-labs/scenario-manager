@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-/** 一括拒否の理由の文字数の上限（notifications の CHECK 制約と同じ） */
-export const BULK_REJECT_REASON_MAX_LENGTH = 200;
+import { ORGANIZER_MESSAGE_MAX_LENGTH } from '../schema';
 
 /** 一括拒否のバリデーションスキーマ */
 export const bulkRejectSchema = z.object({
@@ -9,8 +8,8 @@ export const bulkRejectSchema = z.object({
     .string()
     .trim()
     .max(
-      BULK_REJECT_REASON_MAX_LENGTH,
-      `拒否の理由は${BULK_REJECT_REASON_MAX_LENGTH}文字以内で入力してください`,
+      ORGANIZER_MESSAGE_MAX_LENGTH,
+      `拒否の理由は${ORGANIZER_MESSAGE_MAX_LENGTH}文字以内で入力してください`,
     ),
 });
 

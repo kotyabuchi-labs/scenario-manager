@@ -151,6 +151,66 @@ export class SessionDetailPage extends BasePage {
     await expect(dialog).toBeHidden();
   }
 
+  /** 「セッションの操作」のメニューと確認のダイアログで、募集を再開する */
+  async reopenRecruiting() {
+    await this.clickMoreActionsMenu();
+    await this.page
+      .getByRole('menuitem', { name: '募集を再開する', exact: true })
+      .click();
+    const dialog = this.page.getByRole('alertdialog', {
+      name: '募集を再開しますか？',
+      exact: true,
+    });
+    await dialog.getByRole('button', { name: '再開する', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  /** 参加者のカード */
+  participantCard(name: string) {
+    return this.participantsSection.getByRole('listitem').filter({
+      has: this.page.getByText(name, { exact: true }),
+    });
+  }
+
+  /** 参加者のカードのメニューから、メッセージを添えて参加者を外す */
+  async removeParticipant(name: string, message: string) {
+    await this.participantCard(name)
+      .getByRole('button', { name: `${name}の操作`, exact: true })
+      .click();
+    await this.page
+      .getByRole('menuitem', { name: '参加者から外す', exact: true })
+      .click();
+    const dialog = this.page.getByRole('dialog', {
+      name: `${name}さんを参加者から外す`,
+      exact: true,
+    });
+    await dialog
+      .getByRole('textbox', { name: `${name}さんへのメッセージ` })
+      .fill(message);
+    await dialog.getByRole('button', { name: '外す', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  /** 「参加者を追加」のダイアログで、ユーザーID で探した人をプレイヤーとして追加する */
+  async addPlayer(userName: string) {
+    await this.participantsSection
+      .getByRole('button', { name: '参加者を追加', exact: true })
+      .click();
+    const dialog = this.page.getByRole('dialog', {
+      name: '参加者を追加',
+      exact: true,
+    });
+    await dialog
+      .getByRole('textbox', { name: '利用者を探す', exact: true })
+      .fill(userName);
+    await dialog.getByText(`@${userName}`, { exact: true }).click();
+    await expect(
+      dialog.getByRole('radio', { name: 'プレイヤー', exact: true }),
+    ).toBeChecked();
+    await dialog.getByRole('button', { name: '追加する', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
     await this.phaseSection

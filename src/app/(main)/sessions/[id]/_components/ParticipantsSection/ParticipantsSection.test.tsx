@@ -60,7 +60,9 @@ describe('ParticipantsSection', () => {
         userRole={userRole}
         currentUserId={currentUserId}
         maxPlayer={4}
+        isFull={false}
         creatorUserId="gm"
+        keeperUserId="gm"
         sessionId="session-1"
         sessionPhase={SessionPhases.RECRUITING.value}
       />,
@@ -107,7 +109,9 @@ describe('ParticipantsSection', () => {
         userRole="participant"
         currentUserId="player"
         maxPlayer={4}
+        isFull={false}
         creatorUserId="gm"
+        keeperUserId="gm"
         sessionId="session-1"
         sessionPhase={SessionPhases.RECRUITING.value}
       />,
@@ -135,7 +139,9 @@ describe('ParticipantsSection', () => {
         userRole="manager"
         currentUserId="gm"
         maxPlayer={0}
+        isFull={false}
         creatorUserId="gm"
+        keeperUserId="gm"
         sessionId="session-1"
         sessionPhase={SessionPhases.RECRUITING.value}
       />,
@@ -159,7 +165,9 @@ describe('ParticipantsSection', () => {
         userRole="guest"
         currentUserId={null}
         maxPlayer={4}
+        isFull={false}
         creatorUserId="gm"
+        keeperUserId="gm"
         sessionId="session-1"
         sessionPhase={SessionPhases.RECRUITING.value}
       />,
@@ -178,7 +186,9 @@ describe('ParticipantsSection', () => {
         userRole="manager"
         currentUserId={null}
         maxPlayer={4}
+        isFull={false}
         creatorUserId="creator-1"
+        keeperUserId="gm"
         sessionId="session-1"
         sessionPhase={SessionPhases.RECRUITING.value}
       />,
@@ -194,7 +204,9 @@ describe('ParticipantsSection', () => {
         userRole="manager"
         currentUserId={null}
         maxPlayer={4}
+        isFull={false}
         creatorUserId="creator-1"
+        keeperUserId="gm"
         sessionId="session-1"
         sessionPhase={SessionPhases.COMPLETED.value}
       />,

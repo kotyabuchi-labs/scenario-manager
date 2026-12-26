@@ -3,7 +3,10 @@
 import { useId, useOptimistic, useRef } from 'react';
 import { isNil } from 'ramda';
 
-import { countConfirmedParticipants } from '../../participantCount';
+import {
+  countConfirmedParticipants,
+  isSessionFull,
+} from '../../participantCount';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
@@ -182,8 +185,10 @@ export const SessionDetailContent = ({
           currentUserId={currentUserId}
           maxPlayer={shownSession.maxParticipantCount}
           creatorUserId={session.creator.userId}
+          keeperUserId={session.keeper?.userId ?? null}
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}
+          isFull={isSessionFull(session)}
         />
       </div>
       <div id={`${prefix}-tools`}>

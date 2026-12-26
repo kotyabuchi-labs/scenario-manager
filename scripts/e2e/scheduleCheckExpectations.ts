@@ -60,7 +60,7 @@ const APPLICATION_ACTIONS = [
 const APPLICATION_RENDER_SURFACES = new Set([
   'surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82',
   'surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd',
-  'surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd',
+  'surface:bad4143e8a7d9719fed0e20c2242ff5bc2a09263a46cd2654e69926bbdcf50e0',
 ]);
 const APPLICATION_SIGNED_OUT_CHECKS = [
   {

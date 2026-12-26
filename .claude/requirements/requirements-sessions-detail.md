@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: session-flow（6a40b053）、sessions-mock-redesign（9f8dc1de）、dialogs-mock-redesign（800056d8）
+- 関連する計画: session-flow（6a40b053）、sessions-mock-redesign（9f8dc1de）、dialogs-mock-redesign（800056d8）、session-member-changes（0038a83d）
 
 ## 1. 目的
 
@@ -366,6 +366,22 @@
   kind: behavior
   status: active
   statement: 募集を締め切ったあとに再読み込みしても、フェーズは準備中で、ほかの利用者には「参加申請」のボタンが表示されない
+- id: sessions.detail.phase.reopen-entry
+  kind: behavior
+  status: active
+  statement: 準備中のセッションの主催者には、「セッションの操作」のメニューに「募集を再開する」が表示される
+- id: sessions.detail.phase.reopen-recruiting
+  kind: behavior
+  status: active
+  statement: 「募集を再開する」を押すと確認が開き、「再開する」を押すと募集中に変わり、「募集を再開しました」が表示される
+- id: sessions.detail.phase.reopen-full-note
+  kind: behavior
+  status: active
+  statement: プレイヤーの席が埋まっているセッションで「募集を再開する」の確認を開くと、プレイヤーの席が埋まっていて、新しく迎えるには参加上限数を増やす必要があることが表示される
+- id: sessions.detail.phase.reopen-persists
+  kind: behavior
+  status: active
+  statement: 募集を再開したあとに、参加していないログイン済みの利用者がそのセッションの詳細を開くと「参加申請」が表示される
 - id: sessions.detail.phase.schedule-links
   kind: behavior
   status: active
@@ -411,7 +427,7 @@
 
 ### 5.9 完了
 
-完了にできるのは進行中のセッションだけ（`sessions.detail.rule.phase-transitions`）。完了しても通知は送らない（`sessions.decision.detail-no-complete-notification`）。
+完了にできるのは進行中のセッションだけ（`sessions.detail.rule.phase-transitions-reopen`）。完了しても通知は送らない（`sessions.decision.detail-no-complete-notification`）。
 
 ```criteria
 - id: sessions.detail.complete.done
@@ -474,8 +490,16 @@
   statement: 中止したセッションの取り消しは「このセッションは既にキャンセル済みです」のエラーになり、セッションは変わらない
 - id: sessions.detail.rule.phase-transitions
   kind: invariant
-  status: active
+  status: retired
   statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたときに限って募集中から進行中へも進む。中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
+- id: sessions.detail.rule.phase-transitions-reopen
+  kind: invariant
+  status: active
+  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたときに限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整（`sessions.schedule.rule.reschedule-phase`）だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
+- id: sessions.detail.rule.reopen-keeps
+  kind: invariant
+  status: active
+  statement: 募集を再開しても、確定した参加者・承認待ちの申請・確定した日程・提出されたスケジュールは変わらない
 - id: sessions.detail.rule.auto-start
   kind: invariant
   status: active
@@ -522,7 +546,7 @@
 | GMメモ・キャラシの保存 | 入力欄を開いたまま入力を保ち、エラーを出す |
 | リンクの追加・編集 | ダイアログを開いたまま入力を保ち、エラーを出す。欄の表示は元に戻す |
 | リンクの削除 | 確認のダイアログにエラーを出し、リンクを欄に戻す |
-| 募集の締め切り・取り消し・完了 | ダイアログの中にエラーを出す |
+| 募集の締め切り・再開・取り消し・完了 | ダイアログの中にエラーを出す |
 
 ```criteria
 - id: sessions.detail.input.limit-name
@@ -593,6 +617,10 @@
   kind: behavior
   status: active
   statement: 募集の締め切り、またはログインが切れていたこと以外の理由でセッションの取り消し・完了が失敗すると、ダイアログは開いたままエラーを表示する
+- id: sessions.detail.error.reopen-dialog
+  kind: behavior
+  status: active
+  statement: 募集の再開が失敗すると、確認は開いたままエラーを表示し、フェーズは準備中のまま表示される
 - id: sessions.detail.error.viewer-reason
   kind: behavior
   status: active
@@ -651,6 +679,13 @@
   status: accepted
   decision: 基本情報の保存・フェーズの変更・完了は、画面を開いたときの更新日時と比べ、ほかで更新されていれば失敗させる
   reason: 作成者と GM の2人が同時に編集しうる。後から保存した側が気づかずに上書きするのを防ぐ
+- id: sessions.decision.detail-reopen
+  status: accepted
+  decision: 準備中のセッションは、主催者が募集中に戻せる。参加者・申請・日程はそのまま残す。通知は送らない
+  reason: 締め切ったあとに欠員が出ると、補充する手段が無かった（Issue 385）。戻しても参加者の側ですることは変わらないので知らせない
+  rejected:
+    - 準備中でも申請を受け付ける: 締め切りの意味が無くなり、募集の一覧と食い違う
+    - 進行中からも募集中に戻せるようにする: 確定した日程の開始が過ぎているので、すぐに進行中へ戻る。当日の代役は参加者の直接の追加で加える
 - id: sessions.decision.detail-auto-start
   status: accepted
   decision: 募集中と準備中から進行中へは、確定した日程の開始時刻を過ぎたら自動で進め、手で進める操作は出さない。日程が複数あるときは、いちばん早い開始時刻で進める

@@ -29,7 +29,7 @@ const confirmedAt = (...slots: readonly [number, ...number[]]) => {
 
 describe.sequential('セッションのフェーズの進み方', () => {
   test(
-    '主催者の操作では、決まった順か中止にだけ変えられ、それ以外は受け付けない',
+    '主催者の操作では、決まった順・募集の再開・中止にだけ変えられ、それ以外は受け付けない',
     {
       meta: {
         ledger: {
@@ -49,6 +49,7 @@ describe.sequential('セッションのフェーズの進み方', () => {
       ] as const;
       const allowed = [
         { from: 'RECRUITING', to: 'PREPARATION' },
+        { from: 'PREPARATION', to: 'RECRUITING' },
         { from: 'PREPARATION', to: 'IN_PROGRESS' },
         { from: 'IN_PROGRESS', to: 'COMPLETED' },
         { from: 'RECRUITING', to: 'CANCELLED' },

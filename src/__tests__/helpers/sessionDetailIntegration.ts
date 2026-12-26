@@ -3,6 +3,9 @@ import { isNil } from 'ramda';
 import { createIntegrationAdminClient } from './integrationFixture';
 import { withIntegrationRequest } from './integrationRequest';
 
+import { listNotifications } from '@/app/(main)/notifications/adapter';
+import { updateBasicInfoAction } from '@/app/(main)/sessions/[id]/actions';
+
 import type { SessionBasicInfoValues } from '@/app/(main)/sessions/[id]/schema';
 import type { ScenarioSearchIntegrationFixture } from './integrationFixture';
 import type { Actor } from './sessionsIntegration';
@@ -29,6 +32,8 @@ export const PARTICIPATION_ACTIONS = {
   apply: `${ACTIONS}#applyToSessionAction`,
   cancel: `${ACTIONS}#cancelApplicationAction`,
   withdraw: `${ACTIONS}#withdrawFromSessionAction`,
+  add: `${ACTIONS}#addParticipantAction`,
+  remove: `${ACTIONS}#removeParticipantAction`,
   approve: `${REVIEW_ACTIONS}#approveApplicationAction`,
   reject: `${REVIEW_ACTIONS}#rejectApplicationAction`,
   rejectAll: `${REVIEW_ACTIONS}#rejectAllApplicationsAction`,
@@ -78,6 +83,27 @@ export const sessionReader = (
   };
 };
 
+/** 本人の画面と同じ読み出しで、名前で作ったセッションの通知を読む。 */
+export const noticesOf = async (
+  fixture: ScenarioSearchIntegrationFixture,
+  name: string,
+  actor: Exclude<Actor, 'anonymous'>,
+) => {
+  const { sessionId, as } = sessionReader(fixture, name);
+  const { client, identity } = fixture.actors[actor];
+  const own = await client
+    .from('notifications')
+    .select('notification_id')
+    .eq('session_id', sessionId);
+  if (own.error) throw new Error('通知を読めませんでした。');
+  const ids = own.data.map(({ notification_id }) => notification_id);
+  const listed = await as(actor, () => listNotifications(identity.appUserId));
+  if (!listed.success) throw listed.error;
+  return listed.data.filter(({ notification_id }) =>
+    ids.includes(notification_id),
+  );
+};
+
 type SessionRow = Awaited<
   ReturnType<ReturnType<typeof sessionReader>['read']>
 >['session'];
@@ -91,3 +117,20 @@ export const basicInfoOf = (session: SessionRow): SessionBasicInfoValues => ({
   visibility: session.visibility,
   scenarioId: session.scenario_id,
 });
+
+/** 作成者の画面から、参加上限を変えて保存する。 */
+export const saveCapacity = async (
+  fixture: ScenarioSearchIntegrationFixture,
+  name: string,
+  maxParticipantCount: number,
+) => {
+  const { sessionId, read, as } = sessionReader(fixture, name);
+  const { session } = await read();
+  const result = await as('creator-only', () =>
+    updateBasicInfoAction(sessionId, session.updated_at, {
+      ...basicInfoOf(session),
+      maxParticipantCount,
+    }),
+  );
+  if (!result.success) throw new Error(result.error.message);
+};

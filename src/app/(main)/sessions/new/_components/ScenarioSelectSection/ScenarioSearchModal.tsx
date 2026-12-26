@@ -15,9 +15,9 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { SearchFailure } from '../../../_components/SearchFailure';
 import { searchScenariosForSessionAction } from '../../actions';
 import { SCENARIO_SEARCH_FAILED_MESSAGE } from '../../searchFailedMessages';
-import { SearchFailure } from '../SearchFailure';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';

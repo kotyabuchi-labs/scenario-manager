@@ -11,7 +11,7 @@ import { Select, type SelectItem } from '@/components/elements/select';
 import { ParticipantTypes } from '@/db/enum';
 
 import type { Database } from '@/db/types';
-import type { UserSummary } from '../../actions';
+import type { UserSummary } from '../../../memberSearch/actions';
 
 type ParticipantType = Database['public']['Enums']['participant_type'];
 
@@ -75,7 +75,7 @@ export const MemberListItem = ({
         />
         <IconButton
           type="button"
-          aria-label={`${user.nickname}さんの招待を外す`}
+          aria-label={`${user.nickname}さんを外す`}
           onClick={onRemove}
           variant="ghost"
           status="secondary"

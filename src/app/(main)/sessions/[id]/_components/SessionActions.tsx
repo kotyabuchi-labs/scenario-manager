@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle,
   DotsThreeVertical,
+  Megaphone,
   Prohibit,
   SignOut,
   UserPlus,
@@ -13,6 +14,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isNil } from 'ramda';
 
+import { isSessionFull } from '../../participantCount';
 import { sessionSubpageHref } from '../../routeState';
 import { cancelApplicationAction, updateSessionPhaseAction } from '../actions';
 import * as styles from '../styles';
@@ -20,6 +22,7 @@ import { CancelApplicationDialog } from './CancelApplicationDialog';
 import { CancelSessionDialog } from './CancelSessionDialog';
 import { CompleteSessionDialog } from './CompleteSessionDialog';
 import { ParticipationRequestDialog } from './ParticipationRequestDialog';
+import { ReopenRecruitingDialog } from './ReopenRecruitingDialog';
 import {
   getAvailableSessionActions,
   getSessionActionGroups,
@@ -84,6 +87,8 @@ const renderActionIcon = (action: SessionActionDescriptor) => {
       return <Prohibit size={ACTION_MENU_ICON_SIZE} />;
     case 'sign-out':
       return <SignOut size={ACTION_MENU_ICON_SIZE} />;
+    case 'megaphone':
+      return <Megaphone size={ACTION_MENU_ICON_SIZE} />;
     case 'user-plus':
       return <UserPlus size={ACTION_MENU_ICON_SIZE} />;
     case 'x-circle':
@@ -319,6 +324,13 @@ export const SessionActions = ({
         onConfirm={handleCloseRecruiting}
         pending={isPhaseUpdatePending}
         error={closeRecruitingError}
+      />
+      <ReopenRecruitingDialog
+        sessionId={session.gameSessionId}
+        expectedUpdatedAt={session.updatedAt}
+        isFull={isSessionFull(session)}
+        open={openDialog === 'reopenRecruiting'}
+        onOpenChange={({ open }) => changeDialog('reopenRecruiting', open)}
       />
       <ParticipationRequestDialog
         sessionId={session.gameSessionId}

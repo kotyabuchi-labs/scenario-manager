@@ -297,12 +297,12 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:d55eeb9c1b224f952c15205c7e55d4774528aa0f61dac5002b6202cf10124676",
+            "target": "surface:bd1a56c5c292c2de85a1dd30bdfe96dfe5cb201718bc0171324c522671eb51ac",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:c7eda9a0b28685d95ecc1e04581d128d8923eefd106e2af5c8d4a2cac7026ce5",
+            "target": "surface:c383bf3eccc46f6a5299b12b3405c00d459497136b3e15a552919e09b1d7ba3e",
             "aspect": "render",
             "layer": "storybook"
           }

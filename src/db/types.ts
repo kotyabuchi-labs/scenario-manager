@@ -476,8 +476,8 @@ export type Database = {
           is_read: boolean;
           left_session_name: string | null;
           notification_id: string;
+          organizer_message: string | null;
           recipient_id: string;
-          rejection_reason: string | null;
           session_id: string | null;
           type: Database['public']['Enums']['notification_type'];
         };
@@ -491,8 +491,8 @@ export type Database = {
             | null;
           is_read?: boolean;
           notification_id?: string;
+          organizer_message?: string | null;
           recipient_id: string;
-          rejection_reason?: string | null;
           session_id?: string | null;
           type: Database['public']['Enums']['notification_type'];
         };
@@ -506,8 +506,8 @@ export type Database = {
             | null;
           is_read?: boolean;
           notification_id?: string;
+          organizer_message?: string | null;
           recipient_id?: string;
-          rejection_reason?: string | null;
           session_id?: string | null;
           type?: Database['public']['Enums']['notification_type'];
         };
@@ -1150,6 +1150,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_session_participant: {
+        Args: {
+          p_participant_type: Database['public']['Enums']['participant_type'];
+          p_session_id: string;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
       adjust_session_remaining_seats: {
         Args: { p_delta: number; p_session_id: string };
         Returns: undefined;
@@ -1371,6 +1379,10 @@ export type Database = {
         Args: { p_reason: string; p_session_id: string };
         Returns: number;
       };
+      remove_session_participant: {
+        Args: { p_message: string; p_session_id: string; p_user_id: string };
+        Returns: boolean;
+      };
       request_character_sheets: {
         Args: { p_session_id: string };
         Returns: string;
@@ -1465,6 +1477,7 @@ export type Database = {
         | 'APPLICATION_REJECTED'
         | 'PARTICIPANT_ADDED'
         | 'PARTICIPANT_WITHDRAWN'
+        | 'PARTICIPANT_REMOVED'
         | 'KEEPER_REPLACED'
         | 'SCHEDULE_REQUESTED_ON_APPROVAL'
         | 'DATE_CONFIRMED'
@@ -1636,6 +1649,7 @@ export const Constants = {
         'APPLICATION_REJECTED',
         'PARTICIPANT_ADDED',
         'PARTICIPANT_WITHDRAWN',
+        'PARTICIPANT_REMOVED',
         'KEEPER_REPLACED',
         'SCHEDULE_REQUESTED_ON_APPROVAL',
         'DATE_CONFIRMED',

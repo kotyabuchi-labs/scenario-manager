@@ -18,8 +18,8 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('../actions', () => ({
   createSessionAction: vi.fn(),
   searchScenariosForSessionAction: vi.fn(),
-  searchUsersAction: vi.fn(),
 }));
+vi.mock('../../memberSearch/actions');
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),

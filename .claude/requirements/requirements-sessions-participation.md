@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: session-flow（6a40b053）、applications-mock-redesign（da31e1b6）、dialogs-mock-redesign（800056d8）
+- 関連する計画: session-flow（6a40b053）、applications-mock-redesign（da31e1b6）、dialogs-mock-redesign（800056d8）、session-member-changes（0038a83d）
 
 ## 1. 目的
 
@@ -18,7 +18,7 @@
 | ログイン済み（参加していない） | 募集中のセッションに申請する | 他人の名義で申請する |
 | 申請中の本人 | 自分の申請を取り消す | 自分の申請を承認する |
 | 確定した参加者 | 辞退する | 他人を辞退させる |
-| 主催者 | 申請を承認・拒否する、参加申請の管理画面を開く | — |
+| 主催者 | 申請を承認・拒否する、参加申請の管理画面を開く、確定した参加者を外す、参加者を直接加える | 作成者を外す |
 
 ```criteria
 - id: sessions.participation.access.guest-apply-prompts-login
@@ -53,6 +53,22 @@
   kind: authorization
   status: active
   statement: 主催者でも本人でもない利用者が、確定した参加者を辞退させようとすると拒否され、その人の参加は確定のまま残る
+- id: sessions.participation.access.remove-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもない利用者が、確定した参加者を外す操作を実行すると「この操作を行う権限がありません」のエラーになり、その人の参加は確定のまま残る
+- id: sessions.participation.access.remove-creator-denied
+  kind: authorization
+  status: active
+  statement: 作成者でない GM が、参加しているセッションの作成者を外そうとすると、DB を直接呼んだ場合も拒否され、作成者の参加は確定のまま残る
+- id: sessions.participation.access.add-manager-only
+  kind: authorization
+  status: active
+  statement: 作成者でも GM でもない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
+- id: sessions.participation.access.member-controls-manager-only
+  kind: behavior
+  status: active
+  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、作成者と GM のどちらにも表示され、ほかの利用者には表示されない
 - id: sessions.participation.access.private-fields-db
   kind: authorization
   status: active
@@ -89,7 +105,8 @@
 
 - セッション詳細からの参加申請・申請の取り消し・辞退
 - 参加申請の管理画面（`/sessions/[id]/applications`）での承認・拒否・絞り込み・並び替え・検索
-- 申請・承認・辞退によるプレイヤーの席の増減
+- 主催者が、確定した参加者を外す操作と、作ったあとのセッションに参加者を直接加える操作
+- 申請・承認・辞退・外す・加える操作によるプレイヤーの席の増減
 
 ### 範囲外
 
@@ -119,6 +136,8 @@
    - プレイヤーの席が埋まっていれば、プレイヤーの申請は承認できない
    - GM の枠の申請を承認すると、その人がセッションの GM になる。GM が決まったあとに残った GM の申請も、入れ替わることの警告を確かめたうえで承認でき、承認すると GM が置き換わる
 3. 募集を締め切ったあとも残った承認待ちの申請は、準備中のうちに承認・拒否する。まとめて断るときは、理由を添えて一括で拒否する
+4. 連絡が取れないなど、続けて参加できない人がいたら、参加者の欄からその人を外す
+5. 欠員が出たら、知り合いを「参加者を追加」で直接加えるか、セッション詳細で募集を再開して申請を待つ（再開の約束は [requirements-sessions-detail.md](requirements-sessions-detail.md) の 5.7）
 
 ## 5. 機能要件
 
@@ -316,6 +335,72 @@
   statement: 辞退したあとに主催者がセッション詳細を開いても、参加者の欄に辞退した人は表示されない
 ```
 
+### 5.5 参加者を外す
+
+外せるのは、完了・中止でないセッションの確定した参加者。外された人への通知は [requirements-notifications.md](requirements-notifications.md) の `notifications.create.participant-removed`。
+
+```criteria
+- id: sessions.participation.remove.entry
+  kind: behavior
+  status: active
+  statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、自分と作成者を除く確定した参加者のカードのメニューに「参加者から外す」が表示される
+- id: sessions.participation.remove.confirm
+  kind: behavior
+  status: active
+  statement: 「参加者から外す」を押すと、任意の「〜さんへのメッセージ」の欄と、メッセージが無くても本人に通知されることを示す「〜さんを参加者から外す」のダイアログが開き、フォーカスはメッセージの欄にあり、「キャンセル」を押すとその人は参加者の欄に残る
+- id: sessions.participation.remove.done
+  kind: behavior
+  status: active
+  statement: 確認で「外す」を押して成功すると、確認が閉じ、その人が参加者の欄と人数から消え、「〜さんを参加者から外しました」が表示される
+- id: sessions.participation.remove.persists
+  kind: behavior
+  status: active
+  statement: 参加者を外したあとに再読み込みしても、外した人は参加者の欄に表示されない
+- id: sessions.participation.remove.keeper-warning
+  kind: behavior
+  status: active
+  statement: 作成者が GM を外そうとすると、確認に「GMがいなくなります」が表示される
+```
+
+### 5.6 参加者を直接加える
+
+申請を待たずに、主催者が利用者を選んで確定した参加者にする。セッションの作成時に参加者を指定するのと同じ扱いで、加えられた人には通知が届く（`notifications.create.participant-added`）。都合が合わなければ、本人が辞退する。
+
+```criteria
+- id: sessions.participation.add.entry
+  kind: behavior
+  status: active
+  statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、参加者の欄に「参加者を追加」が表示される
+- id: sessions.participation.add.search
+  kind: behavior
+  status: active
+  statement: 「参加者を追加」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
+- id: sessions.participation.add.search-empty
+  kind: behavior
+  status: active
+  statement: 「参加者を追加」のダイアログで、入れた文字に一致する利用者がいないと「一致する利用者がいません」が表示される
+- id: sessions.participation.add.search-status
+  kind: behavior
+  status: active
+  statement: 「参加者を追加」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」が添えられ、どちらも選べない
+- id: sessions.participation.add.role
+  kind: behavior
+  status: active
+  statement: 候補から利用者を選ぶと、参加の枠としてプレイヤーと観戦者を選べ、GM が決まっていないセッションでは GM も選べる
+- id: sessions.participation.add.done
+  kind: behavior
+  status: active
+  statement: 利用者と枠を選んで「追加する」を押して成功すると、ダイアログが閉じ、その人が参加者の欄に表示され、「〜さんを参加者に追加しました」が表示される
+- id: sessions.participation.add.persists
+  kind: behavior
+  status: active
+  statement: 参加者を追加したあとに追加された人がセッション詳細を開くと、確定した参加者として表示される
+- id: sessions.participation.add.seat-full
+  kind: behavior
+  status: active
+  statement: プレイヤーの席が埋まっているときは、「参加者を追加」のダイアログでプレイヤーの枠を選べず、「プレイヤーの席が埋まっています。基本情報の参加上限数を増やすと追加できます」が表示される
+```
+
 ## 6. 業務ルールと不変条件
 
 ```criteria
@@ -415,6 +500,50 @@
   kind: invariant
   status: active
   statement: セッションの GM が辞退すると、そのセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る
+- id: sessions.participation.rule.remove-leaves
+  kind: invariant
+  status: active
+  statement: 主催者が確定した参加者を外すと、その参加は辞退済みになり、プレイヤーなら残りの席が1つ戻る
+- id: sessions.participation.rule.remove-keeper-vacates
+  kind: invariant
+  status: active
+  statement: 作成者が GM を外すと、そのセッションの GM は空になり、作成者でない前の GM は主催者として扱われなくなる
+- id: sessions.participation.rule.remove-ended-rejected
+  kind: invariant
+  status: active
+  statement: 完了か中止のセッションで参加者を外す操作は「今の状態ではこの操作はできません」のエラーになり、参加は変わらない
+- id: sessions.participation.rule.remove-allows-reapply
+  kind: invariant
+  status: active
+  statement: 外された利用者は、そのセッションが募集中で、自分が読み出せるセッションならもう一度申請できる
+- id: sessions.participation.rule.add-confirmed
+  kind: invariant
+  status: active
+  statement: 主催者が参加していない利用者を加えると、その利用者の参加は申請中を経ずに確定になり、プレイヤーなら残りの席が1つ減る
+- id: sessions.participation.rule.add-withdrawn
+  kind: invariant
+  status: active
+  statement: 辞退したか外された利用者を主催者が加えると、参加は増えず、前の参加が確定に戻る
+- id: sessions.participation.rule.add-existing-rejected
+  kind: invariant
+  status: active
+  statement: 確定した参加者か申請中の利用者を加える操作はエラーになり、その人の参加の枠と状態は変わらない
+- id: sessions.participation.rule.add-seat-limit
+  kind: invariant
+  status: active
+  statement: プレイヤーの残りの席が無いときに利用者をプレイヤーとして加えると「残りのプレイヤー募集席がありません」のエラーになり、参加者は増えない
+- id: sessions.participation.rule.add-keeper
+  kind: invariant
+  status: active
+  statement: GM の決まっていないセッションに利用者を GM として加えると、その利用者がセッションの GM になり、主催者として扱われる
+- id: sessions.participation.rule.add-keeper-taken
+  kind: invariant
+  status: active
+  statement: GM の決まっているセッションに利用者を GM として加える操作はエラーになり、GM は変わらない
+- id: sessions.participation.rule.add-ended-rejected
+  kind: invariant
+  status: active
+  statement: 完了か中止のセッションに参加者を加える操作は「今の状態ではこの操作はできません」のエラーになり、参加者は増えない
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -427,6 +556,7 @@
 | 一言メッセージ | 任意、200文字まで | 「一言メッセージは200文字以内で入力してください」 |
 | 辞退の理由 | 必須（空白だけは不可）、200文字まで | 「辞退理由を入力してください」「辞退理由は200文字以内で入力してください」 |
 | 一括拒否の理由 | 任意、200文字まで | 「拒否の理由は200文字以内で入力してください」 |
+| 外す人へのメッセージ | 任意、200文字まで | 「メッセージは200文字以内で入力してください」 |
 
 フォームの送信でログインが切れていたときは、入力を残してログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。ほかの失敗は次のとおり。
 
@@ -437,6 +567,8 @@
 | 承認・拒否 | 申請を元の状態に戻し、カードの中にエラーを出す |
 | 一括拒否 | 申請を元の状態に戻し、エラーを出す |
 | 辞退 | ダイアログを開いたまま、理由の入力を保ってエラーを出す |
+| 参加者を外す | 確認を開いたまま、メッセージの入力を保ってエラーを出す |
+| 参加者を加える | ダイアログを開いたまま、選んだ利用者と枠を保ってエラーを出す |
 
 ```criteria
 - id: sessions.participation.input.message-max
@@ -455,6 +587,10 @@
   kind: constraint
   status: active
   statement: 一括拒否の理由は任意で200文字まで。201文字以上の理由の一括拒否は、サーバーが受け付けず、申請は申請中のまま残る
+- id: sessions.participation.input.remove-reason-max
+  kind: constraint
+  status: active
+  statement: 参加者を外すときのメッセージは任意で200文字まで。201文字以上のメッセージで外す操作は、サーバーが受け付けず、参加は確定のまま残る
 - id: sessions.participation.error.applications-load
   kind: behavior
   status: active
@@ -483,6 +619,18 @@
   kind: behavior
   status: active
   statement: 辞退がログインが切れていたこと以外の理由で失敗すると、ダイアログは開いたまま、入力した理由を保ってエラーを表示する
+- id: sessions.participation.error.remove
+  kind: behavior
+  status: active
+  statement: 参加者を外す操作が失敗すると、確認は開いたまま、入力したメッセージを保ってエラーを表示し、その人は参加者の欄に残る
+- id: sessions.participation.error.add
+  kind: behavior
+  status: active
+  statement: 参加者を加える操作が失敗すると、ダイアログは開いたまま、選んだ利用者と枠を保ってエラーを表示する
+- id: sessions.participation.error.add-search
+  kind: behavior
+  status: active
+  statement: 「参加者を追加」のダイアログで利用者の検索に失敗すると、検索欄の近くに「利用者を検索できませんでした」と再試行できる案内が表示される
 - id: sessions.participation.error.viewer-check
   kind: behavior
   status: active
@@ -508,6 +656,10 @@
   kind: constraint
   status: active
   statement: 申請のカードの「承認する」「拒否する」のアクセシブル名は、それぞれ「〜の申請を承認する」「〜の申請を拒否する」で、どの申請者のボタンかが分かる
+- id: sessions.participation.a11y.member-menu-names
+  kind: constraint
+  status: active
+  statement: 参加者のカードのメニューを開くボタンのアクセシブル名は「〜の操作」で、どの参加者のメニューかが分かる
 - id: sessions.participation.a11y.seat-full-reason
   kind: constraint
   status: active
@@ -673,6 +825,34 @@
   reason: 2026-12-19 にユーザーが決めた。対象を画面の絞り込みに合わせると、検索したまま押したときに断る人が変わり、確認の件数を見ないと気づけない
   rejected:
     - 画面に見えている申請だけを対象にする: 断る人が絞り込みの状態で変わる
+- id: sessions.decision.participation-remove
+  status: accepted
+  decision: 主催者は確定した参加者を外せる。外した参加は辞退済みと同じ状態にし、本人にだけ通知する。本人へのメッセージは任意で、書いたときは本人への通知に載せる
+  reason: 連絡の取れない人の席を空けないと、欠員を補充できない（Issue 385）。状態を増やさなければ、席・スケジュール・申請し直しの扱いが辞退と同じで済む。必須にすると、連絡の取れない相手に書く手間だけが増える。欄の名前を「理由」にすると、誰が読むのかの説明を添えることになるので、相手の名前を付けた「メッセージ」にする
+  rejected:
+    - 外した人の申請し直しを止める: 拒否した人と扱いがずれる。望まない申請は主催者が拒否できる
+    - 参加の記録ごと消す: 参加に戻したときに、スケジュールとキャラシを出し直すことになる
+- id: sessions.decision.participation-remove-creator
+  status: accepted
+  decision: 作成者は誰にも外せない。GM は作成者が外せる
+  reason: 作成者は GM でなくても主催者で、外すとセッションの持ち主がいなくなる
+- id: sessions.decision.participation-add-direct
+  status: accepted
+  decision: 作ったあとのセッションにも、主催者が参加者を直接加えられる。加えた人は確定になり、本人の承諾は待たない
+  reason: セッションの作成時の指定と同じ扱いにそろえる（Issue 385）。当日の代役は申請と承認を待てない。望まなければ本人が辞退できる
+  rejected:
+    - 申請してもらうだけにする: 進行中には申請を受け付けないので、当日の代役を加えられない
+    - 招待して承諾を待つ: 作成時の指定と扱いがずれ、承諾待ちの状態が増える。招待（`sessions.invite.*`）は募集を知らせるだけで、参加は申請と承認で決める
+- id: sessions.decision.participation-add-pending
+  status: accepted
+  decision: 申請中の人は「参加者を追加」では選べず、参加申請の管理画面で承認する
+  reason: 申請で選んだ枠と違う枠で確定させない（participation-approve-seen-role と同じ考え方）
+- id: sessions.decision.participation-reapply-visible
+  status: accepted
+  decision: 辞退した人・拒否された人・外された人は、今もそのセッションを見られるなら申請し直せる。フォロワーのみのセッションでは、フォロワーでなければ見られず、申請し直せない
+  reason: 申請できる人を、セッションを見られる人とそろえる（sessions.decision.access-db-enforced）。声をかけ直すなら、主催者が参加者を直接加えられる
+  rejected:
+    - 辞退した人を関係者として扱い続ける: 抜けたあとの募集の内容まで見え続ける
 - id: sessions.decision.participation-dropped-old-features
   status: accepted
   decision: 旧要件の申請のダイアログにあった「あなたのプロフィールが主催者に表示されます」の注意書きは作らない。辞退したセッションが参加予定の一覧から消えることは、予定の一覧の要件定義書に任せる
@@ -683,5 +863,4 @@
 
 | 項目 | 選択肢 | 決める時期 |
 |------|-------|-----------|
-| フォロワーのみのセッションで辞退した人と拒否された人が申請し直せるようにするか。今は、作成者でも GM でもない人はセッションを読み出せなくなり、申請し直せない（[requirements-sessions.md](requirements-sessions.md) の `sessions.access.followers-only-apply-denied`） | 辞退した人を関係者として扱い続ける / 今のまま申請し直せない | フォローの仕組みを作るとき |
 | 取り下げと再申請を繰り返したときの申請の通知 | [requirements-notifications.md](requirements-notifications.md) の 10 で扱う | 同左 |

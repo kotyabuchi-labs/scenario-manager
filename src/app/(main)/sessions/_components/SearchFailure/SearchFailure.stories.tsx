@@ -1,15 +1,13 @@
 import { fn } from 'storybook/test';
 
-import {
-  MEMBER_SEARCH_FAILED_MESSAGE,
-  SCENARIO_SEARCH_FAILED,
-} from '../searchFailedMessages';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../memberSearch/messages';
+import { SCENARIO_SEARCH_FAILED } from '../../new/searchFailedMessages';
 import { SearchFailure } from './SearchFailure';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/作成/Components/SearchFailure',
+  title: 'Pages/Sessions/共通/Components/SearchFailure',
   component: SearchFailure,
   args: { message: MEMBER_SEARCH_FAILED_MESSAGE, onRetry: fn() },
 } satisfies Meta<typeof SearchFailure>;

@@ -78,14 +78,14 @@ test(
     });
 
     await test.step('メンバーを名前で探し、矢印キー・クリック・Enterで招待できる', async () => {
-      const search = form.getByRole('combobox', { name: 'メンバーを招待' });
+      const search = form.getByRole('combobox', { name: '参加者を追加' });
       // 虫眼鏡は装飾（aria-hidden）なので名前で押せない。入力欄の外枠の左端
       // （虫眼鏡の位置）を押し、枠の mouse-down が入力欄へフォーカスを移すことを確かめる
       await search.locator('xpath=..').click({ position: { x: 8, y: 8 } });
       await expect(search).toBeFocused();
       await search.fill('ama');
       const results = page.getByRole('listbox', {
-        name: '招待するメンバーの検索結果',
+        name: '追加する参加者の検索結果',
       });
       await expect(results.getByRole('option')).toHaveCount(1, {
         timeout: 15_000,
@@ -97,7 +97,7 @@ test(
       );
       await results.getByRole('option', { name: /雨宮/ }).click();
       await expect(
-        form.getByRole('button', { name: '雨宮さんの招待を外す' }),
+        form.getByRole('button', { name: '雨宮さんを外す' }),
       ).toBeVisible();
 
       await search.fill('kuro');
@@ -106,7 +106,7 @@ test(
       await kuro.focus();
       await page.keyboard.press('Enter');
       await expect(
-        form.getByRole('button', { name: 'kuroさんの招待を外す' }),
+        form.getByRole('button', { name: 'kuroさんを外す' }),
       ).toBeVisible();
     });
 
@@ -345,7 +345,7 @@ test(
     const form = await openStory(page, 'pages-sessions-作成--search-failed');
 
     await test.step('参加者の検索', async () => {
-      const search = form.getByRole('combobox', { name: 'メンバーを招待' });
+      const search = form.getByRole('combobox', { name: '参加者を追加' });
       await search.fill('ama');
       const alert = form
         .getByRole('alert')
