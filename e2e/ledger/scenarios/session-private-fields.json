@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "session-private-fields",
-        "title": "主催者だけの値・主催者と本人だけの値を、関数が見てよい人にだけ返す",
+        "title": "主催者だけの値・主催者と本人だけの値・申請中の参加は、見てよい人にだけ返る",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -94,7 +94,15 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.access.memo-db",
+          "sessions.detail.access.cancel-reason-db",
+          "sessions.detail.access.completion-note-db",
+          "sessions.detail.access.sheet-url-db",
+          "sessions.participation.access.private-fields-db",
+          "sessions.participation.access.pending-rows-db"
+        ]
       }
     ]
   }
