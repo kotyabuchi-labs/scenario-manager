@@ -329,6 +329,14 @@
   kind: behavior
   status: active
   statement: 確定した参加者として登録されている GM が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示され、参加していない作成者には表示されない
+- id: sessions.participation.withdraw.creator-entry
+  kind: behavior
+  status: active
+  statement: プレイヤーか観戦者の枠で参加が確定している作成者が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示される
+- id: sessions.participation.withdraw.creator-note
+  kind: behavior
+  status: active
+  statement: 参加が確定している作成者が「辞退する」を押すと、辞退のダイアログに「辞退しても、作成者としてセッションの管理を続けられます。」が表示される
 - id: sessions.participation.withdraw.persists
   kind: behavior
   status: active
@@ -809,6 +817,10 @@
   reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる。入口は、GM には参加者の操作カードが無く、普段使わない操作なので「セッションの操作」のメニューに置く。参加者向けの「GM に連絡を送る」という案内は、GM 本人には当てはまらないので出さない
   rejected:
     - GM には辞退を出さない: GM が抜けるには、ほかの人の GM の申請を待つしかなくなる
+- id: sessions.decision.participation-creator-withdraw
+  status: accepted
+  decision: 参加している作成者も、GM と同じく「セッションの操作」から辞退できる。辞退しても作成者としての管理は続けられ、そのことをダイアログに書く。GM でない作成者には、参加者と同じ「GM に連絡を送る」の案内も出す
+  reason: 2026-12-26 にユーザーが、作成者と GM でできることをそろえると決めた。プレイヤーや観戦者として参加している作成者だけ、抜ける入口が無かった
 - id: sessions.decision.participation-bulk-reject-atomic
   status: accepted
   decision: 一括拒否は、申請の拒否と通知の作成を DB の関数1回（1つのトランザクション）で行う
