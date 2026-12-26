@@ -24,6 +24,15 @@ const NOTES = {
   completion_note: '次は来月',
   cancel_reason: '人数が集まらなかった',
 } as const;
+const PRIVATE_COLUMNS = {
+  game_sessions: ['session_memo', 'completion_note', 'cancel_reason'],
+  session_participants: [
+    'character_sheet_url',
+    'application_message',
+    'withdrawal_reason',
+  ],
+} as const;
+
 const PARTICIPANTS = ['keeper-only', 'confirmed-player', 'outsider'] as const;
 type Participant = (typeof PARTICIPANTS)[number];
 
@@ -72,7 +81,7 @@ const byUserId = (a: { user_id: string }, b: { user_id: string }) =>
 describe.sequential('主催者・本人だけに見せる値の読み出し', () => {
   for (const { variant, isManager, rows, values } of VIEWERS)
     test(
-      `主催者だけの値・主催者と本人だけの値を、関数が見てよい人にだけ返す（${variant}）`,
+      `主催者だけの値・主催者と本人だけの値・申請中の参加は、見てよい人にだけ返る（${variant}）`,
       {
         meta: {
           ledger: {
@@ -124,6 +133,31 @@ describe.sequential('主催者・本人だけに見せる値の読み出し', ()
             ]);
             expect(saved.every(({ error }) => isNil(error))).toBe(true);
 
+            // 列は、主催者でも直接は読めない。絞り込みに使って値を推測することもできない。
+            for (const table of [
+              'game_sessions',
+              'session_participants',
+            ] as const) {
+              const all = await client.from(table).select('*');
+              expect(all.error?.code, table).toBe(INSUFFICIENT_PRIVILEGE);
+              for (const column of PRIVATE_COLUMNS[table]) {
+                const direct = await client.from(table).select(column);
+                expect(direct.error?.code, column).toBe(INSUFFICIENT_PRIVILEGE);
+                const filtered = await client
+                  .from(table)
+                  .select('created_at')
+                  .not(column, 'is', null);
+                expect(filtered.error?.code, `${column} の絞り込み`).toBe(
+                  INSUFFICIENT_PRIVILEGE,
+                );
+              }
+            }
+            const embedded = await client
+              .from('game_sessions')
+              .select('session_participants(application_message)')
+              .eq('game_session_id', sessionId);
+            expect(embedded.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+
             const args = { p_session_id: sessionId };
             const notes = await client.rpc('get_session_manager_notes', args);
             const fields = await client.rpc(
@@ -144,6 +178,27 @@ describe.sequential('主催者・本人だけに見せる値の読み出し', ()
                   .sort(byUserId),
               );
             }
+
+            // 登録済みかどうかは、行を見られる人には見える。
+            const expectedRows = rows
+              .map((actor) => ({
+                user_id: idOf(actor),
+                has_character_sheet: true,
+              }))
+              .sort(byUserId);
+            const visible = await client
+              .from('session_participants')
+              .select('user_id, has_character_sheet')
+              .eq('session_id', sessionId);
+            expect(visible.data?.sort(byUserId)).toEqual(expectedRows);
+            const nested = await client
+              .from('game_sessions')
+              .select('session_participants(user_id, has_character_sheet)')
+              .eq('game_session_id', sessionId)
+              .single();
+            expect(nested.data?.session_participants.sort(byUserId)).toEqual(
+              expectedRows,
+            );
 
             // 画面には、申請中の人を主催者と本人にだけ渡す。
             const detail = await as(variant, () =>

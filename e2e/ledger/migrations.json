@@ -662,6 +662,31 @@
       ]
     },
     {
+      "base": "d6526b7361f7deb01502a4ea11d6b37638ff26cd",
+      "policy": [
+        {
+          "deltaId": "2f67a506a4e16e9ec4cc72b3c43876f8cf621225a7e9ad9b48a6d5badade2f97",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "33f3843fb79848dfb9b244436b0f5f7033065bbfa3bce4aafa7d7bb926a110cb",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "6cd223c82fb9c431bf65a8420a288e0abc167427112327a26240a02d391df538",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "7d5f2184e593879d51b9d19a8a7e2799324745c6764c4ef99f6d2c700ec6355e",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        }
+      ]
+    },
+    {
       "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
       "policy": [
         {
