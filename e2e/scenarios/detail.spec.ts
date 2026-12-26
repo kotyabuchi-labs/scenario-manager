@@ -55,7 +55,7 @@ test.describe('シナリオ詳細', () => {
       const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
       if (ownerTag) {
         await expect(detailPage.title).toHaveText(
-          new RegExp(`^legacy-${ownerTag} scenario \\d{2}$`),
+          new RegExp(`^legacy-${ownerTag} scenario-\\d{2}$`),
         );
       }
       await expect(detailPage.playerCount).toHaveText(
@@ -81,7 +81,7 @@ test.describe('シナリオ詳細', () => {
       const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
       if (ownerTag) {
         await expect(detailPage.title).toHaveText(
-          new RegExp(`^legacy-${ownerTag} scenario \\d{2}$`),
+          new RegExp(`^legacy-${ownerTag} scenario-\\d{2}$`),
         );
       }
       await expect(detailPage.playTime).toHaveText(
