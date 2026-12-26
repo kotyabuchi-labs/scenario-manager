@@ -487,6 +487,7 @@ export type Database = {
             | Database['public']['Enums']['feedback_status']
             | null;
           is_read: boolean;
+          left_session_link_id: string | null;
           left_session_name: string | null;
           notification_id: string;
           organizer_message: string | null;
@@ -1354,6 +1355,12 @@ export type Database = {
       };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      left_session_link_id: {
+        Args: { '': Database['public']['Tables']['notifications']['Row'] };
+        Returns: {
+          error: true;
+        } & 'the function public.left_session_link_id with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
+      };
       left_session_name: {
         Args: { '': Database['public']['Tables']['notifications']['Row'] };
         Returns: {
@@ -1433,6 +1440,7 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: string;
       };
+      requested_session_id: { Args: never; Returns: string };
       reschedule_session: {
         Args: {
           p_kept_time_block_ids: string[];
@@ -1552,7 +1560,7 @@ export type Database = {
         | 'IN_PROGRESS'
         | 'COMPLETED'
         | 'CANCELLED';
-      session_visibility: 'PUBLIC' | 'FOLLOWERS_ONLY';
+      session_visibility: 'PUBLIC' | 'FOLLOWERS_ONLY' | 'LINK_ONLY';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1727,7 +1735,7 @@ export const Constants = {
         'COMPLETED',
         'CANCELLED',
       ],
-      session_visibility: ['PUBLIC', 'FOLLOWERS_ONLY'],
+      session_visibility: ['PUBLIC', 'FOLLOWERS_ONLY', 'LINK_ONLY'],
     },
   },
 } as const;

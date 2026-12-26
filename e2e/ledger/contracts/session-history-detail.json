@@ -140,6 +140,29 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "URL を知っている人だけのセッションでは、検索エンジンに載せない指定（noindex）がメタデータに入り、全体公開のセッションには入らない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/sessionMetadata.ts",
+          "src/app/(main)/sessions/__tests__/sessionAccess.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

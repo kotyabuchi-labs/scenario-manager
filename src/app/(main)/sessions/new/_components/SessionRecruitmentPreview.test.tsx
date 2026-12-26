@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
 import { filledSessionValues } from '../__mocks__/sessionFormMocks';
+import { getRecruitmentPreviewNote } from '../recruitmentPreview';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionRecruitmentPreview } from './SessionRecruitmentPreview';
 
@@ -29,4 +30,22 @@ it('フィードバックに添える要素の文言に、入力中のセッシ�
   const { container } = render(<TestForm />);
   expect(screen.getByRole('heading', { name: /秘密の卓/ })).toBeVisible();
   expect(describeElement(container).label).toBe('作成の手順');
+});
+
+it.each([
+  ['PUBLIC', true, '誰でも募集一覧から見られます。'],
+  ['PUBLIC', false, 'シナリオを設定すると募集一覧に表示されます。'],
+  ['FOLLOWERS_ONLY', true, 'GMのフォロワーだけが見られます。'],
+  [
+    'FOLLOWERS_ONLY',
+    false,
+    'GMのフォロワーだけが見られます。シナリオを設定すると募集一覧に表示されます。',
+  ],
+  [
+    'LINK_ONLY',
+    false,
+    '募集の一覧や検索には表示されません。作成したあとに、URLを送ってメンバーを誘えます。',
+  ],
+] as const)('公開範囲が %s でシナリオの有無が %s なら、見え方の説明は「%s」', (visibility, hasScenario, note) => {
+  expect(getRecruitmentPreviewNote(visibility, hasScenario)).toBe(note);
 });

@@ -98,7 +98,7 @@ export const applyToSession = async (
   input: ApplyToSessionInput,
 ): Promise<Result<ParticipantResult>> => {
   try {
-    const supabase = await createDbClient();
+    const supabase = await createDbClient({ sessionId });
 
     // セッションの存在確認
     const { data: session } = await supabase

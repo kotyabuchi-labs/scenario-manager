@@ -1092,17 +1092,17 @@
     "notApplicable": []
   },
   {
-    "target": "surface:5687c358db7409471a7a6e0bd8328c1c455599356eb32559806950435860ad9e",
+    "target": "surface:095ebf1ae110e0457c562c46af7769abbeed38c24bf8cbbdb09c6c15ec1c3ca1",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyでシナリオを選んだあと「フォロワー限定公開」を切り替えると、募集のプレビューの説明が「フォロワーだけに公開されます。」に変わる。",
+        "expectation": "1920pxの空のセッション作成Storyでシナリオを選んだあと公開範囲の「フォロワーのみ」を選ぶと、募集のプレビューの説明が「GMのフォロワーだけが見られます。」に変わる。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
-          "src/components/blocks/SessionVisibilitySwitch/SessionVisibilitySwitch.tsx"
+          "src/components/blocks/SessionVisibilityField/SessionVisibilityField.tsx"
         ],
         "executions": [
           {

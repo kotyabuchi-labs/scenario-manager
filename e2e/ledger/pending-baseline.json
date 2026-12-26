@@ -940,15 +940,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/components/blocks/SessionVisibilitySwitch/SessionVisibilitySwitch.tsx#SessionVisibilitySwitch",
-        "syntaxHash": "f436e72ee9b50ac5d12367f4853856f60a5e4fabb41820551e2746ccc9dc6319",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/components/blocks/SignupModal/SignupBasicForm.tsx#SignupBasicForm",
         "syntaxHash": "6f583279b73f6ceb7accd6a02770152831d58411fa7a0a72f3762ae70f83748c",
         "occurrence": 0

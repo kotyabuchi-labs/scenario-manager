@@ -137,12 +137,21 @@ export const Default: Story = {
   },
 };
 
-/** フォロワー限定公開の基本情報。 */
+/** フォロワーのみの基本情報。 */
 export const FollowersOnly: Story = {
-  name: 'フォロワー限定公開',
+  name: 'フォロワーのみ',
   args: {
     ...Default.args,
     session: { ...mockSession, visibility: 'FOLLOWERS_ONLY' },
+  },
+};
+
+/** URLを知っている人だけの募集。主催者には、メンバーを誘う欄が出る。 */
+export const LinkOnly: Story = {
+  name: 'URLを知っている人だけ',
+  args: {
+    ...Default.args,
+    session: { ...mockSession, visibility: 'LINK_ONLY' },
   },
 };
 
