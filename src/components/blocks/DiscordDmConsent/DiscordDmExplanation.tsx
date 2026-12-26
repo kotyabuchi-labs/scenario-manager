@@ -20,7 +20,7 @@ const DM_NOTICES = [
     Icon: CalendarCheck,
     title: '日程確定のリマインド',
     description:
-      '日程をまだ確定していないセッションがあるとき、GMに20時にお知らせ',
+      '日程をまだ確定していないセッションがあるとき、GMと作成者に20時にお知らせ',
   },
   {
     Icon: Clock,

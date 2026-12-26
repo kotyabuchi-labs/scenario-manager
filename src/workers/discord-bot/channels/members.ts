@@ -1,5 +1,7 @@
 import { isNil, uniq } from 'ramda';
 
+import { managerIdsOf } from '../sessionManagers';
+
 import type {
   ChannelParticipantRow,
   ChannelSessionRow,
@@ -33,11 +35,7 @@ export const resolveMemberSets = (
   const idsOfType = (type: ChannelParticipantRow['participant_type']) =>
     members.filter((m) => m.participant_type === type).map((m) => m.user_id);
   return {
-    keepers: toDiscordIds([
-      ...(isNil(session.keeper_id) ? [] : [session.keeper_id]),
-      session.created_by_id,
-      ...idsOfType('KEEPER'),
-    ]),
+    keepers: toDiscordIds([...managerIdsOf(session), ...idsOfType('KEEPER')]),
     players: toDiscordIds(idsOfType('PLAYER')),
     spectators: toDiscordIds(idsOfType('SPECTATOR')),
   };

@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { managerIdsOf } from '../sessionManagers';
 import { DAY_MS, EMBED_TITLE_MAX_LENGTH, HOUR_MS } from './constants';
 import { toJstDateKey, toJstDisplay, toJstHour, truncate } from './format';
 
@@ -179,7 +180,7 @@ export const planUpcomingSessionNotifications = ({
 /**
  * 日程調整中のセッションについて、1日1回（20時台）リマインドする。
  * - スケジュール未提出の参加メンバー → 提出のリマインド
- * - 全員提出済み → GM に日程確定のリマインド
+ * - 全員提出済み → GM と作成者に日程確定のリマインド
  * 再調整では前に提出したスケジュールが残るので、これからの時間帯を出している人だけを提出済みと数える。
  */
 export const planScheduleReminders = ({
@@ -236,20 +237,21 @@ export const planScheduleReminders = ({
       });
     }
 
-    if (isNil(session.keeper_id)) return [];
-    const keeperDiscordId = dmRecipientOf(users, session.keeper_id);
-    if (isNil(keeperDiscordId)) return [];
     const content = [
       `セッション「${session.session_name}」は全員のスケジュールが揃いました。`,
       '日程を確定してください。',
       linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/confirm`),
     ].join('\n');
-    return [
-      {
-        key: `confirm_reminder:${sessionId}:${session.keeper_id}:${dateKey}`,
-        target: { kind: 'dm', discordUserId: keeperDiscordId },
-        message: textMessage(content),
-      },
-    ];
+    return managerIdsOf(session).flatMap((managerId) => {
+      const discordUserId = dmRecipientOf(users, managerId);
+      if (isNil(discordUserId)) return [];
+      return [
+        {
+          key: `confirm_reminder:${sessionId}:${managerId}:${dateKey}`,
+          target: { kind: 'dm', discordUserId },
+          message: textMessage(content),
+        },
+      ];
+    });
   });
 };
