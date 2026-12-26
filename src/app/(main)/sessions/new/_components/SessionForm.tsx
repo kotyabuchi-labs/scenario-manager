@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import {
   type FieldErrors,
   FormProvider,
@@ -79,6 +79,7 @@ export const SessionForm = ({
   const { handleSubmit, control, setValue, formState } = formMethod;
 
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const visibilityNoteId = useId();
   // 表示用の情報を保持し、選択の有無と ID は RHF の値で判断する。
   const [scenarioDetails, setScenarioDetails] = useState(initialScenario);
   const [memberUsers, setMemberUsers] = useState(initialMembers);
@@ -193,7 +194,10 @@ export const SessionForm = ({
                       ])
                     }
                   />
-                  <OtherSection id={creationSections.settings.id} />
+                  <OtherSection
+                    id={creationSections.settings.id}
+                    visibilityNoteId={visibilityNoteId}
+                  />
                 </div>
               </ScrollArea>
               <SessionSubmitBar isSubmitting={isSubmitting} />
@@ -202,6 +206,7 @@ export const SessionForm = ({
                 creatorName={creatorName}
                 currentUserId={currentUserId}
                 memberUsers={memberUsers}
+                noteId={visibilityNoteId}
               />
             </form>
           </div>

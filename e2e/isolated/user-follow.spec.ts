@@ -35,7 +35,7 @@ test(
       await form
         .getByRole('textbox', { name: /募集文/ })
         .fill('いつもの面子で遊びます。');
-      await form.getByText('フォロワー限定公開', { exact: true }).click();
+      await form.getByText('フォロワーのみ', { exact: true }).click();
       await detail.saveSection(form);
     });
 

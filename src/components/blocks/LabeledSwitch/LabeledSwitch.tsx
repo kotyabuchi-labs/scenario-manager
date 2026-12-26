@@ -15,7 +15,6 @@ type LabeledSwitchProps = {
   checked: boolean;
   onCheckedChange: NonNullable<SwitchProps['onCheckedChange']>;
   disabled?: boolean;
-  appearance?: 'default' | 'setting';
 };
 
 /** 名前と補足を表示するオン・オフのスイッチ。 */
@@ -25,7 +24,6 @@ export const LabeledSwitch = ({
   checked,
   onCheckedChange,
   disabled = false,
-  appearance = 'default',
 }: LabeledSwitchProps) => {
   const labelId = useId();
   const inputId = `${labelId}-input`;
@@ -41,17 +39,11 @@ export const LabeledSwitch = ({
         className={styles.labeledSwitch_text}
         data-disabled={disabled || undefined}
       >
-        <span
-          id={labelId}
-          className={styles.labeledSwitch_label({ appearance })}
-        >
+        <span id={labelId} className={styles.labeledSwitch_label}>
           {label}
         </span>
         {descriptionId ? (
-          <span
-            id={descriptionId}
-            className={styles.labeledSwitch_description({ appearance })}
-          >
+          <span id={descriptionId} className={styles.labeledSwitch_description}>
             {description}
           </span>
         ) : null}

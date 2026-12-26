@@ -149,6 +149,21 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-search-following': { outsider: 'outsider' },
   'session-access-followers': { outsider: 'outsider' },
   'session-access-follower-notice': { outsider: 'outsider' },
+  'session-access-link-only-enumerate': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'session-access-link-only-open': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'session-access-link-only-completed': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'session-access-link-only-apply': { outsider: 'outsider' },
+  'session-access-link-only-notice': { outsider: 'outsider' },
+  'session-access-link-only-noindex': { anonymous: 'anonymous' },
   'session-access-not-found': { anonymous: 'anonymous', outsider: 'outsider' },
   'session-access-search': {
     'creator-only': 'creator-only',

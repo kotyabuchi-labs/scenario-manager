@@ -36,7 +36,7 @@ describe('基本情報の公開範囲', () => {
       ['シナリオ', '深淵の呼び声'],
       ['システム', 'クトゥルフ神話TRPG'],
       ['最大人数', '5人（PL）'],
-      ['公開範囲', '公開'],
+      ['公開範囲', '全体公開'],
       ['GM', 'GM太郎'],
       ['作成日', '2026年2月1日'],
     ]);
@@ -70,23 +70,21 @@ describe('基本情報の公開範囲', () => {
     ).toHaveTextContent('制限なし');
   });
 
-  it('公開とフォロワー限定公開をそれぞれ表示する', () => {
-    const { rerender } = render(<BasicInfoSection session={mockSession} />);
-    expect(screen.getByText('公開', { selector: 'dd' })).toBeVisible();
-
-    rerender(
-      <BasicInfoSection
-        session={{ ...mockSession, visibility: 'FOLLOWERS_ONLY' }}
-      />,
-    );
-    expect(screen.getByText('公開範囲')).toBeVisible();
-    expect(screen.getByText('フォロワー限定公開')).toBeVisible();
+  it.each([
+    ['PUBLIC', '全体公開'],
+    ['FOLLOWERS_ONLY', 'フォロワーのみ'],
+    ['LINK_ONLY', 'URLを知っている人だけ'],
+  ] as const)('公開範囲が %s なら「%s」と表示する', (visibility, label) => {
+    render(<BasicInfoSection session={{ ...mockSession, visibility }} />);
+    expect(
+      screen.getByText('公開範囲', { selector: 'dt' }).nextElementSibling,
+    ).toHaveTextContent(label);
   });
 
   it.each([
-    ['PUBLIC', 'FOLLOWERS_ONLY', false],
-    ['FOLLOWERS_ONLY', 'PUBLIC', true],
-  ] as const)('公開範囲を %s から %s に切り替えて保存できる', async (before, after, initiallyChecked) => {
+    ['PUBLIC', 'LINK_ONLY', '全体公開', 'URLを知っている人だけ'],
+    ['LINK_ONLY', 'PUBLIC', 'URLを知っている人だけ', '全体公開'],
+  ] as const)('公開範囲を %s から %s に変えて保存できる', async (before, after, beforeLabel, afterLabel) => {
     vi.mocked(updateBasicInfoAction).mockResolvedValue(ok(undefined));
     const user = userEvent.setup();
     render(
@@ -97,15 +95,8 @@ describe('基本情報の公開範囲', () => {
     );
 
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
-    const visibility = screen.getByRole('switch', {
-      name: 'フォロワー限定公開',
-    });
-    expect(visibility).toHaveProperty('checked', initiallyChecked);
-    expect(visibility).toHaveAccessibleDescription(
-      'フォロワー限定に切り替えると非フォロワーには表示されません',
-    );
-    await user.click(visibility);
-    expect(visibility).toHaveProperty('checked', !initiallyChecked);
+    expect(screen.getByRole('radio', { name: beforeLabel })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: afterLabel }));
     await user.click(screen.getByRole('button', { name: '保存' }));
 
     await waitFor(() =>
@@ -117,6 +108,18 @@ describe('基本情報の公開範囲', () => {
     );
   });
 
+  it('選んだ公開範囲の見え方が、入力欄の説明として読み上げられる', async () => {
+    const user = userEvent.setup();
+    render(<BasicInfoSection session={mockSession} showEditButton />);
+    await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
+    await user.click(
+      screen.getByRole('radio', { name: 'URLを知っている人だけ' }),
+    );
+    expect(
+      screen.getByRole('radiogroup', { name: '公開範囲' }),
+    ).toHaveAccessibleDescription('募集の一覧や検索には表示されません。');
+  });
+
   it('保存に失敗すると公開範囲が戻り、エラーが表示される', async () => {
     vi.mocked(updateBasicInfoAction).mockResolvedValue(
       err({ message: '基本情報の更新に失敗しました' }),
@@ -125,16 +128,15 @@ describe('基本情報の公開範囲', () => {
     render(<BasicInfoSection session={mockSession} showEditButton />);
 
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
-    const visibility = screen.getByRole('switch', {
-      name: 'フォロワー限定公開',
-    });
-    await user.click(visibility);
-    expect(visibility).toBeChecked();
+    const choice = screen.getByRole('radio', { name: 'フォロワーのみ' });
+    await user.click(choice);
+    expect(choice).toBeChecked();
     await user.click(screen.getByRole('button', { name: '保存' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '基本情報の更新に失敗しました',
     );
-    expect(visibility).not.toBeChecked();
+    await waitFor(() => expect(choice).not.toBeChecked());
+    expect(screen.getByRole('radio', { name: '全体公開' })).toBeChecked();
   });
 });

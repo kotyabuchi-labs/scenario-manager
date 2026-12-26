@@ -11,6 +11,8 @@ export const settingSurface = css({
   _hover: { bg: 'bg.frame' },
 });
 
+export const visibilityField = css({ p: '3' });
+
 export const settingRow = css({
   display: 'flex',
   justifyContent: 'space-between',

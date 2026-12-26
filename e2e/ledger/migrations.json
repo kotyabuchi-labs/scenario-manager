@@ -2485,6 +2485,51 @@
           "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
         }
       ]
+    },
+    {
+      "base": "03187ddfba099f87d6066ea122ef2b1480f92263",
+      "policy": [
+        {
+          "deltaId": "19c20f7e0de92144dff5d3faf1f792b3575af88aff6fe64634a1523b5368aae8",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、3択の選び方と説明の変化を確かめている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.choices"
+        },
+        {
+          "deltaId": "3113113d5fb578976667e675953e6d36c337fb78e237ae2a9bbd28ef4ade655e",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、選んだ範囲でプレビューの説明が変わることを確かめている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.choices"
+        },
+        {
+          "deltaId": "311ee768e2a795221f972ab50a8d12100ce92e2a7d8903035cb3edd1bd638316",
+          "reason": "URL を知っている人だけの募集を URL から開いたときの表示を足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.access.link-only-page"
+        },
+        {
+          "deltaId": "73dcd91973db9b80a2442b14ba5e848ad0ea18a9b55a43a61b2ebba2ed23eec6",
+          "reason": "公開範囲を変えたあとに一覧に出ることを足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.changed"
+        },
+        {
+          "deltaId": "ae317700b2c9846089b6cbfa9ea12d1556c489cb75325285526536f09695ed5b",
+          "reason": "URL を知っている人だけのセッションを読める範囲を足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.access.link-only-open"
+        },
+        {
+          "deltaId": "dc0f7575726c109629fb31cdeab9e46aad73244f996fb303bb481f8cf776d4c7",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-detail-dialog-stories.json#surface:05df24ed43254d84192b5120d9b92d50f2a541171251a84ac9d76931a8a3c0fc"
+        },
+        {
+          "deltaId": "e0195d29472ae888dea66069745e0b403e31c90552b3ebb26ed453e64f8405a7",
+          "reason": "URL を知っている人だけの募集への申請を足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.access.link-only-apply"
+        },
+        {
+          "deltaId": "ef88b95b6038262388b999477437a54c5c2f9a4463a398c0cd28d9c52c170a58",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-new-form-stories.json#surface:095ebf1ae110e0457c562c46af7769abbeed38c24bf8cbbdb09c6c15ec1c3ca1"
+        }
+      ]
     }
   ]
 }

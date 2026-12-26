@@ -75,13 +75,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:f2358b16deee83d49e25e3fed89ab90ab03aa7a05c58530e3df7107ecb66292b",
+    "target": "surface:05df24ed43254d84192b5120d9b92d50f2a541171251a84ac9d76931a8a3c0fc",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの主催者のセッション詳細Storyで基本情報の編集を開き、「フォロワー限定公開」をキーボードで切り替えるとオンとオフが入れ替わる。",
+        "expectation": "1920pxの主催者のセッション詳細Storyで基本情報の編集を開き、公開範囲の「フォロワーのみ」を押し、下の矢印キーで「URLを知っている人だけ」に移ると、選んだ範囲の見え方の説明が変わる。",
         "basis": [
           "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
           ".storybook/tests/session-detail-dialogs.spec.ts"

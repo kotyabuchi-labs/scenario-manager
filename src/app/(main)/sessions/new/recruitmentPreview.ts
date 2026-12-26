@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { SESSION_VISIBILITY_NOTES } from '@/components/blocks/SessionVisibilityField';
 import {
   ParticipantTypes,
   SessionPhases,
@@ -94,4 +95,23 @@ export const toRecruitmentPreview = (
     isBeginnerFriendly: values.isBeginnerFriendly ?? false,
     visibility: values.visibility ?? SessionVisibilities.PUBLIC.value,
   };
+};
+
+/**
+ * 見え方の下に添える説明。募集一覧に出る公開範囲でシナリオが未定なら、出る条件も伝える。
+ */
+export const getRecruitmentPreviewNote = (
+  visibility: SessionFormInput['visibility'],
+  hasScenario: boolean,
+): string => {
+  const note =
+    SESSION_VISIBILITY_NOTES[visibility ?? SessionVisibilities.PUBLIC.value];
+  if (visibility === SessionVisibilities.LINK_ONLY.value) {
+    return `${note}作成したあとに、URLを送ってメンバーを誘えます。`;
+  }
+  if (hasScenario) return note;
+  const listed = 'シナリオを設定すると募集一覧に表示されます。';
+  return visibility === SessionVisibilities.FOLLOWERS_ONLY.value
+    ? `${note}${listed}`
+    : listed;
 };

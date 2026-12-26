@@ -226,7 +226,9 @@ describe('Modal', () => {
       finalFocus: () => screen.getByRole('button', { name: '戻り先' }),
       outside: <button type="button">戻り先</button>,
     });
-    await screen.findByRole('dialog');
+    // 開いた直後はまだ Escape を受け取らないので、中にフォーカスが移るまで待つ
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
     await user.keyboard('{Escape}');
 
     await waitFor(() =>

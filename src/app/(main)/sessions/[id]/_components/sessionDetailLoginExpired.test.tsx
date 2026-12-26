@@ -134,9 +134,7 @@ const forms: Form[] = [
     fill: async (user) => {
       await user.click(button('基本情報を編集'));
       await rewrite(user, /セッション名/, '雪の館');
-      await user.click(
-        screen.getByRole('switch', { name: 'フォロワー限定公開' }),
-      );
+      await user.click(screen.getByRole('radio', { name: 'フォロワーのみ' }));
       await user.click(button('シナリオを解除'));
     },
     submit: '保存',
@@ -144,7 +142,7 @@ const forms: Form[] = [
     expectInput: () => {
       expect(field(/セッション名/)).toHaveValue('雪の館');
       expect(
-        screen.getByRole('switch', { name: 'フォロワー限定公開' }),
+        screen.getByRole('radio', { name: 'フォロワーのみ' }),
       ).toBeChecked();
       expect(region('基本情報').getByText('シナリオ未設定')).toBeVisible();
     },

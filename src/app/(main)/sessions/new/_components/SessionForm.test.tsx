@@ -175,19 +175,6 @@ describe('SessionForm', () => {
       expect(checkbox).toBeChecked();
     });
 
-    it('FORM-05: 公開範囲を選択できる', async () => {
-      const user = userEvent.setup();
-      render(<Default />);
-
-      const followersSwitch = screen.getByRole('switch', {
-        name: /フォロワー限定公開/i,
-      });
-      expect(followersSwitch).not.toBeChecked();
-
-      await user.click(followersSwitch);
-      expect(followersSwitch).toBeChecked();
-    });
-
     it('FORM-06: 送信ボタンクリックでフォーム送信', async () => {
       const user = userEvent.setup();
       const handleSubmit = vi.fn();

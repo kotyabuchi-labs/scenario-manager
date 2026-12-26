@@ -17,6 +17,9 @@ import { ScheduleConfirmPage } from '../pages/schedule-confirm-page';
 import { SessionDetailPage } from '../pages/session-detail-page';
 import { SessionsPage } from '../pages/sessions-page';
 import { SignupDialog } from '../pages/signup-dialog';
+import { UserPage } from '../pages/user-page';
+
+import type { Page } from '@playwright/test';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
 
@@ -417,6 +420,112 @@ test(
       });
       await expect(card).toContainText(message);
       await expect(new ApplicationsPage(gm).applicationCards).toHaveCount(1);
+    });
+  },
+);
+
+test(
+  'URLを知っている人だけの募集は、一覧に出ずに URL から開いて申請でき、全体公開に変えると一覧に出る',
+  {
+    tag: [
+      '@case:session-journey-link-only',
+      '@variant:link-only',
+      '@binding:main',
+    ],
+  },
+  async ({ sessionJourneyFixture, asActor, actors, page: visitor }) => {
+    test.setTimeout(180_000);
+    const { scenarioId, scenarioName } = sessionJourneyFixture;
+    const creatorId = actors['creator-only'].identity.appUserId;
+    const sessionName = `身内の卓 ${scenarioId}`;
+    const gmContext = await asActor('creator-only');
+    await gmContext.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const gm = await gmContext.newPage();
+    const pl = await (await asActor('applicant')).newPage();
+    const gmDetail = new SessionDetailPage(gm);
+    const visitorRecruitment = new SessionsPage(visitor);
+    let sessionId = '';
+    let url = '';
+
+    /** 募集の一覧・シナリオの詳細・主催者のページに、この募集が出るか */
+    const expectListed = async (page: Page, isListed: boolean) => {
+      const recruitments = new SessionsPage(page);
+      await recruitments.goto();
+      await recruitments.search(sessionName);
+      await expect(recruitments.resultCount).toHaveText(
+        isListed ? '1件' : '0件',
+      );
+      const link = page.getByRole('link', { name: sessionName });
+      const scenario = new ScenarioDetailPage(page);
+      await scenario.goto(scenarioId);
+      await expect(scenario.title).toHaveText(scenarioName);
+      await expect(link).toHaveCount(isListed ? 1 : 0);
+      await new UserPage(page).goto(creatorId);
+      const hosted = page.getByRole('region', { name: /主催中の募集/ });
+      if (isListed) await expect(hosted.getByRole('link')).toHaveCount(1);
+      else
+        await expect(
+          hosted.getByText('主催中の募集はありません', { exact: true }),
+        ).toBeVisible();
+    };
+    /** 未ログインの人が募集の URL を開いたときに、詳細に出る文 */
+    const readAsVisitor = async () => {
+      await visitor.goto(url);
+      await expect(
+        visitorRecruitment.detailPane.getByRole('heading', { level: 1 }),
+      ).toHaveText(sessionName);
+      return visitorRecruitment.detailPane.innerText();
+    };
+
+    await test.step('GMが「URLを知っている人だけ」で募集を出し、URL をコピーする', async () => {
+      sessionId = await publishRecruitment(gm, {
+        sessionName,
+        scenario: { id: scenarioId, name: scenarioName },
+        visibility: 'URLを知っている人だけ',
+      });
+      await expect(gmDetail.visibility).toHaveText('URLを知っている人だけ');
+      await gmDetail.copyUrlButton.click();
+      await expect(
+        gmDetail.basicInfoSection.getByText('コピーしました', { exact: true }),
+      ).toBeVisible();
+      url = await gm.evaluate(() => navigator.clipboard.readText());
+      expect(new URL(url).pathname).toBe(`/recruitments/${sessionId}`);
+    });
+
+    await test.step('関係者でない人には、どの一覧にも出ない', async () => {
+      await expectListed(visitor, false);
+      await expectListed(pl, false);
+    });
+
+    await test.step('URL を受け取ったPLが、開いて参加を申請する', async () => {
+      await pl.goto(url);
+      const recruitments = new SessionsPage(pl);
+      await expect(recruitments.recruitmentApplyHeading).toBeVisible();
+      await recruitments.applyAsPlayer('URLを受け取りました');
+    });
+
+    /** GMが基本情報の編集で公開範囲を変え、再読み込みしても残っていることを確かめる */
+    const changeVisibility = async (label: string) => {
+      await gmDetail.goto(sessionId);
+      await gmDetail.editButton.click();
+      const form = gmDetail.basicInfoSection;
+      await form.getByText(label, { exact: true }).click();
+      await gmDetail.saveSection(form);
+      await gm.reload();
+      await expect(gmDetail.visibility).toHaveText(label);
+    };
+
+    let publicText = '';
+    await test.step('GMが全体公開に変えると、どの一覧にも出る', async () => {
+      await changeVisibility('全体公開');
+      await expectListed(visitor, true);
+      publicText = await readAsVisitor();
+    });
+
+    await test.step('「URLを知っている人だけ」に戻すと、一覧から消え、URL からは全体公開と同じ内容で開ける', async () => {
+      await changeVisibility('URLを知っている人だけ');
+      await expectListed(visitor, false);
+      expect(await readAsVisitor()).toBe(publicText);
     });
   },
 );

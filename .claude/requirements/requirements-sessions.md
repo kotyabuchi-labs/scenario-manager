@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: なし
+- 関連する計画: [session-visibility](../../docs/plans/session-visibility.md)
 
 ## 1. 目的
 
@@ -88,15 +88,19 @@
   statement: フォローをやめた利用者が、関係者でないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.link-only-open
   kind: authorization
-  status: planned
-  statement: URL を知っている人だけのセッションは、そのセッションの ID を指定すれば、未ログインの利用者も1件だけ読み出せる
+  status: active
+  statement: 完了していない、URL を知っている人だけのセッションは、そのセッションの ID を指定すれば、未ログインの利用者も1件だけ読み出せる
+- id: sessions.access.link-only-completed-denied
+  kind: authorization
+  status: active
+  statement: 関係者でない利用者（未ログインを含む）が、完了した URL を知っている人だけのセッションを、ID を指定して読み出しても1件も返らない
 - id: sessions.access.link-only-enumerate-denied
   kind: authorization
-  status: planned
+  status: active
   statement: 関係者でない利用者（未ログインを含む）が、ID を指定せずにセッション・参加者・リンクを読み出しても、URL を知っている人だけのセッションのものは1件も返らない
 - id: sessions.access.link-only-apply
   kind: authorization
-  status: planned
+  status: active
   statement: ログイン済みの利用者は、URL を知っている人だけのセッションの ID を指定して参加を申請できる
 - id: sessions.invite.not-organizer-denied
   kind: authorization
@@ -104,15 +108,15 @@
   statement: 作成者でも GM でもない利用者が、招待を送る操作を実行すると「この操作を行う権限がありません」のエラーになり、通知は届かない
 - id: sessions.access.link-only-page
   kind: behavior
-  status: planned
-  statement: 未ログインの利用者が、URL を知っている人だけのセッションの募集の詳細の URL を開くと、全体公開の募集と同じ内容が表示される
+  status: active
+  statement: 未ログインの利用者が、URL を知っている人だけの募集中のセッションの募集の詳細の URL を開くと、全体公開の募集と同じ内容が表示される
 - id: sessions.access.link-only-unlisted
   kind: behavior
-  status: planned
+  status: active
   statement: URL を知っている人だけのセッションは、募集の一覧・シナリオの詳細・ほかの利用者のページのどれにも、関係者でない利用者には出ない
 - id: sessions.access.link-only-noindex
   kind: behavior
-  status: planned
+  status: active
   statement: URL を知っている人だけのセッションのページは、検索エンジンに載せないよう指定されている
 ```
 
@@ -143,23 +147,23 @@
 ```criteria
 - id: sessions.visibility.choices
   kind: behavior
-  status: planned
+  status: active
   statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、「フォロワーのみ」を選ぶと GM のフォロワーだけが見られること、「URLを知っている人だけ」を選ぶと募集の一覧や検索に出ないことが、保存や作成のボタンの近くか見え方の欄に表示される
 - id: sessions.visibility.default
   kind: behavior
-  status: planned
+  status: active
   statement: セッションの作成画面を開くと、公開範囲は「全体公開」が選ばれている
 - id: sessions.visibility.created
   kind: behavior
-  status: planned
+  status: active
   statement: 主催者が公開範囲を選んでセッションを作成すると、詳細の基本情報に選んだ公開範囲が表示される
 - id: sessions.visibility.changed
   kind: behavior
-  status: planned
+  status: active
   statement: 主催者が基本情報の編集で公開範囲を変えて保存すると、再読み込みしても変えた公開範囲が表示される
 - id: sessions.visibility.copy-link
   kind: behavior
-  status: planned
+  status: active
   statement: 主催者が URL を知っている人だけの募集中のセッションの詳細を開くと、募集の URL をコピーするボタンが表示され、押すと募集の詳細の URL がクリップボードに入り、コピーしたことが表示される
 ```
 
@@ -213,7 +217,7 @@
 
 エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
-限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-unrelated-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
+フォロワーのみのセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-unrelated-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
 
 見られないセッションの表示は `sessions.access.followers-only-unrelated-not-found`。
 
@@ -276,6 +280,12 @@
   reason: 一覧の画面から外すだけでは、API を直接呼べばまとめて読み出せる
   rejected:
     - 画面の一覧から外すだけにする: URL を知らない人にも読める
+- id: sessions.decision.access-link-only-completed
+  status: accepted
+  decision: URL を知っている人だけのセッションは、完了したら、関係者（作成者・GM・参加者）だけが読み出せる
+  reason: 完了したセッションにはレビューを結び付けられ、誰でも読めるレビューの表からセッションの ID が分かる。ID を知っていることを、URL を受け取ったことの証拠にできなくなる
+  rejected:
+    - レビューの表からセッションの ID を読めなくする: レビューの画面が列をまとめて読んでいて、2回のリリースに分けないと本番のレビューが開けなくなる
 - id: sessions.decision.access-db-enforced
   status: accepted
   decision: 公開範囲は DB の読み出しの権限（行の単位）で守り、画面の側でも同じ条件で見つからないとして扱う。セッションに付く参加者とリンクも、セッションを読み出せる人にだけ返す（リンクはさらに、主催者と参加が確定した人に限る。sessions.decision.detail-links-members-only）。参加の申請も、セッションを読み出せる人だけができる
