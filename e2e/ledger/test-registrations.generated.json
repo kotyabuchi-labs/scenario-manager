@@ -7588,6 +7588,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/login-progress.spec.ts",
+      "titlePath": [
+        "ログイン中は後ろの画面を押せず、「キャンセル」かEscapeで元の画面に戻れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/login-progress.spec.ts\",[\"ログイン中は後ろの画面を押せず、「キャンセル」かEscapeで元の画面に戻れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f9c9782398b3724b65a08f2332d3c7a072c17e0f3b01ca00b1a4a14af93423dc",
+      "serialGroup": null,
+      "caseId": "storybook-login-progress-cancel",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/notification-bell.spec.ts",
       "titlePath": [
         "スマホの幅ではベルから通知の画面へ移る（390px）"

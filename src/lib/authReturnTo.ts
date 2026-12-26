@@ -3,6 +3,12 @@ export const AUTH_RETURN_TO_KEY = 'scenario-manager:auth-return-to';
 /** 認証を始めた画面。キャンセル・失敗したときに戻る */
 export const AUTH_STARTED_AT_KEY = 'scenario-manager:auth-started-at';
 
+/** 始めた認証の行き先と戻り先を忘れる。終えた・やめた認証を、次のログインで使わないため */
+export const clearAuthReturnTo = () => {
+  window.sessionStorage.removeItem(AUTH_STARTED_AT_KEY);
+  window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+};
+
 /** 認証後の遷移先をアプリ内の相対パスに限定する。 */
 export const normalizeAuthReturnTo = (value: string | null | undefined) => {
   if (
