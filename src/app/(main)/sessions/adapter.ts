@@ -18,9 +18,10 @@ import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,
+  getConfirmedTimeBlocks,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
-import { quoteFilterValue } from '@/lib/supabase/filterValue';
+import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -92,7 +93,7 @@ export const searchPublicSessions = async (
           system:scenario_systems!inner(name, color)
         ),
         keyword_scenario:scenarios(),
-        keeper_participant:session_participants()
+        keeper_participant:session_participants(user_id)
       ` as const,
         { count: 'exact' },
       )
@@ -126,12 +127,7 @@ export const searchPublicSessions = async (
     }
 
     if (hasKeyword) {
-      // PostgREST は ilike の * もワイルドカードにするため、* を含む語は正規表現でリテラル検索する。
-      const hasAsterisk = keyword.includes('*');
-      const operator = hasAsterisk ? 'imatch' : 'ilike';
-      const pattern = hasAsterisk
-        ? keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        : `%${keyword.replace(/[\\%_]/g, '\\$&')}%`;
+      const { operator, pattern } = containsFilter(keyword);
       // or() の引用符内で、パターンのバックスラッシュと引用符を保持する。
       const quotedPattern = quoteFilterValue(pattern);
 
@@ -241,8 +237,10 @@ export const searchPublicSessions = async (
         systemName: scenario?.system?.name ?? '',
         systemColor: scenario?.system?.color ?? null,
         scheduleDate: session.schedule_date ?? null,
-        scheduleTimeBlocks:
+        scheduleTimeBlocks: getConfirmedTimeBlocks(
+          session.schedule_phase,
           blocksResult.data.get(session.game_session_id) ?? [],
+        ),
         schedulePhase: session.schedule_phase ?? null,
         creatorName: session.creator?.nickname ?? null,
         isKeeperUndecided: !keeperSessionIds.has(session.game_session_id),
@@ -626,7 +624,10 @@ export const getUpcomingSessions = async (
       const management = managedRoles.get(gameSessionId);
       const card = {
         ...session,
-        scheduleTimeBlocks: blocksResult.data.get(gameSessionId) ?? [],
+        scheduleTimeBlocks: getConfirmedTimeBlocks(
+          session.schedulePhase,
+          blocksResult.data.get(gameSessionId) ?? [],
+        ),
         myRole: management?.isKeeper
           ? ParticipantTypes.KEEPER.value
           : (membership?.participant_type ?? null),

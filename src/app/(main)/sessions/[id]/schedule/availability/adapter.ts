@@ -75,7 +75,7 @@ export const getAvailabilityWorkspaceData = async (
     const { data: session, error: sessionError } = await supabase
       .from('game_sessions')
       .select(
-        'game_session_id, session_name, created_by_id, scenario:scenarios(min_playtime)',
+        'game_session_id, session_name, created_by_id, rescheduled_at, scenario:scenarios(min_playtime)',
       )
       .eq('game_session_id', sessionId)
       .maybeSingle();
@@ -210,6 +210,7 @@ export const getAvailabilityWorkspaceData = async (
       sessionId: session.game_session_id,
       sessionName: session.session_name,
       minPlaytimeMinutes,
+      isRescheduling: !isNil(session.rescheduled_at),
       currentUserId,
       members,
       myAvailabilityTimeBlocks,

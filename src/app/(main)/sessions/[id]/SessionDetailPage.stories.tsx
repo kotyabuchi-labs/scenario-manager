@@ -1,11 +1,15 @@
 import { isNil } from 'ramda';
-import { expect, fn, mocked, within } from 'storybook/test';
+import { expect, mocked, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
 import { LoginPrompt } from '../_components/LoginPrompt';
 import { SessionsBrowse } from '../_components/SessionsBrowse';
 import ErrorPage from '../error';
+import { searchUsersAction } from '../memberSearch/actions';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../memberSearch/messages';
+import { searchScenariosForSessionAction } from '../new/actions';
+import { SCENARIO_SEARCH_FAILED_MESSAGE } from '../new/searchFailedMessages';
 import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
 import contentMeta, {
@@ -23,8 +27,10 @@ import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
 import {
   cancelApplicationAction,
   deleteLinkAction,
+  rescheduleSessionAction,
   updateSessionPhaseAction,
 } from './actions';
+import { RESCHEDULE_FAILED_MESSAGE } from './messages';
 
 import { err } from '@/types/result';
 
@@ -122,7 +128,11 @@ export const AsParticipantWithoutSheet: Story = {
       ...meta.args.session,
       ...ParticipantContent.args?.session,
       participants: (ParticipantContent.args?.session?.participants ?? []).map(
-        (participant) => ({ ...participant, characterSheetUrl: null }),
+        (participant) => ({
+          ...participant,
+          characterSheetUrl: null,
+          hasCharacterSheet: false,
+        }),
       ),
     },
   },
@@ -171,11 +181,49 @@ export const CancelApplicationFailed: Story = {
     );
   },
 };
+/** 基本情報の編集で、シナリオの検索が最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
+export const ScenarioSearchFailed: Story = {
+  name: 'シナリオの検索に失敗',
+  beforeEach: () => {
+    mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
+      err({ message: SCENARIO_SEARCH_FAILED_MESSAGE }),
+    );
+  },
+};
+/** 参加者の追加で、利用者の検索が最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
+export const MemberSearchFailed: Story = {
+  name: '利用者の検索に失敗',
+  beforeEach: () => {
+    mocked(searchUsersAction).mockResolvedValueOnce(
+      err({ message: MEMBER_SEARCH_FAILED_MESSAGE }),
+    );
+  },
+};
 export const Empty: Story = { ...EmptyContent, name: '空' };
 export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+/** 募集の再開が最初の1回だけ失敗する主催者。閉じて開き直すとエラーが消える。 */
+export const ReopenRecruitingFailed: Story = {
+  ...PreparationContent,
+  name: '募集の再開に失敗',
+  beforeEach: () => {
+    mocked(updateSessionPhaseAction).mockResolvedValueOnce(
+      err({ message: 'フェーズの変更に失敗しました' }),
+    );
+  },
+};
 export const MultipleDates: Story = {
   ...MultipleDatesContent,
   name: '複数日程',
+};
+/** 日程の再調整が最初の1回だけ失敗する主催者。どちらの日程も開始時刻を過ぎている。 */
+export const RescheduleFailed: Story = {
+  ...MultipleDatesContent,
+  name: '日程の再調整に失敗',
+  beforeEach: () => {
+    mocked(rescheduleSessionAction).mockResolvedValueOnce(
+      err({ message: RESCHEDULE_FAILED_MESSAGE }),
+    );
+  },
 };
 export const InProgress: Story = { ...InProgressContent, name: '開催中' };
 export const Completed: Story = { ...CompletedContent, name: '完了' };
@@ -231,7 +279,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      retry={fn()}
+      retry={() => {}}
     />
   ),
 };

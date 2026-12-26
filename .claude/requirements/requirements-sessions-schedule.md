@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: session-availability-confirmation-redesign（6a40b053）
+- 関連する計画: session-availability-confirmation-redesign（6a40b053）、session-reschedule（2b5e9b20）
 
 ## 1. 目的
 
@@ -54,6 +54,10 @@
   kind: authorization
   status: active
   statement: 確定した参加者でも主催者でもない利用者がスケジュールの提出の操作を実行すると「承認済み参加者または主催者のみ提出可能です」のエラーを返し、スケジュールは記録されない
+- id: sessions.schedule.access.reschedule-manager-only
+  kind: authorization
+  status: active
+  statement: 主催者でない利用者が日程の再調整を始める操作を実行すると、DB を直接呼んだ場合も拒否され、日程は確定のまま残る
 - id: sessions.schedule.access.submit-own-only
   kind: authorization
   status: active
@@ -104,7 +108,7 @@
 - 日程の確定画面（`/sessions/[id]/schedule/confirm`）: 提出の状況、日ごとの集計、おすすめ候補、日程の選択と確定、確定し直し
 - おすすめ候補の選び方と並べ方
 - 提出と確定の入力の検証と、失敗したときの表示
-- 確定した日程を調整中に戻して、スケジュールを集め直す流れ（リスケ。planned、#22）
+- 確定した日程を調整中に戻して、スケジュールを集め直す流れ（リスケ。5.6）
 - 提出の期限と、未提出の人へのリマインダー（planned）
 
 ### 範囲外
@@ -129,7 +133,7 @@
 2. 提出の状況と、カレンダーの日ごとの人数を見て、日を選ぶ。その日の時間帯が参加者ごとに並ぶ
 3. おすすめ候補を押して「選択中の日程」に足す。候補に無い時間帯は「日程を追加」から足す
 4. 「日程を確定」を押す。準備中の間は確定画面を開き直し、確定し直せる
-5. （planned）都合が悪くなったら日程を調整中に戻し、参加者に出し直してもらってから確定し直す（リスケ）
+5. 都合が悪くなったら、当日に流れたときも含めて、日程を調整中に戻し、参加者に出し直してもらってから確定し直す（リスケ）
 
 ## 5. 機能要件
 
@@ -183,7 +187,7 @@
 - id: sessions.schedule.submit.leave-guard
   kind: behavior
   status: active
-  statement: 「未保存の変更があります」が表示されている間に提出画面から離れようとすると、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と変更はそのまま残る
+  statement: 「未保存の変更があります」が表示されている間に提出画面から離れようとすると、ログインが切れて入力を残したとき（common.login-expired.leave）を除き、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と変更はそのまま残る
 - id: sessions.schedule.submit.reflected-on-confirm
   kind: behavior
   status: active
@@ -252,7 +256,7 @@
 - id: sessions.schedule.confirm.leave-guard
   kind: behavior
   status: active
-  statement: 「選択中の日程」を変えたまま確定せずに確定画面から離れようとすると、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と選択はそのまま残る
+  statement: 「選択中の日程」を変えたまま確定せずに確定画面から離れようとすると、ログインが切れて入力を残したとき（common.login-expired.leave）を除き、変更を捨てて離れてよいかの確認が表示され、取りやめると画面と選択はそのまま残る
 - id: sessions.schedule.confirm.button-disabled
   kind: behavior
   status: active
@@ -342,21 +346,61 @@
 
 ### 5.6 リスケ（日程の再調整）
 
-確定した日程を調整中に戻して、スケジュールを集め直す流れ。#22 で設計する。再調整の通知は [requirements-notifications.md](requirements-notifications.md) の `notifications.create.schedule-requested-on-reschedule`。
+確定した日程を調整中に戻して、スケジュールを集め直す流れ。開始時刻を過ぎて自動で進行中になったあとも、流れたセッションを延期できる。再調整の通知は [requirements-notifications.md](requirements-notifications.md) の `notifications.create.schedule-requested-on-reschedule`。
 
 ```criteria
 - id: sessions.schedule.reschedule.start
   kind: behavior
-  status: planned
-  statement: 主催者が、確定済みの日程について理由（任意）を添えて再調整を始めると、セッションは日程の調整中に戻り、確定した参加者が提出画面を開けるようになる
+  status: active
+  statement: 主催者が、確定済みの日程について参加者へのメッセージ（任意）を添えて再調整を始めると、セッションは日程の調整中に戻り、確定した参加者が提出画面を開けるようになる
 - id: sessions.schedule.reschedule.keep-submissions
   kind: behavior
-  status: planned
+  status: active
   statement: 再調整を始めても、参加者が前に提出したスケジュールは残り、提出画面を開くと前の時間帯が表示された状態から直せる
 - id: sessions.schedule.reschedule.candidates
   kind: behavior
-  status: planned
+  status: active
   statement: 再調整中に主催者が確定画面を開くと、参加者が出し直したスケジュールからおすすめ候補が作り直され、主催者は日程を確定し直せる
+- id: sessions.schedule.reschedule.reminder-missing
+  kind: behavior
+  status: active
+  statement: 再調整中のセッションの確定した参加者のうち、提出した時間帯がすべて過ぎている人には、スケジュールが未提出の人と同じ催促の Discord の DM が届く
+- id: sessions.schedule.reschedule.home-todo
+  kind: behavior
+  status: active
+  statement: 再調整中のセッションの確定した参加者のうち、提出した時間帯がすべて過ぎている人のホームの「あなたの番」には、スケジュールが未提出の人と同じ提出待ちとしてそのセッションが入る
+- id: sessions.schedule.reschedule.list-action
+  kind: behavior
+  status: active
+  statement: 再調整中のセッションに提出した時間帯がすべて過ぎている参加者・主催者のセッション一覧のカードには、スケジュールが未提出の人と同じ「スケジュールを提出」が表示される
+- id: sessions.schedule.reschedule.reminder-ready
+  kind: behavior
+  status: active
+  statement: 再調整中のセッションの GM に、全員のスケジュールが揃ったことを知らせる Discord の DM が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
+- id: sessions.schedule.reschedule.entry
+  kind: behavior
+  status: active
+  statement: 日程が確定済みの、募集中・準備中・進行中のセッションの詳細では、主催者に「日程を再調整する」が表示される
+- id: sessions.schedule.reschedule.confirm
+  kind: behavior
+  status: active
+  statement: 「日程を再調整する」を押すと、取り消す日程と、任意の「参加者へのメッセージ」の欄と、提出済みのスケジュールを残したまま参加者に見直しを依頼することを示す「日程の再調整」のダイアログが開き、「キャンセル」を押すと日程は確定のまま残る
+- id: sessions.schedule.reschedule.played-choice
+  kind: behavior
+  status: active
+  statement: 開始時刻を過ぎた日程があるセッションで「日程の再調整」のダイアログを開くと、「実際に遊んだ日」に開始時刻を過ぎた日程が並び、残すものを選べる。開いた時点ではどれも選ばれておらず、選ばなかった日程は取り消されることが表示される
+- id: sessions.schedule.reschedule.played-preselected
+  kind: behavior
+  status: active
+  statement: 遊んだ日程を残して再調整を始めたあとに確定画面を開くと、残した日程が「選択中の日程」に選ばれている
+- id: sessions.schedule.reschedule.review-guide
+  kind: behavior
+  status: active
+  statement: 再調整中に、これからの時間帯を提出済みの利用者がスケジュールの提出画面を開くと、日程の再調整中であることと、参加できる日時に変更があれば直して保存することを伝える案内が見出しの横に表示される
+- id: sessions.schedule.reschedule.future-hint
+  kind: behavior
+  status: active
+  statement: 再調整中の提出画面で、前に提出した時間帯がすべて過ぎているときは、新しいスケジュールを追加するよう促す案内が表示される
 ```
 
 ## 6. 業務ルールと不変条件
@@ -366,6 +410,26 @@
   kind: invariant
   status: active
   statement: スケジュールと日程の時間帯は、DB を直接呼んだ場合も含めどの経路から作っても、開始が終了より前で、開始と終了がどちらも30分単位の時刻になる
+- id: sessions.schedule.rule.reschedule-clears-dates
+  kind: invariant
+  status: active
+  statement: 再調整を始めると、遊んだ日程として残したものを除き、確定した日程はすべて無くなる
+- id: sessions.schedule.rule.reschedule-phase
+  kind: invariant
+  status: active
+  statement: 日程の再調整は、日程が確定済みの募集中・準備中・進行中のセッションで受け付け、募集中と準備中のフェーズは変わらず、進行中は準備中に戻る
+- id: sessions.schedule.rule.reschedule-rejected
+  kind: invariant
+  status: active
+  statement: 完了か中止のセッションと、日程が確定していないセッションでの再調整は「今の状態ではこの操作はできません」のエラーになり、日程とフェーズは変わらない
+- id: sessions.schedule.rule.reschedule-no-auto-start
+  kind: invariant
+  status: active
+  statement: 再調整中のセッションは、残した日程の開始時刻が過ぎていても、日程を確定し直すまで進行中にならない
+- id: sessions.schedule.rule.reschedule-atomic
+  kind: invariant
+  status: active
+  statement: 再調整の開始では、日程の取り消し・フェーズの変更・参加者への通知の作成が、すべて成功するか、すべて起きないかのどちらかになる
 - id: sessions.schedule.replace.atomic
   kind: invariant
   status: active
@@ -410,6 +474,7 @@
 | 時間帯の日時 | タイムゾーン付きの日時の形式 | エラーを返し、保存しない |
 | 時間帯の開始と終了 | 開始が終了より前、どちらも30分単位。新しく加える時間帯は、開始が今より後 | エラーを返し、保存しない |
 | 1人のスケジュール | 100件まで、時間帯どうしが重ならない（端が接するのは可） | エラーを返し、保存しない |
+| 再調整のメッセージ | 任意、200文字まで | 「メッセージは200文字以内で入力してください」。再調整を始めない |
 | 確定する日程 | 1件以上20件まで、時間帯どうしが重ならない（端が接するのは可） | エラーを返し、確定しない |
 
 ```criteria
@@ -449,6 +514,10 @@
   kind: constraint
   status: active
   statement: 時間が重なる日程を含めて確定の操作を実行すると「確定日程同士が重複しています」のエラーを返し、確定しない。終わりと始まりが接するだけの日程は重なりとしない
+- id: sessions.schedule.validation.reschedule-reason-max
+  kind: constraint
+  status: active
+  statement: 再調整のメッセージは任意で200文字まで。201文字以上のメッセージを送ると、サーバーが受け付けず、日程は確定のまま残る
 ```
 
 失敗の表示は、利用者が対処できる理由（入力の誤り・権限・フェーズ）はその文言を、DB の読み書きの失敗は固定の文言を出す（`sessions.decision.schedule-error-message`）。
@@ -465,7 +534,7 @@
 - id: sessions.schedule.error.submit-failed
   kind: behavior
   status: active
-  statement: スケジュールの保存に失敗すると「スケジュールを保存できませんでした。」に続けて理由が表示され、保存しようとした時間帯は「あなたのスケジュール」に残り、もう一度保存できる
+  statement: スケジュールの保存にログインが切れていたこと以外の理由で失敗すると「スケジュールを保存できませんでした。」に続けて理由が表示され、保存しようとした時間帯は「あなたのスケジュール」に残り、もう一度保存できる
 - id: sessions.schedule.error.confirm-input-overlap
   kind: behavior
   status: active
@@ -473,7 +542,11 @@
 - id: sessions.schedule.error.confirm-failed
   kind: behavior
   status: active
-  statement: 日程の確定に失敗すると「日程を確定できませんでした。」に続けて理由が表示され、「選択中の日程」は選んだまま残り、もう一度確定できる
+  statement: 日程の確定にログインが切れていたこと以外の理由で失敗すると「日程を確定できませんでした。」に続けて理由が表示され、「選択中の日程」は選んだまま残り、もう一度確定できる
+- id: sessions.schedule.error.reschedule-failed
+  kind: behavior
+  status: active
+  statement: 再調整の開始に失敗すると、確認は開いたまま、メッセージと選んだ日程を保ってエラーを表示し、日程は確定のまま表示される
 - id: sessions.schedule.error.conflict
   kind: behavior
   status: active
@@ -622,6 +695,23 @@
   reason: 時間帯を何件も選んだあとに誤って離れると、選び直す手間が大きい
   rejected:
     - 確認を出さず「未保存の変更があります」の表示だけにする: 表示に気づかずに離れると、入力が黙って消える
+- id: sessions.decision.schedule-reschedule-phase
+  status: accepted
+  decision: 再調整は、募集中・準備中・進行中のどこからでも始められる。進行中から始めると準備中に戻す
+  reason: 2026-12-25 に「準備中だけ」と決めたが、開始時刻を過ぎると自動で進行中になるため、当日に流れたセッションを延期できなかった（Issue 387）。募集中でも、日程を決めて作ったセッションの日が合わなくなることがある
+  rejected:
+    - 準備中だけにする: 当日に流れたセッションは、取り消して作り直すしかない
+    - 進行中のまま日程だけを変える: 参加者がスケジュールを出し直せない
+- id: sessions.decision.schedule-reschedule-clears
+  status: accepted
+  decision: 再調整を始めたら、確定した日程だけを消し、参加者が前に提出したスケジュールは残す。何日かに分けて遊ぶセッションのために、開始時刻を過ぎた日程だけは、主催者が選べば遊んだ日程として残せる。はじめはどれも選ばない。決め直したあとの「日程が決まりました」の通知とタイムラインには、遊んだ日ではなく、新しく決まった日程を出す
+  reason: 前の日程が残ると、カレンダー・リマインダー・自動の進行が、流れた日程で動く（2026-12-25 にユーザーが決めた）。遊んだ日まで消すと、履歴のプレイ時間が合わなくなる
+  rejected:
+    - 過ぎた日程を自動で残す: 流れた当日の日程が、遊んだ日として履歴に残る
+- id: sessions.decision.schedule-reschedule-reason
+  status: accepted
+  decision: 再調整のメッセージは任意で、参加者への通知の2行目に出す
+  reason: 2026-12-25 にユーザーが決めた。通知を開くだけで事情が分かる
 - id: sessions.decision.schedule-error-message
   status: accepted
   decision: 提出と確定の失敗は、利用者が対処できる理由（入力の誤り・権限・セッションの状態）はその文言を、DB の読み書きの失敗は固定の文言を出す

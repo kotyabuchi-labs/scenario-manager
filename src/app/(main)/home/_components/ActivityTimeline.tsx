@@ -72,9 +72,7 @@ const getActivityTabs = (activities: ActivityItem[]) =>
       label,
       content:
         items.length === 0 ? (
-          <p className={styles.activity_empty}>
-            {emptyLabel}アクティビティはありません
-          </p>
+          <p className={styles.activity_empty}>{emptyLabel}動きはありません</p>
         ) : (
           <ol className={styles.activity_list}>
             {items.map((activity) => {

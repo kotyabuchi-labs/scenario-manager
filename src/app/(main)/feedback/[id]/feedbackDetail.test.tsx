@@ -878,15 +878,22 @@ describe('投票の失敗', () => {
   );
 
   it(
-    'ログインの期限が切れていたら「ログインが必要です」と知らせる',
-    { meta: { criteria: ['feedback.vote.error.toast-login'] } },
+    'ログインの期限が切れていたら、投票できなかったことを添えたログインの案内を開き、票を元に戻す',
+    { meta: { criteria: ['common.login-expired.action-prompt'] } },
     async () => {
       const { user } = await openDetail();
       expireSession();
 
       await user.click(voteButton());
 
-      expect(await screen.findByText('ログインが必要です')).toBeVisible();
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、投票できませんでした。ログインしてから、もう一度お試しください。',
+      );
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: '投票する', hidden: true }),
+        ).toHaveAttribute('aria-pressed', 'false'),
+      );
     },
   );
 
@@ -1132,6 +1139,45 @@ describe('コメント', () => {
   );
 
   it(
+    'ログインが切れていたら案内を開き、ログインし直すと書いた内容が戻って送れる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const { user, reload } = await openDetail();
+      const logInAgain = expireSession();
+      await user.type(commentInput(), '切れる前のコメント');
+      await user.click(sendComment());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、コメントを送れませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() =>
+        expect(commentInput()).toHaveValue('切れる前のコメント'),
+      );
+      expect(region('コメント').queryByRole('alert')).toBeNull();
+
+      logInAgain();
+      await reload();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(commentInput()).toHaveValue('切れる前のコメント');
+      await user.click(sendComment());
+      await waitFor(() => expect(comments()).toEqual(['切れる前のコメント']));
+      await reload();
+      expect(commentInput()).toHaveValue('');
+    },
+  );
+
+  it(
     '運営が送ると「運営チーム」のコメントになる',
     { meta: { criteria: ['feedback.comment.moderator-is-official'] } },
     async () => {
@@ -1288,7 +1334,7 @@ describe('自分の投稿の編集', () => {
 
   it(
     '保存に失敗すると、入力を残して知らせ、もう一度保存できる',
-    { meta: { criteria: ['feedback.error.edit-failed'] } },
+    { meta: { criteria: ['feedback.error.edit-failed-named'] } },
     async () => {
       const fail = failWrites('/feedbacks');
       let isDown = true;
@@ -1301,13 +1347,56 @@ describe('自分の投稿の編集', () => {
       await user.click(save);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^更新に失敗しました。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを更新できませんでした。時間をおいてもう一度お試しください。$/,
       );
       expect(title).toHaveValue('開いた声を直す');
 
       isDown = false;
       // 保存中の表示が終わるのを待つ
       await user.click(await dialog.findByRole('button', { name: '更新する' }));
+      expect(
+        await dialog.findByText('フィードバックを更新しました。'),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開き、ログインし直すと直した内容の入ったダイアログが開く',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const { user, reload, title, save } = await openEdit();
+      const logInAgain = expireSession();
+      await user.type(title, 'を直す');
+      await user.click(save);
+
+      const prompt = await screen.findByText(
+        'ログインが切れたため、フィードバックを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      expect(prompt).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(prompt).not.toBeInTheDocument());
+      expect(title).toBeVisible();
+      expect(title).toHaveValue('開いた声を直す');
+
+      logInAgain();
+      await reload();
+      const dialog = within(
+        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
+      );
+      expect(dialog.getByRole('textbox', { name: /タイトル/ })).toHaveValue(
+        '開いた声を直す',
+      );
+      expect(dialog.getByRole('textbox', { name: /詳細/ })).toHaveValue(
+        '元の本文',
+      );
+      await user.click(dialog.getByRole('button', { name: '更新する' }));
       expect(
         await dialog.findByText('フィードバックを更新しました。'),
       ).toBeVisible();
@@ -1418,7 +1507,7 @@ describe('自分の投稿の削除', () => {
 
   it(
     '失敗すると、確認のダイアログに理由を出し、投稿は残る',
-    { meta: { criteria: ['feedback.error.delete-failed'] } },
+    { meta: { criteria: ['feedback.error.delete-failed-named'] } },
     async () => {
       const { user, dialog, input, run, reload } = await openDelete({
         respond: failWrites('/feedbacks'),
@@ -1428,7 +1517,7 @@ describe('自分の投稿の削除', () => {
       await user.click(run);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        '削除に失敗しました。時間をおいて再度お試しください',
+        '投稿を削除できませんでした。時間をおいて再度お試しください',
       );
       await reload();
       expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
@@ -1522,11 +1611,14 @@ describe('運営の管理者設定', () => {
 
   it(
     '保存の成功と失敗のどちらも、割り込まずに読み上げる欄に出す',
-    { meta: { criteria: ['feedback.a11y.admin-result-announced'] } },
+    { meta: { criteria: ['feedback.a11y.admin-result-announced-named'] } },
     async () => {
       const cases = [
         { message: '保存しました' },
-        { message: '保存に失敗しました', respond: failWrites('/feedbacks') },
+        {
+          message: '管理者設定を保存できませんでした',
+          respond: failWrites('/feedbacks'),
+        },
       ];
       await forEachCase(cases, async ({ message, ...options }) => {
         await openDetail(before, { viewer: MODERATOR, ...options });
@@ -1574,15 +1666,57 @@ describe('運営の管理者設定', () => {
   );
 
   it(
-    '失敗すると「保存に失敗しました」と出て、値と詳細の状態が保存前に戻る',
-    { meta: { criteria: ['feedback.error.admin-save-failed'] } },
+    '失敗すると「管理者設定を保存できませんでした」と出て、値と詳細の状態が保存前に戻る',
+    { meta: { criteria: ['feedback.error.admin-save-failed-named'] } },
     async () => {
       await changeAndSave({ respond: failWrites('/feedbacks') });
 
       expect(
-        await region('管理者設定').findByText('保存に失敗しました'),
+        await region('管理者設定').findByText(
+          '管理者設定を保存できませんでした',
+        ),
       ).toBeVisible();
       await waitFor(() => expectShown('新規', '低', '前のメモ'));
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開き、ログインし直すと変えた内容が戻って保存できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      const { user, reload } = await openDetail(before, { viewer: MODERATOR });
+      const logInAgain = expireSession();
+      await user.click(choice('ステータスを変更', '対応中'));
+      await user.click(choice('優先度', '高'));
+      await user.type(note(), 'の続き');
+      await user.click(saveButton());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、管理者設定を保存できませんでした。入力した内容は残っています。',
+      );
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(note()).toHaveValue('前のメモの続き');
+      // 詳細の表示は、保存できていないので保存前に戻る
+      expect(currentStep()).toHaveTextContent('新規');
+
+      logInAgain();
+      await reload();
+      await waitFor(() => expect(note()).toHaveValue('前のメモの続き'));
+      expect(choice('ステータスを変更', '対応中')).toBeChecked();
+      await user.click(saveButton());
+      expect(
+        await region('管理者設定').findByText('保存しました'),
+      ).toBeVisible();
+      await reload();
+      expectShown('対応中', '高', '前のメモの続き');
     },
   );
 });

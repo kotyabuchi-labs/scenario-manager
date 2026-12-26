@@ -8,6 +8,7 @@ import { FeedbackDetail } from './FeedbackDetail';
 
 import { err, ok } from '@/types/result';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateStatusAction: vi.fn() }));
 vi.mock('../../hooks/useVoteToggle', () => ({
   useVoteToggle: () => ({
@@ -239,7 +240,7 @@ describe('フィードバック詳細の管理者設定', () => {
   it('保存に失敗すると通知し、表示とフォームを保存前に戻す', async () => {
     const user = userEvent.setup();
     vi.mocked(updateStatusAction).mockResolvedValue(
-      err(new Error('更新に失敗')),
+      err({ message: '更新に失敗' }),
     );
     render(detail(true, feedback));
     const admin = within(getAdminSection());
@@ -251,10 +252,9 @@ describe('フィードバック詳細の管理者設定', () => {
     await user.type(note, '保存に失敗するメモ');
     await user.click(admin.getByRole('button', { name: /^保存$/ }));
 
-    expect(await admin.findByText('保存に失敗しました')).toHaveAttribute(
-      'aria-live',
-      'polite',
-    );
+    expect(
+      await admin.findByText('管理者設定を保存できませんでした'),
+    ).toHaveAttribute('aria-live', 'polite');
     expect(admin.queryByText('保存しました')).not.toBeInTheDocument();
     await waitFor(() => expect(getCurrentStep()).toHaveTextContent('対応予定'));
     expect(admin.getByRole('radio', { name: /^対応予定$/ })).toHaveAttribute(

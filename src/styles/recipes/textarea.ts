@@ -52,7 +52,7 @@ export const textarea = defineRecipe({
       true: {
         bg: 'bg.error',
         outline: 'errorRing',
-        _focus: { bg: 'bg.cardHover', outline: 'errorRing' },
+        _focusVisible: { bg: 'bg.cardHover', outline: 'errorRing' },
       },
     },
     /** 最小高さと余白の段。角丸は全サイズで共通。 */
@@ -71,6 +71,22 @@ export const textarea = defineRecipe({
         px: '4',
         py: '4',
         minH: '40',
+      },
+    },
+    /**
+     * 4行を最小に、入力した行より1行多い高さまで自動で伸びる（余白は size md が前提）。
+     * field-sizing が無いブラウザでは rows の高さのままで、手で広げられる。
+     */
+    autoGrow: {
+      true: {
+        '@supports (field-sizing: content)': {
+          fieldSizing: 'content',
+          resize: 'none',
+          // 4行分と上下の余白、線の太さ
+          minH: '[calc(4lh + {spacing.6} + 2px)]',
+          // 下の余白を1行分増やして、入力中の行の下に常に空きを残す
+          pb: '[calc({spacing.3} + 1lh)]',
+        },
       },
     },
   },

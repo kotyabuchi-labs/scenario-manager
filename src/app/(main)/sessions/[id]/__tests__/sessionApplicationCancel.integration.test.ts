@@ -60,7 +60,7 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
           );
           expect(result.success).toBe(true);
 
-          const saved = await snapshot('applicant');
+          const saved = await snapshot();
           const remaining = initial.participants.filter(
             (row) => row.user_id !== applicantId,
           );
@@ -164,7 +164,7 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
             success: false,
             error: { message: issue.message },
           });
-          expect(await snapshot('applicant')).toEqual(initial);
+          expect(await snapshot()).toEqual(initial);
           expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, TARGET, 'validation');
         },

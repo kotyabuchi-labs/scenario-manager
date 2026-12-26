@@ -2,7 +2,7 @@
 
 - 状態: 検討中
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: profile-mock-redesign（9934d3bf）、session-history-mock-redesign（2cea1c3b）
+- 関連する計画: profile-mock-redesign（9934d3bf）、session-history-mock-redesign（2cea1c3b）、scenario-review-post（fa4e55bf）
 
 ## 1. 目的
 
@@ -41,6 +41,10 @@
   kind: authorization
   status: active
   statement: ログイン済みの利用者が、他の利用者のレビューを編集または削除しようとすると、DB を直接呼んだ場合も拒否され、そのレビューは変わらない
+- id: scenarios.review.access.session-link
+  kind: authorization
+  status: active
+  statement: レビューに結び付けられるセッションは、投稿者が GM か、PL として参加が確定している、そのシナリオの完了したセッションだけ。それ以外のセッションに結び付けた投稿や、あとからの結び付けの変更は、DB を直接呼んだ場合も拒否され、保存されない
 - id: scenarios.review.access.edit-entry-own-only
   kind: behavior
   status: active
@@ -133,6 +137,10 @@
   kind: behavior
   status: active
   statement: 「もっと見る」または並び順の変更で読み込みに失敗すると、表示していたレビューは消えずに残り、「読み込めませんでした」ともう一度読み込むボタンが表示される
+- id: scenarios.review.list.load-focus
+  kind: behavior
+  status: active
+  statement: 「もっと見る」かもう一度読み込むボタンを押すと、読み込んでいる間も失敗したときもフォーカスはそのボタンに残る。続きを読み切ってボタンが消えると、足されたレビューの先頭へ、並び順の変更の読み込み直しでボタンが消えると、レビューの節の見出しへフォーカスが移る
 ```
 
 ### 5.2 並び替え
@@ -171,6 +179,10 @@
   kind: behavior
   status: planned
   statement: 表示したネタバレを含む感想に「折りたたむ」が表示され、押すとまた「ネタバレを含むため隠しています」の表示に戻る
+- id: scenarios.review.spoiler.label
+  kind: behavior
+  status: active
+  statement: 表示したネタバレを含む感想の本文の上に「以下ネタバレ含む」と表示される
 ```
 
 ### 5.4 他の人のレビューを非表示にする
@@ -233,6 +245,14 @@
   kind: behavior
   status: active
   statement: 投稿すると、サーバーの応答を待たずに、自分のレビューがレビューの一覧に表示され、件数が1増える
+- id: scenarios.review.post.shows-newest
+  kind: behavior
+  status: active
+  statement: 高評価順か低評価順で並べているときに投稿すると、並び順が新着順に変わり、自分のレビューが先頭に表示される
+- id: scenarios.review.post.from-session
+  kind: behavior
+  status: active
+  statement: 履歴の詳細から投稿したレビューは、投稿者がそのセッションの GM か確定した PL なら、そのセッションに結び付く。作成しただけの人と観戦した人のレビューは、セッションに結び付かない
 - id: scenarios.review.post.persists
   kind: behavior
   status: active
@@ -339,6 +359,10 @@
   kind: behavior
   status: active
   statement: レビューの投稿または編集の保存に失敗すると、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした。時間をおいてもう一度お試しください。」と表示され、もう一度送信できる
+- id: scenarios.review.error.save-unknown
+  kind: behavior
+  status: active
+  statement: レビューの投稿または編集の保存で、通信が途切れてサーバーの応答を受け取れないと、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。」と表示される
 - id: scenarios.review.error.already-posted
   kind: behavior
   status: active
@@ -347,6 +371,10 @@
   kind: behavior
   status: active
   statement: レビューの削除に失敗すると、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できませんでした」と表示される
+- id: scenarios.review.error.delete-unknown
+  kind: behavior
+  status: active
+  statement: レビューの削除で、通信が途切れてサーバーの応答を受け取れないと、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください」と表示される
 - id: scenarios.review.error.played-post-failed
   kind: behavior
   status: active
@@ -475,6 +503,16 @@
   reason: 詳細の更新の操作を同じ手触りにするため（.claude/rules/react-rules.md の楽観的更新。2026-12-19 のユーザーの判断）
   rejected:
     - 二重送信の防止だけにして、反映はサーバーの応答を待つ: 詳細のほかの操作と手触りが違う
+- id: scenarios.decision.review-post-newest-first
+  status: accepted
+  decision: 投稿したら並び順を新着順に戻し、投稿したレビューを一覧の先頭に出す
+  reason: 評価順の途中に入ると、投稿できたことが分からないため
+  rejected:
+    - 選んでいる並び順のまま、評価の位置に差し込む: 10件目より後ろに入ると画面に出ない
+- id: scenarios.decision.review-unknown-result
+  status: accepted
+  decision: 応答を受け取れなかったときは「保存できませんでした」と言い切らず、確認できなかったことと、再読み込みで確かめられることを伝える
+  reason: サーバーでは保存や削除が終わっていることがあり、言い切ると、済んでいる操作を利用者がやり直すため
 - id: scenarios.decision.review-sort-tie-break
   status: accepted
   decision: 並びの値（投稿日時・評価）が同じレビューどうしは、レビューの ID の順で並べ、並びを全順序にする

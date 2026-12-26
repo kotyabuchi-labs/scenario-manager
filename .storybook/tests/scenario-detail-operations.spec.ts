@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import type { Locator, Page } from '@playwright/test';
+import { expectStarsUnchangedByPointer } from './readOnlyStars';
+
+import type { Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
 const mobile = { width: 390, height: 844 };
@@ -21,18 +23,8 @@ const openStory = async (
 const section = (page: Page, name: string) =>
   page.getByRole('region', { name, exact: true });
 
-/** 星に触れて離しても、評価の表示が変わらないことを確かめる。 */
-const expectStarsUnchangedByPointer = async (stars: Locator) => {
-  const before = await stars.innerHTML();
-  // 読み取り専用の星は disabled なので、操作できるかの待ちを省いて指す。
-  await stars.locator('button').first().hover({ force: true });
-  expect(await stars.innerHTML()).toBe(before);
-  await stars.page().mouse.move(0, 0);
-  expect(await stars.innerHTML()).toBe(before);
-};
-
 test(
-  'シナリオ詳細の見出しで、募集の作成・配布ページへ進み、お気に入り・プレイ済みを切り替えられる',
+  'シナリオ詳細の見出しで、募集の作成・編集・配布ページへ進み、お気に入り・プレイ済みを切り替えられる',
   {
     tag: [
       '@case:storybook-scenario-detail-actions',
@@ -75,6 +67,14 @@ test(
       await pressed.click();
       await expect(toggle).toHaveAttribute('aria-busy', 'false');
     }
+
+    await expect(
+      page.getByRole('link', { name: '編集', exact: true }),
+    ).toHaveCount(0);
+    await openStory(page, 'pages-scenarios-詳細--editable');
+    await expect(
+      page.getByRole('link', { name: '編集', exact: true }),
+    ).toHaveAttribute('href', '/scenarios/01ARZ3NDEKTSV4RRFFQ69G5FAV/edit');
   },
 );
 
@@ -121,6 +121,41 @@ test(
 );
 
 test(
+  'シナリオのレビューの続きを読み込み、失敗してももう一度読み込める',
+  {
+    tag: [
+      '@case:storybook-scenario-review-load-more',
+      '@variant:desktop-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    // この Story は、開くと「もっと見る」を1回押し、その読み込みだけが失敗する
+    await openStory(
+      page,
+      'pages-scenarios-詳細-components-reviewsection--load-more-failed',
+    );
+    const cards = page.getByRole('article');
+    const loading = page.getByRole('button', { name: /読み込み中/ });
+
+    await expect(loading).toBeDisabled();
+    await expect(page.getByRole('alert')).toContainText('読み込めませんでした');
+    await expect(cards).toHaveCount(10);
+
+    await page
+      .getByRole('button', { name: 'もう一度読み込む', exact: true })
+      .click();
+    await expect(cards).toHaveCount(18);
+    // 押したボタンが消えるので、足された最初のレビューへフォーカスが移る
+    await expect(cards.nth(10)).toBeFocused();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'もっと見る', exact: true }),
+    ).toHaveCount(0);
+  },
+);
+
+test(
   'シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める',
   {
     tag: [
@@ -140,20 +175,20 @@ test(
     const videos = section(page, 'プレイ動画');
     const spoilerVideo = videos.getByRole('listitem').first();
     const thumbnail = spoilerVideo.getByRole('link', {
-      name: /^動画リンクを開く/,
+      name: /^YouTube動画を開く/,
     });
     await expect(thumbnail).toHaveCount(0);
     await spoilerVideo.getByRole('button', { name: /^ネタバレ表示（/ }).click();
     await expect(thumbnail).toHaveAttribute(
       'href',
-      'https://example.com/videos/haruka',
+      'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     );
     await expect(thumbnail).toHaveAttribute('target', '_blank');
 
-    const title = spoilerVideo.getByRole('link', { name: /^動画リンク（/ });
+    const title = spoilerVideo.getByRole('link', { name: /^YouTube動画（/ });
     await expect(title).toHaveAttribute(
       'href',
-      'https://example.com/videos/haruka',
+      'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     );
     await expect(title).toHaveAttribute('target', '_blank');
     await expect(

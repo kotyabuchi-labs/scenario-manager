@@ -38,10 +38,16 @@ export default async function NewSessionPage() {
   if (isViewerUnavailable || !userResult.success) {
     return <ViewerUnavailablePage title={metadata.title} />;
   }
+  if (!systemsResult.success) {
+    logger.error`システムの一覧の取得に失敗しました: ${systemsResult.error}`;
+    // システムが無いのと取り違えないよう、フォームを出さずに sessions/error.tsx で再試行できるようにする
+    throw systemsResult.error;
+  }
   const user = userResult.data;
-  const systems = systemsResult.success
-    ? systemsResult.data.map((s) => ({ systemId: s.systemId, name: s.name }))
-    : [];
+  const systems = systemsResult.data.map((s) => ({
+    systemId: s.systemId,
+    name: s.name,
+  }));
 
   return (
     <SessionFormContainer

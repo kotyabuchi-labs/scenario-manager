@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   integration: vi.fn(),
   storybook: vi.fn(),
   isolated: vi.fn(),
-  legacy: vi.fn(),
+  sharedSeed: vi.fn(),
 }));
 vi.mock('./runIntegrationCheck', () => ({
   runIntegrationEnvironment: mocks.integration,
@@ -26,15 +26,15 @@ vi.mock('./runStorybookVerification', () => ({
   runStorybookVerification: mocks.storybook,
 }));
 vi.mock('./runIsolatedCheck', () => ({ runIsolatedCheck: mocks.isolated }));
-vi.mock('./runLegacy', () => ({ runLegacy: mocks.legacy }));
+vi.mock('./runSharedSeed', () => ({ runSharedSeed: mocks.sharedSeed }));
 
 const roots: string[] = [];
 
 /**
- * ビルドがすぐ終わったものとしてStorybookをlegacyと並行に始めさせ、legacyはStorybookの終わりを待つ。
- * legacyは、そのときに中断を受けていれば失敗を返す。
+ * ビルドがすぐ終わったものとしてStorybookを共有 seed と並行に始めさせ、共有 seed はStorybookの終わりを待つ。
+ * 共有 seed は、そのときに中断を受けていれば失敗を返す。
  */
-const runLegacyBesideStorybook = () => {
+const runSharedSeedBesideStorybook = () => {
   const create = verificationAppBuild.createVerificationAppBuild;
   vi.spyOn(
     verificationAppBuild,
@@ -55,7 +55,7 @@ const runLegacyBesideStorybook = () => {
       storybookDone();
     }
   });
-  mocks.legacy.mockImplementation(
+  mocks.sharedSeed.mockImplementation(
     async (
       _root: string,
       _args: string[],
@@ -91,7 +91,7 @@ const setup = (profiles: string[]) => {
   mkdirSync(resolve('test-results'), { recursive: true });
   const root = mkdtempSync(resolve('test-results/verification-selection-'));
   roots.push(root);
-  // 'app:chromium' のように書くと、legacy の構成を指定できる。
+  // 'app:chromium' のように書くと、共有 seed の構成を指定できる。
   const requirements = profiles.map((entry) => {
     const [profile = entry, project = profile] = entry.split(':');
     const test = {
@@ -161,7 +161,7 @@ afterEach(() => {
 });
 
 describe('選択したstageだけを実行する', () => {
-  it('Storybookだけの選択はDBとlegacy ownerを起動しない', async () => {
+  it('Storybookだけの選択はDBと共有 seed の ownerを起動しない', async () => {
     const input = setup(['storybook']);
     const test = input.prepared.plan.requirements[0]?.test;
     if (!test) throw new Error('fixture不足');
@@ -194,7 +194,7 @@ describe('選択したstageだけを実行する', () => {
     expect(mocks.storybook.mock.calls[0]?.[2]).toEqual(selection);
     expect(mocks.integration).not.toHaveBeenCalled();
     expect(mocks.isolated).not.toHaveBeenCalled();
-    expect(mocks.legacy).not.toHaveBeenCalled();
+    expect(mocks.sharedSeed).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -211,7 +211,7 @@ describe('選択したstageだけを実行する', () => {
         };
       },
     );
-    runLegacyBesideStorybook();
+    runSharedSeedBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure,
@@ -220,7 +220,7 @@ describe('選択したstageだけを実行する', () => {
       'storybook',
       'app-chromium',
     ]);
-    // 並行しているlegacyは、続けない方針なら中断を受けて失敗になる。
+    // 並行している共有 seed は、続けない方針なら中断を受けて失敗になる。
     expect(result.runs).toEqual([
       { stageId: 'storybook', runId: null, status: 'failed' },
       {
@@ -249,7 +249,7 @@ describe('選択したstageだけを実行する', () => {
         return { status: 'failed', processCleanup: { exited, errorCount } };
       },
     );
-    runLegacyBesideStorybook();
+    runSharedSeedBesideStorybook();
     const result = await runVerificationStages({
       ...input,
       continueAfterFailure: true,

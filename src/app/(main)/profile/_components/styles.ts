@@ -56,6 +56,7 @@ export const preview_bio = css({
   fontSize: 'sm',
   mt: '1',
   whiteSpace: 'pre-wrap',
+  '&[data-empty="true"]': { color: 'text.placeholder' },
 });
 
 export const editor = css({
@@ -70,7 +71,6 @@ export const form_sections = css({
   gap: '5',
   maxW: 'contentWidth.wide',
   mx: 'auto',
-  lg: { py: '3' },
 });
 
 export const form_section = css({
@@ -157,12 +157,11 @@ export const account_icon = css({
   display: 'grid',
   placeItems: 'center',
   flexShrink: '0',
-  w: '7',
-  h: '7',
-  borderRadius: 'lg',
-  bg: 'purple.subtle',
-  color: 'purple.default',
-  fontSize: 'md',
+  w: '8',
+  h: '8',
+  borderRadius: 'xl',
+  bg: 'brand.discord',
+  color: 'icon.white',
 });
 
 export const account_actions = css({
@@ -217,8 +216,10 @@ export const footer = css({
     borderTopWidth: 'hairline',
     borderTopStyle: 'solid',
     borderTopColor: 'border.panel',
+    // 画面右下に固定した FAB がボタンに重ならない幅を空ける
+    pe: '24',
   },
-  lg: { px: '10' },
+  lg: { ps: '10' },
 });
 
 export const footer_status = cva({
@@ -260,4 +261,23 @@ export const footer_button = css({
     opacity: 'disabled',
     cursor: 'not-allowed',
   },
+});
+
+export const policyLinks = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+  columnGap: '4',
+});
+
+export const policyLinks_link = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  minH: '9',
+  borderRadius: 'sm',
+  color: 'text.secondary',
+  fontSize: 'xs',
+  textDecoration: 'none',
+  _hover: { color: 'text.title', textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing' },
 });

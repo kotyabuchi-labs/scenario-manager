@@ -1,13 +1,21 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ReviewSection } from './ReviewSection';
-import { reviewFixture } from './ScenarioDetailPanel/fixtures';
+import { reviewFixture, reviewPageOf } from './ScenarioDetailPanel/fixtures';
+
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
 
 import type { ComponentProps } from 'react';
-import type { ReviewWithUser } from '../interface';
+import type { ReviewPage, ReviewWithUser } from '../interface';
+
+vi.mock('../actions');
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
@@ -33,21 +41,52 @@ const aoi = createReview('あおい', { createdAt: '2026-06-03T12:00:00Z' });
 const itsuki = createReview('いつき', { createdAt: '2026-06-02T12:00:00Z' });
 const uta = createReview('うた', { createdAt: '2026-06-01T12:00:00Z' });
 
-const open = (props: Partial<ComponentProps<typeof ReviewSection>> = {}) => {
+type OpenOptions = Partial<ComponentProps<typeof ReviewSection>> & {
+  reviews?: ReviewWithUser[];
+};
+const open = ({ reviews = [aoi, itsuki, uta], ...props }: OpenOptions = {}) => {
   const user = userEvent.setup();
-  const reviews = props.reviews ?? [aoi, itsuki, uta];
   const { unmount } = render(
     <ReviewSection
       headingId="reviews"
       scenarioId="scenario"
-      totalCount={reviews.length}
+      firstPage={reviewPageOf(reviews)}
+      scenarioName="海辺の町の怪奇譚"
       isPlayed={false}
+      hasOwnReview={false}
+      onMarkPlayed={() => {}}
       {...props}
-      reviews={reviews}
     />,
+    {
+      wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
+    },
   );
   return { user, unmount };
 };
+
+const fetchReviews = vi.fn<typeof fetch>();
+/** 応答を返すまで、次の読み込みを終わらせない。 */
+const holdLoad = () => {
+  const response = Promise.withResolvers<Response>();
+  fetchReviews.mockReturnValueOnce(response.promise);
+  return {
+    succeed: (page: ReviewPage) =>
+      act(async () => response.resolve(Response.json(page))),
+    fail: () =>
+      act(async () => response.resolve(new Response(null, { status: 503 }))),
+  };
+};
+const requestedParams = () =>
+  Object.fromEntries(
+    new URL(String(fetchReviews.mock.lastCall?.[0]), 'http://localhost')
+      .searchParams,
+  );
+const manyReviews = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) =>
+    createReview(`投稿者${from + index}`),
+  );
+const names = (from: number, to: number) =>
+  manyReviews(from, to).map(({ user }) => user.nickname);
 
 const cards = () => screen.queryAllByRole('article');
 /** 並んでいるカードの投稿者名。非表示中のカードには名前のリンクが無い */
@@ -69,8 +108,15 @@ const restoreButton = (nickname: string) =>
 const showHidden = () =>
   screen.getByRole('checkbox', { name: '非表示コメントを表示' });
 
-beforeEach(() => window.localStorage.clear());
-afterEach(() => vi.useRealTimers());
+beforeEach(() => {
+  window.localStorage.clear();
+  fetchReviews.mockReset();
+  vi.spyOn(globalThis, 'fetch').mockImplementation(fetchReviews);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('レビューの一覧', () => {
   it(
@@ -84,7 +130,7 @@ describe('レビューの一覧', () => {
       },
     },
     () => {
-      open({ totalCount: 18 });
+      open({ firstPage: reviewPageOf([aoi], { totalCount: 18 }) });
 
       const heading = screen.getByRole('heading', { level: 2 });
       expect(heading).toHaveTextContent(/^レビュー$/);
@@ -146,7 +192,7 @@ describe('レビューの一覧', () => {
       },
     },
     () => {
-      open({ reviews: [uta, aoi, itsuki] });
+      open();
 
       expect(
         screen.getByRole('combobox', { name: 'コメントの並び順' }),
@@ -190,6 +236,251 @@ describe('レビューの一覧', () => {
         '評価 1 / 5',
       );
       expect(cardOf('うた').queryByRole('img')).toBeNull();
+    },
+  );
+});
+
+describe('続きの読み込みと並び替え', () => {
+  const loadMore = () => screen.queryByRole('button', { name: 'もっと見る' });
+  const pressLoadMore = async (user: ReturnType<typeof userEvent.setup>) => {
+    const button = loadMore();
+    if (isNil(button)) throw new Error('「もっと見る」がありません');
+    await user.click(button);
+  };
+  const retryButton = () =>
+    screen.getByRole('button', { name: 'もう一度読み込む' });
+  const sortBy = async (
+    user: ReturnType<typeof userEvent.setup>,
+    name: string,
+  ) => {
+    await user.click(
+      screen.getByRole('combobox', { name: 'コメントの並び順' }),
+    );
+    await user.click(await screen.findByRole('option', { name }));
+  };
+  const firstPage = reviewPageOf(manyReviews(1, 10), {
+    totalCount: 13,
+    hasMore: true,
+  });
+
+  it(
+    '開くと、読み込み済みの先頭の10件を出し、続きを取りに行かない',
+    { meta: { criteria: ['scenarios.review.list.first-page'] } },
+    async () => {
+      open({ firstPage });
+      expect(authors()).toEqual(names(1, 10));
+      expect(fetchReviews).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '「もっと見る」で最後のレビューの続きを下に足し、残りが無くなると消える',
+    {
+      meta: {
+        criteria: [
+          'scenarios.review.list.load-more',
+          'scenarios.review.list.loading-more',
+        ],
+      },
+    },
+    async () => {
+      const { user } = open({ firstPage });
+      const response = holdLoad();
+      await pressLoadMore(user);
+
+      const button = screen.getByRole('button', { name: /読み込み中/ });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      await user.click(button);
+      expect(fetchReviews).toHaveBeenCalledOnce();
+      expect(requestedParams()).toEqual({
+        sort: 'newest',
+        afterId: 'review-投稿者10',
+        afterCreatedAt: reviewFixture.createdAt,
+        afterRating: '5',
+      });
+
+      await response.succeed(
+        // 10件目は、読んでいる間に並びが変わってもう一度届いた
+        reviewPageOf(manyReviews(10, 13), { totalCount: 13 }),
+      );
+      await waitFor(() => expect(authors()).toEqual(names(1, 13)));
+      expect(loadMore()).toBeNull();
+      expect(screen.queryByText('読み込み中…')).toBeNull();
+    },
+  );
+
+  it(
+    '並び順を選ぶと、読み込み中であることを出したあと、その順の先頭の10件に入れ替わる',
+    {
+      meta: {
+        criteria: [
+          'scenarios.review.sort.options',
+          'scenarios.review.list.loading-more',
+        ],
+      },
+    },
+    async () => {
+      const { user } = open({ firstPage });
+      const list = cards()[0]?.parentElement;
+      for (const [name, sort, from] of [
+        ['高評価順', 'rating_high', 21],
+        ['低評価順', 'rating_low', 41],
+      ] as const) {
+        const response = holdLoad();
+        const before = authors();
+        await sortBy(user, name);
+        expect(requestedParams()).toEqual({ sort });
+        expect(screen.getByRole('status')).toHaveTextContent('読み込み中…');
+        expect(list).toHaveAttribute('aria-busy', 'true');
+        expect(authors()).toEqual(before);
+        expect(loadMore()).toBeNull();
+
+        await response.succeed(
+          reviewPageOf(manyReviews(from, from + 9), {
+            totalCount: 13,
+            hasMore: true,
+          }),
+        );
+        await waitFor(() => expect(authors()).toEqual(names(from, from + 9)));
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        expect(list).toHaveAttribute('aria-busy', 'false');
+      }
+
+      // 開いたあとに投稿されたレビューも出るように、新着順も取り直す
+      const newest = holdLoad();
+      await sortBy(user, '新着順');
+      expect(requestedParams()).toEqual({ sort: 'newest' });
+      await newest.succeed(reviewPageOf(manyReviews(0, 9), { totalCount: 14 }));
+      await waitFor(() => expect(authors()).toEqual(names(0, 9)));
+    },
+  );
+
+  const expectLoadError = async () => {
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/^読み込めませんでした$/);
+    expect(retryButton()).toBeVisible();
+    expect(screen.queryByText(/レビューがありません/)).toBeNull();
+  };
+
+  it(
+    '続きか並び替えの読み込みに失敗しても、表示していたレビューを残し、もう一度読み込める',
+    {
+      meta: {
+        criteria: ['scenarios.review.list.more-failed'],
+        commonEvidence: ['scenario-review-load-more-failure'],
+      },
+    },
+    async () => {
+      const { user } = open({ firstPage });
+      const failLoad = async (load: () => Promise<void>) => {
+        const response = holdLoad();
+        await load();
+        await response.fail();
+        await expectLoadError();
+      };
+
+      await failLoad(() => pressLoadMore(user));
+      expect(authors()).toEqual(names(1, 10));
+      const more = holdLoad();
+      await user.click(retryButton());
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(requestedParams().afterId).toBe('review-投稿者10');
+      await more.succeed(reviewPageOf(manyReviews(11, 13)));
+      await waitFor(() => expect(authors()).toEqual(names(1, 13)));
+
+      await failLoad(() => sortBy(user, '高評価順'));
+      expect(authors()).toEqual(names(1, 13));
+      const sorted = holdLoad();
+      await user.click(retryButton());
+      expect(requestedParams()).toEqual({ sort: 'rating_high' });
+      await sorted.succeed(reviewPageOf(manyReviews(21, 23)));
+      await waitFor(() => expect(authors()).toEqual(names(21, 23)));
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
+  it(
+    '読み込み直しにも失敗したときは、もう一度失敗を知らせ、続けて読み込み直せる',
+    { meta: { commonEvidence: ['scenario-review-retry-failure'] } },
+    async () => {
+      const { user } = open({ firstPage });
+      const first = holdLoad();
+      await pressLoadMore(user);
+      await first.fail();
+      await expectLoadError();
+
+      const second = holdLoad();
+      await user.click(retryButton());
+      expect(screen.queryByRole('alert')).toBeNull();
+      await second.fail();
+      await expectLoadError();
+      expect(authors()).toEqual(names(1, 10));
+
+      const third = holdLoad();
+      await user.click(retryButton());
+      await third.succeed(reviewPageOf(manyReviews(11, 13)));
+      await waitFor(() => expect(authors()).toEqual(names(1, 13)));
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
+  it(
+    '読み込みのボタンを押したあとも、フォーカスを見失わない',
+    { meta: { criteria: ['scenarios.review.list.load-focus'] } },
+    async () => {
+      const { user } = open({ firstPage });
+      const failed = holdLoad();
+      await pressLoadMore(user);
+      expect(screen.getByRole('button', { name: /読み込み中/ })).toHaveFocus();
+      await failed.fail();
+      await expectLoadError();
+      expect(retryButton()).toHaveFocus();
+
+      const last = holdLoad();
+      await user.click(retryButton());
+      await last.succeed(reviewPageOf(manyReviews(11, 13)));
+      await waitFor(() => expect(cards()[10]).toHaveFocus());
+
+      const failedSort = holdLoad();
+      await sortBy(user, '高評価順');
+      await failedSort.fail();
+      await expectLoadError();
+      holdLoad();
+      await user.click(retryButton());
+      expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
+    },
+  );
+
+  it(
+    '0件のときは、まだ無いことと「レビューを書く」を出す',
+    { meta: { criteria: ['scenarios.review.list.empty'] } },
+    () => {
+      open({ reviews: [] });
+      expect(screen.getByText(/まだレビューがありません/)).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'レビューを書く' }),
+      ).toBeVisible();
+    },
+  );
+
+  it('0件のまま読み込み直しに失敗したときは、レビューが無いことを示さず、失敗を知らせる', async () => {
+    const { user } = open({ reviews: [] });
+    expect(screen.getByText(/レビューがありません/)).toBeVisible();
+    const response = holdLoad();
+    await sortBy(user, '高評価順');
+    await response.fail();
+    await expectLoadError();
+  });
+
+  it(
+    '件数だけを確認できなかったときは、0件とせずにそのことを出し、レビューは並べる',
+    { meta: { criteria: ['scenarios.review.error.count-load'] } },
+    () => {
+      open({ firstPage: { ...firstPage, totalCount: null } });
+      expect(screen.getByText('件数を確認できませんでした')).toBeVisible();
+      expect(screen.queryByText(/件$/)).toBeNull();
+      expect(authors()).toEqual(names(1, 10));
+      expect(loadMore()).toBeVisible();
     },
   );
 });
@@ -276,6 +567,20 @@ describe('レビューの非表示', () => {
       const { user } = open();
       await user.click(hideButton('いつき'));
       expect(authors()).toEqual(['あおい', 'うた']);
+    },
+  );
+
+  it(
+    '「非表示」でカードが消えると、次のカードへ、無ければ節の見出しへフォーカスを移す',
+    { meta: { criteria: ['scenarios.review.hide.focus-next'] } },
+    async () => {
+      const { user } = open({ reviews: [aoi, itsuki] });
+      await user.click(hideButton('あおい'));
+      expect(document.activeElement).toContainElement(cards()[0] ?? null);
+      expect(authors()).toEqual(['いつき']);
+
+      await user.click(hideButton('いつき'));
+      expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
     },
   );
 

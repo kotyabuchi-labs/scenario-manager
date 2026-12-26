@@ -44,10 +44,10 @@ export type CheckboxProps = {
   value?: string;
 
   /**
-   * 見た目の種類。list は絞り込みの選択肢の行
+   * 見た目の種類。list は絞り込みの選択肢の行、card は1件ずつが面になった選択肢
    * @default 'default'
    */
-  variant?: 'default' | 'list';
+  variant?: 'default' | 'list' | 'card';
 
   /**
    * 追加のクラス名

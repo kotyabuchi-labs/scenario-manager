@@ -25,8 +25,8 @@ const rpc = vi.fn();
 type Slot = readonly [start: string, end: string];
 
 const block = ([start, end]: Slot): AvailabilityTimeBlockInput => ({
-  startAt: `2026-12-${start}+09:00`,
-  endAt: `2026-12-${end}+09:00`,
+  startAt: `2026-12-${start}:00+09:00`,
+  endAt: `2026-12-${end}:00+09:00`,
 });
 
 type DbOptions = {

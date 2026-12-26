@@ -1,16 +1,6 @@
 import { isNil } from 'ramda';
 
-import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
-import {
-  APP_SMOKE_CASE,
-  BOOTSTRAP_SMOKE_KEY_DIGEST,
-  BOOTSTRAP_SMOKE_REVISION,
-  type CiSmokeReference,
-  digestLegacySmokeKeys,
-  LEGACY_SMOKE_FILE,
-  legacySmokeKeys,
-  smokeControlAnnotations,
-} from './ciBootstrap';
+import { sharedSeedProjectSchema } from '../../e2e/fixtures/sharedSeedSchema';
 import {
   type CiPartitionManifest,
   type CiShardId,
@@ -18,7 +8,14 @@ import {
   ciPartitionManifestSchema,
   ciShardIdSchema,
 } from './ciPartitionSchema';
-import { type LegacyManifest, legacyKey } from './legacy';
+import {
+  APP_SMOKE_CASE,
+  APP_SMOKE_FILE,
+  appSmokeKeys,
+  type CiSmokeReference,
+  digestAppSmokeKeys,
+  smokeControlAnnotations,
+} from './ciSmokeReference';
 import { projectSelection } from './projectSelection';
 import {
   type SelectionDecision,
@@ -26,6 +23,7 @@ import {
   selectionDecisionSchema,
   selectionReason,
 } from './selectionSchema';
+import { registrationKey } from './testRegistrationDiscovery';
 import { digestVerificationPlan } from './verificationPlanDigest';
 
 import { createHash } from 'node:crypto';
@@ -33,15 +31,15 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { GithubEventPolicy } from './githubEventSchema';
+import type { TestRegistrations } from './testRegistrations';
 import type { VerificationPlan } from './verificationSchema';
 
 const SMOKE_CASE = 'scenario-search-reset';
 
 type LedgerInputs = {
   ledger: Ledger;
-  legacy: LegacyManifest;
+  registrations: TestRegistrations;
   smokeReference?: CiSmokeReference;
-  surfaceMigrationHistoryDigest?: string;
 };
 
 type PartitionInput = LedgerInputs & {
@@ -71,10 +69,10 @@ export const digestCiFullCollection = (
 
 /**
  * app の smoke の case が、固定した14キーの業務登録であることを照合する。
- * PR では流さず（legacy-local を全件にしてしまうため）、6時間ごとの全件で流す。
- * `fixedSmoke.legacyKeys` は入替えを防ぐ照合用の記録で、PR で実行することを意味しない。
+ * PR では流さず（共有 seed E2E を全件にしてしまうため）、6時間ごとの全件で流す。
+ * `fixedSmoke.smokeKeys` は入替えを防ぐ照合用の記録で、PR で実行することを意味しない。
  */
-const fixedAppSmokeCase = (input: PartitionInput, legacyKeys: string[]) => {
+const fixedAppSmokeCase = (input: PartitionInput, smokeKeys: string[]) => {
   const { fullPlan, ledger } = input;
   const item = ledger.scenarios
     .flatMap(({ cases }) => cases)
@@ -93,22 +91,20 @@ const fixedAppSmokeCase = (input: PartitionInput, legacyKeys: string[]) => {
         test.annotations.some(({ type }) => smokeControlAnnotations.has(type)),
     ) ||
     !isDeepStrictEqual(
-      legacyKeys,
-      rows.map(({ profile, test }) => legacyKey(profile, test)).sort(),
+      smokeKeys,
+      rows.map(({ profile, test }) => registrationKey(profile, test)).sort(),
     ) ||
     fullPlan.requirements.some(
       ({ claim, test }) =>
-        test.file === LEGACY_SMOKE_FILE && claim?.caseId !== APP_SMOKE_CASE,
+        test.file === APP_SMOKE_FILE && claim?.caseId !== APP_SMOKE_CASE,
     )
   )
-    throw new Error(
-      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
-    );
-  return { requiredCaseIds: [SMOKE_CASE], legacyKeys };
+    throw new Error('固定 app smokeのexact keyまたは実行区分が一致しません。');
+  return { requiredCaseIds: [SMOKE_CASE], smokeKeys };
 };
 
 const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
-  const { fullPlan, ledger, legacy } = input;
+  const { fullPlan, ledger, registrations } = input;
   const item = ledger.scenarios
     .flatMap(({ cases }) => cases)
     .find(({ caseId }) => caseId === SMOKE_CASE);
@@ -129,32 +125,30 @@ const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
   )
     throw new Error('固定Storybook smokeの業務登録がありません。');
 
-  const legacyKeys = legacySmokeKeys(reference.legacy);
-  if (!isDeepStrictEqual(legacyKeys, legacySmokeKeys(legacy)))
-    throw new Error(
-      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
-    );
-  return fixedAppSmokeCase(input, legacyKeys);
+  const smokeKeys = appSmokeKeys(reference.registrations);
+  if (!isDeepStrictEqual(smokeKeys, appSmokeKeys(registrations)))
+    throw new Error('固定 app smokeのexact keyまたは実行区分が一致しません。');
+  return fixedAppSmokeCase(input, smokeKeys);
 };
 
 const assertAppRegistrations = (
   app: VerificationPlan,
-  legacy: LegacyManifest,
+  registrations: TestRegistrations,
 ) => {
   const registered = new Map(
-    legacy.registered
+    registrations.tests
       .filter(({ profile }) => profile === 'app')
       .map((entry) => [entry.key, entry]),
   );
   const business = app.requirements.filter(({ kind }) => kind === 'business');
   const businessKeys = business.map(({ profile, test }) =>
-    legacyKey(profile, test),
+    registrationKey(profile, test),
   );
   if (
     registered.size !== business.length ||
     new Set(businessKeys).size !== business.length ||
     business.some(({ profile, test, claim }) => {
-      const entry = registered.get(legacyKey(profile, test));
+      const entry = registered.get(registrationKey(profile, test));
       return (
         isNil(entry) ||
         isNil(claim) ||
@@ -164,14 +158,14 @@ const assertAppRegistrations = (
       );
     })
   )
-    throw new Error('app業務登録が移行目録と一致しません。');
+    throw new Error('app業務登録が登録目録と一致しません。');
 };
 
 /** shardに流すcaseが無いか。plannerは空のshardのjobを起動しない。 */
 export const isEmptyPlan = (plan: VerificationPlan) =>
   plan.requirements.length === 0;
 
-/** legacy-local が流す場合の全件（全app業務登録）。 */
+/** 共有 seed E2E を流す場合の全件（全app業務登録）。 */
 const fullAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   schemaVersion: 1,
   requirements: fullPlan.requirements.filter(
@@ -179,7 +173,7 @@ const fullAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   ),
 });
 
-/** app（旧 E2E の環境）以外の全件。PR で、関係するケースを絞れないときに使う。 */
+/** app（共有 seed E2E）以外の全件。PR で、関係するケースを絞れないときに使う。 */
 const nonAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   schemaVersion: 1,
   requirements: fullPlan.requirements.filter(
@@ -194,7 +188,7 @@ const partitionPlans = (
   isStaticOnly: boolean,
 ) => {
   const keys = plan.requirements.map(({ key }) => key);
-  const legacy = fullAppPlan(plan);
+  const appPlan = fullAppPlan(plan);
   // appはPC/SP両方をまとめて全件選択するか、空のどちらか。実行先だけ独立させる。
   if (
     new Set(keys).size !== keys.length ||
@@ -202,9 +196,9 @@ const partitionPlans = (
       !plan.requirements.some(
         ({ profile, kind }) => profile !== 'app' && kind === 'business',
       )) ||
-    (!isEmptyPlan(legacy) &&
-      (!isDeepStrictEqual(legacy, fullAppPlan(fullPlan)) ||
-        !legacy.requirements.some(({ kind }) => kind === 'business')))
+    (!isEmptyPlan(appPlan) &&
+      (!isDeepStrictEqual(appPlan, fullAppPlan(fullPlan)) ||
+        !appPlan.requirements.some(({ kind }) => kind === 'business')))
   )
     throw new Error('全app業務登録を一意に分割できません。');
 
@@ -213,10 +207,10 @@ const partitionPlans = (
     test,
   }: VerificationPlan['requirements'][number]): CiShardId => {
     if (profile === 'app') {
-      const project = legacyProjectSchema.parse(test.project);
+      const project = sharedSeedProjectSchema.parse(test.project);
       return project === 'chromium' || project === 'chromium-auth'
-        ? 'legacy-desktop'
-        : 'legacy-mobile';
+        ? 'shared-seed-desktop'
+        : 'shared-seed-mobile';
     }
     if (
       profile === 'integration' ||
@@ -234,8 +228,8 @@ const partitionPlans = (
     integration: planFor('integration'),
     isolated: planFor('isolated'),
     storybook: planFor('storybook'),
-    'legacy-desktop': planFor('legacy-desktop'),
-    'legacy-mobile': planFor('legacy-mobile'),
+    'shared-seed-desktop': planFor('shared-seed-desktop'),
+    'shared-seed-mobile': planFor('shared-seed-mobile'),
   };
   for (const shard of Object.values(plans)) {
     if (isEmptyPlan(shard)) continue;
@@ -296,7 +290,7 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
     : fullPlan;
   let fixedSmoke: CiPartitionManifest['fixedSmoke'] = {
     requiredCaseIds: [],
-    legacyKeys: [],
+    smokeKeys: [],
   };
   let projectionReasons: SelectionReason[] = [];
   let smokeReference: CiPartitionManifest['smokeReference'] = null;
@@ -312,40 +306,27 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
       throw new Error('PRの差分判断が実行方針と一致しません。');
     const reference = input.smokeReference;
     if (isNil(reference))
-      throw new Error('静的比較元のlegacy smokeを取得できません。');
+      throw new Error('静的比較元の app smokeを取得できません。');
     fixedSmoke = fixedPrSmoke(input, reference);
-    const keyDigest = digestLegacySmokeKeys(fixedSmoke.legacyKeys);
-    if (
-      reference.kind === 'static-base'
-        ? reference.revision !== eventPolicy.staticBase.sha
-        : !reference.isBootstrap ||
-          reference.revision !== BOOTSTRAP_SMOKE_REVISION ||
-          keyDigest !== BOOTSTRAP_SMOKE_KEY_DIGEST
-    )
-      throw new Error('PRの固定legacy smokeの比較元が一致しません。');
+    const keyDigest = digestAppSmokeKeys(fixedSmoke.smokeKeys);
+    if (reference.revision !== eventPolicy.staticBase.sha)
+      throw new Error('PRの固定 app smokeの比較元が一致しません。');
     smokeReference = {
-      kind: reference.kind,
       revision: reference.revision,
-      isBootstrap: reference.isBootstrap,
       keyDigest,
     };
     const effective = projectSelection({
       decision: changeDecision,
       fullPlan,
       ledger: input.ledger,
-      legacy: input.legacy,
+      registrations: input.registrations,
       mandatoryCaseIds: fixedSmoke.requiredCaseIds,
     });
     if (isNil(effective)) throw new Error('CI実行計画が空です。');
-    if (input.runnerSelectionFallback && reference.isBootstrap)
-      throw new Error('全件CI計画にrunnerの追加fallbackは指定できません。');
-    plan =
-      reference.isBootstrap || input.runnerSelectionFallback
-        ? nonAppPlan(fullPlan)
-        : effective.plan;
+    plan = input.runnerSelectionFallback
+      ? nonAppPlan(fullPlan)
+      : effective.plan;
     projectionReasons = [...effective.reasons];
-    if (reference.isBootstrap)
-      projectionReasons.unshift(selectionReason('FORCED_FULL'));
     if (input.runnerSelectionFallback)
       projectionReasons.unshift(
         selectionReason('RUNNER_SELECTION_UNREPRESENTABLE'),
@@ -354,8 +335,8 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
     throw new Error('全件イベントに差分判断を指定できません。');
 
   const plans = partitionPlans(plan, fullPlan, input.ledger, isStaticOnly);
-  // legacy-localが空でも、app業務登録と移行目録の対応は全件で照合する。
-  assertAppRegistrations(fullAppPlan(fullPlan), input.legacy);
+  // 共有 seed E2E が空でも、app業務登録と登録目録の対応は全件で照合する。
+  assertAppRegistrations(fullAppPlan(fullPlan), input.registrations);
   const describe = (id: CiShardId) => ({
     id,
     planDigest: digestVerificationPlan(plans[id]),
@@ -375,9 +356,6 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
     decisionDigest: digest(changeDecision),
     fixedSmoke,
     smokeReference,
-    ...(isNil(input.surfaceMigrationHistoryDigest)
-      ? {}
-      : { surfaceMigrationHistoryDigest: input.surfaceMigrationHistoryDigest }),
     ...(input.runnerSelectionFallback ? { runnerSelectionFallback: true } : {}),
     projectionReasons,
     shards: ciShardIdSchema.options.map(describe),
@@ -389,24 +367,16 @@ export const createCiPartitionManifest = (input: PartitionInput) => {
 export const validateCiPartitionManifest = ({
   manifest: raw,
   ledger,
-  legacy,
+  registrations,
   smokeReference,
-  surfaceMigrationHistoryDigest,
 }: LedgerInputs & { manifest: unknown }) => {
   const manifest = ciPartitionManifestSchema.parse(raw);
-  const {
-    smokeReference: _savedReference,
-    surfaceMigrationHistoryDigest: _savedHistoryDigest,
-    ...manifestInputs
-  } = manifest;
+  const { smokeReference: _savedReference, ...manifestInputs } = manifest;
   const rebuilt = createCiPartitionManifest({
     ...manifestInputs,
     ledger,
-    legacy,
+    registrations,
     ...(isNil(smokeReference) ? {} : { smokeReference }),
-    ...(isNil(surfaceMigrationHistoryDigest)
-      ? {}
-      : { surfaceMigrationHistoryDigest }),
   });
   if (!isDeepStrictEqual(manifest, rebuilt.manifest))
     throw new Error('CI manifestが全件計画からの分割と一致しません。');

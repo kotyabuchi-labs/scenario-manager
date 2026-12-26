@@ -9,12 +9,15 @@ import {
 } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import { createIntegrationAdminClient } from '@/__tests__/helpers/integrationFixture';
 import {
   DETAIL_ACTIONS,
   PARTICIPATION_ACTIONS,
   sessionReader,
 } from '@/__tests__/helpers/sessionDetailIntegration';
 import {
+  confirmedOn,
+  KEEPER,
   PLAYER,
   participant,
   withSessions,
@@ -75,7 +78,7 @@ describe.sequential('参加の申請・辞退の規則', () => {
             .delete()
             .eq('session_id', sessionId)
             .eq('user_id', actors['keeper-only'].identity.appUserId)
-            .select();
+            .select('user_id');
           expect(cancelled).toMatchObject({ error: null, data: [] });
           expect(await read()).toEqual(initial);
 
@@ -87,7 +90,7 @@ describe.sequential('参加の申請・辞退の規則', () => {
             })
             .eq('session_id', sessionId)
             .eq('user_id', actors['confirmed-player'].identity.appUserId)
-            .select();
+            .select('user_id');
           expect(withdrawn).toMatchObject({ error: null, data: [] });
           expect(await read()).toEqual(initial);
 
@@ -268,6 +271,82 @@ describe.sequential('参加の申請・辞退の規則', () => {
           const saved = await read();
           expect(saved.session.session_phase).toBe('PREPARATION');
           expect(saved.participants).toEqual(initial.participants);
+          completeIntegrationCheck(evidence, DETAIL_ACTIONS.phase, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '募集を再開しても、参加者・承認待ちの申請・確定した日程・提出されたスケジュールは変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-reopen-keeps',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const schedule = confirmedOn('2030-05-01', '20:00', '23:00');
+      await withSessions(
+        context,
+        'creator-only',
+        [
+          {
+            session_name: NAME,
+            session_phase: 'PREPARATION',
+            ...schedule,
+            participants: [
+              KEEPER,
+              PLAYER,
+              participant('outsider', 'PLAYER', 'PENDING'),
+            ],
+            availability: [
+              { user: 'confirmed-player', ...schedule.scheduleBlocks[0] },
+            ],
+          },
+        ],
+        async (fixture, evidence) => {
+          const { sessionId, read, as } = sessionReader(fixture, NAME);
+          const admin = createIntegrationAdminClient();
+          const readSchedules = async () => {
+            const [confirmed, submitted] = await Promise.all([
+              admin
+                .from('game_schedule_time_blocks')
+                .select('*')
+                .eq('session_id', sessionId),
+              admin
+                .from('session_availability_time_blocks')
+                .select('*')
+                .eq('session_id', sessionId),
+            ]);
+            expect(confirmed.data).toHaveLength(1);
+            expect(submitted.data).toHaveLength(1);
+            return { confirmed: confirmed.data, submitted: submitted.data };
+          };
+          const initial = await read();
+          const schedules = await readSchedules();
+
+          expect(
+            await as('creator-only', () =>
+              updateSessionPhaseAction(
+                sessionId,
+                'RECRUITING',
+                initial.session.updated_at,
+              ),
+            ),
+          ).toMatchObject({ success: true });
+
+          const saved = await read();
+          expect(saved.session).toEqual({
+            ...initial.session,
+            session_phase: 'RECRUITING',
+            updated_at: expect.any(String),
+          });
+          expect(saved.participants).toEqual(initial.participants);
+          expect(await readSchedules()).toEqual(schedules);
           completeIntegrationCheck(evidence, DETAIL_ACTIONS.phase, 'persist');
         },
       );

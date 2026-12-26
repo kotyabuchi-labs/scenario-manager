@@ -14,6 +14,7 @@ type SessionActionIcon =
   | 'prohibit'
   | 'sign-out'
   | 'user-plus'
+  | 'megaphone'
   | 'x-circle';
 
 type SessionActionDescriptor = {
@@ -29,7 +30,9 @@ type SessionActionDescriptor = {
     | 'cancelApplication'
     | 'cancelSession'
     | 'complete'
-    | 'closeRecruiting';
+    | 'closeRecruiting'
+    | 'reopenRecruiting'
+    | 'reschedule';
   href?: Route<string>;
 };
 
@@ -106,6 +109,16 @@ const getManagerActions = (
         href: `/sessions/${sessionId}/schedule/availability` as Route,
       });
     }
+
+    actions.push({
+      id: 'reopen-recruiting',
+      placement: 'menu',
+      type: 'button',
+      label: '募集を再開する',
+      icon: 'megaphone',
+      variant: 'secondary',
+      dialog: 'reopenRecruiting',
+    });
   }
 
   if (phase === SessionPhases.IN_PROGRESS.value) {
@@ -117,6 +130,18 @@ const getManagerActions = (
       icon: 'check-circle',
       variant: 'primary',
       dialog: 'complete',
+    });
+  }
+
+  if (schedulePhase === SchedulePhases.CONFIRMED.value) {
+    actions.push({
+      id: 'reschedule',
+      placement: 'menu',
+      type: 'button',
+      label: '日程を再調整する',
+      icon: 'calendar',
+      variant: 'secondary',
+      dialog: 'reschedule',
     });
   }
 

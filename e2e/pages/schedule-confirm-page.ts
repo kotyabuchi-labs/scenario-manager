@@ -146,6 +146,8 @@ export class ScheduleConfirmPage extends BasePage {
 
   /** モバイルでは候補のシートを開いてから、選択した日程を読む。 */
   private async withCandidates(check: () => Promise<void>) {
+    // 読み込み中はシートを開くボタンがまだ無く、PC の画面と取り違える
+    await expect(this.actionBar).toBeVisible();
     if (!(await this.candidatesToggle.isVisible())) {
       await check();
       return;
@@ -186,6 +188,21 @@ export class ScheduleConfirmPage extends BasePage {
     // 戻る前に次の枠を入力すると上書きされるため、2時間の枠の終了が残っている間は待つ。
     if (toDay(start) !== selectedDay)
       await expect(this.endInput).not.toHaveValue(end);
+  }
+
+  /** 提出されたスケジュールから出たおすすめの、いちばん上の候補を選ぶ。 */
+  async selectFirstRecommendation() {
+    // 画面が出る前は候補のシートがある画面幅かを見分けられず、hydration の前に押した候補は選ばれない。
+    await expect(this.confirmButton).toBeVisible();
+    await this.waitForReady();
+    await this.withCandidates(() =>
+      this.page
+        .getByRole('button')
+        .filter({ hasText: /必須参加者 \d+\/\d+/ })
+        .filter({ visible: true })
+        .first()
+        .click(),
+    );
   }
 
   /** 指定された位置の枠を削除し、候補数の更新を待つ。 */

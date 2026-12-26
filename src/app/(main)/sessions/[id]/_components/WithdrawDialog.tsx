@@ -6,7 +6,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Warning } from '@phosphor-icons/react/ssr';
 
 import { withdrawFromSessionAction } from '../actions';
+import { KEEPER_LEAVES_WARNING } from '../messages';
 import { type WithdrawValues, withdrawSchema } from '../schema';
+import { parseWithdrawDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
@@ -14,6 +16,8 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 type WithdrawDialogProps = {
   sessionId: string;
@@ -27,7 +31,7 @@ const MAX_REASON_LENGTH = withdrawSchema.shape.reason.maxLength ?? 200;
 
 const KEEPER_WARNING = (
   <>
-    <strong>GMがいなくなります。</strong>
+    <strong>{KEEPER_LEAVES_WARNING}</strong>
     辞退すると、GMの枠の参加申請を承認するまで、GMの決まっていないセッションになります。
   </>
 );
@@ -59,6 +63,14 @@ export const WithdrawDialog = ({
       reason: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-withdraw:${sessionId}`,
+    parse: parseWithdrawDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
 
   const { ref: registerReasonRef, ...reasonField } = register('reason');
   const reasonLength = useWatch({ control, name: 'reason' }).length;
@@ -79,11 +91,16 @@ export const WithdrawDialog = ({
     startTransition(async () => {
       const result = await withdrawFromSessionAction(sessionId, data);
 
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('辞退できませんでした', data);
+        return;
+      }
       if (!result.success) {
         setServerError(result.error.message);
         return;
       }
 
+      removeDraft();
       markSessionListsDirty();
       reset();
       onOpenChange({ open: false });

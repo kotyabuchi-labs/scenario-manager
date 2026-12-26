@@ -12,4 +12,9 @@ export const isEndedPhase = (phase: SessionPhase): boolean =>
   phase === SessionPhases.COMPLETED.value ||
   phase === SessionPhases.CANCELLED.value;
 
+/** 承認待ちの申請をまとめて拒否できるセッションか。募集中は申請がまだ増えるので受け付けない。 */
+export const canBulkReject = (phase: SessionPhase): boolean =>
+  phase === SessionPhases.PREPARATION.value ||
+  phase === SessionPhases.IN_PROGRESS.value;
+
 export type { SessionPhase };

@@ -16,7 +16,7 @@ import { assertCiStaticReport } from './ciStaticReport';
 import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciRuntimeFixture,
-  ciRuntimeSkippedLegacyFixture,
+  ciRuntimeSkippedSharedSeedFixture,
 } from './fixtures/ciRuntime';
 import { rateLimitedStartFailure } from './fixtures/environmentStartFailure';
 import { inventoryFixture } from './fixtures/selection';
@@ -73,8 +73,8 @@ const env = {
   CI_INTEGRATION_RESULT: 'skipped',
   CI_ISOLATED_RESULT: 'skipped',
   CI_STORYBOOK_RESULT: 'success',
-  CI_LEGACY_DESKTOP_RESULT: 'success',
-  CI_LEGACY_MOBILE_RESULT: 'success',
+  CI_SHARED_SEED_DESKTOP_RESULT: 'success',
+  CI_SHARED_SEED_MOBILE_RESULT: 'success',
   CI_QUALITY_RESULT: 'success',
 };
 const signal = new AbortController().signal;
@@ -88,7 +88,7 @@ const baseline = { schemaVersion: 1 as const, items: [] };
 const setStaticArtifact = ({
   context: { eventPolicy },
   fixture: { manifest },
-}: typeof setup | ReturnType<typeof ciRuntimeSkippedLegacyFixture>) =>
+}: typeof setup | ReturnType<typeof ciRuntimeSkippedSharedSeedFixture>) =>
   artifacts.set('plan/static.json', {
     workflow: manifest.workflow,
     snapshotDigest: manifest.snapshotDigest,
@@ -99,7 +99,6 @@ const setStaticArtifact = ({
     head: eventPolicy.head,
     eventPolicy,
     issues: [],
-    isBootstrap: false,
     baselineDigest: baselineDigest(baseline),
     ...surface.receipt,
   });
@@ -150,22 +149,22 @@ beforeEach(() => {
 
 describe('CI worker', () => {
   it('plannerが空にしたshardは実行せずに拒否する', async () => {
-    const skipped = ciRuntimeSkippedLegacyFixture();
+    const skipped = ciRuntimeSkippedSharedSeedFixture();
     artifacts.set('plan/manifest.json', skipped.fixture.manifest);
     setStaticArtifact(skipped);
     vi.mocked(readCiContext).mockResolvedValue(skipped.context);
     vi.mocked(captureCiInputs).mockResolvedValue(skipped.initial);
     vi.mocked(prepareVerificationDetails).mockResolvedValue(skipped.prepared);
     await expect(
-      runCiShard(root, env, 'legacy-desktop', signal),
+      runCiShard(root, env, 'shared-seed-desktop', signal),
     ).rejects.toThrow('空のshard');
     expect(vi.mocked(runVerification)).not.toHaveBeenCalled();
   });
 
   it.each([
     'storybook',
-    'legacy-desktop',
-    'legacy-mobile',
+    'shared-seed-desktop',
+    'shared-seed-mobile',
   ] as const)('%sだけを実行し、独立IDの証拠を許可された名前だけに出す', async (shard) => {
     const { fixture } = setup;
     const { envelope, verification } = fixture.shards[shard];
@@ -337,7 +336,7 @@ describe('CI worker', () => {
   });
 
   it('環境の起動に失敗したstageと原因を公開診断へ渡す', async () => {
-    const { receipt } = setup.fixture.shards['legacy-mobile'].verification;
+    const { receipt } = setup.fixture.shards['shared-seed-mobile'].verification;
     const run = structuredClone(receipt);
     const failed = run.execution?.runs[0];
     if (!failed) throw new Error('実行fixtureがありません。');
@@ -354,7 +353,7 @@ describe('CI worker', () => {
     });
     const onProgress = vi.fn();
     await expect(
-      runCiShard(root, env, 'legacy-mobile', signal, onProgress),
+      runCiShard(root, env, 'shared-seed-mobile', signal, onProgress),
     ).rejects.toThrow('receipt');
     expect(onProgress).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -456,8 +455,8 @@ describe('CI aggregate', () => {
     'CI_FIXTURES_RESULT',
     'CI_PLANNER_RESULT',
     'CI_STORYBOOK_RESULT',
-    'CI_LEGACY_DESKTOP_RESULT',
-    'CI_LEGACY_MOBILE_RESULT',
+    'CI_SHARED_SEED_DESKTOP_RESULT',
+    'CI_SHARED_SEED_MOBILE_RESULT',
     'CI_QUALITY_RESULT',
   ])('%sの失敗を成功artifactで代用しない', async (name) => {
     await expect(
@@ -490,8 +489,8 @@ describe('CI aggregate', () => {
         ...env,
         CI_FIXTURES_RESULT: fixtures,
         CI_STORYBOOK_RESULT: 'skipped',
-        CI_LEGACY_DESKTOP_RESULT: 'skipped',
-        CI_LEGACY_MOBILE_RESULT: 'skipped',
+        CI_SHARED_SEED_DESKTOP_RESULT: 'skipped',
+        CI_SHARED_SEED_MOBILE_RESULT: 'skipped',
       },
       signal,
     );
@@ -507,13 +506,13 @@ describe('CI aggregate', () => {
   });
 
   it('片方のshard artifact欠落または自身の入力変化なら合格を保存しない', async () => {
-    artifacts.delete('legacy-desktop/receipt.json');
+    artifacts.delete('shared-seed-desktop/receipt.json');
     await expect(aggregateCiVerification(root, env, signal)).rejects.toThrow(
-      'legacy-desktop/receipt',
+      'shared-seed-desktop/receipt',
     );
     artifacts.set(
-      'legacy-desktop/receipt.json',
-      setup.fixture.shards['legacy-desktop'].verification.receipt,
+      'shared-seed-desktop/receipt.json',
+      setup.fixture.shards['shared-seed-desktop'].verification.receipt,
     );
     vi.mocked(assertCiUnchanged).mockRejectedValueOnce(
       new Error('集約中に入力が変化'),
@@ -566,7 +565,6 @@ describe('CI aggregate', () => {
       head: setup.context.eventPolicy.head,
       eventPolicy: setup.context.eventPolicy,
       issues: [],
-      isBootstrap: false,
       baselineDigest: 'b'.repeat(64),
       ...surface.receipt,
     });

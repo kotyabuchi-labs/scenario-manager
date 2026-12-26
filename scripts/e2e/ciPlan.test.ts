@@ -9,7 +9,7 @@ import {
 } from './ciContext';
 import { ciPartitionManifestSchema } from './ciPartitionSchema';
 import { planCiVerification } from './ciPlan';
-import { ciRuntimeSkippedLegacyFixture } from './fixtures/ciRuntime';
+import { ciRuntimeSkippedSharedSeedFixture } from './fixtures/ciRuntime';
 import { emptyCommonCoverage } from './fixtures/commonCriteria';
 import { emptyCriteriaCoverage } from './fixtures/criteria';
 import { inventoryFixture } from './fixtures/selection';
@@ -41,8 +41,8 @@ const signal = new AbortController().signal;
 const order: string[] = [];
 
 const selectionFixture = () => {
-  // 文書のみのPR（legacy-localは空）を基準にする。
-  const setup = ciRuntimeSkippedLegacyFixture();
+  // 文書のみのPR（共有 seed E2E は空）を基準にする。
+  const setup = ciRuntimeSkippedSharedSeedFixture();
   const { prepared, initial, fixture, context } = setup;
   const { eventPolicy } = context;
   if (eventPolicy.event !== 'pull_request')
@@ -101,11 +101,9 @@ const selectionFixture = () => {
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
       commonCoverage: emptyCommonCoverage(),
-      isBootstrap: false,
       baselineDigest: 'a'.repeat(64),
       registrations: 3,
       pendingItems: 0,
-      legacyTests: 14,
     },
     checkpoint: vi.fn(async (phase: string) => {
       order.push(phase);
@@ -138,7 +136,7 @@ beforeEach(() => {
 });
 
 describe('CI planner', () => {
-  it('NoOp検査の後に固定smokeを含むmanifestを出し、空のlegacy-localを知らせる', async () => {
+  it('NoOp検査の後に固定smokeを含むmanifestを出し、空の共有 seed E2E を知らせる', async () => {
     const result = await planCiVerification(root, env, signal);
     expect(vi.mocked(readCiLedgers).mock.calls[0]?.[4].inventory).toBe(
       setup.selection.inventory,
@@ -178,8 +176,8 @@ describe('CI planner', () => {
       ['integration', []],
       ['isolated', []],
       ['storybook', [setup.fixture.storyRow.key]],
-      ['legacy-desktop', []],
-      ['legacy-mobile', []],
+      ['shared-seed-desktop', []],
+      ['shared-seed-mobile', []],
     ]);
     expect(writes[1]).toEqual([
       root,

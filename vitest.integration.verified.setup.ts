@@ -22,7 +22,10 @@ vi.mock('@opennextjs/cloudflare', async () => {
   );
   return {
     getCloudflareContext: () => ({
-      env: { FEEDBACK_SCREENSHOTS: integrationBucket },
+      env: {
+        FEEDBACK_SCREENSHOTS: integrationBucket,
+        SCENARIO_IMAGES: integrationBucket,
+      },
     }),
   };
 });

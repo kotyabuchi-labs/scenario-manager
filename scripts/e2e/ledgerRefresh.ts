@@ -35,6 +35,7 @@ import {
   surfacePendingSchema,
 } from './surfaceMigrationSchema';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
+import { toTestRegistrations } from './testRegistrations';
 import { readRevisionFile, resolveRevisions } from './trustedRevision';
 
 import { resolve } from 'node:path';
@@ -205,8 +206,8 @@ export const refreshLedger = async (
   writeArtifact(root, INVENTORY_OUTPUT, serializeInventory(state.inventory));
   writeArtifact(
     root,
-    ARTIFACTS.legacy,
-    `${JSON.stringify(state.legacy, null, 2)}\n`,
+    ARTIFACTS.registrations,
+    `${JSON.stringify(toTestRegistrations(state.discovered), null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
   if (!isNil(criteria)) writeCriteriaPending(root, criteria.pending);

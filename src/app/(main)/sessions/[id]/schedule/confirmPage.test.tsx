@@ -27,10 +27,22 @@ import {
   toUtc,
   WITHDRAWN,
 } from '@/__tests__/helpers/schedulePages';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { canLeave } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
+import type { PropsWithChildren } from 'react';
+
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: 'id-あき' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => router,
@@ -99,6 +111,7 @@ const addTimeBlock = async (start: string, end: string) => {
 };
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   return () => {
@@ -480,6 +493,79 @@ describe('日程の確定画面の操作', () => {
   );
 
   it(
+    'ログインが切れていたら案内を開き、確認なしで離れられ、ログインし直すと選んだ日程が戻って確定できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+          'common.login-expired.leave',
+        ],
+      },
+    },
+    async () => {
+      confirmAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const user = userEvent.setup();
+      await open({ Wrapper: AuthPromptProvider });
+      await addTimeBlock('12-12T13:00', '12-12T16:00');
+      const added = selected();
+      expect(added).toHaveLength(1);
+      expect(closeTab()).toBe(false);
+      await user.click(confirmButton());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、日程を確定できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      // ログインの画面へ移るのを、保存していない変更の確認で止めない
+      expect(closeTab()).toBe(true);
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(selected()).toEqual(added));
+      await waitFor(() => expect(confirmButton()).toHaveFocus());
+
+      await open({ Wrapper: AuthPromptProvider });
+      await waitFor(() => expect(selected()).toEqual(added));
+      expect(closeTab()).toBe(false);
+      confirmAction.mockResolvedValueOnce(ok([CONFIRMED_ROW]));
+      await user.click(confirmButton());
+      await screen.findByText('確定日程を保存しました。');
+      const [first, second] = confirmAction.mock.calls;
+      expect(second).toEqual(first);
+    },
+  );
+
+  it(
+    'その間に確定日程が変わっていたら、選んだ日程を戻すときに確かめるよう伝える',
+    { meta: { criteria: ['common.login-expired.changed-note'] } },
+    async () => {
+      confirmAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const Wrapper = ({ children }: PropsWithChildren) => (
+        <AuthPromptProvider>
+          {children}
+          <SystemMessage />
+        </AuthPromptProvider>
+      );
+      await open({ Wrapper });
+      await addTimeBlock('12-12T13:00', '12-12T16:00');
+      const added = selected();
+      await userEvent.click(confirmButton());
+      await screen.findByRole('dialog');
+
+      await open({ Wrapper, confirmed: [['12-13T19:00', '12-13T20:00']] });
+
+      expect(
+        await screen.findByText(
+          'ログインの前に入力していた内容を戻しました。確定日程はその間に変わっています。確かめてから確定してください',
+        ),
+      ).toBeInTheDocument();
+      expect(selected()).toEqual(added);
+    },
+  );
+
+  it(
     '確定に失敗すると理由が出て、選択は残り、もう一度確定できる',
     { meta: { criteria: ['sessions.schedule.error.confirm-failed'] } },
     async () => {
@@ -553,10 +639,7 @@ describe('日程の確定画面の操作', () => {
   it('過ぎた時間帯は理由を出して加えず、確定済みのものは外しても戻せる', async () => {
     const user = userEvent.setup();
     await open({
-      submissions: submittedByAll(
-        ['12-09T19:00', '12-09T22:00'],
-        ['12-08T19:00', '12-08T22:00'],
-      ),
+      submissions: submittedByAll(['12-10T13:00', '12-10T16:00']),
       confirmed: [['12-09T19:00', '12-09T22:00']],
     });
 
@@ -564,21 +647,26 @@ describe('日程の確定画面の操作', () => {
     expect((await region('日程を追加').findByRole('alert')).textContent).toBe(
       '過ぎた時間帯は追加できません',
     );
-    // 理由は、押した候補の行に出る
-    const past = candidate('12/8 (火) 19:00〜22:00');
-    await user.click(past);
+    // 画面を開いている間に始まった候補。理由は、押した候補の行に出る
+    vi.setSystemTime(new Date('2026-12-10T13:10+09:00'));
+    const started = candidate('12/10 (木) 13:00〜16:00');
+    await user.click(started);
     expect(recommendations().getByRole('alert').textContent).toBe(
       '過ぎた時間帯は追加できません',
     );
-    expect(past.closest('li')).toContainElement(
+    expect(started.closest('li')).toContainElement(
       recommendations().getByRole('alert'),
     );
     expect(selected()).toEqual(['12/9 (水) 19:00から22:00']);
 
-    await user.click(candidate('12/9 (水) 19:00〜22:00'));
+    await user.click(
+      region('選択中の日程').getByRole('button', { name: /を削除$/ }),
+    );
     expect(selected()).toEqual([]);
-    await user.click(candidate('12/9 (水) 19:00〜22:00'));
-    expect(selected()).toEqual(['12/9 (水) 19:00から22:00']);
+    await addTimeBlock('12-09T19:00', '12-09T22:00');
+    await waitFor(() =>
+      expect(selected()).toEqual(['12/9 (水) 19:00から22:00']),
+    );
   });
 });
 
@@ -834,4 +922,57 @@ describe('おすすめ候補の並び', () => {
       expect(candidate(night, midnight)).not.toHaveTextContent('同日で完結');
     },
   );
+});
+
+describe('日程の再調整中の確定画面', () => {
+  it(
+    '遊んだ日程として残した日程が、選択中の日程に入っている',
+    { meta: { criteria: ['sessions.schedule.reschedule.played-preselected'] } },
+    async () => {
+      await open({
+        isRescheduling: true,
+        confirmed: [['12-05T19:00', '12-05T22:00']],
+        submissions: submittedByAll(['12-19T19:00', '12-19T22:00']),
+      });
+
+      expect(selected()).toEqual(['12/5 (土) 19:00から22:00']);
+      // 過ぎた日ではなく、これから決める日を選んだ状態で開く
+      await waitFor(() =>
+        expect(region('日程を追加').getByLabelText('開始')).toHaveDisplayValue(
+          /^2026-12-19T/,
+        ),
+      );
+    },
+  );
+
+  it('遊んだ日だけが残り、おすすめ候補が無ければ、今日を選んだ状態で開く', async () => {
+    await open({
+      isRescheduling: true,
+      confirmed: [['12-05T19:00', '12-05T22:00']],
+      submissions: submittedByAll(['12-05T19:00', '12-05T22:00']),
+    });
+
+    await waitFor(() =>
+      expect(region('日程を追加').getByLabelText('開始')).toHaveDisplayValue(
+        /^2026-12-10T/,
+      ),
+    );
+  });
+
+  it('おすすめ候補に、過ぎた時間を含めない', async () => {
+    vi.setSystemTime(new Date('2026-12-10T12:10+09:00'));
+    await open({
+      submissions: submittedByAll(
+        ['12-09T19:00', '12-09T22:00'],
+        // いま続いている時間帯は、次の区切りから使える
+        ['12-10T11:00', '12-10T16:00'],
+        ['12-19T19:00', '12-19T22:00'],
+      ),
+    });
+
+    const times = candidateTimes();
+    expect(times).toContain('12/10 (木) 12:30〜16:00');
+    expect(times).toContain('12/19 (土) 19:00〜22:00');
+    expect(times.join()).not.toMatch(/12\/9|11:00/);
+  });
 });

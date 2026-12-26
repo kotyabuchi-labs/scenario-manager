@@ -12,8 +12,8 @@ import { ok } from '@/types/result';
 
 vi.mock('../actions', () => ({
   searchScenariosForSessionAction: vi.fn(),
-  searchUsersAction: vi.fn(),
 }));
+vi.mock('../../memberSearch/actions');
 
 const { Default, Filled, WithErrors, Submitting } = composeStories(stories);
 
@@ -249,7 +249,7 @@ describe('SessionForm', () => {
       render(<Default />);
 
       expect(
-        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+        screen.getByRole('combobox', { name: '参加者を追加' }),
       ).toBeInTheDocument();
     });
 
@@ -257,7 +257,7 @@ describe('SessionForm', () => {
       render(<Default />);
 
       expect(
-        screen.getByText(/メンバーを招待するとここに表示されます/i),
+        screen.getByText(/追加した参加者がここに表示されます/i),
       ).toBeInTheDocument();
     });
   });
@@ -364,9 +364,6 @@ describe('SessionForm', () => {
     const player = roles.getByRole('radio', { name: 'プレイヤー' });
     const spectator = roles.getByRole('radio', { name: '観戦者' });
     expect(keeper).toBeChecked();
-    expect(keeper).toHaveAccessibleDescription('GMとして回す');
-    expect(player).toHaveAccessibleDescription('PLとして遊ぶ');
-    expect(spectator).toHaveAccessibleDescription('見るだけ');
     expect(
       screen.getByText('作成すると、あなたはキーパーとして参加します。'),
     ).toBeInTheDocument();
@@ -388,6 +385,7 @@ describe('SessionForm', () => {
     await waitFor(() => {
       expect(handleSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ creatorParticipantType: 'SPECTATOR' }),
+        { scenario: null, members: [] },
       );
     });
   });
@@ -447,6 +445,7 @@ describe('SessionForm', () => {
             tools: 'Discord',
             isBeginnerFriendly: true,
           }),
+          { scenario: null, members: [] },
         );
       });
     });

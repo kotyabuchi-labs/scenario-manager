@@ -17,6 +17,7 @@ import {
 } from '../scenarioCreateIsolatedPolicy';
 import {
   createScheduleExpectations,
+  SCHEDULE_RESCHEDULE,
   SCHEDULE_SUBMIT,
 } from '../scheduleCheckExpectations';
 import {
@@ -24,6 +25,11 @@ import {
   SESSION_DETAIL_VARIANT,
   sessionDetailCase,
 } from '../sessionDetailIsolatedPolicy';
+import {
+  SESSION_JOURNEY_CASES,
+  SESSION_JOURNEY_NEWCOMER_CASE,
+  SESSION_JOURNEY_ROLES,
+} from '../sessionJourneyIsolatedPolicy';
 import { fixture as environment } from './environment/ownership';
 
 const at = <T>(values: T[], index: number): T => {
@@ -75,9 +81,19 @@ const kinds = [
   },
   ...createKinds,
   ...detailKinds,
+  ...SESSION_JOURNEY_CASES.map(({ caseId, variant }) => ({
+    caseId,
+    variant,
+    projects,
+  })),
   {
     caseId: SCHEDULE_SUBMIT.caseId,
     variant: SCHEDULE_SUBMIT.variant,
+    projects,
+  },
+  {
+    caseId: SCHEDULE_RESCHEDULE.caseId,
+    variant: SCHEDULE_RESCHEDULE.variant,
     projects,
   },
 ];
@@ -92,6 +108,8 @@ export const scheduleEvidenceFixture = () => {
   const isApplication = (variant: string) => variant === 'applicant';
   const isVote = (variant: string) => variant === 'voter';
   const isSubmit = (variant: string) => variant === SCHEDULE_SUBMIT.variant;
+  const isReschedule = (variant: string) =>
+    variant === SCHEDULE_RESCHEDULE.variant;
   const isInbox = (variant: string) => variant === 'recipient';
   const isSignedOut = (variant: string) => variant === 'signed-out';
   const isCreate = (variant: string) => variant === SCENARIO_CREATE_VARIANT;
@@ -101,6 +119,8 @@ export const scheduleEvidenceFixture = () => {
     );
   const isElement = (variant: string) => elementCase(variant) !== undefined;
   const isDetail = (variant: string) => variant === SESSION_DETAIL_VARIANT;
+  const isJourney = (variant: string) =>
+    SESSION_JOURNEY_CASES.some((definition) => definition.variant === variant);
   // 投票・通知の受け手・シナリオの登録・ログインが切れた申請の case は、見ている側（observer）の利用者を持たない
   const hasObserver = (variant: string) =>
     (!isElement(variant) || elementCase(variant)?.observer !== undefined) &&
@@ -121,9 +141,13 @@ export const scheduleEvidenceFixture = () => {
               ? 'scenario-create.spec.ts'
               : isDetail(variant)
                 ? 'session-detail.spec.ts'
-                : isSubmit(variant)
-                  ? 'schedule-submission.spec.ts'
-                  : 'schedule.spec.ts';
+                : isJourney(variant)
+                  ? 'session-journey.spec.ts'
+                  : isSubmit(variant)
+                    ? 'schedule-submission.spec.ts'
+                    : isReschedule(variant)
+                      ? 'session-reschedule.spec.ts'
+                      : 'schedule.spec.ts';
   const operatorOf = (variant: string) =>
     isVote(variant)
       ? 'outsider'
@@ -133,10 +157,12 @@ export const scheduleEvidenceFixture = () => {
           ? 'creator-only'
           : isSubmit(variant)
             ? SCHEDULE_SUBMIT.operator
-            : (elementCase(variant)?.operator ?? variant);
-  // 詳細の case は、同じ variant でも case ごとに立場が違うので、下で別に作る
+            : isReschedule(variant)
+              ? SCHEDULE_RESCHEDULE.operator
+              : (elementCase(variant)?.operator ?? variant);
+  // 詳細の case は同じ variant でも case ごとに立場が違い、通しの流れは立場を表から取るので、下で別に作る
   const executions = variants
-    .filter((variant) => !isDetail(variant))
+    .filter((variant) => !isDetail(variant) && !isJourney(variant))
     .flatMap((variant) =>
       projects.map((project) => ({
         profile: 'isolated',
@@ -186,6 +212,7 @@ export const scheduleEvidenceFixture = () => {
                 !isApplication(variant) &&
                 !isElement(variant) &&
                 !isSubmit(variant) &&
+                !isReschedule(variant) &&
                 hasObserver(variant),
             ),
             testBindings: ['main'],
@@ -359,6 +386,38 @@ export const scheduleEvidenceFixture = () => {
         ),
       },
       {
+        scenarioId: 'session-journey',
+        title: '通しの流れ',
+        cases: SESSION_JOURNEY_CASES.map(
+          ({ caseId, variant, operator, observer }) => ({
+            caseId,
+            title: caseId,
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'session-journey',
+            roles: ['operator', 'observer'],
+            checks: [
+              {
+                target: 'page:src/app/(main)/sessions/history/[id]/page.tsx',
+                aspect: 'render',
+                layer: 'browser',
+              },
+            ],
+            executions: projects.map((project) => ({
+              profile: 'isolated',
+              project,
+              runtime: 'next-production',
+              variant,
+              actorBindings: [
+                { role: 'operator', actor: operator },
+                { role: 'observer', actor: observer },
+              ],
+            })),
+            testBindings: ['main'],
+          }),
+        ),
+      },
+      {
         scenarioId: 'session-application-failure',
         title: '参加申請の失敗',
         cases: [
@@ -400,6 +459,27 @@ export const scheduleEvidenceFixture = () => {
               { target: 'page:sample', aspect: 'persist', layer: 'browser' },
             ],
             executions: executions.filter(({ variant }) => isSubmit(variant)),
+            testBindings: ['main'],
+          },
+        ],
+      },
+      {
+        scenarioId: 'session-reschedule',
+        title: '日程の再調整',
+        cases: [
+          {
+            caseId: SCHEDULE_RESCHEDULE.caseId,
+            title: '再調整',
+            status: 'implemented',
+            layer: 'browser',
+            fixture: 'schedule',
+            roles: ['operator', 'observer'],
+            checks: [
+              { target: 'page:sample', aspect: 'persist', layer: 'browser' },
+            ],
+            executions: executions.filter(({ variant }) =>
+              isReschedule(variant),
+            ),
             testBindings: ['main'],
           },
         ],
@@ -449,8 +529,10 @@ export const scheduleEvidenceFixture = () => {
           isDetail(kind.variant)
             ? [kind.caseId]
             : isApplication(kind.variant) ||
+                isJourney(kind.variant) ||
                 isElement(kind.variant) ||
                 isSubmit(kind.variant) ||
+                isReschedule(kind.variant) ||
                 !hasObserver(kind.variant)
               ? [kind.variant]
               : ['日程', kind.variant],
@@ -477,14 +559,16 @@ export const scheduleEvidenceFixture = () => {
           ? ['applicant', 'keeper-only']
           : isCreate(entry.variant)
             ? ['creator-only']
-            : [
-                'creator-only',
-                entry.fixture === 'session-application'
-                  ? 'applicant'
-                  : 'keeper-only',
-                'confirmed-player',
-                'outsider',
-              ];
+            : isJourney(entry.variant)
+              ? SESSION_JOURNEY_ROLES
+              : [
+                  'creator-only',
+                  entry.fixture === 'session-application'
+                    ? 'applicant'
+                    : 'keeper-only',
+                  'confirmed-player',
+                  'outsider',
+                ];
     const actors = actorKinds.map((kind, actor) => ({
       kind,
       authUserId: `00000000-0000-4000-8000-${String(index * 4 + actor + 1).padStart(12, '0')}`,
@@ -499,6 +583,11 @@ export const scheduleEvidenceFixture = () => {
     };
     const sessionId = `01K${String(index + 1).padStart(23, '0')}`;
     const created = scenarioCreateCase(entry.caseId);
+    // 未登録から始めた人が、画面から登録し直した利用者の ID
+    const registeredId =
+      entry.caseId === SESSION_JOURNEY_NEWCOMER_CASE
+        ? `01N${String(index + 1).padStart(23, '0')}`
+        : undefined;
     const journal = fixtureManifestSchema.parse({
       schemaVersion: 1,
       owner,
@@ -621,7 +710,7 @@ export const scheduleEvidenceFixture = () => {
                       status: 'removed',
                     },
                   ]),
-        ...(entry.fixture === 'session-application'
+        ...(entry.fixture === 'session-application' || isJourney(entry.variant)
           ? [
               {
                 resource: {
@@ -636,15 +725,40 @@ export const scheduleEvidenceFixture = () => {
               (isDetail(entry.variant) &&
                 sessionDetailCase(entry.caseId)?.hasApplicant !== true)
                 ? [0, 2]
-                : [0, 1, 2]
+                : isJourney(entry.variant)
+                  ? [0, 1]
+                  : [0, 1, 2]
               ).map((position) => ({
                 resource: {
                   kind: 'session_participants',
                   sessionId,
-                  userId: at(actors, position).appUserId,
+                  userId:
+                    position === 1 && registeredId !== undefined
+                      ? registeredId
+                      : at(actors, position).appUserId,
                 },
                 status: 'removed',
               })),
+            ]
+          : []),
+        ...(registeredId !== undefined
+          ? [
+              {
+                resource: {
+                  kind: 'users',
+                  id: registeredId,
+                  authUserId: at(actors, 1).authUserId,
+                },
+                status: 'removed',
+              },
+              {
+                resource: {
+                  kind: 'user_scenario_preferences',
+                  scenarioId: `01M${String(index + 1).padStart(23, '0')}`,
+                  userId: registeredId,
+                },
+                status: 'removed',
+              },
             ]
           : []),
       ],
@@ -671,7 +785,8 @@ export const scheduleEvidenceFixture = () => {
                 isVote(entry.variant) ||
                 isElement(entry.variant) ||
                 isInbox(entry.variant) ||
-                isCreate(entry.variant)
+                isCreate(entry.variant) ||
+                isJourney(entry.variant)
                   ? actors
                   : [...actors, { kind: 'anonymous' }],
             }),
@@ -683,6 +798,14 @@ export const scheduleEvidenceFixture = () => {
             ...actors
               .filter(({ kind }) => kind === entry.observer)
               .map((observer) => attachment('fixture-used-actor', observer)),
+            // 再調整の case では、GM もスケジュールを出し直す
+            ...actors
+              .filter(
+                ({ kind }) =>
+                  entry.caseId === SCHEDULE_RESCHEDULE.caseId &&
+                  kind === 'keeper-only',
+              )
+              .map((keeper) => attachment('fixture-used-actor', keeper)),
           ],
         },
       ],
@@ -772,9 +895,21 @@ export const scheduleEvidenceFixture = () => {
         suites: [],
       },
       {
+        title: 'session-journey.spec.ts',
+        file: 'session-journey.spec.ts',
+        specs: specsOf('session-journey.spec.ts'),
+        suites: [],
+      },
+      {
         title: 'schedule-submission.spec.ts',
         file: 'schedule-submission.spec.ts',
         specs: specsOf('schedule-submission.spec.ts'),
+        suites: [],
+      },
+      {
+        title: 'session-reschedule.spec.ts',
+        file: 'session-reschedule.spec.ts',
+        specs: specsOf('session-reschedule.spec.ts'),
         suites: [],
       },
     ],

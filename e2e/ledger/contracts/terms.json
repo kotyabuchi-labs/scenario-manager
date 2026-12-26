@@ -130,5 +130,38 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:6fc2100140aeb18088825af790b3bf591c0cffd317aa4d84bb2da9849d21e7f1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プロフィール設定をPCとスマホで開くと「利用規約」が表示され、リンク先が利用規約のページである。",
+        "basis": [
+          ".claude/requirements/requirements-terms.md",
+          ".storybook/tests/terms-page.spec.ts",
+          "src/app/(main)/profile/_components/PolicyLinks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

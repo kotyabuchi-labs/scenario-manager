@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
+import { ADD_PARTICIPANT_USER_REQUIRED_MESSAGE } from './messages';
+
+import { isValidUlid } from '@/lib/validateUlid';
 
 /** セッションメモのバリデーションスキーマ */
 export const sessionMemoSchema = z.object({
@@ -54,13 +57,18 @@ export const characterSheetRequestStatusSchema = z.enum([
   'NO_PENDING_PLAYERS',
 ]);
 
+export const CHARACTER_SHEET_REQUEST_FAILED_MESSAGE =
+  'キャラシの登録を促せませんでした';
+
 export type CharacterSheetRequestStatus = z.infer<
   typeof characterSheetRequestStatusSchema
 >;
 
+const participantTypeSchema = z.enum(['KEEPER', 'PLAYER', 'SPECTATOR']);
+
 /** 参加申請のバリデーションスキーマ */
 export const participationRequestSchema = z.object({
-  participantType: z.enum(['KEEPER', 'PLAYER', 'SPECTATOR']),
+  participantType: participantTypeSchema,
   applicationMessage: z
     .string()
     .max(200, '一言メッセージは200文字以内で入力してください')
@@ -94,6 +102,47 @@ export const withdrawSchema = z.object({
 
 /** 辞退フォームの値型 */
 export type WithdrawValues = z.infer<typeof withdrawSchema>;
+
+/** 参加者を加えるバリデーションスキーマ */
+export const addParticipantSchema = z.object({
+  userId: z.string().refine(isValidUlid, ADD_PARTICIPANT_USER_REQUIRED_MESSAGE),
+  participantType: participantTypeSchema,
+});
+
+/** 参加者を加えるフォームの値型 */
+export type AddParticipantValues = z.infer<typeof addParticipantSchema>;
+
+/** 主催者が通知に添えるメッセージ（拒否の理由・外すとき）の文字数の上限。notifications の CHECK 制約と同じ */
+export const ORGANIZER_MESSAGE_MAX_LENGTH = 200;
+
+/** 主催者が参加者への通知に添える、任意のメッセージ */
+const organizerMessageSchema = z
+  .string()
+  .trim()
+  .max(
+    ORGANIZER_MESSAGE_MAX_LENGTH,
+    `メッセージは${ORGANIZER_MESSAGE_MAX_LENGTH}文字以内で入力してください`,
+  );
+
+/** 参加者を外すバリデーションスキーマ */
+export const removeParticipantSchema = z.object({
+  message: organizerMessageSchema,
+});
+
+/** 参加者を外すフォームの値型 */
+export type RemoveParticipantValues = z.infer<typeof removeParticipantSchema>;
+
+/** 日程の再調整を始めるバリデーションスキーマ */
+export const rescheduleSchema = z.object({
+  /** 実際に遊んだ日として残す、開始時刻を過ぎた日程 */
+  keptTimeBlockIds: z.array(
+    z.string().refine(isValidUlid, '残す日程の指定が不正です'),
+  ),
+  message: organizerMessageSchema,
+});
+
+/** 日程の再調整を始めるフォームの値型 */
+export type RescheduleValues = z.infer<typeof rescheduleSchema>;
 
 /** 申請取り消しのバリデーションスキーマ */
 export const cancelApplicationSchema = z.object({});

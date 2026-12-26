@@ -1,43 +1,65 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowsDownUp,
   CaretDown,
   FileText,
-  Sparkle,
+  PencilSimple,
+  Warning,
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { REVIEW_SORT_OPTIONS } from '../interface';
+import { ReviewFormDialog } from './ReviewFormDialog';
 import { SectionLoadError } from './SectionLoadError';
 import * as styles from './styles';
+import { useScenarioReviews } from './useScenarioReviews';
 
 import { ReviewCard } from '@/components/blocks/ReviewCard';
+import {
+  DeleteReviewDialog,
+  PlayedConfirmDialog,
+  useOwnReview,
+} from '@/components/blocks/ReviewEditor';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select';
 import { Switch } from '@/components/elements/switch';
+import { underlineLabel } from '@/styles/interaction';
 
-import type { ReviewSortOption, ReviewWithUser } from '../interface';
+import type {
+  ReviewPage,
+  ReviewSortOption,
+  ReviewWithUser,
+} from '../interface';
 
 type ReviewSectionProps = {
   headingId: string;
-  /** 読み込めなかったときは null */
-  reviews: ReviewWithUser[] | null;
-  totalCount: number;
+  /** 新着順の1ページ目。読み込めなかったときは null */
+  firstPage: ReviewPage | null;
   currentUserId?: string;
   scenarioId: string;
+  scenarioName: string;
   /** 読み込めなかったときは null */
   isPlayed: boolean | null;
+  /** 投稿済みか。読み込めなかったときは null */
+  hasOwnReview: boolean | null;
+  /** レビューの保存を待つ間、プレイ済みにした表示にする */
+  onMarkPlayed: () => void;
 };
 
 const STORAGE_KEY_PREFIX = 'hiddenReviews_';
 
-const REVIEW_SORT_ITEMS: { label: string; value: ReviewSortOption }[] = [
-  { label: '新着順', value: 'newest' },
-  { label: '高評価順', value: 'rating_high' },
-  { label: '低評価順', value: 'rating_low' },
-];
+const REVIEW_SORT_LABELS: Record<ReviewSortOption, string> = {
+  newest: '新着順',
+  rating_high: '高評価順',
+  rating_low: '低評価順',
+};
+const REVIEW_SORT_ITEMS = REVIEW_SORT_OPTIONS.map((value) => ({
+  label: REVIEW_SORT_LABELS[value],
+  value,
+}));
 
 const isReviewSortOption = (value: string): value is ReviewSortOption =>
   REVIEW_SORT_ITEMS.some((item) => item.value === value);
@@ -45,17 +67,77 @@ const isReviewSortOption = (value: string): value is ReviewSortOption =>
 /** シナリオのレビューを並び替え、表示状態を切り替える。 */
 export const ReviewSection = ({
   headingId,
-  reviews,
-  totalCount,
+  firstPage,
   currentUserId,
   scenarioId,
+  scenarioName,
   isPlayed,
+  hasOwnReview,
+  onMarkPlayed,
 }: ReviewSectionProps) => {
-  const [sortOption, setSortOption] = useState<ReviewSortOption>('newest');
+  const {
+    sort,
+    selectSort,
+    reviews,
+    totalCount,
+    pendingChange,
+    previewChange,
+    saveChange,
+    hasMore,
+    isReloading,
+    isLoadingMore,
+    hasLoadError,
+    loadMore,
+    retry,
+  } = useScenarioReviews(scenarioId, firstPage);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const {
+    canWrite,
+    isPending,
+    dialog,
+    form,
+    error,
+    write,
+    edit,
+    confirmDelete,
+    submit,
+    post,
+    remove,
+    closeDialog,
+    backToForm,
+  } = useOwnReview({
+    submitRef,
+    scenarioId,
+    isLoaded: !isNil(firstPage),
+    currentUserId,
+    hasOwnReview,
+    isPlayed,
+    reviews,
+    pendingChange,
+    previewChange: (change) => previewChange(change),
+    saveChange: (change) => saveChange(change),
+    onMarkPlayed: () => onMarkPlayed(),
+  });
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const writeButtonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  /** 直前の切り替え。removedIndex は、非表示にして消えたカードの位置（消えないときは null） */
+  const lastToggleRef = useRef<{ removedIndex: number | null } | null>(null);
+  const loadButtonRef = useRef<HTMLButtonElement>(null);
+  /** 続きか読み込み直しのボタンを押したときに、並んでいたカードの数 */
+  const loadedFromRef = useRef<number | null>(null);
+  /** 削除を確定したレビューが並んでいた位置 */
+  const deletedIndexRef = useRef<number | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [hiddenReviewIds, setHiddenReviewIds] = useState<Set<string>>(
     new Set(),
   );
+
+  const focusCard = (index: number) => {
+    const card = listRef.current?.children[index];
+    if (card instanceof HTMLElement) card.focus();
+    else headingRef.current?.focus();
+  };
 
   // localStorageから非表示レビューを読み込む
   useEffect(() => {
@@ -71,58 +153,141 @@ export const ReviewSection = ({
     }
   }, [scenarioId]);
 
-  // 非表示レビューをlocalStorageに保存
-  const saveHiddenReviews = (ids: Set<string>) => {
-    const storageKey = `${STORAGE_KEY_PREFIX}${scenarioId}`;
-    localStorage.setItem(storageKey, JSON.stringify([...ids]));
-  };
+  // 切り替えを画面に反映したあとに、非表示レビューをlocalStorageに保存し、フォーカスを移す。
+  useEffect(() => {
+    const lastToggle = lastToggleRef.current;
+    if (isNil(lastToggle)) return;
+    lastToggleRef.current = null;
+    localStorage.setItem(
+      `${STORAGE_KEY_PREFIX}${scenarioId}`,
+      JSON.stringify([...hiddenReviewIds]),
+    );
+
+    // 押したボタンがカードごと消えたときは、同じ位置に来た次のカードへ移す。
+    if (isNil(lastToggle.removedIndex)) return;
+    focusCard(lastToggle.removedIndex);
+  });
+
+  // 読み込みのボタンが消えたときは、足された最初のカードへ、まだ無ければ見出しへフォーカスを移す。
+  useEffect(() => {
+    const index = loadedFromRef.current;
+    if (isNil(index) || isLoadingMore) return;
+    loadedFromRef.current = null;
+    if (isNil(loadButtonRef.current)) focusCard(index);
+  });
+
+  if (isNil(firstPage)) {
+    return <SectionLoadError headingId={headingId} title="レビュー" />;
+  }
+
+  // ログインする前に自分のレビューを隠していても、自分のものは編集と削除ができるように出す。
+  const isHiddenReview = ({ userId, userReviewId }: ReviewWithUser) =>
+    userId !== currentUserId && hiddenReviewIds.has(userReviewId);
+  const visibleReviews = reviews.filter(
+    (review) => showHidden || !isHiddenReview(review),
+  );
 
   const handleToggleHiddenReview = (reviewId: string) => {
     const next = new Set(hiddenReviewIds);
-    if (!next.delete(reviewId)) next.add(reviewId);
+    const isRestoring = next.delete(reviewId);
+    if (!isRestoring) next.add(reviewId);
+    lastToggleRef.current = {
+      removedIndex:
+        isRestoring || showHidden
+          ? null
+          : visibleReviews.findIndex(
+              ({ userReviewId }) => userReviewId === reviewId,
+            ),
+    };
     setHiddenReviewIds(next);
-    saveHiddenReviews(next);
   };
 
-  if (isNil(reviews))
-    return <SectionLoadError headingId={headingId} title="レビュー" />;
+  const findOwnIndex = () =>
+    visibleReviews.findIndex(({ userId }) => userId === currentUserId);
 
-  const sortedReviews = [...reviews].sort((a, b) => {
-    switch (sortOption) {
-      case 'newest':
-        return (
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      case 'rating_high':
-        return (b.rating ?? 0) - (a.rating ?? 0);
-      case 'rating_low':
-        return (a.rating ?? 0) - (b.rating ?? 0);
-      default:
-        return 0;
+  /**
+   * 投稿したあとは「レビューを書く」が消えるので、投稿したレビューへ移す。
+   * 投稿に失敗して開き直したフォームを閉じたときは、そのレビューも無いのでボタンへ戻す。
+   */
+  const handleFormClosed = () => {
+    if (!isNil(form.userReviewId)) return;
+    if (!canWrite) {
+      focusCard(findOwnIndex());
+      return;
     }
-  });
+    const writeButton = writeButtonRef.current;
+    if (writeButton instanceof HTMLElement) writeButton.focus();
+  };
+
+  const handleDelete = () => {
+    // 続けて押したときは、もうカードが消えているので、最初の位置を残す
+    deletedIndexRef.current ??= findOwnIndex();
+    remove();
+  };
+
+  const handleDeleteDialogClosed = () => {
+    const index = deletedIndexRef.current;
+    if (isNil(index)) return;
+    deletedIndexRef.current = null;
+    focusCard(index);
+  };
+
+  const handleLoad = () => {
+    loadedFromRef.current = visibleReviews.length;
+    if (hasLoadError) retry();
+    else loadMore();
+  };
 
   return (
     <div className={styles.reviewSection}>
       <div className={styles.reviewSection_header}>
         <div className={styles.reviewSection_heading}>
-          <h2 id={headingId} className={styles.reviewSection_title}>
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className={styles.reviewSection_title}
+          >
             レビュー
           </h2>
-          <Badge size="sm" variant="muted">
-            {totalCount}
-            <span className={styles.srOnly}>件</span>
-          </Badge>
+          {isNil(totalCount) ? (
+            <span className={styles.reviewSection_note}>
+              件数を確認できませんでした
+            </span>
+          ) : (
+            <Badge size="sm" variant="muted">
+              {totalCount}
+              <span className={styles.srOnly}>件</span>
+            </Badge>
+          )}
+          <output className={styles.reviewSection_note}>
+            {isReloading ? '読み込み中…' : null}
+          </output>
+          {canWrite ? (
+            <Button
+              ref={writeButtonRef}
+              type="button"
+              variant="subtle"
+              status="primary"
+              size="sm"
+              className={`group ${styles.reviewSection_write}`}
+              aria-disabled={isPending}
+              onClick={write}
+            >
+              <PencilSimple size={16} aria-hidden="true" />
+              <span className={underlineLabel}>レビューを書く</span>
+            </Button>
+          ) : null}
         </div>
         <div className={styles.reviewSection_controls}>
           <div className={styles.reviewSection_sort}>
             <Select
               items={REVIEW_SORT_ITEMS}
-              value={[sortOption]}
+              value={[sort]}
               onValueChange={(details) => {
                 const next = details.value[0];
                 if (next && isReviewSortOption(next)) {
-                  setSortOption(next);
+                  selectSort(next);
                 }
               }}
               variant="subtle"
@@ -139,62 +304,93 @@ export const ReviewSection = ({
         </div>
       </div>
 
-      {sortedReviews.length === 0 ? (
+      {reviews.length === 0 && !hasLoadError ? (
         <div className={styles.section_empty}>
-          {isPlayed ? (
-            <>
-              <p className={styles.section_emptyText}>
-                <Sparkle size={14} aria-hidden="true" />
-                最初のレビュアーになりませんか？あなたの感想を共有してください！
-              </p>
-              <Button type="button" size="sm">
-                レビューを書く
-              </Button>
-            </>
-          ) : (
-            <p className={styles.section_emptyText}>
-              <FileText size={14} aria-hidden="true" />
-              まだレビューがありません。
-              {isNil(isPlayed) ? null : 'プレイしたら感想を書いてみましょう！'}
-            </p>
-          )}
+          <p className={styles.section_emptyText}>
+            <FileText size={14} aria-hidden="true" />
+            まだレビューがありません。最初の感想を書いてみませんか？
+          </p>
         </div>
       ) : (
-        <div className={styles.reviewSection_list}>
-          {sortedReviews
-            .filter(
-              (review) =>
-                showHidden || !hiddenReviewIds.has(review.userReviewId),
-            )
-            .map((review) => (
-              <ReviewCard
-                key={review.userReviewId}
-                header={{
-                  kind: 'author',
-                  user: review.user,
-                  role: review.role,
-                  ...(currentUserId !== review.userId
-                    ? {
-                        onToggleHidden: () =>
-                          handleToggleHiddenReview(review.userReviewId),
-                      }
-                    : {}),
-                }}
-                review={review}
-                isHidden={hiddenReviewIds.has(review.userReviewId)}
-              />
-            ))}
+        <div
+          ref={listRef}
+          className={styles.reviewSection_list}
+          aria-busy={isReloading}
+        >
+          {visibleReviews.map((review) => (
+            <ReviewCard
+              key={review.userReviewId}
+              header={{
+                kind: 'author',
+                user: review.user,
+                role: review.role,
+              }}
+              review={review}
+              isHidden={isHiddenReview(review)}
+              isOwn={currentUserId === review.userId}
+              onToggleHidden={() =>
+                handleToggleHiddenReview(review.userReviewId)
+              }
+              isBusy={isPending}
+              onEdit={() => edit(review)}
+              onDelete={() => confirmDelete(review.userReviewId)}
+            />
+          ))}
         </div>
       )}
 
-      {/* もっと見るボタン（今後のページネーション用） */}
-      {totalCount > reviews.length && (
+      {hasLoadError || hasMore ? (
         <div className={styles.loadMore}>
-          <Button variant="subtle" status="secondary" size="sm">
-            もっと見る <CaretDown size={14} aria-hidden="true" />
+          {hasLoadError ? (
+            <p role="alert" className={styles.reviewSection_errorText}>
+              <Warning size={14} aria-hidden="true" />
+              読み込めませんでした
+            </p>
+          ) : null}
+          <Button
+            ref={loadButtonRef}
+            type="button"
+            variant="subtle"
+            status="secondary"
+            size="sm"
+            onClick={handleLoad}
+            loading={isLoadingMore}
+            loadingText="読み込み中…"
+          >
+            {hasLoadError ? (
+              'もう一度読み込む'
+            ) : (
+              <>
+                もっと見る <CaretDown size={14} aria-hidden="true" />
+              </>
+            )}
           </Button>
         </div>
-      )}
+      ) : null}
+
+      <ReviewFormDialog
+        key={form.formKey}
+        open={dialog?.type === 'form' || dialog?.type === 'played'}
+        onClose={() => closeDialog()}
+        scenarioName={scenarioName}
+        isEditing={!isNil(form.userReviewId)}
+        initialValues={form.values}
+        onSubmit={(values) => submit(values)}
+        error={error}
+        submitRef={submitRef}
+        onExitComplete={() => handleFormClosed()}
+      />
+      <PlayedConfirmDialog
+        open={dialog?.type === 'played'}
+        onClose={() => backToForm()}
+        onPost={(isPlayedMarked) => post(isPlayedMarked)}
+      />
+      <DeleteReviewDialog
+        open={dialog?.type === 'delete'}
+        onClose={() => closeDialog()}
+        onDelete={handleDelete}
+        onExitComplete={handleDeleteDialogClosed}
+      />
     </div>
   );
 };

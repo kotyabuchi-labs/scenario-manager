@@ -93,7 +93,7 @@ const PAGE = 'page:src/app/page.tsx';
 const DIGEST = 'a'.repeat(64);
 const CRITERIA_PENDING_FILE = criteriaPendingPath('sample');
 const CORE_BASELINE: PendingBaseline = { schemaVersion: 1, items: [] };
-const LEGACY = {
+const DISCOVERED = {
   schemaVersion: 1 as const,
   tests: [],
   registered: [],
@@ -157,7 +157,7 @@ const makeState = (): StaticState => {
       executionGroups: [],
       exceptions: [],
     },
-    legacy: LEGACY,
+    discovered: DISCOVERED,
     registrations: 0,
     surfacePending: buildSurfacePending(inventory, []),
     criteriaState: emptyCriteriaState(),
@@ -201,7 +201,11 @@ beforeEach(() => {
   state = makeState();
   for (const files of [ARTIFACT_FILES, HEAD_FILES, BASE_FILES, SAVED]) {
     files.clear();
-    if (files !== SAVED) files.set(ARTIFACTS.legacy, JSON.stringify(LEGACY));
+    if (files !== SAVED)
+      files.set(
+        ARTIFACTS.registrations,
+        JSON.stringify({ schemaVersion: 1, tests: [], groups: [] }),
+      );
   }
   for (const files of [ARTIFACT_FILES, HEAD_FILES, BASE_FILES])
     files.set(ARTIFACTS.baseline, serializeBaseline(CORE_BASELINE));
@@ -288,7 +292,8 @@ describe('通常更新の保存境界', () => {
     expect(SAVED.get(INVENTORY_OUTPUT)).toBe(
       serializeInventory(state.inventory),
     );
-    expect(SAVED.has(ARTIFACTS.inventory)).toBe(false);
+    // 目録はコミットしていた頃の場所に書かない。
+    expect(SAVED.has('e2e/ledger/inventory.generated.json')).toBe(false);
     expect(SAVED.has(SURFACE_ARTIFACTS.migration)).toBe(false);
   });
 

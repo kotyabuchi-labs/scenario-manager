@@ -9,6 +9,7 @@ import { isCountRequest, seedFeedbackDb } from '@/__tests__/helpers/feedbackDb';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { FeedbackCategories } from '@/db/enum';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock(
   '@/lib/supabase/server',

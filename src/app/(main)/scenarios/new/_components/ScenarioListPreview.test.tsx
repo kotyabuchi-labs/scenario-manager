@@ -72,9 +72,6 @@ it('未入力の表示からフォームの値を反映し、blob URL の画像�
   expect(preview.getByText('4〜5時間')).toBeVisible();
   expect(preview.getByText('ミステリー')).toBeVisible();
   expect(preview.queryByText('ホラー')).not.toBeInTheDocument();
-  expect(
-    preview.getByText('シナリオ一覧ではこのように表示されます。'),
-  ).toBeVisible();
 });
 
 it('フィードバックに添える要素の文言に、入力中のシナリオ名を入れない', async () => {

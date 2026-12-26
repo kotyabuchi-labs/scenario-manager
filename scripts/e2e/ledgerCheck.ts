@@ -46,9 +46,6 @@ export const runLedgerCheck = async (
       root,
       state,
       revisions,
-      ...(env.E2E_LEDGER_BOOTSTRAP_APPROVAL
-        ? { bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL }
-        : {}),
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
     });
   } catch (error) {
@@ -69,7 +66,6 @@ export const runLedgerCheck = async (
     baselineDigest: baselineDigest(state.baseline),
     registrations: state.registrations,
     pendingItems: state.baseline.items.length,
-    legacyTests: state.legacy.tests.length,
     ...result,
   };
   saveReport(report);

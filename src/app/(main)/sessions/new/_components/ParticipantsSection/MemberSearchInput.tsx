@@ -1,23 +1,18 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { MagnifyingGlassIcon, SpinnerGapIcon } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
-import { searchUsersAction } from '../../actions';
+import { SearchFailure } from '../../../_components/SearchFailure';
+import { useMemberSearch } from '../../../memberSearch/useMemberSearch';
 import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
 
-import type { UserSummary } from '../../actions';
+import type { UserSummary } from '../../../memberSearch/actions';
 
 type MemberSearchInputProps = {
   /** ユーザー選択時のコールバック */
@@ -26,71 +21,40 @@ type MemberSearchInputProps = {
   excludeUserIds: string[];
 };
 
-const DEBOUNCE_MS = 300;
-const MIN_QUERY_LENGTH = 2;
-
 export const MemberSearchInput = ({
   onSelect,
   excludeUserIds,
 }: MemberSearchInputProps) => {
   const inputId = useId();
   const listboxId = useId();
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<UserSummary[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [isPending, startTransition] = useTransition();
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleSearch = useCallback(
-    (value: string) => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-
-      if (value.length < MIN_QUERY_LENGTH) {
-        setResults([]);
-        setIsOpen(false);
-        setActiveIndex(-1);
-        return;
-      }
-
-      timerRef.current = setTimeout(() => {
-        startTransition(async () => {
-          const result = await searchUsersAction(value);
-          if (result.success) {
-            const filtered = result.data.filter(
-              (u) => !excludeUserIds.includes(u.user_id),
-            );
-            setResults(filtered);
-            setIsOpen(filtered.length > 0);
-            setActiveIndex(-1);
-          }
-        });
-      }, DEBOUNCE_MS);
-    },
-    [excludeUserIds],
+  const {
+    inputRef,
+    query,
+    results: found,
+    failureMessage,
+    isPending,
+    changeQuery,
+    clear,
+    retry,
+  } = useMemberSearch();
+  const [shownResults, setShownResults] = useState(found);
+  // 検索し直すたびに、閉じていた候補を開き、選んでいた位置を戻す
+  if (shownResults !== found) {
+    setShownResults(found);
+    setIsOpen(true);
+    setActiveIndex(-1);
+  }
+  const results = found.filter(
+    ({ user_id }) => !excludeUserIds.includes(user_id),
   );
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setQuery(value);
-    handleSearch(value);
-  };
+  const isExpanded = isOpen && results.length > 0;
 
   const handleSelect = (user: UserSummary) => {
     onSelect(user);
-    setQuery('');
-    setResults([]);
-    setIsOpen(false);
-    setActiveIndex(-1);
+    clear();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -143,23 +107,24 @@ export const MemberSearchInput = ({
     activeIndex >= 0 ? results[activeIndex]?.user_id : undefined;
 
   return (
-    <FormField id={inputId} label="メンバーを招待">
+    <FormField id={inputId} label="参加者を追加">
       <div ref={containerRef} className={styles.memberSearch}>
         <div className={styles.memberSearch_inputWrapper}>
           <Input
+            ref={inputRef}
             id={inputId}
             size="form"
             focusStyle="field"
             value={query}
-            onChange={handleInputChange}
+            onChange={(e) => changeQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="ユーザー名で検索"
-            aria-expanded={isOpen}
+            placeholder="表示名かユーザーID"
+            aria-expanded={isExpanded}
             role="combobox"
-            aria-controls={isOpen ? listboxId : undefined}
+            aria-controls={isExpanded ? listboxId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={
-              isOpen && activeUserId
+              isExpanded && activeUserId
                 ? `${listboxId}-${activeUserId}`
                 : undefined
             }
@@ -177,11 +142,11 @@ export const MemberSearchInput = ({
           />
         </div>
 
-        {isOpen && results.length > 0 && (
+        {isExpanded && (
           <div
             id={listboxId}
             role="listbox"
-            aria-label="招待するメンバーの検索結果"
+            aria-label="追加する参加者の検索結果"
             className={styles.memberSearch_dropdown}
           >
             {results.map((user, index) => (
@@ -219,6 +184,9 @@ export const MemberSearchInput = ({
               </div>
             ))}
           </div>
+        )}
+        {isNil(failureMessage) ? null : (
+          <SearchFailure message={failureMessage} onRetry={retry} />
         )}
       </div>
     </FormField>

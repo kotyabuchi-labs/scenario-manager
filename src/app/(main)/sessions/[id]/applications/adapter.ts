@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
+import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, toRecord } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -21,19 +22,36 @@ export const getApplications = async (
   try {
     const supabase = await createDbClient();
 
-    const { data, error } = await supabase
-      .from('session_participants')
-      .select(
-        'session_id, user_id, participant_type, participant_status, application_message, applied_at, approved_at, users(user_id, user_name, nickname, image, bio)',
-      )
-      .eq('session_id', sessionId)
-      .neq('participant_status', 'WITHDRAWN')
-      .order('applied_at', { ascending: true });
+    const [{ data, error }, { data: messages, error: messagesError }] =
+      await Promise.all([
+        supabase
+          .from('session_participants')
+          .select(
+            'session_id, user_id, participant_type, participant_status, applied_at, approved_at, users(user_id, user_name, nickname, image, bio)',
+          )
+          .eq('session_id', sessionId)
+          .neq('participant_status', 'WITHDRAWN')
+          .order('applied_at', { ascending: true }),
+        supabase
+          .rpc(
+            'get_session_participant_private_fields',
+            { p_session_id: sessionId },
+            { get: true },
+          )
+          .select('user_id, application_message'),
+      ]);
 
     if (error) {
       logger.error`申請一覧取得エラー: ${error.message}`;
       return err(new Error(error.message));
     }
+    if (!isNil(messagesError)) {
+      logger.error`申請の一言メッセージ取得エラー（sessionId: ${sessionId}）: ${messagesError.message}`;
+      return err(new Error('申請の一言メッセージを取得できませんでした'));
+    }
+    const messageByUserId = new Map(
+      (messages ?? []).map((row) => [row.user_id, row.application_message]),
+    );
 
     // Supabase の型付きデータから直接マッピング（camelCaseKeys 不要）
     const applications: ApplicationWithUser[] = (data ?? []).map((p) => {
@@ -44,7 +62,7 @@ export const getApplications = async (
         userId: p.user_id,
         participantType: p.participant_type,
         participantStatus: p.participant_status,
-        applicationMessage: p.application_message,
+        applicationMessage: messageByUserId.get(p.user_id) ?? null,
         appliedAt: p.applied_at,
         approvedAt: p.approved_at,
         user,
@@ -74,7 +92,7 @@ export const getApplicationSessionSummary = async (
       supabase
         .from('game_sessions')
         .select(
-          'session_name, session_phase, schedule_date, max_participant_count, remaining_seat_count, keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name, nickname)',
+          'session_name, session_phase, schedule_phase, schedule_date, max_participant_count, remaining_seat_count, keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name, nickname)',
         )
         .eq('game_session_id', sessionId)
         .maybeSingle(),
@@ -111,7 +129,10 @@ export const getApplicationSessionSummary = async (
             userName: data.keeper.user_name,
             nickname: data.keeper.nickname,
           },
-      scheduleTimeBlocks: (scheduleTimeBlocks ?? []).map((block) => ({
+      scheduleTimeBlocks: getConfirmedTimeBlocks(
+        data.schedule_phase,
+        scheduleTimeBlocks ?? [],
+      ).map((block) => ({
         startAt: block.start_at,
         endAt: block.end_at,
       })),

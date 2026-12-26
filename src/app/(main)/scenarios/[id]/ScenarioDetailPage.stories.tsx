@@ -1,6 +1,8 @@
 import { type ComponentProps, useState } from 'react';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import { waitForMockRetry } from '../../../../../.storybook/mocks/actionDelay';
+import { mockScenarioReviews } from '../../../../../.storybook/mocks/scenarioReviews';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
 import {
   guestCategoryCounts,
@@ -49,6 +51,12 @@ const ScenarioDetailPagePreview = ({
       ];
   const listProps = useScenarioListFixture(items, hasMoreList);
   const [isListFailed, setIsListFailed] = useState(Boolean(listFetchError));
+  const [isListRetrying, setIsListRetrying] = useState(false);
+  const handleListRetry = async () => {
+    setIsListRetrying(true);
+    await waitForMockRetry();
+    setIsListFailed(false);
+  };
 
   return (
     <ScenarioShell
@@ -63,7 +71,8 @@ const ScenarioDetailPagePreview = ({
                   ? { scenarios: [], totalCount: 0 }
                   : {}),
                 hasMore: false,
-                onRetry: () => setIsListFailed(false),
+                onRetry: handleListRetry,
+                isRetrying: isListRetrying,
               }
             : {})}
           systems={systems}
@@ -86,6 +95,7 @@ const meta = {
   title: 'Pages/Scenarios/詳細',
   component: ScenarioDetailPagePreview,
   args: detailStoryArgs,
+  beforeEach: () => mockScenarioReviews(detailStoryArgs.reviewPage.reviews),
   parameters: {
     layout: 'fullscreen',
     nextjs: {
@@ -125,6 +135,10 @@ export const MobileLoading: Story = {
 export const NoImage: Story = {
   name: '画像なし',
   args: detailStoryVariants.noImage,
+};
+export const Editable: Story = {
+  name: '編集できる利用者',
+  args: detailStoryVariants.editable,
 };
 export const NoReviews: Story = {
   name: 'レビューなし',
@@ -198,6 +212,11 @@ export const Mobile: Story = { name: 'スマホ', globals: mobileGlobals };
 export const MobileNoImage: Story = {
   name: '画像なし（スマホ）',
   ...NoImage,
+  globals: mobileGlobals,
+};
+export const MobileEditable: Story = {
+  ...Editable,
+  name: '編集できる利用者（スマホ）',
   globals: mobileGlobals,
 };
 export const MobileNoReviews: Story = {

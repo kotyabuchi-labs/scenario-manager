@@ -352,7 +352,6 @@ export const validateIntegrationEvidence = (input: {
     add('RUN_NOT_CLEAN_PASS', 'report');
   if (
     report.runner.pool !== 'forks' ||
-    report.runner.fileParallelism ||
     report.runner.maxWorkers !== 1 ||
     !report.runner.includeTaskLocation ||
     report.config !== 'vitest.integration.verified.config.ts'

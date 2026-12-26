@@ -188,7 +188,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "expectation": "1920pxの空のセッション作成Storyで「参加者を追加」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -214,7 +214,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」に名前の一部を入れると、合うメンバーだけが検索結果に出る。",
+        "expectation": "1920pxの空のセッション作成Storyで「参加者を追加」に名前の一部を入れると、合うメンバーだけが検索結果に出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -240,7 +240,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「メンバーを招待」で下矢印キーを押すと、検索結果の最初の候補が選ばれた状態になる。",
+        "expectation": "1920pxの空のセッション作成Storyで「参加者を追加」で下矢印キーを押すと、検索結果の最初の候補が選ばれた状態になる。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -266,7 +266,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補を押すと、そのメンバーが招待され、招待を外すボタンが出る。",
+        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補を押すと、その人が参加者に加わり、外すボタンが出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -292,7 +292,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補にフォーカスしてEnterを押すと、そのメンバーが招待され、招待を外すボタンが出る。",
+        "expectation": "1920pxの空のセッション作成Storyで検索結果の候補にフォーカスしてEnterを押すと、その人が参加者に加わり、外すボタンが出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -1136,6 +1136,84 @@
             "project": "",
             "runtime": "storybook",
             "variant": "submitting-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0a1d2eb318df0047b7000847f2becfcd1d63028dfb5e2e97cf3f9d62c1cc4cbe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで、募集のプレビューに映したセッション名は見出しの文字で、移動先のあるリンクにはなっていない。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/components/blocks/SessionCard/SessionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bd1a56c5c292c2de85a1dd30bdfe96dfe5cb201718bc0171324c522671eb51ac",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの検索の失敗のセッション作成Storyで、参加者の検索の失敗の「再試行」を押すと、失敗の表示が消えて候補が出て、検索欄にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c383bf3eccc46f6a5299b12b3405c00d459497136b3e15a552919e09b1d7ba3e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの検索の失敗のセッション作成Storyで、シナリオの検索の失敗の「再試行」を押すと、失敗の表示が消えて候補が3件出る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
             "actorBindings": []
           }
         ]

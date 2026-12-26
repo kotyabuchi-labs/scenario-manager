@@ -19,6 +19,7 @@
     "crons": ["*/10 * * * *", "5,15,25,35,45,55 * * * *"]
   },
   "observability": {
-    "logs": { "enabled": true }
+    // アクセス1件ごとの記録を切る理由は、ルートの wrangler.jsonc と同じ
+    "logs": { "enabled": true, "invocation_logs": false }
   }
 }

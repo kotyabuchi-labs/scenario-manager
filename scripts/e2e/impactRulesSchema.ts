@@ -25,7 +25,6 @@ const broadRule = rule.extend({
 const feature = rule.extend({
   targets: z.array(text),
   caseIds: z.array(id),
-  legacyPaths: z.array(impactPathSchema).default([]),
 });
 
 export const impactRulesSchema = z

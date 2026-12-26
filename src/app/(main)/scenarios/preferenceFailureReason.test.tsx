@@ -29,6 +29,7 @@ const actions = (
   <ScenarioDetailActions
     scenarioId={scenarioId}
     isLoggedIn
+    canEdit={false}
     isFavorite={false}
     isPlayed={false}
     onSetFavorite={(isFavorite) =>
@@ -71,7 +72,6 @@ const operations: {
 ];
 
 const failures = [
-  { reason: 'unauthenticated', message: 'ログインが必要です' },
   {
     reason: 'unavailable',
     message: '利用者を確認できませんでした。時間をおいて再度お試しください',
@@ -83,7 +83,7 @@ describe('お気に入りとプレイ済みを保存できない理由', () => {
 
   it(
     '利用者を確認できずに失敗したら、保存できなかったことに続けて理由を出し、押す前の表示に戻す',
-    { meta: { criteria: ['scenarios.detail.error.preference-reason'] } },
+    { meta: { criteria: ['scenarios.detail.error.preference-unconfirmed'] } },
     async () => {
       const QueryWrapper = createQueryTestWrapper({
         queryClient: createTestQueryClient(),

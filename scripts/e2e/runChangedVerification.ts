@@ -153,7 +153,6 @@ export const runChangedVerification = async (
         graph,
         rules,
         fullPlan: prepared.plan,
-        legacy: prepared.legacy,
       });
       state.noOp = true;
       // 0件はrunner成功を捏造せず、検査済みNoOpとしてshadowの空集合を表す。

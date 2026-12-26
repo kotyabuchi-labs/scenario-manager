@@ -201,7 +201,7 @@
   statement: 投票ボタンを押して投票の操作が失敗すると、票数と選択状態が押す前の値に戻り、画面のほかの部分はそのまま表示される
 - id: feedback.vote.error.toast-login
   kind: behavior
-  status: active
+  status: retired
   statement: ログインの期限が切れたまま投票ボタンを押して失敗すると、トーストで「ログインが必要です」と表示される
 - id: feedback.vote.error.toast-closed
   kind: behavior
@@ -263,7 +263,7 @@
   reason: disabled にするとキーボードで操作している利用者のフォーカスが外れるため
 - id: feedback.decision.vote-failure-toast
   status: accepted
-  decision: 投票に失敗したら、票数と選択状態を押す前に戻し、トーストで理由を出す。画面全体をエラー表示にしない
+  decision: 投票に失敗したら、票数と選択状態を押す前に戻し、トーストで理由を出す。ログインが切れていたときは、トーストの代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。画面全体をエラー表示にしない
   reason: 押した利用者に、何が失敗したか・もう一度押せばよいかを伝えるため。一覧のカードはボタンの近くに文を置く余地が無いため、トーストにする
   rejected:
     - 画面全体をエラー表示にする: 何が失敗したのか分からず、一覧の表示も失う

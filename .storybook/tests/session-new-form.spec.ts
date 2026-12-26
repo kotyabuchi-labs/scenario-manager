@@ -57,6 +57,7 @@ test(
         preview.getByRole('heading', { name: '深海卓 第3回', exact: true }),
       ).toBeVisible();
       await expect(preview.getByText('初めての方も歓迎します')).toBeVisible();
+      await expect(preview.getByRole('link')).toHaveCount(0);
     });
 
     await test.step('目次の項目は節へのリンクで、押すと今いる節になる', async () => {
@@ -77,14 +78,14 @@ test(
     });
 
     await test.step('メンバーを名前で探し、矢印キー・クリック・Enterで招待できる', async () => {
-      const search = form.getByRole('combobox', { name: 'メンバーを招待' });
+      const search = form.getByRole('combobox', { name: '参加者を追加' });
       // 虫眼鏡は装飾（aria-hidden）なので名前で押せない。入力欄の外枠の左端
       // （虫眼鏡の位置）を押し、枠の mouse-down が入力欄へフォーカスを移すことを確かめる
       await search.locator('xpath=..').click({ position: { x: 8, y: 8 } });
       await expect(search).toBeFocused();
       await search.fill('ama');
       const results = page.getByRole('listbox', {
-        name: '招待するメンバーの検索結果',
+        name: '追加する参加者の検索結果',
       });
       await expect(results.getByRole('option')).toHaveCount(1, {
         timeout: 15_000,
@@ -96,7 +97,7 @@ test(
       );
       await results.getByRole('option', { name: /雨宮/ }).click();
       await expect(
-        form.getByRole('button', { name: '雨宮さんの招待を外す' }),
+        form.getByRole('button', { name: '雨宮さんを外す' }),
       ).toBeVisible();
 
       await search.fill('kuro');
@@ -105,7 +106,7 @@ test(
       await kuro.focus();
       await page.keyboard.press('Enter');
       await expect(
-        form.getByRole('button', { name: 'kuroさんの招待を外す' }),
+        form.getByRole('button', { name: 'kuroさんを外す' }),
       ).toBeVisible();
     });
 
@@ -328,5 +329,51 @@ test(
     const submit = form.getByRole('button', { name: /作成中/ });
     await expect(submit).toBeVisible();
     await expect(submit).toHaveAttribute('aria-disabled', 'true');
+  },
+);
+
+test(
+  '参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる',
+  {
+    tag: [
+      '@case:storybook-session-new-search-failed',
+      '@variant:search-failed-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const form = await openStory(page, 'pages-sessions-作成--search-failed');
+
+    await test.step('参加者の検索', async () => {
+      const search = form.getByRole('combobox', { name: '参加者を追加' });
+      await search.fill('ama');
+      const alert = form
+        .getByRole('alert')
+        .filter({ hasText: '利用者を検索できませんでした' });
+      await expect(alert).toBeVisible({ timeout: 15_000 });
+      await alert.getByRole('button', { name: '再試行' }).click();
+      await expect(page.getByRole('option', { name: /雨宮/ })).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(alert).toHaveCount(0);
+      await expect(search).toBeFocused();
+      await search.press('Escape');
+    });
+
+    await test.step('シナリオの検索', async () => {
+      await form
+        .getByRole('button', { name: 'シナリオを検索', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', { name: 'シナリオを選ぶ' });
+      const alert = dialog
+        .getByRole('alert')
+        .filter({ hasText: 'シナリオを検索できませんでした' });
+      await expect(alert).toBeVisible({ timeout: 15_000 });
+      await alert.getByRole('button', { name: '再試行' }).click();
+      await expect(dialog.getByRole('radio')).toHaveCount(3, {
+        timeout: 15_000,
+      });
+      await expect(alert).toHaveCount(0);
+    });
   },
 );

@@ -63,6 +63,16 @@ test(
         ]);
     });
 
+    await test.step('左の列で状態を選ぶと、その状態に絞り込まれる', async () => {
+      const filter = page.getByRole('radiogroup', { name: '状態' });
+      await filter.locator('label').filter({ hasText: 'すべて' }).click();
+      await expect(filter.getByRole('radio', { name: /すべて/ })).toBeChecked();
+      await filter.locator('label').filter({ hasText: '承認待ち' }).click();
+      await expect(
+        filter.getByRole('radio', { name: /承認待ち/ }),
+      ).toBeChecked();
+    });
+
     const rejectButton = akane.getByRole('button', {
       name: 'あかねの申請を拒否する',
       exact: true,
@@ -150,6 +160,66 @@ test(
       await expect(page.getByRole('status')).toHaveText(
         'つばささんの申請を承認しました',
       );
+    });
+  },
+);
+
+test(
+  '承認待ちの申請は、件数を確かめ、理由を書いてまとめて拒否できる',
+  {
+    tag: [
+      '@case:storybook-session-bulk-reject',
+      '@variant:manager-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-sessions-参加申請管理--bulk-reject');
+    const trigger = page.getByRole('button', {
+      name: '承認待ちをすべて拒否する',
+      exact: true,
+    });
+    const dialog = page.getByRole('alertdialog', {
+      name: '承認待ち 4 件をすべて拒否しますか？',
+      exact: true,
+    });
+    const cancel = dialog.getByRole('button', {
+      name: 'キャンセル',
+      exact: true,
+    });
+
+    await test.step('確認は「キャンセル」から始まり、Escと「キャンセル」で閉じ、申請は残る', async () => {
+      await trigger.click();
+      await expect(cancel).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await cancel.click();
+      await expect(dialog).toHaveCount(0);
+      expect(await visibleCardNames(page)).toHaveLength(4);
+      await expect(page.getByText(/申請を拒否しました$/)).toHaveCount(0);
+    });
+
+    await test.step('理由を書くと、文字数が変わる', async () => {
+      await trigger.click();
+      await dialog
+        .getByRole('textbox', { name: '拒否の理由', exact: true })
+        .fill('日程が合わないため');
+      await expect(dialog).toContainText('9 / 200文字');
+    });
+
+    await test.step('拒否すると、確認が閉じ、件数を知らせて見出しへフォーカスを移す', async () => {
+      await dialog
+        .getByRole('button', { name: 'すべて拒否する', exact: true })
+        .click();
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByRole('status')).toHaveText(
+        '4 件の申請を拒否しました',
+      );
+      await expect(
+        page.getByRole('heading', { level: 1, name: '参加申請' }),
+      ).toBeFocused();
     });
   },
 );

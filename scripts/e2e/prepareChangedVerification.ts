@@ -23,8 +23,6 @@ import { recordStaticLedgerFailure } from './staticLedgerFailure';
 import { surfaceSelectionBaseline } from './surfacePending';
 import { resolveRevisions } from './trustedRevision';
 
-import { join } from 'node:path';
-
 /** 全体整合を検査した後で、固定された旧・現ソースから実行集合を選ぶ。 */
 export const prepareChangedVerification = async (input: {
   root: string;
@@ -78,11 +76,6 @@ export const prepareChangedVerification = async (input: {
       root,
       state,
       revisions,
-      directory: join(root, prefix, 'surface-migration'),
-      ...(input.signal ? { signal: input.signal } : {}),
-      ...(env.E2E_LEDGER_BOOTSTRAP_APPROVAL
-        ? { bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL }
-        : {}),
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
     });
   } catch (error) {
@@ -101,7 +94,6 @@ export const prepareChangedVerification = async (input: {
     baselineDigest: baselineDigest(state.baseline),
     registrations: state.registrations,
     pendingItems: state.baseline.items.length,
-    legacyTests: state.legacy.tests.length,
   };
   save('static', staticReport);
   if (result.issues.length > 0) {
@@ -170,7 +162,7 @@ export const prepareChangedVerification = async (input: {
     rules,
     fullPlan: prepared.plan,
     ledger: prepared.ledger,
-    legacy: prepared.legacy,
+    registrations: prepared.registrations,
     baseline: surfaceSelectionBaseline(state.baseline, state.surfacePending),
     ...(forceFull ? { forceFull: true } : {}),
     isDirect,
@@ -180,7 +172,7 @@ export const prepareChangedVerification = async (input: {
     decision,
     fullPlan: prepared.plan,
     ledger: prepared.ledger,
-    legacy: prepared.legacy,
+    registrations: prepared.registrations,
   });
   if (
     !input.deferRunnerSelection &&
@@ -200,7 +192,7 @@ export const prepareChangedVerification = async (input: {
         decision,
         fullPlan: prepared.plan,
         ledger: prepared.ledger,
-        legacy: prepared.legacy,
+        registrations: prepared.registrations,
       });
     }
   }

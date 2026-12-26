@@ -121,6 +121,7 @@ beforeEach(() => {
         session_phase: 'PREPARATION',
         schedule_phase: 'CONFIRMED',
         keeper_id: null,
+        rescheduled_at: null,
       },
     ]),
   );
@@ -132,6 +133,7 @@ beforeEach(() => {
         session_phase: 'RECRUITING',
         schedule_phase: 'ADJUSTING',
         keeper_id: null,
+        rescheduled_at: null,
       },
     ]),
   );

@@ -30,6 +30,11 @@ export const SESSION_DETAIL_CASES: Readonly<
     operator: 'creator-only',
     observer: 'applicant',
   },
+  // 募集の再開をほかの利用者が見る（sessions.detail.phase.reopen-persists）
+  'session-detail-reopen-persist': {
+    operator: 'creator-only',
+    observer: 'applicant',
+  },
   // 存在しないセッションを開く（sessions.detail.view.not-found）
   'session-detail-not-found': { operator: 'applicant' },
   // 申請を承認したあとに、申請者が見る（sessions.participation.review.approve-persists）
@@ -42,6 +47,14 @@ export const SESSION_DETAIL_CASES: Readonly<
   'session-detail-withdraw-persist': {
     operator: 'confirmed-player',
     observer: 'creator-only',
+  },
+  // 参加者を外して再読み込みする（sessions.participation.remove.persists）
+  'session-detail-remove-persist': { operator: 'creator-only' },
+  // 参加者を追加したあとに、追加された人が見る（sessions.participation.add.persists）
+  'session-detail-add-persist': {
+    operator: 'creator-only',
+    observer: 'applicant',
+    hasApplicant: true,
   },
 };
 

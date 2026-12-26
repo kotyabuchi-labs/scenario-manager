@@ -25,6 +25,7 @@ import { runLedgerCheck } from './ledgerCheck';
 import { pendingAdditionsDigest } from './ledgerRebaseline';
 import { refreshLedger } from './ledgerRefresh';
 import { ARTIFACTS, checkStaticState, collectStaticState } from './staticGate';
+import { toTestRegistrations } from './testRegistrations';
 
 import { execFileSync } from 'node:child_process';
 import { lstatSync, realpathSync } from 'node:fs';
@@ -151,7 +152,7 @@ const createFixtureRoot = async () => {
   return mkdtemp(resolve('test-results/static-gate-'));
 };
 
-// app の test は case の tag で結ぶ（tag が無いと UNTAGGED_APP_TEST）。
+// app の test は case の tag で結ぶ（tag が無いと UNTAGGED_TEST）。
 const APP_SPEC = [
   "import { test } from '@playwright/test';",
   "test('first', { tag: ['@case:app-main', '@variant:first', '@binding:main'] }, () => { throw new Error('must not execute'); });",
@@ -160,6 +161,20 @@ const APP_SPEC = [
 // app の case を使わない検査は、tag を外して app の台帳から独立させる。
 const UNTAGGED_APP_SPEC = `import { test } from '@playwright/test';\ntest('first', () => { throw new Error('must not execute'); });\ntest('second', () => {});`;
 
+// 台帳を差し替える検査では、storybook・isolated の test から tag を外して台帳から独立させる。
+const untagSideSpecs = async (root: string) => {
+  await write(
+    root,
+    '.storybook/tests/main.spec.ts',
+    "import { test } from '@playwright/test';\ntest('story', () => {});",
+  );
+  await write(
+    root,
+    'isolated-specs/main.spec.ts',
+    "import { test } from '@playwright/test'; test('isolated', () => {});",
+  );
+};
+
 const APP_EXECUTIONS = ['first', 'second'].map((variant) => ({
   profile: 'app',
   project: '',
@@ -167,6 +182,37 @@ const APP_EXECUTIONS = ['first', 'second'].map((variant) => ({
   variant,
   actorBindings: [{ role: 'visitor', actor: 'anonymous' }],
 }));
+
+// storybook・isolated の test も tag で結ぶ（tag が無いと UNTAGGED_TEST）。
+const STORY_EXECUTION = {
+  profile: 'storybook',
+  project: '',
+  runtime: 'storybook',
+  variant: 'story',
+  actorBindings: [{ role: 'visitor', actor: 'anonymous' }],
+};
+const ISOLATED_EXECUTION = {
+  profile: 'isolated',
+  project: 'chromium',
+  runtime: 'next-production',
+  variant: 'isolated',
+  actorBindings: [{ role: 'visitor', actor: 'anonymous' }],
+};
+const sideCase = (
+  caseId: string,
+  layer: 'browser' | 'storybook',
+  execution: typeof STORY_EXECUTION,
+) => ({
+  caseId,
+  title: `${caseId} を表示する`,
+  status: 'implemented',
+  layer,
+  fixture: 'app-seed',
+  roles: ['visitor'],
+  checks: [{ target: 'page:src/app/page.tsx', aspect: 'render', layer }],
+  executions: [execution],
+  testBindings: ['main'],
+});
 
 const seedFixture = async (root: string) => {
   await write(root, '.gitignore', 'test-results/\n');
@@ -194,7 +240,7 @@ const seedFixture = async (root: string) => {
   );
   await write(
     root,
-    'playwright.legacy-local.config.ts',
+    'playwright.shared-seed.config.ts',
     `export default { testDir: './specs' };`,
   );
   await write(root, 'specs/main.spec.ts', APP_SPEC);
@@ -206,7 +252,7 @@ const seedFixture = async (root: string) => {
   await write(
     root,
     '.storybook/tests/main.spec.ts',
-    `import { test } from '@playwright/test';\ntest('story', () => {});`,
+    "import { test } from '@playwright/test';\ntest('story', { tag: ['@case:story-main', '@variant:story', '@binding:main'] }, () => {});",
   );
   await write(
     root,
@@ -216,7 +262,7 @@ const seedFixture = async (root: string) => {
   await write(
     root,
     'isolated-specs/main.spec.ts',
-    `import { test } from '@playwright/test'; test('isolated', () => { throw new Error('must not execute'); });`,
+    "import { test } from '@playwright/test'; test('isolated', { tag: ['@case:isolated-main', '@variant:isolated', '@binding:main'] }, () => { throw new Error('must not execute'); });",
   );
   for (const file of ['execution-groups', 'exceptions'])
     await json(root, `e2e/ledger/${file}.json`, []);
@@ -225,6 +271,16 @@ const seedFixture = async (root: string) => {
       id: 'app',
       layer: 'browser',
       executions: [{ project: '', runtime: 'next-production' }],
+    },
+    {
+      id: 'storybook',
+      layer: 'storybook',
+      executions: [{ project: '', runtime: 'storybook' }],
+    },
+    {
+      id: 'isolated',
+      layer: 'browser',
+      executions: [{ project: 'chromium', runtime: 'next-production' }],
     },
   ]);
   await json(root, 'e2e/ledger/fixtures.json', [
@@ -237,10 +293,10 @@ const seedFixture = async (root: string) => {
       requirements: [
         {
           aspect: 'render',
-          layers: ['browser'],
+          layers: ['browser', 'storybook'],
           expectation: 'トップを開くと表示する。',
           basis: ['specs/main.spec.ts'],
-          executions: APP_EXECUTIONS,
+          executions: [...APP_EXECUTIONS, STORY_EXECUTION, ISOLATED_EXECUTION],
         },
       ],
       notApplicable: [],
@@ -268,6 +324,8 @@ const seedFixture = async (root: string) => {
           executions: APP_EXECUTIONS,
           testBindings: ['main'],
         },
+        sideCase('story-main', 'storybook', STORY_EXECUTION),
+        sideCase('isolated-main', 'browser', ISOLATED_EXECUTION),
       ],
     },
   ]);
@@ -294,24 +352,19 @@ const createFixture = async () => {
   const { before, base } = seed;
   // 収集済みの値は相対位置と台帳データだけを持つ。ケースの変更は独立させる。
   const state = structuredClone(seed.state);
-  const check = (
-    current: StaticState = state,
-    revision = base,
-    approval?: string,
-  ) =>
+  const check = (current: StaticState = state, revision = base) =>
     checkStaticState({
       root,
       state: current,
       revisions: { base: revision, head: base },
-      ...(approval ? { bootstrapApproval: approval } : {}),
     });
   return { root, before, base, state, check };
 };
 const save = (root: string, state: StaticState) => {
   writeArtifact(
     root,
-    ARTIFACTS.legacy,
-    `${JSON.stringify(state.legacy, null, 2)}\n`,
+    ARTIFACTS.registrations,
+    `${JSON.stringify(toTestRegistrations(state.discovered), null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
   writeArtifact(
@@ -366,6 +419,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
   it('integrationのclaimを同じ台帳へ接続し、claim削除を拒否する', async () => {
     const { root } = await createFixture();
     await write(root, 'specs/main.spec.ts', UNTAGGED_APP_SPEC);
+    await untagSideSpecs(root);
     const target = 'page:src/app/page.tsx';
     const execution = {
       profile: 'integration',
@@ -442,7 +496,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const state = await collectStaticState(root);
     expect(state.registrations).toBe(1);
     expect(state.baseline.items).toEqual([]);
-    expect(state.legacy.registered).toEqual([]);
+    expect(state.discovered.registered).toEqual([]);
     expect(state.criteriaState).toMatchObject({
       requirements: {
         entries: [{ id: CRITERIA_ID_FIXTURE, status: 'active' }],
@@ -477,6 +531,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
   it('isolatedのimplemented登録を検査しタグ欠落で未実装扱いへ戻せない', async () => {
     const { root } = await createFixture();
     await write(root, 'specs/main.spec.ts', UNTAGGED_APP_SPEC);
+    await untagSideSpecs(root);
     const target = 'page:src/app/page.tsx';
     const execution = {
       profile: 'isolated',
@@ -541,7 +596,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const state = await collectStaticState(root);
     expect(state.registrations).toBe(1);
     expect(state.baseline.items).toHaveLength(0);
-    expect(state.legacy.registered).toEqual([
+    expect(state.discovered.registered).toEqual([
       expect.objectContaining({
         profile: 'isolated',
         caseId: 'isolated-render',
@@ -557,16 +612,15 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
-  it('実登録からbootstrapした台帳をreadonlyで検査し二度目のbootstrapは拒否する', async () => {
+  it('実登録から作った台帳を、保存物を書き換えずに検査する', async () => {
     const { root, base, state, check } = await createFixture();
     const before = Object.values(ARTIFACTS).map((file) =>
       readArtifact(root, file),
     );
-    expect(state.legacy.tests).toHaveLength(2);
-    expect(state.legacy.registered).toHaveLength(2);
+    expect(state.discovered.tests).toHaveLength(0);
     expect(
-      state.legacy.tests.some((entry) => entry.profile === 'isolated'),
-    ).toBe(true);
+      state.discovered.registered.map(({ profile }) => profile).sort(),
+    ).toEqual(['app', 'app', 'isolated', 'storybook']);
     // 唯一のページは app の case が契約を満たすので、不足は無い。
     expect(state.baseline.items).toEqual([]);
     const result = await check();
@@ -657,26 +711,34 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
-  it('tag の無い app の test を止める', async () => {
+  it('profile を問わず、tag の無い test を止める', async () => {
     const { root, check } = await createFixture();
     await write(
       root,
       'specs/main.spec.ts',
       `${APP_SPEC}\ntest('third', () => {});`,
     );
+    await write(
+      root,
+      '.storybook/tests/main.spec.ts',
+      "import { test } from '@playwright/test';\ntest('story', { tag: ['@case:story-main', '@variant:story', '@binding:main'] }, () => {});\ntest('untagged story', () => {});",
+    );
     const current = await collectStaticState(root);
     save(root, current);
-    const untagged = current.legacy.tests.filter(
-      ({ profile }) => profile === 'app',
-    );
-    expect(untagged.map(({ titlePath }) => titlePath)).toEqual([['third']]);
+    const untagged = current.discovered.tests;
+    expect(
+      untagged.map(({ profile, titlePath }) => [profile, titlePath]),
+    ).toEqual([
+      ['app', ['third']],
+      ['storybook', ['untagged story']],
+    ]);
     expect(
       (await check(current)).issues.map(({ code, subject }) => ({
         code,
         subject,
       })),
     ).toEqual(
-      untagged.map(({ key }) => ({ code: 'UNTAGGED_APP_TEST', subject: key })),
+      untagged.map(({ key }) => ({ code: 'UNTAGGED_TEST', subject: key })),
     );
   });
 
@@ -692,7 +754,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
     const current = await collectStaticState(root);
     save(root, current);
-    const skipped = current.legacy.registered.find(
+    const skipped = current.discovered.registered.find(
       ({ titlePath }) => titlePath.at(-1) === 'second',
     );
     expect(
@@ -717,7 +779,11 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const ledger = (file: string) =>
       JSON.parse(readArtifact(root, file) ?? '[]');
     const contracts = ledger('e2e/ledger/contracts/home.json');
-    contracts[0].requirements[0].executions = executions;
+    contracts[0].requirements[0].executions = [
+      ...executions,
+      STORY_EXECUTION,
+      ISOLATED_EXECUTION,
+    ];
     await json(root, 'e2e/ledger/contracts/home.json', contracts);
     const scenarios = ledger('e2e/ledger/scenarios/home.json');
     scenarios[0].cases[0].executions = executions;
@@ -742,7 +808,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     await expect(check(state, 'f'.repeat(40))).rejects.toThrow();
   });
 
-  it('旧testの本文だけを変えて目録を更新しなければ陳腐化として失敗する', async () => {
+  it('tag 付き test の本文だけを変えて目録を更新しなければ陳腐化として失敗する', async () => {
     const { root, check } = await createFixture();
     await write(
       root,
@@ -753,57 +819,25 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(issues).toContainEqual(
       expect.objectContaining({
         code: 'STALE_ARTIFACT',
-        subject: ARTIFACTS.legacy,
+        subject: ARTIFACTS.registrations,
       }),
     );
   });
 
-  it('初回schema未導入でも承認なし・別head・別digestは通さない', async () => {
-    const { root, before, base, state, check } = await createFixture();
-    await expect(check(state, before)).rejects.toThrow('外部承認');
-    const approval = {
-      base: before,
-      head: base,
-      digest: baselineDigest(state.baseline),
-    };
-    expect(
-      (await check(state, before, JSON.stringify(approval))).isBootstrap,
-    ).toBe(true);
-    const eventPath = join(root, 'test-results/event.json');
-    await json(root, 'test-results/event.json', {
-      number: 1,
-      pull_request: {
-        base: {
-          sha: before,
-          ref: 'develop',
-          repo: { full_name: 'owner/repository' },
-        },
-        head: { sha: base },
-      },
-    });
-    vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    expect(
-      await runLedgerCheck([], root, {
-        ...process.env,
-        CI: 'true',
-        GITHUB_EVENT_NAME: 'pull_request',
-        GITHUB_EVENT_PATH: eventPath,
-        GITHUB_SHA: base,
-        GITHUB_REF: 'refs/pull/1/merge',
-        GITHUB_REPOSITORY: 'owner/repository',
-        E2E_LEDGER_BOOTSTRAP_APPROVAL: JSON.stringify(approval),
-      }),
-    ).toBe(true);
-    await expect(
-      check(state, before, JSON.stringify({ ...approval, head: before })),
-    ).rejects.toThrow('一致');
-    await expect(
-      check(
-        state,
-        before,
-        JSON.stringify({ ...approval, digest: '0'.repeat(64) }),
-      ),
-    ).rejects.toThrow('一致');
+  it('比較元に台帳の保存物が無ければ止める', async () => {
+    const { before, state, check } = await createFixture();
+    await expect(check(state, before)).rejects.toThrow(
+      `台帳の保存物がありません: ${ARTIFACTS.baseline}, ${ARTIFACTS.registrations}`,
+    );
+  });
+
+  it('比較元に登録目録だけが無くても止める', async () => {
+    const { root, state, check } = await createFixture();
+    await rm(join(root, ARTIFACTS.registrations));
+    const revision = commit(root);
+    await expect(check(state, revision)).rejects.toThrow(
+      `台帳の保存物がありません: ${ARTIFACTS.registrations}。`,
+    );
   });
 
   it('移行理由の別baseへの追加や既存履歴の削除を拒否する', async () => {
@@ -828,10 +862,7 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       git(second.root, 'rev-parse', 'HEAD', 'HEAD^').split(/\r?\n/),
     ).toEqual([seed.base, seed.before]);
-    // 目録（ARTIFACTS.inventory）は過去のコミットにだけあり、保存しない。
-    for (const file of Object.values(ARTIFACTS).filter(
-      (path) => path !== ARTIFACTS.inventory,
-    )) {
+    for (const file of Object.values(ARTIFACTS)) {
       expect(await readFile(join(second.root, file))).toEqual(
         await readFile(join(seed.root, file)),
       );
@@ -840,12 +871,12 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     const file = 'src/app/page.tsx';
     await write(first.root, file, '// 片方のコピーだけ変更');
     expect(commit(first.root)).not.toBe(second.base);
-    first.state.legacy.tests.length = 0;
+    first.state.discovered.registered.length = 0;
     expect(git(second.root, 'rev-parse', 'HEAD')).toBe(second.base);
     expect(await readFile(join(second.root, file))).toEqual(
       await readFile(join(seed.root, file)),
     );
-    expect(second.state.legacy.tests).toHaveLength(2);
-    expect(seed.state.legacy.tests).toHaveLength(2);
+    expect(second.state.discovered.registered).toHaveLength(4);
+    expect(seed.state.discovered.registered).toHaveLength(4);
   });
 });

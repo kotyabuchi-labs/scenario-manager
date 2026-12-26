@@ -10,6 +10,7 @@ import {
   AUTH_FAILED_KEY,
   AUTH_FAILED_MESSAGE,
   type AuthResult,
+  LOGIN_OPERATION,
 } from '@/lib/authResult';
 import {
   AUTH_RETURN_TO_KEY,
@@ -30,7 +31,7 @@ export const AuthPopupListener = () => {
   useEffect(() => {
     if (isNil(window.sessionStorage.getItem(AUTH_FAILED_KEY))) return;
     window.sessionStorage.removeItem(AUTH_FAILED_KEY);
-    addMessage('danger', AUTH_FAILED_MESSAGE);
+    addMessage('danger', AUTH_FAILED_MESSAGE, LOGIN_OPERATION);
   }, [addMessage]);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export const AuthPopupListener = () => {
       }
       if (data.type === 'canceled') return;
       if (data.type === 'error') {
-        addMessage('danger', AUTH_FAILED_MESSAGE);
+        addMessage('danger', AUTH_FAILED_MESSAGE, LOGIN_OPERATION);
         return;
       }
 
@@ -63,6 +64,7 @@ export const AuthPopupListener = () => {
           data.nickname
             ? `おかえりなさい、${data.nickname}さん`
             : 'ログインしました',
+          LOGIN_OPERATION,
         );
       }
       // 移動は待機中の refresh を捨てるので、移動を先に積んでから取り直す。

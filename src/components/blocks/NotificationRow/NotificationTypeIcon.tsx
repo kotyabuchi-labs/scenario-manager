@@ -10,6 +10,7 @@ import {
   UserMinus,
   UserPlus,
   UsersThree,
+  X,
 } from '@phosphor-icons/react/ssr';
 
 import type { Enums } from '@/db/types';
@@ -23,13 +24,17 @@ export const NotificationTypeIcon = ({ type }: NotificationTypeIconProps) => {
       return <UserPlus />;
     case 'APPLICATION_APPROVED':
       return <Check />;
+    case 'APPLICATION_REJECTED':
+      return <X />;
     case 'PARTICIPANT_ADDED':
       return <UserCheck />;
     case 'KEEPER_REPLACED':
       return <UsersThree />;
     case 'PARTICIPANT_WITHDRAWN':
+    case 'PARTICIPANT_REMOVED':
       return <UserMinus />;
     case 'SCHEDULE_REQUESTED_ON_APPROVAL':
+    case 'SCHEDULE_REQUESTED_ON_RESCHEDULE':
       return <CalendarBlank />;
     case 'DATE_CONFIRMED':
       return <CalendarCheck />;

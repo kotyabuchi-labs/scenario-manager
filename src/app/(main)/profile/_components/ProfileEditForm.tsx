@@ -5,15 +5,17 @@ import { useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { updateProfile } from '../actions';
+import { PolicyLinks } from './PolicyLinks';
 import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
 import { ProfileFormFooter } from './ProfileFormFooter';
 import { ProfileNotificationSection } from './ProfileNotificationSection';
-import { PROFILE_SAVE_FAILED_MESSAGE } from './schema';
+import { PROFILE_SAVE_FAILED_MESSAGE, profileFormSchema } from './schema';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
-import { saveFailureMessage } from '@/lib/saveFailureMessage';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { ComponentProps } from 'react';
 import type { UserRow } from '@/db/helpers';
@@ -25,6 +27,9 @@ type ProfileEditFormProps = {
   discordDmEnabled: UserRow['discordDmEnabled'];
   account: ProfileAccount;
 };
+
+const parseProfileDraft = (value: unknown) =>
+  profileFormSchema.safeParse(value).data;
 
 type Feedback = { success: true } | { success: false; message: string };
 
@@ -52,7 +57,7 @@ const getStatus = (
   return { tone: 'neutral', message: '変更はありません' };
 };
 
-/** 編集フォームの送信・取り消しを扱い、結果を下部に表示する。 */
+/** 編集フォームの送信・取り消しを扱い、結果は下部に、欄が原因の失敗はその欄の下に表示する。 */
 export const ProfileEditForm = ({
   discordDmEnabled,
   account,
@@ -60,11 +65,18 @@ export const ProfileEditForm = ({
   const {
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isDirty, isSubmitting },
   } = useFormContext<ProfileFormValues>();
   const formId = useId();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: 'profile',
+    parse: parseProfileDraft,
+    onRestore: (draft) => reset(draft, { keepDefaultValues: true }),
+  });
+
   const isBusy = isPending || isSubmitting;
   const hasErrors = !isNil(errors.nickname ?? errors.userName ?? errors.bio);
   const isResetBlocked = !isDirty || isBusy;
@@ -84,8 +96,17 @@ export const ProfileEditForm = ({
         try {
           const result = await updateProfile(values);
           if (result.success) {
+            removeDraft();
             reset(values);
             setFeedback({ success: true });
+          } else if (isLoginExpired(result.error)) {
+            keepDraftForLogin('プロフィールを更新できませんでした', values);
+          } else if (!('reason' in result.error) && result.error.field) {
+            setError(
+              result.error.field,
+              { message: result.error.message },
+              { shouldFocus: true },
+            );
           } else {
             setFeedback({
               success: false,
@@ -140,6 +161,7 @@ export const ProfileEditForm = ({
           </form>
           <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
           <ProfileAccountSection {...account} isSaving={isBusy} />
+          <PolicyLinks />
         </div>
       </BrowsePanel>
     </div>

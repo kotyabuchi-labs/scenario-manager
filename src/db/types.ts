@@ -377,6 +377,7 @@ export type Database = {
           max_participant_count: number;
           recruited_player_count: number | null;
           remaining_seat_count: number;
+          rescheduled_at: string | null;
           scenario_id: string | null;
           schedule_date: string | null;
           schedule_confirmed_at: string | null;
@@ -402,6 +403,7 @@ export type Database = {
           max_participant_count?: number;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
+          rescheduled_at?: string | null;
           scenario_id?: string | null;
           schedule_date?: string | null;
           schedule_confirmed_at?: string | null;
@@ -427,6 +429,7 @@ export type Database = {
           max_participant_count?: number;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
+          rescheduled_at?: string | null;
           scenario_id?: string | null;
           schedule_date?: string | null;
           schedule_confirmed_at?: string | null;
@@ -476,6 +479,7 @@ export type Database = {
           is_read: boolean;
           left_session_name: string | null;
           notification_id: string;
+          organizer_message: string | null;
           recipient_id: string;
           session_id: string | null;
           type: Database['public']['Enums']['notification_type'];
@@ -490,6 +494,7 @@ export type Database = {
             | null;
           is_read?: boolean;
           notification_id?: string;
+          organizer_message?: string | null;
           recipient_id: string;
           session_id?: string | null;
           type: Database['public']['Enums']['notification_type'];
@@ -504,6 +509,7 @@ export type Database = {
             | null;
           is_read?: boolean;
           notification_id?: string;
+          organizer_message?: string | null;
           recipient_id?: string;
           session_id?: string | null;
           type?: Database['public']['Enums']['notification_type'];
@@ -840,6 +846,7 @@ export type Database = {
           approved_at: string | null;
           character_sheet_url: string | null;
           created_at: string;
+          has_character_sheet: boolean;
           participant_status: Database['public']['Enums']['participant_status'];
           participant_type: Database['public']['Enums']['participant_type'];
           session_id: string;
@@ -853,6 +860,7 @@ export type Database = {
           approved_at?: string | null;
           character_sheet_url?: string | null;
           created_at?: string;
+          has_character_sheet?: never;
           participant_status?: Database['public']['Enums']['participant_status'];
           participant_type?: Database['public']['Enums']['participant_type'];
           session_id: string;
@@ -866,6 +874,7 @@ export type Database = {
           approved_at?: string | null;
           character_sheet_url?: string | null;
           created_at?: string;
+          has_character_sheet?: never;
           participant_status?: Database['public']['Enums']['participant_status'];
           participant_type?: Database['public']['Enums']['participant_type'];
           session_id?: string;
@@ -1144,6 +1153,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_session_participant: {
+        Args: {
+          p_participant_type: Database['public']['Enums']['participant_type'];
+          p_session_id: string;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
       adjust_session_remaining_seats: {
         Args: { p_delta: number; p_session_id: string };
         Returns: undefined;
@@ -1178,6 +1195,18 @@ export type Database = {
           p_page_url?: string;
           p_screenshot_url?: string;
           p_title: string;
+        };
+        Returns: undefined;
+      };
+      create_review: {
+        Args: {
+          p_mark_played: boolean;
+          p_open_comment?: string;
+          p_rating?: number;
+          p_scenario_id: string;
+          p_session_id?: string;
+          p_spoiler_comment?: string;
+          p_user_review_id: string;
         };
         Returns: undefined;
       };
@@ -1263,6 +1292,23 @@ export type Database = {
           page_url: string;
         }[];
       };
+      get_session_manager_notes: {
+        Args: { p_session_id: string };
+        Returns: {
+          cancel_reason: string;
+          completion_note: string;
+          session_memo: string;
+        }[];
+      };
+      get_session_participant_private_fields: {
+        Args: { p_session_id: string };
+        Returns: {
+          application_message: string;
+          character_sheet_url: string;
+          user_id: string;
+          withdrawal_reason: string;
+        }[];
+      };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
       left_session_name: {
@@ -1332,9 +1378,25 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      reject_pending_applications: {
+        Args: { p_reason: string; p_session_id: string };
+        Returns: number;
+      };
+      remove_session_participant: {
+        Args: { p_message: string; p_session_id: string; p_user_id: string };
+        Returns: boolean;
+      };
       request_character_sheets: {
         Args: { p_session_id: string };
         Returns: string;
+      };
+      reschedule_session: {
+        Args: {
+          p_kept_time_block_ids: string[];
+          p_message: string;
+          p_session_id: string;
+        };
+        Returns: undefined;
       };
       search_scenarios: {
         Args: {
@@ -1388,6 +1450,25 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: undefined;
       };
+      update_scenario: {
+        Args: {
+          p_author?: string;
+          p_description?: string;
+          p_distribute_url?: string;
+          p_handout_type: Database['public']['Enums']['handout_type'];
+          p_keeps_image?: boolean;
+          p_max_player?: number;
+          p_max_playtime?: number;
+          p_min_player?: number;
+          p_min_playtime?: number;
+          p_name: string;
+          p_scenario_id: string;
+          p_scenario_image_url?: string;
+          p_scenario_system_id: string;
+          p_tag_ids?: string[];
+        };
+        Returns: string;
+      };
     };
     Enums: {
       feedback_category: 'BUG' | 'FEATURE' | 'UI_UX' | 'OTHER';
@@ -1404,10 +1485,13 @@ export type Database = {
       notification_type:
         | 'APPLICATION_RECEIVED'
         | 'APPLICATION_APPROVED'
+        | 'APPLICATION_REJECTED'
         | 'PARTICIPANT_ADDED'
         | 'PARTICIPANT_WITHDRAWN'
+        | 'PARTICIPANT_REMOVED'
         | 'KEEPER_REPLACED'
         | 'SCHEDULE_REQUESTED_ON_APPROVAL'
+        | 'SCHEDULE_REQUESTED_ON_RESCHEDULE'
         | 'DATE_CONFIRMED'
         | 'SESSION_CANCELLED'
         | 'CHARACTER_SHEET_REQUESTED'
@@ -1574,10 +1658,13 @@ export const Constants = {
       notification_type: [
         'APPLICATION_RECEIVED',
         'APPLICATION_APPROVED',
+        'APPLICATION_REJECTED',
         'PARTICIPANT_ADDED',
         'PARTICIPANT_WITHDRAWN',
+        'PARTICIPANT_REMOVED',
         'KEEPER_REPLACED',
         'SCHEDULE_REQUESTED_ON_APPROVAL',
+        'SCHEDULE_REQUESTED_ON_RESCHEDULE',
         'DATE_CONFIRMED',
         'SESSION_CANCELLED',
         'CHARACTER_SHEET_REQUESTED',

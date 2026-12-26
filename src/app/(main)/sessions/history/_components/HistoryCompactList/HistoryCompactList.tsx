@@ -24,10 +24,11 @@ import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { getParticipantRoleLabel } from '@/components/blocks/ParticipantRoleBadge/labels';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Badge } from '@/components/elements/badge';
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 import { SkeletonStatus } from '@/components/elements/skeleton';
 import { SessionPhases } from '@/db/enum';
 import { groupByJstMonth } from '@/lib/groupByJstMonth';
+import { getRetryState } from '@/lib/queryRetry';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -70,6 +71,7 @@ export const HistoryCompactList = ({
     hasNextPage,
     fetchNextPage,
     refetch,
+    errorUpdateCount,
   } = useInfiniteQuery(historyListQueryOptions(viewerId, query, fetcher));
 
   const months = useMemo(() => {
@@ -96,6 +98,14 @@ export const HistoryCompactList = ({
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={queryLengthErrorId} />
   );
+
+  const { hasError, isRetrying } = getRetryState({
+    data,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    errorUpdateCount,
+  });
 
   // 選択中の行が取得されたときや、別の詳細に切り替えたときに追従する。
   useEffect(() => {
@@ -168,7 +178,7 @@ export const HistoryCompactList = ({
         className={styles.compactList_groups}
         aria-busy={isFetching && !isPending && !isFetchingNextPage}
       >
-        {isPending ? (
+        {isPending && !isRetrying ? (
           <SkeletonStatus label="履歴を読み込み中">
             <ul className={styles.compactList_rows}>
               <HistoryCompactRowSkeleton />
@@ -225,15 +235,15 @@ export const HistoryCompactList = ({
             isLoading={isFetchingNextPage}
           />
         ) : null}
-        {isError && !isFetching ? (
+        {hasError ? (
           <div role="alert" className={styles.compactList_notice}>
-            <p>一覧を取得できませんでした。もう一度お試しください。</p>
-            <Button type="button" size="sm" onClick={handleRetry}>
-              再試行
-            </Button>
+            <p>
+              参加履歴の一覧を取得できませんでした。もう一度お試しください。
+            </p>
+            <RetryButton onClick={handleRetry} loading={isRetrying} />
           </div>
         ) : null}
-        {!isPending && !isFetching && !isError && months.length === 0 ? (
+        {!isPending && !isFetching && !hasError && months.length === 0 ? (
           <p className={styles.compactList_notice}>
             条件に合うセッションはありません
           </p>

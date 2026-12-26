@@ -41,6 +41,17 @@ describe('uploadScenarioImage', () => {
       expect(result.error.message).toBe('ファイルが大きすぎます');
   });
 
+  it('ログインが切れていたら、その理由を付けて失敗にする', async () => {
+    respond(401, { error: 'ログインが必要です' });
+
+    const result = await uploadScenarioImage(file);
+
+    expect(result).toEqual({
+      success: false,
+      error: { reason: 'unauthenticated', message: 'ログインが必要です' },
+    });
+  });
+
   it('失敗の文言が無ければ、共通の文言で失敗にする', async () => {
     respond(500, {});
 

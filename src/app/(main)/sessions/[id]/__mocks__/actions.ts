@@ -99,3 +99,24 @@ export const requestCharacterSheetsAction = fn<
   await waitForMockAction();
   return ok({ status: 'SENT' });
 });
+
+export const addParticipantAction = fn<typeof Actions.addParticipantAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
+export const removeParticipantAction = fn<
+  typeof Actions.removeParticipantAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
+
+export const rescheduleSessionAction = fn<
+  typeof Actions.rescheduleSessionAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});

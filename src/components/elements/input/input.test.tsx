@@ -40,7 +40,7 @@ describe('Input', () => {
   });
 
   it.each([
-    [false, '_focus'],
+    [false, '_focusVisible'],
     [true, '_focusVisibleWithin'],
   ] as const)('エラー時は赤い地と赤いリングにし、フォーカス中もリングを赤のまま残す（アイコン付き %s）', (hasPrefix, focusCondition) => {
     render(

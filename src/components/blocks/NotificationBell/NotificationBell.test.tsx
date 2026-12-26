@@ -282,7 +282,7 @@ describe('通知を確認できないとき', () => {
 
   it(
     '取り直しに失敗したまま既読の保存も失敗すると、理由を知らせ、確認できていない印を残す',
-    { meta: { criteria: ['notifications.read.error-reason'] } },
+    { meta: { criteria: ['notifications.read.error-unconfirmed'] } },
     async () => {
       await failRefresh();
       fetchSummary.mockImplementation(failed);

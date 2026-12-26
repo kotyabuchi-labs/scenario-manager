@@ -24,6 +24,7 @@ import type {
   ScheduleMember,
 } from '../../interface';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ push: vi.fn() }),
@@ -86,6 +87,7 @@ const workspaceData: AvailabilityWorkspaceData = {
   sessionId,
   sessionName: '月の裏側',
   minPlaytimeMinutes: 180,
+  isRescheduling: false,
   currentUserId: myId,
   members: [me, host, player, spectator, unsubmitted],
   myAvailabilityTimeBlocks: [makeRow(myBlock)],

@@ -9,11 +9,14 @@ import { createIntegrationExpectations } from './integrationExpectations';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { readArtifact } from './ledgerArtifacts';
-import { legacyManifestSchema } from './legacy';
 import { validateLedger } from './requirements';
 import { createScheduleExpectations } from './scheduleCheckExpectations';
 import { loadProductAndStorySources } from './source';
 import { withSurfaceNodes } from './surfaceProjection';
+import {
+  TEST_REGISTRATIONS_PATH,
+  testRegistrationsSchema,
+} from './testRegistrations';
 import { createVerificationPlan } from './verificationPlan';
 
 import type { Ledger } from '../../e2e/ledger/schema';
@@ -83,7 +86,7 @@ export const prepareVerificationDetails = async (
     discover({
       root,
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     }),
     shared?.collection.isolated ??
       discover({
@@ -124,12 +127,12 @@ export const prepareVerificationDetails = async (
     ledger,
     integration,
   );
-  const legacyContents = readArtifact(
-    root,
-    'e2e/ledger/legacy-tests.generated.json',
+  const registrationsContents = readArtifact(root, TEST_REGISTRATIONS_PATH);
+  if (isNil(registrationsContents))
+    throw new Error('test の登録目録がありません。');
+  const registrations = testRegistrationsSchema.parse(
+    JSON.parse(registrationsContents),
   );
-  if (isNil(legacyContents)) throw new Error('旧suiteの登録目録がありません。');
-  const legacy = legacyManifestSchema.parse(JSON.parse(legacyContents));
   const plan = createVerificationPlan({
     ledger,
     discoveries,
@@ -146,7 +149,7 @@ export const prepareVerificationDetails = async (
     integrationExpected,
     ledger,
     discoveries,
-    legacy,
+    registrations,
     integrationCollection: integration,
   };
 };

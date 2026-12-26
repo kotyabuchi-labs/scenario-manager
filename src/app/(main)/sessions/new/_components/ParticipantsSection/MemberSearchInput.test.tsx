@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MemberSearchInput } from './MemberSearchInput';
 
-import type { UserSummary } from '../../actions';
+import type { UserSummary } from '../../../memberSearch/actions';
 
-vi.mock('../../actions', () => ({
+vi.mock('../../../memberSearch/actions', () => ({
   searchUsersAction: vi.fn(),
 }));
 
-import { searchUsersAction } from '../../actions';
+import { searchUsersAction } from '../../../memberSearch/actions';
 
 const mockSearchUsersAction = vi.mocked(searchUsersAction);
 
@@ -50,7 +50,7 @@ describe('MemberSearchInput', () => {
       render(<MemberSearchInput {...defaultProps} />);
 
       expect(
-        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+        screen.getByRole('combobox', { name: '参加者を追加' }),
       ).toBeInTheDocument();
     });
   });
@@ -64,7 +64,7 @@ describe('MemberSearchInput', () => {
 
       render(<MemberSearchInput {...defaultProps} />);
 
-      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
+      const input = screen.getByRole('combobox', { name: '参加者を追加' });
       fireEvent.change(input, { target: { value: 'te' } });
 
       // デバウンス前はまだ呼ばれていない
@@ -80,10 +80,9 @@ describe('MemberSearchInput', () => {
 
     it('検索を待っている間に部品が消えたら、検索しない', () => {
       const { unmount } = render(<MemberSearchInput {...defaultProps} />);
-      fireEvent.change(
-        screen.getByRole('combobox', { name: 'メンバーを招待' }),
-        { target: { value: 'te' } },
-      );
+      fireEvent.change(screen.getByRole('combobox', { name: '参加者を追加' }), {
+        target: { value: 'te' },
+      });
 
       unmount();
       vi.advanceTimersByTime(300);
@@ -94,7 +93,7 @@ describe('MemberSearchInput', () => {
     it('1文字では検索されない', async () => {
       render(<MemberSearchInput {...defaultProps} />);
 
-      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
+      const input = screen.getByRole('combobox', { name: '参加者を追加' });
       fireEvent.change(input, { target: { value: 't' } });
 
       await act(async () => {
@@ -116,7 +115,7 @@ describe('MemberSearchInput', () => {
 
       render(<MemberSearchInput {...defaultProps} onSelect={onSelect} />);
 
-      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
+      const input = screen.getByRole('combobox', { name: '参加者を追加' });
       fireEvent.change(input, { target: { value: 'te' } });
 
       await act(async () => {
@@ -148,7 +147,7 @@ describe('MemberSearchInput', () => {
         />,
       );
 
-      const input = screen.getByRole('combobox', { name: 'メンバーを招待' });
+      const input = screen.getByRole('combobox', { name: '参加者を追加' });
       fireEvent.change(input, { target: { value: 'te' } });
 
       await act(async () => {

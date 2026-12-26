@@ -37,8 +37,8 @@ export const aggregateCiVerification = async (
     integration: env.CI_INTEGRATION_RESULT ?? '',
     isolated: env.CI_ISOLATED_RESULT ?? '',
     storybook: env.CI_STORYBOOK_RESULT ?? '',
-    'legacy-desktop': env.CI_LEGACY_DESKTOP_RESULT ?? '',
-    'legacy-mobile': env.CI_LEGACY_MOBILE_RESULT ?? '',
+    'shared-seed-desktop': env.CI_SHARED_SEED_DESKTOP_RESULT ?? '',
+    'shared-seed-mobile': env.CI_SHARED_SEED_MOBILE_RESULT ?? '',
   };
   onProgress?.({ phase: 'context' });
   const context = await readCiContext(root, env);
@@ -70,7 +70,6 @@ export const aggregateCiVerification = async (
     readCiArtifact(root, 'plan/static.json'),
     manifest,
     {
-      bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
       ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
       inventory,

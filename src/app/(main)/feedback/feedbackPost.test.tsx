@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from './__mocks__/feedbackMocks';
 
+import { expireSession } from '@/__tests__/helpers/feedbackDb';
 import {
   card,
   cardTitles,
@@ -148,6 +149,55 @@ const openDialog = async (options: SetupOptions = {}) => {
   return { ...page, ...(await getDialog()) };
 };
 const THANKS = 'ご意見・ご要望をお送りいただきありがとうございます。';
+
+it(
+  '送るときにログインが切れていたら案内を開き、ログインし直すと入力の入ったダイアログが開いて送れる',
+  {
+    meta: {
+      criteria: [
+        'common.login-expired.prompt',
+        'common.login-expired.restore',
+        'common.login-expired.image-note',
+      ],
+    },
+  },
+  async () => {
+    const { user, reload, dialog, title, description, submit, fileInput } =
+      await openDialog();
+    const logInAgain = expireSession();
+    await user.click(dialog.getByText('不具合'));
+    await user.type(title(), '切れる前の声');
+    await user.type(description(), '切れる前の本文');
+    await user.upload(fileInput(), png());
+    await waitFor(() => expect(submit()).toBeEnabled());
+    await user.click(submit());
+
+    const prompt = await screen.findByText(
+      'ログインが切れたため、フィードバックを送れませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+    );
+    expect(prompt).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'あとで' }));
+    await waitFor(() => expect(prompt).not.toBeInTheDocument());
+    expect(title()).toBeVisible();
+    expect(title()).toHaveValue('切れる前の声');
+
+    logInAgain();
+    await reload();
+    const restored = await getDialog();
+    expect(
+      screen.getByText(
+        'ログインの前に入力していた内容を戻しました。画像と要素は、もう一度付けてください',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      restored.dialog.getByRole('radio', { name: '不具合' }),
+    ).toBeChecked();
+    expect(restored.title()).toHaveValue('切れる前の声');
+    expect(restored.description()).toHaveValue('切れる前の本文');
+    await user.click(restored.submit());
+    expect(await restored.dialog.findByText(THANKS)).toBeVisible();
+  },
+);
 
 describe('送るダイアログの入口', () => {
   it(
@@ -367,7 +417,7 @@ describe('フィードバックを送る', () => {
 
   it(
     '送れなかったときは、入力を残して知らせ、もう一度送れる',
-    { meta: { criteria: ['feedback.error.post-failed'] } },
+    { meta: { criteria: ['feedback.error.post-failed-named'] } },
     async () => {
       let isDown = true;
       const { user, dialog, title, description, submit, reload } =
@@ -383,7 +433,7 @@ describe('フィードバックを送る', () => {
       await user.click(submit());
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^送信に失敗しました。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを送信できませんでした。時間をおいてもう一度お試しください。$/,
       );
       expect(title()).toHaveValue('送り直す声');
       expect(description()).toHaveValue('残る本文');

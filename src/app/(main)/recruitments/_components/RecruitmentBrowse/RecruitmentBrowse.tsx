@@ -24,6 +24,7 @@ import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCa
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
+import { RetryButton } from '@/components/elements/retry-button';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 
 import type { Route } from 'next';
@@ -69,7 +70,8 @@ export const RecruitmentBrowse = ({
     isFetching,
     isLoading,
     isFetchingNextPage,
-    isError,
+    hasError,
+    isRetrying,
     isInvalidSearch,
     hasNextPage,
     retry,
@@ -92,7 +94,7 @@ export const RecruitmentBrowse = ({
     <SearchQueryLengthAlert failureId={queryLengthErrorId} />
   );
   const hasData = !isNil(data);
-  const isInitialLoading = isLoading && !hasData;
+  const isInitialLoading = isLoading && !hasData && !isRetrying;
   if (isDetailOpen) {
     return isListVisible ? (
       <RecruitmentCompactList
@@ -110,13 +112,14 @@ export const RecruitmentBrowse = ({
         isLoadingMore={isFetchingNextPage}
         isInvalidSearch={isInvalidSearch}
         onLoadMore={loadMore}
-        {...(isError && !isFetching ? { onRetry: retry } : {})}
+        {...(hasError ? { onRetry: retry } : {})}
+        isRetrying={isRetrying}
       />
     ) : null;
   }
 
   const chips = getRecruitmentFilterChips(values, systems);
-  const isSettled = !isFetching && !isError && !isInvalidSearch;
+  const isSettled = !isFetching && !hasError && !isInvalidSearch;
 
   return (
     <div className={styles.browse_layout}>
@@ -180,12 +183,10 @@ export const RecruitmentBrowse = ({
             </div>
           )}
           {!isSheetOpen && queryLengthAlert}
-          {isError && !isFetching && (
+          {hasError && (
             <div role="alert" className={styles.browse_notice}>
-              <p>一覧を取得できませんでした。もう一度お試しください。</p>
-              <Button type="button" size="sm" onClick={retry}>
-                再試行
-              </Button>
+              <p>募集の一覧を取得できませんでした。もう一度お試しください。</p>
+              <RetryButton onClick={retry} loading={isRetrying} />
             </div>
           )}
           {isInvalidSearch && (

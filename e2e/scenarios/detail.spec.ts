@@ -49,13 +49,13 @@ test.describe('シナリオ詳細', () => {
       await expect(detailPage.title).not.toBeEmpty();
       await expect(detailPage.basicInfoHeading).toBeVisible();
       await expect(detailPage.playerCount).toBeVisible();
-      const { legacyContextFromEnvironment } = await import(
-        '../fixtures/legacyContext'
+      const { sharedSeedContextFromEnvironment } = await import(
+        '../fixtures/sharedSeedContext'
       );
-      const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+      const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
       if (ownerTag) {
         await expect(detailPage.title).toHaveText(
-          new RegExp(`^legacy-${ownerTag} scenario \\d{2}$`),
+          new RegExp(`^legacy-${ownerTag} scenario-\\d{2}$`),
         );
       }
       await expect(detailPage.playerCount).toHaveText(
@@ -75,13 +75,13 @@ test.describe('シナリオ詳細', () => {
     },
     async () => {
       await expect(detailPage.playTime).toBeVisible();
-      const { legacyContextFromEnvironment } = await import(
-        '../fixtures/legacyContext'
+      const { sharedSeedContextFromEnvironment } = await import(
+        '../fixtures/sharedSeedContext'
       );
-      const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+      const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
       if (ownerTag) {
         await expect(detailPage.title).toHaveText(
-          new RegExp(`^legacy-${ownerTag} scenario \\d{2}$`),
+          new RegExp(`^legacy-${ownerTag} scenario-\\d{2}$`),
         );
       }
       await expect(detailPage.playTime).toHaveText(

@@ -13,6 +13,7 @@ import { userFacingError } from '@/lib/actionFailure';
 import { buildScheduleRecommendations } from '@/lib/availability/recommendation';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import {
+  clipToFutureTimeBlocks,
   hasNewPastTimeBlock,
   PAST_TIME_BLOCK_MESSAGE,
   sortTimeBlocksByStart,
@@ -109,7 +110,7 @@ export const replaceConfirmedScheduleTimeBlocks = async (
 
 /**
  * 確定UI用のおすすめ候補を取得する
- * 提出日時が0件の場合は空配列を返す（UI側で不足表示）
+ * これからの提出日時が0件の場合は空配列を返す（UI側で不足表示）
  */
 export const getScheduleRecommendations = async (
   sessionId: string,
@@ -167,13 +168,16 @@ export const getScheduleRecommendations = async (
     });
     const participantUserIds = new Set(members.map((member) => member.userId));
 
-    const timeBlocksForRecommendation = timeBlocks
-      .filter((block) => participantUserIds.has(block.user_id))
-      .map((block) => ({
-        userId: block.user_id,
-        startAt: block.start_at,
-        endAt: block.end_at,
-      }));
+    // 過ぎた時間は日程に選べないので、候補に含めない
+    const timeBlocksForRecommendation = clipToFutureTimeBlocks(
+      timeBlocks
+        .filter((block) => participantUserIds.has(block.user_id))
+        .map((block) => ({
+          userId: block.user_id,
+          startAt: block.start_at,
+          endAt: block.end_at,
+        })),
+    );
 
     if (timeBlocksForRecommendation.length === 0) {
       return ok([]);

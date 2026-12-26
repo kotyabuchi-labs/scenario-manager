@@ -27,10 +27,13 @@ type Tone = 'info' | 'success' | 'neutral';
 const TYPE_TONE = {
   APPLICATION_RECEIVED: 'info',
   APPLICATION_APPROVED: 'success',
+  APPLICATION_REJECTED: 'neutral',
   PARTICIPANT_ADDED: 'success',
   KEEPER_REPLACED: 'neutral',
   PARTICIPANT_WITHDRAWN: 'neutral',
+  PARTICIPANT_REMOVED: 'neutral',
   SCHEDULE_REQUESTED_ON_APPROVAL: 'info',
+  SCHEDULE_REQUESTED_ON_RESCHEDULE: 'info',
   DATE_CONFIRMED: 'success',
   SESSION_CANCELLED: 'neutral',
   CHARACTER_SHEET_REQUESTED: 'info',
@@ -72,7 +75,12 @@ export const NotificationRow = ({
           {view.title}
         </strong>
         {!isNil(view.detail) && (
-          <span data-part="detail" className={styles.notificationRow_detail}>
+          <span
+            data-part="detail"
+            className={styles.notificationRow_detail({
+              full: view.isDetailFull,
+            })}
+          >
             {view.detail}
           </span>
         )}

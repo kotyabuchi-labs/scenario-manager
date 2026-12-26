@@ -3,7 +3,7 @@ import { isNil } from 'ramda';
 const RESERVED = ['case', 'variant', 'binding'] as const;
 const ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 
-/** runnerの内部IDと区別した恒久IDを読む。予約タグのtypoをlegacyへ降格しない。 */
+/** runnerの内部IDと区別した恒久IDを読む。予約タグのtypoをtag の無い test として扱わない。 */
 export const readTestTags = (tags: string[]) => {
   const values = new Map<string, string>();
   for (const tag of tags) {

@@ -140,7 +140,7 @@
       },
       {
         "caseId": "session-phase-transitions",
-        "title": "主催者の操作では、決まった順か中止にだけ変えられ、それ以外は受け付けない",
+        "title": "主催者の操作では、決まった順・募集の再開・中止にだけ変えられ、それ以外は受け付けない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -172,7 +172,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.detail.rule.phase-transitions"]
+        "satisfies": ["sessions.detail.rule.phase-transitions-reopen"]
       },
       {
         "caseId": "session-phase-auto-start",
@@ -204,7 +204,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "sessions.detail.rule.phase-transitions",
+          "sessions.detail.rule.phase-transitions-reopen",
           "sessions.detail.rule.auto-start"
         ]
       }

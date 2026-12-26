@@ -418,10 +418,14 @@ test(
       await scheduled.getByRole('button', { name: '再試行' }).click();
       // 取得の状態は setTimeout(0) を挟んで画面に届く。モックの待ち（0.8 秒）が終わらない分だけ時計を進める
       await page.clock.runFor(100);
-      // 取り直している間は失敗の表示が消え、2回目の失敗で戻る
-      await expect(calendarAlert).toBeHidden();
+      // 取り直している間は失敗の表示を残してボタンを「再取得中...」にし、2回目の失敗で「再試行」に戻る
+      await expect(
+        calendarAlert.getByRole('button', { name: /再取得中/ }),
+      ).toBeVisible();
       await page.clock.resume();
-      await expect(calendarAlert).toBeVisible();
+      await expect(
+        calendarAlert.getByRole('button', { name: '再試行' }),
+      ).toBeVisible();
     });
 
     await test.step('月の表の再試行で取り直すと、日の欄と月の一覧に出る', async () => {

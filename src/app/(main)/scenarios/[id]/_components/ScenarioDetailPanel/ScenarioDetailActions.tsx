@@ -5,6 +5,7 @@ import {
   CheckCircle,
   Heart,
   Megaphone,
+  PencilSimple,
   Warning,
 } from '@phosphor-icons/react/ssr';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,6 +30,7 @@ import type { Result } from '@/types/result';
 type ScenarioDetailActionsProps = {
   scenarioId: string;
   isLoggedIn: boolean;
+  canEdit: boolean;
   /** お気に入りとプレイ済みは、自分の記録を読み込めなかったときは null */
   isFavorite: boolean | null;
   isPlayed: boolean | null;
@@ -43,6 +45,7 @@ const ACTION_ICON_SIZE = 18;
 export const ScenarioDetailActions = ({
   scenarioId,
   isLoggedIn,
+  canEdit,
   isFavorite,
   isPlayed,
   distributeUrl,
@@ -60,6 +63,7 @@ export const ScenarioDetailActions = ({
     onSetFavorite,
   });
   const played = usePreferenceToggle({
+    operation: `played:${scenarioId}`,
     value: isPlayed ?? false,
     onToggle: () => onTogglePlayed(),
     onSaved: () => void invalidateScenarioLists(queryClient),
@@ -130,6 +134,14 @@ export const ScenarioDetailActions = ({
           />
           <span className={underlineLabel}>プレイ済み</span>
         </Button>
+        {canEdit ? (
+          <Button asChild variant="subtle" status="secondary" size="md">
+            <Link href={`/scenarios/${scenarioId}/edit`} className="group">
+              <PencilSimple size={ACTION_ICON_SIZE} aria-hidden />
+              <span className={underlineLabel}>編集</span>
+            </Link>
+          </Button>
+        ) : null}
         {distributeUrl && (
           <IconButton asChild variant="subtle" status="secondary" size="md">
             <a

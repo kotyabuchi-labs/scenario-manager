@@ -752,6 +752,16 @@
       ]
     },
     {
+      "base": "a73574427d4d3259b407b5bab7488f7938f2e6bc",
+      "policy": [
+        {
+          "deltaId": "783cbee9ac3d59e7a15f354d0c59eab54189d96ad31987435bd9362274d229b0",
+          "reason": "ログインが切れて参加申請を送れなかったときの表示を、ダイアログの中の文から、ログインの案内と入力の復元に変えた（#241）",
+          "reference": "e2e/ledger/scenarios/session-application.json#session-application-signed-out"
+        }
+      ]
+    },
+    {
       "base": "72b9a5c65e4f51116109801b9e525dd8f3d49747",
       "policy": [
         {
@@ -996,6 +1006,51 @@
     {
       "base": "b3ec22db1aa1d3513834b102f8629636af36df4a",
       "policy": []
+    },
+    {
+      "base": "d5d33346e0e171b6ebf1a1931e2c4e0b9d222d3a",
+      "policy": [
+        {
+          "deltaId": "0e3d422bd54b517bcb6a60ebb2f92b664f82342a224eb12a1cff5a8c4b154a4c",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "185ee85ab53611fc505fc236d004cde83de92669e741fb611c38a48b4c98db74",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "2f65cde80c8b56ce844ab21c2b9e3c5a43f0e0d39d53bde90145cd70c07d056c",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "3a10c49dbdc79bf97e00af08f4384658d62dcaf53370e326b2a828a221c25a8a",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "762e44adc75b0fb1b763ad83c0218eaeb35d4327b4a2cd51a062c305646d2827",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "9b231b37b3b5375b58cbc42915bb268493ec35f05678ea0a50eaef6f099089e1",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "be04df0f9c64550ca33f87b591c1b9fd3da46cd2725e56fcf71c05bf243855f1",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "faac012540208995cddf3c2eb695b4b6db460a5baf272f225f0d3a769d05a918",
+          "reason": "募集から完了・中止までと、初めての利用者の通しのE2Eを足し、ブラウザーで確かめる範囲を期待に書き足した。これまでの期待は変えていない",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        }
+      ]
     },
     {
       "base": "03fe2ad6c315d34942a2ae143c8977930da52c49",
@@ -1508,8 +1563,828 @@
       ]
     },
     {
+      "base": "53896389a2648198c29169165db20d91dd5e54f1",
+      "policy": [
+        {
+          "deltaId": "42330f46804919d031846fa5a1a308e379b0d9e794a6d2a6f94633000fc4918f",
+          "reason": "同じ人・同じ関数の拒否を確かめる case を feedback-reads-guest-deny に置き換えた。関数の拒否に加えて、4つの表と件数の拒否も確かめるので、確かめる範囲は広がっている。",
+          "reference": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts"
+        },
+        {
+          "deltaId": "b1e93153cc19d0583021da32b31427719faa9c3f6ae8e1c5309b4826d0fb2a49",
+          "reason": "DB の読み取りの権限を絞ったので、その拒否の期待を足した。今ある期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "supabase/migrations/20261225070000_restrict_feedback_reads.sql"
+        },
+        {
+          "deltaId": "d1757fe7381223549613d73e8061781ad572c906b79c9816a70ff7a64fa6a766",
+          "reason": "期待は変えず、根拠に読み取りの権限を絞ったマイグレーションを足した。",
+          "reference": "supabase/migrations/20261225070000_restrict_feedback_reads.sql"
+        },
+        {
+          "deltaId": "e7420736b0292b8959963cc72bd4263dd5a76cb9a9b3df25f9225e47b839afc0",
+          "reason": "feedback-moderation-info-guest-deny を、同じ拒否を含む feedback-reads-guest-deny に置き換えた。",
+          "reference": "src/app/(main)/feedback/__tests__/feedbackReads.integration.test.ts"
+        }
+      ]
+    },
+    {
       "base": "00830e33556da43c3c04471d8db79e6f8881e3dc",
       "policy": []
+    },
+    {
+      "base": "7d0397df75c87ddd7400ac6019ed63cf7a691e43",
+      "policy": [
+        {
+          "deltaId": "6f87142999292a40bd4269ad9c46c5b89ba20c8dc28146bb7535825bbec65b07",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "7cfb52817e75f1d756dc67b3e9c1b5879e9cfa915909ede1c1207090b93cf3d0",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。残りの理由は notifications.read.error-unconfirmed で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "80c05d06045a4e136367a4f89afe76b1f4e965a903ddd16818cdb2c1f468a473",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。残りの理由は scenarios.detail.error.preference-unconfirmed で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "9ecd8ce1a298b8800a4bb08c3b05908c7ffa727e3be7d96105e34a824bc3fe14",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。残りの理由は notifications.remind.error-permission-or-unconfirmed で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "06a74aaf33a333ceb0a27611c4e27bfdea2c3c5c3b3c9d209dd585c9681dda9a",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は scenarios.detail.error.favorite-failure-reverts で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "91de06b815c1dd90bf7d342c9a9517cfc705bdbd042373853157dab9c118f915",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は scenarios.detail.error.played-failure-reverts で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "d6012e15dbed2c1090837dbb92f79933c7b6821b698458e20b6333eb8ddb6fbd",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は notifications.read.failure-message で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        },
+        {
+          "deltaId": "43c2c8a0a9484a2cf40bae0884321b04c269f5539eeca7e860941cc352897b81",
+          "reason": "ログインが切れていたときは、理由の文の代わりにログインの案内を開く約束に変えた（#241）。ほかの失敗は notifications.remind.failure-message で確かめる。",
+          "reference": ".claude/requirements/requirements-common-login-expired.md（common.decision.login-expired-prompt-over-notice）"
+        }
+      ]
+    },
+    {
+      "base": "43f770aeeef961f113b7c389727d8bff7e9263b3",
+      "policy": [
+        {
+          "deltaId": "fd69aaea8df02c80fd39dac9c66f1e42a431152aa3f37bb39a4428d0053a6be3",
+          "reason": "準備中から募集中に戻す操作（募集の再開）を足したので、変えられるフェーズの約束を sessions.detail.rule.phase-transitions-reopen に置き換えた。確かめていた2件の case は新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md#sessions.decision.detail-reopen"
+        },
+        {
+          "deltaId": "0f3f61501c08ba5530c7a8f49b095ce48a59d1d093b1b1f77877ee2801211b76",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "41968b3eac603708b1b25d4d43579bdf3eed43f90ade1234d2c0e19c85afed7a",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "7f29fa0387f0e32dbce98abef527bb0bb6b785222877da59da9b1177a833f468",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "dc6249dfd0eeff876188a973e83d8a871b9ca0aa89d1fd874c60d2e81ed8e2a6",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "ec3d0b78140e83b37253d2a2ed8cf2c729c9adb1eb22400a47a1435457eb041f",
+          "reason": "検索の失敗の表示（SearchFailure）を、セッションの作成と詳細の両方で使う部品として移したため、「再試行」の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        },
+        {
+          "deltaId": "1c0b8ec71b10b162b94a191e0494c79e0900a378d68816106348b203fa49ec46",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "1cd44b51ed1fb0e414b2a1c3bd8aec7bde80dadd1d001722232169d8655480cf",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "40f28127c7c788ba30c52566d186c56309f49181abb3ab49fed0350051ba6111",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "454a6029e3dce7ada785ea8bd43794aee2a6f475bb2f9c9dd1876a1cf98a1c4f",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "6c93458464911bfe19431bddba52c139ca21dba6aec56dfd2a7dc82a5bd99343",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "6d77b77e937bb79e4bc1552f9ca8682f64b2be5e2b92085bcadd3037a5f529e3",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "7186b7ed3608f7cbd61452d53e1b3acab8592de7a33c95f66e6050b392d237f9",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "7f1b19e7829b54f6c1e73228e955a8fd03163d3e55aab07dfab3d407239147cd",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "bf4d0db51c5bcc4b5334038374ae8d73d5401960ccb8c027ea8ef7e30825b8c0",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "c4fbcb3736c1aa5609c932d08b73d3cd88d933204b1a050319fbc6729c4e8993",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        },
+        {
+          "deltaId": "d01ec54234848870e78971817c2365d3aa83a9be30fe95a8b695059aee35088d",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "ee566bcc7a48f464045cd72b67424cd8d18f254977c5f88093d94c4e0942f430",
+          "reason": "参加者の欄の見出しの操作に「参加者を追加」を足し、進行中のセッションでも並びを出すようにしたため、開催前だけ出す「申請管理」とキャラシの依頼の画面操作の ID が変わった。契約と case の対象を新しい ID に付け替え、確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        },
+        {
+          "deltaId": "ef51123d8a4e83e7eba26ad96f69b70adeebf6b3191c3413fe371200406e8164",
+          "reason": "セッションの作成画面の「メンバーを招待」を、詳細の画面と同じ「参加者を追加」に言い換えたため、画面の文言に合わせた。確かめる内容は変えていない",
+          "reference": "src/app/(main)/sessions/new/_components/ParticipantsSection/MemberSearchInput.tsx"
+        }
+      ]
+    },
+    {
+      "base": "652ef55a10fff16031747f8aef2e234d151d461b",
+      "policy": [
+        {
+          "deltaId": "0394dda8df42f0868494c16e4f83382bfb59744104db309abfe45d675e4a4335",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "057e288826425c3c04f429d042f9855cb2d8ac55b741ef8b274b1c46619cead8",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "118176b6014d9ad7d107226abd12575f31904d4c64053505676127cd69391d42",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "13b700b35b578f265fdfbd3b36113e7197dfc6cb3add17e1df0d3fb14ffe4b23",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "15418ac09ca1885644cf400b7d40bc9a7536b7186fc1ffd1ef0cebec9b920128",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "18015f0182563b68096aa898fdf2961286bd957a5ae9a7e4f8a7163185555a3b",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey-cancelled"
+        },
+        {
+          "deltaId": "23605fbbd3ffe09269e3f8d943a92b4a4abe046091f59ecf88dccaf364cc79cf",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "2b91a124996b45988f6fe39cc297c9e56d030d7e2e31855a2945745c2a13bb13",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "2bb4a013b671657baadff3975320853a3cc798de7d3c7aaa3fc26e3e1f00654f",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "2e081ce9b8245c04913f175a2eb4b851b567e2abbafb8ed8e6f56cd0bed99c5d",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "3865344bc1f6e403661a245421032d4b00be3323089e6e2bdf87326a57174258",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "549f028a2e7e1ffd919a3c91561c8a64acd36bc7757294b97f1a439a5cee5d96",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey-cancelled"
+        },
+        {
+          "deltaId": "5cb8ae8f722fdffa648256b6950d792bb8960b7c1797dc48f7297b9fa7d64085",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "670e029062d5ce51e491d6cc96dc807c4444cf9e78bd1e745772c957259ec5df",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "701329ea3e2498bb09d82c2098b697e90617f4c29d10c16d83a265d5dcad362f",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "7e601a17638cb0a3a1c833d37a1a1211a5a214e6a2c5b01366e700a0267432b0",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "b4b73dc7af20db0245b5eef0ce7a40f9130325fb7eb85b6fc36408b5e66d90ab",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "b93ee0ce890a9da9b4f17453336c50a9518f81479eaeebbcce819792f076385a",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "b955dbdbf34eb8238054f543121394c3dffb3ab985d385b7b2730619e547ff6c",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "d0c7a157d3682138088712bf01e762c5137369508bafdd58e456a6de23d9983a",
+          "reason": "根拠（basis）から消した e2e/auth/session-lifecycle.spec.ts を外し、確かめる通しの E2E に差し替えた。期待の文章は変えていない",
+          "reference": "e2e/isolated/session-journey.spec.ts"
+        },
+        {
+          "deltaId": "d4c2042a9d6972c2618205627fb6f1a9022bbb0aa44d5b70f12db78a96e76d80",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "d5e281d0d5cbdabbf1d1d3b140bca70926d39a19cee59c4fa2f43d07d8234f1c",
+          "reason": "旧 session-lifecycle.spec の access・calendar の実行を外した。見出し・戻るリンク・日程確定カレンダーの表示は ConfirmAvailabilityWorkspace の部品テストと Story が確かめ、同じ要件のほかの実行（申請管理の初期値・募集中の移動）は残る",
+          "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.test.tsx"
+        },
+        {
+          "deltaId": "dd69b1b36c28fc54375cfa18d9a80c98bfadc1eb16cba354f484105ca9b84748",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        },
+        {
+          "deltaId": "ee14c2b7b2d8dbb97b5b83652e61b8be8b636147e0364cf8d7a05de5ae38a8d1",
+          "reason": "旧 e2e/auth/session-lifecycle.spec.ts を退役した。同じ流れ（募集・締め切り・日程確定・取り消し）は isolated の通しの E2E（session-journey・session-journey-cancelled）が PC とスマホで確かめる",
+          "reference": "e2e/ledger/scenarios/session-journey.json#session-journey"
+        },
+        {
+          "deltaId": "f20c705ced48db9dd846d2619da9bd0a07310ab907858e2ddfc2c04e0394aace",
+          "reason": "旧 session-lifecycle.spec（app・ログイン2構成）の実行を外し、同じ表示を確かめる isolated の通しの E2E の実行に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-journey.json"
+        }
+      ]
+    },
+    {
+      "base": "84c526ec9f0bd6cb2f44a8b93526b77e7e566add",
+      "policy": [
+        {
+          "deltaId": "7393e94853bef5fe8d67cee11d6422bc3e0057b11b09bf3ec7e06290e23962f9",
+          "reason": "未ログインの確認を登録のActionの中に移したので、根拠のファイルを差し替えた。期待の文章は変えていない。",
+          "reference": "src/app/(main)/scenarios/new/actions.ts"
+        },
+        {
+          "deltaId": "86f20e51e7d68dce02a0783d5c03e0bb592f50e7669fa987c07c9f2235e7851c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "cd19646cd9596f21ace04fd4980c6d1ae972a0216d884a5186c9dd42c1f6211c",
+          "reason": "シナリオ名の欄を、重複の案内のリンクと一緒に包む形に変えて ID が変わったので、同じ期待と実行条件の契約を新しい ID に付け替えた。確かめる範囲は狭めていない。",
+          "reference": "src/app/(main)/scenarios/new/_components/BasicSection.tsx"
+        },
+        {
+          "deltaId": "eb7619878910fdf7f7b0d83ef8ac16ce9a1eb23d38ee18ccfa13489f41448e09",
+          "reason": "重複の拒否に既にあるシナリオのIDを返すことと末尾の / を区別しないこと、失敗した登録の画像を消すことの期待を書き足し、根拠のファイル名の変更に合わせた。今までの期待はそのまま残し、確かめる範囲を狭めていない。",
+          "reference": "e2e/ledger/scenarios/scenario-create.json"
+        }
+      ]
+    },
+    {
+      "base": "8d977a7c7afd54ee3133861ab5bce8d83c1f24ed",
+      "policy": [
+        {
+          "deltaId": "c75d165e89378e617a35893dd2d5c1621a6bb6f2abe5ba8d8be763a6e2b05f42",
+          "reason": "レビューの削除が受け取るのはシナリオとレビューの ID だけで、形を確かめる入力が無いため、入力の検証を対象外にする。無い ID とほかの利用者のレビューの ID を拒否することは、統合テストが確かめる",
+          "reference": "e2e/ledger/contracts/scenario-review-save.json"
+        }
+      ]
+    },
+    {
+      "base": "aedb1b77c2849f161cc87896f05a8b46ad7a7942",
+      "policy": [
+        {
+          "deltaId": "15fdc9321d4d9703b2dc7c1b995d81dff23a480327bca0531d4285a675ad6c10",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json"
+        },
+        {
+          "deltaId": "23cd3d64cc99791075dd1f413250be46687838a655668030442c5d31a2f9db6a",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-review-write-stories.json"
+        },
+        {
+          "deltaId": "2720d6b4108420e52f009fc37a62d128c626995e41ee8531f54246695d2730aa",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（54b2512c）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでネタバレを含む感想に入力した内容が、確認から戻ったフォームに残り、投稿したレビューでは隠れている。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:54b2512c5a417569cdbacdeced68db0f0ef33a2455361dac018e851e71ea6736"
+        },
+        {
+          "deltaId": "50992b5631faf32996b10a2c1d8ec7cab8f91de865d76bda8578ef828606622f",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（958e9da5）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで「プレイ済みにして投稿」を押すと、確認とフォームが閉じ、投稿したレビューが先頭に出る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:958e9da58b6f1e71bf8d411bfdf5484aae58675f2bf1c3eec32c9f359fc46cd0"
+        },
+        {
+          "deltaId": "5721dca80ccd1a280785ebdab1c4dee65a63dc344288bd9c144372b5ce9d614f",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（21942c7e）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでフォームの「星4つ」を押すと選んだ状態になり、投稿したレビューに「評価 4 / 5」と出る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:21942c7e6b0ce5c0d69ec670154a715d48e953a1ae3449b3e8b203620b827ff8"
+        },
+        {
+          "deltaId": "5c2da4f4a9fcd58d344fe87e7e2b4ef0ba093c4032a27f91e4779b8eeec743a1",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（64beb58e）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除の確認で「削除する」を押すと、レビューが一覧から消える。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:64beb58ef1095814d1cbf54b1c9c90eb9765ab9b632af0ab68fe33daaeca96a0"
+        },
+        {
+          "deltaId": "5d9287127a9dbe97d78f94cc4de2045817b180f21d8fff8ea22cfd2e2eca02b2",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（1a05e2f6）へ付け替えた。確かめる内容は変えていない: 1920pxの本人のユーザー詳細Storyで書いたレビューに、投稿者（このページの本人）へのリンクを出さない。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d"
+        },
+        {
+          "deltaId": "6c57739f268aa88b053cdf5a8f48540be33465d800ebe2fe66a5f1b28838f3a3",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（17c54885）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除して確認が閉じたあと、同じ位置に来た次のレビューへフォーカスが移る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:17c548850d88028470f8981a6a9ee995e9830a42306be585bc8a6570cf50c132"
+        },
+        {
+          "deltaId": "707197b594de6bd6305512769032195008398caa8cbb180cc6cd9bc7147b3a66",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（7b816acd）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyで付けた評価は「評価を外す」で外れ、選んだ星が無くなる。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:7b816acd49c1ef68c7ece01366a6fd130c17f6e6577d96368eab427d694ba084"
+        },
+        {
+          "deltaId": "725fa80473c8915c17bcb50ce1fc83f3c5fbe477efb62148f0abcbb87ec284ca",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（493a23a3）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyで公開コメントに入力した内容が、投稿したレビューにそのまま出る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:493a23a332594393b210dfa406c9bf9cf833ca9d607ff75f1391b4e47b87a6e3"
+        },
+        {
+          "deltaId": "78f19c0b5d7378b8b0d4afa30cfbb0b335a28dfe4e186de091aa738cfcfaf7d8",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-review-write-stories.json"
+        },
+        {
+          "deltaId": "818f53a8a5a98f14a9a416e5a5bbacfff6fb219c8060faca9e65dc40b9f90baf",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（76e2e9ef）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyで「プレイ済みにせず投稿」を押すとダイアログが閉じ、投稿したレビューが先頭に出て、「レビューを書く」が消える。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:76e2e9efc0bd20f63f679a42936b4ba1d9d1100d8ab3733c411c57dd0ea3c236"
+        },
+        {
+          "deltaId": "81b3dc5f07eaa65af8583130319847959a89ee20cc6fb1e7af03785a68fc1f5e",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（4d1e3bbe）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでレビューの投稿者名が、その人のユーザー詳細へのリンクになっている。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:4d1e3bbea711af0f1ab6eb587a2d83d666f3231d688c5b8ebb26b250c23242cb"
+        },
+        {
+          "deltaId": "86fcf49b738054145898a38572f9b4a70897979115976c97bda9d5fcd2ec90d0",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（c6ccff18）へ付け替えた。確かめる内容は変えていない: 1920pxの本人のユーザー詳細Storyで書いたレビューに、レビューを隠す・戻すボタンを出さない。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:c6ccff1828e8d5d98fdca237783b9000afd42d04173d18952b5f67e3eae199ca"
+        },
+        {
+          "deltaId": "88041c2af910f69306c501f4d6001ad48644842e599d977e9068874e81455ddb",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（fac60ccb）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除の確認でEscapeを押すと確認が閉じ、レビューは残る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:fac60ccbb70d12634504341eb7948322c2d76edff70d770395469ccd7b8e467b"
+        },
+        {
+          "deltaId": "93d640594c52cb7c85bb519ae556f99b792e6189ae750bd6f306818653352d89",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（cb7f9e20）へ付け替えた。確かめる内容は変えていない: 1920pxの本人のユーザー詳細Storyで書いたレビューのシナリオ名が、そのシナリオの詳細へのリンクになっている。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:cb7f9e202a05721548e498329639f1ba83f9add8b52b958a588a2999b108ea24"
+        },
+        {
+          "deltaId": "9d9d56a83f212fbf4a2bc38dfbf6e657887af856e6d9ce62b7c82201f42fc799",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（56e2992e）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでプレイ済みの確認の「キャンセル」を押すと確認だけが閉じ、フォームから投稿し直せる。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:56e2992e98ed2092b49290b60fd798bf9ef6258039cada21c40a0be48019f5cf"
+        },
+        {
+          "deltaId": "a465b383156001f901fe5c477c4cc1c0dc39bc0e588032a1aff1f45a0704d1ac",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（ba987012）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでプレイ済みでないシナリオのフォームで「投稿する」を押すと、「プレイ済みにしますか？」の確認が開く。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:ba9870124979cb41ddb0f1aab9ed8bedc0c676a4c3698e589f12e01353a95304"
+        },
+        {
+          "deltaId": "c3defcc0a364c2b67d4b220eca597b74b10d83af290e428788ba2affa63aab8c",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-review-write-stories.json"
+        },
+        {
+          "deltaId": "c508bcb4a99f995ba71b9fe72a9a04866fabf8eb66d207c809d69712a032a8c6",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（6a26095c）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで自分のレビューの「削除」を押すと、「レビューを削除しますか？」の確認が開く。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:6a26095cc50ea86f75cda8271378735a09e1b8edd9771c5a46bd56b385507379"
+        },
+        {
+          "deltaId": "d0af2a0e04e0ab11449f64cb34e53995bb367bd837958ac0ab0224ee637a42e0",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "d919c39107551c47603bbdf7a615d6d8e4cce6150d3f27156fa39556954f7766",
+          "reason": "レビューを結び付けられるセッションを DB が確かめるようにしたため、GM か PL として遊び終えた同じシナリオのセッションに限ることを、期待と根拠に足した。元の期待は残している",
+          "reference": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts"
+        },
+        {
+          "deltaId": "da49b022a8eb004ebb3714a5a84714438cfc5067a752c655c042460e886e742b",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（d0aa7ea2）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでプレイ済みの確認でEscapeを押すと確認だけが閉じ、評価と感想を残したフォームに戻る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:d0aa7ea269d5d74372f8f129773bc2b545d6db090a8b0be60cc1163e8d2e63e6"
+        },
+        {
+          "deltaId": "dd5125447749dde2c91074082d72ef32bc4ce5fe06437477d0b2f3dc7b37b3da",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（0ed10090）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで自分のレビューの「編集」を押すと、いまの評価と感想が入ったフォームが開き、保存すると一覧の内容が変わる。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:0ed1009029adf9844a440adaa3c796cbf2bc17554264ce20f7597cc4d94978fe"
+        },
+        {
+          "deltaId": "e3961d96252701e3595d8fa5e0c46b71ea289da5e67a0c4a4111cba1605cbb92",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（b2a33c3f）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでほかの人のレビューの「非表示」を押すと、そのレビューが一覧から消える。",
+          "reference": "e2e/ledger/contracts/detail-panel-stories.json#surface:b2a33c3fbdd70ffcf77781abe65cc78d680296808c50295215019d94c1b2af02"
+        },
+        {
+          "deltaId": "ec4876e07291884950d7a2926b3de0cec826c246734de059ef4a56ff52e7206c",
+          "reason": "部品の移動と見出しの組み直しで操作の ID が変わったため、同じ操作の新しい ID へ付け替えた。確かめる操作は減らしていない",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "ecb5555ca4799ed988c1eed52f5d7f271e2aeb6dc1221a2cf2c0067a46a6b19e",
+          "reason": "過去のセッションの詳細と共用するために、レビューのフォームと確認を ReviewEditor へ移して操作の ID が変わったため、契約を新しい ID（2d26c136）へ付け替えた。確かめる内容は変えていない: 1920pxのレビューの節のStoryで削除の確認の「キャンセル」を押すと確認が閉じ、レビューは残る。",
+          "reference": "e2e/ledger/contracts/scenario-review-write-stories.json#surface:2d26c136df6b07fd18e8a91b0a3a3fc49019cbfd8bd8e203fb943b3370dc417b"
+        },
+        {
+          "deltaId": "ef288a6aca17e58d93969a52f988f8a2c79120a462f6977b7e1f14e908e784d0",
+          "reason": "レビューを結び付けられるセッションを DB が確かめるようにしたため、GM か PL として遊び終えた同じシナリオのセッションに限ることを、期待と根拠に足した。元の期待は残している",
+          "reference": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts"
+        },
+        {
+          "deltaId": "fd857b840ab2de4cfe39d408bd48f0daf9ffb9831ead9c19964be006138e1653",
+          "reason": "レビューのカードの見出しを組み直して操作の ID が変わったため、契約を新しい ID（dc1e35c7）へ付け替えた。確かめる内容は変えていない: 1920pxのシナリオ詳細Storyでレビューに、いま開いているシナリオへのリンクを出さない。",
+          "reference": "e2e/ledger/contracts/scenario-detail-operation-stories.json#surface:dc1e35c783ab469623b96ae8c2f94719bececdc2e4a32787657ba98a6bea3d1a"
+        }
+      ]
+    },
+    {
+      "base": "937c48bbd13ab8099f30cbf58ab255e967b490dc",
+      "policy": [
+        {
+          "deltaId": "ce68b0c5418fee23fd9fbd1146d53b77f08ab3688af13cf199c125f90176adef",
+          "reason": "プロフィール画像の案内の文言を短くしたため、旧 criteria を retired にして profile.view.avatar-discord-icon に置き換えた。新しい criteria はコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.avatar-note-short"
+        },
+        {
+          "deltaId": "0067371e9a35080ac3c15d2c761c9789ad58736434833304ee3af5fcc402c692",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "053c395d2c550f77cda7c5a35d781f3dfe06a6206661ba8eadba0751a38c4bd0",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "08e7800992d745b73a4da248cb7e7249d665193818f0551570918f82a4f4e7cb",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "09448a40ad4db7508f3a1fe97c02587385f4b56f33d5660bc50828c4279b7c4a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "09cf62cf84fa007274d4f20bc7062b75389c7e4d39b5bf919edcbf6bfd08d6b0",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "1093cf5b7e2f09fac1a3df5642f4793b4e6290df69e60834b6ecc3b9caa083c3",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "1d7dcd34ed1c2166be18017aafc6bda8b3c7162c47b549a4e43d2d2687ec6c62",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "213f428588ef598e60da093f56366a5861ff5a4d70ffed4c8664a937ac70b8bc",
+          "reason": "利用者の指摘でセッション詳細の見出しのシナリオ名リンクを外したため、その契約と case を消した。シナリオへのリンクは基本情報の欄で component のテストが確かめる",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "237ecf17f1ac7420c0e44d6b57567122b0cc0b1bb9962d658ac7c7c3aaff1942",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "23cf0a2832e45a6911df7419893db860d2b899e29e41764f866be976d5bf608e",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "25624af0bd4edb2f85b1e8aea283dcc48e1f7066e6792b36eab7d387c44ab62a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "305e83416bed7d5b865c95a13855af5f8bc3ed0eb8f8baaeb9ec64f06ce3132d",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "3a28ded58d0b111dd44c9cf33af4cc15fc85bf8f704d24708896c8a7b1cefb46",
+          "reason": "エラーを各欄の下に出すようにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.error-under-field"
+        },
+        {
+          "deltaId": "44e9958ece9afed744e1e39056b6b8ac4fc80dcf6b1cc0e278cc2d37902e9e9a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "4696a39de0e25d64725e9db1f7e71e46e15c6fdec31ab9e760b50cdc5fea28bc",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "49db335bbde5563f7755e3f905b0384081f9fd0e07f5897ed39538ca78ecc662",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "53400fe063e1e0f1aed22df4b72d9fbb3ffce4ee3e8b7dc5c0e97fd2b255c682",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "54d9375ebb2c4f370fbc428de96ad215af903e336f500c7abde8115e5ca2a284",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "551570cab4e4703b064435304843677509e0550ac47dcaf5a0c162c8bb290cd7",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "569031dbf5653e9df22966f89cd3bb434bf303e5ddb9ac04f3fcca54ea084dfc",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "58e5eab686c3233b1dffa23b5cf37f1e97b7aff2987abeff78bc4860d4826d8b",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5b750fdd0319d8eec06db514134fa483894b7db007bd048ccd867f0394dabf7e",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5ca0f491a22b9c6a5b537afa330af2eaa8afbdac0e5d7de16b8488d3ea6f48b7",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5d80e0284eb78cf16ac49de3d15ebffa354c187894d299445cbe9a236f4a00af",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5e70fb12d3ab757770fb33cf8cd7e315c08ea7c9580e7863d591a86c9e0a75b0",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "5eb99bd2a7ad22d0aa778e2a3e027ec8cadd3730b070686d928c568c03d23e55",
+          "reason": "会場などのリンクは参加者だけが見られるようにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.decision.detail-links-members-only"
+        },
+        {
+          "deltaId": "628ef880303920a67301e7d8b545a37712f5d90657c2120cede671494fd4fe47",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "64d50c20b703e2baaeca86e9e17daa72debabfa65bb1e892b499f25bd7ec6c3c",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "6fe5784d74ce3a53d9a9acd43fcbdd3555eceb914bcd051ccb0374090466e26b",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "7036e5b7f44eb0a6a2df05b75a7ff29cb40eae3402ad922ac20cfd67edf20fa0",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "721ce591133ff20bcaea83eb21e49a12d7f2a2bcc458edc1a34a7037f5735c97",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "74145fa7308d01d4e8c262af93899422f2c8edc088311ec85fd8412fc1afaccf",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "74e966e831766e5c315f02703a0ad5bd532443df664a2823ec065fb5dc74a658",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "76100cee312d865528cfbeaccfe25feb1f5593cd790447fcbc044c4f3dd8ff5c",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "7892dd419647fc30c3fd6684246b067df00691ddb99f21f30b5df9b751e64b52",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "7c62fe53f0c276aea0edc09629d60a629e5e40a4e55b646b5e7db607a30614c9",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "7f3ed7e03c6c749c9b38b0e68e74c4ead503d343a49db5f4e3c217e5cbe98117",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "7f6e9f6ccaa5198b700a3d76a39e23b09d24360d6d2be6556507d6e3938a77d9",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9121403671d82303ddff03fc7341124eb45ecfad93d3a8ebb395751142cfc7f2",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9217bcb2cadc1255bbabcaed3402a457540181c21695d8e6e49146b72bb29f11",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9363f345573c3d516d903a076d9471881649c8e99fb1c3c9b23c8f78714a72d2",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "96530d384e8412ea7ab7b9c1c41e3cdef434992c5d94aaa477b7cbc85d9bbab7",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9e3890290ec5658ce42b92414fc3baa53d6d5f145d55f4df5c730bb625b1cf50",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "9f56b8e98f88c113ae84546c7399bf4f22e4fcc2fc3e24e61a6c6ed380163156",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "a0911fb8e1d2f36b0e0a597423dc479be44ac55c55ad39978bb27a6a3bf1a7f8",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "a766108a60fd9e5efad0bcbfe2751740c3e6d91a1471a85a5744180151b41386",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "a9b38754b81f1d40c4d6a376d6bc31fa5dec2504aaf470164e3c62111734d4e6",
+          "reason": "利用者の指摘でセッション詳細の見出しのシナリオ名リンクを外したため、その契約と case を消した。シナリオへのリンクは基本情報の欄で component のテストが確かめる",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "ae4dc0cc24a3f7484dcd57d9cc9beed71c5c25a298d360cb0cd5df1c9dfbaa2d",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "ae66b795ca06eb4e199c7e1fa8505e9afcdb9b74d50d58f098e6ef2fce954eda",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "b80a2a8bdd06084203f40e15cc9a79e5be04173ccba3f1678a5f5de166515eaa",
+          "reason": "利用者の指摘でセッション詳細の見出しのシナリオ名リンクを外したため、その契約と case を消した。シナリオへのリンクは基本情報の欄で component のテストが確かめる",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "bb023568d110f42c400f137247c317c9eb4bd237ef79a8175ded12bcb8402233",
+          "reason": "ボタンが押せない理由の文言を画面に出さないようにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "bb0cc420a2458edcd78c3ebde376a55b26400ab2e786a26024ffc75e8a5dec9a",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "bbf447cc60fab783fcd5f61f6f5d5026c2eb4b37229dbfce7013ee707cca07e0",
+          "reason": "見出しのシナリオ名を外し、基本情報のシナリオ名をリンクにしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "c55ae0cb7d40921273d64de7376c0996facabcd492f4328918fc6145efe43770",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "c643932f41ddb7e973bff787115850e119f1fe2b20810f0a2fa5ecfe03710c77",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "d038a8b6c4df76d5dfae8e79c3a51dfa50465c6c79625dd7591b83689dc80659",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "d9b4955496de20d9dec0c5c957f049cf5be301666f3ed3ff1c488ea856d49f62",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "e5411552c7b002a46123ce9b68fbc9d04ade31f5d41ab2d43780d74432080da9",
+          "reason": "何の失敗・何が無いのかが分かる文言に変える利用者の指摘を受けて、旧 criteria を retired にし、同じファイルの新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "e794974a316c9cd89e4d24d75d3df21248e71897164ca45895691159a77b0228",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "f16d0a44f8d7ad0c4c687b8abe2942942ee65c2e69fff612651a53b0e13f04af",
+          "reason": "読み上げる失敗の文言を具体的にしたため、新しい ID の criteria に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "f97d18f9981a562bb6bf101f26bfdd0654fb223795c0439520c3ade086dbff00",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "ff132af5c3d5ee7b0bfd18c7329aec9596f683cbd9d3edafce7f54793819d993",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "56ee892d43073b58022a9000365cf8254924bb54bb697fd7b8b9ec5b391c6133",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "867a732d720db1f4e971035e7dbb3fa329437307cfe865daba6aed35259941bc",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        },
+        {
+          "deltaId": "d34533975092da5019f792af83acc313f74a059d2aaeb47b79197485e8ceb21d",
+          "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
+          "reference": "e2e/ledger/contracts/"
+        }
+      ]
     }
   ]
 }

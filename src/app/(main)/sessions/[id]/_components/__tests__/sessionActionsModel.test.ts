@@ -45,6 +45,7 @@ describe('sessionActionsModel', () => {
       expect(actions.map((action) => action.id)).toEqual([
         'schedule-summary',
         'schedule',
+        'reopen-recruiting',
         'cancel-session',
       ]);
       expect(actions[0]?.label).toBe('日程を確定する');
@@ -65,6 +66,8 @@ describe('sessionActionsModel', () => {
 
       expect(actions.map((action) => action.id)).toEqual([
         'schedule',
+        'reopen-recruiting',
+        'reschedule',
         'cancel-session',
       ]);
       expect(actions[0]).toMatchObject({
@@ -215,6 +218,8 @@ describe('sessionActionsModel', () => {
         expect.objectContaining({ label: '確定日程を編集' }),
       ]);
       expect(confirmed.menuActions).toEqual([
+        expect.objectContaining({ id: 'reopen-recruiting' }),
+        expect.objectContaining({ label: '日程を再調整する' }),
         expect.objectContaining({ label: 'セッションを取り消す' }),
       ]);
       expect(inProgress.phaseActions.map((action) => action.id)).toEqual([

@@ -203,8 +203,8 @@ US-005: ユーザーとして、お気に入りシナリオを管理できる
 US-101: ユーザーとして、シナリオを検索できる
 US-102: ユーザーとして、シナリオ詳細を閲覧できる
 US-103: → requirements-scenarios-new.md
-US-104: シナリオ登録者として、自分が登録したシナリオを編集できる
-US-105: MODERATORとして、任意のシナリオを編集・削除できる
+US-104: → requirements-scenarios-edit.md
+US-105: → requirements-scenarios-edit.md（削除は設けない）
 ```
 
 ---
@@ -223,7 +223,7 @@ US-105: MODERATORとして、任意のシナリオを編集・削除できる
 
 ### 6.2 セッションフェーズ
 
-フェーズの遷移は [requirements-sessions-detail.md](requirements-sessions-detail.md) の `sessions.detail.rule.phase-transitions`・`sessions.detail.rule.auto-start` に移した。
+フェーズの遷移は [requirements-sessions-detail.md](requirements-sessions-detail.md) の `sessions.detail.rule.phase-transitions-reopen`・`sessions.detail.rule.auto-start` に移した。
 
 ### 6.3 参加者管理
 
@@ -522,7 +522,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 | シナリオ一覧 | /scenarios | 検索・一覧 |
 | シナリオ詳細 | /scenarios/[id] | 詳細・レビュー（一覧の右ペインにも表示） |
 | シナリオ登録 | /scenarios/new | 新規登録フォーム |
-| シナリオ編集 | /scenarios/[id]/edit | 未実装（Issue #18） |
+| シナリオ編集 | /scenarios/[id]/edit | 登録した人と運営が内容を直す |
 | 募集一覧 | /recruitments | 公開されている募集中のセッション |
 | 募集詳細 | /recruitments/[id] | 募集の詳細・参加申請 |
 | セッション一覧 | /sessions | 自分が参加・主催しているセッション |
@@ -576,7 +576,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
     │      ├─→ 検索 → 結果一覧
     │      ├─→ /scenarios/new → 登録完了 → /scenarios/[id]
     │      └─→ /scenarios/[id]
-    │             ├─→ /scenarios/[id]/edit（未実装、Issue #18）
+    │             ├─→ /scenarios/[id]/edit → 保存 → /scenarios/[id]
     │             ├─→ セッション作成 → /sessions/new
     │             └─→ レビュー投稿（Issue #17）
     │

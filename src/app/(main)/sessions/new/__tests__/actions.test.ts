@@ -13,12 +13,8 @@ vi.mock('@/app/(main)/scenarios/adapter', () => ({
   getScenarioById: vi.fn(),
   searchScenarios: vi.fn(),
 }));
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(async () => ({
-    auth: {
-      getUser: async () => ({ data: { user: { id: 'auth-user' } } }),
-    },
-  })),
+vi.mock('@/lib/currentUser', () => ({
+  getCurrentUserId: async () => ({ success: true, data: 'viewer' }),
 }));
 vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
   revalidateSession: vi.fn(),

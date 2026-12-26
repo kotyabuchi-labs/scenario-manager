@@ -49,14 +49,14 @@ export const SaveFailed: Story = {
   name: '保存失敗',
   beforeEach: () => {
     mocked(updateStatusAction).mockResolvedValue(
-      err(new Error('保存に失敗しました')),
+      err({ message: '管理者設定を保存できませんでした' }),
     );
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('radio', { name: /^対応中$/ }));
     await userEvent.click(canvas.getByRole('radio', { name: /^未設定$/ }));
     await userEvent.click(canvas.getByRole('button', { name: /^保存$/ }));
-    const result = await canvas.findByText('保存に失敗しました');
+    const result = await canvas.findByText('管理者設定を保存できませんでした');
     await expect(result).toHaveAttribute('aria-live', 'polite');
     await expect(
       canvas.getByRole('radio', { name: /^対応予定$/ }),

@@ -1,0 +1,387 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#rescheduleSessionAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "主催者（作成者とGM）が、日程が確定済みの募集中・準備中・進行中のセッションで再調整を始めると、残すと選んだ過ぎた日程を除いて確定した日程が無くなり、日程の調整中に戻る。進行中は準備中になり、ほかのフェーズは変わらない。提出済みのスケジュールと参加者は変わらず、操作した人を除く確定した参加者に、前後の空白を除いたメッセージ（空なら無し）の付いた通知が1件ずつできる。残した日程の開始時刻が過ぎていても、確定し直すまで進行中にならない。再調整の前から開いていた確定画面の保存は競合として受け付けない。画面では、参加者の提出画面が開けるようになって前の時間帯が残り、直して保存すると、その時間から主催者の候補が作られて確定し直せる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql",
+          ".claude/requirements/requirements-notifications.md",
+          "e2e/isolated/session-reschedule.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "reschedule",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "reschedule",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookieから解決した作成者とGMだけが再調整を始められる。匿名はログイン要求、参加者と参加していない人は権限なしで拒否し、日程は確定のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "完了・中止のセッションと日程が確定していないセッション、201文字のメッセージ、開始前かほかのセッションの日程を残す指定は、理由を示して受け付けず、日程とフェーズは変わらない。200文字は受け付ける。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:reschedule_session",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "作成者とGMのJWTで、日程の取り消し・フェーズの変更・確定した参加者への通知の作成が1回で行われる。残した日程は更新時刻だけが新しくなる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql",
+          ".claude/requirements/requirements-notifications.md"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者とGMのJWTだけが実行できる。匿名・参加者・参加していない人は権限エラーになる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "本人のJWTでRPCを直接呼んでも、主催者でなければ日程もフェーズも変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "完了・中止のセッションと日程が確定していないセッションは今の状態でできない操作として、開始前かほかのセッションの日程を残す指定は不正な引数として拒否し、201文字のメッセージは制約違反になる。どれも何も変えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "通知を作れない長さのメッセージを直接渡すと、先に消した日程も変えたフェーズも元のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-schedule.md",
+          "src/app/(main)/sessions/[id]/__tests__/reschedule.integration.test.ts",
+          "supabase/migrations/20261226101000_reschedule_session.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

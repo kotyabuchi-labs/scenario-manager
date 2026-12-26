@@ -6,7 +6,9 @@ import { FeedbackStatuses, NotificationTypes } from '@/db/enum';
 import {
   formatSessionDateLong,
   formatSessionTime,
+  getConfirmedTimeBlocks,
   getFirstSessionSchedule,
+  getNewlyConfirmedTimeBlocks,
 } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
@@ -17,6 +19,8 @@ type NotificationRowView = {
   kind: string;
   title: string;
   detail: string | null;
+  /** detail を途中で切らずに全文出すか。主催者の書いた文は、ほかに読む場所が無いので全文を出す */
+  isDetailFull: boolean;
   /** 移る先が無い通知は null */
   href: Route | null;
 };
@@ -27,7 +31,17 @@ type Feedback = NonNullable<NotificationItem['feedback']>;
 type NotificationType = NotificationItem['type'];
 
 /** 受け手が外れたセッションの通知の種類。受け手がセッションを読めないことがある。 */
-type LeftSessionNotificationType = 'KEEPER_REPLACED';
+const LEFT_SESSION_TYPES = [
+  'KEEPER_REPLACED',
+  'APPLICATION_REJECTED',
+  'PARTICIPANT_REMOVED',
+] as const satisfies NotificationType[];
+type LeftSessionNotificationType = (typeof LEFT_SESSION_TYPES)[number];
+
+const isLeftSessionNotificationType = (
+  type: NotificationType,
+): type is LeftSessionNotificationType =>
+  LEFT_SESSION_TYPES.some((leftType) => leftType === type);
 
 /** セッションの通知の種類（NotificationTypes の category が session のもの）。外れたセッションの通知は除く。 */
 type SessionNotificationType = Exclude<
@@ -48,13 +62,19 @@ const isSessionNotificationType = (
 const actorName = (actor: NotificationItem['actor']) =>
   isNil(actor) ? '退会したユーザー' : `${actor.nickname}さん`;
 
-/** 表示する時点で確定している日程のうち、いちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
-const confirmedSchedule = (session: Session): string | null => {
+/** 表示する時点で確定している日程のうち、通知のあとに始まるいちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
+const confirmedSchedule = (
+  session: Session,
+  notifiedAt: string,
+): string | null => {
   const schedule = getFirstSessionSchedule(
-    session.schedule_blocks.map(({ start_at, end_at }) => ({
-      startAt: start_at,
-      endAt: end_at,
-    })),
+    getNewlyConfirmedTimeBlocks(
+      getConfirmedTimeBlocks(
+        session.schedule_phase,
+        session.schedule_blocks,
+      ).map(({ start_at, end_at }) => ({ startAt: start_at, endAt: end_at })),
+      notifiedAt,
+    ),
     null,
   );
   if (isNil(schedule)) return null;
@@ -65,7 +85,11 @@ const confirmedSchedule = (session: Session): string | null => {
 
 const sessionLines = (
   type: SessionNotificationType,
-  actor: NotificationItem['actor'],
+  {
+    actor,
+    created_at: createdAt,
+    organizer_message: organizerMessage,
+  }: NotificationItem,
   session: Session,
 ): NotificationLines => {
   const name = `「${session.session_name}」`;
@@ -86,13 +110,18 @@ const sessionLines = (
       };
     case 'SCHEDULE_REQUESTED_ON_APPROVAL':
       return {
-        title: `${name}への参加が承認されました。スケジュールを出してください`,
+        title: `${name}への参加が承認されました。スケジュール調整に参加してください`,
         detail: null,
+      };
+    case 'SCHEDULE_REQUESTED_ON_RESCHEDULE':
+      return {
+        title: `${name}の日程を再調整します。スケジュールを見直してください`,
+        detail: organizerMessage,
       };
     case 'DATE_CONFIRMED':
       return {
         title: `${name}の日程が決まりました`,
-        detail: confirmedSchedule(session),
+        detail: confirmedSchedule(session, createdAt),
       };
     case 'SESSION_CANCELLED':
       return { title: `${name}が中止になりました`, detail: null };
@@ -106,20 +135,49 @@ const sessionLines = (
   }
 };
 
+/** 外れたセッションの通知の文言。主催者が書いた理由・メッセージは、通知が持つ。 */
+const leftSessionLines = (
+  type: LeftSessionNotificationType,
+  name: string,
+  organizerMessage: string | null,
+): NotificationLines => {
+  switch (type) {
+    case 'KEEPER_REPLACED':
+      return { title: `「${name}」の GM が交代しました`, detail: null };
+    case 'APPLICATION_REJECTED':
+      return {
+        title: `「${name}」への参加申請は見送りになりました`,
+        detail: organizerMessage,
+      };
+    case 'PARTICIPANT_REMOVED':
+      return {
+        title: `「${name}」の参加者から外れました`,
+        detail: organizerMessage,
+      };
+    default: {
+      const unhandled: never = type;
+      return unhandled;
+    }
+  }
+};
+
 /**
- * GM が交代した通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
+ * 外れたセッションの通知の表示。名前は、セッションを読めなくなった人にも返る left_session_name を使う。
  * 全体公開のセッションだけ詳細に移れる（notifications.link.left-session-followers-only）。
  */
-const keeperReplacedView = ({
-  type,
-  session,
-  left_session_name: name,
-}: NotificationItem): NotificationRowView | null => {
+const leftSessionView = (
+  type: LeftSessionNotificationType,
+  {
+    session,
+    left_session_name: name,
+    organizer_message: organizerMessage,
+  }: NotificationItem,
+): NotificationRowView | null => {
   if (isNil(name)) return null;
   return {
     kind: NotificationTypes[type].label,
-    title: `「${name}」の GM が交代しました`,
-    detail: null,
+    ...leftSessionLines(type, name, organizerMessage),
+    isDetailFull: true,
     href:
       session?.visibility === 'PUBLIC'
         ? notificationHref({
@@ -159,7 +217,7 @@ export const buildNotificationView = (
   item: NotificationItem,
 ): NotificationRowView | null => {
   const { type } = item;
-  if (type === 'KEEPER_REPLACED') return keeperReplacedView(item);
+  if (isLeftSessionNotificationType(type)) return leftSessionView(type, item);
 
   const kind = NotificationTypes[type].label;
 
@@ -167,7 +225,8 @@ export const buildNotificationView = (
     if (isNil(item.session)) return null;
     return {
       kind,
-      ...sessionLines(type, item.actor, item.session),
+      ...sessionLines(type, item, item.session),
+      isDetailFull: !isNil(item.organizer_message),
       href: notificationHref({
         category: 'session',
         type,
@@ -182,6 +241,7 @@ export const buildNotificationView = (
   return {
     kind,
     ...lines,
+    isDetailFull: false,
     href: notificationHref({
       category: 'feedback',
       feedbackId: item.feedback.feedback_id,

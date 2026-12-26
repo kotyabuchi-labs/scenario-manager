@@ -13,6 +13,7 @@ import type { SessionActionCardProps } from './SessionActionCard';
 
 const pathname = '/sessions/01ARZ3NDEKTSV4RRFFQ69G5FAV';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => pathname,

@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -42,6 +44,21 @@ export class ApplicationsPage extends BasePage {
   /** 申請管理ページに遷移 */
   async goto(sessionId: string) {
     await this.navigate(`/sessions/${sessionId}/applications`);
+  }
+
+  /** 申請を承認し、承認の知らせが出るまで待つ */
+  async approve(applicantName: string) {
+    await this.applicationCards
+      .getByRole('button', {
+        name: `${applicantName}の申請を承認する`,
+        exact: true,
+      })
+      .click();
+    await expect(
+      this.page.getByText(`${applicantName}さんの申請を承認しました`, {
+        exact: true,
+      }),
+    ).toBeAttached();
   }
 
   /** 状態の選択肢（名前は「承認待ち 2件」のように件数を含む） */

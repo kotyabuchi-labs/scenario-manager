@@ -32,34 +32,6 @@
     {
       "category": "deficiency",
       "deficiency": {
-        "target": "action:src/app/(main)/sessions/new/actions.ts#searchScenariosForSessionAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
-        "target": "action:src/app/(main)/sessions/new/actions.ts#searchUsersAction",
-        "aspect": "contract",
-        "layer": null,
-        "caseId": null,
-        "variant": null,
-        "actorBindings": null,
-        "profile": null,
-        "project": null,
-        "runtime": null
-      }
-    },
-    {
-      "category": "deficiency",
-      "deficiency": {
         "target": "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction",
         "aspect": "contract",
         "layer": null,
@@ -1076,6 +1048,15 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/components/elements/modal/modal.tsx#Modal/rootProps/onOpenChange",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/components/elements/scroll-area/scroll-area.tsx#ScrollArea",
         "syntaxHash": "90f702aff4efd8f0847008471edfa22f258e540aea251615e33e1960a61f775b",
         "occurrence": 0
@@ -1087,6 +1068,15 @@
       "anchor": {
         "ownerId": "function:src/components/elements/scroll-area/scroll-area.tsx#ScrollArea/setViewport",
         "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/hooks/useFormDraft.ts#useFormDraft",
+        "syntaxHash": "ea6b52d68657a67484c914e78b40e7fc05d2f8384dfab36374a33358ab1cf59b",
         "occurrence": 0
       }
     },

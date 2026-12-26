@@ -33,6 +33,37 @@ export const checkboxRoot = cva({
         },
         '& [data-part=label]': { flex: '1', minW: '0' },
       },
+      // 1件ずつが面になった選択肢。選ぶと白い面と枠で強調する
+      card: {
+        minH: '12',
+        gap: '3',
+        px: '4',
+        py: '2',
+        borderRadius: '2xl',
+        borderWidth: 'hairline',
+        borderStyle: 'solid',
+        borderColor: 'transparent',
+        bg: 'bg.subtle',
+        transitionProperty: 'background',
+        transitionDuration: 'fast',
+        _hover: { bg: 'bg.card', borderColor: 'border.subtle' },
+        _checked: {
+          bg: 'bg.cardHover',
+          borderColor: 'primary.text',
+          // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする
+          _hover: { bg: 'bg.cardHover', borderColor: 'primary.text' },
+        },
+        '&:has(input:focus-visible)': {
+          outline: 'focusRing',
+          outlineOffset: '0.5',
+        },
+        '& [data-part=label]': {
+          flex: '1',
+          minW: '0',
+          fontSize: 'md',
+          fontWeight: 'semibold',
+        },
+      },
     },
   },
   defaultVariants: { variant: 'default' },

@@ -9,6 +9,7 @@ import {
 } from '@/lib/authResult';
 import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
 import { createDiscordLoginMarker } from '@/lib/discordLoginMarker';
+import { DRAFT_RETURN_TO_KEY } from '@/lib/formDraft';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
@@ -154,7 +155,9 @@ const createPopupResponse = (message: AuthResult) => {
     const isSuccess = message.type === 'success';
     let returnTo = isSuccess ? message.redirectTo : '/home';
     try {
-      const saved = window.sessionStorage.getItem(isSuccess ? '${AUTH_RETURN_TO_KEY}' : '${AUTH_STARTED_AT_KEY}');
+      let saved = window.sessionStorage.getItem(isSuccess ? '${AUTH_RETURN_TO_KEY}' : '${AUTH_STARTED_AT_KEY}');
+      // 別のタブで戻ると戻り先が無い。書きかけの入力があれば、その画面へ戻す
+      if (!saved && isSuccess) saved = window.localStorage.getItem('${DRAFT_RETURN_TO_KEY}');
       window.sessionStorage.removeItem('${AUTH_RETURN_TO_KEY}');
       window.sessionStorage.removeItem('${AUTH_STARTED_AT_KEY}');
       if (message.type === 'error') window.sessionStorage.setItem('${AUTH_FAILED_KEY}', '1');

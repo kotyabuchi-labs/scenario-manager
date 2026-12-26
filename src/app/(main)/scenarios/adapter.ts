@@ -1,11 +1,13 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { normalizeDistributeUrl } from './normalizeDistributeUrl';
+import { MINUTES_PER_HOUR } from './playtimeUnits';
 import {
   SCENARIO_CREATE_FAILED_MESSAGE,
   SCENARIO_LIMIT_MESSAGE,
-} from './createFailedMessage';
-import { MINUTES_PER_HOUR } from './playtimeUnits';
+  SCENARIO_UPDATE_FAILED_MESSAGE,
+} from './saveFailedMessages';
 
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
@@ -16,10 +18,11 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
 import type {
-  CreateScenarioInput,
   ScenarioCardData,
   ScenarioCategoryCounts,
+  ScenarioInput,
   ScenarioSystem,
+  ScenarioUpdateInput,
   ScenarioWithRelations,
   SearchParams,
   SortOption,
@@ -338,33 +341,22 @@ export const getAllTags = async (): Promise<Result<Tag[]>> => {
   }
 };
 
-/**
- * 同一システム内でシナリオ名が重複しているかチェック
- */
+/** 同じシステムの同じ名前のシナリオの ID。無ければ null。 */
 export const checkScenarioNameDuplicate = async (params: {
   name: string;
   scenarioSystemId: string;
-}): Promise<Result<{ isDuplicate: boolean; existingScenarioId?: string }>> => {
+}): Promise<Result<string | null>> => {
   try {
     const supabase = await createDbClient();
-    const { data: existing, error } = await supabase
+    const { data, error } = await supabase
       .from('scenarios')
       .select('scenario_id')
       .eq('scenario_system_id', params.scenarioSystemId)
       .eq('name', params.name)
       .limit(1)
       .maybeSingle();
-
     if (!isNil(error)) return err(new Error(error.message));
-
-    if (existing) {
-      return ok({
-        isDuplicate: true,
-        existingScenarioId: existing.scenario_id,
-      });
-    }
-
-    return ok({ isDuplicate: false });
+    return ok(data?.scenario_id ?? null);
   } catch (e) {
     return err(
       e instanceof Error
@@ -374,44 +366,20 @@ export const checkScenarioNameDuplicate = async (params: {
   }
 };
 
-/**
- * 配布URLが重複しているかチェック
- */
-export const checkDistributeUrlDuplicate = async (params: {
-  distributeUrl?: string;
-}): Promise<
-  Result<{
-    isDuplicate: boolean;
-    existingScenarioId?: string;
-    existingScenarioName?: string;
-  }>
-> => {
+/** 同じ配布URLのシナリオの ID。無ければ null。末尾の / の有無は区別しない。 */
+export const checkDistributeUrlDuplicate = async (
+  distributeUrl: string,
+): Promise<Result<string | null>> => {
   try {
-    if (isNil(params.distributeUrl)) {
-      return ok({ isDuplicate: false });
-    }
-
-    const normalizedUrl = params.distributeUrl.replace(/\/+$/, '');
-
     const supabase = await createDbClient();
-    const { data: existing, error } = await supabase
+    const { data, error } = await supabase
       .from('scenarios')
-      .select('scenario_id, name')
-      .eq('distribute_url', normalizedUrl)
+      .select('scenario_id')
+      .eq('distribute_url', normalizeDistributeUrl(distributeUrl))
       .limit(1)
       .maybeSingle();
-
     if (!isNil(error)) return err(new Error(error.message));
-
-    if (existing) {
-      return ok({
-        isDuplicate: true,
-        existingScenarioId: existing.scenario_id,
-        existingScenarioName: existing.name,
-      });
-    }
-
-    return ok({ isDuplicate: false });
+    return ok(data?.scenario_id ?? null);
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('配布URLの重複チェックに失敗しました'),
@@ -419,44 +387,51 @@ export const checkDistributeUrlDuplicate = async (params: {
   }
 };
 
+/** 登録と編集の関数に渡す引数。空の項目は省き、DB 側の既定（値なし）に任せる。 */
+const toScenarioArgs = (
+  scenarioId: string,
+  {
+    author,
+    description,
+    minPlayer,
+    maxPlayer,
+    minPlaytime,
+    maxPlaytime,
+    scenarioImageUrl,
+    distributeUrl,
+    ...input
+  }: ScenarioInput,
+) => ({
+  p_scenario_id: scenarioId,
+  p_name: input.name,
+  p_scenario_system_id: input.scenarioSystemId,
+  p_handout_type: input.handoutType,
+  ...(isNil(author) ? {} : { p_author: author }),
+  ...(isNil(description) ? {} : { p_description: description }),
+  ...(isNil(minPlayer) ? {} : { p_min_player: minPlayer }),
+  ...(isNil(maxPlayer) ? {} : { p_max_player: maxPlayer }),
+  ...(isNil(minPlaytime) ? {} : { p_min_playtime: minPlaytime }),
+  ...(isNil(maxPlaytime) ? {} : { p_max_playtime: maxPlaytime }),
+  ...(isNil(scenarioImageUrl)
+    ? {}
+    : { p_scenario_image_url: scenarioImageUrl }),
+  ...(isNil(distributeUrl)
+    ? {}
+    : { p_distribute_url: normalizeDistributeUrl(distributeUrl) }),
+  p_tag_ids: input.tagIds,
+});
+
 /** シナリオとタグを、操作した利用者のものとして1つのトランザクションで保存する。 */
 export const createScenario = async (
-  input: CreateScenarioInput,
+  input: ScenarioInput,
 ): Promise<Result<{ scenarioId: string }>> => {
   try {
     const supabase = await createDbClient();
     const scenarioId = ulid();
-    const {
-      author,
-      description,
-      minPlayer,
-      maxPlayer,
-      minPlaytime,
-      maxPlaytime,
-      scenarioImageUrl,
-      distributeUrl,
-      tagIds,
-    } = input;
-
-    const { error } = await supabase.rpc('create_scenario', {
-      p_scenario_id: scenarioId,
-      p_name: input.name,
-      p_scenario_system_id: input.scenarioSystemId,
-      p_handout_type: input.handoutType,
-      ...(isNil(author) ? {} : { p_author: author }),
-      ...(isNil(description) ? {} : { p_description: description }),
-      ...(isNil(minPlayer) ? {} : { p_min_player: minPlayer }),
-      ...(isNil(maxPlayer) ? {} : { p_max_player: maxPlayer }),
-      ...(isNil(minPlaytime) ? {} : { p_min_playtime: minPlaytime }),
-      ...(isNil(maxPlaytime) ? {} : { p_max_playtime: maxPlaytime }),
-      ...(isNil(scenarioImageUrl)
-        ? {}
-        : { p_scenario_image_url: scenarioImageUrl }),
-      ...(isNil(distributeUrl)
-        ? {}
-        : { p_distribute_url: distributeUrl.replace(/\/+$/, '') }),
-      p_tag_ids: tagIds,
-    });
+    const { error } = await supabase.rpc(
+      'create_scenario',
+      toScenarioArgs(scenarioId, input),
+    );
     if (isNil(error)) return ok({ scenarioId });
     return err(
       isLimitExceeded(error)
@@ -466,6 +441,52 @@ export const createScenario = async (
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error(SCENARIO_CREATE_FAILED_MESSAGE),
+    );
+  }
+};
+
+/**
+ * シナリオの全項目とタグを、1つのトランザクションで置き換える。
+ * keepsImage なら、表紙の画像は今の値のままにする。
+ * 登録者か運営であることは DB の関数が確かめる。変更前の表紙の画像の URL を返す。
+ */
+export const updateScenario = async (
+  scenarioId: string,
+  { keepsImage, ...input }: ScenarioUpdateInput,
+): Promise<Result<{ previousImageUrl: string | null }>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase.rpc('update_scenario', {
+      ...toScenarioArgs(scenarioId, input),
+      p_keeps_image: keepsImage,
+    });
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok({ previousImageUrl: data });
+  } catch (e) {
+    return err(
+      e instanceof Error ? e : new Error(SCENARIO_UPDATE_FAILED_MESSAGE),
+    );
+  }
+};
+
+/** この文字列を含む表紙の画像の URL を、どれかのシナリオが使っているか。 */
+export const isScenarioImageUsed = async (
+  imageKey: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('scenarios')
+      .select('scenario_id')
+      .like('scenario_image_url', `%${imageKey}%`)
+      .limit(1);
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok(isNil(data) || data.length > 0);
+  } catch (e) {
+    return err(
+      e instanceof Error
+        ? e
+        : new Error('画像の使われ方を確認できませんでした'),
     );
   }
 };

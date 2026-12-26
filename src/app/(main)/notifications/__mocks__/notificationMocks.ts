@@ -19,6 +19,7 @@ const session = (
   game_session_id: sessionIds[name],
   session_name: name,
   visibility: 'PUBLIC',
+  schedule_phase: blocks.length > 0 ? 'CONFIRMED' : 'ADJUSTING',
   schedule_blocks: blocks,
 });
 
@@ -29,6 +30,7 @@ const base: NotificationItem = {
   // 日本時間 2026-12-14 10:24
   created_at: '2026-12-14T01:24:00Z',
   feedback_status: null,
+  organizer_message: null,
   left_session_name: null,
   actor: null,
   session: null,
@@ -72,10 +74,36 @@ export const notificationExamples = {
     type: 'KEEPER_REPLACED',
     left_session_name: '深海卓',
   },
+  applicationRejected: {
+    ...base,
+    type: 'APPLICATION_REJECTED',
+    session: session('深海卓'),
+    left_session_name: '深海卓',
+    organizer_message: '席が埋まったため、今回は見送らせてください',
+  },
+  applicationRejectedFollowersOnly: {
+    ...base,
+    type: 'APPLICATION_REJECTED',
+    left_session_name: '深海卓',
+  },
+  participantRemoved: {
+    ...base,
+    type: 'PARTICIPANT_REMOVED',
+    session: session('深海卓'),
+    left_session_name: '深海卓',
+    organizer_message: '連絡が取れないため、今回は席を空けさせてください',
+  },
   scheduleRequestedOnApproval: {
     ...base,
     type: 'SCHEDULE_REQUESTED_ON_APPROVAL',
     session: session('深海卓'),
+  },
+  scheduleRequestedOnReschedule: {
+    ...base,
+    type: 'SCHEDULE_REQUESTED_ON_RESCHEDULE',
+    session: session('深海卓'),
+    organizer_message:
+      'GMの都合がつかなくなりました。来週以降で調整させてください',
   },
   dateConfirmed: {
     ...base,
@@ -145,6 +173,7 @@ export const makeApprovedNotification = (
     game_session_id: `session-${index}`,
     session_name: `卓${index}`,
     visibility: 'PUBLIC',
+    schedule_phase: 'ADJUSTING',
     schedule_blocks: [],
   },
   ...overrides,

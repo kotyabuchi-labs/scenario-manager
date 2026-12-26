@@ -33,13 +33,25 @@ const edit = (
   );
 
 const denied = [
-  { variant: 'anonymous', status: 'NEW', message: 'ログインが必要です' },
-  { variant: 'outsider', status: 'NEW', message: '編集権限がありません' },
-  { variant: 'moderator', status: 'NEW', message: '編集権限がありません' },
+  {
+    variant: 'anonymous',
+    status: 'NEW',
+    error: { reason: 'unauthenticated', message: 'ログインが必要です' },
+  },
+  {
+    variant: 'outsider',
+    status: 'NEW',
+    error: { message: '編集権限がありません' },
+  },
+  {
+    variant: 'moderator',
+    status: 'NEW',
+    error: { message: '編集権限がありません' },
+  },
   {
     variant: 'closed',
     status: 'PLANNED',
-    message: '受付中または検討中のフィードバックのみ編集できます',
+    error: { message: '受付中または検討中のフィードバックのみ編集できます' },
   },
 ] as const;
 
@@ -91,7 +103,7 @@ describe.sequential('フィードバックの編集Actionの利用者JWT境界',
     },
   );
 
-  for (const { variant, status, message } of denied) {
+  for (const { variant, status, error } of denied) {
     test(
       `${variant}の編集を拒否し、投稿を保持する`,
       {
@@ -110,7 +122,7 @@ describe.sequential('フィードバックの編集Actionの利用者JWT境界',
 
             expect(await edit(fixture, actor, feedbackId)).toEqual({
               success: false,
-              error: { message },
+              error,
             });
 
             expect(await readFeedbackRows(feedbackId)).toEqual(before);

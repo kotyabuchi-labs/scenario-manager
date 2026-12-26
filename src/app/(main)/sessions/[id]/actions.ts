@@ -3,10 +3,13 @@
 import { isNil } from 'ramda';
 
 import {
+  addParticipant,
   applyToSession,
   cancelApplication,
   cancelSession,
   isSessionManager,
+  PARTICIPANT_ERROR_MESSAGES,
+  removeParticipant,
   withdrawFromSession,
 } from '../participantAdapter';
 import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
@@ -15,6 +18,7 @@ import {
   deleteSessionLink,
   getSessionPhase,
   requestCharacterSheets,
+  rescheduleSession,
   updateCharacterSheetUrl,
   updateSessionBasicInfo,
   updateSessionMemo,
@@ -22,11 +26,24 @@ import {
   upsertSessionLink,
 } from './adapter';
 import {
+  ADD_PARTICIPANT_FAILED_MESSAGE,
+  APPLICATION_FAILED_MESSAGE,
+  BASIC_INFO_FAILED_MESSAGE,
+  CHARACTER_SHEET_FAILED_MESSAGE,
+  MEMO_FAILED_MESSAGE,
+  REMOVE_PARTICIPANT_FAILED_MESSAGE,
+  RESCHEDULE_FAILED_MESSAGE,
+} from './messages';
+import {
+  addParticipantSchema,
+  CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
   cancelApplicationSchema,
   cancelSessionSchema,
   characterSheetSchema,
   completeSessionSchema,
   participationRequestSchema,
+  removeParticipantSchema,
+  rescheduleSchema,
   sessionBasicInfoSchema,
   sessionLinkSchema,
   sessionMemoSchema,
@@ -38,6 +55,7 @@ import { ParticipantStatuses } from '@/db/enum';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
@@ -45,11 +63,14 @@ import { err, ok, type Result } from '@/types/result';
 import type { Database } from '@/db/types';
 import type { SessionLink } from '../interface';
 import type {
+  AddParticipantValues,
   CancelApplicationValues,
   CancelSessionValues,
   CharacterSheetRequestStatus,
   CompleteSessionValues,
   ParticipationRequestValues,
+  RemoveParticipantValues,
+  RescheduleValues,
   SessionBasicInfoValues,
   SessionLinkValues,
   WithdrawValues,
@@ -68,7 +89,7 @@ const VALID_TRANSITIONS: Partial<
 > = {
   RECRUITING: ['ADJUSTING', 'PREPARATION', 'CANCELLED'],
   ADJUSTING: ['PREPARATION', 'CANCELLED'],
-  PREPARATION: ['IN_PROGRESS', 'CANCELLED'],
+  PREPARATION: ['RECRUITING', 'IN_PROGRESS', 'CANCELLED'],
   IN_PROGRESS: ['COMPLETED', 'CANCELLED'],
 };
 
@@ -88,8 +109,7 @@ export const updateBasicInfoAction = async (
   sessionId: string,
   expectedUpdatedAt: string,
   data: SessionBasicInfoValues,
-): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '基本情報の更新に失敗しました';
+): Promise<Result<void, SaveFailure>> => {
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -117,7 +137,7 @@ export const updateBasicInfoAction = async (
 
     if (fetchError) {
       logger.error`セッション取得エラー: ${fetchError.message}`;
-      return err({ message: failureMessage });
+      return err({ message: BASIC_INFO_FAILED_MESSAGE });
     }
 
     if (isNil(currentSession)) {
@@ -129,7 +149,9 @@ export const updateBasicInfoAction = async (
     if (scenarioChanged) {
       const phaseResult = await getSessionPhase(sessionId);
       if (!phaseResult.success) {
-        return err(toActionFailure(phaseResult.error, failureMessage));
+        return err(
+          toActionFailure(phaseResult.error, BASIC_INFO_FAILED_MESSAGE),
+        );
       }
 
       const allowedPhases: readonly string[] = ['RECRUITING', 'PREPARATION'];
@@ -145,14 +167,14 @@ export const updateBasicInfoAction = async (
     );
     if (!result.success) {
       logger.error`基本情報更新エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(toActionFailure(result.error, BASIC_INFO_FAILED_MESSAGE));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${BASIC_INFO_FAILED_MESSAGE}: ${e}`;
+    return err({ message: BASIC_INFO_FAILED_MESSAGE });
   }
 };
 
@@ -162,8 +184,7 @@ export const updateBasicInfoAction = async (
 export const updateMemoAction = async (
   sessionId: string,
   memo: string,
-): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = 'メモの更新に失敗しました';
+): Promise<Result<void, SaveFailure>> => {
   try {
     // 認可チェック
     const viewer = await getCurrentUserId();
@@ -187,14 +208,14 @@ export const updateMemoAction = async (
     const result = await updateSessionMemo(sessionId, parsed.data.memo);
     if (!result.success) {
       logger.error`セッションメモ更新エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(toActionFailure(result.error, MEMO_FAILED_MESSAGE));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${MEMO_FAILED_MESSAGE}: ${e}`;
+    return err({ message: MEMO_FAILED_MESSAGE });
   }
 };
 
@@ -204,8 +225,8 @@ export const updateMemoAction = async (
 export const upsertLinkAction = async (
   sessionId: string,
   formData: SessionLinkValues,
-): Promise<Result<SessionLink, ActionFailure>> => {
-  const failureMessage = '保存に失敗しました';
+): Promise<Result<SessionLink, SaveFailure>> => {
+  const failureMessage = 'リンクを保存できませんでした';
   try {
     // 認可チェック
     const viewer = await getCurrentUserId();
@@ -247,7 +268,7 @@ export const deleteLinkAction = async (
   linkId: string,
   sessionId: string,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '削除に失敗しました';
+  const failureMessage = 'リンクを削除できませんでした';
   try {
     // 認可チェック（sessionIdで検証）
     const viewer = await getCurrentUserId();
@@ -280,8 +301,7 @@ export const deleteLinkAction = async (
 export const updateCharacterSheetAction = async (
   sessionId: string,
   url: string,
-): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '更新に失敗しました';
+): Promise<Result<void, SaveFailure>> => {
   try {
     // 認可チェック（セッション参加者本人のみ）
     const viewer = await getCurrentUserId();
@@ -318,14 +338,14 @@ export const updateCharacterSheetAction = async (
     );
     if (!result.success) {
       logger.error`キャラクターシートURL更新エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(toActionFailure(result.error, CHARACTER_SHEET_FAILED_MESSAGE));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${CHARACTER_SHEET_FAILED_MESSAGE}: ${e}`;
+    return err({ message: CHARACTER_SHEET_FAILED_MESSAGE });
   }
 };
 
@@ -335,31 +355,44 @@ export const updateCharacterSheetAction = async (
  */
 export const requestCharacterSheetsAction = async (
   sessionId: string,
-): Promise<Result<{ status: CharacterSheetRequestStatus }, ActionFailure>> => {
-  const failureMessage = 'キャラシの登録を促せませんでした';
+): Promise<Result<{ status: CharacterSheetRequestStatus }, SaveFailure>> => {
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({
+      message: `${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}。無効なセッションIDです`,
+    });
   }
   try {
     const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
+    if (!viewer.success) {
+      return err({
+        ...viewer.error,
+        message: saveFailureMessage(
+          CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
+          viewer.error,
+        ),
+      });
+    }
     const userId = viewer.data;
 
     // 権限は RPC も確かめる。ここでも確かめるのは、拒否を画面に出す日本語の文言で返すため
     const hasPermission = await isSessionManager(sessionId, userId);
     if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
+      return err({
+        message: `${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}。この操作を行う権限がありません`,
+      });
     }
 
     const result = await requestCharacterSheets(sessionId);
     if (!result.success) {
       logger.error`キャラシの依頼エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(
+        toActionFailure(result.error, CHARACTER_SHEET_REQUEST_FAILED_MESSAGE),
+      );
     }
     return ok({ status: result.data });
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}: ${e}`;
+    return err({ message: CHARACTER_SHEET_REQUEST_FAILED_MESSAGE });
   }
 };
 
@@ -369,8 +402,7 @@ export const requestCharacterSheetsAction = async (
 export const applyToSessionAction = async (
   sessionId: string,
   data: ParticipationRequestValues,
-): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '参加申請に失敗しました';
+): Promise<Result<void, SaveFailure>> => {
   try {
     // 認証チェック
     const viewer = await getCurrentUserId();
@@ -392,14 +424,14 @@ export const applyToSessionAction = async (
     });
     if (!result.success) {
       logger.error`参加申請エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(toActionFailure(result.error, APPLICATION_FAILED_MESSAGE));
     }
 
     revalidateSession(sessionId);
     return ok(undefined);
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${APPLICATION_FAILED_MESSAGE}: ${e}`;
+    return err({ message: APPLICATION_FAILED_MESSAGE });
   }
 };
 
@@ -409,7 +441,7 @@ export const applyToSessionAction = async (
 export const withdrawFromSessionAction = async (
   sessionId: string,
   data: WithdrawValues,
-): Promise<Result<void, ActionFailure>> => {
+): Promise<Result<void, SaveFailure>> => {
   const failureMessage = '辞退処理に失敗しました';
   try {
     const viewer = await getCurrentUserId();
@@ -430,6 +462,135 @@ export const withdrawFromSessionAction = async (
     );
     if (!result.success) {
       logger.error`辞退処理エラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 参加していない利用者を、確定した参加者として加える（GM・作成者のみ）
+ */
+export const addParticipantAction = async (
+  sessionId: string,
+  input: AddParticipantValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = ADD_PARTICIPANT_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  const parsed = addParticipantSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+    }
+
+    const result = await addParticipant(
+      sessionId,
+      parsed.data.userId,
+      parsed.data.participantType,
+    );
+    if (!result.success) {
+      logger.error`参加者を加える処理のエラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 確定した参加者を外す（GM・作成者のみ）
+ */
+export const removeParticipantAction = async (
+  sessionId: string,
+  participantUserId: string,
+  input: RemoveParticipantValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = REMOVE_PARTICIPANT_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  if (!isValidUlid(participantUserId)) {
+    return err({ message: '無効な利用者IDです' });
+  }
+  const parsed = removeParticipantSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+    }
+
+    const result = await removeParticipant(
+      sessionId,
+      participantUserId,
+      parsed.data.message,
+    );
+    if (!result.success) {
+      logger.error`参加者を外す処理のエラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 確定した日程を取り消し、参加者にスケジュールの見直しを頼む
+ */
+export const rescheduleSessionAction = async (
+  sessionId: string,
+  input: RescheduleValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = RESCHEDULE_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  const parsed = rescheduleSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+    }
+
+    const result = await rescheduleSession(sessionId, parsed.data);
+    if (!result.success) {
+      logger.error`日程の再調整のエラー: ${result.error}`;
       return err(toActionFailure(result.error, failureMessage));
     }
 
@@ -481,7 +642,7 @@ export const cancelApplicationAction = async (
 export const cancelSessionAction = async (
   sessionId: string,
   data: CancelSessionValues,
-): Promise<Result<void, ActionFailure>> => {
+): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションの取り消しに失敗しました';
   try {
     const viewer = await getCurrentUserId();
@@ -521,7 +682,7 @@ export const completeSessionAction = async (
   sessionId: string,
   expectedUpdatedAt: string,
   data: CompleteSessionValues,
-): Promise<Result<void, ActionFailure>> => {
+): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションの完了処理に失敗しました';
   try {
     const viewer = await getCurrentUserId();

@@ -11,15 +11,20 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { ENDED_SESSION_SECTION_IDS } from '../../history/[id]/sections';
 import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
+import { parseCompleteSessionDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
+import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { SessionDetailView } from '../../interface';
@@ -28,6 +33,8 @@ type CompleteSessionDialogProps = {
   sessionId: string;
   expectedUpdatedAt: string;
   scenarioName: string;
+  /** シナリオが決まっていて、レビューを書けるか */
+  canReview: boolean;
   system?: NonNullable<SessionDetailView['scenario']>['system'] | undefined;
   scheduleLabel: string;
   open: boolean;
@@ -39,6 +46,7 @@ export const CompleteSessionDialog = ({
   sessionId,
   expectedUpdatedAt,
   scenarioName,
+  canReview,
   system,
   scheduleLabel,
   open,
@@ -63,13 +71,22 @@ export const CompleteSessionDialog = ({
       note: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `session-complete:${sessionId}`,
+    parse: parseCompleteSessionDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
 
   useEffect(() => {
     if (open && isComplete) closeButtonRef.current?.focus();
   }, [open, isComplete]);
 
   const handleClose = () => {
-    if (!isPending) onOpenChange({ open: false });
+    // 完了の保存は、詳細の取り直しが終わるまで処理中のままになる。完了を表示したあとは待たずに閉じる。
+    if (isComplete || !isPending) onOpenChange({ open: false });
   };
 
   const handleExitComplete = () => {
@@ -89,11 +106,16 @@ export const CompleteSessionDialog = ({
         data,
       );
 
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('セッションを完了にできませんでした', data);
+        return;
+      }
       if (!result.success) {
         setServerError(result.error.message);
         return;
       }
 
+      removeDraft();
       markSessionListsDirty();
       setIsComplete(true);
     });
@@ -130,11 +152,16 @@ export const CompleteSessionDialog = ({
         closeButtonRef={closeButtonRef}
         footer={
           <div className={styles.dialog_success_actions}>
-            <Button type="button" status="primary" aria-disabled="true">
-              レビューを書く（準備中）
-            </Button>
+            {canReview ? (
+              <LinkButton
+                href={`/sessions/history/${sessionId}#${ENDED_SESSION_SECTION_IDS.review}`}
+                status="primary"
+              >
+                レビューを書く
+              </LinkButton>
+            ) : null}
             <ModalDismissButton onClick={handleClose}>
-              あとで
+              {canReview ? 'あとで' : '閉じる'}
             </ModalDismissButton>
           </div>
         }
@@ -146,9 +173,11 @@ export const CompleteSessionDialog = ({
           <p className={styles.dialog_success_title}>
             セッションが完了しました
           </p>
-          <p className={styles.dialog_success_description}>
-            お疲れ様でした！参加者にレビューを書いてもらうことで、今後のセッション運営に役立てることができます。
-          </p>
+          {canReview ? (
+            <p className={styles.dialog_success_description}>
+              シナリオのレビューは、過去のセッションからいつでも書けます。
+            </p>
+          ) : null}
         </output>
       </Modal>
     );

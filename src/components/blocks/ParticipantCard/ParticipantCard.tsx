@@ -17,6 +17,8 @@ type ParticipantCardProps =
       participantType: Exclude<ParticipantRole, 'host'>;
       isHost?: boolean;
       detail?: ReactNode;
+      /** 役割のチップの右に置く操作（メニューなど） */
+      action?: ReactNode;
       children?: ReactNode;
     }
   | {
@@ -76,6 +78,7 @@ export const ParticipantCard = (props: ParticipantCardProps) => {
             </>
           )}
         </div>
+        {props.variant === 'withdrawn' ? null : props.action}
       </div>
       {props.variant === 'withdrawn' ? null : props.children}
     </li>

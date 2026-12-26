@@ -1,8 +1,24 @@
 import { AuthSessionMissingError } from '@supabase/supabase-js';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import { systems, tags } from '../../_components/ScenarioListPanel/fixtures';
 import * as adapter from '../../adapter';
@@ -10,6 +26,7 @@ import ScenarioNewError from '../error';
 import ScenarioNewPage from '../page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -67,12 +84,8 @@ const setUp = () => {
   signInWithOAuth.mockResolvedValue({ data: { url: null }, error: null });
   vi.mocked(adapter.getAllSystems).mockResolvedValue(ok(systems));
   vi.mocked(adapter.getAllTags).mockResolvedValue(ok(tags));
-  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
-    ok({ isDuplicate: false }),
-  );
-  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
-    ok({ isDuplicate: false }),
-  );
+  vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(ok(null));
+  vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(ok(null));
   vi.mocked(adapter.createScenario).mockResolvedValue(
     ok({ scenarioId: SCENARIO_ID }),
   );
@@ -92,8 +105,10 @@ const forEachCase = createForEachCase({ setUp, tearDown });
 const Providers = ({ children }: PropsWithChildren) => {
   return (
     <JotaiProvider>
-      <SystemMessage />
-      <AuthPromptProvider>{children}</AuthPromptProvider>
+      <QueryClientProvider client={createTestQueryClient()}>
+        <SystemMessage />
+        <AuthPromptProvider>{children}</AuthPromptProvider>
+      </QueryClientProvider>
     </JotaiProvider>
   );
 };
@@ -554,6 +569,33 @@ describe('登録の失敗', () => {
     },
   );
 
+  it(
+    '登録し直すと前の失敗が消え、登録できたら成功だけを知らせる',
+    { meta: { criteria: ['common.notice.retry-replaces'] } },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      vi.mocked(adapter.createScenario).mockResolvedValueOnce(
+        err(new Error('statement timeout')),
+      );
+      await user.click(submit());
+      const failure = 'シナリオの作成に失敗しました';
+      expect(await screen.findByText(failure)).toBeVisible();
+
+      const retry = Promise.withResolvers<Result<{ scenarioId: string }>>();
+      vi.mocked(adapter.createScenario).mockReturnValueOnce(retry.promise);
+      await user.click(await screen.findByRole('button', { name: '登録する' }));
+      await waitFor(() =>
+        expect(adapter.createScenario).toHaveBeenCalledTimes(2),
+      );
+      expect(screen.queryByText(failure)).toBeNull();
+
+      await act(async () => retry.resolve(ok({ scenarioId: SCENARIO_ID })));
+      expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+      expect(screen.queryByText(failure)).toBeNull();
+    },
+  );
+
   it('利用者を確認できないと、ログインを促さずに、時間をおくよう知らせる', async () => {
     const user = await openForm();
     await fillRequired(user);
@@ -570,6 +612,148 @@ describe('登録の失敗', () => {
     ).toBeVisible();
     expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
     expect(adapter.createScenario).not.toHaveBeenCalled();
+  });
+});
+
+describe('登録済みのシナリオとの重複', () => {
+  const expectDuplicate = async (field: HTMLElement, message: string) => {
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(field).toHaveAccessibleDescription(message);
+    await waitFor(() => expect(field).toHaveFocus());
+    const link = screen.getByRole('link', { name: /登録済みのシナリオを見る/ });
+    expect(link).toHaveAttribute('href', '/scenarios/registered');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    expect(adapter.createScenario).not.toHaveBeenCalled();
+  };
+
+  it(
+    '名前が重なると、欄の下に理由と登録済みのシナリオへのリンクを出し、名前を直すと消える',
+    { meta: { criteria: ['scenarios.new.validation.duplicate-name'] } },
+    async () => {
+      vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(
+        ok('registered'),
+      );
+      const user = await openForm();
+      await fillRequired(user);
+      await user.click(submit());
+      await expectDuplicate(
+        textbox('シナリオ名'),
+        '同じシステムに同名のシナリオが既に登録されています',
+      );
+
+      await user.type(textbox('シナリオ名'), '2');
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('link', { name: /登録済みのシナリオを見る/ }),
+        ).toBeNull(),
+      );
+    },
+  );
+
+  it(
+    '配布URLが重なると、配布URLの欄の下に理由と登録済みのシナリオへのリンクを出す',
+    { meta: { criteria: ['scenarios.new.validation.duplicate-url'] } },
+    async () => {
+      vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(
+        ok('registered'),
+      );
+      const user = await openForm();
+      await fillRequired(user);
+      await user.type(textbox('配布URL'), 'https://booth.pm/items/1');
+      await user.click(submit());
+      await expectDuplicate(
+        textbox('配布URL'),
+        'この配布URLのシナリオは既に登録されています',
+      );
+    },
+  );
+});
+
+describe('登録のときのログイン切れ', () => {
+  const EXPIRED =
+    'ログインが切れたため、シナリオを登録できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。';
+  const RESTORED = 'ログインの前に入力していた内容を戻しました';
+  const signIn = (userId: string) =>
+    useAuth.mockReturnValue({
+      user: { userId },
+      isAuthenticated: true,
+      isNewUser: false,
+    });
+  beforeEach(() => {
+    window.localStorage.clear();
+    signIn('viewer');
+  });
+
+  it('上部の知らせの代わりにログインの案内を開き、ログインし直して画面を開くと入力が戻って登録できる', async () => {
+    const user = await openForm();
+    await fillRequired(user);
+    await user.type(textbox('作者名'), '灯台文庫');
+    getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
+    await user.click(submit());
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(EXPIRED)).toBeVisible();
+    expect(screen.queryByText('ログインが必要です')).toBeNull();
+
+    cleanup();
+    await openForm();
+    expect(await screen.findByText(RESTORED)).toBeVisible();
+    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+    expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+    expect(
+      within(handout()).getByRole('radio', { name: '秘匿' }),
+    ).toBeChecked();
+    expect(textbox('作者名')).toHaveValue('灯台文庫');
+    await user.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(adapter.createScenario).toHaveBeenCalledTimes(1);
+  });
+
+  it(
+    '画像を選んでいたときは、画像をもう一度選ぶよう知らせる',
+    { meta: { criteria: ['common.login-expired.image-note'] } },
+    async () => {
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          Response.json({ error: 'ログインが必要です' }, { status: 401 }),
+        );
+      onTestFinished(() => fetchSpy.mockRestore());
+      const user = await openForm();
+      await fillRequired(user);
+      await chooseImage(user, createImage());
+      await user.click(submit());
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(EXPIRED)).toBeVisible();
+
+      cleanup();
+      await openForm();
+      expect(
+        await screen.findByText(`${RESTORED}。画像は、もう一度選んでください`),
+      ).toBeVisible();
+      expect(imagePreview()).toBeNull();
+    },
+  );
+
+  it('ほかの人がログインしたときは、入力を戻さない', async () => {
+    const user = await openForm();
+    await fillRequired(user);
+    getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
+    await user.click(submit());
+    await screen.findByRole('dialog');
+
+    cleanup();
+    signIn('other');
+    await openForm();
+    expect(textbox('シナリオ名')).toHaveValue('');
+    expect(screen.queryByText(RESTORED)).toBeNull();
   });
 });
 

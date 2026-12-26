@@ -193,15 +193,7 @@ test(
     await expect(currentPhase).toContainText('募集中');
     await expect(other.participateButton).toBeVisible();
 
-    await creator.phaseSection
-      .getByRole('button', { name: '募集を締め切る', exact: true })
-      .click();
-    const dialog = creatorPage.getByRole('alertdialog', {
-      name: '募集を締め切りますか？',
-      exact: true,
-    });
-    await dialog.getByRole('button', { name: '締め切る', exact: true }).click();
-    await expect(dialog).toBeHidden();
+    await creator.closeRecruiting();
 
     await creatorPage.reload();
     await expect(currentPhase).toContainText('準備中');
@@ -209,6 +201,39 @@ test(
     await expect(
       otherPage.getByRole('button', { name: '参加申請', exact: true }),
     ).toHaveCount(0);
+  },
+);
+
+test(
+  '募集を再開すると、参加していない利用者がまた参加を申請できる',
+  {
+    tag: [
+      '@case:session-detail-reopen-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId } = applicationFixture;
+    const creatorPage = await (await asActor('creator-only')).newPage();
+    const creator = new SessionDetailPage(creatorPage);
+    const other = new SessionDetailPage(
+      await (await asActor('applicant')).newPage(),
+    );
+    const currentPhase = creator.phaseSection.locator('[aria-current="step"]');
+    await creator.goto(sessionId);
+    await creator.closeRecruiting();
+    await expect(currentPhase).toContainText('準備中');
+    await other.goto(sessionId);
+    await expect(other.participateButton).toHaveCount(0);
+
+    await creator.reopenRecruiting();
+    await expect(currentPhase).toContainText('募集中');
+
+    await creatorPage.reload();
+    await expect(currentPhase).toContainText('募集中');
+    await other.goto(sessionId);
+    await expect(other.participateButton).toBeVisible();
   },
 );
 
@@ -331,5 +356,87 @@ test(
       creator.participantsSection.getByRole('listitem').first(),
     ).toBeVisible();
     await expect(card).toHaveCount(0);
+  },
+);
+
+test(
+  '主催者が外した参加者は、再読み込みしても参加者に出ない',
+  {
+    tag: [
+      '@case:session-detail-remove-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, asActor }) => {
+    const { sessionId } = applicationFixture;
+    const page = await (await asActor('creator-only')).newPage();
+    const creator = new SessionDetailPage(page);
+    const card = creator.participantCard('E2E confirmed-player');
+    await creator.goto(sessionId);
+    await expect(card).toHaveCount(1);
+
+    await creator.removeParticipant(
+      'E2E confirmed-player',
+      '連絡が取れなかったため',
+    );
+    await expect(
+      page.getByText('E2E confirmed-playerさんを参加者から外しました', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(card).toHaveCount(0);
+
+    await creator.goto(sessionId);
+    await expect(
+      creator.participantsSection.getByRole('listitem').first(),
+    ).toBeVisible();
+    await expect(card).toHaveCount(0);
+  },
+);
+
+test(
+  '主催者が追加した利用者は、本人が開いた詳細で確定した参加者として出る',
+  {
+    tag: [
+      '@case:session-detail-add-persist',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, fixtureJournal, asActor }) => {
+    const { sessionId, applicantId } = applicationFixture;
+    const participant = {
+      kind: 'session_participants',
+      sessionId,
+      userId: applicantId,
+    } as const;
+    const page = await (await asActor('creator-only')).newPage();
+    const creator = new SessionDetailPage(page);
+    const applicant = new SessionDetailPage(
+      await (await asActor('applicant')).newPage(),
+    );
+    const ownCard = applicant.participantCard('E2E applicant');
+    await applicant.goto(sessionId);
+    await expect(applicant.participantCard('E2E confirmed-player')).toHaveCount(
+      1,
+    );
+    await expect(ownCard).toHaveCount(0);
+
+    await creator.goto(sessionId);
+    // 途中で失敗しても、追加した行を後始末できるように先に予約する。
+    await fixtureJournal.reserve(participant);
+    await creator.addPlayer(`e2e_${applicantId.toLowerCase()}`);
+    await expect(
+      page.getByText('E2E applicantさんを参加者に追加しました', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(creator.participantCard('E2E applicant')).toHaveCount(1);
+    await fixtureJournal.record(participant);
+
+    await applicant.goto(sessionId);
+    await expect(ownCard).toHaveCount(1);
+    await expect(applicant.participateButton).toHaveCount(0);
   },
 );

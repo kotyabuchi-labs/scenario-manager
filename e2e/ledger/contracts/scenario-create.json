@@ -34,7 +34,7 @@
         "expectation": "createScenarioAction。未ログインでは「ログインが必要です」で拒否し、シナリオの行を増やさない。",
         "basis": [
           "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
-          "src/app/(main)/scenarios/scenarioCreationCheck.ts"
+          "src/app/(main)/scenarios/new/actions.ts"
         ],
         "executions": [
           {
@@ -54,11 +54,11 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由で拒否して行を増やさない。名前が同じでもシステムが違えば登録する。 直近1時間に登録したシナリオが5件あれば「しばらく時間をおいてから再度お試しください」で拒否し、作れなかった操作と1時間より前の登録は数えない。運営は5件あっても登録できる。",
+        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由と既にあるシナリオのIDを返して拒否し、行を増やさない。配布URLは末尾の / の有無を区別しない。名前が同じでもシステムが違えば登録する。 直近1時間に登録したシナリオが5件あれば「しばらく時間をおいてから再度お試しください」で拒否し、作れなかった操作と1時間より前の登録は数えない。運営は5件あっても登録できる。 登録に失敗すると、そのためにアップロードした画像を保存先から消し、ほかのシナリオが使っている画像は残す。",
         "basis": [
           "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
           "src/app/(main)/scenarios/new/actions.ts",
-          "src/app/(main)/scenarios/scenarioCreationCheck.ts",
+          "src/app/(main)/scenarios/scenarioSaveCheck.ts",
           "supabase/migrations/20261225040000_create_scenario.sql"
         ],
         "executions": [

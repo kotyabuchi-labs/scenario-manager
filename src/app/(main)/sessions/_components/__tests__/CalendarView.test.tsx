@@ -458,7 +458,7 @@ describe('CalendarView', () => {
       );
     } else {
       expect(
-        await aside.findByText('該当するセッションはありません'),
+        await aside.findByText('日程調整中・募集中のセッションはありません'),
       ).toBeVisible();
       expect(fetcher).toHaveBeenCalledWith(
         buildUpcomingListUrl('date_asc', group, 0),

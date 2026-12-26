@@ -33,10 +33,11 @@ import {
 } from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
-import { Button } from '@/components/elements/button/button';
 import { Input } from '@/components/elements/input/input';
+import { RetryButton } from '@/components/elements/retry-button';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { getRetryState } from '@/lib/queryRetry';
 
 import type { FeedbackCounts } from '../../interface';
 
@@ -84,6 +85,8 @@ export const FeedbackBrowse = ({
     isFetchingNextPage,
     isFetchNextPageError,
     refetch,
+    isPlaceholderData,
+    errorUpdateCount,
   } = useInfiniteQuery({
     ...feedbackListQueryOptions(viewerId, { ...params, q }, fetcher),
     enabled: isListVisible,
@@ -106,8 +109,14 @@ export const FeedbackBrowse = ({
   const feedbacks = data?.pages.flatMap((page) => page.feedbacks) ?? [];
   const isLoading = isFetching || isPending || q !== params.q;
   const hasData = !isNil(data);
-  const isInitialLoading = isLoading && !hasData;
-  const hasError = isError && !isLoading;
+  const { hasError, isRetrying } = getRetryState({
+    data,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    errorUpdateCount,
+  });
+  const isInitialLoading = isLoading && !hasData && !isRetrying;
   const handleLoadMore = () => void fetchNextPage({ cancelRefetch: false });
   const handleRetry = () =>
     void (isFetchNextPageError
@@ -136,6 +145,7 @@ export const FeedbackBrowse = ({
         isLoadingMore={isFetchingNextPage}
         {...(hasNextPage ? { onLoadMore: handleLoadMore } : {})}
         {...(hasError ? { onRetry: handleRetry } : {})}
+        isRetrying={isRetrying}
       />
     );
   }
@@ -204,10 +214,10 @@ export const FeedbackBrowse = ({
           />
           {hasError ? (
             <div role="alert" className={styles.notice}>
-              <p>一覧を取得できませんでした。もう一度お試しください。</p>
-              <Button type="button" size="sm" onClick={handleRetry}>
-                再試行
-              </Button>
+              <p>
+                フィードバックの一覧を取得できませんでした。もう一度お試しください。
+              </p>
+              <RetryButton onClick={handleRetry} loading={isRetrying} />
             </div>
           ) : null}
           {isInitialLoading ? <FeedbackListSkeleton /> : null}

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthPopupListener } from './AuthPopupListener';
 
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
+import { LOGIN_OPERATION } from '@/lib/authResult';
 import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
 
 const routerCalls: string[] = [];
@@ -72,6 +73,7 @@ describe('AuthPopupListener', () => {
     expect(addMessage).toHaveBeenCalledWith(
       'success',
       'おかえりなさい、かぼっちさん',
+      LOGIN_OPERATION,
     );
   });
 
@@ -104,6 +106,7 @@ describe('AuthPopupListener', () => {
       expect(addMessage).toHaveBeenCalledWith(
         'danger',
         'ログインに失敗しました。もう一度お試しください。',
+        LOGIN_OPERATION,
       ),
     );
     expect(routerCalls).toEqual([]);

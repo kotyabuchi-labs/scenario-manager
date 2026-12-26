@@ -85,6 +85,12 @@ test(
         .click();
       await expect(done).toBeVisible({ timeout: 15_000 });
       await expect(done.getByText('セッションが完了しました')).toBeVisible();
+      await expect(
+        done.getByRole('link', { name: 'レビューを書く', exact: true }),
+      ).toHaveAttribute(
+        'href',
+        /^\/sessions\/history\/[0-9A-Z]{26}#session-review$/,
+      );
       await done.getByRole('button', { name: 'あとで', exact: true }).click();
       await expect(done).toBeHidden();
       await open();
@@ -494,3 +500,36 @@ for (const target of [
     },
   );
 }
+
+test(
+  '基本情報の編集でシナリオの検索に失敗したら、ダイアログの「再試行」で候補を出せる',
+  {
+    tag: [
+      '@case:storybook-session-detail-scenario-search-error',
+      '@variant:scenario-search-failed-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const detail = await openStory(
+      page,
+      'pages-sessions-詳細--scenario-search-failed',
+    );
+    await detail
+      .getByRole('button', { name: '基本情報を編集', exact: true })
+      .click();
+    await detail
+      .getByRole('button', { name: 'シナリオを変更', exact: true })
+      .click();
+    const dialog = page.getByRole('dialog', { name: 'シナリオを選ぶ' });
+    const alert = dialog
+      .getByRole('alert')
+      .filter({ hasText: 'シナリオを検索できませんでした' });
+    await expect(alert).toBeVisible({ timeout: 15_000 });
+    await alert.getByRole('button', { name: '再試行' }).click();
+    await expect(dialog.getByRole('radio')).toHaveCount(3, {
+      timeout: 15_000,
+    });
+    await expect(alert).toHaveCount(0);
+  },
+);

@@ -108,7 +108,7 @@ const prepare = (path: string, forceFull = false) => {
   const prepared = {
     plan: fixture.fullPlan,
     ledger: fixture.ledger,
-    legacy: fixture.legacy,
+    registrations: fixture.registrations,
     inputs: inputFingerprintSchema.parse({
       schemaVersion: 1,
       algorithm: 'sha256',
@@ -124,10 +124,9 @@ const prepare = (path: string, forceFull = false) => {
       schemaVersion: 1,
       runner: {
         name: 'vitest',
-        version: '3.2.4',
+        version: '4.1.12',
         project: 'integration',
         pool: 'threads',
-        fileParallelism: false,
         maxWorkers: 1,
         includeTaskLocation: true,
       },
@@ -160,11 +159,9 @@ const prepare = (path: string, forceFull = false) => {
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
       commonCoverage: emptyCommonCoverage(),
-      isBootstrap: false,
       baselineDigest: 'e'.repeat(64),
       registrations: 55,
       pendingItems: 0,
-      legacyTests: 2,
     },
     checkpoint: vi.fn(async (_phase: string) => snapshot),
   } satisfies Awaited<ReturnType<typeof prepareChangedVerification>>;
@@ -298,7 +295,7 @@ describe('差分検証のroot入口', () => {
       coverageStatus: 'insufficient',
       coverageGapCodes: expect.arrayContaining(['LEGACY_DATABASE_UNVERIFIED']),
       noOp: false,
-      selectedLegacyPolicy: 'legacy-local',
+      selectedSharedSeedPolicy: 'run',
       integrationLegacyExecuted: false,
       shadowFailureClassification: {
         attributable: 'storybook-assertions',
@@ -332,7 +329,7 @@ describe('差分検証のroot入口', () => {
       coverageStatus: 'no-known-gaps',
       coverageGapCodes: [],
       shadowRequested: shadow,
-      selectedLegacyPolicy: 'omit',
+      selectedSharedSeedPolicy: 'omit',
       receiptPath: 'test-results/quality/selection.json',
     });
     if (shadow) expect(summary.shadow).toBe('matched');

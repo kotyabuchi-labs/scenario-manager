@@ -111,6 +111,10 @@ const QUERY_CLASSES = ['QueryClient', 'QueryCache'];
  * 取得処理を直接呼ぶ fetchQuery などは queryFn を走らせうるので含めない。
  */
 const QUERY_CACHE_METHODS = ['invalidateQueries', 'cancelQueries'];
+/** 画面に出している取得を表す TanStack Query の hook。 */
+const QUERY_HOOKS = ['useQuery', 'useInfiniteQuery'];
+/** hook が返す、表示中の取得をやり直す・続けるだけの関数。無効化と同じく到達先を持たない。 */
+const QUERY_HOOK_FETCHES = ['refetch', 'fetchNextPage'];
 const MATCH_METHODS = ['with', 'when', 'otherwise', 'exhaustive', 'run'];
 const BODY_METHODS = ['arrayBuffer', 'blob', 'formData', 'json', 'text'];
 const COOKIE_METHODS = [
@@ -758,6 +762,22 @@ export const createTrustedCalls = (
       !hasPropertyWrite(receiver, name.text)
     );
   };
+  /** TanStack Query の hook の戻り値から分割代入した、表示中の取得をやり直す・続ける呼出か。 */
+  const isQueryHookFetch = (call: ts.CallExpression, value: ts.Expression) => {
+    const info = bindingInfo(value);
+    if (isNil(info) || !ts.isObjectBindingPattern(info.binding.parent))
+      return false;
+    const name = staticName(info.binding.propertyName ?? info.binding.name);
+    return (
+      !isNil(name) &&
+      QUERY_HOOK_FETCHES.includes(name) &&
+      isDirectCall(call) &&
+      call.arguments.every(isNonFunctionArgument) &&
+      QUERY_HOOKS.some((hook) =>
+        callsPackageExport(info.initialized, '@tanstack/react-query', hook),
+      )
+    );
+  };
   /** 作成しても到達先を持たない TanStack Query のクラスの new か。 */
   const isQueryConstruction = (node: ts.NewExpression) => {
     const value = followAliases(node.expression);
@@ -1341,7 +1361,8 @@ export const createTrustedCalls = (
       timerKind(context, call) === 'clear'
     )
       return 'local-state';
-    if (isQueryCacheCall(call, value)) return 'query-cache';
+    if (isQueryCacheCall(call, value) || isQueryHookFetch(call, value))
+      return 'query-cache';
     if (isOAuthSignIn(call) || isOAuthPopup(call, value))
       return 'external-navigation';
     if (isStorageCall(call, value)) return 'local-state';

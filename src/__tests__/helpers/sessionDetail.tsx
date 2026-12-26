@@ -34,11 +34,10 @@ export const createMember = (
   userId: `id-${nickname}`,
   participantType: 'PLAYER',
   participantStatus: 'CONFIRMED',
-  applicationMessage: null,
   appliedAt: '2026-02-02T12:00:00Z',
   approvedAt: '2026-02-02T14:00:00Z',
   characterSheetUrl: null,
-  withdrawalReason: null,
+  hasCharacterSheet: false,
   createdAt: '2026-02-02T12:00:00Z',
   updatedAt: '2026-02-02T14:00:00Z',
   ...overrides,
@@ -54,6 +53,7 @@ export const createMember = (
 export const gm = createMember('GMの人', { participantType: 'KEEPER' });
 export const player = createMember('プレイヤーの人', {
   characterSheetUrl: 'https://example.com/sheet/player',
+  hasCharacterSheet: true,
 });
 export const applicant = createMember('申請中の人', {
   participantStatus: 'PENDING',

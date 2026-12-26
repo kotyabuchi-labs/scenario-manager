@@ -39,12 +39,13 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
         'src/components/elements/button/button.tsx を抽出器への入力に使う。',
     },
     {
-      file: 'scripts/e2e/legacySeed.test.ts',
-      reason: 'e2e/fixtures/legacySeed が依存する src/ のモジュールを読む。',
-    },
-    {
       file: 'scripts/e2e/sessionFixtures.test.ts',
       reason: 'セッション fixture が依存する src/ のモジュールを読む。',
+    },
+    {
+      file: 'scripts/e2e/sharedSeedPrepare.test.ts',
+      reason:
+        'e2e/fixtures/sharedSeedPrepare が依存する src/ のモジュールを読む。',
     },
     {
       file: 'scripts/e2e/testClassification.test.ts',
@@ -101,26 +102,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'e2e/fixtures の実装と test-results 内の一時 fixture の journal を読む。',
   },
   {
-    file: 'scripts/e2e/legacyContext.test.ts',
-    reason:
-      'e2e/fixtures の実装と test-results 内の一時 fixture の状態を読む。',
-  },
-  {
-    file: 'scripts/e2e/legacyProjectRun.test.ts',
-    reason:
-      'e2e/fixtures のモジュールをモックし、一時実行のログと資格情報ファイルの存在を確かめる。',
-  },
-  {
-    file: 'scripts/e2e/legacySessionCleanup.test.ts',
-    reason:
-      'e2e/fixtures のクリーンアップの実装と test-results 内の一時 fixture の記録を読む。',
-  },
-  {
-    file: 'scripts/e2e/legacySetup.test.ts',
-    reason:
-      'e2e/fixtures のモジュールをモックし、e2e/isolatedRuntime の URL を使う。src/ と docs/ は読まない。',
-  },
-  {
     file: 'scripts/e2e/nextE2eConfig.test.ts',
     reason: 'ルート直下の next.config を動的に読み込む。',
   },
@@ -139,6 +120,26 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       '生成した Vitest 設定が一時リポジトリの db-test-files.json とテストを読む。',
   },
   {
+    file: 'scripts/e2e/sharedSeedContext.test.ts',
+    reason:
+      'e2e/fixtures の実装と test-results 内の一時 fixture の状態を読む。',
+  },
+  {
+    file: 'scripts/e2e/sharedSeedProjectRun.test.ts',
+    reason:
+      'e2e/fixtures のモジュールをモックし、一時実行のログと資格情報ファイルの存在を確かめる。',
+  },
+  {
+    file: 'scripts/e2e/sharedSeedSessionCleanup.test.ts',
+    reason:
+      'e2e/fixtures のクリーンアップの実装と test-results 内の一時 fixture の記録を読む。',
+  },
+  {
+    file: 'scripts/e2e/sharedSeedSetup.test.ts',
+    reason:
+      'e2e/fixtures のモジュールをモックし、e2e/isolatedRuntime の URL を使う。src/ と docs/ は読まない。',
+  },
+  {
     file: 'scripts/e2e/storybookTestServer.test.ts',
     reason:
       'リポジトリの test-results に一時の Playwright 設定を書き、@playwright/test を解決して子プロセスで起動する。',
@@ -146,10 +147,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
   {
     file: 'scripts/e2e/storybookVerificationCli.test.ts',
     reason: 'node_modules の Vite・Storybook CLI とパッケージの情報を読む。',
-  },
-  {
-    file: 'scripts/e2e/surfaceHistoryCheck.test.ts',
-    reason: 'test-results 内の surface 履歴検査の成果物を読む。',
   },
 ];
 

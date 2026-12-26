@@ -6,6 +6,7 @@ import { pickNextSession, sortRelatedSessions } from '../../relatedSessions';
 import { getScenarioDetailSections } from '../../sections';
 import {
   reviewFixtures,
+  reviewPageOf,
   scenarioFixture,
   sessionFixtures,
   videoFixture,
@@ -15,6 +16,7 @@ import {
   type ScenarioDetailPanelProps,
 } from './ScenarioDetailPanel';
 
+import { useAuth } from '@/context';
 import { ok } from '@/types/result';
 
 const now = '2026-12-01T00:00:00.000Z';
@@ -36,22 +38,23 @@ export const detailStoryArgs = {
   sections: getScenarioDetailSections(scenario),
   sessions: sortRelatedSessions(sessionFixtures, storyDate),
   nextSession: pickNextSession(sessionFixtures, storyDate),
-  reviews: reviewFixtures.map((review) => ({
-    ...review,
-    scenarioId: scenario.scenarioId,
-  })),
-  reviewTotalCount: reviewFixtures.length,
+  reviewPage: reviewPageOf(
+    reviewFixtures.map((review) => ({
+      ...review,
+      scenarioId: scenario.scenarioId,
+    })),
+  ),
   videos: [
     {
       ...videoFixture,
       scenarioId: scenario.scenarioId,
-      videoUrl: 'https://example.com/videos/haruka',
+      videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     },
     {
       ...videoFixture,
       videoLinkId: 'v2',
       scenarioId: scenario.scenarioId,
-      videoUrl: 'https://example.com/videos/ren',
+      videoUrl: 'https://www.nicovideo.jp/watch/sm9',
       spoiler: false,
       user: { userId: 'u3', nickname: 'レン' },
     },
@@ -59,8 +62,10 @@ export const detailStoryArgs = {
   playedCount: 32,
   now,
   isLoggedIn: true,
+  canEdit: false,
   isFavorite: false,
   isPlayed: false,
+  hasOwnReview: false,
   onSetFavorite: async (): ReturnType<
     ScenarioDetailPanelProps['onSetFavorite']
   > => ok(undefined),
@@ -73,8 +78,7 @@ export const detailStoryVariants = {
   noImage: { scenario: { ...scenario, scenarioImageUrl: null } },
   noReviews: {
     scenario: { ...scenario, avgRating: null, reviewCount: 0 },
-    reviews: [],
-    reviewTotalCount: 0,
+    reviewPage: reviewPageOf([]),
   },
   noSessions: { sessions: [], nextSession: null },
   longContent: {
@@ -88,16 +92,17 @@ export const detailStoryVariants = {
     },
   },
   loggedOut: { isLoggedIn: false },
+  editable: { canEdit: true },
   /** シナリオのほかは、どれも読み込めなかった状態 */
   loadFailed: {
-    reviews: null,
-    reviewTotalCount: 0,
+    reviewPage: null,
     sessions: null,
     nextSession: null,
     videos: null,
     playedCount: null,
     isFavorite: null,
     isPlayed: null,
+    hasOwnReview: null,
   },
   played: { isPlayed: true, playedCount: detailStoryArgs.playedCount + 1 },
 } satisfies Record<string, Partial<ScenarioDetailPanelProps>>;
@@ -107,6 +112,7 @@ export const detailStoryVariants = {
  * Storybook 専用（詳細ページ・パネル・2ペインの Story で共有する）。アプリからは使わない。
  */
 export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
+  const { user } = useAuth();
   const [favoriteOverride, setFavoriteOverride] = useState<boolean>();
   const [playedOverride, setPlayedOverride] = useState<boolean>();
   const isFavorite = favoriteOverride ?? args.isFavorite;
@@ -118,6 +124,7 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
   return (
     <ScenarioDetailPanel
       {...args}
+      {...(isNil(user) ? {} : { currentUserId: user.userId })}
       sections={getScenarioDetailSections(args.scenario)}
       isFavorite={isFavorite}
       isPlayed={isPlayed}

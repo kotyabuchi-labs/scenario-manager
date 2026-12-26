@@ -175,6 +175,7 @@ export const planUpcomingSessionNotifications = ({
  * 日程調整中のセッションについて、1日1回（20時台）リマインドする。
  * - スケジュール未提出の参加メンバー → 提出のリマインド
  * - 全員提出済み → GM に日程確定のリマインド
+ * 再調整では前に提出したスケジュールが残るので、これからの時間帯を出している人だけを提出済みと数える。
  */
 export const planScheduleReminders = ({
   now,
@@ -202,7 +203,11 @@ export const planScheduleReminders = ({
     if (members.length === 0) return [];
     const submitted = new Set(
       availabilities
-        .filter((a) => a.session_id === sessionId)
+        .filter(
+          (a) =>
+            a.session_id === sessionId &&
+            (isNil(session.rescheduled_at) || new Date(a.end_at) > now),
+        )
         .map((a) => a.user_id),
     );
     const missing = members.filter((m) => !submitted.has(m.user_id));

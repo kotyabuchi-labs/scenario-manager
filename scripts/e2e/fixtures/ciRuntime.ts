@@ -6,7 +6,7 @@ import { discoverySchema } from '../discoverySchema';
 import { integrationCollectionSchema } from '../integrationSchema';
 import {
   ciPartitionArtifactsFixture,
-  ciPartitionSkippedLegacyFixture,
+  ciPartitionSkippedSharedSeedFixture,
 } from './ciPartitionArtifacts';
 import { snapshotFixture } from './selection';
 
@@ -14,7 +14,7 @@ import { snapshotFixture } from './selection';
 const runtimeFrom = <
   F extends
     | ReturnType<typeof ciPartitionArtifactsFixture>
-    | ReturnType<typeof ciPartitionSkippedLegacyFixture>,
+    | ReturnType<typeof ciPartitionSkippedSharedSeedFixture>,
 >(
   fixture: F,
 ) => {
@@ -23,10 +23,9 @@ const runtimeFrom = <
     schemaVersion: 1,
     runner: {
       name: 'vitest',
-      version: '3.2.4',
+      version: '4.1.12',
       project: 'integration',
       pool: 'threads',
-      fileParallelism: false,
       maxWorkers: 1,
       includeTaskLocation: true,
     },
@@ -86,7 +85,7 @@ const runtimeFrom = <
     initial,
     ledgers: {
       ledger: fixture.ledger,
-      legacy: fixture.legacy,
+      registrations: fixture.registrations,
       smokeReference: fixture.smokeReference,
     },
     prepared: {
@@ -105,17 +104,17 @@ const runtimeFrom = <
         })),
       integrationExpected: [],
       ledger: fixture.ledger,
-      legacy: fixture.legacy,
+      registrations: fixture.registrations,
       discoveries,
       integrationCollection,
     },
   };
 };
 
-/** legacy-localも流した全件の実行環境。 */
+/** 共有 seed E2E も流した全件の実行環境。 */
 export const ciRuntimeFixture = () =>
   runtimeFrom(ciPartitionArtifactsFixture());
 
-/** legacy-localを飛ばしたPRの実行環境。 */
-export const ciRuntimeSkippedLegacyFixture = () =>
-  runtimeFrom(ciPartitionSkippedLegacyFixture());
+/** 共有 seed E2E を飛ばしたPRの実行環境。 */
+export const ciRuntimeSkippedSharedSeedFixture = () =>
+  runtimeFrom(ciPartitionSkippedSharedSeedFixture());

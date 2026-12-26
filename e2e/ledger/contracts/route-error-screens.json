@@ -99,7 +99,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:844ef5301f49b82eff7c6385c44aa6c0e863cdb2e18b03cc6a0d06c145d8e9ab",
+    "target": "surface:86de846f554d5d1ea595f7804c85a83db27568e69d5fc7f071706031292bde26",
     "classification": "support",
     "requirements": [
       {
@@ -133,7 +133,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:1311c91190ac6e7a8a0de79c15ba0358202a179f787b84f221419596e6baffbc",
+    "target": "surface:29dd296f81f9f8571427d2617eb5f699c3382f5b3a2f31f14202639836dec270",
     "classification": "support",
     "requirements": [
       {
@@ -167,7 +167,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:4e72834115f88b37f7c010afff683ea54d7729ae88a1cfbcd3d107507315bd89",
+    "target": "surface:9c33f2df0aefce4d8875dcb2b0aecebef53a0701d554604ba030b294b456fa6e",
     "classification": "support",
     "requirements": [
       {
@@ -234,7 +234,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:e0ef6b2f4dcb1b5a4897b1d555dd3f14cbfa78d2c0c0f39b42c83d646dfd67df",
+    "target": "surface:2da417f27c8b248ee9aef26b28e03a169b2da4fc4e6eef08f37065c66e74fbfd",
     "classification": "support",
     "requirements": [
       {
@@ -268,7 +268,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:29f7b919e54b6973a70c0e98884d09d6982d1b47a4661ceb123121bc2bbb5e3a",
+    "target": "surface:61e6a9aaf4e0900e172036d455ce6cd4d5613a038b5b83ab1865cadc7fffd9a4",
     "classification": "support",
     "requirements": [
       {
@@ -335,7 +335,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:395ee60b7e6df12aa27bc42d755de6d121faa8c91954e589a11c93bb32cfc2e3",
+    "target": "surface:b56b000b037fad283880c0df9593c832a62a197ad10f1d8f418668df538816f4",
     "classification": "support",
     "requirements": [
       {
@@ -402,7 +402,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:83dc102a34649deb8e71c9b2379d317856580f57bb05d0887497cab437164ff8",
+    "target": "surface:b0c73cf288614af42e921c74dba6d3d705eba8822ace9726c374cb63767cc0d1",
     "classification": "support",
     "requirements": [
       {
@@ -469,7 +469,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:ab4320ceda5e25004f338d16a33ee45668d9ac51644163a04fbcc8d4829163a4",
+    "target": "surface:ff9be41e6aec7ebc2c6ea9ddf9f6c581202c87d8049766b2f8f6dd82a0fc37a9",
     "classification": "support",
     "requirements": [
       {
@@ -478,6 +478,107 @@
         "expectation": "1920pxと390pxのStorybookでシナリオの登録のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/scenarios/new/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/scenarios/[id]/edit/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの編集の実エラー画面を表示すると、アラートに「シナリオの編集に必要な情報の取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:786df781b5f2315d057ca4439e9ec37277c2a6cfccbfcc1db293da40ab177992",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでシナリオの編集のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/edit/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d3fe99804a87fc824f2e2f26c959b5cf1336c86f0963b5ce2b80e0deb9a28cfe",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、利用者を確認できないときに編集の画面の中身の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
+        "basis": [
+          "src/components/blocks/ViewerUnavailable/ViewerUnavailablePage.tsx",
           "src/components/blocks/RouteError/RouteError.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
           ".storybook/tests/route-error-screens.spec.ts"

@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from './rpcErrorCodes';
 import { isEndedPhase, PHASE_DENIED_MESSAGE } from './sessionPhase';
 
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
@@ -49,11 +50,7 @@ export type ApplyToSessionInput = {
  */
 export type ParticipantResult = Pick<
   SessionParticipantRow,
-  | 'sessionId'
-  | 'userId'
-  | 'participantType'
-  | 'participantStatus'
-  | 'applicationMessage'
+  'sessionId' | 'userId' | 'participantType' | 'participantStatus'
 >;
 
 /**
@@ -76,6 +73,11 @@ export const PARTICIPANT_ERROR_MESSAGES = {
   ROLE_CHANGED:
     '申請の枠が変わっています。画面を読み込み直して確かめてください',
   CANNOT_WITHDRAW: 'このセッションからは辞退できません',
+  ALREADY_PARTICIPANT:
+    'この利用者はすでに参加しているか、参加を申請しています。画面を読み込み直して確かめてください',
+  KEEPER_TAKEN: 'GM はもう決まっています。画面を読み込み直して確かめてください',
+  ALREADY_LEFT:
+    'この利用者はもう参加していません。画面を読み込み直して確かめてください',
   NOT_PARTICIPANT: 'このセッションに参加していません',
   USE_WITHDRAW: '承認済みの申請は取り消せません。辞退してください',
   NO_SEATS_LEFT: '残りのプレイヤー募集席がありません',
@@ -83,6 +85,8 @@ export const PARTICIPANT_ERROR_MESSAGES = {
   ALREADY_CANCELLED: 'このセッションは既にキャンセル済みです',
   PARTICIPANT_NOT_FOUND: '参加申請が見つかりません',
   ALREADY_WITHDRAWN: '辞退済みの申請は取り消せません',
+  NO_PENDING_APPLICATIONS:
+    '承認待ちの申請はもうありません。画面を読み込み直して確かめてください',
 } as const;
 
 /**
@@ -150,7 +154,6 @@ export const applyToSession = async (
           userId,
           participantType: input.participantType,
           participantStatus: ParticipantStatuses.PENDING.value,
-          applicationMessage: input.applicationMessage ?? null,
         });
       }
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_APPLIED));
@@ -178,7 +181,6 @@ export const applyToSession = async (
       userId: userId,
       participantType: input.participantType,
       participantStatus: ParticipantStatuses.PENDING.value,
-      applicationMessage: input.applicationMessage ?? null,
     });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -231,7 +233,7 @@ export const approveApplication = async (
     // 参加申請の存在確認
     const { data: participant } = await supabase
       .from('session_participants')
-      .select('participant_type, participant_status, application_message')
+      .select('participant_type, participant_status')
       .eq('session_id', sessionId)
       .eq('user_id', applicantUserId)
       .maybeSingle();
@@ -297,7 +299,6 @@ export const approveApplication = async (
       userId: applicantUserId,
       participantType: participant.participant_type,
       participantStatus: ParticipantStatuses.CONFIRMED.value,
-      applicationMessage: participant.application_message,
     });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -363,6 +364,124 @@ export const rejectApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
+    return ok(undefined);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * 承認待ちの申請をすべて拒否し、断った件数を返す。
+ * 主催者とセッションの状態の確認、拒否、申請者への通知を、DB の関数1回で行う
+ */
+export const rejectPendingApplications = async (
+  sessionId: string,
+  reason: string,
+): Promise<Result<number>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data: rejectedCount, error } = await supabase.rpc(
+      'reject_pending_applications',
+      { p_session_id: sessionId, p_reason: reason },
+    );
+
+    if (error?.code === PHASE_DENIED_CODE) {
+      return err(userFacingError(PHASE_DENIED_MESSAGE));
+    }
+    if (!isNil(error) || isNil(rejectedCount)) {
+      return err(new Error(error?.message ?? '拒否した件数を読めませんでした'));
+    }
+    if (rejectedCount === 0) {
+      return err(
+        userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PENDING_APPLICATIONS),
+      );
+    }
+    return ok(rejectedCount);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * 参加していない利用者を、確定した参加者として加える。
+ * 主催者とセッションの状態の確認、参加・席・GM の更新、本人への通知を、DB の関数1回で行う
+ */
+export const addParticipant = async (
+  sessionId: string,
+  userId: string,
+  participantType: Enums<'participant_type'>,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data: status, error } = await supabase.rpc(
+      'add_session_participant',
+      {
+        p_session_id: sessionId,
+        p_user_id: userId,
+        p_participant_type: participantType,
+      },
+    );
+
+    if (error?.code === PHASE_DENIED_CODE) {
+      return err(userFacingError(PHASE_DENIED_MESSAGE));
+    }
+    if (error?.code === PERMISSION_DENIED_CODE) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+    }
+    if (error?.message === PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
+    }
+    if (!isNil(error)) return err(new Error(error.message));
+    switch (status) {
+      case 'ADDED':
+        return ok(undefined);
+      case 'ALREADY_PARTICIPANT':
+        return err(
+          userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PARTICIPANT),
+        );
+      case 'KEEPER_TAKEN':
+        return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.KEEPER_TAKEN));
+      default:
+        return err(
+          new Error(`参加者を加えた結果を読めませんでした: ${status}`),
+        );
+    }
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * 確定した参加者を外す。
+ * 主催者とセッションの状態の確認、参加の取り消し、本人への通知を、DB の関数1回で行う
+ */
+export const removeParticipant = async (
+  sessionId: string,
+  userId: string,
+  message: string,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data: removed, error } = await supabase.rpc(
+      'remove_session_participant',
+      { p_session_id: sessionId, p_user_id: userId, p_message: message },
+    );
+
+    if (error?.code === PHASE_DENIED_CODE) {
+      return err(userFacingError(PHASE_DENIED_MESSAGE));
+    }
+    // 作成者か自分を外す操作と、確かめたあとに主催者でなくなった人の操作
+    if (error?.code === PERMISSION_DENIED_CODE) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+    }
+    if (!isNil(error) || isNil(removed)) {
+      return err(
+        new Error(error?.message ?? '参加者を外した結果を読めませんでした'),
+      );
+    }
+    if (!removed) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_LEFT));
+    }
     return ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

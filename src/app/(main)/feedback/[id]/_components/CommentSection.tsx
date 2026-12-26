@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
 
 import { createCommentAction } from '../../actions';
-import { COMMENT_FAILED_MESSAGE } from '../../messages';
+import { COMMENT_FAILED_MESSAGE, COMMENT_FAILED_SUMMARY } from '../../messages';
 import { type CommentFormValues, commentFormSchema } from '../schema';
 import * as styles from './commentStyles';
 import { DetailLoadError } from './DetailLoadError';
@@ -20,9 +20,14 @@ import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea';
 import { useAuth } from '@/context';
 import { Roles } from '@/db/enum';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatCompactDateJst } from '@/lib/formatters';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { CommentWithUser } from '../../interface';
+
+const parseCommentDraft = (value: unknown) =>
+  commentFormSchema.safeParse(value).data;
 
 type CommentSectionProps = {
   feedbackId: string;
@@ -39,6 +44,7 @@ export const CommentSection = ({
   const headingId = useId();
   const { user } = useAuth();
   const isModerator = user?.role === Roles.MODERATOR.value;
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasLoadError = isNil(comments);
@@ -60,6 +66,12 @@ export const CommentSection = ({
   } = useForm<CommentFormValues>({
     resolver: zodResolver(commentFormSchema),
     defaultValues: { content: '' },
+  });
+
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: `feedback-comment:${feedbackId}`,
+    parse: parseCommentDraft,
+    onRestore: ({ content }) => setValue('content', content),
   });
 
   /** 送れなかった内容を入力欄に戻す */
@@ -91,7 +103,18 @@ export const CommentSection = ({
 
       try {
         const result = await createCommentAction(feedbackId, content);
-        if (!result.success) restoreContent(content, result.error.message);
+        if (result.success) {
+          removeDraft();
+        } else if (isLoginExpired(result.error)) {
+          setValue('content', content);
+          keepDraftForLogin(
+            COMMENT_FAILED_SUMMARY,
+            { content },
+            submitButtonRef,
+          );
+        } else {
+          restoreContent(content, result.error.message);
+        }
       } catch {
         restoreContent(content, COMMENT_FAILED_MESSAGE);
       }
@@ -188,6 +211,7 @@ export const CommentSection = ({
                 </p>
               ) : null}
               <Button
+                ref={submitButtonRef}
                 type="submit"
                 status="primary"
                 size="md"

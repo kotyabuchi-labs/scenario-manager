@@ -66,7 +66,13 @@ beforeEach(() => {
     inventory: fixture.inventories.working,
     ledger: fixture.ledger,
     baseline: fixture.baseline,
-    legacy: fixture.legacy,
+    discovered: {
+      schemaVersion: 1,
+      tests: [],
+      registered: fixture.registrations.tests,
+      setups: [],
+      groups: fixture.registrations.groups,
+    },
     registrations: 1,
     surfacePending: surface.pending,
     criteriaState: emptyCriteriaState(),
@@ -78,7 +84,6 @@ beforeEach(() => {
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
     commonCoverage: emptyCommonCoverage(),
-    isBootstrap: false,
   });
 });
 
@@ -96,13 +101,11 @@ describe('単独の静的台帳CLI', () => {
       baselineDigest: baseline,
       registrations: 1,
       pendingItems: fixture.baseline.items.length,
-      legacyTests: fixture.legacy.tests.length,
       ...surface.receipt,
       issues: [],
       policyDeltas: [],
       criteriaCoverage: emptyCriteriaCoverage(),
       commonCoverage: emptyCommonCoverage(),
-      isBootstrap: false,
     };
 
     await expect(check()).resolves.toBe(true);

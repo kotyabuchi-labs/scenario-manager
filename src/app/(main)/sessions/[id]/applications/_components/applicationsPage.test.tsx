@@ -1,9 +1,14 @@
+import { Fragment } from 'react';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { approveApplicationAction, rejectApplicationAction } from '../actions';
+import {
+  approveApplicationAction,
+  rejectAllApplicationsAction,
+  rejectApplicationAction,
+} from '../actions';
 import { getApplicationSessionSummary, getApplications } from '../adapter';
 import ApplicationsPage from '../page';
 
@@ -18,10 +23,12 @@ import {
 } from '@/__tests__/helpers/sessionDetail';
 import SessionsErrorPage from '@/app/(main)/sessions/error';
 import { isSessionManager } from '@/app/(main)/sessions/participantAdapter';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { err, ok } from '@/types/result';
 
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { ComponentType, PropsWithChildren } from 'react';
 import type {
   ApplicationSessionSummary,
   ApplicationWithUser,
@@ -34,9 +41,18 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn(), refresh }),
   useSearchParams: () => new URLSearchParams(),
 }));
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: 'id-主催者' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('../actions', () => ({
   approveApplicationAction: vi.fn(),
   rejectApplicationAction: vi.fn(),
+  rejectAllApplicationsAction: vi.fn(),
 }));
 vi.mock('../adapter', () => ({
   getApplications: vi.fn(),
@@ -130,6 +146,8 @@ type OpenOptions = {
   applications?: ApplicationWithUser[];
   overrides?: Partial<ApplicationSessionSummary>;
   searchParams?: string;
+  /** ログインの案内など、アプリの外枠が置く部品で画面を包む */
+  Wrapper?: ComponentType<PropsWithChildren>;
 };
 
 /** 参加申請の管理画面を、DB からの取得だけを差し替えて開く。もう一度呼ぶと開き直す。 */
@@ -138,6 +156,7 @@ const open = async ({
   applications = allApplications,
   overrides = {},
   searchParams = '',
+  Wrapper = Fragment,
 }: OpenOptions = {}) => {
   cleanup();
   vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
@@ -148,7 +167,9 @@ const open = async ({
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   const load = async () => (
     <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
-      {await ApplicationsPage({ params: Promise.resolve({ id }) })}
+      <Wrapper>
+        {await ApplicationsPage({ params: Promise.resolve({ id }) })}
+      </Wrapper>
     </NuqsTestingAdapter>
   );
   const { rerender } = await renderRoute(load, SessionsErrorPage);
@@ -455,11 +476,11 @@ describe('参加申請の一覧', () => {
 
   it(
     '申請が無いときと、検索に一致しないときで、違う案内を出す',
-    { meta: { criteria: ['sessions.participation.review.empty'] } },
+    { meta: { criteria: ['sessions.participation.review.empty-by-status'] } },
     async () => {
       const user = userEvent.setup();
       await open({ applications: [confirmed] });
-      expect(list().getByText('この状態の申請はありません')).toBeVisible();
+      expect(list().getByText('承認待ちの申請はありません')).toBeVisible();
 
       await open();
       await user.type(
@@ -893,3 +914,308 @@ describe('GM の交代の確認', () => {
     },
   );
 });
+
+describe('承認待ちの申請の一括拒否', () => {
+  const PREPARATION = { sessionPhase: 'PREPARATION' } as const;
+  const bulkButton = () =>
+    screen.queryByRole('button', { name: '承認待ちをすべて拒否する' });
+  const openBulk = async (user: ReturnType<typeof userEvent.setup>) => {
+    const trigger = bulkButton();
+    if (!trigger) throw new Error('一括拒否のボタンがありません');
+    await user.click(trigger);
+    const dialog = await screen.findByRole('alertdialog', {
+      name: '承認待ち 3 件をすべて拒否しますか？',
+    });
+    const button = (name: string) =>
+      within(dialog).getByRole('button', { name });
+    return {
+      dialog,
+      button,
+      reason: within(dialog).getByRole('textbox', { name: '拒否の理由' }),
+      press: (name: string) => user.click(button(name)),
+    };
+  };
+
+  it(
+    '絞り込みと検索をしていても承認待ちの全件が消え、件数を知らせて見出しへフォーカスを移す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.bulk-reject',
+          'sessions.participation.review.bulk-reject-done',
+        ],
+        commonEvidence: ['applications-bulk-reject-pending'],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const page = await open({
+        overrides: PREPARATION,
+        searchParams: '?status=all&q=かすみ',
+      });
+      expect(names()).toEqual(['かすみ']);
+      const { respond } = holdResponse(rejectAllApplicationsAction);
+      const { dialog, reason, press } = await openBulk(user);
+      await user.type(reason, '日程が合わないため');
+      await press('すべて拒否する');
+
+      expect(rejectAllApplicationsAction).toHaveBeenCalledExactlyOnceWith(id, {
+        reason: '日程が合わないため',
+      });
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(names()).toEqual([]);
+      expect(count('承認待ち')).toBe(0);
+      expect(count('承認済み')).toBe(2);
+      expect(count('すべて')).toBe(2);
+      expect(bulkButton()).toBeNull();
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+      await page.refresh([watcher, confirmed]);
+      await respond(ok(3));
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '3 件の申請を拒否しました',
+      );
+      await waitFor(() => expect(heading()).toHaveFocus());
+      expect(count('承認待ち')).toBe(0);
+    },
+  );
+
+  it(
+    'ログインが切れていたら案内を開いて申請を戻し、ログインし直すと理由が戻って拒否できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+          'common.login-expired.focus',
+        ],
+      },
+    },
+    async () => {
+      window.localStorage.clear();
+      vi.mocked(rejectAllApplicationsAction)
+        .mockResolvedValueOnce(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        )
+        .mockResolvedValueOnce(ok(3));
+      const user = userEvent.setup();
+      const options = { overrides: PREPARATION, Wrapper: AuthPromptProvider };
+      await open(options);
+      const { reason, press } = await openBulk(user);
+      await user.type(reason, '満席のため');
+      await press('すべて拒否する');
+
+      expect(
+        await screen.findByText(
+          'ログインが切れたため、承認待ちの申請を拒否できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+        ),
+      ).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(bulkButton()).toHaveFocus());
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(screen.queryByRole('alert')).toBeNull();
+
+      await open(options);
+      const dialog = within(await screen.findByRole('alertdialog'));
+      expect(dialog.getByRole('textbox')).toHaveValue('満席のため');
+      await user.click(dialog.getByRole('button', { name: 'すべて拒否する' }));
+      await waitFor(() =>
+        expect(rejectAllApplicationsAction).toHaveBeenCalledTimes(2),
+      );
+      expect(rejectAllApplicationsAction).toHaveBeenLastCalledWith(id, {
+        reason: '満席のため',
+      });
+    },
+  );
+
+  it(
+    '確認は件数と理由の欄を示して「キャンセル」から始まり、キャンセルすると申請を残す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.bulk-reject-confirm',
+          'sessions.participation.a11y.bulk-reject-focus',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      await open({ overrides: PREPARATION });
+      const { dialog, button, reason, press } = await openBulk(user);
+      expect(reason).toBeVisible();
+      await waitFor(() => expect(button('キャンセル')).toHaveFocus());
+      await press('キャンセル');
+
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(rejectAllApplicationsAction).not.toHaveBeenCalled();
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(count('承認待ち')).toBe(3);
+    },
+  );
+
+  it(
+    '失敗すると、全件と件数が元に戻り、エラーを出して見出しへフォーカスを移す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.error.bulk-reject',
+          'sessions.participation.a11y.bulk-reject-error-focus',
+        ],
+        commonEvidence: ['applications-bulk-reject-failure'],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      await open({ overrides: PREPARATION });
+      const { respond } = holdResponse(rejectAllApplicationsAction);
+      const { reason, press } = await openBulk(user);
+      await user.type(reason, '満席のため');
+      await press('すべて拒否する');
+      await waitFor(() => expect(names()).toEqual([]));
+      await respond(err({ message: FAILED }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(FAILED);
+      await waitFor(() =>
+        expect(names()).toEqual(['さくら', 'あおい', 'かすみ']),
+      );
+      expect(count('承認待ち')).toBe(3);
+      await waitFor(() => expect(heading()).toHaveFocus());
+
+      // 書いた理由を残し、送り直すと前のエラーを消す
+      const retry = holdResponse(rejectAllApplicationsAction);
+      const again = await openBulk(user);
+      expect(again.reason).toHaveValue('満席のため');
+      await again.press('すべて拒否する');
+      await waitFor(() => expect(names()).toEqual([]));
+      expect(screen.queryByRole('alert')).toBeNull();
+      await retry.respond(ok(3));
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          '3 件の申請を拒否しました',
+        ),
+      );
+    },
+  );
+
+  it(
+    '応答を受け取れないと、一覧に戻し、結果が分からないことを伝える',
+    { meta: { commonEvidence: ['applications-bulk-reject-unknown'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open({ overrides: PREPARATION });
+      vi.mocked(rejectAllApplicationsAction).mockRejectedValue(
+        new TypeError('Failed to fetch'),
+      );
+      const { press } = await openBulk(user);
+      await press('すべて拒否する');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        UNKNOWN_OUTCOME,
+      );
+      expect(document.body).not.toHaveTextContent('Failed to fetch');
+      await waitFor(() =>
+        expect(names()).toEqual(['さくら', 'あおい', 'かすみ']),
+      );
+    },
+  );
+
+  it('1件の承認の応答を待つ間は始められず、承認に失敗して戻った申請も件数に入れて確かめる', async () => {
+    const user = userEvent.setup();
+    await open({ overrides: PREPARATION });
+    const { respond } = holdResponse(approveApplicationAction);
+    await user.click(approveButton('かすみ'));
+    await waitFor(() => expect(count('承認待ち')).toBe(2));
+    expect(bulkButton()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(
+      screen.getByRole('button', { name: '承認待ちをすべて拒否する' }),
+    );
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+
+    await respond(err({ message: FAILED }));
+    await waitFor(() =>
+      expect(bulkButton()).not.toHaveAttribute('aria-disabled'),
+    );
+    await openBulk(user);
+  });
+
+  it(
+    '進行中のセッションでも出す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.bulk-reject-in-progress-shown',
+        ],
+      },
+    },
+    async () => {
+      await open({ overrides: { sessionPhase: 'IN_PROGRESS' } });
+      expect(bulkButton()).toBeVisible();
+    },
+  );
+
+  it(
+    '募集中のセッションには出さない',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.review.bulk-reject-recruiting-hidden',
+        ],
+      },
+    },
+    async () => {
+      await open({ overrides: { sessionPhase: 'RECRUITING' } });
+      expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
+      expect(bulkButton()).toBeNull();
+    },
+  );
+
+  it('承認待ちが無ければ出さない', async () => {
+    await open({ applications: [confirmed], overrides: PREPARATION });
+    expect(bulkButton()).toBeNull();
+  });
+});
+
+it(
+  '承認・拒否・一括拒否の失敗は、出た時点で読み上げられるエラーにする',
+  {
+    meta: { criteria: ['sessions.participation.a11y.review-error-announced'] },
+  },
+  async () => {
+    const failure = err({ message: FAILED });
+    const user = userEvent.setup();
+    vi.mocked(approveApplicationAction).mockResolvedValue(failure);
+    vi.mocked(rejectApplicationAction).mockResolvedValue(failure);
+    vi.mocked(rejectAllApplicationsAction).mockResolvedValue(failure);
+    const confirm = async (button: string) =>
+      user.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', {
+          name: button,
+        }),
+      );
+    for (const [name, operate] of [
+      ['承認', () => user.click(approveButton('かすみ'))],
+      [
+        '拒否',
+        async () => {
+          await user.click(rejectButton('かすみ'));
+          await confirm('拒否する');
+        },
+      ],
+      [
+        '一括拒否',
+        async () => {
+          await user.click(
+            screen.getByRole('button', { name: '承認待ちをすべて拒否する' }),
+          );
+          await confirm('すべて拒否する');
+        },
+      ],
+    ] as const) {
+      await open({ overrides: { sessionPhase: 'PREPARATION' } });
+      expect(screen.queryByRole('alert'), name).toBeNull();
+      await operate();
+      expect(await screen.findByRole('alert'), name).toHaveTextContent(FAILED);
+    }
+  },
+);

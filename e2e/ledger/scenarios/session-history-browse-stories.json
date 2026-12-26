@@ -1,0 +1,178 @@
+[
+  {
+    "scenarioId": "session-history-browse-stories",
+    "title": "参加履歴とシナリオ一覧の操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-history-browse-list",
+        "title": "参加履歴の一覧で行のリンク・並び替え・再試行・条件クリア・続きの読み込みができる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "sessions-browse-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:cc88f574b40e7a7d44905859d800ff4336ee41f65d6be1f5a16c6ebe7835e852",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e5d5993a1e37ace7a2a3c72fd56ad165453f616417aed849921385f222dd127e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:08b27530f023815e88007ccc2692e67ff1f0b2565a132b43ad4ce52528a4ec87",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1af3aa1e8ab8a8e0c04b34bcd4552cb39688346e375b22ac874434d48f3a666f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:97c25e519bb65cede89b1166fef7748ba17f160770e9df0aaf59a3e3494e9847",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d18cf56caa393ee45048cbc4ebbcfe0b9c4ebef226fc8eb9830221ec94235ed1",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "default-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-history-browse-sheet",
+        "title": "スマホの参加履歴で絞り込みのシートを開いて操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "sessions-browse-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:696cd5a546662dfbb597dc5518c02485124421e4428822005d8fe145985916c6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c77b3729d3078c14227bf0ac331097ab25277990318bad789c77c26cfe1fce07",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:840f1719af44dd59f616b26c1f3e3baa5081ba97ff1c0ff06b649ba02fd9bd20",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cf8b4d2c079d8c9e2fd34cb299aac32a7b51f492f3f7300de319084405a26620",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fd9820376649b9e6c36b1808f418ac24f3803413c862bbcbe5d48752ece22ca7",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-history-browse-compact",
+        "title": "詳細の横の参加履歴の一覧で行・再試行・絞り込み・続きの読み込みを操作できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "sessions-browse-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:58635b7a19a2371dbd518093fa104486ad6721ec8029f857508413229ba59e73",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:81b515b7f9626d6ccd88103279fd464066fdcc0f64c152d0310371ceb3d2082c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:85f2677c6cc2af466acf574af6f11dc583db4842591e92586fd22ba74df058af",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bf8f40fb41caeb8ae7b31ee79028dfb5b91989fa675549dcdb6954c7c9446631",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:59e6b4783cd6228823b06d33aefb0d66c79a945000f1d2d464819eef4c1417da",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b78b4b9a67dd0d26e45b8b6a7fafef9258cc574ad35525830a9b42cde8ce5162",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "compact-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenarios-list-press",
+        "title": "シナリオ一覧のカードのリンクは、行き先を変えずに押せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "sessions-browse-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f7e8bc858110e7225e60c2c9d5a00cd80f184ec3c5bcc09c270f3521ce23cf63",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "default-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

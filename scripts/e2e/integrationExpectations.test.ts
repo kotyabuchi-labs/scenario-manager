@@ -325,7 +325,6 @@ describe('integration必要集合', () => {
       'config',
       'pool',
       'workers',
-      'parallel',
       'location',
       'repeat',
       'annotation',
@@ -338,7 +337,6 @@ describe('integration必要集合', () => {
         collection.config = 'vitest.integration.config.ts';
       if (fault === 'pool') collection.runner.pool = 'forks';
       if (fault === 'workers') collection.runner.maxWorkers = 2;
-      if (fault === 'parallel') collection.runner.fileParallelism = true;
       if (fault === 'location') collection.runner.includeTaskLocation = false;
       if (fault === 'repeat') test.repeatEachIndex = 1;
       if (fault === 'annotation') test.annotations.push({ type: 'fail' });

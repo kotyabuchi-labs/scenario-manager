@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
-  createReview,
   deleteReview,
   getScenarioDetail,
   getScenarioPlayedCount,
@@ -44,6 +43,9 @@ import {
  *
  * 注意: これらはデータベースに接続する統合テストです。
  */
+
+/** 評価と感想を書いていないレビュー */
+const EMPTY_REVIEW = { rating: null, openComment: null, spoilerComment: null };
 
 describe('Scenario Detail Adapter', () => {
   let mainUserId: string;
@@ -182,22 +184,6 @@ describe('Scenario Detail Adapter', () => {
         'rating_low',
       );
       expect(lowRatingResult.success).toBe(true);
-    });
-
-    // T-SR-003: ページネーションが正しく動作する
-    it('ページネーションが正しく動作する', async () => {
-      const page1 = await getScenarioReviews(scenarioId, 'newest', 5, 0);
-      const page2 = await getScenarioReviews(scenarioId, 'newest', 5, 5);
-
-      expect(page1.success).toBe(true);
-      expect(page2.success).toBe(true);
-
-      if (page1.success && page2.success) {
-        expect(page1.data.reviews.length).toBeLessThanOrEqual(5);
-        expect(page2.data.reviews.length).toBeLessThanOrEqual(5);
-        // 同じtotalCountを返す
-        expect(page1.data.totalCount).toBe(page2.data.totalCount);
-      }
     });
   });
 
@@ -546,96 +532,6 @@ describe('Scenario Detail Adapter', () => {
     });
   });
 
-  describe('createReview', () => {
-    // T-CR-001: 必須項目のみでレビューを作成できる
-    it('必須項目のみでレビューを作成できる', async () => {
-      const input = {
-        scenarioId,
-        rating: 4,
-      };
-
-      const result = await createReview(input, otherUserId);
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.userReviewId).toBeDefined();
-        expect(result.data.userReviewId.length).toBe(26); // ULIDは26文字
-        createdReviewIds.push(result.data.userReviewId);
-      }
-    });
-
-    // T-CR-002: 全項目を指定してレビューを作成できる
-    it('全項目を指定してレビューを作成できる', async () => {
-      // otherUserのレビューを先に削除して再作成
-      // 別ユーザーを使うか、別scenarioを使う必要がある
-      // ここではsessionId付きで既存mainUserのレビューを確認するだけとする
-      // mainUserは既にbeforeAllでレビュー作成済みなので、新規ユーザーが必要
-      // 簡易的に: otherUserのレビューを削除して再作成
-      if (createdReviewIds.length > 0) {
-        const lastReviewId = createdReviewIds.at(-1);
-        if (lastReviewId) await deleteReview(lastReviewId, otherUserId);
-        createdReviewIds.pop();
-      }
-
-      const input = {
-        scenarioId,
-        sessionId,
-        rating: 5,
-        openComment: 'とても面白いシナリオでした！',
-        spoilerComment: '犯人は○○でした',
-      };
-
-      const result = await createReview(input, otherUserId);
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.userReviewId).toBeDefined();
-        createdReviewIds.push(result.data.userReviewId);
-      }
-    });
-
-    // T-CR-003: ratingなしでレビューを作成できる
-    it('ratingなしでレビューを作成できる', async () => {
-      // otherUserのレビューを削除して再作成
-      if (createdReviewIds.length > 0) {
-        const lastReviewId = createdReviewIds.at(-1);
-        if (lastReviewId) await deleteReview(lastReviewId, otherUserId);
-        createdReviewIds.pop();
-      }
-
-      const input = {
-        scenarioId,
-        openComment: 'コメントのみのレビュー',
-      };
-
-      const result = await createReview(input, otherUserId);
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.userReviewId).toBeDefined();
-        createdReviewIds.push(result.data.userReviewId);
-      }
-    });
-
-    // T-CR-101: 存在しないシナリオIDでエラー
-    it('存在しないシナリオIDでエラー', async () => {
-      const input = {
-        scenarioId: 'non-existent-scenario-id-12345',
-        rating: 4,
-      };
-
-      const result = await createReview(input, mainUserId);
-
-      // 外部キー制約違反でエラーになるか、DB接続エラー
-      if (!result.success) {
-        expect(result.error).toBeDefined();
-      } else {
-        // DB接続エラーでスキップ扱いの場合
-        console.warn('予期せず成功したか、テストデータの問題');
-      }
-    });
-  });
-
   describe('updateReview', () => {
     // T-UR-001: レビューを更新できる
     it('レビューを更新できる', async () => {
@@ -654,24 +550,11 @@ describe('Scenario Detail Adapter', () => {
       }
     });
 
-    // T-UR-002: 部分的な更新ができる
-    it('部分的な更新ができる', async () => {
-      const input = {
-        rating: 3,
-      };
-
-      const result = await updateReview(reviewId, input, mainUserId);
-
-      expect(result.success).toBe(true);
-      if (result.success && result.data !== null) {
-        expect(result.data.rating).toBe(3);
-      }
-    });
-
     // T-UR-101: 存在しないレビューIDでエラー
     it('存在しないレビューIDでエラー', async () => {
       const nonExistentReviewId = 'non-existent-review-id-12345';
       const input = {
+        ...EMPTY_REVIEW,
         rating: 5,
       };
 

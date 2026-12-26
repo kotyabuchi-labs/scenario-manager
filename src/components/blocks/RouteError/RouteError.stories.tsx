@@ -1,4 +1,4 @@
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { RouteError } from './RouteError';
 
@@ -15,4 +15,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
 
-export const Pending: Story = { name: '再試行中', args: { pending: true } };
+/** 終わらない再試行。取得している間の表示を出し続ける。 */
+const unfinishedRetry = new Promise<void>(() => {});
+
+export const Pending: Story = {
+  name: '再試行中',
+  render: () => (
+    <RouteError
+      message="セッションの取得に失敗しました"
+      onRetry={() => unfinishedRetry}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '再試行' }));
+    await expect(
+      canvas.getByRole('button', { name: /再試行/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  },
+};

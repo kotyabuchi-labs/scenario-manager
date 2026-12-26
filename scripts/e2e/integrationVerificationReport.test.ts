@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { integrationReportSchema } from './integrationSchema';
 import { createIntegrationVerificationReport } from './integrationVerificationReport';
+import { resolvePackageEntry } from './packageEntry';
 import {
   prepareVerificationDirectory,
   prepareVerificationStage,
@@ -12,7 +13,6 @@ import { verificationReportSchema } from './verificationSchema';
 
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -29,10 +29,9 @@ const fixture = (): IntegrationReport =>
     schemaVersion: 1,
     runner: {
       name: 'vitest',
-      version: '3.2.4',
+      version: '4.1.12',
       project: 'integration',
       pool: 'forks',
-      fileParallelism: false,
       maxWorkers: 1,
       includeTaskLocation: true,
     },
@@ -105,7 +104,7 @@ describe('createIntegrationVerificationReport', () => {
       context: CONTEXT,
       profile: 'integration',
       runner: 'vitest',
-      version: '3.2.4',
+      version: '4.1.12',
       status: 'passed',
       reporterCompleted: true,
       errorCount: 0,
@@ -287,9 +286,7 @@ afterAll(()=>{${variant === 'hook' ? 'throw new Error("private-hook-sentinel");'
     const commonPath = verificationStagePath(root, CONTEXT, 'vitest.json');
     if (variant === 'collision')
       await writeFile(commonPath, 'original-evidence');
-    const cli = createRequire(join(root, 'package.json')).resolve(
-      'vitest/vitest.mjs',
-    );
+    const cli = resolvePackageEntry(root, 'vitest/vitest.mjs');
     let didFail = false;
     try {
       await promisify(execFile)(

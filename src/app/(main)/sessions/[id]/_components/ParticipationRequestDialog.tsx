@@ -7,10 +7,15 @@ import { PaperPlaneTilt } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { applyToSessionAction } from '../actions';
+import { APPLICATION_NOT_SENT_SUMMARY } from '../messages';
 import {
   type ParticipationRequestValues,
   participationRequestSchema,
 } from '../schema';
+import {
+  applicationDraftName,
+  parseParticipationDraft,
+} from '../sessionFormDrafts';
 import { getParticipantTypeOptions } from './participantTypeOptions';
 import * as styles from './styles';
 
@@ -19,6 +24,8 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { SessionDetailView } from '../../interface';
@@ -67,6 +74,14 @@ export const ParticipationRequestDialog = ({
       applicationMessage: '',
     },
   });
+  const { keepDraftForLogin, removeDraft } = useFormDraft({
+    name: applicationDraftName(sessionId),
+    parse: parseParticipationDraft,
+    onRestore: (draft) => {
+      reset(draft, { keepDefaultValues: true });
+      onOpenChange({ open: true });
+    },
+  });
 
   const messageLength =
     useWatch({ control, name: 'applicationMessage' })?.length ?? 0;
@@ -87,9 +102,12 @@ export const ParticipationRequestDialog = ({
     startTransition(async () => {
       const result = await applyToSessionAction(sessionId, data);
       if (result.success) {
+        removeDraft();
         markSessionListsDirty();
         reset();
         onOpenChange({ open: false });
+      } else if (isLoginExpired(result.error)) {
+        keepDraftForLogin(APPLICATION_NOT_SENT_SUMMARY, data);
       } else {
         setServerError(result.error.message);
       }

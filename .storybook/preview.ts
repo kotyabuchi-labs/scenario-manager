@@ -1,6 +1,6 @@
 import '../src/app/globals.css';
 
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { sb } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
@@ -20,6 +20,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/[id]/edit/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/new/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/[id]/applications/actions.ts'));
@@ -29,6 +30,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(
     import('../src/app/(main)/sessions/[id]/schedule/confirm/actions.ts'),
   );
+  sb.mock(import('../src/app/(main)/sessions/memberSearch/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/new/actions.ts'));
   sb.mock(import('../src/components/blocks/FeedbackModal/actions.ts'));
   sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));
@@ -39,6 +41,12 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
   beforeEach: holdNotificationSummary,
+  // 部品テストでは loaders が動かない。各テストの vi.mock より先に読み込まないよう、ここで import する
+  loaders: [
+    async () => ({
+      AuthProvider: (await import('../src/context')).AuthProvider,
+    }),
+  ],
   decorators: [
     (Story, context) =>
       createElement(
@@ -56,7 +64,12 @@ const preview: Preview = {
             // Story の parameters.queryData（StoryQueryData の形）
             initialData: context.parameters.queryData,
           },
-          createElement(Story),
+          // ログインしている人が要る Story は、自分の AuthProvider で上書きする
+          createElement(
+            context.loaded.AuthProvider ?? Fragment,
+            null,
+            createElement(Story),
+          ),
         ),
         process.env.NODE_ENV === 'development' &&
           context.viewMode === 'story' &&

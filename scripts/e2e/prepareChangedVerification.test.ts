@@ -58,7 +58,7 @@ vi.mock('./trustedRevision', () => ({ resolveRevisions: vi.fn() }));
 
 const root = resolve('prepare-changed-verification-fixture');
 const prefix = 'test-results/quality/changed-fixture';
-const env = { ...process.env, CI: '', E2E_LEDGER_BOOTSTRAP_APPROVAL: '' };
+const env = { ...process.env, CI: '' };
 const readme = 'README.md';
 const generated = 'styled-system/css/index.mjs';
 const artifacts = new Map<string, string>();
@@ -115,15 +115,14 @@ const configureRuntimeInputs = (inputs: InputFingerprint) => {
     integrationExpected: [],
     ledger: selection.ledger,
     discoveries: [],
-    legacy: selection.legacy,
+    registrations: selection.registrations,
     integrationCollection: {
       schemaVersion: 1,
       runner: {
         name: 'vitest',
-        version: '3.2.4',
+        version: '4.1.12',
         project: 'integration',
         pool: 'threads',
-        fileParallelism: false,
         maxWorkers: 1,
         includeTaskLocation: true,
       },
@@ -182,7 +181,13 @@ beforeEach(() => {
     inventory: selection.inventories.working,
     ledger: selection.ledger,
     baseline: selection.baseline,
-    legacy: selection.legacy,
+    discovered: {
+      schemaVersion: 1,
+      tests: [],
+      registered: selection.registrations.tests,
+      setups: [],
+      groups: selection.registrations.groups,
+    },
     registrations: selection.fullPlan.requirements.length,
     surfacePending: surfaceLedgerFixture().pending,
     criteriaState: emptyCriteriaState(),
@@ -194,7 +199,6 @@ beforeEach(() => {
     policyDeltas: [],
     criteriaCoverage: emptyCriteriaCoverage(),
     commonCoverage: emptyCommonCoverage(),
-    isBootstrap: false,
   });
   vi.mocked(baselineDigest).mockReturnValue(digest('baseline'));
   vi.mocked(captureGitSnapshot).mockReturnValue({ snapshot });
@@ -367,7 +371,6 @@ describe('変更選択の準備境界', () => {
         policyDeltas: [],
         criteriaCoverage: emptyCriteriaCoverage(),
         commonCoverage: emptyCommonCoverage(),
-        isBootstrap: false,
       };
     });
     await expect(prepare()).rejects.toThrow('全体静的検査');

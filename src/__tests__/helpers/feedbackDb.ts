@@ -84,7 +84,12 @@ export const seedFeedbackDb = ({
 
 /** 画面を開いたまま、ログインの期限だけが切れた状態にする */
 export const expireSession = () => {
+  const { viewer } = state;
   state = { ...state, viewer: null };
+  /** 同じ人がログインし直した状態に戻す */
+  return () => {
+    state = { ...state, viewer };
+  };
 };
 
 /** 画面を開いたまま、すべての投稿の状態だけが変わった状態にする */
@@ -292,7 +297,7 @@ const writeRows = async (
   throw new Error(`想定していない要求です: ${request.method} ${table}`);
 };
 
-/** 運営だけに、関数から返す列 */
+/** 運営だけが読む列。本物の DB は、運営にも関数からしか返さない */
 const MODERATION_COLUMNS = ['admin_note', 'page_url', 'browser_info'];
 
 const readModerationInfo = (feedbackId: string | null) =>
@@ -305,6 +310,15 @@ const readModerationInfo = (feedbackId: string | null) =>
           ),
         )
     : [];
+
+/** 未ログインの人と、許可の無い列を含む取得は、本物の DB が拒否する */
+const isReadDenied = (table: TableName, select: string | null) =>
+  isNil(state.viewer) ||
+  (table === 'feedbacks' &&
+    (isNil(select) ||
+      select
+        .split(',')
+        .some((column) => ['*', ...MODERATION_COLUMNS].includes(column))));
 
 const respondWithRows = (request: Request, rows: Row[]) => {
   if (request.headers.get('accept')?.includes('vnd.pgrst.object')) {
@@ -360,6 +374,12 @@ const answer = async (request: Request): Promise<Response> => {
       );
     }
     return respondWithRows(request, await writeRows(request, name, matched));
+  }
+  if (isReadDenied(name, searchParams.get('select'))) {
+    return Response.json(
+      { code: '42501', message: `permission denied for table ${name}` },
+      { status: 403 },
+    );
   }
   const historyOrder = searchParams.get('status_history.order');
   const sorted = sortRows(matched, searchParams.get('order')).map((row) =>

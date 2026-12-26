@@ -1,6 +1,6 @@
 import { type Inventories, mergeImpactGraphs } from '../impactGraph';
-import { type LegacyManifest, legacyKey } from '../legacy';
 import { loadImpactRules } from '../loadImpactRules';
+import { registrationKey } from '../testRegistrationDiscovery';
 import { verificationFixture } from './verification';
 
 import type { Ledger } from '../../../e2e/ledger/schema';
@@ -8,6 +8,7 @@ import type { PendingBaseline } from '../baseline';
 import type { GitChangedPath, GitSnapshot } from '../gitSnapshotSchema';
 import type { ImpactRules } from '../impactRulesSchema';
 import type { Inventory } from '../inventorySchema';
+import type { TestRegistrations } from '../testRegistrations';
 import type {
   VerificationPlan,
   VerificationRequirement,
@@ -33,7 +34,6 @@ export const impactRulesFixture: ImpactRules = {
       paths: [{ kind: 'directory', path: 'src/features/scenarios' }],
       caseIds: [],
       targets: [scenarioTarget],
-      legacyPaths: [],
     },
     {
       id: 'sessions',
@@ -41,7 +41,6 @@ export const impactRulesFixture: ImpactRules = {
       paths: [{ kind: 'directory', path: 'src/features/sessions' }],
       caseIds: ['calendar-a', 'calendar-b', 'rpc'],
       targets: [],
-      legacyPaths: [{ kind: 'file', path: 'e2e/old.spec.ts' }],
     },
   ],
   alwaysFull: [
@@ -232,26 +231,12 @@ export const impactFixture = () => {
       ],
     },
   };
-  const legacyTest = (
-    test: (typeof existing.discovery.tests)[number],
-    serialGroup: string | null,
-  ) => ({
-    ...test,
-    profile: 'app',
-    key: legacyKey('app', test),
-    fingerprint: 'a'.repeat(64),
-    serialGroup,
-  });
   const appBusiness = existing.plan.requirements.filter(
     ({ profile, kind }) => profile === 'app' && kind === 'business',
   );
-  const legacy: LegacyManifest = {
+  const registrations: TestRegistrations = {
     schemaVersion: 1,
-    tests: existing.discovery.tests
-      .filter(({ testId }) => testId.startsWith('old-skip'))
-      .map((test) => legacyTest(test, null)),
-    registered: [],
-    setups: [],
+    tests: [],
     groups: [
       {
         id: 'old-suite',
@@ -259,7 +244,7 @@ export const impactFixture = () => {
         file: 'e2e/sample.spec.ts',
         project: 'desktop',
         reason: '直列',
-        testKeys: appBusiness.map(({ test }) => legacyKey('app', test)),
+        testKeys: appBusiness.map(({ test }) => registrationKey('app', test)),
       },
     ],
   };
@@ -272,7 +257,7 @@ export const impactFixture = () => {
     rules,
     inventories,
     graph: mergeImpactGraphs(inventories),
-    legacy,
+    registrations,
     baseline,
     rawRules,
   };

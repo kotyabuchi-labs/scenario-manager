@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readCiFailedCheck } from './ciCheckFailure';
 import { assertCiUnchanged, captureCiInputs, readCiContext } from './ciContext';
 import { captureInputs } from './fingerprint';
-import { ciRuntimeSkippedLegacyFixture } from './fixtures/ciRuntime';
+import { ciRuntimeSkippedSharedSeedFixture } from './fixtures/ciRuntime';
 import { captureGitSnapshot } from './gitSnapshot';
 import { resolveRevisions } from './trustedRevision';
 
@@ -21,7 +21,7 @@ const env = {
   GITHUB_RUN_ID: '111',
   GITHUB_RUN_ATTEMPT: '1',
 };
-const { context, initial } = ciRuntimeSkippedLegacyFixture();
+const { context, initial } = ciRuntimeSkippedSharedSeedFixture();
 const { eventPolicy } = context;
 if (eventPolicy.event !== 'pull_request')
   throw new Error('PR fixtureが必要です。');

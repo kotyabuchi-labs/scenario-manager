@@ -6,7 +6,9 @@ import {
   approveApplication,
   isSessionManager,
   rejectApplication,
+  rejectPendingApplications,
 } from '../../participantAdapter';
+import { bulkRejectSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
@@ -16,6 +18,8 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Enums } from '@/db/types';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type { BulkRejectValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions']);
 
@@ -99,6 +103,49 @@ export const rejectApplicationAction = async (
     revalidatePath(`/sessions/${sessionId}/applications`);
     revalidateSession(sessionId);
     return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * 承認待ちの申請をすべて拒否し、断った件数を返す（GM/作成者のみ）
+ */
+export const rejectAllApplicationsAction = async (
+  sessionId: string,
+  input: BulkRejectValues,
+): Promise<Result<number, SaveFailure>> => {
+  const failureMessage = '申請の一括拒否に失敗しました';
+  if (!isValidUlid(sessionId)) {
+    return err({ message: '無効なセッションIDです' });
+  }
+  const parsed = bulkRejectSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const hasPermission = await isSessionManager(sessionId, viewer.data);
+    if (!hasPermission) {
+      return err({ message: 'この操作を行う権限がありません' });
+    }
+
+    const result = await rejectPendingApplications(
+      sessionId,
+      parsed.data.reason,
+    );
+    if (!result.success) {
+      logger.error`参加申請の一括拒否エラー: ${result.error}`;
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidatePath(`/sessions/${sessionId}/applications`);
+    revalidateSession(sessionId);
+    return ok(result.data);
   } catch (e) {
     logger.error`${failureMessage}: ${e}`;
     return err({ message: failureMessage });

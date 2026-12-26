@@ -25,7 +25,9 @@ beforeEach(() => {
 });
 
 it('障害で利用者を確認できなければ、ログインを求めず、状態の変更も削除もしない', async () => {
-  expect(await updateStatusAction(FEEDBACK_ID, 'DONE')).toEqual(UNAVAILABLE);
+  expect(await updateStatusAction(FEEDBACK_ID, 'DONE')).toEqual(
+    err({ reason: 'unavailable', message: '管理者設定を保存できませんでした' }),
+  );
   expect(await deleteFeedbackAction(FEEDBACK_ID)).toEqual(UNAVAILABLE);
   expect(updateFeedbackStatus).not.toHaveBeenCalled();
   expect(deleteFeedback).not.toHaveBeenCalled();

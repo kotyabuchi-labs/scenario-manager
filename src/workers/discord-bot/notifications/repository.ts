@@ -59,7 +59,7 @@ export const fetchUpcomingScheduleBlocks = (
   );
 
 const SESSION_COLUMNS =
-  'game_session_id, session_name, session_phase, schedule_phase, keeper_id';
+  'game_session_id, session_name, session_phase, schedule_phase, keeper_id, rescheduled_at';
 
 /** ID 指定でセッションを取得 */
 export const fetchSessionsByIds = (env: DiscordBotEnv, ids: string[]) =>
@@ -101,7 +101,7 @@ export const fetchAvailabilities = (env: DiscordBotEnv, sessionIds: string[]) =>
   toCompleteResult<AvailabilityRow>(
     createBotDbClient(env)
       .from('session_availability_time_blocks')
-      .select('session_id, user_id')
+      .select('session_id, user_id, end_at')
       .in('session_id', sessionIds)
       .limit(MAX_DETAIL_ROWS),
   );

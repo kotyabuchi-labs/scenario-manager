@@ -1,6 +1,14 @@
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
 import type { SessionParticipantRow } from '@/db/helpers';
+import type { SessionDetail } from './interface';
+
+/** プレイヤーの席が埋まっているか。上限が 0 なら人数を決めていないので埋まらない。 */
+export const isSessionFull = ({
+  maxParticipantCount,
+  remainingSeatCount,
+}: Pick<SessionDetail, 'maxParticipantCount' | 'remainingSeatCount'>) =>
+  maxParticipantCount > 0 && remainingSeatCount <= 0;
 
 /** 確定したキーパーとプレイヤーを参加人数に含める。 */
 export const countConfirmedParticipants = (

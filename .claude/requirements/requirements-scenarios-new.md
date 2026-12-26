@@ -65,7 +65,7 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
 ### 範囲外
 
 - 登録したシナリオの一覧での表示（[requirements-scenarios-browse.md](requirements-scenarios-browse.md)。シナリオ一覧の「シナリオを登録する」ボタンも一覧の文書が正本）と、詳細での表示・誰が読めるか（[requirements-scenarios-detail.md](requirements-scenarios-detail.md)）
-- シナリオの編集と削除（GitHub Issue #18。今は登録者も運営もできない）
+- シナリオの編集（[requirements-scenarios-edit.md](requirements-scenarios-edit.md)）と削除（できない。`scenarios.decision.edit-no-history`）
 - ゲームシステムとタグの追加（運営が事前に用意する。利用者は既存のものから選ぶ）
 - 下書きの保存、CSV での一括登録、変更の履歴（旧要件の「将来」。決まっていない）
 

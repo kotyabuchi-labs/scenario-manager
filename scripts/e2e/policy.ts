@@ -235,11 +235,13 @@ export const comparePolicy = (base: Ledger, head: Ledger): PolicyDelta[] => {
           layer: old.layer,
           fixture: old.fixture,
           executionGroup: old.executionGroup ?? null,
+          selection: old.selection ?? null,
         },
         {
           layer: next.layer,
           fixture: next.fixture,
           executionGroup: next.executionGroup ?? null,
+          selection: next.selection ?? null,
         },
       );
       shrunk('CASE_ROLES_REMOVED', subject, old.roles, next.roles);

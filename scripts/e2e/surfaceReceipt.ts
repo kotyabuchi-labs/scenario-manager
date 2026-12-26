@@ -7,14 +7,9 @@ import {
   isNewSourceDiagnostic,
 } from './baseline';
 import { gitShaSchema } from './gitObjects';
-import { inventoryV1Schema } from './inventorySchema';
 import { parseArtifact } from './ledgerArtifacts';
 import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
-import { legacyManifestSchema } from './legacy';
-import {
-  readSurfaceMigrationHistoryAtRevision,
-  readSurfaceStateAtRevision,
-} from './surfaceGate';
+import { readSurfaceStateAtRevision } from './surfaceGate';
 import { createSurfaceTargetChangeCheck } from './surfaceLineChanges';
 import {
   checkSurfacePending,
@@ -22,33 +17,17 @@ import {
   surfacePendingDigest,
   surfacePendingKey,
 } from './surfaceMigration';
-import {
-  assertSurfaceMigrationHistoryProof,
-  surfaceMigrationHistoryProofSchema,
-} from './surfaceMigrationHistory';
-import { resolveSurfaceMigrationOrigin } from './surfaceMigrationOrigin';
 import { SURFACE_RULE_DIGEST } from './surfaceProjection';
 import { readRevisionFile } from './trustedRevision';
 
-import { isDeepStrictEqual } from 'node:util';
-
 import type { GithubEventPolicy } from './githubEventSchema';
 import type { Inventory } from './inventorySchema';
-import type { SurfaceV1Artifacts } from './surfaceMigrationOrigin';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
 export const surfaceReceiptSchema = z.strictObject({
   surfacePendingDigest: digest,
   surfaceMigrationDigest: digest,
   observationBaseSha: gitShaSchema,
-  surfaceMigrationOrigin: z
-    .strictObject({
-      kind: z.literal('approved-bootstrap-origin'),
-      staticBaseSha: gitShaSchema,
-      observationBaseSha: gitShaSchema,
-    })
-    .nullable(),
-  surfaceMigrationHistory: surfaceMigrationHistoryProofSchema.optional(),
 });
 
 type SurfaceReceipt = z.infer<typeof surfaceReceiptSchema>;
@@ -58,21 +37,19 @@ export const assertSurfaceReceipt = ({
   root,
   policy,
   report,
-  artifacts,
+  baselinePath,
   inventory,
-  bootstrapApproval,
   ledgerRebaselineApproval,
 }: {
   root: string;
   policy: GithubEventPolicy;
-  report: SurfaceReceipt & { base: string; baselineDigest: string };
-  artifacts: SurfaceV1Artifacts;
+  report: SurfaceReceipt & { base: string };
+  baselinePath: string;
   inventory: Inventory;
-  bootstrapApproval?: string | undefined;
   ledgerRebaselineApproval?: string | undefined;
 }) => {
   const { head } = policy;
-  const { base, baselineDigest: coreBaselineDigest } = report;
+  const { base } = report;
   const read = (revision: string, path: string) =>
     parseArtifact(readRevisionFile(root, revision, path), path);
   const saved = readSurfaceStateAtRevision(root, head);
@@ -86,88 +63,37 @@ export const assertSurfaceReceipt = ({
   )
     throw new Error('CI静的証跡と固定HEADのUI不足・移行記録が一致しません。');
   const previous = readSurfaceStateAtRevision(root, base);
-  if (!isNil(previous)) {
-    if (
-      !isNil(report.surfaceMigrationOrigin) ||
-      !isNil(report.surfaceMigrationHistory)
-    )
-      throw new Error('移行済みの比較元をUI初期移行として扱えません。');
-    const addedDiagnostics = checkSurfacePending({
-      base: previous,
-      head: saved,
-      current: saved.pending,
-      allowDiagnostics: true,
-      isSiteChanged: createSurfaceTargetChangeCheck({
-        root,
-        base,
-        head,
-        analysis: inventory.surfaceAnalysis,
-      }),
-    });
-    const previousCore = baselineSchema.parse(read(base, artifacts.baseline));
-    const currentCore = baselineSchema.parse(read(head, artifacts.baseline));
-    const coreIssues = checkBaseline({
-      base: previousCore,
-      head: currentCore,
-      current: currentCore.items,
-    });
-    if (coreIssues.some((issue) => !isNewSourceDiagnostic(issue)))
-      throw new Error(
-        'CI静的証跡の比較元と固定HEADのcore baselineが一致しません。',
-      );
-    verifyLedgerRebaselineApproval(
-      {
-        core: coreIssues.map(({ subject }) => subject),
-        surface: addedDiagnostics.map(surfacePendingKey),
-      },
-      ledgerRebaselineApproval,
-      addedDiagnostics,
-    );
-    return;
-  }
-
-  const revisions = { base, head, eventPolicy: policy };
-  const origin = resolveSurfaceMigrationOrigin({
-    root,
-    revisions,
-    artifacts,
-    coreBaselineDigest,
-    ...(isNil(bootstrapApproval) ? {} : { bootstrapApproval }),
-  });
-  if (
-    !isDeepStrictEqual(origin, report.surfaceMigrationOrigin) ||
-    origin.observationBaseSha !== saved.migration.observationBaseSha
-  )
-    throw new Error('CI初期UI移行の由来が一致しません。');
-  inventoryV1Schema.parse(read(origin.observationBaseSha, artifacts.inventory));
-  legacyManifestSchema.parse(read(origin.observationBaseSha, artifacts.legacy));
-  const oldCore = baselineSchema.parse(
-    read(origin.observationBaseSha, artifacts.baseline),
-  );
-  const currentCore = baselineSchema.parse(read(head, artifacts.baseline));
-  if (
-    checkBaseline({
-      base: oldCore,
-      head: currentCore,
-      current: currentCore.items,
-    }).length
-  )
-    throw new Error('CI初期UI移行の旧core baselineと一致しません。');
-  if (isNil(report.surfaceMigrationHistory))
-    throw new Error('CI初期UI移行の履歴証跡がありません。');
-  const { introduced, baseline } = readSurfaceMigrationHistoryAtRevision(
-    root,
-    head,
-    artifacts.baseline,
-  );
-  assertSurfaceMigrationHistoryProof(
-    report.surfaceMigrationHistory,
-    introduced,
-    baseline,
-  );
-  checkSurfacePending({
-    base: introduced,
+  if (isNil(previous))
+    throw new Error('CI静的証跡の比較元にUI不足と移行履歴がありません。');
+  const addedDiagnostics = checkSurfacePending({
+    base: previous,
     head: saved,
     current: saved.pending,
+    allowDiagnostics: true,
+    isSiteChanged: createSurfaceTargetChangeCheck({
+      root,
+      base,
+      head,
+      analysis: inventory.surfaceAnalysis,
+    }),
   });
+  const previousCore = baselineSchema.parse(read(base, baselinePath));
+  const currentCore = baselineSchema.parse(read(head, baselinePath));
+  const coreIssues = checkBaseline({
+    base: previousCore,
+    head: currentCore,
+    current: currentCore.items,
+  });
+  if (coreIssues.some((issue) => !isNewSourceDiagnostic(issue)))
+    throw new Error(
+      'CI静的証跡の比較元と固定HEADのcore baselineが一致しません。',
+    );
+  verifyLedgerRebaselineApproval(
+    {
+      core: coreIssues.map(({ subject }) => subject),
+      surface: addedDiagnostics.map(surfacePendingKey),
+    },
+    ledgerRebaselineApproval,
+    addedDiagnostics,
+  );
 };

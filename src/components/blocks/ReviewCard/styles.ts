@@ -1,17 +1,24 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const reviewCard = css({
   gap: '2.5',
   py: '5',
   px: '5.5',
   minW: '0',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const reviewCard_header = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'start',
-  gap: '3',
+export const reviewCard_header = cva({
+  base: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'start',
+    gap: '3',
+  },
+  variants: {
+    // 名前・操作・星が1行に収まる幅では、星を行の中央にそろえる
+    singleLine: { true: { alignItems: { md: 'center' } } },
+  },
 });
 
 export const reviewCard_author = css({
@@ -46,8 +53,15 @@ export const reviewCard_stars = css({
   color: 'text.body',
 });
 
+// 折り返して次の行に回るスマホでは、文字の左端を上の行にそろえる
 export const reviewCard_actionText = css({
-  ml: 'auto',
+  ml: { base: '-3', md: 'auto' },
+});
+
+export const reviewCard_ownActions = css({
+  display: 'flex',
+  gap: '1',
+  ml: { base: '-3', md: 'auto' },
 });
 
 export const reviewCard_meta = css({
@@ -63,6 +77,21 @@ export const reviewCard_commentText = css({
   lineHeight: 'relaxed',
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',
+});
+
+export const reviewCard_revealed = css({
+  display: 'grid',
+  gap: '1.5',
+});
+
+export const reviewCard_spoilerLabel = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  m: '0',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
 });
 
 export const reviewCard_spoiler = css({

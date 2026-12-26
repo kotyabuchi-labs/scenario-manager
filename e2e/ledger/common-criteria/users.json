@@ -88,7 +88,7 @@
     }
   },
   {
-    "target": "surface:4e72834115f88b37f7c010afff683ea54d7729ae88a1cfbcd3d107507315bd89",
+    "target": "surface:9c33f2df0aefce4d8875dcb2b0aecebef53a0701d554604ba030b294b456fa6e",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -190,14 +190,14 @@
     }
   },
   {
-    "target": "surface:bbc76b7b77735ac571fb59a24fa63df2da8e40ad8e8fa061f42551901570bf32",
+    "target": "surface:cb7f9e202a05721548e498329639f1ba83f9add8b52b958a588a2999b108ea24",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
     }
   },
   {
-    "target": "surface:e8f481ada66899c8825bfc268e358d2fb829cf2ca85ef98a5157fd2331fdf2fa",
+    "target": "surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
@@ -208,13 +208,6 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
-    }
-  },
-  {
-    "target": "surface:fa7980fc04b98c9022f87a4ec65256d95af263206e93987041e059c6c7d3981b",
-    "exempt": {
-      "reason": "UserReviewsSectionはkind: scenarioを指定するため、この利用者レビュー非表示ボタンは描画されない",
-      "reference": "src/app/(main)/users/[id]/_components/UserReviewsSection.tsx"
     }
   }
 ]

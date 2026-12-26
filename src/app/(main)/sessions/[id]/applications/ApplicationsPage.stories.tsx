@@ -1,8 +1,11 @@
-import { expect, mocked, userEvent, within } from 'storybook/test';
+import { expect, mocked, screen, userEvent, within } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../../../.storybook/components/PageStoryFrame';
 import { ApplicationApprovalContent } from './_components/ApplicationApprovalContent';
-import { approveApplicationAction } from './actions';
+import {
+  approveApplicationAction,
+  rejectAllApplicationsAction,
+} from './actions';
 import ApplicationsLoading from './loading';
 
 import { err } from '@/types/result';
@@ -146,6 +149,35 @@ export const Ended: Story = {
   args: { summary: { ...summary, sessionPhase: 'COMPLETED' } },
 };
 
+/** 募集を締め切ったセッション。残った承認待ちをまとめて拒否できる。 */
+export const BulkReject: Story = {
+  name: '一括拒否',
+  args: { summary: { ...summary, sessionPhase: 'PREPARATION' } },
+};
+
+/** 一括拒否に失敗し、申請が一覧に戻ってエラーが出る。 */
+export const BulkRejectFailed: Story = {
+  ...BulkReject,
+  name: '一括拒否失敗',
+  beforeEach: () => {
+    mocked(rejectAllApplicationsAction).mockResolvedValue(
+      err({ message: '申請の一括拒否に失敗しました' }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: '承認待ちをすべて拒否する' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'すべて拒否する' }),
+    );
+    await expect(
+      await canvas.findByText('申請の一括拒否に失敗しました'),
+    ).toBeInTheDocument();
+  },
+};
+
 /** GM が決まっているセッションに、GM の枠の申請が届いている。 */
 export const KeeperReplace: Story = {
   name: 'GM の交代',
@@ -215,6 +247,11 @@ export const MobileSeatsFull: Story = {
   name: '満席（スマホ）',
   ...SeatsFull,
   ...mobile,
+};
+export const MobileBulkReject: Story = {
+  ...BulkReject,
+  ...mobile,
+  name: '一括拒否（スマホ）',
 };
 export const MobileEmpty: Story = { name: '空（スマホ）', ...Empty, ...mobile };
 export const MobileApproveFailed: Story = {

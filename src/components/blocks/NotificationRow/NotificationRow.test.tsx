@@ -7,11 +7,17 @@ import * as stories from './NotificationRow.stories';
 const {
   ApplicationReceived,
   ApplicationApproved,
+  ApplicationRejected,
+  ApplicationRejectedFollowersOnly,
   ParticipantAdded,
+  ParticipantRemoved,
+  ParticipantRemovedWithoutMessage,
   ParticipantWithdrawn,
   KeeperReplaced,
   KeeperReplacedFollowersOnly,
   ScheduleRequestedOnApproval,
+  ScheduleRequestedOnReschedule,
+  ScheduleRequestedOnRescheduleWithoutMessage,
   DateConfirmed,
   SessionCancelled,
   CharacterSheetRequested,
@@ -68,6 +74,26 @@ describe('通知の行の文言', () => {
   );
 
   it(
+    '参加者から外された通知は、1行目に「「深海卓」の参加者から外れました」、2行目に主催者のメッセージを出す',
+    { meta: { criteria: ['notifications.display.participant-removed'] } },
+    () => {
+      const { unmount } = render(<ParticipantRemoved />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」の参加者から外れました',
+        detail: '連絡が取れないため、今回は席を空けさせてください',
+      });
+      unmount();
+
+      // メッセージが無ければ2行目を出さない
+      render(<ParticipantRemovedWithoutMessage />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」の参加者から外れました',
+        detail: null,
+      });
+    },
+  );
+
+  it(
     'GM が交代した通知は、1行目に「「深海卓」の GM が交代しました」を出す',
     { meta: { criteria: ['notifications.display.keeper-replaced'] } },
     () => {
@@ -80,7 +106,27 @@ describe('通知の行の文言', () => {
   );
 
   it(
-    '日程の調整中に承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュールを出してください」を出す',
+    '申請がまとめて断られた通知は、1行目に「「深海卓」への参加申請は見送りになりました」、2行目に書かれた理由を出す',
+    { meta: { criteria: ['notifications.display.bulk-rejected'] } },
+    () => {
+      const { unmount } = render(<ApplicationRejected />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」への参加申請は見送りになりました',
+        detail: '席が埋まったため、今回は見送らせてください',
+      });
+      unmount();
+
+      // 理由が無ければ2行目を出さない
+      const { container } = render(<ApplicationRejectedFollowersOnly />);
+      expect(container.querySelector('[data-part="title"]')).toHaveTextContent(
+        '「深海卓」への参加申請は見送りになりました',
+      );
+      expect(container.querySelector('[data-part="detail"]')).toBeNull();
+    },
+  );
+
+  it(
+    '日程の調整中に承認された通知は、1行目に「「深海卓」への参加が承認されました。スケジュール調整に参加してください」を出す',
     {
       meta: {
         criteria: ['notifications.display.schedule-requested-on-approval'],
@@ -89,8 +135,31 @@ describe('通知の行の文言', () => {
     () => {
       render(<ScheduleRequestedOnApproval />);
       expect(readLines().title).toBe(
-        '「深海卓」への参加が承認されました。スケジュールを出してください',
+        '「深海卓」への参加が承認されました。スケジュール調整に参加してください',
       );
+    },
+  );
+
+  it(
+    '日程の再調整が始まった通知は、1行目に「「深海卓」の日程を再調整します。スケジュールを見直してください」、2行目に主催者のメッセージを出す',
+    {
+      meta: {
+        criteria: ['notifications.display.schedule-requested-on-reschedule'],
+      },
+    },
+    () => {
+      const title =
+        '「深海卓」の日程を再調整します。スケジュールを見直してください';
+      const { unmount } = render(<ScheduleRequestedOnReschedule />);
+      expect(readLines()).toEqual({
+        title,
+        detail: 'GMの都合がつかなくなりました。来週以降で調整させてください',
+      });
+      unmount();
+
+      // メッセージが無ければ2行目を出さない
+      render(<ScheduleRequestedOnRescheduleWithoutMessage />);
+      expect(readLines()).toEqual({ title, detail: null });
     },
   );
 
@@ -195,11 +264,17 @@ describe('通知の行の移る先', () => {
     'スケジュールの提出の依頼を押すと、そのセッションのスケジュールの提出の画面に移る',
     { meta: { criteria: ['notifications.link.schedule-requested'] } },
     () => {
-      render(<ScheduleRequestedOnApproval />);
-      expect(screen.getByRole('link')).toHaveAttribute(
-        'href',
-        '/sessions/session-deepsea/schedule/availability',
-      );
+      for (const Story of [
+        ScheduleRequestedOnApproval,
+        ScheduleRequestedOnReschedule,
+      ]) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByRole('link')).toHaveAttribute(
+          'href',
+          '/sessions/session-deepsea/schedule/availability',
+        );
+        unmount();
+      }
     },
   );
 
@@ -223,22 +298,59 @@ describe('通知の行の移る先', () => {
     },
   );
 
-  it('全体公開のセッションの GM が交代した通知を押すと、そのセッションの詳細に移る', () => {
-    render(<KeeperReplaced />);
-    expect(screen.getByRole('link')).toHaveAttribute(
-      'href',
-      '/sessions/session-deepsea',
-    );
-  });
+  it(
+    '全体公開のセッションの、一括拒否の通知か GM が交代した通知を押すと、そのセッションの詳細に移る',
+    { meta: { criteria: ['notifications.link.left-session-public'] } },
+    () => {
+      for (const Story of [ApplicationRejected, KeeperReplaced]) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByRole('link')).toHaveAttribute(
+          'href',
+          '/sessions/session-deepsea',
+        );
+        unmount();
+      }
+    },
+  );
 
-  it('フォロワーのみのセッションの GM が交代した通知は、文言だけを出してリンクにもボタンにもしない', () => {
-    render(<KeeperReplacedFollowersOnly />);
-    expect(
-      screen.getByText('「深海卓」の GM が交代しました'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
+  it(
+    'フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知は、文言だけを出してリンクにもボタンにもしない',
+    {
+      meta: {
+        criteria: [
+          'notifications.link.left-session-followers-only',
+          'notifications.a11y.no-link-row',
+        ],
+      },
+    },
+    () => {
+      for (const [Story, title] of [
+        [
+          ApplicationRejectedFollowersOnly,
+          '「深海卓」への参加申請は見送りになりました',
+        ],
+        [KeeperReplacedFollowersOnly, '「深海卓」の GM が交代しました'],
+      ] as const) {
+        const { unmount } = render(<Story />);
+        expect(screen.getByText(title)).toBeVisible();
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '全体公開のセッションの参加者から外された通知は、そのセッションの詳細に移る',
+    { meta: { criteria: ['notifications.link.participant-removed'] } },
+    () => {
+      render(<ParticipantRemoved />);
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/sessions/session-deepsea',
+      );
+    },
+  );
 
   it(
     'フィードバックの通知を押すと、そのフィードバックの詳細に移る',

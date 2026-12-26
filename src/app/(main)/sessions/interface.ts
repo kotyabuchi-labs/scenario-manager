@@ -32,7 +32,10 @@ type NextUpcomingSession = Pick<
 };
 
 // 参加者（ユーザー情報付き）
-type ParticipantWithUser = SessionParticipant & {
+type ParticipantWithUser = Omit<
+  SessionParticipant,
+  'applicationMessage' | 'withdrawalReason'
+> & {
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
@@ -44,8 +47,8 @@ type TimelineEvent = {
   description: string;
 };
 
-// セッション詳細ページ用の統合型
-type SessionDetail = GameSession & {
+// セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。
+type SessionDetail = Omit<GameSession, 'completionNote' | 'cancelReason'> & {
   scenario:
     | (Scenario & {
         system: ScenarioSystem;
@@ -82,7 +85,11 @@ type SessionDetailView = Pick<
         system: Pick<ScenarioSystem, 'name' | 'color'> | null;
       })
     | null;
-  scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  /** 確定している日程。再調整中は、残した遊んだ日を含めない */
+  scheduleTimeBlocks: Pick<
+    GameScheduleTimeBlock,
+    'gameScheduleTimeBlockId' | 'startAt' | 'endAt'
+  >[];
   participants: SessionParticipantView[];
   links: SessionLink[];
   keeper: Pick<User, 'userId' | 'userName'> | null;
@@ -91,9 +98,12 @@ type SessionDetailView = Pick<
 
 type SessionParticipantView = Pick<
   SessionParticipant,
-  'userId' | 'participantType' | 'participantStatus' | 'characterSheetUrl'
+  | 'userId'
+  | 'participantType'
+  | 'participantStatus'
+  | 'characterSheetUrl'
+  | 'hasCharacterSheet'
 > & {
-  hasCharacterSheet?: boolean;
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 

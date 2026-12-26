@@ -3,8 +3,10 @@ import { css, cva } from '@/styled-system/css';
 // regular: 通知の画面の一覧。compact: ベルのパネル（モックの .nrow）
 export const notificationRow_content = cva({
   base: {
-    display: 'flex',
-    alignItems: 'flex-start',
+    display: 'grid',
+    gridTemplateColumns: '[auto minmax(0, 1fr) auto]',
+    alignItems: 'start',
+    rowGap: '1',
     color: 'text.title',
     textDecoration: 'none',
     rounded: '2xl',
@@ -17,8 +19,8 @@ export const notificationRow_content = cva({
       },
     },
     density: {
-      regular: { gap: '3.5', px: '4', py: '3.5' },
-      compact: { gap: '3', px: '3', py: '2.5' },
+      regular: { columnGap: '3.5', px: '4', py: '3.5' },
+      compact: { columnGap: '3', px: '3', py: '2.5' },
     },
   },
 });
@@ -26,7 +28,10 @@ export const notificationRow_content = cva({
 // 種類ごとの地の色（モックの types の bg）。青=手続きを求める、緑=うまく進んだ、中立=そのほか
 export const notificationRow_icon = cva({
   base: {
-    flexShrink: '0',
+    // 種類と1行目の2行にまたがり、その上下中央に置く
+    gridColumn: '1',
+    gridRow: '1 / span 2',
+    alignSelf: 'center',
     rounded: 'full',
     display: 'flex',
     alignItems: 'center',
@@ -47,12 +52,10 @@ export const notificationRow_icon = cva({
   },
 });
 
+// 中の行を親の grid に直接並べる（アイコンを上2行の中央に置くため）
 export const notificationRow_body = css({
-  flex: '1',
-  minW: '0',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
+  display: 'contents',
+  '& > *': { gridColumn: '2', minW: '0' },
 });
 
 export const notificationRow_kind = cva({
@@ -77,16 +80,21 @@ export const notificationRow_title = cva({
   },
 });
 
-// コメントの本文は先頭だけを1行で出す（notifications.display.feedback-comment）
-export const notificationRow_detail = css({
-  fontSize: 'xs-plus',
-  lineHeight: 'relaxed',
-  color: 'text.body',
-  truncate: true,
+// コメントの本文は先頭だけを1行で出す（notifications.display.feedback-comment）。
+// 断られた理由は通知のほかに読める場所が無いので、折り返して全文を出す
+export const notificationRow_detail = cva({
+  base: { fontSize: 'xs-plus', lineHeight: 'relaxed', color: 'text.body' },
+  variants: {
+    full: {
+      true: { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' },
+      false: { truncate: true },
+    },
+  },
 });
 
 export const notificationRow_meta = css({
-  flexShrink: '0',
+  gridColumn: '3',
+  gridRow: '1 / span 2',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-end',

@@ -50,6 +50,23 @@ export const confirmedOn = (date: string, from: string, to: string) =>
     ],
   }) as const;
 
+const HALF_HOUR = 30 * 60_000;
+
+/** 今から数えて何枠目かで決めた開始時刻（30分刻み。0 は始まったばかり）から30分ずつの、確定した日程。 */
+export const confirmedAt = (...slots: readonly [number, ...number[]]) => {
+  const current = Math.floor(Date.now() / HALF_HOUR);
+  const timeOf = (slot: number) =>
+    new Date((current + slot) * HALF_HOUR).toISOString();
+  return {
+    schedule_phase: 'CONFIRMED',
+    schedule_date: timeOf(slots[0]),
+    scheduleBlocks: slots.map((slot) => ({
+      start_at: timeOf(slot),
+      end_at: timeOf(slot + 1),
+    })),
+  } as const;
+};
+
 /** 利用者の cookie で、画面と同じ URL の API を呼ぶ。 */
 export const requestAs = (
   { actors, journal }: ScenarioSearchIntegrationFixture,

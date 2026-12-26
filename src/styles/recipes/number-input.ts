@@ -38,7 +38,7 @@ export const numberInput = defineSlotRecipe({
       ...fieldBorder,
       bg: 'white',
       overflow: 'hidden',
-      _focusWithin: { outline: 'focusRing' },
+      _focusVisibleWithin: { outline: 'focusRing' },
     },
     input: numberInputInputBase,
     stepperInput: {
@@ -60,7 +60,7 @@ export const numberInput = defineSlotRecipe({
       form: {
         wrapper: {
           ...fieldSizes.form,
-          '&:hover:not(:focus-within)': { bg: 'bg.muted' },
+          '&:hover:not(:has(:focus-visible))': { bg: 'bg.muted' },
         },
         stepperInput: fieldSizes.form,
       },

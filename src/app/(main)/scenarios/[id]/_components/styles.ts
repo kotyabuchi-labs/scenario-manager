@@ -230,6 +230,8 @@ export const reviewSection_header = css({
 
 export const reviewSection_heading = css({
   display: 'flex',
+  flexWrap: 'wrap',
+  flexBasis: 'full',
   alignItems: 'center',
   gap: '2.5',
 });
@@ -239,16 +241,26 @@ export const reviewSection_title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const reviewSection_note = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const reviewSection_write = css({
+  ml: 'auto',
 });
 
 export const reviewSection_controls = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  justifyContent: 'flex-end',
+  justifyContent: 'space-between',
+  flexBasis: 'full',
   columnGap: '3.5',
   rowGap: '2',
-  ml: 'auto',
   // ラベル内では折り返さず、コントロール単位で折り返す
   whiteSpace: 'nowrap',
 });
@@ -263,11 +275,21 @@ export const reviewSection_list = css({
   gap: '3.5',
 });
 
+export const reviewSection_errorText = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1',
+  fontSize: 'sm',
+  color: 'text.error',
+});
+
 // ========================================
 // もっと見るボタン
 // ========================================
 export const loadMore = css({
   display: 'flex',
-  justifyContent: 'center',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '3',
   mt: '5',
 });

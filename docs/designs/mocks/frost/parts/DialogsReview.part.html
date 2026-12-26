@@ -1,0 +1,64 @@
+@@META {"title":"レビューのダイアログ（淡い緑・書く・編集・プレイ済みの確認・削除）","nav":"scenario"}
+@@CSS
+.star{border:0;background:transparent;padding:4px;border-radius:10px;color:#3f4942;transition:background-color 140ms ease}
+.star:hover{background:#f0f3f1}
+@@BODY
+  <!-- 後ろの画面（幕の下になる） -->
+  <div aria-hidden="true" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">シナリオ</p>
+      <div style="flex-grow: 1"></div>
+      <span style="height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600; display: flex; align-items: center">シナリオを登録</span>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+    </header>
+    <div style="flex: 1 1 0; display: flex; gap: 24px">
+      <div class="panel" style="flex: 0 0 312px; border-radius: 32px"></div>
+      <div class="panel" style="flex: 1 1 0; border-radius: 32px"></div>
+    </div>
+  </div>
+
+  <!-- 幕: 実際は1つずつ開く -->
+  <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">書く ・ 幅 600 ・ どの欄も空のまま投稿できる</span><section role="dialog" aria-modal="true" aria-labelledby="rw-t" style="width: 600px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center"><h2 id="rw-t" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">レビューを書く</h2><button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+        <p style="margin: 0; font-size: 14px; color: #3f4942">深海より還る声</p>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span id="rw-r" style="font-size: 13px; font-weight: 600; color: #3f4942">評価<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></span>
+          <div style="display: flex; align-items: center; gap: 10px"><div role="radiogroup" aria-labelledby="rw-r" style="display: flex; gap: 2px"><sc-for list="{{stars}}" as="st" hint-placeholder-count="5"><button type="button" role="radio" class="star" aria-checked="{{st.checked}}" aria-label="星{{st.n}}つ" onClick="{{st.pick}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="{{st.fill}}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg></button></sc-for></div><button type="button" class="u-host" onClick="{{clearRating}}" style="padding: 6px 8px; border: 0; background: transparent; font-size: 13px; color: #5f6962"><span class="u">評価を外す</span></button></div></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="rw-o" style="font-size: 13px; font-weight: 600; color: #3f4942">公開コメント<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></label><textarea id="rw-o" rows="4" class="field"  placeholder="雰囲気・難しさ・おすすめしたい人など。ネタバレは下の欄に書いてください。" style="padding: 12px 14px; font-size: 14px; line-height: 1.7; resize: none">序盤の何気ない描写が終盤で一気に繋がる構成が見事でした。探索する順番を自由に決められるので、卓ごとに違う展開になりそうです。</textarea></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="rw-s" style="font-size: 13px; font-weight: 600; color: #3f4942">ネタバレを含む感想<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></label><textarea id="rw-s" rows="4" class="field"  placeholder="読む人が「表示する」を押すまで隠れます。" style="padding: 12px 14px; font-size: 14px; line-height: 1.7; resize: none">ラジオの正体が分かる場面が特に好みでした。</textarea></div>
+        
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host"  style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; "><span class="u">投稿する</span></button></div>
+      </section></div>
+    <div style="display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">未プレイの人が「投稿する」を押したとき</span><section role="alertdialog" aria-modal="true" aria-labelledby="rp-t" aria-describedby="rp-d" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px"><h2 id="rp-t" style="margin: 0; font-size: 21px; font-weight: 600">プレイ済みにしますか？</h2><p id="rp-d" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">このシナリオは、まだプレイ済みになっていません。</p><div style="display: flex; flex-direction: column; gap: 8px"><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; "><span class="u">プレイ済みにして投稿</span></button><button type="button" class="ghost u-host"  style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">プレイ済みにせず投稿</span></button><button type="button" class="ghost u-host"  style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; background: transparent; "><span class="u">キャンセル</span></button></div></section></div>
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">自分のレビューの「削除」を押したとき</span><section role="alertdialog" aria-modal="true" aria-labelledby="rd-t" aria-describedby="rd-d" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px"><h2 id="rd-t" style="margin: 0; font-size: 21px; font-weight: 600">レビューを削除しますか？</h2><p id="rd-d" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">削除したレビューは元に戻せません。</p><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host"  style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="danger u-host on-dark" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600"><span class="u">削除する</span></button></div></section></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">編集 ・ 保存に失敗したとき（入力は残す）</span><section role="dialog" aria-modal="true" aria-labelledby="re-t" style="width: 600px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center"><h2 id="re-t" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">レビューを編集</h2><button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+        <p style="margin: 0; font-size: 14px; color: #3f4942">深海より還る声</p>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span id="re-r" style="font-size: 13px; font-weight: 600; color: #3f4942">評価<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></span>
+          <div style="display: flex; align-items: center; gap: 10px"><div role="radiogroup" aria-labelledby="re-r" style="display: flex; gap: 2px"><sc-for list="{{stars}}" as="st" hint-placeholder-count="5"><button type="button" role="radio" class="star" aria-checked="{{st.checked}}" aria-label="星{{st.n}}つ" onClick="{{st.pick}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="{{st.fill}}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg></button></sc-for></div><button type="button" class="u-host" onClick="{{clearRating}}" style="padding: 6px 8px; border: 0; background: transparent; font-size: 13px; color: #5f6962"><span class="u">評価を外す</span></button></div></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="re-o" style="font-size: 13px; font-weight: 600; color: #3f4942">公開コメント<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></label><textarea id="re-o" rows="4" class="field"  placeholder="雰囲気・難しさ・おすすめしたい人など。ネタバレは下の欄に書いてください。" style="padding: 12px 14px; font-size: 14px; line-height: 1.7; resize: none">序盤の何気ない描写が終盤で一気に繋がる構成が見事でした。探索する順番を自由に決められるので、卓ごとに違う展開になりそうです。</textarea></div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><label for="re-s" style="font-size: 13px; font-weight: 600; color: #3f4942">ネタバレを含む感想<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></label><textarea id="re-s" rows="4" class="field"  placeholder="読む人が「表示する」を押すまで隠れます。" style="padding: 12px 14px; font-size: 14px; line-height: 1.7; resize: none">ラジオの正体が分かる場面が特に好みでした。</textarea></div>
+        <p role="alert" style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #fbf4f5; font-size: 14px; color: #812a37"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg>レビューを保存できませんでした。時間をおいてもう一度お試しください。</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host"  style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; "><span class="u">保存する</span></button></div>
+      </section></div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rating: 4 };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#26593b';
+    const stars = [1, 2, 3, 4, 5].map((n) => ({
+      n,
+      checked: n === this.state.rating ? 'true' : 'false',
+      fill: n <= this.state.rating ? 'currentColor' : 'none',
+      pick: () => this.setState({ rating: n }),
+    }));
+    return { accent, stars, clearRating: () => this.setState({ rating: 0 }) };
+  }
+}

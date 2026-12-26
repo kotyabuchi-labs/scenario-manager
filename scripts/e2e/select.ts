@@ -16,7 +16,7 @@ import { digestVerificationPlan } from './verificationPlanDigest';
 import type { Ledger } from '../../e2e/ledger/schema';
 import type { PendingBaseline } from './baseline';
 import type { GitSnapshot } from './gitSnapshotSchema';
-import type { LegacyManifest } from './legacy';
+import type { TestRegistrations } from './testRegistrations';
 import type { VerificationPlan } from './verificationSchema';
 
 type SelectInput = {
@@ -25,7 +25,7 @@ type SelectInput = {
   rules: LoadedImpactRules;
   fullPlan: VerificationPlan;
   ledger: Ledger;
-  legacy: LegacyManifest;
+  registrations: TestRegistrations;
   baseline: PendingBaseline;
   forceFull?: boolean;
   /** develop 向けの PR。直接関係するケースだけを選び、広げるべき理由は定期の全件に回す。 */
@@ -39,9 +39,10 @@ const normalized = (reasons: SelectionReason[]) =>
 
 /** 固定された差分・graph・全登録から、必要な業務ケースと選択根拠を求める。 */
 export const selectImpacts = (input: SelectInput) => {
-  const { snapshot, graph, rules, fullPlan, ledger, legacy, baseline } = input;
+  const { snapshot, graph, rules, fullPlan, ledger, registrations, baseline } =
+    input;
   const isDirect = input.isDirect ?? false;
-  // app（旧 E2E の環境）は全部流すか流さないかしか選べないので、直接関係だけの選択では対象にしない。
+  // app（共有 seed E2E）は全部流すか流さないかしか選べないので、直接関係だけの選択では対象にしない。
   const candidates = fullPlan.requirements.filter(
     ({ profile }) => !isDirect || profile !== 'app',
   );
@@ -78,6 +79,14 @@ export const selectImpacts = (input: SelectInput) => {
   };
   const allCases = ledger.scenarios.flatMap(({ cases }) => cases);
   const caseById = new Map(allCases.map((item) => [item.caseId, item]));
+  // full-only の case は、広げずに個別に選ばれただけなら定期の全件に回す。spec 自体を変えたときは流す。
+  const isDeferredCase = (caseId: string) =>
+    isDirect &&
+    !isFull &&
+    caseById.get(caseId)?.selection === 'full-only' &&
+    !fullPlan.requirements.some(
+      ({ claim, test }) => claim?.caseId === caseId && paths.has(test.file),
+    );
   const contracts = new Set(ledger.contracts.map(({ target }) => target));
   const availableRules = isNil(rules.base)
     ? [rules.current]
@@ -105,7 +114,6 @@ export const selectImpacts = (input: SelectInput) => {
     const selectedCases = new Set<string>();
     const selectedTargets = new Set<string>();
     const graphTargets = [...impactedNodes].filter((id) => contracts.has(id));
-    const scopedLegacyPaths = new Set(reachedPaths);
     const isSource = graph.sourcePaths.has(path) || graph.byPath.has(path);
     const isDirectTest =
       !isSource && fullPlan.requirements.some(({ test }) => test.file === path);
@@ -138,13 +146,6 @@ export const selectImpacts = (input: SelectInput) => {
       isClassified = true;
       for (const target of rule.targets) selectedTargets.add(target);
       for (const id of rule.caseIds) selectedCases.add(id);
-      for (const entry of legacy.tests)
-        if (
-          rule.legacyPaths.some((pattern) =>
-            matchesImpactPath(entry.file, pattern),
-          )
-        )
-          scopedLegacyPaths.add(entry.file);
       reasons.push(
         selectionReason('FEATURE_RULE', {
           changedPaths,
@@ -211,17 +212,10 @@ export const selectImpacts = (input: SelectInput) => {
         }),
       );
 
-    const legacyRelated = legacy.tests.some(({ file }) =>
-      scopedLegacyPaths.has(file),
-    );
-    if (legacyRelated) {
-      isClassified = true;
-      gap(selectionReason('LEGACY_UNMIGRATED', { changedPaths }));
-    }
-    for (const group of legacy.groups) {
-      if (scopedLegacyPaths.has(group.file))
+    for (const group of registrations.groups) {
+      if (reachedPaths.has(group.file))
         reasons.push(
-          selectionReason('LEGACY_SERIAL_SUITE', {
+          selectionReason('SERIAL_SUITE', {
             changedPaths,
             ruleIds: [group.id],
           }),
@@ -250,11 +244,7 @@ export const selectImpacts = (input: SelectInput) => {
     // 未解決の呼出元が変更先を隠せるため、変更元と同じfileの診断だけに限定しない。
     if (isSource && graph.unresolvedPaths.size > 0)
       widen(selectionReason('UNKNOWN_DEPENDENCY', { changedPaths }), true);
-    if (
-      !isDirectTest &&
-      !legacyRelated &&
-      /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(path)
-    )
+    if (!isDirectTest && /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(path))
       gap(selectionReason('UNREGISTERED_TEST', { changedPaths }));
     if (typeChanges.has(path))
       widen(selectionReason('UNKNOWN_CHANGE', { changedPaths }), true);
@@ -279,6 +269,14 @@ export const selectImpacts = (input: SelectInput) => {
     for (const id of selectedTargets) if (contracts.has(id)) targetIds.add(id);
   }
 
+  const deferredCases = [...caseIds].filter(isDeferredCase);
+  if (deferredCases.length > 0) {
+    for (const id of deferredCases) caseIds.delete(id);
+    coverageGaps.push(
+      selectionReason('FULL_ONLY_DEFERRED', { caseIds: deferredCases }),
+    );
+  }
+
   const isDocsOnly =
     !isFull &&
     [...paths].every((path) =>
@@ -300,8 +298,6 @@ export const selectImpacts = (input: SelectInput) => {
     );
   if (mayAffectUnregistered && baseline.items.length > 0)
     gap(selectionReason('BASELINE_RELATED', { changedPaths: [...paths] }));
-  if (mayAffectUnregistered && legacy.tests.length > 0)
-    gap(selectionReason('LEGACY_UNMIGRATED', { changedPaths: [...paths] }));
 
   const isRequested = ({ claim }: VerificationPlan['requirements'][number]) =>
     !isDocsOnly && (isFull || (!isNil(claim) && caseIds.has(claim.caseId)));
@@ -344,11 +340,9 @@ export const selectImpacts = (input: SelectInput) => {
     reasons: normalized(reasons),
     coverageGaps: normalized(coverageGaps),
     coverageStatus: coverageGaps.length > 0 ? 'insufficient' : 'no-known-gaps',
-    legacyPolicy:
-      !isDirect &&
-      (requested.some(({ profile }) => profile === 'app') ||
-        coverageGaps.some(({ code }) => code === 'LEGACY_UNMIGRATED'))
-        ? 'legacy-local'
+    sharedSeedPolicy:
+      !isDirect && requested.some(({ profile }) => profile === 'app')
+        ? 'run'
         : 'omit',
   });
 };

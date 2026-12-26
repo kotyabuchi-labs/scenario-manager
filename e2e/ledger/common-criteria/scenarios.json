@@ -1,5 +1,157 @@
 [
   {
+    "target": "api:src/app/api/scenarios/[id]/reviews/route.ts#GET",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "公開されているレビューを誰にでも同じ内容で返す入口。利用者を見分けず、認証の照会もしない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "notApplicable": {
+          "reason": "データの取得の失敗は api-unavailable の503で返す。ほかに失敗しうる処理は無い",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "conditions": [
+          {
+            "id": "invalid-params",
+            "expectation": "シナリオのID・並び順・続きの位置が正しくないとき、読み取らずに400を返す",
+            "evidence": [
+              {
+                "unit": "scenario-reviews-invalid-input"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "レビューの無いシナリオと存在しないシナリオは、どちらも0件の成功として扱う。シナリオの有無はページが確かめる",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "conditions": [
+          {
+            "id": "ip-limit",
+            "expectation": "同じ接続元からの回数が上限に達すると、読み取らずに429を返す",
+            "evidence": [
+              {
+                "unit": "scenario-reviews-rate-limited"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "notApplicable": {
+          "reason": "公開されているレビューを誰にでも同じ内容で返す入口。利用者を見分けず、認証の照会もしない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "レビューの取得に失敗したとき503を返す",
+            "evidence": [
+              {
+                "unit": "scenario-reviews-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "公開されているレビューを誰にでも同じ内容で返す入口。利用者を見分けず、認証の照会もしない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "公開されているレビューを誰にでも同じ内容で返す入口。利用者を見分けず、認証の照会もしない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "公開されているレビューを誰にでも同じ内容で返す入口。利用者を見分けず、認証の照会もしない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "レビューの取得に失敗したとき、元のエラーとシナリオのIDをログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-reviews-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "レビューの取得の失敗を、0件の成功と分けて返す",
+            "evidence": [
+              {
+                "unit": "scenario-reviews-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "data-unavailable",
+            "expectation": "レビューの取得に失敗したとき、応答にDBのエラーの文面を含めない",
+            "evidence": [
+              {
+                "unit": "scenario-reviews-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "公開されているレビューを誰にでも同じ内容で返す入口。利用者を見分けず、認証の照会もしない",
+          "reference": "src/app/api/scenarios/[id]/reviews/route.ts"
+        }
+      }
+    ]
+  },
+  {
     "target": "api:src/app/api/scenarios/search/route.ts#GET",
     "criteria": [
       {
@@ -194,6 +346,142 @@
         "notApplicable": {
           "reason": "読み取り専用入口で更新・後片付けは行わない",
           "reference": "src/app/(main)/scenarios/adapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "rpc:create_review",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由は createReviewAction が決める",
+          "reference": "src/app/(main)/scenarios/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "レビューを保存できなければ、一緒に選んだプレイ済みも付かない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の createReviewAction が分ける",
+          "reference": "supabase/migrations/20261225120000_create_review.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない（ログインの情報が無い）呼び出しでは、レビューもプレイ済みも保存しない",
+            "evidence": [
+              {
+                "case": "scenario-review-save-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "レビューとプレイ済みを足すだけで、失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261225120000_create_review.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が原因をログに残す",
+            "evidence": [
+              {
+                "unit": "create-review-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "already-posted",
+            "expectation": "投稿済みかどうかは保存と同じ文の一意制約で確かめ、投稿済みなら何も保存しない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "second-post",
+            "expectation": "投稿したあとにもう一度呼んでも拒否され、レビューは増えない",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "create-review-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "レビューを保存できなければ、プレイ済みの保存に進まずエラーを返す",
+            "evidence": [
+              {
+                "case": "scenario-review-post-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "supabase/migrations/20261225120000_create_review.sql"
         }
       }
     ]

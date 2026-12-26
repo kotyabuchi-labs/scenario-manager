@@ -58,6 +58,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '完了' };
 
+export const Reviewed: Story = {
+  name: 'レビューを投稿済み',
+  args: { view: endedSessionViews.reviewed },
+};
+
+export const ReviewedMobile: Story = {
+  ...Reviewed,
+  name: 'レビューを投稿済み（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const ReviewUnavailable: Story = {
+  name: 'レビューを読み込めない',
+  args: { view: endedSessionViews.reviewUnavailable },
+};
+
 export const Cancelled: Story = {
   name: '中止',
   args: { view: endedSessionViews.cancelled },

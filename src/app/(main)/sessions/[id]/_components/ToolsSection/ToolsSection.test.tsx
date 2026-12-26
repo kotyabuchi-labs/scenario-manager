@@ -10,6 +10,7 @@ import { err, ok } from '@/types/result';
 
 import type { SessionLink } from '../../../interface';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({
   deleteLinkAction: vi.fn(),
   upsertLinkAction: vi.fn(),
@@ -26,6 +27,7 @@ const link = {
 } satisfies SessionLink;
 
 const managerProps = {
+  canViewLinks: true,
   userRole: 'manager',
   sessionId: link.sessionId,
 } as const;
@@ -171,4 +173,27 @@ describe('ToolsSection', () => {
     expect(alert.nextElementSibling).toContainElement(submit);
     expect(urlInput).toHaveValue(url);
   });
+});
+
+describe('会場・ツールのリンクの公開範囲', () => {
+  it(
+    'リンクを読めない利用者には、リンクの代わりに公開範囲を伝える',
+    { meta: { criteria: ['sessions.detail.links.non-member-hidden'] } },
+    () => {
+      render(
+        <ToolsSection
+          links={[]}
+          canViewLinks={false}
+          userRole="guest"
+          sessionId={link.sessionId}
+        />,
+      );
+      expect(
+        screen.getByText('リンクは参加が確定した人にだけ表示されます'),
+      ).toBeVisible();
+      expect(
+        screen.queryByText('リンクはまだ追加されていません'),
+      ).not.toBeInTheDocument();
+    },
+  );
 });

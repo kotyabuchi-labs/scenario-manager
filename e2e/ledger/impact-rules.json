@@ -12,11 +12,7 @@
         "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
         "function:src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx#ScenarioListPanel"
       ],
-      "caseIds": [],
-      "legacyPaths": [
-        { "kind": "directory", "path": "e2e/scenarios" },
-        { "kind": "file", "path": "e2e/auth/scenario-detail-actions.spec.ts" }
-      ]
+      "caseIds": []
     },
     {
       "id": "schedule",
@@ -32,11 +28,7 @@
         "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
         "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace/handleConfirm"
       ],
-      "caseIds": [],
-      "legacyPaths": [
-        { "kind": "file", "path": "e2e/auth/session-flow.spec.ts" },
-        { "kind": "file", "path": "e2e/auth/session-subpages.spec.ts" }
-      ]
+      "caseIds": []
     },
     {
       "id": "calendar",
@@ -56,8 +48,7 @@
       "targets": [
         "function:src/app/(main)/sessions/adapter.ts#getCalendarSessions"
       ],
-      "caseIds": [],
-      "legacyPaths": [{ "kind": "file", "path": "e2e/auth/home.spec.ts" }]
+      "caseIds": []
     },
     {
       "id": "sessions",
@@ -72,12 +63,6 @@
         "legacy-session-gm-actions",
         "legacy-session-create-redirect",
         "legacy-session-created-detail"
-      ],
-      "legacyPaths": [
-        { "kind": "directory", "path": "e2e/sessions" },
-        { "kind": "file", "path": "e2e/auth/sessions.spec.ts" },
-        { "kind": "file", "path": "e2e/auth/session-create.spec.ts" },
-        { "kind": "file", "path": "e2e/auth/session-lifecycle.spec.ts" }
       ]
     }
   ],
@@ -125,7 +110,7 @@
         { "kind": "directory", "path": "e2e/pages" },
         { "kind": "directory", "path": "src/__tests__/helpers" },
         { "kind": "file", "path": "playwright.fixture-check.config.ts" },
-        { "kind": "file", "path": "playwright.legacy-local.config.ts" }
+        { "kind": "file", "path": "playwright.shared-seed.config.ts" }
       ]
     },
     {

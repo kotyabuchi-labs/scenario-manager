@@ -17,14 +17,16 @@ export const useSystemMessages = () => {
 
 /**
  * システムメッセージを操作するためのフック（書き込み専用）
+ * 操作の結果を知らせるときは、操作の名前を operation に渡し、始めるときに clearOperation を呼ぶ。
+ * やり直したときに前の失敗が残らない（common.notice.retry-replaces）。
  * atom を購読しないため、メッセージ変更による再レンダリングが発生しない
  */
 export const useSystemMessageActions = () => {
   const dispatch = useSetAtom(systemMessageActionsAtom);
 
   const addMessage = useCallback(
-    (level: MessageLevel, message: string) => {
-      dispatch({ type: 'add', level, message });
+    (level: MessageLevel, message: string, operation?: string) => {
+      dispatch({ type: 'add', level, message, operation });
     },
     [dispatch],
   );
@@ -36,9 +38,12 @@ export const useSystemMessageActions = () => {
     [dispatch],
   );
 
-  const clearAll = useCallback(() => {
-    dispatch({ type: 'clear' });
-  }, [dispatch]);
+  const clearOperation = useCallback(
+    (operation: string) => {
+      dispatch({ type: 'removeByOperation', operation });
+    },
+    [dispatch],
+  );
 
-  return { addMessage, removeMessage, clearAll };
+  return { addMessage, removeMessage, clearOperation };
 };

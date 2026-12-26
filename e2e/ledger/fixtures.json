@@ -110,6 +110,10 @@
     "actors": []
   },
   {
+    "id": "session-member-changes-stories",
+    "actors": []
+  },
+  {
     "id": "session-detail-operation-stories",
     "actors": []
   },
@@ -152,6 +156,10 @@
   {
     "id": "user-detail-stories",
     "actors": []
+  },
+  {
+    "id": "session-journey",
+    "actors": ["creator-only", "applicant"]
   },
   {
     "id": "session-schedule-stories",

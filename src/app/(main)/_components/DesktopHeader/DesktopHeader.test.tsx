@@ -153,6 +153,18 @@ describe('DesktopHeader', () => {
     },
   );
 
+  it(
+    '編集の画面では「シナリオを登録」を出さない',
+    { meta: { criteria: ['scenarios.edit.entry.header-hidden'] } },
+    () => {
+      mockUseAuth.mockReturnValue(loggedInAuth);
+      mockPathname.mockReturnValue('/scenarios/example/edit');
+      renderHeader(<DesktopHeader />);
+      expect(screen.getByRole('banner')).toBeVisible();
+      expect(screen.queryByText('シナリオを登録')).toBeNull();
+    },
+  );
+
   it.each([
     '/feedback',
     '/feedback/example',

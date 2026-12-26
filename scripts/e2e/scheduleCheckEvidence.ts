@@ -12,6 +12,7 @@ import {
 import { APPLICATION_RESOURCE_KINDS } from './evidence/applicationResources';
 import { checkNotificationInboxJournal } from './evidence/notificationInboxJournal';
 import { checkScenarioCreateJournal } from './evidence/scenarioCreateJournal';
+import { checkSessionJourneyJournal } from './evidence/sessionJourneyJournal';
 import {
   FEEDBACK_ELEMENT_FIXTURE,
   FEEDBACK_ELEMENT_ROLES,
@@ -24,8 +25,17 @@ import {
   SCENARIO_CREATE_FIXTURE,
   SCENARIO_CREATE_ROLES,
 } from './scenarioCreateIsolatedPolicy';
-import { APPLICATION_SIGNED_OUT_CASE } from './scheduleCheckExpectations';
+import {
+  APPLICATION_SIGNED_OUT_CASE,
+  SCHEDULE_RESCHEDULE,
+  SCHEDULE_RESCHEDULE_COMPANION,
+} from './scheduleCheckExpectations';
 import { sessionDetailCase } from './sessionDetailIsolatedPolicy';
+import {
+  SESSION_JOURNEY_FIXTURE,
+  SESSION_JOURNEY_NEWCOMER_CASE,
+  SESSION_JOURNEY_ROLES,
+} from './sessionJourneyIsolatedPolicy';
 import { readTestTags } from './testTags';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -179,6 +189,7 @@ const checkFixture = (
   const isElement = expected.fixture === FEEDBACK_ELEMENT_FIXTURE;
   const isInbox = expected.fixture === NOTIFICATION_INBOX_FIXTURE;
   const isCreate = expected.fixture === SCENARIO_CREATE_FIXTURE;
+  const isJourney = expected.fixture === SESSION_JOURNEY_FIXTURE;
   const roles =
     expected.fixture === 'session-application'
       ? APPLICATION_ROLES
@@ -190,10 +201,12 @@ const checkFixture = (
             ? NOTIFICATION_INBOX_ROLES
             : isCreate
               ? SCENARIO_CREATE_ROLES
-              : ROLES;
-  // 投票・要素つきの投稿・通知の受け手・シナリオの登録の fixture は匿名の actor を作らない。
+              : isJourney
+                ? SESSION_JOURNEY_ROLES
+                : ROLES;
+  // 投票・要素つきの投稿・通知の受け手・シナリオの登録・通しの流れの fixture は匿名の actor を作らない。
   const actorKinds =
-    isFeedbackVote || isElement || isInbox || isCreate
+    isFeedbackVote || isElement || isInbox || isCreate || isJourney
       ? roles
       : ['anonymous', ...roles];
   if (
@@ -224,10 +237,15 @@ const checkFixture = (
       )
     )
       add('ACTOR_MAPPING_MISMATCH', subject);
-  for (const kind of ['auth-user', 'users'])
+  // 未登録から始めた人は、消した元の行と、画面から登録した行の2つを持つ
+  const isNewcomer = expected.caseId === SESSION_JOURNEY_NEWCOMER_CASE;
+  for (const [kind, count] of [
+    ['auth-user', roles.length],
+    ['users', roles.length + (isNewcomer ? 1 : 0)],
+  ] as const)
     if (
       journal.resources.filter(({ resource }) => resource.kind === kind)
-        .length !== roles.length
+        .length !== count
     )
       add('RESOURCE_COUNTS_MISMATCH', subject);
   const sessions = journal.resources.filter(
@@ -254,6 +272,16 @@ const checkFixture = (
     checkScenarioCreateJournal(
       {
         caseId: expected.caseId,
+        resources: journal.resources,
+      },
+      (code) => add(code, subject),
+    );
+  if (isJourney)
+    checkSessionJourneyJournal(
+      {
+        gm: creator?.appUserId,
+        player: authenticated.find(({ kind }) => kind === 'applicant'),
+        isNewcomer,
         resources: journal.resources,
       },
       (code) => add(code, subject),
@@ -359,6 +387,9 @@ const checkFixture = (
   const requiredActors = [
     expected.operator,
     ...(!isNil(expected.observer) ? [expected.observer] : []),
+    ...(expected.caseId === SCHEDULE_RESCHEDULE.caseId
+      ? [SCHEDULE_RESCHEDULE_COMPANION]
+      : []),
   ];
   if (
     used.length !== requiredActors.length ||

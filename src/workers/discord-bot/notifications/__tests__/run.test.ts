@@ -209,6 +209,7 @@ describe('runNotifications', () => {
           session_phase: 'PREPARATION',
           schedule_phase: 'CONFIRMED',
           keeper_id: 'u-gm',
+          rescheduled_at: null,
         },
       ]),
     );

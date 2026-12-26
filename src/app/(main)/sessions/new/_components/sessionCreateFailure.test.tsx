@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { mockUserSummaries } from '../../memberSearch/__mocks__/userSummaries';
 import {
   filledSessionValues,
   mockSystems,
-  mockUserSummaries,
 } from '../__mocks__/sessionFormMocks';
 import { createSession } from '../adapter';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
@@ -27,6 +27,7 @@ const { push, searchedUsers } = vi.hoisted(() => ({
 vi.mock('../adapter');
 vi.mock('../../../scenarios/adapter');
 vi.mock('@/lib/currentUser');
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
   revalidateSession: vi.fn(),
 }));
@@ -108,7 +109,7 @@ it(
         </JotaiProvider>,
       );
       await user.type(
-        screen.getByRole('combobox', { name: 'メンバーを招待' }),
+        screen.getByRole('combobox', { name: '参加者を追加' }),
         member.user_name,
       );
       await user.click(
@@ -118,7 +119,7 @@ it(
       );
       const invited = () =>
         screen.getByRole('button', {
-          name: `${member.nickname}さんの招待を外す`,
+          name: `${member.nickname}さんを外す`,
         });
       expect(invited()).toBeVisible();
       failOnce();

@@ -181,6 +181,11 @@ export const NotificationTypes = {
     label: '参加申請',
     category: 'session',
   },
+  APPLICATION_REJECTED: {
+    value: 'APPLICATION_REJECTED',
+    label: '参加申請',
+    category: 'session',
+  },
   PARTICIPANT_ADDED: {
     value: 'PARTICIPANT_ADDED',
     label: '参加者',
@@ -191,6 +196,11 @@ export const NotificationTypes = {
     label: '辞退',
     category: 'session',
   },
+  PARTICIPANT_REMOVED: {
+    value: 'PARTICIPANT_REMOVED',
+    label: '参加者',
+    category: 'session',
+  },
   KEEPER_REPLACED: {
     value: 'KEEPER_REPLACED',
     label: '参加者',
@@ -198,6 +208,11 @@ export const NotificationTypes = {
   },
   SCHEDULE_REQUESTED_ON_APPROVAL: {
     value: 'SCHEDULE_REQUESTED_ON_APPROVAL',
+    label: 'スケジュール',
+    category: 'session',
+  },
+  SCHEDULE_REQUESTED_ON_RESCHEDULE: {
+    value: 'SCHEDULE_REQUESTED_ON_RESCHEDULE',
     label: 'スケジュール',
     category: 'session',
   },

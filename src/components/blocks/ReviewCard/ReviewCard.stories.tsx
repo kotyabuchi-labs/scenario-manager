@@ -21,7 +21,23 @@ export const Scenario: Story = {
   name: 'シナリオ詳細',
   args: {
     ...reviewByAuthor,
-    header: { ...reviewByAuthor.header, onToggleHidden: fn() },
+    onToggleHidden: fn(),
+  },
+};
+
+export const Own: Story = {
+  name: 'シナリオ詳細（自分のレビュー）',
+  args: { ...reviewByAuthor, isOwn: true, onEdit: fn(), onDelete: fn() },
+};
+
+export const OwnFromSession: Story = {
+  name: '過去のセッション（自分のレビュー）',
+  args: {
+    ...reviewByAuthor,
+    header: { kind: 'own' },
+    isOwn: true,
+    onEdit: fn(),
+    onDelete: fn(),
   },
 };
 

@@ -58,9 +58,11 @@ export const endedHeader_link = css({
 export const companions_root = css({
   display: 'grid',
   gap: '3',
+  borderRadius: 'lg',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const companions_title = css({
+export const section_title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
@@ -71,6 +73,47 @@ export const companions_list = css({
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
   gap: '3',
   listStyle: 'none',
+});
+
+export const review_root = css({
+  display: 'grid',
+  gap: '3',
+  borderRadius: 'lg',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const review_form = css({
+  py: '5',
+  px: '5.5',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  '&[hidden]': { display: 'none' },
+});
+
+export const review_error = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  px: '3.5',
+  py: '3',
+  borderRadius: '2xl',
+  bg: 'bg.error',
+  color: 'error.text',
+  fontSize: 'sm',
+  '& > svg': { flexShrink: 0 },
+});
+
+export const review_actions = css({
+  display: 'flex',
+  justifyContent: 'end',
+  gap: '2.5',
+});
+
+export const review_unavailable = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  fontSize: 'sm',
+  color: 'text.secondary',
 });
 
 export const playedScenario_card = cx(
@@ -138,6 +181,6 @@ export const endedSkeleton_scenarioReviews = cx(
 export const endedSkeleton_statLabel = cx(statLabel, endedSkeleton_line);
 export const endedSkeleton_statNote = cx(statNote, endedSkeleton_line);
 export const endedSkeleton_companionsTitle = cx(
-  companions_title,
+  section_title,
   endedSkeleton_line,
 );

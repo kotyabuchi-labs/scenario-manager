@@ -23,25 +23,13 @@ updateは再抽出と保存を行い、解消済みの不足を取り除きま�
 
 updateで更新するファイル
 
-- `legacy-tests.generated.json` は、app の test（共有 seed で流す test）の目録です。
+- `test-registrations.generated.json` は、tag で case に結んだ test（profile を問わない）の登録目録です。tag の無い test は載らないので、静的ゲートが `UNTAGGED_TEST` で止めます。
 - `test-results/ledger/inventory.json` は、入口の抽出結果（目録）です。手元で ID を調べるためのもので、コミットしません。検査はこのファイルを読まず、毎回ソースから抽出します。
 - `pending-baseline.json`・`surface-pending.json` は、契約や UI 操作の不足・診断の基準です。
 - `criteria-pending/*.json` は、満たすテストがない active の criteria の不足基準です。要件定義書ごとに分かれます。
 - `common-criteria-pending.json` は、共通要件の入口ごとの不足基準です。判定と証拠は `common-criteria/*.json` に手で書きます（[書き方](../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
 app の test を変えたら、`pnpm e2e:ledger:update` で目録を更新します。目録だけを書き出す場合は`pnpm e2e:inventory`も使用できます。
-
-## 初回bootstrapのレビュー
-
-初期状態は不足110項目と未解決診断363項目、計473項目です。診断はowner・構文hash・同一構文の出現番号で識別し、行移動では増えません。同じ位置から始まる入れ子のcallを区別した結果、旧位置キーで統合されていた16件も保持しています。例外で消してはいません。
-
-初回PRでは全baseline、契約、legacy目録、抽出器の範囲をレビューします。比較baseにbaselineがないという理由だけではCIを通しません。レビュー後、リポジトリ管理者がActions変数`E2E_LEDGER_BOOTSTRAP_APPROVAL`へ次のJSONを設定します。秘密情報ではありません。
-
-```json
-{"base":"<PR eventのbase SHA>","head":"<レビュー済みhead SHA>","digest":"<pnpm e2e:ledger:checkがstatic-gate.jsonに出したbaselineDigest>"}
-```
-
-3値の完全一致が必要です。head・base・不足内容が変わったら再レビューします。取り込み後は変数を削除できます。通常変更ではGit objectのbase baselineと比較するため、この変数で不足増加を許可できません。base commitが取得できない場合は常に失敗します。workflow/checker自体の変更はコードレビューとbranch protectionの管理対象です。
 
 ## 契約・例外の変更理由
 

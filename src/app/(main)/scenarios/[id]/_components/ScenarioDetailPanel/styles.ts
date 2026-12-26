@@ -96,6 +96,14 @@ export const hero_system = css({
   overflowWrap: 'anywhere',
 });
 
+// 画像のスケルトンと同じ色だと重なって見えないため、バッジ側を少し濃くする
+export const hero_loadingSystem = css({
+  position: 'relative',
+  overflow: 'hidden',
+  borderRadius: 'lg-plus',
+  filter: '[brightness(0.93)]',
+});
+
 export const hero_heading = css({
   display: 'flex',
   flexDirection: 'column',
@@ -117,7 +125,7 @@ export const actions = css({
 export const actions_controls = css({
   display: 'flex',
   flexWrap: 'wrap',
-  // 2ペインの詳細（1440px 幅で本文 560px）でも、募集・お気に入り・プレイ済み・配布が1行に収まる間隔
+  // 2ペインの詳細（1440px 幅で本文 560px）でも、募集・お気に入り・プレイ済み・配布が1行に収まる間隔。編集が加わる登録者と運営では折り返す
   gap: '1.5',
 });
 

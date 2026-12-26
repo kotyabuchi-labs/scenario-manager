@@ -93,6 +93,7 @@ describe('移行後のUI不足', () => {
     const next = pending(unresolvedBinding, added);
     expect(() =>
       checkSurfacePending({
+        isSiteChanged: () => false,
         base: { migration, pending: pending(unresolvedBinding) },
         head: { migration, pending: next },
         current: next,
@@ -132,10 +133,16 @@ describe('移行後のUI不足', () => {
     const base = { migration, pending: pending(renderDiagnostic) };
     const resolved = { migration, pending: pending() };
     expect(() =>
-      checkSurfacePending({ base, head: resolved, current: resolved.pending }),
+      checkSurfacePending({
+        base,
+        head: resolved,
+        current: resolved.pending,
+        isSiteChanged: () => false,
+      }),
     ).not.toThrow();
     expect(() =>
       checkSurfacePending({
+        isSiteChanged: () => false,
         base: resolved,
         head: base,
         current: base.pending,
@@ -147,11 +154,17 @@ describe('移行後のUI不足', () => {
     const base = { migration, pending: pending(renderDiagnostic) };
     const next = pending(renderDiagnostic, unresolvedBinding);
     const head = { migration, pending: next };
-    expect(() => checkSurfacePending({ base, head, current: next })).toThrow(
-      SurfacePendingSubsetError,
-    );
     expect(() =>
       checkSurfacePending({
+        base,
+        head,
+        current: next,
+        isSiteChanged: () => false,
+      }),
+    ).toThrow(SurfacePendingSubsetError);
+    expect(() =>
+      checkSurfacePending({
+        isSiteChanged: () => false,
         base,
         head,
         current: next,
@@ -160,6 +173,7 @@ describe('移行後のUI不足', () => {
     ).toThrow(SurfacePendingSubsetError);
     expect(
       checkSurfacePending({
+        isSiteChanged: () => false,
         base,
         head,
         current: next,
@@ -172,6 +186,7 @@ describe('移行後のUI不足', () => {
     const base = { migration, pending: pending(renderDiagnostic) };
     expect(() =>
       checkSurfacePending({
+        isSiteChanged: () => false,
         base,
         head: { ...base, pending: pending() },
         current: base.pending,
@@ -179,6 +194,7 @@ describe('移行後のUI不足', () => {
     ).toThrow('保存UI不足');
     expect(() =>
       checkSurfacePending({
+        isSiteChanged: () => false,
         base,
         head: { ...base, migration: { ...migration, ruleDigest: digest('0') } },
         current: base.pending,

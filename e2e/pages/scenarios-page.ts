@@ -1,5 +1,7 @@
-import { legacyFilterTagName } from '../fixtures/fixtureSchema';
-import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
+import { expect } from '@playwright/test';
+
+import { sharedSeedFilterTagName } from '../fixtures/fixtureSchema';
+import { sharedSeedContextFromEnvironment } from '../fixtures/sharedSeedContext';
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -76,6 +78,18 @@ export class ScenariosPage extends BasePage {
 
   async goto(query = '') {
     await this.navigate(`/scenarios${query}`);
+  }
+
+  /** 開いている画面から、メニューのリンクで一覧へ移る */
+  async openFromMenu() {
+    await this.page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'シナリオ', exact: true })
+      .filter({ visible: true })
+      .click();
+    await expect(this.page).toHaveURL(
+      ({ pathname }) => pathname === '/scenarios',
+    );
   }
 
   /** 観測開始後に発生した検索 API リクエストの件数を取得する。 */
@@ -159,10 +173,10 @@ export class ScenariosPage extends BasePage {
 
   /** この実行が作成した絞り込みタグだけを指す。 */
   getOwnedTagFilter() {
-    const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+    const ownerTag = sharedSeedContextFromEnvironment()?.context.ownerTag;
     if (!ownerTag) throw new Error('絞り込みタグの所有設定がありません。');
 
-    const name = legacyFilterTagName(ownerTag);
+    const name = sharedSeedFilterTagName(ownerTag);
     const group = this.filters.getByRole('group', {
       name: 'タグ',
       exact: true,

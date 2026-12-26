@@ -8,6 +8,7 @@ import { BasicInfoSection } from './BasicInfoSection';
 
 import { err, ok } from '@/types/result';
 
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateBasicInfoAction: vi.fn() }));
 vi.mock('@/app/(main)/sessions/listQueries', () => ({
   markSessionListsDirty: vi.fn(),
@@ -45,6 +46,20 @@ describe('基本情報の公開範囲', () => {
       ),
     ).toBe(true);
   });
+
+  it(
+    '基本情報のシナリオ名がシナリオの詳細へのリンクになる',
+    { meta: { criteria: ['sessions.detail.view.basic-info-scenario-link'] } },
+    () => {
+      render(<BasicInfoSection session={mockSession} />);
+      expect(
+        screen.getByRole('link', { name: '深淵の呼び声' }),
+      ).toHaveAttribute(
+        'href',
+        `/scenarios/${mockSession.scenario?.scenarioId}`,
+      );
+    },
+  );
 
   it('参加上限が0なら制限なしと表示する', () => {
     render(

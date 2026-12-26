@@ -24,6 +24,7 @@ const session: SessionDetailView = {
   scheduleDate: '2026-12-13T14:00:00',
   scheduleTimeBlocks: [
     {
+      gameScheduleTimeBlockId: 'date-1',
       startAt: '2026-12-13T05:00:00Z',
       endAt: '2026-12-13T09:00:00Z',
     },

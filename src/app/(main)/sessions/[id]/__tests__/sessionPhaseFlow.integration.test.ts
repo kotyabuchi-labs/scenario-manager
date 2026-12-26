@@ -8,28 +8,14 @@ import {
   DETAIL_ACTIONS,
   sessionReader,
 } from '@/__tests__/helpers/sessionDetailIntegration';
-import { withSessions } from '@/__tests__/helpers/sessionsIntegration';
-
-const HALF_HOUR = 30 * 60_000;
-
-/** 今から数えて何枠目かで決めた開始時刻（30分刻み。0 は始まったばかり）から30分ずつの、確定した日程。 */
-const confirmedAt = (...slots: readonly [number, ...number[]]) => {
-  const current = Math.floor(Date.now() / HALF_HOUR);
-  const timeOf = (slot: number) =>
-    new Date((current + slot) * HALF_HOUR).toISOString();
-  return {
-    schedule_phase: 'CONFIRMED',
-    schedule_date: timeOf(slots[0]),
-    scheduleBlocks: slots.map((slot) => ({
-      start_at: timeOf(slot),
-      end_at: timeOf(slot + 1),
-    })),
-  } as const;
-};
+import {
+  confirmedAt,
+  withSessions,
+} from '@/__tests__/helpers/sessionsIntegration';
 
 describe.sequential('セッションのフェーズの進み方', () => {
   test(
-    '主催者の操作では、決まった順か中止にだけ変えられ、それ以外は受け付けない',
+    '主催者の操作では、決まった順・募集の再開・中止にだけ変えられ、それ以外は受け付けない',
     {
       meta: {
         ledger: {
@@ -49,6 +35,7 @@ describe.sequential('セッションのフェーズの進み方', () => {
       ] as const;
       const allowed = [
         { from: 'RECRUITING', to: 'PREPARATION' },
+        { from: 'PREPARATION', to: 'RECRUITING' },
         { from: 'PREPARATION', to: 'IN_PROGRESS' },
         { from: 'IN_PROGRESS', to: 'COMPLETED' },
         { from: 'RECRUITING', to: 'CANCELLED' },

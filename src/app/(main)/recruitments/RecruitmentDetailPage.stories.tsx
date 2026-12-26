@@ -1,5 +1,3 @@
-import { fn } from 'storybook/test';
-
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import {
   pagedRecruitmentFetcher,
@@ -74,8 +72,16 @@ export const MultipleDates: Story = {
       ...detailStories.args.session,
       scheduleDate: '2026-11-08T20:00:00',
       scheduleTimeBlocks: [
-        { startAt: '2026-11-08T11:00:00Z', endAt: '2026-11-08T14:00:00Z' },
-        { startAt: '2026-11-10T11:00:00Z', endAt: '2026-11-10T14:00:00Z' },
+        {
+          gameScheduleTimeBlockId: 'date-1',
+          startAt: '2026-11-08T11:00:00Z',
+          endAt: '2026-11-08T14:00:00Z',
+        },
+        {
+          gameScheduleTimeBlockId: 'date-2',
+          startAt: '2026-11-10T11:00:00Z',
+          endAt: '2026-11-10T14:00:00Z',
+        },
       ],
     },
   },
@@ -103,7 +109,7 @@ export const Failed: Story = {
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
-      retry={fn()}
+      retry={() => {}}
     />
   ),
 };

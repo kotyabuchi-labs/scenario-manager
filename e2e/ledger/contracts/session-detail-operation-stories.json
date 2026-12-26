@@ -650,7 +650,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:00a990d839b9f0a122a623c01619b5685014b816397ab0becbb437c41eb268ed",
+    "target": "surface:f80de4501d8bbd49bfafe7353ab3d1b68ffa07d7f676c5e670d26d9c90e61449",
     "classification": "support",
     "requirements": [
       {
@@ -676,7 +676,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:03f6f38368e0d688b233393b6b5e399c268ec94072975bb7b0a50f766ec0bf83",
+    "target": "surface:d60bd3aa06815613302513e382e830a26d78c584a4338c14672b6bf4e0b51804",
     "classification": "support",
     "requirements": [
       {
@@ -780,7 +780,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:767c2becb3b6c23be01ef2646af823368d9a3998aba40c8c75e40134a6ac528f",
+    "target": "surface:f0e4dfeb41234497923809efd26b0ad1bea2a8749deb97a21b5cf3a028c50af9",
     "classification": "support",
     "requirements": [
       {
@@ -1396,6 +1396,84 @@
             "project": "",
             "runtime": "storybook",
             "variant": "delete-link-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6af4dd3e3da4ab6358a16f63c884527d6ccf2925afb4f69c8da75bc94afb8f0b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオの検索に失敗するセッション詳細Storyで、基本情報の編集から開いたダイアログの「再試行」を押すと、失敗の表示が消えて候補が3件出る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scenario-search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9ed6b13e841c95a98a7c77d5025985f729e27f199728bcb57aec5e0e40c67571",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで完了したあとの案内の「レビューを書く」が、過去のセッションの詳細のレビューの節へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:433b0d92d3e667c02a5d1dbee7ab83e19cad800af6df49213a19e8b3f3cf9d6e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の開催中のセッション詳細Storyで、横の案内には完了の操作を出さない（案内のカードは主催者に出さず、完了は進行状況の欄からだけ行える）。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-detail-operations.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "in-progress-1920",
             "actorBindings": []
           }
         ]

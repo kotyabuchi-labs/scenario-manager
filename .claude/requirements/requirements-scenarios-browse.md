@@ -466,8 +466,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 取得に失敗したあとに「再試行」を押すと、失敗した取得（「もっと見る」の続きを含む）がもう一度行われ、成功すると結果が表示される
 - id: scenarios.browse.error.master-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 絞り込みに使うシステムまたはタグの一覧の取得に失敗すると、一覧の代わりに「データの取得に失敗しました」と「再試行」ボタンが表示される
+- id: scenarios.browse.error.master-failed-named
+  kind: behavior
+  status: planned
+  statement: 絞り込みに使うシステムまたはタグの一覧の取得に失敗すると、一覧の代わりに「システムとタグの一覧を取得できませんでした」と「再試行」ボタンが表示される
 - id: scenarios.browse.error.master-retry
   kind: behavior
   status: active

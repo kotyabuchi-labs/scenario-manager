@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
@@ -16,56 +16,36 @@ import {
 } from '@/components/elements/radio-group';
 import { ParticipantTypes } from '@/db/enum';
 
-import type { UserSummary } from '../../actions';
+import type { UserSummary } from '../../../memberSearch/actions';
 import type { SessionFormInput } from '../../schema';
-
-type MemberUserMap = Map<string, UserSummary>;
 
 type ParticipantsSectionProps = {
   id?: string;
+  /** 追加した人の表示の情報。入力の値は ID だけなので別に受け取る */
+  memberUsers: UserSummary[];
+  onMemberAdd: (user: UserSummary) => void;
 };
 
-const creatorRoleDescriptions = {
-  KEEPER: 'GMとして回す',
-  PLAYER: 'PLとして遊ぶ',
-  SPECTATOR: '見るだけ',
-} satisfies Record<keyof typeof ParticipantTypes, string>;
-
 const creatorRoleItems: RadioGroupItem[] = Object.values(ParticipantTypes).map(
-  ({ label, value }) => ({
-    label,
-    value,
-    description: creatorRoleDescriptions[value],
-  }),
+  ({ label, value }) => ({ label, value }),
 );
 
-export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
+export const ParticipantsSection = ({
+  id,
+  memberUsers,
+  onMemberAdd,
+}: ParticipantsSectionProps) => {
   const headingId = useId();
   const { control } = useFormContext<SessionFormInput>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'invitedMembers',
   });
-  const [memberUsers, setMemberUsers] = useState<MemberUserMap>(
-    () => new Map(),
-  );
 
   const handleMemberSelect = (user: UserSummary) => {
     if (fields.some((f) => f.userId === user.user_id)) return;
     append({ userId: user.user_id, participantType: 'PLAYER' });
-    setMemberUsers((prev) => new Map(prev).set(user.user_id, user));
-  };
-
-  const handleMemberRemove = (index: number) => {
-    const field = fields[index];
-    remove(index);
-    if (field) {
-      setMemberUsers((prev) => {
-        const next = new Map(prev);
-        next.delete(field.userId);
-        return next;
-      });
-    }
+    onMemberAdd(user);
   };
 
   return (
@@ -105,7 +85,9 @@ export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
       {fields.length > 0 ? (
         <ul className={styles.membersList}>
           {fields.map((field, index) => {
-            const user = memberUsers.get(field.userId);
+            const user = memberUsers.find(
+              ({ user_id }) => user_id === field.userId,
+            );
             if (isNil(user)) return null;
             return (
               <Controller
@@ -117,7 +99,7 @@ export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
                     user={user}
                     role={value ?? field.participantType}
                     onRoleChange={onChange}
-                    onRemove={() => handleMemberRemove(index)}
+                    onRemove={() => remove(index)}
                   />
                 )}
               />
@@ -126,7 +108,7 @@ export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
         </ul>
       ) : (
         <p className={styles.membersEmpty}>
-          メンバーを招待するとここに表示されます
+          追加した参加者がここに表示されます
         </p>
       )}
     </section>

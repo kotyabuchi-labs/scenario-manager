@@ -1,21 +1,20 @@
 import { isNil } from 'ramda';
 
-import { readCiSmokeReference } from './ciBootstrap';
 import { createCiCheckError } from './ciCheckFailure';
 import { ciWorkflowSchema } from './ciPartitionSchema';
+import { readCiSmokeReference } from './ciSmokeReference';
 import { ciSnapshotOptions } from './ciSnapshotOptions';
 import {
   assertCiStaticReport,
   type CiStaticBinding,
   type CiStaticReportOptions,
-  digestCiSurfaceHistory,
 } from './ciStaticReport';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { loadLedger } from './ledger';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
-import { legacyManifestSchema } from './legacy';
 import { ARTIFACTS } from './staticGate';
+import { testRegistrationsSchema } from './testRegistrations';
 import { resolveRevisions } from './trustedRevision';
 
 import { isDeepStrictEqual } from 'node:util';
@@ -40,24 +39,17 @@ export const readCiLedgers = async (
   binding: CiStaticBinding,
   options: CiStaticReportOptions,
 ) => {
-  const staticReport = assertCiStaticReport(
-    root,
-    rawStaticReport,
-    policy,
-    binding,
-    options,
-  );
-  const historyDigest = digestCiSurfaceHistory(staticReport);
+  assertCiStaticReport(root, rawStaticReport, policy, binding, options);
   return {
-    ...(isNil(historyDigest)
-      ? {}
-      : { surfaceMigrationHistoryDigest: historyDigest }),
     ledger: await loadLedger(root),
-    legacy: legacyManifestSchema.parse(
-      parseArtifact(readArtifact(root, ARTIFACTS.legacy), ARTIFACTS.legacy),
+    registrations: testRegistrationsSchema.parse(
+      parseArtifact(
+        readArtifact(root, ARTIFACTS.registrations),
+        ARTIFACTS.registrations,
+      ),
     ),
     ...(policy.event === 'pull_request'
-      ? { smokeReference: readCiSmokeReference(root, policy, staticReport) }
+      ? { smokeReference: readCiSmokeReference(root, policy) }
       : {}),
   };
 };

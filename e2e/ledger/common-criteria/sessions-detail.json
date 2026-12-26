@@ -691,14 +691,14 @@
     ]
   },
   {
-    "target": "surface:00a990d839b9f0a122a623c01619b5685014b816397ab0becbb437c41eb268ed",
+    "target": "surface:f80de4501d8bbd49bfafe7353ab3d1b68ffa07d7f676c5e670d26d9c90e61449",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/sessions/[id]/_components/ToolsSection/LinkItem.tsx"
     }
   },
   {
-    "target": "surface:03f6f38368e0d688b233393b6b5e399c268ec94072975bb7b0a50f766ec0bf83",
+    "target": "surface:d60bd3aa06815613302513e382e830a26d78c584a4338c14672b6bf4e0b51804",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -795,13 +795,6 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
-    }
-  },
-  {
-    "target": "surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
     }
   },
   {
@@ -1586,13 +1579,6 @@
     }
   },
   {
-    "target": "surface:6be5d641b058d56b433c120874e125b5ac828ece465bf22109bf476a0e900242",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailContent.tsx"
-    }
-  },
-  {
     "target": "surface:6cdcbfbf6aa05abfc7ad8fa9816834e4cd5872572cbd0f0997a8891d8b2e704a",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -1647,70 +1633,6 @@
         "notApplicable": {
           "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
           "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
-        }
-      },
-      {
-        "id": "common.error.safe-message",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "conditions": []
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "conditions": []
-      }
-    ]
-  },
-  {
-    "target": "surface:6ff9e15332d3937cc1c488945559301ca42839d452ab4789432f4cb02591b015",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "conditions": []
-      },
-      {
-        "id": "common.error.input-preserve",
-        "notApplicable": {
-          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.login-prompt",
-        "conditions": []
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "conditions": []
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "notApplicable": {
-          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-retry",
-        "notApplicable": {
-          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
-        }
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "notApplicable": {
-          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
         }
       },
       {
@@ -1937,7 +1859,7 @@
     }
   },
   {
-    "target": "surface:767c2becb3b6c23be01ef2646af823368d9a3998aba40c8c75e40134a6ac528f",
+    "target": "surface:f0e4dfeb41234497923809efd26b0ad1bea2a8749deb97a21b5cf3a028c50af9",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -3031,6 +2953,2260 @@
       {
         "id": "common.error.unregistered-prompt",
         "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "surface:9ed6b13e841c95a98a7c77d5025985f729e27f199728bcb57aec5e0e40c67571",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:433b0d92d3e667c02a5d1dbee7ab83e19cad800af6df49213a19e8b3f3cf9d6e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/CompleteSessionDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:bad4143e8a7d9719fed0e20c2242ff5bc2a09263a46cd2654e69926bbdcf50e0",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+    }
+  },
+  {
+    "target": "surface:6af4dd3e3da4ab6358a16f63c884527d6ccf2925afb4f69c8da75bc94afb8f0b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "シナリオの検索に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "シナリオの検索に失敗しても、検索欄に入れた文字が残り、「再試行」で同じ文字で検索する",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で検索に失敗すると、ログインの案内ではなく、検索できなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "検索し直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "検索し直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "シナリオの検索に失敗したとき、該当するシナリオが無いことを示す文は出ず、検索できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "検索できなかったことと「再試行」が出て、押すと失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことと時間をおいて再試行する案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "検索し直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、検索できなかったことに続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-detail-scenario-search-retry"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:fe4910ccac44156b1279a39f59988ee24bc166e25bea3f0baffd2d832cebba04",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": []
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": []
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態や入力中の値のみ。成功を確認した後に状態・表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": []
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RequestCharacterSheetsButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": []
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#addParticipantAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "終了したセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-add-ended",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "no-seat",
+            "expectation": "席を減らせなければ、参加者も増えない",
+            "evidence": [
+              {
+                "case": "session-add-seats",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、参加者を加える関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-viewer"
+              },
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "case": "session-add-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加の追加と席・通知の更新を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か参加者を加える関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、参加者を加える関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "case": "session-add-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "セッションの状態は、変更と同じDBの関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-add-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に参加している人をもう一度加えても、参加も通知も増えない",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-manager-check"
+              },
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときと結果を読めないときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-in",
+            "expectation": "確定か申請中の人を加えようとすると、成功ではなく、既に参加か申請をしていることを返す",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#removeParticipantAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "終了したセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-remove-ended",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、参加も外れない",
+            "evidence": [
+              {
+                "case": "session-remove-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、参加者を外す関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-viewer"
+              },
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "case": "session-remove-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加を辞退済みにする更新と通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か参加者を外す関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、参加者を外す関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "case": "session-remove-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "セッションの状態は、変更と同じDBの関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-remove-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "外したあとでもう一度実行しても、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-manager-check"
+              },
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときと結果を読めないときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-left",
+            "expectation": "既に外れた人を外そうとすると、成功ではなく読み込み直しの案内を返す",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:add_session_participant",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "no-seat",
+            "expectation": "席を減らせなければ、参加者も増えない",
+            "evidence": [
+              {
+                "case": "session-add-seats",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、参加を変えない",
+            "evidence": [
+              {
+                "case": "session-add-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加の追加と席・通知の更新を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "add-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-add-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に参加している人をもう一度加えても、参加も通知も増えない",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "add-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "席を減らせなければ、参加者も増えない。成功を示す値ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-add-seats",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-in",
+            "expectation": "確定か申請中の人にはALREADY_PARTICIPANTを返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-add-existing",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:remove_session_participant",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、参加も外れない",
+            "evidence": [
+              {
+                "case": "session-remove-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、参加を変えない",
+            "evidence": [
+              {
+                "case": "session-remove-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加を辞退済みにする更新と通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261225141000_change_session_members.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "remove-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、終了していれば参加を変えない",
+            "evidence": [
+              {
+                "case": "session-remove-ended",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "外したあとでもう一度実行しても、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "remove-session-participant-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "通知を作れなければ、参加も外れない。成功を示す値ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-remove-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-left",
+            "expectation": "対象の確定した参加者がいなければfalseを返し、呼び出し元が失敗として扱う",
+            "evidence": [
+              {
+                "case": "session-remove-participant",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#rescheduleSessionAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "完了・中止のセッションと日程が確定していないセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、日程もフェーズも変わらない",
+            "evidence": [
+              {
+                "case": "session-reschedule-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-reschedule-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、再調整の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-viewer"
+              },
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "case": "session-reschedule-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "日程の削除・フェーズの更新・通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261226101000_reschedule_session.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か再調整の関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、再調整の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "case": "session-reschedule-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "セッションの状態は、変更と同じDBの関数の中で確かめ、受け付けられなければ日程を変えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に調整中に戻ったセッションでもう一度実行しても、受け付けず、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-confirmed",
+            "expectation": "取り消す日程が確定していなければ、成功ではなく今の状態ではできないことを返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:reschedule_session",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、日程もフェーズも変わらない",
+            "evidence": [
+              {
+                "case": "session-reschedule-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261226101000_reschedule_session.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、日程を変えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "日程の削除・フェーズの更新・通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261226101000_reschedule_session.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "reschedule-session-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、受け付けられなければ日程を変えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に調整中に戻ったセッションでもう一度実行しても、受け付けず、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "reschedule-session-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "通知を作れなければ、日程もフェーズも変わらない。成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-confirmed",
+            "expectation": "取り消す日程が確定していなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:6e358a4ff9b3e61978cc194ef5ae8de3d67f9af0497d3cce99fffe51b4135514",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:9d9f7e0193addfbfab25fbaecba349ffc78fcc2813d1c51e17917712fd752e36",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:3f0419a8dff39ef6cf7db7b9ed4cefe88f35a07f663c62e1183d953f326a332b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:f60dad8b8015d65a337a07f917380a7383563ec90d403921de9caaf0876e9f7f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:eab2cdd06ec9681517f9742829f41ee53d0a5d8a24f3dc286a8243c8db861056",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "参加者を外す操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "参加者を外す操作に失敗しても、ダイアログは開いたまま、入力が残る",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/RemoveParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して参加者を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-remove-participant-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:c3eaafaba0313c9e5ed74010e5c3d01c6fbbe3d5d96fe2f9be6bbd5a518813fb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:307196d4d22fdc9271178ebef021c39cecd8c75233e0368d3feffcb0be33b310",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:7c12e76fc96b0b79e78f3a312ef1cf337218d07a5750ab9538abf93557fb5c23",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:69644dba88e4450d8323caa356f14c5cdd74e92ef8face8aaf9019b58541a08d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "募集を再開する操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-reopen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンによる固定の更新で、入力フォームの送信を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-reopen-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-reopen-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して募集中になったかを確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-reopen-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:f5e5011ead76acc93c4dd67bd780b360946de07ef0f98dbf73ddaaf7f32c93a6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:23f966e079523d56464e5e43471b5ecbeb5f13ae328dd8b22ca535431080e13c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:faafb4095fac35022a663ed8420b6784556928b1f4fcbaba0d715cf144a140b7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:8ef1a1e458ce730482622f554b2cc47b038e9b432f30293341526f1dacf5e94a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンによる固定の更新で、入力フォームの送信を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:48997bcc87a7d0a3b8bf26bf33c851a5a3492fb083883ba64a8dd19601670865",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:594a7fa3a9e9ab045a861e1e83c1f4f1c3a8b4eaf0a657fa6ac724f38f96e326",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:8856a5b4bd9052cfbf007cb77c747d7c2cd1c9b752733d23312f35961881ccab",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "利用者の検索に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "検索に失敗しても、検索欄に入れた文字が残り、「再試行」で同じ文字で検索する",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で検索に失敗すると、ログインの案内ではなく、検索できなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "検索に失敗したとき、「一致する利用者がいません」は出ず、検索できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "検索できなかったことと「再試行」が出て、押すと失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "語を変えた検索で、前の語の候補は今の語の結果ではないので残さない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、検索できなかったことと時間をおいて試す案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/components/elements/input/input.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、検索できなかったことに続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:036a7a3b066cb03fc1b1cf5a7d09db8fdb7b39b1e9c1b22af98ed87b1bb5e2a5",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/MemberCandidates.tsx"
+    }
+  },
+  {
+    "target": "surface:8f71fd8e58bf7d78bbe2a9c5fc2e7e5f7d24761dcf4b1908f52e422f1c818fcf",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:b551144626e2e2fd3f4c5a16b0f51c5c5732855f234740ef42f902e96ec2f7d0",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:c9319fd5fbd0b34afd97fc85945d1c1d8b1bddf356dcccf7a26175e189744e97",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "追加の操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "追加の操作に失敗しても、ダイアログは開いたまま、入力が残る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/AddParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-add-participant-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/AddParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/AddParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/AddParticipantDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-add-participant-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して参加者を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:5256a7d70e62623f0d0074605e7278babf60dede22a258b98328a84e94c8665f",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "利用者の検索に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "検索に失敗しても、検索欄に入れた文字が残り、「再試行」で同じ文字で検索する",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で検索に失敗すると、ログインの案内ではなく、検索できなかったことと「再試行」が出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "検索に失敗したとき、「一致する利用者がいません」は出ず、検索できなかったことが出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "検索できなかったことと「再試行」が出て、押すと失敗の表示が消えて候補が出る",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗の表示から検索し直す操作で、押す時点では残すべき候補が出ていない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "search-failed",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、検索できなかったことと時間をおいて試す案内だけを出す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得中心の操作に保存・更新の副作用はない",
+          "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、検索できなかったことに続けて、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "session-add-participant-search-retry"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:dfa88017504d2b6ab7401e5e0c2998241def79c874c5c798822d868f7ba76a88",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:7c5bc326b484aadbd24379e71ff687ca979a88756a5fc3d016672ed5485f3043",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:80e157859f33023f7084b7b11d7efe838b3e23a7c728b64b9bb8f660bd78a088",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:343c7128128a522150593b4de111e54977e872098f87c4c52e36dc82813dc8be",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:7b74b4adcbc45549ada3a7888b63f7bb32f226bdf7e880a50feadd06fe3035a9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "日程の再調整を始める操作に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-reschedule-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "日程の再調整を始める操作に失敗しても、ダイアログは開いたまま、入力が残る",
+            "evidence": [
+              {
+                "unit": "session-reschedule-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/sessionActionsModel.ts"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで閉じることも送り直すこともできず、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-reschedule-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして日程を確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-reschedule-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/sessionActionsModel.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:bd4ebe376c5603f79536a0a7d6cb70e25c04badc1d33163669489d9a44d70472",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:061e71849ae8a98c5639171eddfa359ebdc0c824760bce4cdd215923ccd7472c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:55a638a583ad8d5d6cdb156b888aa930767a6be6fbd4745ef13d757491f37542",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:f0c0a8c36a02b59009dea1717186b096088e75f180fc66a38ddbb70f647fcd92",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/RescheduleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:671194a0211d4eabe2f2fec8c67c56f8cab583c2d24052f4c03e20837430d2dc",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンによる固定の更新で、入力フォームの送信を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/SessionActions.tsx"
+        }
       }
     ]
   }

@@ -9,7 +9,7 @@
 | `contracts/*.json` | 手書き | 入口ごとに、確かめる観点・期待・実行条件 |
 | `scenarios/*.json` | 手書き | caseごとに、どの入口のどの観点を、どの実行条件で確かめるか |
 | spec の `tag` | 手書き | `@case:` `@variant:` `@binding:` で test を case に結ぶ |
-| `legacy-tests.generated.json` | 自動 | app の test の本文 fingerprint |
+| `test-registrations.generated.json` | 自動 | tag で case に結んだ test の登録と本文 fingerprint（profile を問わない） |
 | `migrations.json` | 手書き | 契約・case・criteria を縮めた理由 |
 | `pending-baseline.json` / `surface-pending.json` | 自動 | 既にある不足。増やすとゲートで止まる |
 | `criteria-pending/*.json` | 自動（`pnpm e2e:ledger:update`） | 要件定義書ごとに、満たすテストがない active の criteria の ID |
@@ -37,7 +37,7 @@
 
 | profile | 設定 | project | runtime | 使う場面 |
 | --- | --- | --- | --- | --- |
-| `app` | `playwright.legacy-local.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
+| `app` | `playwright.shared-seed.config.ts`（`e2e/`、`isolated` を除く） | `chromium` `mobile-chrome`、ログイン済みは `chromium-auth` `mobile-chrome-auth`（`e2e/auth/`） | `next-production` | 共有の seed で足りる表示・遷移 |
 | `isolated` | `playwright.isolated.config.ts`（`e2e/isolated/`） | `chromium` `mobile-chrome` | `next-production` | 自分専用のデータを作って変更・権限を確かめる |
 | `storybook` | `.storybook/playwright.config.ts` | `""`（空文字） | `storybook` | 部品・ページの状態の見た目と操作 |
 | `integration` | `vitest.integration.verified.config.ts` | `integration` | `vitest-node` | Action・RPC を DB 付きで直接呼ぶ |
@@ -75,7 +75,7 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 | `operator` | 確かめる操作を行う利用者。integration と isolated の case には必ず1人いる |
 | `co-operator` | operator のほかに、同じテストの中で操作する利用者（同じ日の2回目、同時の呼び出し、前提を変える操作） |
 | `observer` | 操作せず、operator の操作の結果が自分の画面にも出ることを確かめる利用者 |
-| `visitor` | 操作も確認もせず、公開ページを開くだけの利用者（旧 app の表示の確認） |
+| `visitor` | 操作も確認もせず、公開ページを開くだけの利用者（app の profile の表示の確認） |
 | `claimed-actor` | RPC の引数で「この利用者として操作する」と名乗られる利用者。operator と違えば拒否されることを確かめる |
 
 テストの helper（`withNotificationIntegrationFixture` などの bindings）も同じ組を `{ role, actor }` と書く。通知の統合テストで2人以上が操作するときは、`scripts/e2e/notificationIntegrationPolicy.ts` の表にも同じ組を書く。
@@ -163,6 +163,7 @@ for (const b of s.bindings) {
 
 - `checks` の各行は、契約の要件と target・aspect・実行条件が一致すること（`UNEXPECTED_CHECK`）。
 - 契約の各要件の実行条件は、どれかの case の `checks` で確かめること。足りないとその要件が不足になる。
+- 長い通しのシナリオには `"selection": "full-only"` を付け、develop 向けの PR では流さず後の全件に回す（[選び方](e2e-selection.md)）。短い case には付けない。
 - テストを書く前に台帳だけ足すときは `status: "planned"`。test を結んだら `implemented` に変える（`planned` に test があると `PLANNED_HAS_REGISTRATION`）。
 
 ### 4. spec に tag を付ける
@@ -200,17 +201,17 @@ pnpm e2e:ledger:check --base <比較元のSHA>
 
 | profile | コマンド |
 | --- | --- |
-| app | `pnpm test:e2e:legacy:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
+| app | `pnpm test:e2e:shared-seed:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
 | storybook | `pnpm test:storybook <spec> --output <別フォルダー>` |
 | isolated・integration | 専用DBが要る。`pnpm e2e:verify:changed --base <比較元> --no-shadow` で変更に関係するcaseだけを流す（Dockerとローカルの Supabase CLI が必要） |
 
 ## 手順2: 既にある app の test を直す・消す
 
-app の test は、すべて case に tag で結ぶ。runner は目録（`legacy-tests.generated.json`）の登録をそのまま選び、選んだ登録がすべて素の成功（skip・fixme・失敗を期待する印なし）で終わったかを照合する。
+app の test は、すべて case に tag で結ぶ。runner は登録目録（`test-registrations.generated.json`）の app の登録をそのまま選び、選んだ登録がすべて素の成功（skip・fixme・失敗を期待する印なし）で終わったかを照合する。
 
 | したいこと | 出るコード | やること |
 | --- | --- | --- |
-| tag の無い test を足す | `UNTAGGED_APP_TEST` | 足さない。case を作って tag を付ける（手順1） |
+| tag の無い test を足す（storybook・isolated も同じ） | `UNTAGGED_TEST` | 足さない。case を作って tag を付ける（手順1） |
 | test に skip・fixme・`test.fail` を付ける | `SKIPPED_APP_TEST` | 付けない。直すか、test を消して契約・case の実行条件を外す |
 | tag 付きの test の本文を直す | `STALE_ARTIFACT` | `pnpm e2e:ledger:update` で目録を更新する |
 | tag 付きの test を消す・別の variant に結び直す | `MISSING_REGISTRATION`、`MISSING_POLICY_MIGRATION` | 契約・case の実行条件を合わせ、外した実行条件の理由を手順3の `policy` に書く |
@@ -375,7 +376,7 @@ it(
 
 | コード | 原因 | 直し方 |
 | --- | --- | --- |
-| `STALE_ARTIFACT` | `legacy-tests.generated.json` が今の app の test と合わない | `pnpm e2e:ledger:update` |
+| `STALE_ARTIFACT` | `test-registrations.generated.json` が今の test と合わない | `pnpm e2e:ledger:update` |
 | `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の契約不足が比較元より増えた（source-diagnostic の追加は承認で通る） | 増えた入口に契約とテストを足す |
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
@@ -405,7 +406,7 @@ it(
 | `UNKNOWN_CASE_BINDING` | tag の case・binding が台帳に無い | `caseId`・`testBindings` を合わせる |
 | `AMBIGUOUS_EXECUTION` | profile・project・variant で実行条件が1つに決まらない | variant を分けるか、実行条件を足す |
 | `DUPLICATE_REGISTRATION` | 同じ test・binding が重複 | tag を直す |
-| `UNTAGGED_APP_TEST` | case の tag が無い app の test がある | 手順1。case を作って tag を付ける |
+| `UNTAGGED_TEST` | case の tag が無い test がある（app・storybook・isolated のどれでも） | 手順1。case を作って tag を付ける |
 | `SKIPPED_APP_TEST` | app の test に skip・fixme・失敗を期待する印がある | 手順2 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION`・`DUPLICATE_POLICY_MIGRATION` | 縮めた理由が無い・余っている・重複している | 手順3、または「active の criteria を下げる・消す」。対応する delta ごとに記録を1件にする |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |

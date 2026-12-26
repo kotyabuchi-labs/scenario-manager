@@ -2,7 +2,7 @@ import {
   AuthRetryableFetchError,
   AuthSessionMissingError,
 } from '@supabase/supabase-js';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,6 +14,7 @@ import ProfilePage, { metadata } from './page';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { logout } from '@/app/(auth)/logout/actions';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { getCurrentUser } from '@/db/currentUser';
 import * as supabaseServer from '@/lib/supabase/server';
@@ -22,6 +23,14 @@ import { err, ok } from '@/types/result';
 import type { ReactNode } from 'react';
 import type { UserRow } from '@/db/helpers';
 
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: '01HUSER0000000000000000001' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('@/db/currentUser');
 vi.mock('./actions', () => ({
   updateProfile: vi.fn(),
@@ -87,10 +96,10 @@ const openPage = async ({
       : ok({ ...userRow, ...user }),
   );
   const loadRoute = async (): Promise<ReactNode> => (
-    <>
+    <AuthPromptProvider>
       {await ProfilePage()}
       <SystemMessage />
-    </>
+    </AuthPromptProvider>
   );
   await renderRoute(loadRoute, ErrorPage);
   return userEvent.setup();
@@ -169,8 +178,8 @@ describe('プロフィール設定を開く', () => {
   );
 
   it(
-    'プロフィール画像は Discord のアイコンで、変える欄は無く、Discord 側で変える案内がある',
-    { meta: { criteria: ['profile.view.avatar-from-discord'] } },
+    'プロフィール画像は Discord のアイコンで、変える欄は無く、Discord のアイコンを使う案内がある',
+    { meta: { criteria: ['profile.view.avatar-discord-icon'] } },
     async () => {
       await openPage();
 
@@ -179,7 +188,11 @@ describe('プロフィール設定を開く', () => {
           .getByRole('img', { name: 'あかねのプロフィール画像' })
           .getAttribute('src'),
       ).toContain(encodeURIComponent('/api/avatars/akane.webp'));
-      expect(preview().getByText(/Discord 側で変更してください/)).toBeVisible();
+      expect(
+        preview().getByText(
+          /プロフィール画像には Discord のアイコンが表示されます/,
+        ),
+      ).toBeVisible();
       expect(document.querySelector('input[type="file"]')).toBeNull();
       expect(
         form()
@@ -233,13 +246,16 @@ describe('アカウントの欄', () => {
         await screen.findByText(/^ログアウトに失敗しました/),
       ).toBeVisible();
       expect(nickname()).toHaveValue('あかね');
-      vi.mocked(logout).mockRejectedValue(new Error('Failed to fetch'));
+      const retry = Promise.withResolvers<never>();
+      vi.mocked(logout).mockReturnValue(retry.promise);
       await user.click(button);
       await waitFor(() =>
-        expect(screen.getAllByText(/^ログアウトに失敗しました/)).toHaveLength(
-          2,
-        ),
+        expect(screen.queryByText(/^ログアウトに失敗しました/)).toBeNull(),
       );
+      await act(async () => retry.reject(new Error('Failed to fetch')));
+      expect(
+        await screen.findByText(/^ログアウトに失敗しました/),
+      ).toBeVisible();
       expect(logout).toHaveBeenCalledTimes(2);
     },
   );
@@ -520,7 +536,7 @@ describe('更新', () => {
 
   it(
     '使われているユーザーIDなら、そのことを表示し、直してもう一度更新できる',
-    { meta: { criteria: ['profile.input.user-name-taken'] } },
+    { meta: { criteria: ['profile.input.user-name-taken-field'] } },
     () =>
       expectRetryAfter(
         () =>
@@ -557,15 +573,57 @@ describe('更新', () => {
       'プロフィールの更新に失敗しました',
     ));
 
-  it('ログインが切れていて失敗すると、理由も表示する', () =>
+  it(
+    'ログインが切れていたら案内を開き、ログインし直すと入力が戻って更新できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+        ],
+      },
+    },
+    async () => {
+      vi.mocked(updateProfile).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const user = await openPage();
+      await user.clear(nickname());
+      await user.type(nickname(), 'ゆず');
+      await user.click(save());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、プロフィールを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(nickname()).toHaveValue('ゆず');
+
+      cleanup();
+      await openPage();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(nickname()).toHaveValue('ゆず');
+      expect(status()).toHaveTextContent('未保存の変更があります');
+      vi.mocked(updateProfile).mockResolvedValueOnce(ok(undefined));
+      await user.click(save());
+      await waitFor(() =>
+        expect(status()).toHaveTextContent('プロフィールを更新しました'),
+      );
+    },
+  );
+
+  it('利用者を確認できずに失敗すると、理由も表示する', () =>
     expectRetryAfter(
       () =>
-        vi
-          .mocked(updateProfile)
-          .mockResolvedValue(
-            err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-          ),
-      'プロフィールの更新に失敗しました。ログインが必要です',
+        vi.mocked(updateProfile).mockResolvedValue(
+          err({
+            reason: 'unavailable',
+            message: '利用者を確認できませんでした',
+          }),
+        ),
+      'プロフィールの更新に失敗しました。利用者を確認できませんでした',
     ));
 
   it(

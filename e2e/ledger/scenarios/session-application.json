@@ -273,7 +273,7 @@
             "layer": "browser"
           },
           {
-            "target": "surface:0db9dc7b3c469c61dc71761a1b0fb7a58390f996cdb2cbc76787e1636beee5cd",
+            "target": "surface:bad4143e8a7d9719fed0e20c2242ff5bc2a09263a46cd2654e69926bbdcf50e0",
             "aspect": "render",
             "layer": "browser"
           }
@@ -320,7 +320,7 @@
       },
       {
         "caseId": "session-application-signed-out",
-        "title": "ログインが切れてから申請を送ると、理由がダイアログに出て、申請は作られない",
+        "title": "ログインが切れてから申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る",
         "status": "implemented",
         "layer": "browser",
         "fixture": "session-application",

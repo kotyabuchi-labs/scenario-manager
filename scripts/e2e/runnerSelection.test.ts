@@ -7,6 +7,7 @@ import {
   integrationRuntimeFiles,
   VERIFIED_INTEGRATION_FILES_ENV,
 } from './integrationVerifiedFiles';
+import { resolvePackageEntry } from './packageEntry';
 import { playwrightSourceMapOptions } from './playwrightSourceMaps';
 import { preflightPlaywrightSelection } from './preflightPlaywrightSelection';
 import {
@@ -380,11 +381,9 @@ test('first', ${meta}, () => { throw Error('unselected body ran'); });`,
 import { integrationRuntimeFiles } from ${importPath('integrationVerifiedFiles.ts')};
 import { escapeTestPathForGlob } from ${importPath('testClassification.ts')};
 export default defineConfig({ test:{ include:integrationRuntimeFiles(process.cwd(), process.env).map(escapeTestPathForGlob),
-  pool:'forks', maxWorkers:1, minWorkers:1, fileParallelism:false, passWithNoTests:false } });`,
+  pool:'forks', maxWorkers:1, fileParallelism:false, passWithNoTests:false } });`,
     );
-    const cli = createRequire(join(root, 'package.json')).resolve(
-      'vitest/vitest.mjs',
-    );
+    const cli = resolvePackageEntry(root, 'vitest/vitest.mjs');
     await command(
       process.execPath,
       [cli, 'run', '--config', 'vitest.config.ts'],

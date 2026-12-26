@@ -1,5 +1,5 @@
 import { isNil } from 'ramda';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { answerDiscordDm } from '../actions';
 
@@ -11,6 +11,7 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { withOutage } from '@/__tests__/helpers/withOutage';
 
 import type {
   NotificationIntegrationFixture,
@@ -70,29 +71,6 @@ const answerAs = (
   withIntegrationRequest(fixture.actors[kind], fixture.journal.ownerTag, () =>
     answerDiscordDm({ viewerId: appUserId(fixture, viewer), enabled }),
   );
-
-/** 操作の間だけ、path を含む通信を障害にする。障害に当たらなければ、確かめたことにしない。 */
-const withOutage = async <T>(path: string, operation: () => Promise<T>) => {
-  const { fetch } = globalThis;
-  let outages = 0;
-  const spy = vi
-    .spyOn(globalThis, 'fetch')
-    .mockImplementation((input, init) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (!url.includes(path)) return fetch(input, init);
-      outages += 1;
-      return Promise.resolve(
-        Response.json({ message: 'down' }, { status: 500 }),
-      );
-    });
-  try {
-    const result = await operation();
-    expect(outages).toBeGreaterThan(0);
-    return result;
-  } finally {
-    spy.mockRestore();
-  }
-};
 
 /** 操作の間だけ、本人の行をほかの認証の利用者のものにして、登録の無いログインを作る。 */
 const withoutRegistration = async <T>(

@@ -29,7 +29,7 @@ gh run list --workflow test.yml --event workflow_dispatch --branch develop --sta
 |---|---|
 | 含まれる PR | `git log --merges --format='%s%n%b' origin/main..<SHA>` の `Merge pull request #…` |
 | main だけにある変更 | `git merge-tree --write-tree origin/main <SHA>` の結果が `git rev-parse '<SHA>^{tree}'` と同じか。違う・コンフリクトするなら hotfix の戻し忘れなので、main を develop に取り込む PR（「hotfix を出す」の5）を入れて全件を通すまで止まる |
-| マイグレーション | `git diff --name-status origin/main <SHA> -- supabase/migrations`。本番に適用済みかは `npx supabase migration list` で確かめる |
+| マイグレーション | `git diff --name-status origin/main <SHA> -- supabase/migrations`。本番に適用済みかは `npx supabase@2.75.0 migration list` で確かめる（つながらない環境では MCP の `list_migrations` と比べる） |
 | Discord Bot | `git diff --stat origin/main <SHA> -- src/workers/discord-bot` に差分があれば Bot のデプロイが要る。Bot が import する `src/` の変更も見る |
 | CI の変更 | `git diff --stat origin/main <SHA> -- .github`。`Release gate` は PR 側の内容で動くので、検査を弱める変更が無いかを読む |
 | 環境変数・secrets | `git diff origin/main <SHA> -- wrangler.jsonc .github/workflows/deploy-cloudflare.yml` と、`git diff origin/main <SHA> -- src` で増えた `process.env.` |
@@ -37,7 +37,7 @@ gh run list --workflow test.yml --event workflow_dispatch --branch develop --sta
 マイグレーションは、**今の本番のコードが、適用したあとの DB でも動くか**を1件ずつ読んで判断する。
 
 - 動く（テーブル・列・関数を足すだけ。または、前のリリースで使わなくなったものを消す）: main へのマージの前に適用する。
-- 動かない（今の本番が使っているものを消す・名前を変える・権限を外す）: 使わなくなるリリースと消すリリースの2回に分ける。`db push` は未適用の分をまとめて適用し、一部だけは選べないので、消すマイグレーションは次のリリースまで develop に入れない。もう入っていて分けられないときは、メンテナンス枠を取るかをユーザーに決めてもらう。
+- 動かない（今の本番が使っているものを消す・名前を変える・権限を外す）: 使わなくなるリリースと消すリリースの2回に分ける。まとめて適用するのが前提なので、消すマイグレーションは次のリリースまで develop に入れない。もう入っていて分けられないときは、メンテナンス枠を取るかをユーザーに決めてもらう。
 
 ## Step 3. PR を作る
 
@@ -59,10 +59,34 @@ job `Release gate` が通るのを待つ。リリースのブランチにはコ�
 
 次を1つの表にして見せ、進めてよいかを聞く: 適用するマイグレーション、マージ、Bot のデプロイ。承認された分だけを、この順で行う。
 
-1. マイグレーションの適用。`supabase link` 済みで変更の無い作業ツリーを `git switch --detach <SHA>` で出すコミットに合わせる（develop のまま適用すると、まだ出さないものまで入る）。`npx supabase db push --dry-run` の一覧が承認されたものと同じことを確かめ、`npx supabase db push` で適用する。`/supabase-migrate` は型の作り直しまで行うので使わない
+1. マイグレーションの適用。`supabase link` 済みで変更の無い作業ツリーを `git switch --detach <SHA>` で出すコミットに合わせる（develop のまま適用すると、まだ出さないものまで入る）。適用の仕方は、下の「マイグレーションを適用する」に従う。`/supabase-migrate` は型の作り直しまで行うので使わない
 2. main へのマージ（Merge commit）。**直前に必ず `Release gate` を流し直し、通ってからマージする。** main が進んでも検査は自動では流れず、前の成功が残る
 3. `Deploy to Cloudflare Pages` の run が終わるのを待つ。主な画面が開くことは、この run の最後に確かめる
 4. Bot のデプロイ。main で Deploy Discord Bot を手動で起動する（`gh workflow run deploy-discord-bot.yml --ref main`）。Bot が使う DB の変更を先に適用しておく
+
+### マイグレーションを適用する
+
+本番の適用の記録（`supabase_migrations.schema_migrations`）の番号は、必ずファイルの番号と同じにする。ずれると `db push` が止まり、直し方を誤ると適用済みのものがもう一度流れる（#243）。**MCP の `apply_migration` は、ファイルの番号でなく適用した時刻を記録するので、本番に使わない。**
+
+CLI が本番につながるとき:
+
+1. `npx supabase@2.75.0 db push --dry-run` の一覧が、承認されたものと同じことを確かめる（版は CI と同じものに固定する。3.8.0 は `config.toml` の `[inbucket]` を読めずに止まる）
+2. 「Found local migration files to be inserted before the last migration」で止まったら、適用済みのものより古い番号が未適用で残っている。`--include-all` を付けた dry-run の一覧を、承認されたものと比べる
+3. 1か2で確かめたのと同じ引数から `--dry-run` だけを外して適用する
+
+「Remote migration versions not found」で止まったら、案内に出る `migration repair --status reverted …` を実行しない（適用済みのものが未適用の扱いになる）。記録とファイルのどこがずれたかを調べ、直す SQL をユーザーに見せて承認を取る。
+
+CLI がつながらないとき（クラウドのセッションなど）は、MCP の `execute_sql` で、ファイル1つごとに番号順に流す。enum に足した値は同じトランザクションの中では使えないので、複数のファイルを1つにまとめない。
+
+```sql
+begin;
+-- ここにファイルの中身をそのまま入れる
+insert into supabase_migrations.schema_migrations (version, name)
+values ('<ファイル名の番号>', '<ファイル名の番号より後ろ（.sql を除く）>');
+commit;
+```
+
+どちらの場合も、終わったら `migration list`（または `list_migrations`）で、出すコミットのファイルと記録が1対1になったことを確かめる。
 
 ## Step 5. 出したあと
 

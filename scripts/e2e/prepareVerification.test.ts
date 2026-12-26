@@ -91,14 +91,8 @@ const fixture = () => {
   mocks.schedule.mockReturnValue([]);
   mocks.integrationExpected.mockReturnValue([]);
   mocks.read.mockImplementation((_root: string, path: string) =>
-    path.endsWith('legacy-tests.generated.json')
-      ? JSON.stringify({
-          schemaVersion: 1,
-          tests: [],
-          registered: [],
-          setups: [],
-          groups: [],
-        })
+    path.endsWith('test-registrations.generated.json')
+      ? JSON.stringify({ schemaVersion: 1, tests: [], groups: [] })
       : undefined,
   );
   mocks.plan.mockReturnValue(plan);
@@ -124,10 +118,9 @@ describe('verification準備の失敗境界', () => {
       schemaVersion: 1 as const,
       runner: {
         name: 'vitest' as const,
-        version: '3.2.4' as const,
+        version: '4.1.12' as const,
         project: 'integration' as const,
         pool: 'threads' as const,
-        fileParallelism: false as const,
         maxWorkers: 1 as const,
         includeTaskLocation: true as const,
       },
@@ -162,7 +155,7 @@ describe('verification準備の失敗境界', () => {
     expect(mocks.discover).toHaveBeenCalledExactlyOnceWith({
       root: 'fixture-root',
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     });
     expect(mocks.integration).not.toHaveBeenCalled();
     expect(mocks.validate).toHaveBeenCalledOnce();
@@ -281,7 +274,7 @@ describe('verification準備の失敗境界', () => {
     expect(mocks.discover).toHaveBeenCalledWith({
       root: 'fixture-root',
       profile: 'app',
-      config: 'playwright.legacy-local.config.ts',
+      config: 'playwright.shared-seed.config.ts',
     });
   });
 

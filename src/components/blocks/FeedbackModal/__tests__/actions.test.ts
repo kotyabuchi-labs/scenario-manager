@@ -54,7 +54,8 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
-const POST_FAILED = '送信に失敗しました。時間をおいてもう一度お試しください。';
+const POST_FAILED =
+  'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。';
 
 describe('feedbackFormSchema', () => {
   describe('有効な入力', () => {
@@ -309,7 +310,7 @@ describe('createFeedbackAction', () => {
     formData.delete('title');
 
     await expect(createFeedbackAction(formData, null)).resolves.toEqual(
-      err({ message: 'ログインが必要です' }),
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
@@ -322,6 +323,7 @@ describe('createFeedbackAction', () => {
       createFeedbackAction(createFormData(screenshot), null),
     ).resolves.toEqual(
       err({
+        reason: 'unregistered',
         message:
           'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
       }),
@@ -558,7 +560,8 @@ describe('updateFeedbackAction（統合テスト）', () => {
       },
       {
         error: new Error('connection refused'),
-        message: '更新に失敗しました。時間をおいてもう一度お試しください。',
+        message:
+          'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
       },
     ];
     for (const { error, message } of cases) {
@@ -605,7 +608,7 @@ describe('障害で利用者を確認できないとき', () => {
     formData.set('description', '本文');
 
     expect(await createFeedbackAction(formData, null)).toEqual(
-      err({ message: POST_FAILED }),
+      err({ reason: 'unavailable', message: POST_FAILED }),
     );
     expect(
       await updateFeedbackAction('01ARZ3NDEKTSV4RRFFQ69G5FAV', {
@@ -615,7 +618,9 @@ describe('障害で利用者を確認できないとき', () => {
       }),
     ).toEqual(
       err({
-        message: '更新に失敗しました。時間をおいてもう一度お試しください。',
+        reason: 'unavailable',
+        message:
+          'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
       }),
     );
     expect(await checkRateLimitAction()).toEqual(

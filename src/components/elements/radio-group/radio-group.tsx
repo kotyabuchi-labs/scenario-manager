@@ -11,6 +11,8 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { Badge } from '@/components/elements/badge';
+import { SelectionIndicator } from '@/components/elements/selection-indicator';
+import { host } from '@/components/elements/selection-indicator/styles';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ComponentProps, ReactNode } from 'react';
@@ -100,7 +102,10 @@ export const RadioGroup = ({
       className={styles.radioGroup_root}
       {...rest}
     >
-      <div className={styles.radioGroup_items({ variant, orientation })}>
+      <div
+        className={`${styles.radioGroup_items({ variant, orientation })} ${isList ? host : ''}`}
+      >
+        {isList && <SelectionIndicator />}
         {items.map((item) => (
           <ArkRadioGroup.Item
             key={item.value}

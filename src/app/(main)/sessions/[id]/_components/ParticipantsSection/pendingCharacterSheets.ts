@@ -1,15 +1,6 @@
-import { isEmpty, isNil } from 'ramda';
-
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
 import type { SessionParticipantView } from '../../../interface';
-
-const hasSheet = ({
-  hasCharacterSheet,
-  characterSheetUrl,
-}: SessionParticipantView) =>
-  hasCharacterSheet ??
-  (!isNil(characterSheetUrl) && !isEmpty(characterSheetUrl));
 
 /**
  * キャラシの登録を促す相手（確定したプレイヤーのうちキャラシが未登録の人）の数。
@@ -24,5 +15,5 @@ export const countPendingCharacterSheets = (
       participant.participantType === ParticipantTypes.PLAYER.value &&
       participant.participantStatus === ParticipantStatuses.CONFIRMED.value &&
       participant.userId !== currentUserId &&
-      !hasSheet(participant),
+      !participant.hasCharacterSheet,
   ).length;

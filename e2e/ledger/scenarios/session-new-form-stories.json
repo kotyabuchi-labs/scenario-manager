@@ -110,6 +110,11 @@
             "target": "surface:ee984e33f4989efa61a61a5865764f6f6ae6cdcab145e6b83e0003babcf9d658",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:0a1d2eb318df0047b7000847f2becfcd1d63028dfb5e2e97cf3f9d62c1cc4cbe",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [
@@ -278,6 +283,36 @@
             "project": "",
             "runtime": "storybook",
             "variant": "submitting-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-new-search-failed",
+        "title": "参加者とシナリオの検索に失敗したら、その場の「再試行」で候補を出せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-new-form-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:bd1a56c5c292c2de85a1dd30bdfe96dfe5cb201718bc0171324c522671eb51ac",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c383bf3eccc46f6a5299b12b3405c00d459497136b3e15a552919e09b1d7ba3e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "search-failed-1920",
             "actorBindings": []
           }
         ],

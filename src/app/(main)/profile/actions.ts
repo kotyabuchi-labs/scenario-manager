@@ -14,16 +14,20 @@ import { saveDiscordDmPreference, updateUserProfile } from './adapter';
 import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { USER_NAME_TAKEN_MESSAGE } from '@/lib/profileFields';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 
 const logger = getAppLogger(['app', 'profile']);
 
-/** ログイン中の本人のプロフィールを更新する。 */
+/**
+ * ログイン中の本人のプロフィールを更新する。
+ * 原因の入力欄が分かる失敗は field も返し、画面はその欄の下にエラーを出す。
+ */
 export const updateProfile = async (
   input: ProfileFormValues,
-): Promise<Result<void, SaveFailure>> => {
+): Promise<Result<void, SaveFailure & { field?: 'userName' }>> => {
   const user = await getCurrentUserId();
   if (!user.success) return user;
 
@@ -41,7 +45,12 @@ export const updateProfile = async (
     bio: bio || undefined,
   });
   if (!updated.success) {
-    return err(toActionFailure(updated.error, PROFILE_SAVE_FAILED_MESSAGE));
+    const failure = toActionFailure(updated.error, PROFILE_SAVE_FAILED_MESSAGE);
+    return err(
+      failure.message === USER_NAME_TAKEN_MESSAGE
+        ? { ...failure, field: 'userName' as const }
+        : failure,
+    );
   }
 
   revalidatePath('/profile');

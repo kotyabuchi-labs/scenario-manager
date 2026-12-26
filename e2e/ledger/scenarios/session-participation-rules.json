@@ -150,6 +150,37 @@
         "satisfies": ["sessions.participation.rule.pending-kept-on-close"]
       },
       {
+        "caseId": "session-reopen-keeps",
+        "title": "募集を再開しても、参加者・承認待ちの申請・確定した日程・提出されたスケジュールは変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionPhaseAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "satisfies": ["sessions.detail.rule.reopen-keeps"]
+      },
+      {
         "caseId": "session-withdraw-phase",
         "title": "申請中か確定の参加者は、完了・中止でなければどの状態のセッションでも辞退できる",
         "status": "implemented",
@@ -524,6 +555,211 @@
             "layer": "integration"
           }
         ]
+      },
+      {
+        "caseId": "session-bulk-reject",
+        "title": "主催者は準備中・進行中の承認待ちをすべて拒否でき、断られた人それぞれに理由の付いた通知が1件できる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectAllApplicationsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectAllApplicationsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.participation.rule.bulk-reject-phase",
+          "notifications.create.bulk-rejected"
+        ]
+      },
+      {
+        "caseId": "session-bulk-reject-phase-denied",
+        "title": "募集中・完了・中止のセッションでは一括拒否を受け付けず、申請は残り、通知もできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectAllApplicationsAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.bulk-reject-phase-rejected"]
+      },
+      {
+        "caseId": "session-bulk-reject-reason",
+        "title": "200文字の理由は受け付け、201文字は受け付けない。通知を作れなければ拒否も起きない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectAllApplicationsAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.participation.input.bulk-reject-reason-max",
+          "sessions.participation.rule.bulk-reject-atomic"
+        ]
+      },
+      {
+        "caseId": "session-bulk-reject-denied",
+        "title": "主催者でない人はまとめて拒否できず、申請は残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/applications/actions.ts#rejectAllApplicationsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:reject_pending_applications",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "applicant",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       },
       {
         "caseId": "session-self-confirm-denied",

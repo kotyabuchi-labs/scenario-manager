@@ -45,17 +45,17 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 | イベント | 静的比較 | runtime |
 | --- | --- | --- |
-| PR → develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 直接関係するrequired（appを除く）＋固定smoke（Storybook）。legacy-localは流さない。関係を決められない分は、6時間ごとの全件に回す（[差分選択](e2e-selection.md) の「PRのCI」） |
+| PR → develop | 一意なmerge-base（PRの分岐点）。変更影響も同じ | 直接関係するrequired（appを除く）＋固定smoke（Storybook）。共有 seed E2E は流さない。関係を決められない分は、6時間ごとの全件に回す（[差分選択](e2e-selection.md) の「PRのCI」） |
 | merge_group（developのマージキュー） | 組の親（`merge_group.base_sha`）。headの祖先であることを確かめる | 流さない（`static-only`）。台帳・lint・型・道具のテストだけ |
-| workflow_dispatch（developの6時間ごとの全件と、hotfixの全件） | 選んだrefのイベントSHA自身 | 全required＋全legacy-local |
+| workflow_dispatch（developの6時間ごとの全件と、hotfixの全件） | 選んだrefのイベントSHA自身 | 全required＋全共有 seed E2E |
 
 main・developへのpushと定期実行（schedule）では流さない。マージキューが検査したコミットがそのまま入り、developの全件は次の仕組みで起動するため。mainに向くPRでも流さず、`release-gate.yml` が確かめる。
 
 欠落・不正なイベント、shallow history、HEAD不一致、複数merge-baseは失敗する。破損・非commit・Git実行失敗を不存在扱いしない。
 
-merge_groupで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。merge_groupの比較元にbaselineが無ければ失敗する（組のheadは前もって分からず、PR用の初回承認を書けないため）。
+merge_groupで、headが「比較元を第1親とするマージコミット」なら、移行記録（`migrations.json`）は比較元と第2親のmerge-base（PRの分岐点）で引く（`scripts/e2e/migrationBase.ts`）。同じ分岐点の記録が比較元に既にあれば、先に入った別のPRのものなので使わない。比較元に台帳の保存物（baseline・登録目録・契約台帳）が無ければ、どのイベントでも失敗する（初回導入の承認の経路は無い）。
 
-初回PRでbaseにbaselineとlegacy目録の両方が未導入なら、既存M1の外部承認 `{base, head, digest}` を必要とする。承認されたHEADに含まれる固定祖先 `933c68933c82578e54019f5ca924fbaafcd8c08b` の目録を使い、祖先関係とsmokeキーの固定digestを各jobで検査する。manifestに由来を残し、初回はapp以外の全requiredへ広げる。一方だけの欠落、承認不一致、origin不在、同数のキー入替えは失敗する。承認値の登録は本実装では行わない。
+PRの固定smokeは、静的比較元（イベントのbase）の目録にある app smoke の case の登録と照合し、キーのdigestをmanifestに残す。比較元にbaselineか目録の片方でも無いPRは失敗する。
 
 ### developの全件とリリースの検査
 
@@ -73,7 +73,7 @@ developのキュー（`static-only`）では、`quality` は `check:ci`・`typec
 2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
 4. `e2e-integration`・`e2e-isolated`・`e2e-storybook`: manifestの非app必須登録をprofileごとに独立したrunnerで実行。
-5. `e2e-legacy-desktop`・`e2e-legacy-mobile`: app必須登録をPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
+5. `e2e-shared-seed-desktop`・`e2e-shared-seed-mobile`: app必須登録をPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
 lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
@@ -84,7 +84,7 @@ lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外
 
 PRの固定smokeはStorybookの `scenario-search-reset` だけ。`e2e/smoke.spec.ts` のchromium/mobile各7登録（app smoke）はPRでは流さず、developの6時間ごとの全件で流す。app smokeは引き続き静的比較元のexact key集合と照合し、同数の別testへの入替えを通さない。
 
-PRでappとlegacy-localを流さないのは待ち時間を減らすためで、app全体に効く不具合は6時間ごとの全件で初めて見つかることがある。関係を判断できない変更も広げず、全件に回す（[差分選択](e2e-selection.md) の「PRのCI」）。閉包後にowner境界で分ける。全件時は元の計画と全shardのexact keyの和が一致する。
+PRでapp（共有 seed E2E）を流さないのは待ち時間を減らすためで、app全体に効く不具合は6時間ごとの全件で初めて見つかることがある。関係を判断できない変更も広げず、全件に回す（[差分選択](e2e-selection.md) の「PRのCI」）。閉包後にowner境界で分ける。全件時は元の計画と全shardのexact keyの和が一致する。
 
 ## 成果物と合否の限界
 
@@ -94,7 +94,7 @@ quality-receipt（`schemaVersion: 2`）の `e2eTools` は、`test:e2e-tools` を
 
 `sessionId` は、実行を呼び出した Claude Code のセッションの ID（`local_…`。デスクトップアプリが渡す環境変数 `CLAUDE_CODE_HOST_SESSION_ID`）で、渡されていなければ `null`。最初の保存から入るので、ゲートの状況ボードは終わった結果からもセッション名を引ける。`arrivedAt` はコマンドを始めて順番待ちに並んだ時刻、`startedAt` は順番が来て検査を始めた時刻（順番が来る前に終わったら `null`）、`finishedAt` は結果が決まった時刻（実行中は `null`）。順番待ちの時間は `startedAt - arrivedAt`、検査にかかった時間は `finishedAt - startedAt`。どれも合否の照合には使わない。
 
-CI公開artifactは `test-results/ci/plan`、`integration`、`isolated`、`storybook`、`legacy-desktop`、`legacy-mobile`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
+CI公開artifactは `test-results/ci/plan`、`integration`、`isolated`、`storybook`、`shared-seed-desktop`、`shared-seed-mobile`、`aggregate` の指定JSONだけを保存し、保持期間は7日。artifact名はGitHub run IDとattemptを含む。各shardは別IDを持ち、全件実行した一つのreceiptに偽装しない。
 
 CIコマンドが失敗すると、Actionsログに段階と固定エラーコードを出す。静的台帳の検査が指摘で止まったときは、`[e2e-static]` の行に `STATIC_LEDGER_ISSUES` と、指摘のコードごとの件数（`issueCounts`）を出す。対象と本文は出さないので、`pnpm e2e:ledger:check` で確かめる。分かる場合は品質チェック名、検証ID、指摘件数、後始末状態も含む。実行して落ちたテストは、計画で宣言済みのものに限り、最大20件までファイルの相対パスとタイトルを出す。名前は列挙時の宣言から取り、実行結果からは終わり方（`status`。`timedOut` なら時間切れ）と落ちた行（`failedAt`。プロジェクト内のファイルと行番号）だけを添える。エラー本文やtraceは含めない。照合で止まった場合は、外れた比較（固定入力・検証計画・収集結果のdigest、実行中のイベント・Git snapshot・固定入力の変化、未コミット変更）を固定名で出す。比較した値や差分は出さない。専用環境を起動できなかったときは `CI_ENVIRONMENT_START_FAILED` とし、失敗した段階と原因の分類を `environmentFailures` に固定名で出す（読み方は [専用環境](./e2e-environment.md#起動に失敗したときの原因)）。後始末の `complete` は全stageの資源解放を照合できたことを示す。`unknown` には未起動のstageや証拠不足が含まれ、資源の残留は確定していない。その実行で新規保存できた `failure.json` だけを成功判定の成果物と分け、別名のartifactで7日保存する。
 

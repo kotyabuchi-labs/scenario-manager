@@ -1,7 +1,7 @@
 import { expect, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
-import { waitForMockAction } from '../../../../.storybook/mocks/actionDelay';
+import { waitForMockRetry } from '../../../../.storybook/mocks/actionDelay';
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
 import {
   createUpcomingSession,
@@ -391,7 +391,7 @@ const pagedFetcher: typeof meta.args.fetcher = async (input) => {
 
 /**
  * 対象の要求を URL ごとに決めた回数だけ失敗させ、そのあとは続きのある一覧を返す Story の設定。
- * 2回目からの失敗は待ってから返し、再試行の押下で取り直していることを画面で確かめられるようにする。
+ * 再試行で取り直した結果（失敗も成功も）は待ってから返し、再試行の押下で取り直していることを画面で確かめられるようにする。
  * 失敗の回数は Story を開くたびに数え直す（Storybook の画面で開き直しても失敗から始まる）。
  */
 const recoverAfterFailures = (failureCounts: (url: URL) => number) => {
@@ -399,10 +399,14 @@ const recoverAfterFailures = (failureCounts: (url: URL) => number) => {
   const fetcher: typeof meta.args.fetcher = async (input) => {
     const url = new URL(String(input), 'http://storybook.local');
     const count = failed.get(url.href) ?? 0;
-    if (count >= failureCounts(url)) return pagedFetcher(input);
+    const failures = failureCounts(url);
+    // 失敗させない要求と、立ち直ったあとの要求はすぐ返す
+    if (failures === 0 || count > failures) return pagedFetcher(input);
     failed.set(url.href, count + 1);
-    if (count > 0) await waitForMockAction();
-    return new Response(null, { status: 500 });
+    if (count > 0) await waitForMockRetry();
+    return count < failures
+      ? new Response(null, { status: 500 })
+      : pagedFetcher(input);
   };
   return {
     beforeEach: () => {

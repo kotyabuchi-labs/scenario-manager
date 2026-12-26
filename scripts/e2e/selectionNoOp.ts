@@ -16,7 +16,6 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { GitSnapshot } from './gitSnapshotSchema';
 import type { ImpactGraph } from './impactGraph';
-import type { LegacyManifest } from './legacy';
 import type { VerificationPlan } from './verificationSchema';
 
 /** 通常の結果照合を経由しない0件runには、別途allowlistと固定入力の証拠を要求する。 */
@@ -27,13 +26,12 @@ export const assertNoOpDecision = (input: {
   graph: ImpactGraph;
   rules: LoadedImpactRules;
   fullPlan: VerificationPlan;
-  legacy: LegacyManifest;
 }) => {
-  const { snapshot, endSnapshot, graph, rules, fullPlan, legacy } = input;
+  const { snapshot, endSnapshot, graph, rules, fullPlan } = input;
   const decision = selectionDecisionSchema.parse(input.decision);
   if (
     decision.mode !== 'docs-only' ||
-    decision.legacyPolicy !== 'omit' ||
+    decision.sharedSeedPolicy !== 'omit' ||
     decision.coverageStatus !== 'no-known-gaps' ||
     decision.coverageGaps.length +
       decision.caseIds.length +
@@ -77,10 +75,9 @@ export const assertNoOpDecision = (input: {
     ...rules.current.databaseWide,
     ...rules.current.features,
   ];
-  const registrationPaths = new Set([
-    ...fullPlan.requirements.map(({ test }) => test.file),
-    ...legacy.tests.map(({ file }) => file),
-  ]);
+  const registrationPaths = new Set(
+    fullPlan.requirements.map(({ test }) => test.file),
+  );
   const expectedReasons = [];
   for (const path of [...paths].sort()) {
     const hits = (patterns: Parameters<typeof matchesImpactPath>[1][]) =>

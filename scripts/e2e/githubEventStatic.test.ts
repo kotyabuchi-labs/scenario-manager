@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineDigest, buildPendingItems, pendingKey } from './baseline';
+import { buildPendingItems, pendingKey } from './baseline';
 import { serializeCommonPending } from './commonCriteria';
 import { readRequirements } from './criteria';
 import { writeCriteriaPending } from './criteriaCoverage';
@@ -29,14 +29,10 @@ import { StaticCoreIssuesError } from './staticLedgerFailure';
 import { checkSurfaceState, SURFACE_ARTIFACTS } from './surfaceGate';
 import { serializeSurfacePending, surfacePendingKey } from './surfaceMigration';
 import {
-  SURFACE_MIGRATION_INTRODUCTION,
-  SURFACE_MIGRATION_V1_ORIGIN,
-} from './surfaceMigrationHistory';
-import {
   buildSurfacePendingDiagnostic,
   SurfacePendingSubsetError,
 } from './surfacePendingDiagnostic';
-import * as trustedRevision from './trustedRevision';
+import { toTestRegistrations } from './testRegistrations';
 
 import type { CommonTarget } from '../../e2e/ledger/schema';
 
@@ -63,7 +59,7 @@ const createState = (): StaticState => ({
   inventory: inventoryFixture(),
   ledger: createLedgerFixture(),
   baseline: { schemaVersion: 1, items: [] },
-  legacy: {
+  discovered: {
     schemaVersion: 1,
     tests: [],
     setups: [],
@@ -93,7 +89,7 @@ const createFixture = () => {
       'scenarios/schedule.json': ledger.scenarios,
     }))
       json(`e2e/ledger/${name}`, value);
-    json(ARTIFACTS.legacy, state.legacy);
+    json(ARTIFACTS.registrations, toTestRegistrations(state.discovered));
     json(ARTIFACTS.migrations, { schemaVersion: 1, entries: [] });
     if (withBaseline) json(ARTIFACTS.baseline, state.baseline);
   };
@@ -271,7 +267,7 @@ const resolveMergeGroup = (root: string, base: string, head: string) => {
 };
 
 describe('マージキューの移行記録', { timeout: 30_000 }, () => {
-  it('比較元にbaselineが無い組は、PR用の初回承認に落とさず止める', async () => {
+  it('比較元にbaselineが無い組は止める', async () => {
     const { root, state, save, commit } = createFixture();
     save(state, false);
     const base = commit('baseline未導入');
@@ -283,13 +279,8 @@ describe('マージキューの移行記録', { timeout: 30_000 }, () => {
         root,
         state,
         revisions: { base, head, eventPolicy },
-        bootstrapApproval: JSON.stringify({
-          base,
-          head,
-          digest: baselineDigest(state.baseline),
-        }),
       }),
-    ).rejects.toThrow('マージキューの比較元にbaselineがありません');
+    ).rejects.toThrow(`台帳の保存物がありません: ${ARTIFACTS.baseline}`);
   });
 
   // develop が先に進んだあと、古い分岐点の PR が要件を下げ、その分岐点で移行記録を書く。
@@ -678,10 +669,10 @@ const createDiagnosticPullRequest = (withCore = true) => {
 };
 
 describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
-  it('baselineだけ欠落したPRは正確な旧承認でも拒否する', async () => {
+  it('比較元にbaselineだけ欠落したPRは止める', async () => {
     const { root, commit, save, state } = createFixture();
     save(state, false);
-    const base = commit('legacy without baseline');
+    const base = commit('registrations without baseline');
     save(state);
     const head = commit('with baseline');
     const eventPolicy = resolveGithubEventPolicy({
@@ -706,125 +697,8 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
         root,
         state,
         revisions: { base, head, eventPolicy },
-        bootstrapApproval: JSON.stringify({
-          base,
-          head,
-          digest: baselineDigest(state.baseline),
-        }),
       }),
-    ).rejects.toThrow('baselineとlegacy目録の両方');
-  });
-
-  it('承認済みの履歴再生から既存の移行記録・契約を引き継ぐ', async () => {
-    const { root, commit, save, state, write } = createFixture();
-    const base = commit('ledger未導入のイベント比較元');
-    const oldMigration = { base: 'd'.repeat(40), policy: [] };
-    const migrations = (entries: unknown[]) =>
-      write(
-        ARTIFACTS.migrations,
-        JSON.stringify({ schemaVersion: 1, entries }),
-      );
-    save(state);
-    migrations([oldMigration]);
-    const introduced = commit('UI初期移行導入時の保存物');
-    const head = commit('公開対象のHEAD');
-    const revisions = { base, head };
-    const bootstrapApproval = JSON.stringify({
-      base,
-      head,
-      digest: baselineDigest(state.baseline),
-    });
-    const { readRevisionFile, readRevisionLedger } = trustedRevision;
-    const revision = (sha: string) =>
-      sha === SURFACE_MIGRATION_INTRODUCTION ? introduced : sha;
-    const read = vi
-      .spyOn(trustedRevision, 'readRevisionFile')
-      .mockImplementation((root, sha, path) =>
-        readRevisionFile(root, revision(sha), path),
-      );
-    vi.spyOn(trustedRevision, 'readRevisionLedger').mockImplementation(
-      (root, sha) => readRevisionLedger(root, revision(sha)),
-    );
-    const receipt = surfaceLedgerFixture().receipt;
-    const digest = 'a'.repeat(64);
-    const withHistory = {
-      receipt: {
-        ...receipt,
-        surfaceMigrationHistory: {
-          schemaVersion: 1,
-          observationBaseSha: SURFACE_MIGRATION_V1_ORIGIN,
-          introductionSha: SURFACE_MIGRATION_INTRODUCTION,
-          snapshotDigest: digest,
-          baselineDigest: digest,
-          surfaceMigrationDigest: digest,
-          surfacePendingDigest: digest,
-        },
-      },
-      addedDiagnostics: [],
-    } satisfies Awaited<ReturnType<typeof checkSurfaceState>>;
-    const check = (current = state, approval = bootstrapApproval) =>
-      checkStaticState({
-        root,
-        state: current,
-        revisions,
-        bootstrapApproval: approval,
-      });
-    const checkWithHistory = (current = state) => {
-      vi.mocked(checkSurfaceState).mockResolvedValueOnce(withHistory);
-      return check(current);
-    };
-
-    expect((await check()).issues.map(({ code }) => code)).toContain(
-      'UNRELATED_MIGRATION',
-    );
-    expect(read).not.toHaveBeenCalledWith(
-      root,
-      SURFACE_MIGRATION_INTRODUCTION,
-      expect.anything(),
-    );
-    await expect(check(state, '')).rejects.toThrow('外部承認');
-    expect((await checkWithHistory()).issues).toEqual([]);
-
-    migrations([
-      {
-        ...oldMigration,
-        policy: [
-          {
-            deltaId: digest,
-            reason: '過去の理由を書き換え',
-            reference: 'docs/fixture.md',
-          },
-        ],
-      },
-    ]);
-    expect((await checkWithHistory()).issues.map(({ code }) => code)).toEqual(
-      expect.arrayContaining([
-        'UNRELATED_MIGRATION',
-        'REMOVED_MIGRATION_HISTORY',
-      ]),
-    );
-    migrations([]);
-    expect((await checkWithHistory()).issues.map(({ code }) => code)).toContain(
-      'REMOVED_MIGRATION_HISTORY',
-    );
-    migrations([
-      oldMigration,
-      { ...oldMigration, base: SURFACE_MIGRATION_INTRODUCTION },
-    ]);
-    expect((await checkWithHistory()).issues.map(({ code }) => code)).toContain(
-      'UNRELATED_MIGRATION',
-    );
-
-    const reduced = structuredClone(state);
-    reduced.ledger.contracts = [];
-    save(reduced);
-    migrations([oldMigration, { ...oldMigration, base }]);
-    expect(
-      (await checkWithHistory(reduced)).issues.map(({ code }) => code),
-    ).toContain('MISSING_POLICY_MIGRATION');
-    expect(
-      (await checkWithHistory(reduced)).issues.map(({ code }) => code),
-    ).not.toContain('UNRELATED_MIGRATION');
+    ).rejects.toThrow(`台帳の保存物がありません: ${ARTIFACTS.baseline}`);
   });
 
   it('PRでUI診断だけが増え、承認がなければ追加キーとdigestを返す', async () => {
@@ -1066,7 +940,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
     await expect(check('{', revisions)).resolves.toMatchObject({ issues: [] });
   });
 
-  it('全件の実行は固定HEADの保存済みbaselineがない場合、旧初回承認で通さない', async () => {
+  it('全件の実行は固定HEADの保存済みbaselineがなければ止める', async () => {
     const { root, commit, save, state } = createFixture();
     save(state, false);
     const head = commit('missing baseline');
@@ -1084,12 +958,7 @@ describe('CI静的検査へのイベント接続', { timeout: 30_000 }, () => {
         root,
         state,
         revisions: { base: head, head, eventPolicy },
-        bootstrapApproval: JSON.stringify({
-          base: head,
-          head,
-          digest: baselineDigest(state.baseline),
-        }),
       }),
-    ).rejects.toThrow('固定HEADに保存済みbaseline');
+    ).rejects.toThrow(`台帳の保存物がありません: ${ARTIFACTS.baseline}`);
   });
 });

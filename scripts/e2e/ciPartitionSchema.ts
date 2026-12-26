@@ -16,8 +16,8 @@ export const ciShardIdSchema = z.enum([
   'integration',
   'isolated',
   'storybook',
-  'legacy-desktop',
-  'legacy-mobile',
+  'shared-seed-desktop',
+  'shared-seed-mobile',
 ]);
 
 export const ciWorkflowSchema = z.strictObject({
@@ -38,19 +38,16 @@ export const ciPartitionManifestSchema = z.strictObject({
   eventPolicy: githubEventPolicySchema,
   snapshotDigest: selectionDigestSchema,
   inputsDigest: selectionDigestSchema,
-  surfaceMigrationHistoryDigest: selectionDigestSchema.optional(),
   fullCollectionDigest: selectionDigestSchema,
   fullPlanDigest: selectionDigestSchema,
   effectivePlanDigest: selectionDigestSchema,
   fullPlan: verificationPlanSchema,
   changeDecision: selectionDecisionSchema.nullable(),
   decisionDigest: selectionDigestSchema,
-  fixedSmoke: z.strictObject({ requiredCaseIds: keys, legacyKeys: keys }),
+  fixedSmoke: z.strictObject({ requiredCaseIds: keys, smokeKeys: keys }),
   smokeReference: z
     .strictObject({
-      kind: z.enum(['static-base', 'approved-bootstrap-origin']),
       revision: gitShaSchema,
-      isBootstrap: z.boolean(),
       keyDigest: selectionDigestSchema,
     })
     .nullable(),
@@ -60,8 +57,8 @@ export const ciPartitionManifestSchema = z.strictObject({
     shard.extend({ id: z.literal('integration') }),
     shard.extend({ id: z.literal('isolated') }),
     shard.extend({ id: z.literal('storybook') }),
-    shard.extend({ id: z.literal('legacy-desktop') }),
-    shard.extend({ id: z.literal('legacy-mobile') }),
+    shard.extend({ id: z.literal('shared-seed-desktop') }),
+    shard.extend({ id: z.literal('shared-seed-mobile') }),
   ]),
 });
 

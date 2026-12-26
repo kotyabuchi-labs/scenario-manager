@@ -8,6 +8,8 @@ import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
 import { ParticipantStatuses, SessionVisibilities } from '@/db/enum';
 import { getPageViewerId } from '@/lib/pageViewerId';
+import { canViewSessionLinks } from '@/lib/sessionLinks';
+import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
@@ -56,7 +58,11 @@ export const toSessionDetailView = (
           : null,
       }
     : null,
-  scheduleTimeBlocks: session.scheduleTimeBlocks.map(({ startAt, endAt }) => ({
+  scheduleTimeBlocks: getConfirmedTimeBlocks(
+    session.schedulePhase,
+    session.scheduleTimeBlocks,
+  ).map(({ gameScheduleTimeBlockId, startAt, endAt }) => ({
+    gameScheduleTimeBlockId,
     startAt,
     endAt,
   })),
@@ -72,7 +78,7 @@ export const toSessionDetailView = (
         userRole === 'manager' || participant.userId === currentUserId
           ? participant.characterSheetUrl
           : null,
-      hasCharacterSheet: Boolean(participant.characterSheetUrl),
+      hasCharacterSheet: participant.hasCharacterSheet,
       user: {
         userId: participant.user.userId,
         userName: participant.user.userName,
@@ -80,17 +86,27 @@ export const toSessionDetailView = (
         image: participant.user.image,
       },
     })),
-  links: session.links.map(
-    ({ linkId, linkType, url, label, sessionId, createdAt, updatedAt }) => ({
-      linkId,
-      linkType,
-      url,
-      label,
-      sessionId,
-      createdAt,
-      updatedAt,
-    }),
-  ),
+  links: canViewSessionLinks(userRole, session.participants, currentUserId)
+    ? session.links.map(
+        ({
+          linkId,
+          linkType,
+          url,
+          label,
+          sessionId,
+          createdAt,
+          updatedAt,
+        }) => ({
+          linkId,
+          linkType,
+          url,
+          label,
+          sessionId,
+          createdAt,
+          updatedAt,
+        }),
+      )
+    : [],
   keeper: session.keeper
     ? { userId: session.keeper.userId, userName: session.keeper.userName }
     : null,

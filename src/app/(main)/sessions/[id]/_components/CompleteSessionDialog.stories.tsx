@@ -16,6 +16,7 @@ const meta = {
     sessionId: '01HSESSION0000000000000001',
     expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
     scenarioName: '深淵の迷宮',
+    canReview: true,
     system: {
       name: 'クトゥルフ神話TRPG',
       color: 'oklch(0.674 0.103 245)',
@@ -93,7 +94,10 @@ export const SuccessView: Story = {
       expect(result.getByRole('button', { name: '閉じる' })).toHaveFocus(),
     );
     await expect(
-      result.getByRole('button', { name: 'レビューを書く（準備中）' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+      result.getByRole('link', { name: 'レビューを書く' }),
+    ).toHaveAttribute(
+      'href',
+      '/sessions/history/01HSESSION0000000000000001#session-review',
+    );
   },
 };

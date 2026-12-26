@@ -5,7 +5,7 @@ import { DotsThree, X } from '@phosphor-icons/react/ssr';
 
 import { FeedbackModal } from '../FeedbackModal';
 import { SpeedDialPanel } from './SpeedDialPanel';
-import { shareCurrentPage } from './share';
+import { SHARE_OPERATION, shareCurrentPage } from './share';
 import * as styles from './styles';
 import { useSpeedDial } from './useSpeedDial';
 
@@ -18,7 +18,7 @@ type SpeedDialFABProps = {
 export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const { isOpen, close, toggle } = useSpeedDial();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const { addMessage } = useSystemMessageActions();
+  const { addMessage, clearOperation } = useSystemMessageActions();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -60,15 +60,16 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const handleShare = useCallback(async () => {
     shouldRestoreFocusRef.current = false;
     close();
+    clearOperation(SHARE_OPERATION);
     try {
       const result = await shareCurrentPage();
       if (result === 'clipboard') {
-        addMessage('success', 'リンクをコピーしました');
+        addMessage('success', 'リンクをコピーしました', SHARE_OPERATION);
       }
     } catch {
-      addMessage('danger', 'シェアに失敗しました');
+      addMessage('danger', 'シェアに失敗しました', SHARE_OPERATION);
     }
-  }, [close, addMessage]);
+  }, [close, addMessage, clearOperation]);
 
   return (
     <div className={styles.speedDialFAB_container}>

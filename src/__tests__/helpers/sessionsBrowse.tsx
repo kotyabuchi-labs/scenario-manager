@@ -16,6 +16,7 @@ import { SessionDetailBackLink } from '@/app/(main)/sessions/[id]/_components/Se
 import { getCalendarRange } from '@/app/(main)/sessions/calendarRange';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
+import type { QueryClient } from '@tanstack/react-query';
 import type { UserEvent } from '@testing-library/user-event';
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
 import type {
@@ -154,6 +155,8 @@ type SetupSessionsBrowseOptions = SessionsBrowseData & {
   width?: number;
   /** 取得の一部を差し替える。`undefined` を返した要求は、既定の API が答える */
   respond?: (url: URL) => Response | undefined | Promise<Response | undefined>;
+  /** ほかの画面と取得の結果を共有するときに渡す。省くと、開くたびに新しく作る */
+  queryClient?: QueryClient;
 };
 
 /**
@@ -164,6 +167,7 @@ export const setupSessionsBrowse = ({
   url = '/sessions',
   width = WIDE,
   respond,
+  queryClient,
   ...data
 }: SetupSessionsBrowseOptions = {}) => {
   const user = userEvent.setup();
@@ -201,7 +205,7 @@ export const setupSessionsBrowse = ({
       </JotaiProvider>,
       {
         wrapper: createQueryTestWrapper({
-          queryClient: createTestQueryClient(),
+          queryClient: queryClient ?? createTestQueryClient(),
           searchParams: search,
           onUrlUpdate,
         }),

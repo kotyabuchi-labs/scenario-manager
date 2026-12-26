@@ -19,10 +19,22 @@ import {
   toUtc,
   WITHDRAWN,
 } from '@/__tests__/helpers/schedulePages';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { canLeave } from '@/lib/leaveGuard';
 import { err, ok } from '@/types/result';
 
+import type { PropsWithChildren } from 'react';
+
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock('@/context', () => ({
+  useAuth: () => ({
+    user: { userId: 'id-みな' },
+    isAuthenticated: true,
+    isNewUser: false,
+  }),
+}));
+vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => router,
@@ -61,15 +73,19 @@ const mine = () =>
     .map((button) => button.getAttribute('aria-label')?.replace('を削除', ''));
 
 const fill = (start: string, end: string) => {
+  // 年を省くと 2026 年
+  const withYear = (time: string) =>
+    /^(\d{4}-|$)/.test(time) ? time : `2026-${time}`;
   fireEvent.change(screen.getByLabelText('開始', { exact: true }), {
-    target: { value: start && `2026-${start}` },
+    target: { value: withYear(start) },
   });
   fireEvent.change(screen.getByLabelText('終了', { exact: true }), {
-    target: { value: end && `2026-${end}` },
+    target: { value: withYear(end) },
   });
 };
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-10T12:00+09:00'));
   return () => {
@@ -80,6 +96,120 @@ beforeEach(() => {
 });
 
 describe('スケジュールの提出画面', () => {
+  it(
+    'ログインが切れていたら案内を開き、確認なしで離れられ、ログインし直すと時間帯が戻って提出できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt',
+          'common.login-expired.restore',
+          'common.login-expired.leave',
+        ],
+      },
+    },
+    async () => {
+      saveAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const user = userEvent.setup();
+      await open({ Wrapper: AuthPromptProvider });
+      await user.click(day(/12月12日/));
+      fill('12-12T13:00', '12-12T16:00');
+      await user.click(
+        screen.getByRole('button', { name: 'スケジュールを追加' }),
+      );
+      const added = mine();
+      expect(added).toHaveLength(1);
+      expect(closeTab()).toBe(false);
+      await user.click(saveButton());
+
+      expect(await screen.findByRole('dialog')).toHaveTextContent(
+        'ログインが切れたため、スケジュールを保存できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+      );
+      // ログインの画面へ移るのを、保存していない変更の確認で止めない
+      expect(closeTab()).toBe(true);
+      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(mine()).toEqual(added));
+      await waitFor(() => expect(saveButton()).toHaveFocus());
+
+      await open({ Wrapper: AuthPromptProvider });
+      await waitFor(() => expect(mine()).toEqual(added));
+      expect(closeTab()).toBe(false);
+      saveAction.mockResolvedValueOnce(ok([SAVED_ROW]));
+      await user.click(saveButton());
+      await screen.findByText('スケジュールを保存しました。');
+      const [first, second] = saveAction.mock.calls;
+      expect(second).toEqual(first);
+    },
+  );
+
+  it(
+    'その間に保存済みのスケジュールが変わっていたら、時間帯を戻すときに確かめるよう伝え、その月を表示する',
+    { meta: { criteria: ['common.login-expired.changed-note'] } },
+    async () => {
+      saveAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const Wrapper = ({ children }: PropsWithChildren) => (
+        <AuthPromptProvider>
+          {children}
+          <SystemMessage />
+        </AuthPromptProvider>
+      );
+      await open({ Wrapper });
+      fill('2027-01-12T13:00', '2027-01-12T16:00');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'スケジュールを追加' }),
+      );
+      const added = mine();
+      await userEvent.click(saveButton());
+      await screen.findByRole('dialog');
+
+      await open({
+        Wrapper,
+        submissions: [[PLAYER, '12-13T19:00', '12-13T20:00']],
+      });
+
+      expect(
+        await screen.findByText(
+          'ログインの前に入力していた内容を戻しました。保存済みのスケジュールはその間に変わっています。確かめてから保存してください',
+        ),
+      ).toBeInTheDocument();
+      expect(mine()).toEqual(added);
+      expect(screen.getByRole('grid', { name: /1月/ })).toBeInTheDocument();
+    },
+  );
+
+  it('残した時間帯と違う内容を保存したあとは、残した内容に戻しても離れる前に確かめる', async () => {
+    saveAction.mockResolvedValueOnce(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+    const user = userEvent.setup();
+    const add = () =>
+      user.click(screen.getByRole('button', { name: 'スケジュールを追加' }));
+    await open({ Wrapper: AuthPromptProvider });
+    await user.click(day(/12月12日/));
+    fill('12-12T13:00', '12-12T16:00');
+    await add();
+    await user.click(saveButton());
+    await user.click(await screen.findByRole('button', { name: 'あとで' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fill('12-12T19:00', '12-12T20:00');
+    await add();
+    saveAction.mockResolvedValueOnce(ok([SAVED_ROW]));
+    await user.click(saveButton());
+    await screen.findByText('スケジュールを保存しました。');
+    expect(closeTab()).toBe(true);
+
+    // 保存が終わるまで、削除のボタンは押せない
+    const remove = day(/^12\/12 .*19:00.*を削除$/);
+    await waitFor(() => expect(remove).toBeEnabled());
+    await user.click(remove);
+
+    expect(mine()).toHaveLength(1);
+    expect(closeTab()).toBe(false);
+  });
+
   it(
     'カレンダーで日を選び、時刻を選んで追加すると、自分の一覧に加わり未保存と出る',
     { meta: { criteria: ['sessions.schedule.submit.add'] } },
@@ -448,5 +578,68 @@ describe('スケジュールの提出画面', () => {
     await user.click(day(/^スケジュールを追加$/));
     await waitFor(() => expect(mine()).toHaveLength(1));
     expect(others().queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('日程の再調整中の提出画面', () => {
+  /** 画面の見出しの横の案内 */
+  const guide = () =>
+    screen.getByRole('heading', { level: 1 }).parentElement?.parentElement;
+  const RESCHEDULING = '日程の再調整中です。';
+  const ADD_NEW =
+    '前に提出した日時はすべて過ぎているので、新しいスケジュールを追加してください';
+
+  it(
+    'これからの時間帯を提出済みなら、前の時間帯を出し、変更があれば直して保存するよう伝える',
+    { meta: { criteria: ['sessions.schedule.reschedule.review-guide'] } },
+    async () => {
+      const submissions = [
+        [PLAYER, '12-05T19:00', '12-05T22:00'],
+        [PLAYER, '12-19T19:00', '12-19T22:00'],
+      ] as const;
+      await open({ isRescheduling: true, submissions });
+
+      expect(guide()).toHaveTextContent(
+        `${RESCHEDULING}参加できる日時に変更があれば、直して保存してください`,
+      );
+      expect(mine()).toHaveLength(2);
+      // 過ぎた日ではなく、これからの日を選んだ状態で開く
+      expect(
+        screen.getByRole('region', { name: '12月19日（土）に追加' }),
+      ).toBeVisible();
+
+      await open({ submissions });
+      expect(guide()).not.toHaveTextContent('再調整');
+    },
+  );
+
+  it(
+    '提出した時間帯がすべて過ぎていたら、新しいスケジュールを追加するよう促す',
+    { meta: { criteria: ['sessions.schedule.reschedule.future-hint'] } },
+    async () => {
+      const past = [PLAYER, '12-09T19:00', '12-09T22:00'] as const;
+      await open({ isRescheduling: true, submissions: [past] });
+      expect(guide()).toHaveTextContent(`${RESCHEDULING}${ADD_NEW}`);
+      expect(
+        screen.getByRole('region', { name: '12月10日（木）に追加' }),
+      ).toBeVisible();
+
+      // いま続いている時間帯は、まだ過ぎていない
+      await open({
+        isRescheduling: true,
+        submissions: [past, [PLAYER, '12-10T11:00', '12-10T13:00']],
+      });
+      expect(guide()).not.toHaveTextContent(ADD_NEW);
+    },
+  );
+
+  it('まだ提出していない人には、再調整中であることだけを添える', async () => {
+    await open({
+      isRescheduling: true,
+      submissions: [[GM, '12-19T19:00', '12-19T22:00']],
+    });
+    expect(guide()).toHaveTextContent(
+      `${RESCHEDULING}参加できる時間を出すと、GMが日程を決めやすくなります`,
+    );
   });
 });

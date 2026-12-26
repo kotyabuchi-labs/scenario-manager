@@ -66,6 +66,14 @@ const READABLE_SESSIONS = {
   // 関係の無いセッションも、辞退したセッションも読めない。
   outsider: ['公開'],
 } as const;
+// リンクは、読める人のうち主催者と参加が確定した人だけに返る（sessions.decision.detail-links-members-only）。
+const LINKED_SESSIONS = {
+  anonymous: [],
+  'creator-only': SESSIONS.map(({ session_name }) => session_name),
+  'keeper-only': ['限定で参加が確定', '限定でGMの参加の行だけ辞退'],
+  'confirmed-player': ['限定で参加が確定'],
+  outsider: [],
+} as const;
 
 describe.sequential('セッションの閲覧の範囲', () => {
   for (const variant of [
@@ -160,7 +168,7 @@ describe.sequential('セッションの閲覧の範囲', () => {
     'outsider',
   ] as const)
     test(
-      `参加者とリンクは、セッションを読める人にだけ返る（${variant}）`,
+      `参加者は読める人に、リンクは主催者と参加が確定した人にだけ返る（${variant}）`,
       {
         meta: {
           ledger: {
@@ -174,7 +182,7 @@ describe.sequential('セッションの閲覧の範囲', () => {
         await withSessions(
           context,
           variant,
-          // どのセッションにも参加者とリンクを付け、読めるときに空でないことを確かめる。
+          // どのセッションにも参加者とリンクを付け、返るべきときに空でないことを確かめる。
           SESSIONS.map((session) => ({
             ...session,
             participants: [
@@ -219,9 +227,10 @@ describe.sequential('セッションの閲覧の範囲', () => {
               .select('session_id, label')
               .in('session_id', ids);
             expect(links.error).toBeNull();
-            expect(namesOf(links.data)).toEqual(expected);
+            const linked = [...LINKED_SESSIONS[variant]].sort();
+            expect(namesOf(links.data)).toEqual(linked);
             expect(links.data?.map(({ label }) => label).sort()).toEqual(
-              expected,
+              linked,
             );
             completeIntegrationCheck(evidence, DETAIL, 'authorization');
           },

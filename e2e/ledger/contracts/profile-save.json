@@ -96,10 +96,11 @@
     "requirements": [
       {
         "aspect": "persist",
-        "layers": ["integration"],
-        "expectation": "利用者の行が無い本人が呼ぶと一般の利用者として1行作られ、入れた値が自分の利用者のページの表示データに出る。もう一度呼ぶと失敗し、2人目は作られない。",
+        "layers": ["browser", "integration"],
+        "expectation": "利用者の行が無い本人が呼ぶと一般の利用者として1行作られ、入れた値が自分の利用者のページの表示データに出る。もう一度呼ぶと失敗し、2人目は作られない。 ブラウザーでは、未登録の人が自動で開いたダイアログの3手順を終えると登録が完了し、その後の参加申請が、入れた表示名でGMの申請管理に並ぶ。",
         "basis": [
           ".claude/requirements/requirements-profile.md",
+          "e2e/isolated/session-journey.spec.ts",
           "src/app/(main)/profile/__tests__/profile.integration.test.ts",
           "src/components/blocks/SignupModal/actions.ts"
         ],
@@ -113,6 +114,38 @@
               {
                 "role": "operator",
                 "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "newcomer",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
               }
             ]
           }

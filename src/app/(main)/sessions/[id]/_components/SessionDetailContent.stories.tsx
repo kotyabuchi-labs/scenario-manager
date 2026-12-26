@@ -103,7 +103,6 @@ export const AsParticipant: Story = {
       ...storySession,
       participants: storySession.participants.map((participant) => ({
         ...participant,
-        hasCharacterSheet: Boolean(participant.characterSheetUrl),
         characterSheetUrl:
           participant.userId === '01HPLAYER000000000000000001'
             ? participant.characterSheetUrl
@@ -128,7 +127,6 @@ export const AsGuest: Story = {
       ...storySession,
       participants: storySession.participants.map((participant) => ({
         ...participant,
-        hasCharacterSheet: Boolean(participant.characterSheetUrl),
         characterSheetUrl: null,
       })),
     },
@@ -169,7 +167,11 @@ export const Preparation: Story = {
       participants: storySession.participants,
       scheduleDate: '2026-12-06T11:00:00Z',
       scheduleTimeBlocks: [
-        { startAt: '2026-12-06T11:00:00Z', endAt: '2026-12-06T15:00:00Z' },
+        {
+          gameScheduleTimeBlockId: '01HDATE0000000000000000001',
+          startAt: '2026-12-06T11:00:00Z',
+          endAt: '2026-12-06T15:00:00Z',
+        },
       ],
     },
     timeline: [
@@ -192,8 +194,16 @@ export const MultipleDates: Story = {
       participants: storySession.participants,
       scheduleDate: '2026-11-08T11:00:00Z',
       scheduleTimeBlocks: [
-        { startAt: '2026-11-08T11:00:00Z', endAt: '2026-11-08T14:00:00Z' },
-        { startAt: '2026-11-10T11:00:00Z', endAt: '2026-11-10T14:00:00Z' },
+        {
+          gameScheduleTimeBlockId: '01HDATE0000000000000000002',
+          startAt: '2026-11-08T11:00:00Z',
+          endAt: '2026-11-08T14:00:00Z',
+        },
+        {
+          gameScheduleTimeBlockId: '01HDATE0000000000000000003',
+          startAt: '2026-11-10T11:00:00Z',
+          endAt: '2026-11-10T14:00:00Z',
+        },
       ],
     },
     timeline: [

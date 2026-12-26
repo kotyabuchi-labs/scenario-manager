@@ -1,39 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  createCiPartitionManifest,
-  digestCiPartitionManifest,
-} from './ciPartition';
+import { createCiPartitionManifest } from './ciPartition';
 import { aggregateCiPartition } from './ciPartitionAggregate';
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciPartitionArtifactsFixture,
-  ciPartitionSkippedLegacyFixture,
+  ciPartitionSkippedSharedSeedFixture,
 } from './fixtures/ciPartitionArtifacts';
 import { verificationReportSchema } from './verificationSchema';
 
 describe('CIの分割結果の集約', () => {
-  it('履歴移行の証跡が変われば古いshardの成功を再利用しない', () => {
-    const input = ciPartitionArtifactsFixture();
-    const surfaceMigrationHistoryDigest = 'd'.repeat(64);
-    const manifest = { ...input.manifest, surfaceMigrationHistoryDigest };
-    const updated = { ...input, manifest, surfaceMigrationHistoryDigest };
-    expect(() => aggregateCiPartition(updated)).toThrow(
-      /由来またはverification ID/u,
-    );
-    const digest = digestCiPartitionManifest(manifest);
-    for (const shard of Object.values(updated.shards))
-      shard.envelope.manifestDigest = digest;
-    expect(aggregateCiPartition(updated).status).toBe('passed');
-    expect(() =>
-      aggregateCiPartition({
-        ...updated,
-        surfaceMigrationHistoryDigest: 'e'.repeat(64),
-      }),
-    ).toThrow('分割と一致しません');
-  });
-
   it('別の検証IDと作業rootを持つ両shardの証拠を照合する', () => {
     const input = ciPartitionArtifactsFixture();
     expect(aggregateCiPartition(input)).toMatchObject({
@@ -43,8 +20,16 @@ describe('CIの分割結果の集約', () => {
       integrationLegacyExecuted: false,
       shards: [
         { id: 'storybook', verificationId: '111111111111', business: 1 },
-        { id: 'legacy-desktop', verificationId: '222222222222', business: 8 },
-        { id: 'legacy-mobile', verificationId: '333333333333', business: 7 },
+        {
+          id: 'shared-seed-desktop',
+          verificationId: '222222222222',
+          business: 8,
+        },
+        {
+          id: 'shared-seed-mobile',
+          verificationId: '333333333333',
+          business: 7,
+        },
       ],
     });
   });
@@ -54,20 +39,20 @@ describe('CIの分割結果の集約', () => {
     'skipped',
   ] as const)('必須jobの結果が%sなら集約しない', (status) => {
     const input = ciPartitionArtifactsFixture();
-    input.jobResults['legacy-desktop'] = status;
+    input.jobResults['shared-seed-desktop'] = status;
     expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
   });
 
-  it('PRでlegacy-localが空ならjobのskipを受け入れ、実行したshardだけを照合する', () => {
-    const input = ciPartitionSkippedLegacyFixture();
+  it('PRで共有 seed E2E が空ならjobのskipを受け入れ、実行したshardだけを照合する', () => {
+    const input = ciPartitionSkippedSharedSeedFixture();
     expect(aggregateCiPartition(input)).toMatchObject({
       status: 'passed',
       shards: [{ id: 'storybook', verificationId: '111111111111' }],
       skippedShards: [
         'integration',
         'isolated',
-        'legacy-desktop',
-        'legacy-mobile',
+        'shared-seed-desktop',
+        'shared-seed-mobile',
       ],
     });
   });
@@ -83,8 +68,8 @@ describe('CIの分割結果の集約', () => {
         integration: 'skipped',
         isolated: 'skipped',
         storybook: 'skipped',
-        'legacy-desktop': 'skipped',
-        'legacy-mobile': 'skipped',
+        'shared-seed-desktop': 'skipped',
+        'shared-seed-mobile': 'skipped',
       },
       shards: {},
     };
@@ -105,28 +90,28 @@ describe('CIの分割結果の集約', () => {
     'success',
     'failure',
     'cancelled',
-  ] as const)('空のlegacy-localのjob結果が%sなら集約しない', (status) => {
-    const input = ciPartitionSkippedLegacyFixture();
-    input.jobResults['legacy-desktop'] = status;
+  ] as const)('空の共有 seed E2E のjob結果が%sなら集約しない', (status) => {
+    const input = ciPartitionSkippedSharedSeedFixture();
+    input.jobResults['shared-seed-desktop'] = status;
     expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
   });
 
-  it('空のlegacy-localに実行artifactがあれば拒否する', () => {
-    const input = ciPartitionSkippedLegacyFixture();
+  it('空の共有 seed E2E に実行artifactがあれば拒否する', () => {
+    const input = ciPartitionSkippedSharedSeedFixture();
     const run = ciPartitionArtifactsFixture();
     expect(() =>
       aggregateCiPartition({
         ...input,
         shards: {
           ...input.shards,
-          'legacy-desktop': run.shards['legacy-desktop'],
+          'shared-seed-desktop': run.shards['shared-seed-desktop'],
         },
       }),
     ).toThrow(/artifact集合/u);
   });
 
   it('plannerやrequiredのskipは空のshardが無くても成功にしない', () => {
-    const input = ciPartitionSkippedLegacyFixture();
+    const input = ciPartitionSkippedSharedSeedFixture();
     input.jobResults.storybook = 'skipped';
     expect(() => aggregateCiPartition(input)).toThrow(/必須job/u);
     input.jobResults.storybook = 'success';
@@ -163,7 +148,7 @@ describe('CIの分割結果の集約', () => {
     'verification-id',
   ] as const)('片方だけ異なる%s由来を拒否する', (field) => {
     const input = ciPartitionArtifactsFixture();
-    const envelope = input.shards['legacy-desktop'].envelope;
+    const envelope = input.shards['shared-seed-desktop'].envelope;
     if (field === 'manifest') envelope.manifestDigest = '9'.repeat(64);
     else if (field === 'collection')
       envelope.fullCollectionDigest = '9'.repeat(64);
@@ -185,17 +170,18 @@ describe('CIの分割結果の集約', () => {
     );
   });
 
-  it('legacy側の必須業務登録が欠けた計画を拒否する', () => {
+  it('共有 seed 側の必須業務登録が欠けた計画を拒否する', () => {
     const input = ciPartitionArtifactsFixture();
-    const artifacts = input.shards['legacy-desktop'].verification;
+    const artifacts = input.shards['shared-seed-desktop'].verification;
     artifacts.plan.requirements.splice(0, 1);
     expect(() => aggregateCiPartition(input)).toThrow(/計画/u);
   });
 
-  it('成功の要約が残っていてもlegacy smokeのskipは再検査で拒否する', () => {
+  it('成功の要約が残っていてもapp smoke のskipは再検査で拒否する', () => {
     const input = ciPartitionArtifactsFixture();
     const stage =
-      input.shards['legacy-desktop'].verification.receipt.execution?.stages[0];
+      input.shards['shared-seed-desktop'].verification.receipt.execution
+        ?.stages[0];
     if (stage === undefined) throw new Error('fixture不足');
     const report = verificationReportSchema.parse(stage.report);
     const smoke = report.tests.find(({ file }) => file === 'e2e/smoke.spec.ts');
@@ -208,10 +194,10 @@ describe('CIの分割結果の集約', () => {
     expect(() => aggregateCiPartition(input)).toThrow(/runner結果/u);
   });
 
-  it('legacyのpartial-passedと未回収資源を成功にしない', () => {
+  it('共有 seed E2E のpartial-passedと未回収資源を成功にしない', () => {
     const input = ciPartitionArtifactsFixture();
     const execution =
-      input.shards['legacy-desktop'].verification.receipt.execution;
+      input.shards['shared-seed-desktop'].verification.receipt.execution;
     const run = execution?.runs[0];
     const cleanup = execution?.stages[0]?.cleanup;
     if (run === undefined || cleanup === undefined || cleanup === null)

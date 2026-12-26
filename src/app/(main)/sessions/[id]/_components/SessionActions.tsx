@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle,
   DotsThreeVertical,
+  Megaphone,
   Prohibit,
   SignOut,
   UserPlus,
@@ -13,6 +14,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isNil } from 'ramda';
 
+import { isSessionFull } from '../../participantCount';
 import { sessionSubpageHref } from '../../routeState';
 import { cancelApplicationAction, updateSessionPhaseAction } from '../actions';
 import * as styles from '../styles';
@@ -20,6 +22,8 @@ import { CancelApplicationDialog } from './CancelApplicationDialog';
 import { CancelSessionDialog } from './CancelSessionDialog';
 import { CompleteSessionDialog } from './CompleteSessionDialog';
 import { ParticipationRequestDialog } from './ParticipationRequestDialog';
+import { ReopenRecruitingDialog } from './ReopenRecruitingDialog';
+import { RescheduleDialog } from './RescheduleDialog';
 import {
   getAvailableSessionActions,
   getSessionActionGroups,
@@ -36,8 +40,7 @@ import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import {
-  formatSessionDateLong,
-  formatSessionTime,
+  formatSessionSchedule,
   getFirstSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
@@ -56,7 +59,7 @@ const getScheduleLabel = ({
 }: SessionDetailView): string => {
   const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
   if (!isNil(schedule)) {
-    return `${formatSessionDateLong(schedule.date)}${formatSessionTime(schedule)}`;
+    return formatSessionSchedule(schedule);
   }
   if (schedulePhase === SchedulePhases.ADJUSTING.value) {
     return '日程調整中';
@@ -84,6 +87,8 @@ const renderActionIcon = (action: SessionActionDescriptor) => {
       return <Prohibit size={ACTION_MENU_ICON_SIZE} />;
     case 'sign-out':
       return <SignOut size={ACTION_MENU_ICON_SIZE} />;
+    case 'megaphone':
+      return <Megaphone size={ACTION_MENU_ICON_SIZE} />;
     case 'user-plus':
       return <UserPlus size={ACTION_MENU_ICON_SIZE} />;
     case 'x-circle':
@@ -171,6 +176,15 @@ export const SessionActions = ({
     });
   };
 
+  /** ダイアログの開閉。ログインし直して入力を戻すときは、ダイアログの側から開く */
+  const changeDialog = (
+    dialog: NonNullable<typeof openDialog>,
+    open: boolean,
+  ) => {
+    if (open && dialog === 'withdraw') setIsKeeperWithdraw(isConfirmedKeeper);
+    setOpenDialog(open ? dialog : null);
+  };
+
   const handleActionSelect = (action: SessionActionDescriptor) => {
     if (action.type === 'link' && action.href) {
       router.push(resolveActionHref(action.href));
@@ -182,14 +196,18 @@ export const SessionActions = ({
       return;
     }
     if (action.dialog) {
-      if (action.dialog === 'withdraw') setIsKeeperWithdraw(isConfirmedKeeper);
-      setOpenDialog(action.dialog);
+      changeDialog(action.dialog, true);
     }
   };
 
   const renderActionButton = (action: SessionActionDescriptor) => {
     const isPhasePlacement = placement === 'phase';
-    const size = isPhasePlacement || action.variant === 'primary' ? 'md' : 'sm';
+    // 段階の欄の操作は、隣の「セッションの操作」ボタンと高さをそろえる
+    const size = isPhasePlacement
+      ? 'xs'
+      : action.variant === 'primary'
+        ? 'md'
+        : 'sm';
     const variant =
       !isPhasePlacement && action.variant === 'primary' ? 'solid' : 'subtle';
     const status = isPhasePlacement ? 'secondary' : action.variant;
@@ -307,6 +325,13 @@ export const SessionActions = ({
         pending={isPhaseUpdatePending}
         error={closeRecruitingError}
       />
+      <ReopenRecruitingDialog
+        sessionId={session.gameSessionId}
+        expectedUpdatedAt={session.updatedAt}
+        isFull={isSessionFull(session)}
+        open={openDialog === 'reopenRecruiting'}
+        onOpenChange={({ open }) => changeDialog('reopenRecruiting', open)}
+      />
       <ParticipationRequestDialog
         sessionId={session.gameSessionId}
         scenarioName={session.scenario?.name}
@@ -319,13 +344,13 @@ export const SessionActions = ({
         }
         scheduleLabel={getScheduleLabel(session)}
         open={openDialog === 'participate'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('participate', open)}
       />
       <WithdrawDialog
         sessionId={session.gameSessionId}
         isKeeper={isKeeperWithdraw}
         open={openDialog === 'withdraw'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('withdraw', open)}
       />
       <CancelApplicationDialog
         sessionId={session.gameSessionId}
@@ -337,12 +362,20 @@ export const SessionActions = ({
         sessionId={session.gameSessionId}
         sessionName={session.sessionName}
         open={openDialog === 'cancelSession'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('cancelSession', open)}
+      />
+      <RescheduleDialog
+        sessionId={session.gameSessionId}
+        timeBlocks={session.scheduleTimeBlocks}
+        scheduleDate={session.scheduleDate}
+        open={openDialog === 'reschedule'}
+        onOpenChange={({ open }) => changeDialog('reschedule', open)}
       />
       <CompleteSessionDialog
         sessionId={session.gameSessionId}
         expectedUpdatedAt={session.updatedAt}
         scenarioName={session.scenario?.name ?? '不明なシナリオ'}
+        canReview={!isNil(session.scenario)}
         system={session.scenario?.system}
         scheduleLabel={
           !isNil(session.scheduleDate)
@@ -354,7 +387,7 @@ export const SessionActions = ({
             : '日程未定'
         }
         open={openDialog === 'complete'}
-        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onOpenChange={({ open }) => changeDialog('complete', open)}
       />
     </>
   );

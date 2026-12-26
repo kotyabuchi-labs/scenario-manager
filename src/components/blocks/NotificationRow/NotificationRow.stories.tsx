@@ -42,6 +42,16 @@ export const ApplicationApproved: Story = {
   args: { notification: notificationExamples.applicationApproved },
 };
 
+export const ApplicationRejected: Story = {
+  name: '申請が見送られた',
+  args: { notification: notificationExamples.applicationRejected },
+};
+
+export const ApplicationRejectedFollowersOnly: Story = {
+  name: '申請が見送られた（フォロワーのみ・理由なし）',
+  args: { notification: notificationExamples.applicationRejectedFollowersOnly },
+};
+
 export const ParticipantAdded: Story = {
   name: '参加者に追加された',
   args: { notification: notificationExamples.participantAdded },
@@ -50,6 +60,21 @@ export const ParticipantAdded: Story = {
 export const ParticipantWithdrawn: Story = {
   name: '参加者が辞退した',
   args: { notification: notificationExamples.participantWithdrawn },
+};
+
+export const ParticipantRemoved: Story = {
+  name: '参加者から外された',
+  args: { notification: notificationExamples.participantRemoved },
+};
+
+export const ParticipantRemovedWithoutMessage: Story = {
+  name: '参加者から外された（メッセージなし）',
+  args: {
+    notification: {
+      ...notificationExamples.participantRemoved,
+      organizer_message: null,
+    },
+  },
 };
 
 export const KeeperReplaced: Story = {
@@ -65,6 +90,21 @@ export const KeeperReplacedFollowersOnly: Story = {
 export const ScheduleRequestedOnApproval: Story = {
   name: 'スケジュールの提出の依頼',
   args: { notification: notificationExamples.scheduleRequestedOnApproval },
+};
+
+export const ScheduleRequestedOnReschedule: Story = {
+  name: '日程の再調整が始まった',
+  args: { notification: notificationExamples.scheduleRequestedOnReschedule },
+};
+
+export const ScheduleRequestedOnRescheduleWithoutMessage: Story = {
+  name: '日程の再調整が始まった（メッセージなし）',
+  args: {
+    notification: {
+      ...notificationExamples.scheduleRequestedOnReschedule,
+      organizer_message: null,
+    },
+  },
 };
 
 export const DateConfirmed: Story = {
