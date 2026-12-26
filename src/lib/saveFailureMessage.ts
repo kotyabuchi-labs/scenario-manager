@@ -11,6 +11,10 @@ export type SaveFailure = CurrentUserFailure | ActionFailure;
 export const saveFailureMessage = (summary: string, failure: SaveFailure) =>
   'reason' in failure ? `${summary}。${failure.message}` : summary;
 
+/** 送ったあとに通信が途切れ、保存できたかどうかが分からないときの文。 */
+export const UNKNOWN_SAVE_OUTCOME =
+  '結果を確認できませんでした。ページを再読み込みして確かめてください';
+
 /** ログインしていないか、開いている間にログインが切れたための失敗か。 */
 export const isLoginExpired = (failure: SaveFailure) =>
   'reason' in failure && failure.reason === 'unauthenticated';

@@ -23,6 +23,7 @@ import type { FixtureCleanup, FixtureResource } from './fixtureSchema';
 type RowResource = Exclude<FixtureResource, { kind: 'auth-user' }>;
 const row = z.record(z.string(), z.unknown());
 const ORDER: FixtureResource['kind'][] = [
+  'user_follows',
   'notifications',
   'feedback_comments',
   'feedback_votes',
@@ -83,6 +84,11 @@ const primaryKey = (resource: RowResource): Record<string, string> => {
       return { availability_time_block_id: resource.id };
     case 'game_schedule_time_blocks':
       return { game_schedule_time_block_id: resource.id };
+    case 'user_follows':
+      return {
+        follower_id: resource.followerId,
+        followee_id: resource.followeeId,
+      };
     case 'notifications':
       return { notification_id: resource.id };
   }
@@ -103,6 +109,7 @@ const identity = (resource: RowResource): Record<string, string> => {
     case 'feedback_elements':
     case 'feedback_status_history':
     case 'user_scenario_preferences':
+    case 'user_follows':
       return key;
     case 'feedbacks':
       return { ...key, user_id: resource.userId };
@@ -186,6 +193,8 @@ const dependencies = (resource: FixtureResource): string[] => {
         `game_sessions:${resource.sessionId}`,
         `users:${resource.createdBy}`,
       ];
+    case 'user_follows':
+      return [`users:${resource.followerId}`, `users:${resource.followeeId}`];
     case 'notifications':
       return [`users:${resource.recipientId}`];
   }

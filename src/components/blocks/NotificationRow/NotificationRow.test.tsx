@@ -8,13 +8,14 @@ const {
   ApplicationReceived,
   ApplicationApproved,
   ApplicationRejected,
-  ApplicationRejectedFollowersOnly,
+  ApplicationRejectedUnviewable,
   ParticipantAdded,
   ParticipantRemoved,
+  ParticipantRemovedUnviewable,
   ParticipantRemovedWithoutMessage,
   ParticipantWithdrawn,
   KeeperReplaced,
-  KeeperReplacedFollowersOnly,
+  KeeperReplacedUnviewable,
   ScheduleRequestedOnApproval,
   ScheduleRequestedOnReschedule,
   ScheduleRequestedOnRescheduleWithoutMessage,
@@ -117,7 +118,7 @@ describe('通知の行の文言', () => {
       unmount();
 
       // 理由が無ければ2行目を出さない
-      const { container } = render(<ApplicationRejectedFollowersOnly />);
+      const { container } = render(<ApplicationRejectedUnviewable />);
       expect(container.querySelector('[data-part="title"]')).toHaveTextContent(
         '「深海卓」への参加申請は見送りになりました',
       );
@@ -314,22 +315,16 @@ describe('通知の行の移る先', () => {
   );
 
   it(
-    'フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知は、文言だけを出してリンクにもボタンにもしない',
-    {
-      meta: {
-        criteria: [
-          'notifications.link.left-session-followers-only',
-          'notifications.a11y.no-link-row',
-        ],
-      },
-    },
+    '見られないセッションの、一括拒否・GM の交代・参加者から外された通知は、文言だけを出してリンクにもボタンにもしない',
+    { meta: { criteria: ['notifications.a11y.no-link-row'] } },
     () => {
       for (const [Story, title] of [
         [
-          ApplicationRejectedFollowersOnly,
+          ApplicationRejectedUnviewable,
           '「深海卓」への参加申請は見送りになりました',
         ],
-        [KeeperReplacedFollowersOnly, '「深海卓」の GM が交代しました'],
+        [KeeperReplacedUnviewable, '「深海卓」の GM が交代しました'],
+        [ParticipantRemovedUnviewable, '「深海卓」の参加者から外れました'],
       ] as const) {
         const { unmount } = render(<Story />);
         expect(screen.getByText(title)).toBeVisible();

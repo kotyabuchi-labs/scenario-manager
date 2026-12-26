@@ -198,7 +198,13 @@ export default function FeedbackPage() { return <VoteButton /> }`,
   ];
   value.ledger.fixtures = ['schedule', 'session-application'].map((id) => ({
     id,
-    actors: ['creator-only', 'keeper-only', 'applicant', 'confirmed-player'],
+    actors: [
+      'creator-only',
+      'keeper-only',
+      'applicant',
+      'outsider',
+      'confirmed-player',
+    ],
   }));
   value.ledger.fixtures.push(
     { id: 'feedback-vote', actors: ['creator-only', 'outsider'] },

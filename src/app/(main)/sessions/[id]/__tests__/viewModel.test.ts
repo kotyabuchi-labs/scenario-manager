@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getAllSystems } from '../../adapter';
 import { mockSession } from '../__mocks__/detailMocks';
-import { getSessionDetail, SessionNotFoundError } from '../adapter';
+import { getSessionDetail } from '../adapter';
 import { hasUserAvailabilitySubmission } from '../schedule/availability/adapter';
 import { loadSessionDetailView, toSessionDetailView } from '../viewModel';
 
@@ -182,7 +182,7 @@ describe('詳細の公開範囲', () => {
   });
 });
 
-describe('フォロワー限定セッションの詳細', () => {
+describe('詳細を見ている人の役割', () => {
   beforeEach(() => {
     vi.mocked(getSessionDetail).mockResolvedValue(ok(session));
     vi.mocked(getAllSystems).mockResolvedValue(ok([]));
@@ -190,40 +190,15 @@ describe('フォロワー限定セッションの詳細', () => {
   });
 
   it.each([
-    ['未ログイン', null],
-    ['GMでも参加者でもない人', 'stranger'],
-  ])('%sには見つからないとして返す', async (_, viewerId) => {
-    vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
-
-    const result = await loadSessionDetailView('session');
-
-    expect(result.success).toBe(false);
-    if (!result.success)
-      expect(result.error).toBeInstanceOf(SessionNotFoundError);
-  });
-
-  it.each([
     ['作成者', 'owner', 'manager'],
     ['参加者', 'player', 'participant'],
-  ])('%sには詳細を返す', async (_, viewerId, userRole) => {
+    ['ほかの利用者', 'stranger', 'guest'],
+    ['未ログインの人', null, 'guest'],
+  ])('%sには、その役割の詳細を返す', async (_, viewerId, userRole) => {
     vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
 
     const result = await loadSessionDetailView('session');
 
     expect(result).toMatchObject({ success: true, data: { userRole } });
-  });
-
-  it('公開のセッションは誰にでも返す', async () => {
-    vi.mocked(getSessionDetail).mockResolvedValue(
-      ok({ ...session, visibility: 'PUBLIC' } as SessionDetail),
-    );
-    vi.mocked(getPageViewerId).mockResolvedValue(null);
-
-    const result = await loadSessionDetailView('session');
-
-    expect(result).toMatchObject({
-      success: true,
-      data: { userRole: 'guest' },
-    });
   });
 });

@@ -1,8 +1,14 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { isNil } from 'ramda';
 
 import { publicSessionSearchSchema } from './schema';
 
 import { searchPublicSessions } from '@/app/(main)/sessions/adapter';
+import {
+  currentUserFailureResponse,
+  getCurrentUserId,
+} from '@/lib/currentUser';
+import { ok } from '@/types/result';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +20,7 @@ export async function GET(request: NextRequest) {
     dateFrom: searchParams.get('dateFrom') ?? undefined,
     dateTo: searchParams.get('dateTo') ?? undefined,
     q: searchParams.get('q') ?? undefined,
+    following: searchParams.get('following') ?? undefined,
     sort: searchParams.get('sort') ?? undefined,
     limit: searchParams.get('limit') ?? undefined,
     offset: searchParams.get('offset') ?? undefined,
@@ -26,8 +33,20 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { systems, phases, dateFrom, dateTo, q, sort, limit, offset } =
-    parsed.data;
+  const {
+    systems,
+    phases,
+    dateFrom,
+    dateTo,
+    q,
+    following,
+    sort,
+    limit,
+    offset,
+  } = parsed.data;
+  // 誰が見ても同じ検索では利用者を確かめず、確認の失敗で一覧を止めない
+  const viewer = following ? await getCurrentUserId() : ok(null);
+  if (!viewer.success) return currentUserFailureResponse(viewer.error);
   const result = await searchPublicSessions(
     {
       ...(systems && systems.length > 0 ? { systemIds: systems } : {}),
@@ -35,6 +54,7 @@ export async function GET(request: NextRequest) {
       ...(dateFrom ? { dateFrom: new Date(`${dateFrom}T00:00:00.000Z`) } : {}),
       ...(dateTo ? { dateTo: new Date(`${dateTo}T00:00:00.000Z`) } : {}),
       ...(q ? { scenarioName: q } : {}),
+      ...(isNil(viewer.data) ? {} : { followerId: viewer.data }),
     },
     sort,
     limit,

@@ -1,5 +1,305 @@
 [
   {
+    "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "利用者を確認できない理由は reason 付きで、内部の失敗は「フォロワーを外せませんでした」だけを返し、見分けられる",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-viewer"
+              },
+              {
+                "unit": "follow-remove-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "フォローの1行の追加か削除だけで、複数の書き込みの途中で失敗することがない",
+          "reference": "src/app/(main)/users/[id]/follow/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、DB に書き込まない",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-viewer"
+              },
+              {
+                "case": "user-follow-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "フォローの1行の追加か削除だけで、失敗後の補償削除を行わない",
+          "reference": "src/app/(main)/users/[id]/follow/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、操作と相手と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "viewer-unknown",
+            "expectation": "利用者の確認が障害でできないと、フォローを変えない",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-viewer"
+              },
+              {
+                "case": "user-follow-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "フォロワーでない人をもう一度外しても、ほかのフォローは変わらない",
+            "evidence": [
+              {
+                "case": "user-follow-unique",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DB への書き込みに失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "follow-remove-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "既に目的の状態なら、何も変えずに成功とする個別の約束（users.follow.rule.already-done）がある",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "利用者を確認できない理由は reason 付きで、内部の失敗は「フォローを変更できませんでした」だけを返し、見分けられる",
+            "evidence": [
+              {
+                "unit": "follow-set-action-viewer"
+              },
+              {
+                "unit": "follow-set-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "フォローの1行の追加か削除だけで、複数の書き込みの途中で失敗することがない",
+          "reference": "src/app/(main)/users/[id]/follow/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "follow-set-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、DB に書き込まない",
+            "evidence": [
+              {
+                "unit": "follow-set-action-viewer"
+              },
+              {
+                "case": "user-follow-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "フォローの1行の追加か削除だけで、失敗後の補償削除を行わない",
+          "reference": "src/app/(main)/users/[id]/follow/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、操作と相手と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "follow-set-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "viewer-unknown",
+            "expectation": "利用者の確認が障害でできないと、フォローを変えない",
+            "evidence": [
+              {
+                "unit": "follow-set-action-viewer"
+              },
+              {
+                "case": "user-follow-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "同じフォローを同時に2回送っても、フォローは1件だけになる",
+            "evidence": [
+              {
+                "case": "user-follow-unique",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "follow-set-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DB への書き込みに失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "follow-set-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "既に目的の状態なら、何も変えずに成功とする個別の約束（users.follow.rule.already-done）がある",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        }
+      }
+    ]
+  },
+  {
     "target": "page:src/app/(main)/users/[id]/page.tsx",
     "criteria": [
       {
@@ -60,6 +360,137 @@
     }
   },
   {
+    "target": "surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+    }
+  },
+  {
+    "target": "surface:1c94a3131e62085f5d5a9f0dacd4714c0ee86822125e61be0ea845a5e7febc37",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "フォロワーを外す操作に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "follow-remove-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認するだけの操作で、入力を送らない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、変更できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "follow-remove-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認してから確認を閉じ、先に表示を変えない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間に押しても、1回しか送られない",
+            "evidence": [
+              {
+                "unit": "follow-remove-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページと一覧の入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページと一覧の入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページと一覧の入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "follow-remove-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "follow-remove-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "follow-remove-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "surface:254114cd37af789e69e4f80e4e1697545fb9958e64d9477d9ea666fe303fdc54",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -85,6 +516,165 @@
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx"
+    }
+  },
+  {
+    "target": "surface:457db503f386ac8b9ee82aafe544778e9af1935c77502119fb91b008cc80137f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:559e579c6b523c171f19de8c15df249b05b4c6110623eb3a6b1253e59f3a7f2d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:5c599920c3c7e229d9df39cb62e6543bda172d8e17ff5a019da6a915dc95f358",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:77ee4f86da159ad79b10814ecafd3387d4d11a3dc884dfaee400fa82ca1b2773",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "一覧を読み込めなかったことが role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "follow-people-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "取得し直すだけで、入力を送らない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "本人と確かめられたページにだけ出す一覧。ログインと登録の案内はページの入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得し直すだけで、保存・更新の副作用はない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得し直すだけで、保存・更新の副作用はない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "読み込めなかったときに「まだフォロワーはいません」とは出さない",
+            "evidence": [
+              {
+                "unit": "follow-people-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "読み込めなかったことと「再試行」が出て、押すとページを読み直す",
+            "evidence": [
+              {
+                "unit": "follow-people-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "読み込めなかったときだけ出すボタンで、取得済みの一覧が無い",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "読み込めないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "follow-people-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得し直すだけで、保存・更新の副作用はない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "本人と確かめられたページにだけ出す一覧。ログインと登録の案内はページの入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:79dbd7972c2bf494eb01eb8bc38401d00765773166232e83703077612d7bf596",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:800c5617eeb51a80de738abe467209feaa9d998f00197f36e9f5f98e5756083b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:81c2cc5cfc075976b9caba03a7f32d5ade89f9a5db3299e041fc2e2efd58a44b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeople.tsx"
+    }
+  },
+  {
+    "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx"
     }
   },
   {
@@ -155,24 +745,10 @@
     ]
   },
   {
-    "target": "surface:79dbd7972c2bf494eb01eb8bc38401d00765773166232e83703077612d7bf596",
+    "target": "surface:9d2b21d98faa93366c231f0924a27958feae2043c514f48958506af1e1e7dbc0",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
-    }
-  },
-  {
-    "target": "surface:800c5617eeb51a80de738abe467209feaa9d998f00197f36e9f5f98e5756083b",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
-    }
-  },
-  {
-    "target": "surface:856949e763b8c50d502fd8836e5b226713431e3dcaf1516a2bd375f9f96f2579",
-    "exempt": {
-      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
-      "reference": "src/components/blocks/BrowsePanel/BrowsePanelToc.tsx"
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeople.tsx"
     }
   },
   {
@@ -190,6 +766,13 @@
     }
   },
   {
+    "target": "surface:be93e8d6a1d0fe68529cc8c65101b9e4fd9778eb1343d0dce0be74352ff56e95",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPersonRow.tsx"
+    }
+  },
+  {
     "target": "surface:cb7f9e202a05721548e498329639f1ba83f9add8b52b958a588a2999b108ea24",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
@@ -197,17 +780,148 @@
     }
   },
   {
-    "target": "surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
-    }
+    "target": "surface:de110c9e8b60fee96db97f54f3634307219365a07a01e8d9ffe66c0a14998723",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "フォローの変更に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "follow-toggle-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "押すだけの操作で、入力を送らない",
+          "reference": "src/app/(main)/users/[id]/_components/FollowButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、変更できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "follow-toggle-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "フォローする・やめるのどちらに失敗しても、押す前の表示に戻る",
+            "evidence": [
+              {
+                "unit": "follow-toggle-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間に押しても、1回しか送られない",
+            "evidence": [
+              {
+                "unit": "follow-toggle-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページと一覧の入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページと一覧の入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページと一覧の入口で確かめる",
+          "reference": "src/app/(main)/users/[id]/_components/FollowButton.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "follow-toggle-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "follow-toggle-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "follow-toggle-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "target": "surface:f9c144ac572f95e2cd7fba8aa388aa6077db91030c1f81a567eeb2491b9a61f7",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:fe6f88bc564eebaf9e4d7d903e95955888e53b80c11488e29af739141cff8b8f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
     }
   }
 ]

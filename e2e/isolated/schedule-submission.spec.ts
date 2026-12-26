@@ -64,6 +64,7 @@ test(
     await confirm.expectRecommendations([timeBlock]);
 
     await test.step('すべて消して保存すると、どちらの画面でも未提出になる', async () => {
+      await submit.waitForReady();
       await submit.myTimeBlockRows
         .getByRole('button', { name: /を削除$/ })
         .click();
@@ -100,7 +101,6 @@ test(
         startAt: timeBlock.startAt,
         endAt: new Date(Date.parse(timeBlock.startAt) + HOUR_MS).toISOString(),
       };
-      await expect(submit.startInput).not.toHaveValue('');
       await submit.addTimeBlock(
         toScheduleInput(submitted.startAt),
         toScheduleInput(submitted.endAt),

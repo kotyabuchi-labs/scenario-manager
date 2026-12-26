@@ -39,6 +39,7 @@ describe('toRecruitmentPreview', () => {
       maxPlayer: 3,
       remainingSeatCount: 1,
       isBeginnerFriendly: true,
+      visibility: filledSessionValues.visibility,
     });
   });
 

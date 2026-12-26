@@ -8,6 +8,7 @@ describe('publicSessionSearchSchema', () => {
 
     expect(result).toMatchObject({
       phases: ['RECRUITING', 'PREPARATION'],
+      following: false,
       sort: 'date_asc',
       limit: 20,
       offset: 0,
@@ -40,6 +41,7 @@ describe('publicSessionSearchSchema', () => {
     { phases: 'RECRUITING,IN_PROGRESS' },
     { phases: 'COMPLETED' },
     { phases: 'CANCELLED' },
+    { following: 'maybe' },
     { sort: 'invalid' },
     { limit: '0' },
     { offset: '-1' },

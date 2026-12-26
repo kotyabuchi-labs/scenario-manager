@@ -212,7 +212,7 @@ export const getCompletedPlays = async (
   }
 };
 
-/** 対象ユーザーが GM の、募集中・準備中の公開セッションを取得する。 */
+/** 対象ユーザーが GM の募集中・準備中のセッションのうち、閲覧者に見えるもの（全体公開とフォロワーのみ）を取得する。 */
 export const getHostedRecruitments = async (
   userId: string,
 ): Promise<Result<PublicSession[]>> => {

@@ -57,6 +57,7 @@ export const publicSearchParamsParsers = {
   dateFrom: parseAsString,
   dateTo: parseAsString,
   q: parseAsString.withDefault(''),
+  following: parseAsBoolean.withDefault(false),
   publicSort: parseAsStringLiteral(publicSortOptions).withDefault('date_asc'),
 };
 
@@ -100,7 +101,10 @@ export const searchParamsCache = createSearchParamsCache(searchParamsParsers);
 
 // URLパラメータから PublicSearchParams 型に変換
 export const toPublicSearchParams = (
-  parsed: Omit<inferParserType<typeof publicSearchParamsParsers>, 'publicSort'>,
+  parsed: Omit<
+    inferParserType<typeof publicSearchParamsParsers>,
+    'publicSort' | 'following'
+  >,
 ): PublicSearchParams => {
   const params: PublicSearchParams = { phases: parsed.phases };
 

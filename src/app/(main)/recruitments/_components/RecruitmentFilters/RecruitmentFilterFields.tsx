@@ -5,6 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { FOLLOWING_LABEL } from './activeFilters';
 import * as styles from './styles';
 
 import { PUBLIC_SEARCH_PHASES } from '@/app/(main)/sessions/publicSearchPhases';
@@ -20,15 +21,17 @@ import type { SearchFormValues } from './schema';
 
 type RecruitmentFilterFieldsProps = {
   systems: readonly Pick<ScenarioSystem, 'systemId' | 'name'>[];
+  /** 「フォロー中の主催者」を出すか。フォローはログインした人だけができる */
+  isLoggedIn: boolean;
   keywordError: string | undefined;
   dateError: string | undefined;
   /** 変えると、DatePicker が保持する入力欄の表示文字列を初期化する */
   datePickerKey: Key;
   /** カレンダーを body の直下に出すか */
   portalled: boolean;
-  /** 「状態」の行の地。白い面に置くときは subtle にして、行を見分けられるようにする */
-  phaseSurface: styles.PhaseSurface;
-  /** 状態・ゲームシステム・開催日を選んだあとに呼ぶ */
+  /** 「状態」と「主催者」の行の地。白い面に置くときは subtle にして、行を見分けられるようにする */
+  optionSurface: styles.OptionSurface;
+  /** 状態・主催者・ゲームシステム・開催日を選んだあとに呼ぶ */
   onSelect: () => void;
   /** キーワード欄で Enter を押したときに呼ぶ */
   onKeywordEnter: () => void;
@@ -56,11 +59,12 @@ const toDatePickerValue = (value: string | undefined) => {
 /** 募集の条件の入力欄。フォームは親の FormProvider から受け取り、いつ反映するかも親が決める。 */
 export const RecruitmentFilterFields = ({
   systems,
+  isLoggedIn,
   keywordError,
   dateError,
   datePickerKey,
   portalled,
-  phaseSurface,
+  optionSurface,
   onSelect,
   onKeywordEnter,
 }: RecruitmentFilterFieldsProps) => {
@@ -133,7 +137,7 @@ export const RecruitmentFilterFields = ({
           <Checkbox
             key={phase}
             checked={draft.phases.includes(phase)}
-            className={styles.phaseOption({ surface: phaseSurface })}
+            className={styles.checkOption({ surface: optionSurface })}
             onCheckedChange={({ checked }) => {
               const phases = getValues('phases');
               setValue(
@@ -152,6 +156,21 @@ export const RecruitmentFilterFields = ({
           </Checkbox>
         ))}
       </fieldset>
+      {isLoggedIn ? (
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.legend}>主催者</legend>
+          <Checkbox
+            checked={draft.following}
+            className={styles.checkOption({ surface: optionSurface })}
+            onCheckedChange={({ checked }) => {
+              setValue('following', checked === true);
+              onSelect();
+            }}
+          >
+            {FOLLOWING_LABEL}
+          </Checkbox>
+        </fieldset>
+      ) : null}
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>ゲームシステム</legend>
         <div className={styles.systems}>

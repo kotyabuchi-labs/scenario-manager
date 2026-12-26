@@ -180,18 +180,6 @@ describe('過去のセッションの詳細', () => {
     );
   });
 
-  it('無関係な閲覧者にはフォロワー限定のセッションを見つからないとして返す', async () => {
-    vi.mocked(getPageViewerId).mockResolvedValue('stranger');
-    vi.mocked(getSessionDetail).mockResolvedValue(
-      ok({ ...completedSession, visibility: 'FOLLOWERS_ONLY' }),
-    );
-
-    await expect(loadEndedSessionView(id)).resolves.toEqual(
-      err(expect.any(SessionNotFoundError)),
-    );
-    expect(getScenarioReviewStats).not.toHaveBeenCalled();
-  });
-
   it('未ログインでも公開の詳細を閲覧できる', async () => {
     vi.mocked(getPageViewerId).mockResolvedValue(null);
 

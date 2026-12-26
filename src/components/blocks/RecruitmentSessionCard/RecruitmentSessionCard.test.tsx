@@ -66,6 +66,21 @@ describe('募集カードの描画', () => {
     expect(screen.getByText('しおり')).toBeVisible();
   });
 
+  it('フォロワーのみの募集だけに、そのチップを表示する', () => {
+    const { rerender } = render(
+      <RecruitmentSessionCard heading="h2" session={session} />,
+    );
+    expect(screen.queryByText('フォロワーのみ')).not.toBeInTheDocument();
+
+    rerender(
+      <RecruitmentSessionCard
+        heading="h2"
+        session={{ ...session, visibility: 'FOLLOWERS_ONLY' }}
+      />,
+    );
+    expect(screen.getByText('フォロワーのみ')).toBeVisible();
+  });
+
   it('作成者名が空で日程未定・定員なしの募集を表示する', () => {
     render(
       <RecruitmentSessionCard

@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -84,8 +86,18 @@ export class AvailabilityPage extends BasePage {
     await this.navigate(`/sessions/${sessionId}/schedule/availability`);
   }
 
+  /**
+   * 画面の準備（hydration）が終わるまで待つ。その前に押したクリックは捨てられる。
+   * 入力欄の既定値は hydration 後の effect で入るため、空でなくなったことを目印にする。
+   */
+  async waitForReady() {
+    await expect(this.startInput).not.toHaveValue('');
+    await expect(this.endInput).not.toHaveValue('');
+  }
+
   /** 時間ブロックを追加する */
   async addTimeBlock(start: string, end: string) {
+    await this.waitForReady();
     await this.startInput.fill(start);
     await this.endInput.fill(end);
     await this.addButton.click();

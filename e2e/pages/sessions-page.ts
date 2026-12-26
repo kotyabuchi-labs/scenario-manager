@@ -150,18 +150,13 @@ export class SessionsPage extends BasePage {
     return link;
   }
 
-  /** 常設パネルかシートでキーワードを確定する */
-  async search(keyword: string) {
+  /** 常設パネルかシートの絞り込みで条件を変え、シートなら閉じて一覧に戻る */
+  private async changeFilters(change: () => Promise<void>) {
     await this.filters.or(this.filterButton).waitFor({ state: 'visible' });
     const shouldOpenSheet = await this.filterButton.isVisible();
     if (shouldOpenSheet) await this.filterButton.click();
 
-    const input = this.filters.getByRole('searchbox', {
-      name: 'キーワード',
-      exact: true,
-    });
-    await input.fill(keyword);
-    await input.press('Enter');
+    await change();
 
     if (shouldOpenSheet) {
       await this.filterSheet
@@ -169,6 +164,33 @@ export class SessionsPage extends BasePage {
         .click();
       await this.filterSheet.waitFor({ state: 'hidden' });
     }
+  }
+
+  /** 絞り込みでキーワードを確定する */
+  async search(keyword: string) {
+    await this.changeFilters(async () => {
+      const input = this.filters.getByRole('searchbox', {
+        name: 'キーワード',
+        exact: true,
+      });
+      await input.fill(keyword);
+      await input.press('Enter');
+    });
+  }
+
+  /** 募集を、フォローしている人が主催するものだけに絞る */
+  async filterByFollowing() {
+    await this.changeFilters(async () => {
+      await this.filters
+        .getByText('フォロー中の主催者', { exact: true })
+        .click();
+      await expect(
+        this.filters.getByRole('checkbox', {
+          name: 'フォロー中の主催者',
+          exact: true,
+        }),
+      ).toBeChecked();
+    });
   }
 
   /** 開いている募集に、メッセージを添えてプレイヤーとして申請する */

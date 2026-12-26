@@ -40,11 +40,11 @@
   statement: ログイン済みの利用者は、自分が作成者・GM・参加をやめていない参加者（申請中を含む）であるフォロワーのみのセッションを読み出せる
 - id: sessions.access.followers-only-others-denied
   kind: authorization
-  status: active
+  status: retired
   statement: ログイン済みの利用者が、自分が作成者でも GM でも、参加をやめていない参加者（申請中を含む）でもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.followers-only-withdrawn-denied
   kind: authorization
-  status: active
+  status: retired
   statement: フォロワーのみのセッションを辞退した参加者が、そのセッションの作成者でも GM でもなければ、そのセッションを読み出そうとすると1件も返らない
 - id: sessions.access.participants-follow-session
   kind: authorization
@@ -60,7 +60,7 @@
   statement: ログイン済みの利用者が、自分が読み出せないフォロワーのみのセッションに参加を申請しても拒否され、そのセッションを読み出せないままになる
 - id: sessions.access.followers-only-not-found
   kind: behavior
-  status: active
+  status: retired
   statement: 関係者でない利用者が、フォロワーのみのセッションの詳細・募集の詳細・履歴の詳細の URL を開くと、存在しない URL と同じ「見つからない」画面が表示され、セッションの名前や内容は表示されない
 - id: sessions.access.search-public-only
   kind: behavior
@@ -68,23 +68,23 @@
   statement: セッションの公開の検索結果には、閲覧者が関係者であっても、全体公開のセッションだけが出て、フォロワーのみのセッションは出ない
 - id: sessions.access.followers-can-view
   kind: authorization
-  status: planned
+  status: active
   statement: GM（GM が決まっていなければ作成者）をフォローしているログイン済みの利用者は、その人のフォロワーのみのセッションを読み出せる
 - id: sessions.access.followers-only-unrelated-denied
   kind: authorization
-  status: planned
+  status: active
   statement: ログイン済みの利用者が、関係者でも、GM（GM が決まっていなければ作成者）のフォロワーでもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.followers-only-unrelated-not-found
   kind: behavior
-  status: planned
+  status: active
   statement: 関係者でもフォロワーでもない利用者が、フォロワーのみのセッションの詳細・募集の詳細・履歴の詳細の URL を開くと、存在しない URL と同じ「見つからない」画面が表示され、セッションの名前や内容は表示されない
 - id: sessions.access.followers-apply
   kind: authorization
-  status: planned
+  status: active
   statement: フォロワーのみのセッションに、GM（GM が決まっていなければ作成者）のフォロワーは参加を申請できる
 - id: sessions.access.unfollow-denied
   kind: authorization
-  status: planned
+  status: active
   statement: フォローをやめた利用者が、関係者でないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.link-only-open
   kind: authorization
@@ -213,9 +213,9 @@
 
 エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
-限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
+限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-unrelated-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
 
-見られないセッションの表示は `sessions.access.followers-only-not-found`。
+見られないセッションの表示は `sessions.access.followers-only-unrelated-not-found`。
 
 ```criteria
 - id: sessions.access.viewer-check-error
@@ -240,7 +240,8 @@
 
 ```decisions
 - id: sessions.decision.access-followers-members
-  status: accepted
+  status: superseded
+  supersededBy: sessions.decision.access-follower-of
   decision: フォローの仕組みができるまで、フォロワーのみのセッションは関係者（作成者・GM・参加をやめていない参加者。申請中を含む）だけに見せる
   reason: フォローの仕組みは別の機能として作る。それまでは関係者に限ることで、作成者が限定したつもりの募集を外に出さない。フォローの仕組みを作るときに sessions.access.followers-can-view を active にする
   rejected:

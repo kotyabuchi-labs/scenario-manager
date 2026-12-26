@@ -504,6 +504,66 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.participation.add.persists"]
+      },
+      {
+        "caseId": "session-detail-follow-persist",
+        "title": "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "users.follow.toggle.persists",
+          "users.follow.list.remove-follower",
+          "users.follow.recruitments.filter"
+        ]
       }
     ]
   }

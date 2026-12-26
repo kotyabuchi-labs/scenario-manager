@@ -332,11 +332,11 @@ GM（募集したセッションの作成者）:
   statement: URL を知っている人だけのセッションの、一括拒否・GM の交代・参加者から外された通知を押すと、そのセッションの詳細に移る
 - id: notifications.link.left-session-follower
   kind: behavior
-  status: planned
+  status: active
   statement: フォロワーのみのセッションの、一括拒否・GM の交代・参加者から外された通知を、そのセッションを見られるフォロワーが押すと、そのセッションの詳細に移る
 - id: notifications.link.left-session-followers-only
   kind: behavior
-  status: active
+  status: retired
   statement: フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知を押しても、ほかの画面に移らず通知の一覧のまま残る
 - id: notifications.link.participant-removed
   kind: behavior
@@ -584,7 +584,7 @@ GM（募集したセッションの作成者）:
 - id: notifications.a11y.no-link-row
   kind: constraint
   status: active
-  statement: 押しても移る先が無い通知の行（フォロワーのみのセッションの一括拒否と GM の交代）は、リンクとしてもボタンとしても読み上げられない
+  statement: 押しても移る先が無い通知の行（見られないセッションの一括拒否・GM の交代・参加者から外された通知）は、リンクとしてもボタンとしても読み上げられない
 - id: notifications.remind.once-per-day
   kind: constraint
   status: active

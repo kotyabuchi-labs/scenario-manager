@@ -2385,6 +2385,71 @@
           "reference": "e2e/ledger/contracts/"
         }
       ]
+    },
+    {
+      "base": "1ccde7ed87faff63ef17e6124601c069022049ac",
+      "policy": [
+        {
+          "deltaId": "2667a2dd69c2897811470db878a992b496c60edaafe29b0619f048b06f3a4ea3",
+          "reason": "フォロワーのみのセッションを、参加者でなくても主催者のフォロワーは読めるようにしたため、離れた人の通知のリンク先を決める古い約束を新しい ID の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "2a1ef7646b380f34a9c5922a57b659b0e49a694a7ad52c77e919bb23a79ab39d",
+          "reason": "フォローの人数・一覧・関係と、読めるフォロワーのみの募集を応答に足したので、期待の文章に書き足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        },
+        {
+          "deltaId": "5665475a1578371b76c827d123ab166465e9176ad1e93020ac68290ba9aaddf2",
+          "reason": "フォロワーのみのセッションを読める人に主催者のフォロワーを足したので、期待の文章を新しい範囲に直した。読めない人の確かめは、フォロワーでない人で続けている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "9a93f0dc35df309380c4784f996e77273bb63fc1b667c0e8b40641bf12c6203e",
+          "reason": "主催中の募集に、見ている人が読めるフォロワーのみの募集も並べるため、全体公開だけの古い約束を users.recruitments.viewable-list に置き換えた",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "b67716ecac8228aed64ccff76bd74f3f6d9afdc607a7776d07e294b8761ddd73",
+          "reason": "「フォロー中の主催者」での絞り込みの範囲と、未ログインで絞ったときの 401 を足した。絞らない検索の確かめは残している",
+          "reference": ".claude/requirements/requirements-users-follow.md の users.decision.follow-recruitments-filter"
+        },
+        {
+          "deltaId": "bdfd2e5ad3015f86b879ca5574938e3d515bdf04f0b5debb6b3081fefc4e9262",
+          "reason": "フォロワーのみのセッションを主催者のフォロワーが読めるようにしたため、関わる人だけに限る古い約束を、フォロワーでない人が読めない約束に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "c353c5809ce02bac3132b2e598070fad011af64b54486096e63d392be2737ee4",
+          "reason": "新しく足した操作。外す相手の ID だけを受け取り、いない相手や形の違う ID では消える行が無い。本人のフォロワーだけに及ぶことは rls で確かめる",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        },
+        {
+          "deltaId": "c917c52d4f10aee9549b3c64cf476d6be03f10eb5aec74b77b8426d5e1f26a31",
+          "reason": "フォローの一覧を本人だけに出すことと、主催中の募集を見ている人が読めるものに限ることを足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        },
+        {
+          "deltaId": "cc1d083f8f99851c0cda7337881b00bbbde96a859eb714f09a86e08b076e86b2",
+          "reason": "フォロワーのみのセッションを読める人に主催者のフォロワーを足したので、期待の文章を新しい範囲に直した。読めない人の確かめは、フォロワーでない人で続けている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "dabe77328bcd7a832dc3b73a7ea4071da16a12b383372ca703eeadacc55781b9",
+          "reason": "フォロワーのみのセッションを主催者のフォロワーが開けるようにしたため、関わる人以外は開けないとした古い約束を、フォロワーでない人の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "f3b2eba0cbedf6813525340798759b66537c2a409903c3e11b1cf72c39eb7878",
+          "reason": "離れた人も主催者のフォロワーなら読めるようにしたため、離れた人は必ず読めないとした古い約束を、フォロワーかどうかで決まる約束に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "ff3e9d4db7c6b46b4d4e9da770efe8338cee92eea6fc6ad9b686623eec8f33c8",
+          "reason": "フォロワーのみのセッションを読める人に主催者のフォロワーを足したので、期待の文章を新しい範囲に直した。読めない人の確かめは、フォロワーでない人で続けている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        }
+      ]
     }
   ]
 }

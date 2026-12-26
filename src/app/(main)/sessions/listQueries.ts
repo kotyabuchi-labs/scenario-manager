@@ -32,6 +32,7 @@ type PublicListParams = {
   dateFrom?: string | null;
   dateTo?: string | null;
   q?: string;
+  following?: boolean;
 };
 
 const PAGE_SIZE = 20;
@@ -76,6 +77,7 @@ export const buildApiQueryString = (
   if (!isNil(params.dateTo) && params.dateTo !== '')
     query.set('dateTo', params.dateTo);
   if (!isNil(params.q) && params.q !== '') query.set('q', params.q);
+  if (params.following) query.set('following', 'true');
   if (sort !== 'date_asc') query.set('sort', sort);
   return query.toString();
 };

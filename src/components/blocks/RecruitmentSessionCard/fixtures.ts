@@ -17,4 +17,5 @@ export const recruitmentCardFixture = {
   minPlaytime: 180,
   maxPlaytime: 240,
   isBeginnerFriendly: false,
+  visibility: 'PUBLIC',
 } satisfies RecruitmentCardSession;
