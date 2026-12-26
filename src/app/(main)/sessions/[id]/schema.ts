@@ -115,19 +115,34 @@ export type AddParticipantValues = z.infer<typeof addParticipantSchema>;
 /** 主催者が通知に添えるメッセージ（拒否の理由・外すとき）の文字数の上限。notifications の CHECK 制約と同じ */
 export const ORGANIZER_MESSAGE_MAX_LENGTH = 200;
 
+/** 主催者が参加者への通知に添える、任意のメッセージ */
+const organizerMessageSchema = z
+  .string()
+  .trim()
+  .max(
+    ORGANIZER_MESSAGE_MAX_LENGTH,
+    `メッセージは${ORGANIZER_MESSAGE_MAX_LENGTH}文字以内で入力してください`,
+  );
+
 /** 参加者を外すバリデーションスキーマ */
 export const removeParticipantSchema = z.object({
-  message: z
-    .string()
-    .trim()
-    .max(
-      ORGANIZER_MESSAGE_MAX_LENGTH,
-      `メッセージは${ORGANIZER_MESSAGE_MAX_LENGTH}文字以内で入力してください`,
-    ),
+  message: organizerMessageSchema,
 });
 
 /** 参加者を外すフォームの値型 */
 export type RemoveParticipantValues = z.infer<typeof removeParticipantSchema>;
+
+/** 日程の再調整を始めるバリデーションスキーマ */
+export const rescheduleSchema = z.object({
+  /** 実際に遊んだ日として残す、開始時刻を過ぎた日程 */
+  keptTimeBlockIds: z.array(
+    z.string().refine(isValidUlid, '残す日程の指定が不正です'),
+  ),
+  message: organizerMessageSchema,
+});
+
+/** 日程の再調整を始めるフォームの値型 */
+export type RescheduleValues = z.infer<typeof rescheduleSchema>;
 
 /** 申請取り消しのバリデーションスキーマ */
 export const cancelApplicationSchema = z.object({});

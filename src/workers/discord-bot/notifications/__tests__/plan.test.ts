@@ -7,6 +7,7 @@ import {
 } from '../plan';
 
 import type {
+  AvailabilityRow,
   GuildRow,
   ParticipantRow,
   ScenarioRow,
@@ -38,6 +39,7 @@ const session = (overrides: Partial<SessionRow> = {}): SessionRow => ({
   session_phase: 'PREPARATION',
   schedule_phase: 'CONFIRMED',
   keeper_id: 'u-gm',
+  rescheduled_at: null,
   ...overrides,
 });
 
@@ -192,15 +194,18 @@ describe('planScheduleReminders', () => {
     member('u-pl2'),
   ];
 
+  /** 提出した時間帯。既定は、この日の催促の時点でもう過ぎているもの */
+  const submitted = (
+    userId: string,
+    endAt = '2026-12-05T09:00:00Z',
+  ): AvailabilityRow => ({ session_id: 'gs1', user_id: userId, end_at: endAt });
+
   it('スケジュール未提出の参加メンバーにだけ提出リマインドを送る', () => {
     const jobs = planScheduleReminders({
       now: at20Jst,
       sessions: [adjusting],
       participants,
-      availabilities: [
-        { session_id: 'gs1', user_id: 'u-gm' },
-        { session_id: 'gs1', user_id: 'u-pl1' },
-      ],
+      availabilities: [submitted('u-gm'), submitted('u-pl1')],
       users,
       appBaseUrl: APP,
     });
@@ -217,10 +222,7 @@ describe('planScheduleReminders', () => {
       now: at20Jst,
       sessions: [adjusting],
       participants,
-      availabilities: participants.map((p) => ({
-        session_id: 'gs1',
-        user_id: p.user_id,
-      })),
+      availabilities: participants.map((p) => submitted(p.user_id)),
       users,
       appBaseUrl: APP,
     });
@@ -232,15 +234,62 @@ describe('planScheduleReminders', () => {
     expect(jobs[0]?.message.content).toContain('日程を確定');
   });
 
+  describe('再調整中', () => {
+    const rescheduled = session({
+      schedule_phase: 'ADJUSTING',
+      rescheduled_at: '2026-12-08T00:00:00Z',
+    });
+    // 催促の時点の直前に終わった時間帯と、まだ終わっていない時間帯
+    const JUST_ENDED = at20Jst.toISOString();
+    const UPCOMING = '2026-12-09T11:30:00Z';
+    const keysOf = (availabilities: AvailabilityRow[]) =>
+      planScheduleReminders({
+        now: at20Jst,
+        sessions: [rescheduled],
+        participants,
+        availabilities,
+        users,
+        appBaseUrl: APP,
+      }).map(({ key }) => key);
+
+    it(
+      '提出した時間帯がすべて過ぎている人に、未提出の人と同じ催促を送る',
+      { meta: { criteria: ['sessions.schedule.reschedule.reminder-missing'] } },
+      () => {
+        expect(
+          keysOf([
+            submitted('u-gm', UPCOMING),
+            submitted('u-pl1'),
+            submitted('u-pl1', UPCOMING),
+            submitted('u-pl2'),
+            submitted('u-pl2', JUST_ENDED),
+          ]),
+        ).toEqual(['availability_reminder:gs1:u-pl2:2026-12-09']);
+      },
+    );
+
+    it(
+      '全員がこれからの時間帯を提出しているときだけ、GM に揃ったことを知らせる',
+      { meta: { criteria: ['sessions.schedule.reschedule.reminder-ready'] } },
+      () => {
+        const ready = participants.map((p) => submitted(p.user_id, UPCOMING));
+        expect(keysOf(ready)).toEqual(['confirm_reminder:gs1:u-gm:2026-12-09']);
+        expect(keysOf([...ready.slice(1), submitted('u-gm')])).toEqual([
+          'availability_reminder:gs1:u-gm:2026-12-09',
+        ]);
+      },
+    );
+  });
+
   it('DM 通知に同意していない人には提出リマインドを送らない', () => {
     const jobs = planScheduleReminders({
       now: at20Jst,
       sessions: [adjusting],
       participants: [...participants, member('u-optout')],
       availabilities: [
-        { session_id: 'gs1', user_id: 'u-gm' },
-        { session_id: 'gs1', user_id: 'u-pl1' },
-        { session_id: 'gs1', user_id: 'u-pl2' },
+        submitted('u-gm'),
+        submitted('u-pl1'),
+        submitted('u-pl2'),
       ],
       users,
       appBaseUrl: APP,
@@ -259,10 +308,7 @@ describe('planScheduleReminders', () => {
         session({ schedule_phase: 'ADJUSTING', keeper_id: 'u-optout' }),
       ],
       participants: optoutGm,
-      availabilities: optoutGm.map((p) => ({
-        session_id: 'gs1',
-        user_id: p.user_id,
-      })),
+      availabilities: optoutGm.map((p) => submitted(p.user_id)),
       users,
       appBaseUrl: APP,
     });

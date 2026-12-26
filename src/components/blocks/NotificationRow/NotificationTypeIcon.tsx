@@ -34,6 +34,7 @@ export const NotificationTypeIcon = ({ type }: NotificationTypeIconProps) => {
     case 'PARTICIPANT_REMOVED':
       return <UserMinus />;
     case 'SCHEDULE_REQUESTED_ON_APPROVAL':
+    case 'SCHEDULE_REQUESTED_ON_RESCHEDULE':
       return <CalendarBlank />;
     case 'DATE_CONFIRMED':
       return <CalendarCheck />;

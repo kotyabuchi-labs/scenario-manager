@@ -1,6 +1,9 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { PARTICIPANT_ERROR_MESSAGES } from '../participantAdapter';
+import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from '../rpcErrorCodes';
+import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
 import {
   CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
   characterSheetRequestStatusSchema,
@@ -36,6 +39,7 @@ import type {
 } from '../interface';
 import type {
   CharacterSheetRequestStatus,
+  RescheduleValues,
   SessionBasicInfoValues,
 } from './schema';
 
@@ -433,6 +437,43 @@ export const completeSession = async (
     return ok(undefined);
   } catch (e) {
     logger.error`completeSession 予期しないエラー: ${e}`;
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+// 残す日程に、そのセッションの過ぎた日程でないものが混ざっているときに、RPC が返す SQLSTATE
+const INVALID_KEPT_TIME_BLOCK_CODE = '22023';
+
+/**
+ * 確定した日程を取り消し、残すと選んだ過ぎた日程だけを残して、日程の調整中に戻す。
+ * 主催者とセッションの状態の確認、日程とフェーズの更新、参加者への通知を、DB の関数1回で行う
+ */
+export const rescheduleSession = async (
+  sessionId: string,
+  { keptTimeBlockIds, message }: RescheduleValues,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.rpc('reschedule_session', {
+      p_session_id: sessionId,
+      p_kept_time_block_ids: keptTimeBlockIds,
+      p_message: message,
+    });
+
+    if (error?.code === PHASE_DENIED_CODE) {
+      return err(userFacingError(PHASE_DENIED_MESSAGE));
+    }
+    // 確かめたあとに主催者でなくなった人の操作
+    if (error?.code === PERMISSION_DENIED_CODE) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+    }
+    // ダイアログを開いたあとに、ほかの画面で日程が確定し直されている
+    if (error?.code === INVALID_KEPT_TIME_BLOCK_CODE) {
+      return err(userFacingError(STALE_SESSION_MESSAGE));
+    }
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok(undefined);
+  } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };

@@ -471,6 +471,46 @@ describe('セッション一覧の取得契約', () => {
     ]);
   });
 
+  it('再調整中に残した遊んだ日を、参加予定と募集の開催日に使わない', async () => {
+    data.game_sessions = [
+      { ...session('rescheduled', 'RECRUITING', null, true) },
+      {
+        ...session('confirmed', 'RECRUITING', '2026-11-01', true),
+        schedule_phase: 'CONFIRMED',
+      },
+    ];
+    data.game_schedule_time_blocks = ['rescheduled', 'confirmed'].map((id) => ({
+      game_schedule_time_block_id: id,
+      session_id: id,
+      start_at: '2026-11-01T01:00:00Z',
+      end_at: '2026-11-01T03:00:00Z',
+    }));
+    vi.mocked(createDbClient).mockResolvedValue({
+      from: (table: string) => new Query(table),
+      auth: { getUser: async () => ({ data: { user: { id: 'viewer' } } }) },
+    } as never);
+
+    for (const result of [
+      await getUpcomingSessions('viewer'),
+      await searchPublicSessions({}),
+    ]) {
+      if (!result.success) throw result.error;
+      expect(
+        Object.fromEntries(
+          result.data.sessions.map(({ gameSessionId, scheduleTimeBlocks }) => [
+            gameSessionId,
+            scheduleTimeBlocks,
+          ]),
+        ),
+      ).toEqual({
+        rescheduled: [],
+        confirmed: [
+          { startAt: '2026-11-01T01:00:00Z', endAt: '2026-11-01T03:00:00Z' },
+        ],
+      });
+    }
+  });
+
   it('カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する', async () => {
     const hosted = {
       ...session('hosted', 'RECRUITING', '2026-11-02', true),

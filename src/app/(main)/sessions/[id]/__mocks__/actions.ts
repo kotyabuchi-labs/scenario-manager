@@ -113,3 +113,10 @@ export const removeParticipantAction = fn<
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const rescheduleSessionAction = fn<
+  typeof Actions.rescheduleSessionAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});

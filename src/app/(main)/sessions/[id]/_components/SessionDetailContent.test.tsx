@@ -103,10 +103,12 @@ describe('SessionDetailContent', () => {
           ...preparationSession,
           scheduleTimeBlocks: [
             {
+              gameScheduleTimeBlockId: 'date-1',
               startAt: '2026-03-21T11:00:00Z',
               endAt: '2026-03-21T14:00:00Z',
             },
             {
+              gameScheduleTimeBlockId: 'date-2',
               startAt: '2026-03-20T11:00:00Z',
               endAt: '2026-03-20T14:00:00Z',
             },

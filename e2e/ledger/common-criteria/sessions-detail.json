@@ -3833,6 +3833,336 @@
     ]
   },
   {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#rescheduleSessionAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "完了・中止のセッションと日程が確定していないセッションでは、今の状態ではできないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              },
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、日程もフェーズも変わらない",
+            "evidence": [
+              {
+                "case": "session-reschedule-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-reschedule-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者か主催者かどうかを確認できなければ、再調整の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-viewer"
+              },
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "case": "session-reschedule-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "日程の削除・フェーズの更新・通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261226101000_reschedule_session.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認か再調整の関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "manager-check-failed",
+            "expectation": "主催者かどうかの確認に失敗すると、再調整の関数を呼ばない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "case": "session-reschedule-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          },
+          {
+            "id": "phase",
+            "expectation": "セッションの状態は、変更と同じDBの関数の中で確かめ、受け付けられなければ日程を変えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に調整中に戻ったセッションでもう一度実行しても、受け付けず、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-reschedule-manager-check"
+              },
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBの関数が失敗したときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-reschedule-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-confirmed",
+            "expectation": "取り消す日程が確定していなければ、成功ではなく今の状態ではできないことを返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:reschedule_session",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由はActionが決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "notification-failed",
+            "expectation": "通知を作れなければ、日程もフェーズも変わらない",
+            "evidence": [
+              {
+                "case": "session-reschedule-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、Actionが分ける",
+          "reference": "supabase/migrations/20261226101000_reschedule_session.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501で拒否し、日程を変えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-denied",
+                "variants": ["anonymous", "outsider", "confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "日程の削除・フェーズの更新・通知の追加を1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261226101000_reschedule_session.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "reschedule-session-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "phase",
+            "expectation": "セッションの状態を関数の中で確かめ、受け付けられなければ日程を変えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "既に調整中に戻ったセッションでもう一度実行しても、受け付けず、通知は増えない",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Actionの応答に含めない",
+            "evidence": [
+              {
+                "unit": "reschedule-session-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "通知を作れなければ、日程もフェーズも変わらない。成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-message",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-confirmed",
+            "expectation": "取り消す日程が確定していなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-reschedule-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "surface:6e358a4ff9b3e61978cc194ef5ae8de3d67f9af0497d3cce99fffe51b4135514",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",

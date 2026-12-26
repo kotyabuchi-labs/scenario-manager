@@ -9,6 +9,7 @@ import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 import { ParticipantStatuses, SessionVisibilities } from '@/db/enum';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { canViewSessionLinks } from '@/lib/sessionLinks';
+import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
@@ -57,7 +58,11 @@ export const toSessionDetailView = (
           : null,
       }
     : null,
-  scheduleTimeBlocks: session.scheduleTimeBlocks.map(({ startAt, endAt }) => ({
+  scheduleTimeBlocks: getConfirmedTimeBlocks(
+    session.schedulePhase,
+    session.scheduleTimeBlocks,
+  ).map(({ gameScheduleTimeBlockId, startAt, endAt }) => ({
+    gameScheduleTimeBlockId,
     startAt,
     endAt,
   })),

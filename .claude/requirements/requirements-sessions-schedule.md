@@ -56,7 +56,7 @@
   statement: 確定した参加者でも主催者でもない利用者がスケジュールの提出の操作を実行すると「承認済み参加者または主催者のみ提出可能です」のエラーを返し、スケジュールは記録されない
 - id: sessions.schedule.access.reschedule-manager-only
   kind: authorization
-  status: planned
+  status: active
   statement: 主催者でない利用者が日程の再調整を始める操作を実行すると、DB を直接呼んだ場合も拒否され、日程は確定のまま残る
 - id: sessions.schedule.access.submit-own-only
   kind: authorization
@@ -363,11 +363,11 @@
   statement: 再調整中に主催者が確定画面を開くと、参加者が出し直したスケジュールからおすすめ候補が作り直され、主催者は日程を確定し直せる
 - id: sessions.schedule.reschedule.reminder-missing
   kind: behavior
-  status: planned
+  status: active
   statement: 再調整中のセッションの確定した参加者のうち、提出した時間帯がすべて過ぎている人には、スケジュールが未提出の人と同じ催促の Discord の DM が届く
 - id: sessions.schedule.reschedule.reminder-ready
   kind: behavior
-  status: planned
+  status: active
   statement: 再調整中のセッションの GM に、全員のスケジュールが揃ったことを知らせる Discord の DM が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
 - id: sessions.schedule.reschedule.entry
   kind: behavior
@@ -404,23 +404,23 @@
   statement: スケジュールと日程の時間帯は、DB を直接呼んだ場合も含めどの経路から作っても、開始が終了より前で、開始と終了がどちらも30分単位の時刻になる
 - id: sessions.schedule.rule.reschedule-clears-dates
   kind: invariant
-  status: planned
+  status: active
   statement: 再調整を始めると、遊んだ日程として残したものを除き、確定した日程はすべて無くなる
 - id: sessions.schedule.rule.reschedule-phase
   kind: invariant
-  status: planned
+  status: active
   statement: 日程の再調整は、日程が確定済みの募集中・準備中・進行中のセッションで受け付け、募集中と準備中のフェーズは変わらず、進行中は準備中に戻る
 - id: sessions.schedule.rule.reschedule-rejected
   kind: invariant
-  status: planned
+  status: active
   statement: 完了か中止のセッションと、日程が確定していないセッションでの再調整は「今の状態ではこの操作はできません」のエラーになり、日程とフェーズは変わらない
 - id: sessions.schedule.rule.reschedule-no-auto-start
   kind: invariant
-  status: planned
+  status: active
   statement: 再調整中のセッションは、残した日程の開始時刻が過ぎていても、日程を確定し直すまで進行中にならない
 - id: sessions.schedule.rule.reschedule-atomic
   kind: invariant
-  status: planned
+  status: active
   statement: 再調整の開始では、日程の取り消し・フェーズの変更・参加者への通知の作成が、すべて成功するか、すべて起きないかのどちらかになる
 - id: sessions.schedule.replace.atomic
   kind: invariant
@@ -508,7 +508,7 @@
   statement: 時間が重なる日程を含めて確定の操作を実行すると「確定日程同士が重複しています」のエラーを返し、確定しない。終わりと始まりが接するだけの日程は重なりとしない
 - id: sessions.schedule.validation.reschedule-reason-max
   kind: constraint
-  status: planned
+  status: active
   statement: 再調整のメッセージは任意で200文字まで。201文字以上のメッセージを送ると、サーバーが受け付けず、日程は確定のまま残る
 ```
 

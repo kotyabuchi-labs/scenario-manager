@@ -264,6 +264,7 @@ const sessionRow = (id: string) => ({
   game_session_id: id,
   session_name: id,
   session_phase: 'PREPARATION',
+  schedule_phase: 'CONFIRMED',
   created_by_id: 'other',
   keeper_id: 'other',
   schedule_date: '2026-11-30',
@@ -361,6 +362,13 @@ describe('getUpcomingSessions', () => {
     };
     const rows = [
       { ...sessionRow('undated'), schedule_date: null },
+      {
+        // 再調整中に残した、今日の早い時刻に遊んだ日
+        ...sessionRow('rescheduled'),
+        schedule_phase: 'ADJUSTING',
+        schedule_date: null,
+        schedule_blocks: [midnight],
+      },
       { ...sessionRow('old-summary'), schedule_date: '2026-11-29' },
       {
         ...sessionRow('old-confirmed'),

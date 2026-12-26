@@ -1,11 +1,14 @@
 import { isNil } from 'ramda';
 
+import { SchedulePhases } from '@/db/enum';
+
 import type { GameScheduleTimeBlockRow } from '@/db/helpers';
 import type { Database } from '@/db/types';
 
 type Block = GameScheduleTimeBlockRow;
 type GameSession = Database['public']['Tables']['game_sessions']['Row'];
 type SummaryDate = GameSession['schedule_date'];
+type SchedulePhase = GameSession['schedule_phase'];
 
 type SessionScheduleRow = {
   date: string;
@@ -72,6 +75,15 @@ const parseInstant = (value: string): { date: string; time: string } | null => {
   if (Number.isNaN(instant.getTime())) return null;
   return getTokyoDateTime(instant);
 };
+
+/**
+ * 開催日として出してよい確定ブロックを返す。
+ * 調整中のセッションに残っているブロックは、再調整のときに残した「実際に遊んだ日」なので、開催日には使わない。
+ */
+export const getConfirmedTimeBlocks = <T>(
+  schedulePhase: SchedulePhase | null,
+  blocks: T[],
+): T[] => (schedulePhase === SchedulePhases.ADJUSTING.value ? [] : blocks);
 
 /** RLSで読める確定ブロックを優先し、読めない場合は既存summaryを使う。 */
 export const toSessionSchedule = (

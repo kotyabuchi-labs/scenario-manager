@@ -102,6 +102,7 @@ const mockSession: SessionDetail = {
   } as SessionDetail['scenario'],
   scheduleDate: null,
   scheduleConfirmedAt: null,
+  rescheduledAt: null,
   schedulePhase: 'ADJUSTING',
   scheduleTimeBlocks: [],
   participants: mockParticipants,

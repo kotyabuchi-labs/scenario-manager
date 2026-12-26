@@ -6,6 +6,7 @@ import { FeedbackStatuses, NotificationTypes } from '@/db/enum';
 import {
   formatSessionDateLong,
   formatSessionTime,
+  getConfirmedTimeBlocks,
   getFirstSessionSchedule,
 } from '@/lib/sessionSchedule';
 
@@ -63,10 +64,12 @@ const actorName = (actor: NotificationItem['actor']) =>
 /** 表示する時点で確定している日程のうち、いちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
 const confirmedSchedule = (session: Session): string | null => {
   const schedule = getFirstSessionSchedule(
-    session.schedule_blocks.map(({ start_at, end_at }) => ({
-      startAt: start_at,
-      endAt: end_at,
-    })),
+    getConfirmedTimeBlocks(session.schedule_phase, session.schedule_blocks).map(
+      ({ start_at, end_at }) => ({
+        startAt: start_at,
+        endAt: end_at,
+      }),
+    ),
     null,
   );
   if (isNil(schedule)) return null;
@@ -77,7 +80,7 @@ const confirmedSchedule = (session: Session): string | null => {
 
 const sessionLines = (
   type: SessionNotificationType,
-  actor: NotificationItem['actor'],
+  { actor, organizer_message: organizerMessage }: NotificationItem,
   session: Session,
 ): NotificationLines => {
   const name = `「${session.session_name}」`;
@@ -100,6 +103,11 @@ const sessionLines = (
       return {
         title: `${name}への参加が承認されました。スケジュール調整に参加してください`,
         detail: null,
+      };
+    case 'SCHEDULE_REQUESTED_ON_RESCHEDULE':
+      return {
+        title: `${name}の日程を再調整します。スケジュールを見直してください`,
+        detail: organizerMessage,
       };
     case 'DATE_CONFIRMED':
       return {
@@ -208,8 +216,8 @@ export const buildNotificationView = (
     if (isNil(item.session)) return null;
     return {
       kind,
-      ...sessionLines(type, item.actor, item.session),
-      isDetailFull: false,
+      ...sessionLines(type, item, item.session),
+      isDetailFull: !isNil(item.organizer_message),
       href: notificationHref({
         category: 'session',
         type,

@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from './rpcErrorCodes';
 import { isEndedPhase, PHASE_DENIED_MESSAGE } from './sessionPhase';
 
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
@@ -368,12 +369,6 @@ export const rejectApplication = async (
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
-
-// 参加者を変える RPC が、今のフェーズではできない操作を断るときの SQLSTATE
-const PHASE_DENIED_CODE = 'PT409';
-
-// DB が、権限の無い操作を断るときの SQLSTATE
-const PERMISSION_DENIED_CODE = '42501';
 
 /**
  * 承認待ちの申請をすべて拒否し、断った件数を返す。

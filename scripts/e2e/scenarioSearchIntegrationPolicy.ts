@@ -235,6 +235,20 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',
   },
+  'session-reschedule-start': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-reschedule-no-auto-start': { 'creator-only': 'creator-only' },
+  'session-reschedule-stale-confirm': { 'creator-only': 'creator-only' },
+  'session-reschedule-rejected': { 'creator-only': 'creator-only' },
+  'session-reschedule-kept-dates': { 'creator-only': 'creator-only' },
+  'session-reschedule-message': { 'creator-only': 'creator-only' },
+  'session-reschedule-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
   'session-add-participant': {
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',

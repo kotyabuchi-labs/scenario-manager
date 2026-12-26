@@ -18,6 +18,7 @@ type SessionRow = Pick<
   | 'session_phase'
   | 'schedule_phase'
   | 'keeper_id'
+  | 'rescheduled_at'
 >;
 type ScheduleBlockRow = Pick<
   Tables['game_schedule_time_blocks']['Row'],
@@ -29,7 +30,7 @@ type ParticipantRow = Pick<
 >;
 type AvailabilityRow = Pick<
   Tables['session_availability_time_blocks']['Row'],
-  'session_id' | 'user_id'
+  'session_id' | 'user_id' | 'end_at'
 >;
 type UserRow = Pick<
   Tables['users']['Row'],

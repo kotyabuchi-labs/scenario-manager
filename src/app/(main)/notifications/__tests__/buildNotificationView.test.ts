@@ -55,6 +55,15 @@ describe('通知の表示の組み立て', () => {
     ).toBeNull();
   });
 
+  it('日程が決まったあとに再調整が始まったら、残した遊んだ日を2行目に出さない', () => {
+    expect(
+      buildNotificationView({
+        ...notificationExamples.dateConfirmed,
+        session: { ...confirmedSession(), schedule_phase: 'ADJUSTING' },
+      })?.detail,
+    ).toBeNull();
+  });
+
   it('枠が複数あるときは、いちばん早い日程を出す', () => {
     const session = confirmedSession();
     expect(

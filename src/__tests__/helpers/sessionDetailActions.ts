@@ -9,6 +9,7 @@ export const completeSessionAction = vi.fn();
 export const deleteLinkAction = vi.fn();
 export const removeParticipantAction = vi.fn();
 export const requestCharacterSheetsAction = vi.fn();
+export const rescheduleSessionAction = vi.fn();
 export const updateBasicInfoAction = vi.fn();
 export const updateCharacterSheetAction = vi.fn();
 export const updateMemoAction = vi.fn();
