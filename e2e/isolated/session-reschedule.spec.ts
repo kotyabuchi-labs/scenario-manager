@@ -105,6 +105,7 @@ test(
       ).toBeVisible();
       await expect(submit.submissionStatus).toHaveText(/に提出済み$/);
       await expect(submit.myTimeBlockRows).toHaveCount(1);
+      await submit.waitForReady();
       await removeButton(timeBlock).click();
       await expect(submit.myTimeBlockRows).toHaveCount(0);
       await submit.addTimeBlock(
