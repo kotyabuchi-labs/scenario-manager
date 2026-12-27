@@ -1,12 +1,18 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthPopupListener } from '../../_components/MainLayoutContent/AuthPopupListener';
 import { setFavoriteForCurrentUserAction } from '../[id]/actions';
-import { createScenario, scenarios } from './ScenarioListPanel/fixtures';
+import {
+  createScenario,
+  guestCategoryCounts,
+  scenarios,
+} from './ScenarioListPanel/fixtures';
 
 import {
   cardNames,
   chooseSort,
+  filterPanel,
   searchBox,
   setupScenarioBrowse,
 } from '@/__tests__/helpers/scenarioBrowse';
@@ -14,11 +20,19 @@ import { ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 
-const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
+const { useAuth, routerPush, signInWithOAuth } = vi.hoisted(() => ({
+  useAuth: vi.fn(),
+  routerPush: vi.fn(),
+  signInWithOAuth: vi.fn(),
+}));
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
+  useRouter: () => ({ push: routerPush, refresh: vi.fn() }),
+}));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({ auth: { signInWithOAuth } }),
 }));
 vi.mock('../[id]/actions', () => ({
   setFavoriteForCurrentUserAction: vi.fn(),
@@ -39,6 +53,13 @@ const failedResponse = () => new Response(null, { status: 500 });
 const loadMoreButton = () =>
   screen.queryByRole('button', { name: 'もっと見る' });
 
+/** status の領域でいま知らせている文 */
+const announced = () =>
+  screen
+    .getAllByRole('status')
+    .map(({ textContent }) => textContent)
+    .filter((text) => text !== '');
+
 beforeEach(() => {
   useAuth.mockReturnValue({
     user: { userId: 'viewer' },
@@ -53,13 +74,6 @@ vi.setConfig({ testTimeout: 15_000 });
 
 describe('シナリオ一覧の表示', () => {
   it(
-/** status の領域でいま知らせている文 */
-const announced = () =>
-  screen
-    .getAllByRole('status')
-    .map(({ textContent }) => textContent)
-    .filter((text) => text !== '');
-
     '21件以上あると最初に20件と「もっと見る」を出し、件数には総件数を出す',
     {
       meta: {
@@ -172,20 +186,6 @@ const announced = () =>
     },
   );
 
-  it(
-    '0件だと見つからないことと2つのボタンを出し、「条件をリセット」で条件なしの一覧に戻る',
-    {
-      meta: {
-        criteria: [
-          'scenarios.browse.list.empty',
-          'scenarios.browse.list.empty-reset',
-        ],
-      },
-    },
-    async () => {
-      const { user, lastUrl, requests } = setupScenarioBrowse({
-        searchParams: '?q=存在しない&systems=coc7&tags=horror&minPlayer=3',
-        select: (query) => (query.has('q') ? [] : scenarios),
   it(
     '条件を変えて検索が終わると、フォーカスを動かさずに新しい総件数を status で知らせる。最初に開いたときは知らせない',
     { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
@@ -303,6 +303,20 @@ const announced = () =>
     await waitFor(() => expect(announced()).toEqual(['検索結果：6件']));
   });
 
+  it(
+    '0件だと見つからないことと2つのボタンを出し、「条件をリセット」で条件なしの一覧に戻る',
+    {
+      meta: {
+        criteria: [
+          'scenarios.browse.list.empty',
+          'scenarios.browse.list.empty-reset',
+        ],
+      },
+    },
+    async () => {
+      const { user, lastUrl, requests } = setupScenarioBrowse({
+        searchParams: '?q=存在しない&systems=coc7&tags=horror&minPlayer=3',
+        select: (query) => (query.has('q') ? [] : scenarios),
       });
       expect(
         await screen.findByText('条件に一致するシナリオが見つかりませんでした'),
@@ -680,6 +694,75 @@ describe('一覧のカードのお気に入り', () => {
       await user.type(searchBox(), '{Enter}');
       await waitFor(() => expect(cardNames()[0]).toBe('海辺のあいまいな約束'));
       expect(await favoriteButton()).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
+});
+
+describe('一覧からのログイン', () => {
+  it(
+    '分類やカードのお気に入りの案内からログインすると、押す前の条件と並び順の一覧に戻る',
+    { meta: { criteria: ['scenarios.browse.access.login-returns-to-list'] } },
+    async () => {
+      useAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
+        isNewUser: false,
+      });
+      signInWithOAuth.mockResolvedValue({
+        data: { url: 'https://discord.test/login' },
+        error: null,
+      });
+      vi.stubGlobal('open', () => ({ closed: false, close: () => {} }));
+      const entries = [
+        () => filterPanel().getByRole('radio', { name: /^お気に入り/ }),
+        () =>
+          screen.getByRole('button', {
+            name: '「海辺のあいまいな約束」をお気に入り',
+          }),
+      ];
+
+      for (const entry of entries) {
+        routerPush.mockClear();
+        window.history.replaceState(null, '', '/scenarios?q=海');
+        const { user, unmount } = setupScenarioBrowse({
+          useBrowserHistory: true,
+          categoryCounts: guestCategoryCounts,
+          beside: <AuthPopupListener />,
+        });
+        await screen.findByRole('button', {
+          name: '「海辺のあいまいな約束」をお気に入り',
+        });
+        // 開いたあとに変えた並び順も、戻り先に含める
+        await chooseSort(user, '短時間順');
+        await waitFor(() =>
+          expect(window.location.search).toContain('sort=playtime_asc'),
+        );
+
+        await user.click(entry());
+        await user.click(
+          await screen.findByRole('button', { name: 'Discordで続ける' }),
+        );
+        await screen.findByRole('dialog', { name: 'Discordでログイン中' });
+        const channel = new BroadcastChannel('auth');
+        channel.postMessage({
+          type: 'success',
+          redirectTo: '/home',
+          isNewUser: false,
+        });
+        channel.close();
+
+        await waitFor(() => expect(routerPush).toHaveBeenCalledOnce());
+        const returned = new URL(
+          routerPush.mock.lastCall?.[0],
+          window.location.origin,
+        );
+        expect(returned.pathname).toBe('/scenarios');
+        expect(Object.fromEntries(returned.searchParams)).toEqual({
+          q: '海',
+          sort: 'playtime_asc',
+        });
+        unmount();
+      }
     },
   );
 });
