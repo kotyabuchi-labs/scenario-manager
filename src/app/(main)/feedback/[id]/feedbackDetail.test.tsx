@@ -811,35 +811,46 @@ describe('投票', () => {
       },
     },
     async () => {
-      const { writes, release, respond } = holdWrites('/feedback_votes');
-      const { user } = await openDetail({ voteCount: 3 }, { respond });
-      const button = voteButton();
-      const count = within(button).getByText('3');
-      expect(count).toHaveAttribute('aria-live', 'polite');
+      await forEachCase(
+        [
+          { hasVoted: false, method: 'POST', after: '4', pressed: 'true' },
+          { hasVoted: true, method: 'DELETE', after: '2', pressed: 'false' },
+        ],
+        async ({ hasVoted, method, after, pressed }) => {
+          const { writes, release, respond } = holdWrites('/feedback_votes');
+          const { user } = await openDetail(
+            { hasVoted, voteCount: 3 },
+            { respond },
+          );
+          const button = voteButton();
+          const count = within(button).getByText('3');
+          expect(count).toHaveAttribute('aria-live', 'polite');
 
-      await user.click(button);
+          await user.click(button);
 
-      await waitFor(() => expect(writes).toEqual(['POST']));
-      // 読み上げられるよう、票数を入れる要素は作り直さずに中身だけを変える
-      expect(count).toHaveTextContent(/^4$/);
-      expect(button).toContainElement(count);
-      expect(button).toHaveAttribute('aria-pressed', 'true');
-      expect(button).toHaveAttribute('aria-disabled', 'true');
-      // disabled にすると、ブラウザではフォーカスが外れる（jsdom では外れない）
-      expect(button).not.toHaveAttribute('disabled');
-      expect(button).toHaveFocus();
+          await waitFor(() => expect(writes).toEqual([method]));
+          // 読み上げられるよう、票数を入れる要素は作り直さずに中身だけを変える
+          expect(count.textContent).toBe(after);
+          expect(button).toContainElement(count);
+          expect(button).toHaveAttribute('aria-pressed', pressed);
+          expect(button).toHaveAttribute('aria-disabled', 'true');
+          // disabled にすると、ブラウザではフォーカスが外れる（jsdom では外れない）
+          expect(button).not.toHaveAttribute('disabled');
+          expect(button).toHaveFocus();
 
-      await user.click(button);
-      await user.keyboard('{Enter}');
-      expect(button).toHaveAttribute('aria-pressed', 'true');
+          await user.click(button);
+          await user.keyboard('{Enter}');
+          expect(button).toHaveAttribute('aria-pressed', pressed);
 
-      await release();
-      await waitFor(() =>
-        expect(button).toHaveAttribute('aria-disabled', 'false'),
+          await release();
+          await waitFor(() =>
+            expect(button).toHaveAttribute('aria-disabled', 'false'),
+          );
+          expect(writes).toEqual([method]);
+          expect(button).toHaveFocus();
+          expect(count.textContent).toBe(after);
+        },
       );
-      expect(writes).toEqual(['POST']);
-      expect(button).toHaveFocus();
-      expect(count).toHaveTextContent(/^4$/);
     },
   );
 });
@@ -910,7 +921,7 @@ describe('投票の失敗', () => {
 
   it(
     'DB の失敗では、内部の事情を出さずに時間をおくよう知らせる',
-    { meta: { criteria: ['feedback.vote.error.toast-other'] } },
+    { meta: { criteria: ['feedback.vote.error.toast-other#server-failed'] } },
     async () => {
       await forEachCase(
         ['/feedback_votes', '/rpc/get_current_user'],
@@ -1102,7 +1113,7 @@ describe('コメント', () => {
 
   it(
     '送れなかったら、加えたコメントを消し、書いた内容を戻して知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed'] } },
+    { meta: { criteria: ['feedback.error.comment-failed#server-failed'] } },
     async () => {
       const { fail, respond } = holdWrites('/feedback_comments');
       const { user } = await openDetail({}, { respond });
@@ -1125,7 +1136,7 @@ describe('コメント', () => {
 
   it(
     '利用者を確認できない障害でも、ログインを求めずに送れなかったと知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed'] } },
+    { meta: { criteria: ['feedback.error.comment-failed#server-failed'] } },
     async () => {
       let isDown = false;
       const { user } = await openDetail(
@@ -1143,8 +1154,9 @@ describe('コメント', () => {
       await user.click(sendComment());
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        /^コメントを送れませんでした。/,
+        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
       );
+      await waitFor(() => expect(comments()).toEqual([]));
       expect(commentInput()).toHaveValue('届かないコメント');
     },
   );
@@ -1518,7 +1530,9 @@ describe('自分の投稿の削除', () => {
 
   it(
     '失敗すると、確認のダイアログに理由を出し、投稿は残る',
-    { meta: { criteria: ['feedback.error.delete-failed-named'] } },
+    {
+      meta: { criteria: ['feedback.error.delete-failed-named#server-failed'] },
+    },
     async () => {
       const { user, dialog, input, run, reload } = await openDelete({
         respond: failWrites('/feedbacks'),
@@ -1678,7 +1692,11 @@ describe('運営の管理者設定', () => {
 
   it(
     '失敗すると「管理者設定を保存できませんでした」と出て、値と詳細の状態が保存前に戻る',
-    { meta: { criteria: ['feedback.error.admin-save-failed-named'] } },
+    {
+      meta: {
+        criteria: ['feedback.error.admin-save-failed-named#server-failed'],
+      },
+    },
     async () => {
       await changeAndSave({ respond: failWrites('/feedbacks') });
 

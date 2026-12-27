@@ -401,7 +401,11 @@ export const NOTIFICATION_CASES: Readonly<
     statusHistory: true,
   },
   'feedback-status-direct-deny': {
-    operators: { 'creator-only': 'creator-only', outsider: 'outsider' },
+    operators: {
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+      triaged: 'creator-only',
+    },
     session: 'created',
     participants: ['creator-only', 'keeper-only', 'confirmed-player'],
     feedback: { vote: false, officialComment: false },

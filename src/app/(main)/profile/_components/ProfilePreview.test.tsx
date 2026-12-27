@@ -19,10 +19,18 @@ const TestForm = () => {
   return <ProfilePreview userId="user" avatar={null} control={control} />;
 };
 
-it('フィードバックに添える要素の文言に、入力中のプロフィールを入れない', () => {
-  const { container } = render(<TestForm />);
-  expect(screen.getByText('書きかけの名前')).toBeVisible();
-  const { label } = describeElement(container);
-  expect(label).toContain('ほかの人からの見え方');
-  expect(label).not.toMatch(/書きかけ|draft_name/);
-});
+it(
+  'フィードバックに添える要素の文言に、入力中のプロフィールを入れない',
+  {
+    meta: {
+      criteria: ['feedback.element.privacy.no-input-values#profile-preview'],
+    },
+  },
+  () => {
+    const { container } = render(<TestForm />);
+    expect(screen.getByText('書きかけの名前')).toBeVisible();
+    const { label } = describeElement(container);
+    expect(label).toContain('ほかの人からの見え方');
+    expect(label).not.toMatch(/書きかけ|draft_name/);
+  },
+);

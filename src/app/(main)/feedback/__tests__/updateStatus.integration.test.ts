@@ -234,9 +234,14 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
     },
   );
 
-  for (const variant of ['creator-only', 'outsider'] as const) {
+  for (const { variant, actor, status } of [
+    { variant: 'creator-only', actor: 'creator-only', status: 'NEW' },
+    { variant: 'outsider', actor: 'outsider', status: 'NEW' },
+    // 検討中の投稿を投稿者が戻せるのは新規だけで、ほかの状態にはできない
+    { variant: 'triaged', actor: 'creator-only', status: 'TRIAGED' },
+  ] as const) {
     test(
-      `${variant}は、DB を直接呼んでも状態・優先度・運営メモを変えられない`,
+      `${actor}は、DB を直接呼んでも、${status}の投稿の状態・優先度・運営メモを変えられない`,
       {
         meta: {
           ledger: {
@@ -249,29 +254,33 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
       async (context) => {
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', actor: variant }],
+          [{ role: 'operator', actor }],
           async (fixture, evidence) => {
             const feedbackId = feedbackIdOf(fixture);
             const before = await readFeedbackRows(feedbackId);
             for (const change of [
+              { status: 'PLANNED' },
+              { status: 'IN_PROGRESS' },
               { status: 'DONE' },
+              { status: 'WONT_FIX' },
+              { status: 'DUPLICATE' },
               { priority: 'HIGH' },
               { admin_note: '自分で書いたメモ' },
             ] as const) {
-              const direct = await fixture.actors[variant].client
+              const direct = await fixture.actors[actor].client
                 .from('feedbacks')
                 .update(change)
                 .eq('feedback_id', feedbackId)
                 .select('feedback_id');
               // 投稿者は列の変更を拒否され、ほかの利用者には変えられる行が無い
-              if (variant === 'creator-only')
+              if (actor === 'creator-only')
                 expect(direct.error?.code).toBe('42501');
               else expect(direct).toMatchObject({ error: null, data: [] });
             }
             expect(await readFeedbackRows(feedbackId)).toEqual(before);
             completeIntegrationCheck(evidence, TARGET, 'rls');
           },
-          FEEDBACK,
+          { feedback: { status } },
         );
       },
     );

@@ -367,10 +367,18 @@ describe('SearchQueryInput', () => {
     expect(mirror?.scrollLeft).toBe(42);
   });
 
-  it('フィードバックに添える要素の文言に、写しに出した検索語を入れない', () => {
-    const { container } = setup('深海 tags:ホラー');
-    expect(describeElement(container).label).toBe(
-      'Enter で検索 検索構文の例 次の操作',
-    );
-  });
+  it(
+    'フィードバックに添える要素の文言に、写しに出した検索語を入れない',
+    {
+      meta: {
+        criteria: ['feedback.element.privacy.no-input-values#scenario-search'],
+      },
+    },
+    () => {
+      const { container } = setup('深海 tags:ホラー');
+      expect(describeElement(container).label).toBe(
+        'Enter で検索 検索構文の例 次の操作',
+      );
+    },
+  );
 });

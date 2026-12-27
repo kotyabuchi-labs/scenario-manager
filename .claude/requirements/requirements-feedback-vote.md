@@ -211,6 +211,11 @@
   kind: behavior
   status: active
   statement: ログインと投票の終了以外の理由（DB や通信の失敗）で投票の操作が失敗すると、トーストで「投票できませんでした。時間をおいてもう一度お試しください。」と表示される
+  conditions:
+    - id: server-failed
+      expectation: サーバーが DB の失敗を返したとき、トーストで知らせる
+    - id: no-response
+      expectation: 通信の失敗で応答が返らないとき、同じ文言をトーストで知らせる
 ```
 
 ## 8. 非機能要件
