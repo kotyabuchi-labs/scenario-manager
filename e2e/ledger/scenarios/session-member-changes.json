@@ -452,7 +452,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.participation.access.co-keeper-manages",
-          "notifications.create.application-received-keeper#every-keeper"
+          "notifications.create.application-received-keeper#every-keeper",
+          "notifications.create.no-self-notice#apply"
         ]
       },
       {

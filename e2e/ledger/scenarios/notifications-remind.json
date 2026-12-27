@@ -334,9 +334,12 @@
       },
       {
         "caseId": "session-remind-each-player",
-        "title": "キャラシが未登録のプレイヤーが2人いると、それぞれに依頼の通知が1件ずつでき、登録済みの人にはできない",
+        "title": "キャラシが未登録のプレイヤーが2人いると、それぞれに依頼の通知が1件ずつでき、登録済みの人と促した本人にはできない",
         "status": "implemented",
-        "satisfies": ["notifications.create.character-sheet-requested"],
+        "satisfies": [
+          "notifications.create.character-sheet-requested",
+          "notifications.create.no-self-notice#remind"
+        ],
         "layer": "integration",
         "fixture": "scenario-search",
         "roles": ["operator"],

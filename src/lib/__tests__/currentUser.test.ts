@@ -94,12 +94,7 @@ describe('getCurrentUserId', () => {
   ];
   it(
     '認証の問い合わせに失敗したときは、未ログインとせず、確認できないことを返し、原因をログに残す',
-    {
-      meta: {
-        commonEvidence: ['current-user-auth-unavailable'],
-        criteria: ['notifications.error.viewer-check#auth'],
-      },
-    },
+    { meta: { commonEvidence: ['current-user-auth-unavailable'] } },
     async () => {
       for (const [name, error] of UNAVAILABLE) {
         logError.mockClear();
@@ -138,12 +133,7 @@ describe('getCurrentUserId', () => {
 
   it(
     '利用者情報の取得に失敗したときは、確認できないことを返し、原因をログに残す',
-    {
-      meta: {
-        commonEvidence: ['current-user-profile-unavailable'],
-        criteria: ['notifications.error.viewer-check#profile'],
-      },
-    },
+    { meta: { commonEvidence: ['current-user-profile-unavailable'] } },
     async () => {
       maybeSingle.mockResolvedValue({ data: null, error: new Error('db') });
 

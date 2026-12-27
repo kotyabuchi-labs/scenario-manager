@@ -438,7 +438,7 @@ describe.sequential('キャラシの登録を促す', () => {
   );
 
   test(
-    'キャラシが未登録のプレイヤーが2人いると、それぞれに依頼の通知が1件ずつでき、登録済みの人にはできない',
+    'キャラシが未登録のプレイヤーが2人いると、それぞれに依頼の通知が1件ずつでき、登録済みの人と促した本人にはできない',
     {
       meta: {
         ledger: {
@@ -450,6 +450,7 @@ describe.sequential('キャラシの登録を促す', () => {
     },
     async (context) => {
       const NAME = '登録済みの人もいる卓';
+      const OWN = '促した人も未登録の卓';
       await withSessions(
         context,
         'keeper-only',
@@ -462,6 +463,10 @@ describe.sequential('キャラシの登録を促す', () => {
               participant('outsider'),
               participant('creator-only'),
             ],
+          },
+          {
+            session_name: OWN,
+            participants: [KEEPER, PLAYER, participant('creator-only')],
           },
         ],
         async (fixture, evidence) => {
@@ -484,6 +489,18 @@ describe.sequential('キャラシの登録を促す', () => {
             ]);
           for (const actor of ['creator-only', 'keeper-only'] as const)
             expect(await noticesOf(fixture, NAME, actor), actor).toEqual([]);
+
+          // 促した本人は、キャラシが未登録のプレイヤーでも依頼を受け取らない
+          const own = sessionReader(fixture, OWN);
+          expect(
+            await own.as('creator-only', () =>
+              requestCharacterSheetsAction(own.sessionId),
+            ),
+          ).toEqual({ success: true, data: { status: 'SENT' } });
+          expect(await noticesOf(fixture, OWN, 'confirmed-player')).toEqual([
+            expect.objectContaining({ type: 'CHARACTER_SHEET_REQUESTED' }),
+          ]);
+          expect(await noticesOf(fixture, OWN, 'creator-only')).toEqual([]);
           completeIntegrationCheck(evidence, ACTION, 'persist');
         },
       );

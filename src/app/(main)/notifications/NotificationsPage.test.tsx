@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,11 +8,17 @@ import NotificationsPage from './page';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { err, ok } from '@/types/result';
 
-const { getCurrentUserId, listNotifications } = vi.hoisted(() => ({
-  getCurrentUserId: vi.fn(),
+const { getUser, listNotifications, maybeSingle } = vi.hoisted(() => ({
+  getUser: vi.fn(),
   listNotifications: vi.fn(),
+  maybeSingle: vi.fn(),
 }));
-vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: async () => ({
+    auth: { getUser },
+    rpc: () => ({ select: () => ({ maybeSingle }) }),
+  }),
+}));
 vi.mock('./adapter', () => ({ listNotifications }));
 
 const renderPage = () =>
@@ -30,7 +36,11 @@ const expectLoadError = () => {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  getCurrentUserId.mockResolvedValue(ok('viewer'));
+  getUser.mockResolvedValue({ data: { user: { id: 'auth' } }, error: null });
+  maybeSingle.mockResolvedValue({
+    data: { user_id: 'viewer', role: 'MEMBER' },
+    error: null,
+  });
   listNotifications.mockResolvedValue(ok([]));
 });
 
@@ -38,9 +48,10 @@ it(
   '未ログインで開くと、一覧の代わりにログインの案内を出し、通知を読み出さない',
   { meta: { criteria: ['notifications.access.guest-page-login-required'] } },
   async () => {
-    getCurrentUserId.mockResolvedValue(
-      err({ reason: 'unauthenticated', message: '理由の文言' }),
-    );
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: { __isAuthError: true, name: 'AuthSessionMissingError' },
+    });
 
     await renderPage();
 
@@ -68,17 +79,26 @@ describe('通知の画面を取得できないとき', () => {
   );
 
   it(
-    '利用者を確認できないと、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['notifications.error.viewer-check#page'] } },
+    '認証または利用者情報の取得に失敗すると、ログインの案内の代わりに、取得できなかったことと再試行を出す',
+    { meta: { criteria: ['notifications.error.viewer-check'] } },
     async () => {
-      getCurrentUserId.mockResolvedValue(
-        err({ reason: 'unavailable', message: '理由の文言' }),
-      );
-
+      getUser.mockResolvedValueOnce({
+        data: { user: null },
+        error: new Error('認証の障害'),
+      });
       await renderPage();
-
       expectLoadError();
       expect(screen.queryByText(/ログイン/)).toBeNull();
+      cleanup();
+
+      maybeSingle.mockResolvedValueOnce({
+        data: null,
+        error: new Error('DB の障害'),
+      });
+      await renderPage();
+      expectLoadError();
+      expect(screen.queryByText(/ログイン/)).toBeNull();
+      expect(maybeSingle).toHaveBeenCalledOnce();
       expect(listNotifications).not.toHaveBeenCalled();
     },
   );

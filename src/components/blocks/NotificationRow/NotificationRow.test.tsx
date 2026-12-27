@@ -1,8 +1,11 @@
 import { composeStories } from '@storybook/react';
 import { render, screen } from '@testing-library/react';
+import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
 import * as stories from './NotificationRow.stories';
+
+import { notificationExamples } from '@/app/(main)/notifications/__mocks__/notificationMocks';
 
 const {
   ApplicationReceived,
@@ -210,13 +213,39 @@ describe('通知の行の文言', () => {
   });
 
   it(
-    '日程が決まった通知は、2行目に確定している日程の日時を出す',
-    { meta: { criteria: ['notifications.display.date-confirmed#row'] } },
+    '日程が決まった通知は、2行目に確定している日程の日時を出し、決め直したあとは新しい日時を出す',
+    { meta: { criteria: ['notifications.display.date-confirmed'] } },
     () => {
-      render(<DateConfirmed />);
+      const { rerender } = render(<DateConfirmed />);
       expect(readLines()).toEqual({
         title: '「廃線ラストトレイン卓」の日程が決まりました',
         detail: '12月5日（土） 13:00〜18:00',
+      });
+
+      // 遊んだ日を残して決め直した
+      const { session } = notificationExamples.dateConfirmed;
+      if (isNil(session)) throw new Error('例にセッションがありません');
+      rerender(
+        <DateConfirmed
+          notification={{
+            ...notificationExamples.dateConfirmed,
+            created_at: '2026-12-07T01:00:00+00:00',
+            session: {
+              ...session,
+              schedule_blocks: [
+                ...session.schedule_blocks,
+                {
+                  start_at: '2026-12-19T10:00:00+00:00',
+                  end_at: '2026-12-19T13:00:00+00:00',
+                },
+              ],
+            },
+          }}
+        />,
+      );
+      expect(readLines()).toEqual({
+        title: '「廃線ラストトレイン卓」の日程が決まりました',
+        detail: '12月19日（土） 19:00〜22:00',
       });
     },
   );

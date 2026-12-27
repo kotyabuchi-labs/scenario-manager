@@ -266,11 +266,6 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 「廃線ラストトレイン卓」の日程が確定した通知は、1行目に「「廃線ラストトレイン卓」の日程が決まりました」、2行目に表示する時点で確定している日程の日時が表示される
-  conditions:
-    - id: row
-      expectation: 1行目に日程が決まったこと、2行目に確定している日程の日時が表示される
-    - id: changed
-      expectation: 日程を決め直したあとに表示すると、2行目に新しく決まった日程の日時が表示される
 - id: notifications.display.session-cancelled
   kind: behavior
   status: active
@@ -507,6 +502,14 @@ GM（募集したセッションの作成者）:
       expectation: 再調整を始めた主催者本人には、参加者でもスケジュールの提出を依頼する通知が作られない
     - id: replace-keeper
       expectation: 自分の交代になる申請を承認した前の GM 本人には、GM の交代の通知が作られない
+    - id: apply
+      expectation: 自分のセッションに参加を申請し、それを自分で承認した作成者本人には、参加申請が届いた通知も、承認の通知も作られない
+    - id: reject-all
+      expectation: 自分の申請を含めて承認待ちをまとめて拒否した主催者本人には、申請が見送られた通知が作られない
+    - id: remind
+      expectation: キャラシの登録を促した主催者本人には、キャラシが未登録のプレイヤーでも、登録を依頼する通知が作られない
+    - id: feedback
+      expectation: 自分の投稿の状態を変えた、または自分の投稿に公式のコメントを書いた運営本人には、その通知が作られない
 - id: notifications.create.no-voter-notice
   kind: invariant
   status: active
@@ -603,13 +606,6 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
-  conditions:
-    - id: page
-      expectation: 利用者を確認できないと、ログインの案内の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
-    - id: auth
-      expectation: 認証の問い合わせに失敗したときは、未ログインではなく、利用者を確認できないものとして扱われる
-    - id: profile
-      expectation: 利用者情報の取得に失敗したときは、未登録ではなく、利用者を確認できないものとして扱われる
 - id: notifications.error.bell-initial-load
   kind: behavior
   status: active
