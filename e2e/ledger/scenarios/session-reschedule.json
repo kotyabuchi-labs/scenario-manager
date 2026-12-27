@@ -62,8 +62,7 @@
         "satisfies": [
           "sessions.schedule.rule.reschedule-clears-dates",
           "sessions.schedule.rule.reschedule-phase",
-          "notifications.create.schedule-requested-on-reschedule",
-          "sessions.detail.rule.phase-transitions-reopen#reschedule"
+          "notifications.create.schedule-requested-on-reschedule"
         ]
       },
       {
@@ -100,10 +99,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": [
-          "sessions.schedule.rule.reschedule-no-auto-start",
-          "sessions.detail.rule.auto-start#rescheduling"
-        ]
+        "satisfies": ["sessions.schedule.rule.reschedule-no-auto-start"]
       },
       {
         "caseId": "session-reschedule-stale-confirm",

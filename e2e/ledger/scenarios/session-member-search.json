@@ -32,7 +32,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.invite.search#partial-match"]
+        "satisfies": ["sessions.invite.search-match"]
       },
       {
         "caseId": "session-member-search-guest",

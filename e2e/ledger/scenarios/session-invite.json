@@ -73,7 +73,7 @@
           "sessions.invite.not-participation",
           "sessions.invite.once",
           "notifications.create.session-invited",
-          "sessions.invite.following-first#own-following"
+          "sessions.invite.candidates-following"
         ]
       },
       {
@@ -141,7 +141,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.invite.limit#server"]
+        "satisfies": ["sessions.invite.limit-server"]
       },
       {
         "caseId": "session-invite-state",

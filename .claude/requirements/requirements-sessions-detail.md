@@ -320,11 +320,6 @@
   kind: behavior
   status: active
   statement: 主催者と参加が確定した人の会場・ツールの欄には、セッションのリンクがラベル（無ければリンクの種類の名前）とともに表示され、リンクが無ければ「リンクはまだ追加されていません」が表示される
-  conditions:
-    - id: organizer
-      expectation: 主催者の欄に、リンクがラベル（無ければ種類の名前）とともに表示され、リンクが無ければ「リンクはまだ追加されていません」が表示される
-    - id: confirmed-member
-      expectation: 主催者でない、参加が確定した人の欄に、リンクがラベルとともに表示される
 - id: sessions.detail.links.add
   kind: behavior
   status: active
@@ -500,14 +495,7 @@
 - id: sessions.detail.rule.phase-transitions-reopen
   kind: invariant
   status: active
-  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたときに限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整（`sessions.schedule.rule.reschedule-phase`）だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
-  conditions:
-    - id: organizer
-      expectation: 主催者がフェーズを変える操作は、決まった順・募集の再開・中止だけが受け付けられ、それ以外ではフェーズは変わらない
-    - id: start-time
-      expectation: 確定した日程の開始時刻を過ぎると、募集中からも準備中からも進行中へ進む
-    - id: reschedule
-      expectation: 日程の再調整を始めると、進行中は準備中に戻り、募集中と準備中は変わらない
+  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたとき（`sessions.detail.rule.auto-start`）に限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整（`sessions.schedule.rule.reschedule-phase`）だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
 - id: sessions.detail.rule.reopen-keeps
   kind: invariant
   status: active
@@ -515,12 +503,7 @@
 - id: sessions.detail.rule.auto-start
   kind: invariant
   status: active
-  statement: 募集中か準備中のセッションは、確定した日程のうちいちばん早い開始時刻を過ぎると、主催者が操作しなくても進行中になる。日程が確定していないセッションは進行中にならない
-  conditions:
-    - id: confirmed
-      expectation: 確定した日程のうちいちばん早い開始時刻を過ぎた募集中と準備中だけが進行中になり、開始前や日程が未定のセッションは進行中にならない
-    - id: rescheduling
-      expectation: 再調整中で日程が確定していなければ、残した日程の開始時刻を過ぎていても進行中にならない
+  statement: 募集中か準備中のセッションは、確定した日程のうちいちばん早い開始時刻を過ぎると、主催者が操作しなくても進行中になる。日程が確定していないセッションは進行中にならない（再調整で日程を残したときは `sessions.schedule.rule.reschedule-no-auto-start`）
 - id: sessions.detail.complete.participant-status
   kind: invariant
   status: planned

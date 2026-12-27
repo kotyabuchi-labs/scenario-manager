@@ -458,46 +458,48 @@ describe('セッション詳細の本文', () => {
   );
 
   it(
-    '会場・ツールにリンクをラベルで並べ、ラベルが無ければ種類の名前、リンクが無ければ案内を表示する',
-    { meta: { criteria: ['sessions.detail.links.member-list#organizer'] } },
+    '主催者と参加が確定した人の会場・ツールにリンクをラベルで並べ、ラベルが無ければ種類の名前、リンクが無ければ案内を表示する',
+    { meta: { criteria: ['sessions.detail.links.member-list'] } },
     async () => {
-      await openSessionDetail({
-        viewerId: CREATOR_ID,
-        session: createDetail({
-          links: [
-            createLink({ linkId: 'a', label: '卓のサーバー' }),
-            createLink({
-              linkId: 'b',
-              linkType: 'CCFOLIA',
-              url: 'https://ccfolia.com/rooms/example',
-            }),
-            createLink({
-              linkId: 'c',
-              linkType: 'OTHER',
-              url: 'https://example.com/',
-              // 画面から省いて追加すると、空の文で保存される
-              label: '',
-            }),
-          ],
-        }),
-      });
-      expect(
-        region('会場・ツール')
-          .getAllByRole('link')
-          .map((link) => [link.textContent, link.getAttribute('href')]),
-      ).toEqual([
-        ['卓のサーバー', 'https://discord.gg/example'],
-        ['ココフォリア', 'https://ccfolia.com/rooms/example'],
-        ['その他', 'https://example.com/'],
-      ]);
+      for (const viewerId of [CREATOR_ID, player.userId]) {
+        await openSessionDetail({
+          viewerId,
+          session: createDetail({
+            links: [
+              createLink({ linkId: 'a', label: '卓のサーバー' }),
+              createLink({
+                linkId: 'b',
+                linkType: 'CCFOLIA',
+                url: 'https://ccfolia.com/rooms/example',
+              }),
+              createLink({
+                linkId: 'c',
+                linkType: 'OTHER',
+                url: 'https://example.com/',
+                // 画面から省いて追加すると、空の文で保存される
+                label: '',
+              }),
+            ],
+          }),
+        });
+        expect(
+          region('会場・ツール')
+            .getAllByRole('link')
+            .map((link) => [link.textContent, link.getAttribute('href')]),
+        ).toEqual([
+          ['卓のサーバー', 'https://discord.gg/example'],
+          ['ココフォリア', 'https://ccfolia.com/rooms/example'],
+          ['その他', 'https://example.com/'],
+        ]);
 
-      await openSessionDetail({
-        viewerId: CREATOR_ID,
-        session: createDetail({ links: [] }),
-      });
-      expect(
-        region('会場・ツール').getByText('リンクはまだ追加されていません'),
-      ).toBeVisible();
+        await openSessionDetail({
+          viewerId,
+          session: createDetail({ links: [] }),
+        });
+        expect(
+          region('会場・ツール').getByText('リンクはまだ追加されていません'),
+        ).toBeVisible();
+      }
     },
   );
 

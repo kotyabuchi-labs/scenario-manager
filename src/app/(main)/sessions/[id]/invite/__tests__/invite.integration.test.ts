@@ -113,7 +113,7 @@ describe.sequential('アプリの中での招待の規則', () => {
               expect(
                 await as(follower, () => setFollowAction(followeeId, true)),
               ).toMatchObject({ success: true });
-            // 主催者のどちらが開いても、招待済みと分かる。候補は開いた人がフォローしている人だけで、フォロワーは入らない
+            // 主催者のどちらが開いても、招待済みと分かる。候補は開いた人がフォローしている人だけで、開いた人がフォローしていないフォロワーは入らない
             for (const actor of ['creator-only', 'keeper-only'] as const)
               expect(
                 await as(actor, () => getInviteCandidatesAction(sessionId)),

@@ -134,7 +134,7 @@ describe('招待を送る', () => {
 
   it(
     '開くと、検索する前はフォローしている人が候補に並ぶ',
-    { meta: { criteria: ['sessions.invite.following-first#list'] } },
+    { meta: { criteria: ['sessions.invite.following-first'] } },
     async () => {
       const user = userEvent.setup();
       await openAsManager(LINK_ONLY);
@@ -155,7 +155,7 @@ describe('招待を送る', () => {
 
   it(
     '2文字以上入れると、一致する利用者が候補に並び、消すとフォロー中の人に戻る',
-    { meta: { criteria: ['sessions.invite.search#list'] } },
+    { meta: { criteria: ['sessions.invite.search'] } },
     async () => {
       const user = userEvent.setup();
       vi.mocked(searchUsersAction).mockResolvedValue(ok([stranger]));
@@ -316,7 +316,7 @@ describe('招待を送る', () => {
 
   it(
     '50人までは送れ、51人を選んで送ろうとすると、上限を伝えて送らない',
-    { meta: { criteria: ['sessions.invite.limit#dialog'] } },
+    { meta: { criteria: ['sessions.invite.limit'] } },
     async () => {
       const user = userEvent.setup();
       vi.mocked(getInviteCandidatesAction).mockResolvedValue(
