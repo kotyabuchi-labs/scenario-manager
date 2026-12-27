@@ -6,12 +6,14 @@ const INBOX_KINDS = new Set<FixtureResource['kind']>([
   'users',
   'scenarios',
   'game_sessions',
+  'feedbacks',
   'notifications',
 ]);
 
 /**
  * 通知の受け手の isolated の fixture の journal を照合する。
  * キーパーのシナリオとセッションが1つずつあり、通知は1件以上で、どれも受け手あてにキーパーが作ったものであること。
+ * 投稿は、フィードバックの通知の対象にする受け手のものが1件まで。
  */
 export const checkNotificationInboxJournal = (
   input: {
@@ -29,6 +31,7 @@ export const checkNotificationInboxJournal = (
     );
   const scenarios = of('scenarios');
   const sessions = of('game_sessions');
+  const feedbacks = of('feedbacks');
   const notifications = of('notifications');
   if (
     resources.some(({ kind }) => !INBOX_KINDS.has(kind)) ||
@@ -37,6 +40,8 @@ export const checkNotificationInboxJournal = (
     [...scenarios, ...sessions].some(
       ({ createdBy }) => createdBy !== input.keeper,
     ) ||
+    feedbacks.length > 1 ||
+    feedbacks.some(({ userId }) => userId !== input.recipient) ||
     notifications.length === 0 ||
     notifications.some(
       ({ recipientId, actorId }) =>

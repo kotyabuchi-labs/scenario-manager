@@ -233,7 +233,7 @@
         "caseId": "notifications-remind-day-boundary",
         "title": "1回目が日本時間の今日なら受け付けず、日本時間の昨日なら受け付ける",
         "status": "implemented",
-        "satisfies": ["notifications.remind.once-per-day"],
+        "satisfies": ["notifications.remind.once-per-day#same-day"],
         "layer": "integration",
         "fixture": "notification",
         "roles": ["operator"],
@@ -326,6 +326,71 @@
               {
                 "role": "co-operator",
                 "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "session-remind-each-player",
+        "title": "キャラシが未登録のプレイヤーが2人いると、それぞれに依頼の通知が1件ずつでき、登録済みの人と促した本人にはできない",
+        "status": "implemented",
+        "satisfies": [
+          "notifications.create.character-sheet-requested",
+          "notifications.create.no-self-notice#remind"
+        ],
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "session-remind-per-session",
+        "title": "同じ日でも、別のセッションでは促せる",
+        "status": "implemented",
+        "satisfies": ["notifications.remind.once-per-day#per-session"],
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestCharacterSheetsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
               }
             ]
           }

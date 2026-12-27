@@ -337,7 +337,8 @@
           "sessions.participation.rule.keeper-replaced-leaves",
           "sessions.participation.access.replaced-keeper-approve-denied",
           "sessions.participation.access.replaced-keeper-reject-denied",
-          "notifications.create.keeper-replaced"
+          "notifications.create.keeper-replaced",
+          "notifications.create.no-self-notice#replace-keeper"
         ]
       },
       {
@@ -694,7 +695,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.participation.input.bulk-reject-reason-max",
-          "sessions.participation.rule.bulk-reject-atomic"
+          "sessions.participation.rule.bulk-reject-atomic",
+          "notifications.create.no-self-notice#reject-all"
         ]
       },
       {

@@ -13,6 +13,16 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import {
+  noticesOf,
+  sessionReader,
+} from '@/__tests__/helpers/sessionDetailIntegration';
+import {
+  KEEPER,
+  PLAYER,
+  participant,
+  withSessions,
+} from '@/__tests__/helpers/sessionsIntegration';
 
 import type {
   NotificationIntegrationFixture,
@@ -423,6 +433,119 @@ describe.sequential('キャラシの登録を促す', () => {
           completeIntegrationCheck(evidence, ACTION, 'persist');
         },
         REGISTERED,
+      );
+    },
+  );
+
+  test(
+    'キャラシが未登録のプレイヤーが2人いると、それぞれに依頼の通知が1件ずつでき、登録済みの人と促した本人にはできない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-remind-each-player',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const NAME = '登録済みの人もいる卓';
+      const OWN = '促した人も未登録の卓';
+      await withSessions(
+        context,
+        'keeper-only',
+        [
+          {
+            session_name: NAME,
+            participants: [
+              KEEPER,
+              PLAYER,
+              participant('outsider'),
+              participant('creator-only'),
+            ],
+          },
+          {
+            session_name: OWN,
+            participants: [KEEPER, PLAYER, participant('creator-only')],
+          },
+        ],
+        async (fixture, evidence) => {
+          const { sessionId, as } = sessionReader(fixture, NAME);
+          expect(
+            await as('creator-only', () =>
+              updateCharacterSheetAction(sessionId, REGISTERED_SHEET),
+            ),
+          ).toMatchObject({ success: true });
+
+          expect(
+            await as('keeper-only', () =>
+              requestCharacterSheetsAction(sessionId),
+            ),
+          ).toEqual({ success: true, data: { status: 'SENT' } });
+
+          for (const actor of ['confirmed-player', 'outsider'] as const)
+            expect(await noticesOf(fixture, NAME, actor), actor).toEqual([
+              expect.objectContaining({ type: 'CHARACTER_SHEET_REQUESTED' }),
+            ]);
+          for (const actor of ['creator-only', 'keeper-only'] as const)
+            expect(await noticesOf(fixture, NAME, actor), actor).toEqual([]);
+
+          // 促した本人は、キャラシが未登録のプレイヤーでも依頼を受け取らない
+          const own = sessionReader(fixture, OWN);
+          expect(
+            await own.as('creator-only', () =>
+              requestCharacterSheetsAction(own.sessionId),
+            ),
+          ).toEqual({ success: true, data: { status: 'SENT' } });
+          expect(await noticesOf(fixture, OWN, 'confirmed-player')).toEqual([
+            expect.objectContaining({ type: 'CHARACTER_SHEET_REQUESTED' }),
+          ]);
+          expect(await noticesOf(fixture, OWN, 'creator-only')).toEqual([]);
+          completeIntegrationCheck(evidence, ACTION, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '同じ日でも、別のセッションでは促せる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-remind-per-session',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const NAMES = ['先に促す卓', '続けて促す卓'];
+      await withSessions(
+        context,
+        'keeper-only',
+        NAMES.map((session_name) => ({
+          session_name,
+          participants: [KEEPER, PLAYER],
+        })),
+        async (fixture, evidence) => {
+          for (const name of NAMES) {
+            const { sessionId, as } = sessionReader(fixture, name);
+            expect(
+              await as('keeper-only', () =>
+                requestCharacterSheetsAction(sessionId),
+              ),
+              name,
+            ).toEqual({ success: true, data: { status: 'SENT' } });
+          }
+          for (const name of NAMES)
+            expect(
+              await noticesOf(fixture, name, 'confirmed-player'),
+              name,
+            ).toEqual([
+              expect.objectContaining({ type: 'CHARACTER_SHEET_REQUESTED' }),
+            ]);
+          completeIntegrationCheck(evidence, ACTION, 'persist');
+        },
       );
     },
   );

@@ -53,13 +53,14 @@ test(
       notifications: [
         { type: 'APPLICATION_APPROVED', isRead: false, minutesAgo: 5 },
         { type: 'DATE_CONFIRMED', isRead: false, minutesAgo: 10 },
+        { type: 'FEEDBACK_STATUS_CHANGED', isRead: false, minutesAgo: 15 },
       ],
     });
     const page = await (await asActor('applicant')).newPage();
     const header = new NotificationBell(page);
 
     await header.loadSummary(() => page.goto('/scenarios'));
-    await header.bell(2).click();
+    await header.bell(3).click();
     await expect(header.panel).toBeVisible();
     await header.panel
       .getByRole('button', { name: 'すべて既読にする' })
@@ -76,7 +77,7 @@ test(
       await expect(
         header.panel.getByRole('listitem').filter({ hasText: /未読$/ }),
       ).toHaveCount(0);
-      await expect(header.panel.getByRole('listitem')).toHaveCount(2);
+      await expect(header.panel.getByRole('listitem')).toHaveCount(3);
     });
   },
 );

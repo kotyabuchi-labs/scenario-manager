@@ -57,8 +57,8 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "notifications.create.application-received",
-          "notifications.create.application-received-keeper"
+          "notifications.create.application-received#manager",
+          "notifications.create.application-received-keeper#any-role"
         ]
       },
       {
@@ -152,7 +152,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.participant-added"]
+        "satisfies": ["notifications.create.participant-added#on-create"]
       },
       {
         "caseId": "notifications-create-participant-withdrawn",
@@ -196,7 +196,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "notifications.create.no-self-notice",
+          "notifications.create.no-self-notice#withdraw",
           "notifications.create.participant-withdrawn",
           "notifications.create.participant-withdrawn-keeper"
         ]
@@ -231,11 +231,14 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "notifications.create.no-notice-on-application-withdrawal"
+          "notifications.create.no-notice-on-application-withdrawal#cancel"
         ]
       },
       {
         "caseId": "notifications-create-no-notice-on-pending-withdrawal",
+        "satisfies": [
+          "notifications.create.no-notice-on-application-withdrawal#withdraw"
+        ],
         "title": "承認前の申請者の辞退ではどの利用者にも通知ができない",
         "status": "implemented",
         "layer": "integration",
@@ -293,7 +296,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.no-self-notice"]
+        "satisfies": ["notifications.create.no-self-notice#create"]
       },
       {
         "caseId": "notifications-create-unread-on-create",
@@ -369,7 +372,7 @@
         "testBindings": ["main"],
         "satisfies": [
           "notifications.create.date-confirmed",
-          "notifications.create.no-self-notice"
+          "notifications.create.no-self-notice#confirm-date"
         ]
       },
       {
@@ -402,8 +405,8 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "notifications.create.no-self-notice",
-          "notifications.create.session-cancelled"
+          "notifications.create.no-self-notice#cancel",
+          "notifications.create.session-cancelled#cancel"
         ]
       },
       {
@@ -435,7 +438,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.no-self-notice"]
+        "satisfies": [
+          "notifications.create.no-self-notice#cancel",
+          "notifications.create.session-cancelled#phase-change"
+        ]
       },
       {
         "caseId": "notifications-create-feedback-status-changed",
@@ -466,7 +472,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.feedback-status-changed"]
+        "satisfies": [
+          "notifications.create.feedback-status-changed",
+          "notifications.create.no-voter-notice#status"
+        ]
       },
       {
         "caseId": "notifications-create-feedback-official-comment",
@@ -497,7 +506,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["notifications.create.feedback-official-comment"]
+        "satisfies": [
+          "notifications.create.feedback-official-comment",
+          "notifications.create.no-voter-notice#official-comment"
+        ]
       },
       {
         "caseId": "notifications-create-no-notice-on-unofficial-comment",
