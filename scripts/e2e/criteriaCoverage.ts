@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import {
-  CRITERIA_ID,
+  CRITERIA_REFERENCE,
   REQUIREMENTS_DIR,
   readRequirementsFrom,
   requirementsNameOf,
@@ -27,7 +27,7 @@ import type { readCriteriaLinks } from './criteriaLinks';
 
 export const CRITERIA_PENDING_DIR = 'e2e/ledger/criteria-pending';
 
-const pendingSchema = z.array(z.string().regex(CRITERIA_ID));
+const pendingSchema = z.array(z.string().regex(CRITERIA_REFERENCE));
 
 /**
  * 要件定義書の名前（requirements-{名前}.md）ごとの、満たすテストがない active の ID。
@@ -46,6 +46,11 @@ type CaseLink = Pick<LedgerCase, 'caseId' | 'layer' | 'status'> & {
 type TestLink = CriteriaLinks['links'][number];
 type CoverageLink = (CaseLink | TestLink) & { counts: boolean };
 type CriterionCoverage = Criterion & {
+  /** その条件を満たす層のテストに結び付いているか。実行の成否は別に照合する。 */
+  checks: (Omit<NonNullable<Criterion['conditions']>[number], 'id'> & {
+    ref: string;
+    verified: boolean;
+  })[];
   links: CoverageLink[];
   layers: Partial<
     Record<CoverageLink['layer'], { links: number; qualifying: number }>
@@ -141,12 +146,22 @@ export const evaluateCriteriaCoverage = (
   const active = new Map<string, CriterionCoverage>();
   for (const entry of current.values()) {
     if (entry.status === 'active')
-      active.set(entry.id, { ...entry, links: [], layers: {} });
+      active.set(entry.id, {
+        ...entry,
+        links: [],
+        layers: {},
+        checks: (entry.conditions ?? []).map(({ id, ...condition }) => ({
+          ...condition,
+          ref: `${entry.id}#${id}`,
+          verified: false,
+        })),
+      });
   }
   for (const link of [...caseLinks, ...testLinks.links]) {
-    const covered = active.get(link.id);
+    const parent = link.id.split('#')[0] ?? link.id;
+    const covered = active.get(parent);
     if (isNil(covered)) {
-      const entry = current.get(link.id);
+      const entry = current.get(parent);
       const at =
         'caseId' in link
           ? `${link.file}#${link.caseId} (satisfies)`
@@ -169,10 +184,22 @@ export const evaluateCriteriaCoverage = (
       });
       continue;
     }
+    const check = covered.checks.find(({ ref }) => ref === link.id);
+    if (isNil(check) && (covered.checks.length > 0 || parent !== link.id)) {
+      issues.push({
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: link.id,
+        message:
+          link.id +
+          ' は検証条件と一致しません。要件定義書の ID#条件を確認してください',
+      });
+      continue;
+    }
     const isCountable = !('caseId' in link) || link.status === 'implemented';
     const counts =
       isCountable &&
       (!requiresIntegration(covered) || link.layer === 'integration');
+    if (counts && !isNil(check)) check.verified = true;
     covered.links.push({ ...link, counts });
     const layer = covered.layers[link.layer] ?? { links: 0, qualifying: 0 };
     covered.layers[link.layer] = layer;
@@ -181,41 +208,58 @@ export const evaluateCriteriaCoverage = (
   }
 
   const formerlyActive = base.requirements.entries.filter(
-    (entry) => entry.status === 'active',
+    (entry): entry is Criterion =>
+      entry.kind !== 'decision' && entry.status === 'active',
   );
   const downgraded = formerlyActive.flatMap((entry) => {
     const next = current.get(entry.id);
-    if (next?.status === 'active') return [];
-    const status = next?.status ?? null;
-    return [
-      {
-        id: entry.id,
-        before: location(entry),
-        after: isNil(next) ? null : location(next),
-        status,
-        delta: criterionDowngradeDelta(entry, status),
-      },
-    ];
+    const removed = (
+      id: string,
+      status: Exclude<Criterion['status'], 'active'> | null,
+    ) => ({
+      id,
+      before: location(entry),
+      after: isNil(next) ? null : location(next),
+      status,
+      delta: criterionDowngradeDelta({ id }, status),
+    });
+    if (next?.status !== 'active')
+      return [removed(entry.id, next?.status ?? null)];
+
+    // 分割をやめる場合も、検証すべき条件を黙って消さない。
+    return (entry.conditions ?? [])
+      .filter(({ id }) => !next.conditions?.some((c) => c.id === id))
+      .map(({ id }) => removed(`${entry.id}#${id}`, null));
   });
   const criteria = [...active.values()];
   // 共通要件の不足は、入口ごとに commonCriteria.ts が数える。
   const required = criteria.filter(({ scope }) => isNil(scope));
-  const pending = required.filter(
-    ({ links }) => !links.some(({ counts }) => counts),
-  );
+  const pending = required.flatMap(({ id, file, line, checks, links }) => {
+    if (checks.length)
+      return checks
+        .filter((c) => !c.verified)
+        .map((c) => ({ id: c.ref, file, line }));
+    return links.some(({ counts }) => counts) ? [] : [{ id, file, line }];
+  });
   const documents = [
     ...new Set(required.map(({ file }) => requirementsNameOf(file))),
   ].sort();
   if (!isNil(base.pending)) {
-    const previouslyActive = new Set(formerlyActive.map(({ id }) => id));
+    const previouslyActive = new Map(
+      formerlyActive.map((entry) => [entry.id, entry]),
+    );
     const previouslyPending = new Set(Object.values(base.pending).flat());
     for (const entry of pending) {
-      if (previouslyActive.has(entry.id) && !previouslyPending.has(entry.id))
-        issues.push({
-          code: 'NEW_CRITERIA_PENDING',
-          subject: entry.id,
-          message: `${location(entry)}: 比較元で active だった ${entry.id} を満たすテストがありません`,
-        });
+      const parent = entry.id.split('#')[0] ?? entry.id;
+      const previous = previouslyActive.get(parent);
+      if (isNil(previous) || previouslyPending.has(entry.id)) continue;
+      // 初回の分割で、不足だった親の ID を条件別の不足へ引き継ぐ。
+      if (isNil(previous.conditions) && previouslyPending.has(parent)) continue;
+      issues.push({
+        code: 'NEW_CRITERIA_PENDING',
+        subject: entry.id,
+        message: `${location(entry)}: 比較元で active だった ${entry.id} を満たすテストがありません`,
+      });
     }
   }
   return {
@@ -300,7 +344,7 @@ export const checkCriteriaPending = (
         issues.push(
           mismatch(
             id,
-            `${locations.get(id)}: ${id} が ${file} に記録されていません`,
+            `${locations.get(id.split('#').at(0) ?? id)}: ${id} が ${file} に記録されていません`,
           ),
         );
     }

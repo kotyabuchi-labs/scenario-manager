@@ -424,3 +424,108 @@ describe('criteria の結び付きと不足', () => {
     ]);
   });
 });
+
+describe('通常要件の検証条件', () => {
+  const conditions = [
+    { id: 'create', expectation: '作成すると通知が届く' },
+    { id: 'edit', expectation: '編集すると通知が届く' },
+  ];
+  const setup = () => stateFor(criterionFixture({ conditions }));
+  const check = (state: ReturnType<typeof setup>, missing: string[]) =>
+    evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: pending(...missing),
+    });
+  it('同じ条件に2件結んでも、別の条件を不足として残す', () => {
+    const state = setup();
+    state.caseLinks.push({ ...caseLink, id: `${ID}#create` });
+    state.testLinks.links.push({ ...testLink, id: `${ID}#create` });
+    const result = check(state, [`${ID}#edit`]);
+    expect(result.issues).toEqual([]);
+    expect(result.pending).toEqual(pending(`${ID}#edit`));
+    expect(result.criteria[0]?.checks.map((c) => c.verified)).toEqual([
+      true,
+      false,
+    ]);
+    state.testLinks.links.push({ ...testLink, id: `${ID}#edit` });
+    expect(check(state, [`${ID}#edit`]).pending).toEqual(pending());
+  });
+  it('一部不足のまま確認済みの条件が失われると止める', () => {
+    const state = setup();
+    expect(check(state, [`${ID}#edit`]).issues).toContainEqual(
+      expect.objectContaining({
+        code: 'NEW_CRITERIA_PENDING',
+        subject: `${ID}#create`,
+      }),
+    );
+  });
+  it('分ける前から不足だった親だけは条件別の不足に移せる', () => {
+    const state = setup();
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: stateFor(criterionFixture()).requirements,
+      pending: pending(ID),
+    });
+    expect(result.issues).toEqual([]);
+    expect(result.pending).toEqual(pending(`${ID}#create`, `${ID}#edit`));
+  });
+  it.each([
+    ID,
+    `${ID}#unknown`,
+  ])('親だけの参照や未定義条件を拒否する %s', (id) => {
+    const state = setup();
+    state.caseLinks.push({ ...caseLink, id });
+    expect(check(state, [ID]).issues).toContainEqual(
+      expect.objectContaining({
+        code: 'INVALID_CRITERIA_REFERENCE',
+        subject: id,
+      }),
+    );
+  });
+  it('必要な検証の層を条件ごとに守る', () => {
+    const state = stateFor(criterionFixture({ conditions, kind: 'invariant' }));
+    state.caseLinks.push({ ...caseLink, id: `${ID}#edit` });
+    state.testLinks.links.push({ ...testLink, id: `${ID}#create` });
+    expect(check(state, [`${ID}#create`]).pending).toEqual(
+      pending(`${ID}#create`),
+    );
+  });
+
+  it('全条件を結ぶと不足が消え、条件の削除には移行記録を求める', () => {
+    const state = setup();
+    for (const c of conditions)
+      state.caseLinks.push({ ...caseLink, id: `${ID}#${c.id}` });
+    expect(check(state, []).pending).toEqual(pending());
+    const result = evaluateCriteriaCoverage(stateFor(criterionFixture()), {
+      requirements: state.requirements,
+      pending: pending(),
+    });
+    expect(result.downgraded.map((d) => d.id)).toEqual(
+      conditions.map((c) => `${ID}#${c.id}`),
+    );
+  });
+
+  it('分割しても検証済みの親を不足に戻せない', () => {
+    const state = setup();
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: stateFor(criterionFixture()).requirements,
+      pending: pending(),
+    });
+    expect(
+      result.issues
+        .filter((i) => i.code === 'NEW_CRITERIA_PENDING')
+        .map((i) => i.subject),
+    ).toEqual(conditions.map((c) => `${ID}#${c.id}`));
+  });
+  it('条件のない通常要件に条件の参照を付けられない', () => {
+    const state = stateFor(criterionFixture());
+    state.caseLinks.push({ ...caseLink, id: `${ID}#extra` });
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: state.requirements,
+      pending: pending(ID),
+    });
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({ code: 'INVALID_CRITERIA_REFERENCE' }),
+    );
+    expect(result.pending).toEqual(pending(ID));
+  });
+});

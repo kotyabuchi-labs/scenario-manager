@@ -410,3 +410,16 @@ describe('src のテストからの収集', () => {
     expect(problems).toEqual([]);
   });
 });
+
+it('meta.criteria で検証条件を指すときだけ # と条件 ID を認める', () => {
+  const ref = 'sample.feature.add#signed-in';
+  const result = readFixture(
+    `it('追加', { meta: { criteria: ['${ref}'] } }, () => {});`,
+  );
+  expect(result.links.map((l) => l.id)).toEqual([ref]);
+  expect(result.problems).toEqual([]);
+  const invalid = readFixture(
+    `it('追加', { meta: { criteria: ['${ref}#unknown'] } }, () => {});`,
+  );
+  expect(invalid.problems).toHaveLength(1);
+});
