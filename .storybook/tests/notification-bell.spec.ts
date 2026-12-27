@@ -79,6 +79,9 @@ test(
       ).toBeVisible();
       await expect(panel.getByText('未読 3件', { exact: true })).toBeVisible();
       await expect(
+        panel.getByRole('listitem').filter({ hasText: /未読$/ }),
+      ).toHaveCount(3);
+      await expect(
         page.getByRole('button', { name: '通知（未読 3件）' }),
       ).toBeVisible();
     });

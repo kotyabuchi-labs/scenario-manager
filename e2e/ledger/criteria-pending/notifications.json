@@ -1,6 +1,6 @@
 [
   "notifications.create.no-notice-on-scenario-cleared",
-  "notifications.create.no-voter-notice",
+  "notifications.create.no-voter-notice#merge",
   "notifications.create.scenario-decided",
   "notifications.display.scenario-decided"
 ]

@@ -211,7 +211,7 @@ describe('通知の行の文言', () => {
 
   it(
     '日程が決まった通知は、2行目に確定している日程の日時を出す',
-    { meta: { criteria: ['notifications.display.date-confirmed'] } },
+    { meta: { criteria: ['notifications.display.date-confirmed#row'] } },
     () => {
       render(<DateConfirmed />);
       expect(readLines()).toEqual({

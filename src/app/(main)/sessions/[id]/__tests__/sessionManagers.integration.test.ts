@@ -373,15 +373,46 @@ describe.sequential('セッションの主催者', () => {
       },
     },
     async (context) => {
+      const confirmed = [
+        participant('confirmed-player', 'KEEPER'),
+        KEEPER,
+        participant('creator-only'),
+      ];
       await withSessions(
         context,
         'keeper-only',
-        sessionsOf([
-          participant('confirmed-player', 'KEEPER'),
-          KEEPER,
-          participant('creator-only'),
-        ]),
+        [
+          ...sessionsOf(confirmed),
+          {
+            session_name: '申請が届く卓',
+            participants: [
+              ...confirmed,
+              participant('outsider', 'PLAYER', 'WITHDRAWN'),
+            ],
+          },
+        ],
         async (fixture, evidence) => {
+          // 申請は、作成者と GM の全員に1件ずつ知らせる
+          const received = sessionReader(fixture, '申請が届く卓');
+          expect(
+            await received.as('outsider', () =>
+              applyToSessionAction(received.sessionId, {
+                participantType: 'PLAYER',
+              }),
+            ),
+          ).toMatchObject({ success: true });
+          for (const actor of [
+            'creator-only',
+            'keeper-only',
+            'confirmed-player',
+          ] as const)
+            expect(
+              await noticesOf(fixture, '申請が届く卓', actor),
+              actor,
+            ).toEqual([
+              expect.objectContaining({ type: 'APPLICATION_RECEIVED' }),
+            ]);
+
           const recruiting = sessionReader(fixture, RECRUITING);
           expect((await recruiting.read()).session.keeper_id).toBe(
             idOf(fixture, 'confirmed-player'),

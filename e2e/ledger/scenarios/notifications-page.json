@@ -139,8 +139,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "notifications.list.mark-all-read-disabled",
-          "notifications.read.failure-message",
-          "notifications.read.rollback-on-failure",
+          "notifications.read.failure-message#page",
+          "notifications.read.rollback-on-failure#page",
           "notifications.list.open-marks-read"
         ]
       },

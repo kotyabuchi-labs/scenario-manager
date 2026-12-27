@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ErrorPage from './error';
@@ -14,20 +15,45 @@ const { getCurrentUserId, listNotifications } = vi.hoisted(() => ({
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
 vi.mock('./adapter', () => ({ listNotifications }));
 
-const renderPage = () => renderRoute(NotificationsPage, ErrorPage);
+const renderPage = () =>
+  renderRoute(
+    async () => (
+      <NuqsTestingAdapter>{await NotificationsPage()}</NuqsTestingAdapter>
+    ),
+    ErrorPage,
+  );
 
 const expectLoadError = () => {
   expect(screen.getByText('通知の取得に失敗しました')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /再試行/ })).toBeInTheDocument();
 };
 
-describe('通知の画面を取得できないとき', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    getCurrentUserId.mockResolvedValue(ok('viewer'));
-    listNotifications.mockResolvedValue(ok([]));
-  });
+beforeEach(() => {
+  vi.resetAllMocks();
+  getCurrentUserId.mockResolvedValue(ok('viewer'));
+  listNotifications.mockResolvedValue(ok([]));
+});
 
+it(
+  '未ログインで開くと、一覧の代わりにログインの案内を出し、通知を読み出さない',
+  { meta: { criteria: ['notifications.access.guest-page-login-required'] } },
+  async () => {
+    getCurrentUserId.mockResolvedValue(
+      err({ reason: 'unauthenticated', message: '理由の文言' }),
+    );
+
+    await renderPage();
+
+    expect(
+      screen.getByText('通知を見るにはログインが必要です'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('listitem')).toBeNull();
+    expect(screen.queryByText(/通知はありません/)).toBeNull();
+    expect(listNotifications).not.toHaveBeenCalled();
+  },
+);
+
+describe('通知の画面を取得できないとき', () => {
   it(
     '一覧の取得に失敗すると、通知がないときの表示の代わりに、取得できなかったことと再試行を出す',
     { meta: { criteria: ['notifications.error.list-load'] } },
@@ -43,7 +69,7 @@ describe('通知の画面を取得できないとき', () => {
 
   it(
     '利用者を確認できないと、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['notifications.error.viewer-check'] } },
+    { meta: { criteria: ['notifications.error.viewer-check#page'] } },
     async () => {
       getCurrentUserId.mockResolvedValue(
         err({ reason: 'unavailable', message: '理由の文言' }),

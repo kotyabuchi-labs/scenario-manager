@@ -85,6 +85,44 @@ describe('受け手あての通知を並べるisolatedのfixture', () => {
     }
   });
 
+  it('フィードバックの状態の通知は、受け手の投稿を1件だけ作って対象にする', async () => {
+    const { connection, journal, actors, api } = await fixture();
+    await createNotificationInboxFixture(connection, journal, actors, {
+      notifications: [
+        { type: 'FEEDBACK_STATUS_CHANGED', isRead: false, minutesAgo: 5 },
+        { type: 'FEEDBACK_STATUS_CHANGED', isRead: true, minutesAgo: 10 },
+      ],
+    });
+    const applicant = actors.applicant.identity.appUserId;
+    const feedbacks = api.rows.get('feedbacks') ?? [];
+    expect(feedbacks).toEqual([
+      expect.objectContaining({ user_id: applicant }),
+    ]);
+    const rows = api.rows.get('notifications') ?? [];
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row).toMatchObject({
+        recipient_id: applicant,
+        type: 'FEEDBACK_STATUS_CHANGED',
+        feedback_id: feedbacks[0]?.feedback_id,
+        feedback_status: 'IN_PROGRESS',
+      });
+      expect(row).not.toHaveProperty('session_id');
+    }
+    expect(
+      journal
+        .snapshot()
+        .resources.slice(ACTOR_RESOURCES)
+        .map(({ resource }) => resource.kind),
+    ).toEqual([
+      'scenarios',
+      'game_sessions',
+      'feedbacks',
+      'notifications',
+      'notifications',
+    ]);
+  });
+
   it('同じ分を指定した通知は、並べた順に新しいものとして作成日時が決まる', async () => {
     const { connection, journal, actors, api } = await fixture();
     await createNotificationInboxFixture(connection, journal, actors, {

@@ -309,6 +309,8 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     outsider: 'outsider',
     'confirmed-player': 'confirmed-player',
   },
+  'session-remind-each-player': { 'keeper-only': 'keeper-only' },
+  'session-remind-per-session': { 'keeper-only': 'keeper-only' },
   'session-self-confirm-denied': { outsider: 'outsider' },
   'session-review-seats': { 'creator-only': 'creator-only' },
   'session-review-unlimited': { 'creator-only': 'creator-only' },

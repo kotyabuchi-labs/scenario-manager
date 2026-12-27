@@ -372,7 +372,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.participation.rule.remove-creator-by-keeper",
-          "sessions.participation.access.removed-creator-denied"
+          "sessions.participation.access.removed-creator-denied",
+          "notifications.create.application-received#removed-creator"
         ]
       },
       {
@@ -449,7 +450,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.participation.access.co-keeper-manages"]
+        "satisfies": [
+          "sessions.participation.access.co-keeper-manages",
+          "notifications.create.application-received-keeper#every-keeper"
+        ]
       },
       {
         "caseId": "session-next-keeper",
@@ -654,7 +658,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.participation.rule.add-confirmed"]
+        "satisfies": [
+          "sessions.participation.rule.add-confirmed",
+          "notifications.create.participant-added#added-later"
+        ]
       },
       {
         "caseId": "session-add-withdrawn",
@@ -690,7 +697,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.participation.rule.add-withdrawn"]
+        "satisfies": [
+          "sessions.participation.rule.add-withdrawn",
+          "notifications.create.participant-added#re-added"
+        ]
       },
       {
         "caseId": "session-add-existing",
