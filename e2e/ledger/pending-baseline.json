@@ -553,6 +553,15 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/app/(main)/sessions/[id]/_components/MemberPicker/MemberSearchField.tsx#MemberSearchField",
+        "syntaxHash": "7deb65b11f91bed7c8099fa43b97fd17068cde787f81cf4748a5f858c397af5e",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx#CalendarView",
         "syntaxHash": "4d3cd94fb1c02eaa07fef5da02ea5269703be4cab242ca7cb7e319e7b6fb66c9",
         "occurrence": 0

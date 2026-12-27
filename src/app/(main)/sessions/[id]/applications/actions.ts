@@ -8,6 +8,7 @@ import {
   rejectApplication,
   rejectPendingApplications,
 } from '../../participantAdapter';
+import { INVALID_SESSION_ID_MESSAGE } from '../messages';
 import { bulkRejectSchema } from './schema';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
@@ -33,7 +34,7 @@ export const approveApplicationAction = async (
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = '申請の承認に失敗しました';
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
   if (!isValidUlid(applicantUserId)) {
     return err({ message: '無効な利用者IDです' });
@@ -78,7 +79,7 @@ export const rejectApplicationAction = async (
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = '申請の拒否に失敗しました';
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
   if (!isValidUlid(applicantUserId)) {
     return err({ message: '無効な利用者IDです' });
@@ -118,7 +119,7 @@ export const rejectAllApplicationsAction = async (
 ): Promise<Result<number, SaveFailure>> => {
   const failureMessage = '申請の一括拒否に失敗しました';
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
   const parsed = bulkRejectSchema.safeParse(input);
   if (!parsed.success) {

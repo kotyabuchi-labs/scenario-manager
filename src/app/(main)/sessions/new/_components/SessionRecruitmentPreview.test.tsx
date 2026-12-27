@@ -44,7 +44,7 @@ it.each([
   [
     'LINK_ONLY',
     false,
-    '募集の一覧や検索には表示されません。作成したあとに、URLを送ってメンバーを誘えます。',
+    '募集の一覧や検索には表示されません。作成後に、招待かURLでメンバーを誘えます。',
   ],
 ] as const)('公開範囲が %s でシナリオの有無が %s なら、見え方の説明は「%s」', (visibility, hasScenario, note) => {
   expect(getRecruitmentPreviewNote(visibility, hasScenario)).toBe(note);

@@ -497,11 +497,39 @@ test(
       await expectListed(pl, false);
     });
 
-    await test.step('URL を受け取ったPLが、開いて参加を申請する', async () => {
-      await pl.goto(url);
+    await test.step('GMがアプリの中でPLに招待を送り、開き直すと「招待済み」になっている', async () => {
+      const userName = `e2e_${actors.applicant.identity.appUserId.toLowerCase()}`;
+      const { dialog, search, candidates } = await gmDetail.openInvite();
+      await search.fill(userName);
+      await dialog.getByText(`@${userName}`, { exact: true }).click();
+      await dialog
+        .getByRole('button', { name: '1人に送る', exact: true })
+        .click();
+      await expect(dialog).toBeHidden();
+      await expect(
+        gm.getByText('1人に招待を送りました', { exact: true }),
+      ).toBeVisible();
+
+      await gmDetail.goto(sessionId);
+      await gmDetail.openInvite();
+      await search.fill(userName);
+      await expect(candidates).toHaveAccessibleName(/招待済み/);
+      await expect(candidates).toBeDisabled();
+    });
+
+    await test.step('PLが招待の通知から募集を開き、参加を申請する', async () => {
+      const notifications = new NotificationsPage(pl);
+      await notifications.goto();
+      await notifications.rows
+        .filter({
+          hasText: `E2E creator-onlyさんから「${sessionName}」に招待されました`,
+        })
+        .getByRole('link')
+        .click();
+      await expect(pl).toHaveURL(new URL(url).pathname);
       const recruitments = new SessionsPage(pl);
       await expect(recruitments.recruitmentApplyHeading).toBeVisible();
-      await recruitments.applyAsPlayer('URLを受け取りました');
+      await recruitments.applyAsPlayer('招待を受け取りました');
     });
 
     /** GMが基本情報の編集で公開範囲を変え、再読み込みしても残っていることを確かめる */

@@ -171,6 +171,11 @@ export const FeedbackPriorities = {
 
 /** 通知の種類。label は行に出す種類の言葉、category は通知の画面の絞り込みの区分（requirements-notifications.md §5.3） */
 export const NotificationTypes = {
+  SESSION_INVITED: {
+    value: 'SESSION_INVITED',
+    label: '招待',
+    category: 'session',
+  },
   APPLICATION_RECEIVED: {
     value: 'APPLICATION_RECEIVED',
     label: '参加申請',

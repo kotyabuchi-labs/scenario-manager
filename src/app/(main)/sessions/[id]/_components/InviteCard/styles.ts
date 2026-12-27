@@ -15,6 +15,12 @@ export const inviteCard_title = css({
   color: 'text.title',
 });
 
+export const inviteCard_actions = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
 // 読み上げの領域は空でも置いたままにするので、間隔は文があるときだけ空ける
 export const inviteCard_result = cva({
   base: {

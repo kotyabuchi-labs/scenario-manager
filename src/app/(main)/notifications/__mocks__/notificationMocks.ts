@@ -46,6 +46,14 @@ export const notificationExamples = {
     actor: yuzu,
     session: session('夜明けのない図書館'),
   },
+  // URLを知っている人だけのセッションは、招待されても行を読めないので、名前と ID だけが返る
+  sessionInvited: {
+    ...base,
+    type: 'SESSION_INVITED',
+    actor: { user_id: 'user-aoi', nickname: 'あおい', image: null },
+    left_session_name: '深海卓',
+    left_session_link_id: 'session-link-only',
+  },
   applicationApproved: {
     ...base,
     type: 'APPLICATION_APPROVED',

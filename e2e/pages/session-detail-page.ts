@@ -122,6 +122,27 @@ export class SessionDetailPage extends BasePage {
       .getByRole('definition');
   }
 
+  /** 「招待を送る」のダイアログを開き、中の検索欄と候補を返す */
+  async openInvite() {
+    await this.basicInfoSection
+      .getByRole('button', { name: '招待を送る', exact: true })
+      .click();
+    const dialog = this.page.getByRole('dialog', {
+      name: '招待を送る',
+      exact: true,
+    });
+    await expect(dialog).toBeVisible();
+    return {
+      dialog,
+      search: dialog.getByRole('textbox', {
+        name: '利用者を探す',
+        exact: true,
+      }),
+      /** 検索した名前の候補（1人に絞れる名前で探しているとき） */
+      candidates: dialog.getByRole('checkbox'),
+    };
+  }
+
   /** 参加申請ボタンをクリック */
   async clickParticipateButton() {
     await this.participateButton.click();

@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （DialogsFollow・UserDetail・RecruitMain）
-- 関連する計画: `docs/plans/session-visibility.md`
+- 関連する計画: session-visibility（2df36e59）
 
 ## 1. 目的
 

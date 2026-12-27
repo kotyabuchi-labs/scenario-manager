@@ -47,7 +47,7 @@ export const MemberSearchInput = ({
     setIsOpen(true);
     setActiveIndex(-1);
   }
-  const results = found.filter(
+  const results = (found ?? []).filter(
     ({ user_id }) => !excludeUserIds.includes(user_id),
   );
   const isExpanded = isOpen && results.length > 0;

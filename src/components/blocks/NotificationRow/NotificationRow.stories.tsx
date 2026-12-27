@@ -35,6 +35,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const SessionInvited: Story = {
+  name: '招待された',
+  args: { notification: notificationExamples.sessionInvited },
+};
+
 export const ApplicationReceived: Story = { name: '参加申請が届いた' };
 
 export const ApplicationApproved: Story = {

@@ -1,21 +1,10 @@
 'use client';
 
 import { useId } from 'react';
-import { Check } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { type MemberCandidate, MemberCandidateRow } from '../MemberPicker';
 import * as styles from '../styles';
-
-import { Avatar } from '@/components/elements/avatar';
-import { Badge } from '@/components/elements/badge';
-
-import type { UserSummary } from '../../../memberSearch/actions';
-
-type MemberCandidate = {
-  user: UserSummary;
-  /** 選べない理由（参加中・申請中）。選べる人は null */
-  status: string | null;
-};
 
 type MemberCandidatesProps = {
   candidates: MemberCandidate[];
@@ -38,7 +27,12 @@ export const MemberCandidates = ({
       className={styles.memberCandidates}
     >
       {candidates.map(({ user, status }) => (
-        <label key={user.user_id} className={styles.memberCandidate}>
+        <MemberCandidateRow
+          key={user.user_id}
+          user={user}
+          status={status}
+          isSelected={user.user_id === selectedUserId}
+        >
           <input
             type="radio"
             name={groupName}
@@ -46,39 +40,12 @@ export const MemberCandidates = ({
             checked={user.user_id === selectedUserId}
             disabled={!isNil(status)}
             onChange={() => onSelect(user.user_id)}
-            className={styles.memberCandidate_radio}
+            className={styles.memberCandidate_input}
           />
-          <Avatar
-            {...(user.image ? { src: user.image } : {})}
-            alt=""
-            size="md"
-            initial={Array.from(user.nickname)[0] ?? ''}
-          />
-          <span className={styles.memberCandidate_names}>
-            <strong className={styles.memberCandidate_nickname}>
-              {user.nickname}
-            </strong>
-            <span className={styles.memberCandidate_userName}>
-              @{user.user_name}
-            </span>
-          </span>
-          {isNil(status) ? null : (
-            <Badge size="sm" variant="muted">
-              {status}
-            </Badge>
-          )}
-          {user.user_id === selectedUserId ? (
-            <Check
-              size={18}
-              weight="bold"
-              aria-hidden="true"
-              className={styles.memberCandidate_check}
-            />
-          ) : null}
-        </label>
+        </MemberCandidateRow>
       ))}
     </div>
   );
 };
 
-export type { MemberCandidate, MemberCandidatesProps };
+export type { MemberCandidatesProps };

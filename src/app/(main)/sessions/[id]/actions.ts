@@ -30,6 +30,7 @@ import {
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
+  INVALID_SESSION_ID_MESSAGE,
   MEMO_FAILED_MESSAGE,
   REMOVE_PARTICIPANT_FAILED_MESSAGE,
   RESCHEDULE_FAILED_MESSAGE,
@@ -358,7 +359,7 @@ export const requestCharacterSheetsAction = async (
 ): Promise<Result<{ status: CharacterSheetRequestStatus }, SaveFailure>> => {
   if (!isValidUlid(sessionId)) {
     return err({
-      message: `${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}。無効なセッションIDです`,
+      message: `${CHARACTER_SHEET_REQUEST_FAILED_MESSAGE}。${INVALID_SESSION_ID_MESSAGE}`,
     });
   }
   try {
@@ -482,7 +483,7 @@ export const addParticipantAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = ADD_PARTICIPANT_FAILED_MESSAGE;
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
   const parsed = addParticipantSchema.safeParse(input);
   if (!parsed.success) {
@@ -526,7 +527,7 @@ export const removeParticipantAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = REMOVE_PARTICIPANT_FAILED_MESSAGE;
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
   if (!isValidUlid(participantUserId)) {
     return err({ message: '無効な利用者IDです' });
@@ -572,7 +573,7 @@ export const rescheduleSessionAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = RESCHEDULE_FAILED_MESSAGE;
   if (!isValidUlid(sessionId)) {
-    return err({ message: '無効なセッションIDです' });
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
   const parsed = rescheduleSchema.safeParse(input);
   if (!parsed.success) {
