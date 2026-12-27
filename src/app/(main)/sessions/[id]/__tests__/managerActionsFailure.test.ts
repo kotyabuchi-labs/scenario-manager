@@ -35,7 +35,7 @@ const SESSION_ID = '01K00000000000000000000001';
 const MANAGER_ID = '01J00000000000000000000009';
 const PARTICIPANT_ID = '01J00000000000000000000008';
 const CAUSE = 'connection to 10.0.0.5 failed';
-const MANAGED = [{ keeper_id: null, created_by_id: MANAGER_ID }];
+const MANAGED = [{ manager_ids: [MANAGER_ID] }];
 
 const failure = () => Response.json({ message: CAUSE }, { status: 500 });
 

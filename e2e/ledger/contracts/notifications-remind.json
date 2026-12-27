@@ -6,7 +6,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "GM・作成者の利用者JWTで呼ぶと SENT を返し、キャラシが未登録の確定したプレイヤーにだけ依頼の通知が1件でき、申請中の人・GM・作成者・ほかの利用者にはできない。同じ日の2回目は ALREADY_REQUESTED_TODAY を返して通知を増やさない。未登録のプレイヤーがいなければ NO_PENDING_PLAYERS を返して通知を作らず、同じ日に未登録の人が出れば SENT で送れる。",
+        "expectation": "主催者の利用者JWTで呼ぶと SENT を返し、キャラシが未登録の確定したプレイヤーにだけ依頼の通知が1件でき、申請中の人・主催者・ほかの利用者にはできない。同じ日の2回目は ALREADY_REQUESTED_TODAY を返して通知を増やさない。未登録のプレイヤーがいなければ NO_PENDING_PLAYERS を返して通知を作らず、同じ日に未登録の人が出れば SENT で送れる。",
         "basis": [
           ".claude/requirements/requirements-notifications.md",
           "supabase/migrations/20261215090000_request_character_sheets.sql"
@@ -73,7 +73,7 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "GM・作成者は許可する。未ログインは「ログインが必要です」、ほかの利用者と確定したプレイヤーは「この操作を行う権限がありません」で拒否し、通知を作らない。",
+        "expectation": "主催者は許可する。未ログインは「ログインが必要です」、ほかの利用者と確定したプレイヤーは「この操作を行う権限がありません」で拒否し、通知を作らない。",
         "basis": [
           ".claude/requirements/requirements-notifications.md",
           "supabase/migrations/20261215090000_request_character_sheets.sql"
@@ -174,7 +174,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "Action から GM・作成者の利用者JWTで呼ばれると、未登録の確定したプレイヤーにだけ依頼の通知を1件ずつ作る。",
+        "expectation": "Action から 主催者の利用者JWTで呼ばれると、未登録の確定したプレイヤーにだけ依頼の通知を1件ずつ作る。",
         "basis": [
           ".claude/requirements/requirements-notifications.md",
           "supabase/migrations/20261215090000_request_character_sheets.sql"
@@ -296,7 +296,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "セッション詳細の参加者の欄の Story で、GM・作成者にだけ「キャラシの登録を促す」ボタンが出る。押すと結果（送った・今日はもう送った・失敗）が画面の上部に出て、促す相手がいなければ押せない状態で理由が添えられる。",
+        "expectation": "セッション詳細の参加者の欄の Story で、主催者にだけ「キャラシの登録を促す」ボタンが出る。押すと結果（送った・今日はもう送った・失敗）が画面の上部に出て、促す相手がいなければ押せない状態で理由が添えられる。",
         "basis": [
           ".storybook/tests/request-character-sheets.spec.ts",
           "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",

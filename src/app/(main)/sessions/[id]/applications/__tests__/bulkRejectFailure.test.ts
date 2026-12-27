@@ -31,7 +31,7 @@ const MANAGER_ID = '01J00000000000000000000009';
 const RPC = '/rpc/reject_pending_applications';
 const CAUSE = 'connection to 10.0.0.5 failed';
 const FAILED = err({ message: '申請の一括拒否に失敗しました' });
-const MANAGED = [{ keeper_id: null, created_by_id: MANAGER_ID }];
+const MANAGED = [{ manager_ids: [MANAGER_ID] }];
 
 const failure = () => Response.json({ message: CAUSE }, { status: 500 });
 

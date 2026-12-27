@@ -120,7 +120,7 @@ const buildWorkspaceData = (
         user_id: userId,
         participant_type: participantType,
       })),
-      hostUserId: HOST_USER_ID,
+      session: { created_by_id: HOST_USER_ID, manager_ids: [HOST_USER_ID] },
       userNames: new Map(
         people.map(({ userId, userName }) => [userId, userName]),
       ),

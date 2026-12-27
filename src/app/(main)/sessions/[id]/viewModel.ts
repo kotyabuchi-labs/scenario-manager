@@ -118,9 +118,7 @@ export const resolveSessionViewer = (
   currentUserId: string | null,
 ) => {
   const isManager =
-    currentUserId !== null &&
-    (session.keeper?.userId === currentUserId ||
-      session.creator.userId === currentUserId);
+    currentUserId !== null && session.managerIds.includes(currentUserId);
   const participant = currentUserId
     ? session.participants.find((p) => p.userId === currentUserId)
     : undefined;

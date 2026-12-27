@@ -77,7 +77,7 @@ const makeWorkspaceData = ({
         { user_id: playerId, participant_type: 'PLAYER' },
         { user_id: spectatorId, participant_type: 'SPECTATOR' },
       ],
-      hostUserId,
+      session: { created_by_id: hostUserId, manager_ids: [hostUserId] },
       userNames: new Map([
         [hostUserId, 'あき'],
         [playerId, 'みな'],

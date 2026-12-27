@@ -145,7 +145,7 @@ type CreationContext = {
 
 /**
  * 作成の材料を集め、権限を確かめる。アプリ側でも確認済みだが、
- * セッションの GM/作成者であること・サーバーでのチャンネル管理権限を Bot 側でも確かめる
+ * セッションの主催者であること・サーバーでのチャンネル管理権限を Bot 側でも確かめる
  */
 const loadCreationContext = async (
   env: DiscordBotEnv,
@@ -162,14 +162,11 @@ const loadCreationContext = async (
   }
   const row = session.data;
   if (isNil(row)) return err(fail('NOT_FOUND', 'セッションが見つかりません。'));
-  if (
-    row.keeper_id !== input.appUserId &&
-    row.created_by_id !== input.appUserId
-  ) {
+  if (!row.manager_ids.includes(input.appUserId)) {
     return err(
       fail(
         'FORBIDDEN',
-        'チャンネルを作成できるのはセッションの GM か作成者だけです。',
+        'チャンネルを作成できるのはセッションの主催者だけです。',
       ),
     );
   }
@@ -196,8 +193,7 @@ const loadCreationContext = async (
 
   const memberUserIds = uniq([
     ...members.data.map((m) => m.user_id),
-    ...(isNil(row.keeper_id) ? [] : [row.keeper_id]),
-    row.created_by_id,
+    ...row.manager_ids,
   ]);
   const [users, scheduleStarts] = await Promise.all([
     fetchDiscordIds(env, memberUserIds),

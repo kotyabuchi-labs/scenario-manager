@@ -38,8 +38,7 @@ const session = (overrides: Partial<SessionRow> = {}): SessionRow => ({
   session_name: '卓A',
   session_phase: 'PREPARATION',
   schedule_phase: 'CONFIRMED',
-  keeper_id: 'u-gm',
-  created_by_id: 'u-gm',
+  manager_ids: ['u-gm'],
   rescheduled_at: null,
   ...overrides,
 });
@@ -223,12 +222,14 @@ describe('planScheduleReminders', () => {
     { meta: { criteria: ['sessions.schedule.confirm.ready-reminder'] } },
     () => {
       const recipientsOf = (
-        managers: Pick<SessionRow, 'keeper_id' | 'created_by_id'>,
+        managerIds: SessionRow['manager_ids'],
         submissions = participants.map((p) => submitted(p.user_id)),
       ) =>
         planScheduleReminders({
           now: at20Jst,
-          sessions: [session({ schedule_phase: 'ADJUSTING', ...managers })],
+          sessions: [
+            session({ schedule_phase: 'ADJUSTING', manager_ids: managerIds }),
+          ],
           participants,
           availabilities: submissions,
           users,
@@ -238,11 +239,9 @@ describe('planScheduleReminders', () => {
           .map(({ target }) => target);
       const dm = (discordUserId: string) => ({ kind: 'dm', discordUserId });
 
-      const keeperAndCreator = { keeper_id: 'u-gm', created_by_id: 'u-pl1' };
+      const keeperAndCreator = ['u-gm', 'u-pl1'];
       expect(recipientsOf(keeperAndCreator)).toEqual([dm('d-gm'), dm('d-pl1')]);
-      expect(recipientsOf({ keeper_id: null, created_by_id: 'u-pl1' })).toEqual(
-        [dm('d-pl1')],
-      );
+      expect(recipientsOf(['u-pl1'])).toEqual([dm('d-pl1')]);
       expect(recipientsOf(keeperAndCreator, [submitted('u-gm')])).toEqual([]);
     },
   );
@@ -337,8 +336,7 @@ describe('planScheduleReminders', () => {
       sessions: [
         session({
           schedule_phase: 'ADJUSTING',
-          keeper_id: 'u-optout',
-          created_by_id: 'u-optout',
+          manager_ids: ['u-optout'],
         }),
       ],
       participants: optoutGm,

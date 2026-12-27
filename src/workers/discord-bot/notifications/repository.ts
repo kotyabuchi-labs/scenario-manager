@@ -59,7 +59,7 @@ export const fetchUpcomingScheduleBlocks = (
   );
 
 const SESSION_COLUMNS =
-  'game_session_id, session_name, session_phase, schedule_phase, keeper_id, created_by_id, rescheduled_at';
+  'game_session_id, session_name, session_phase, schedule_phase, manager_ids, rescheduled_at';
 
 /** ID 指定でセッションを取得 */
 export const fetchSessionsByIds = (env: DiscordBotEnv, ids: string[]) =>

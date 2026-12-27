@@ -254,7 +254,16 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     outsider: 'outsider',
     'confirmed-player': 'confirmed-player',
   },
-  'session-remove-creator-denied': { 'keeper-only': 'keeper-only' },
+  'session-remove-self-denied': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-remove-creator': { 'keeper-only': 'keeper-only' },
+  'session-removed-creator-returns': { 'keeper-only': 'keeper-only' },
+  'session-co-keeper-manages': { 'keeper-only': 'keeper-only' },
+  'session-next-keeper': { 'creator-only': 'creator-only' },
+  'session-creator-withdraw': { 'creator-only': 'creator-only' },
+  'session-remove-each-other': { 'creator-only': 'creator-only' },
   'session-participants-direct-write-denied': {
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',

@@ -336,7 +336,7 @@ const getSessionScope = async (
     const { data, error } = await supabase
       .from('game_sessions')
       .select('game_session_id, created_by_id, keeper_id')
-      .or(`created_by_id.eq.${userId},keeper_id.eq.${userId}`)
+      .contains('manager_ids', [userId])
       .order('game_session_id', { ascending: true })
       .range(offset, offset + SCOPE_PAGE_SIZE - 1);
     if (error) return err(new Error(error.message));

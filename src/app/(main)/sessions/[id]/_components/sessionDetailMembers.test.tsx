@@ -85,8 +85,8 @@ beforeEach(() => {
 
 describe('参加者を外す', () => {
   it(
-    '終了していないセッションでは、自分と作成者を除く確定した参加者のカードのメニューから外せる',
-    { meta: { criteria: ['sessions.participation.remove.entry'] } },
+    '終了していないセッションでは、作成者を含む、自分以外の確定した参加者のカードのメニューから外せる',
+    { meta: { criteria: ['sessions.participation.remove.entry-others'] } },
     async () => {
       const user = userEvent.setup();
       const creator = createMember('作成者の人', { userId: CREATOR_ID });
@@ -111,7 +111,11 @@ describe('参加者を外す', () => {
           '観戦の人の操作',
         ]);
         await openAs(gm.userId, { sessionPhase, participants });
-        expect(menuNames()).toEqual(['プレイヤーの人の操作', '観戦の人の操作']);
+        expect(menuNames()).toEqual([
+          'プレイヤーの人の操作',
+          '作成者の人の操作',
+          '観戦の人の操作',
+        ]);
       }
       await user.click(
         screen.getByRole('button', { name: 'プレイヤーの人の操作' }),
@@ -136,6 +140,9 @@ describe('参加者を外す', () => {
       await openAs(viewerId);
       expect(menuNames()).toEqual([]);
     }
+    // GM に外された作成者も、GM がいる間は主催者でない
+    await openAs(CREATOR_ID, { managerIds: [gm.userId] });
+    expect(menuNames()).toEqual([]);
   });
 
   it(
@@ -228,8 +235,10 @@ describe('参加者を外す', () => {
   );
 
   it(
-    '作成者が GM を外そうとすると、GM がいなくなることを伝える',
-    { meta: { criteria: ['sessions.participation.remove.keeper-warning'] } },
+    '1人だけの GM を外そうとすると GM がいなくなることを伝え、ほかにも GM がいれば伝えない',
+    {
+      meta: { criteria: ['sessions.participation.remove.last-keeper-warning'] },
+    },
     async () => {
       const user = userEvent.setup();
       await openAs(CREATOR_ID);
@@ -238,18 +247,63 @@ describe('参加者を外す', () => {
       expect(
         within(dialog).getByRole('button', { name: '外す' }),
       ).toHaveAccessibleDescription(/GMがいなくなります/);
+
+      const keeperOf = (
+        nickname: string,
+        overrides: Parameters<typeof createMember>[1] = {},
+      ) => createMember(nickname, { participantType: 'KEEPER', ...overrides });
+      // GM の枠の申請中の人は、まだ GM ではない
+      await openAs(CREATOR_ID, {
+        participants: [
+          gm,
+          keeperOf('GM枠に申請中の人', { participantStatus: 'PENDING' }),
+        ],
+      });
+      expect(
+        within(await openRemove(user, 'GMの人')).getByText(
+          'GMがいなくなります。',
+        ),
+      ).toBeVisible();
+
+      for (const name of ['GMの人', '2人目のGMの人']) {
+        await openAs(CREATOR_ID, {
+          participants: [gm, keeperOf('2人目のGMの人')],
+        });
+        expect(
+          within(await openRemove(user, name)).queryByText(
+            /GMがいなくなります/,
+          ),
+          name,
+        ).toBeNull();
+      }
     },
   );
 
-  it('GM の枠で参加していても、セッションの GM でない人を外すときは伝えない', async () => {
-    const user = userEvent.setup();
-    const secondKeeper = createMember('2人目のGM枠の人', {
-      participantType: 'KEEPER',
-    });
-    await openAs(CREATOR_ID, { participants: [gm, secondKeeper] });
-    const dialog = await openRemove(user, '2人目のGM枠の人');
-    expect(within(dialog).queryByText('GMがいなくなります。')).toBeNull();
-  });
+  it(
+    'GM が作成者を外そうとすると、GM がいる間は管理もできなくなることを伝える',
+    { meta: { criteria: ['sessions.participation.remove.creator-note'] } },
+    async () => {
+      const user = userEvent.setup();
+      const note =
+        '作成者の人さんは、GMがいる間はセッションの管理もできなくなります。';
+      const creator = createMember('作成者の人', { userId: CREATOR_ID });
+      await openAs(gm.userId, { participants: [gm, player, creator] });
+      const dialog = await openRemove(user, '作成者の人');
+      expect(within(dialog).getByText(note)).toBeVisible();
+      expect(
+        within(dialog).getByRole('button', { name: '外す' }),
+      ).toHaveAccessibleDescription(new RegExp(note));
+      // 開いたときにフォーカスが入る欄でも、注意が読み上げられる
+      expect(within(dialog).getByRole('textbox')).toHaveAccessibleDescription(
+        new RegExp(note),
+      );
+
+      await openAs(gm.userId, { participants: [gm, player, creator] });
+      expect(
+        within(await openRemove(user, 'プレイヤーの人')).queryByText(note),
+      ).toBeNull();
+    },
+  );
 
   it(
     '外せなかったときは、確認を開いたまま入力を保ってエラーを出し、その人は参加者の欄に残る',

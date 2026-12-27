@@ -46,7 +46,7 @@ class Query {
     this.filters.push((row) => row[column] !== value);
     return this;
   }
-  or() {
+  contains() {
     return this;
   }
   in(column: string, values: string[]) {

@@ -51,7 +51,7 @@
       },
       {
         "caseId": "session-list-scope",
-        "title": "一覧には、自分が作成者・GM・辞退していない参加者のセッションだけが並ぶ",
+        "title": "一覧には、自分が主催者か、辞退していない参加者のセッションだけが並ぶ",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -229,7 +229,7 @@
       },
       {
         "caseId": "session-list-next",
-        "title": "次の開催は、作成者・GM か参加が確定した、今日以降で最も早いセッションになる",
+        "title": "次の開催は、主催者か参加が確定した、今日以降で最も早いセッションになる",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",

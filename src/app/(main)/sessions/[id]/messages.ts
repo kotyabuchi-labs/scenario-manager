@@ -14,5 +14,9 @@ export const APPLICATION_FAILED_MESSAGE = '参加申請に失敗しました';
 /** 参加申請の途中でログインが切れていたときに、ログインの案内に添える文 */
 export const APPLICATION_NOT_SENT_SUMMARY = '参加を申請できませんでした';
 
-/** 辞退・外す人が GM のときの注意 */
+/** 辞退・外す人が、ただ1人の GM のときの注意 */
 export const KEEPER_LEAVES_WARNING = 'GMがいなくなります。';
+
+/** 外す人が作成者のときの注意 */
+export const creatorLosesManagementWarning = (name: string) =>
+  `${name}さんは、GMがいる間はセッションの管理もできなくなります。`;
