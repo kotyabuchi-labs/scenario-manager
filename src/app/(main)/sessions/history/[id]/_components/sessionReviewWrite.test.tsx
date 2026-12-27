@@ -221,7 +221,14 @@ describe('過去のセッションからのレビュー', () => {
 
   it(
     '投稿すると、応答を待たずに自分のレビューへ置き換わってフォーカスが移り、このセッションに結び付く',
-    { meta: { criteria: ['sessions.history.detail.review-post'] } },
+    {
+      meta: {
+        criteria: [
+          'sessions.history.detail.review-post',
+          'scenarios.review.post.from-session#sent',
+        ],
+      },
+    },
     async () => {
       const { user } = open();
       const response = hold(createReviewAction);

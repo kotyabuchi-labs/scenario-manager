@@ -201,21 +201,25 @@ describe('レビューの一覧', () => {
     },
   );
 
-  it('セッションに紐づいたレビューだけに、GM か PL を出す', () => {
-    open({
-      reviews: [
-        createReview('あおい', { sessionId: 'session', role: 'GM' }),
-        createReview('いつき', { sessionId: 'session', role: 'PL' }),
-        createReview('うた', { sessionId: null, role: null }),
-      ],
-    });
+  it(
+    'セッションに紐づいたレビューだけに、GM か PL を出す',
+    { meta: { criteria: ['scenarios.review.list.role#card'] } },
+    () => {
+      open({
+        reviews: [
+          createReview('あおい', { sessionId: 'session', role: 'GM' }),
+          createReview('いつき', { sessionId: 'session', role: 'PL' }),
+          createReview('うた', { sessionId: null, role: null }),
+        ],
+      });
 
-    expect(cardOf('あおい').getByText('GM')).toBeVisible();
-    expect(cardOf('あおい').queryByText('PL')).toBeNull();
-    expect(cardOf('いつき').getByText('PL')).toBeVisible();
-    expect(cardOf('いつき').queryByText('GM')).toBeNull();
-    expect(cardOf('うた').queryByText(/^(GM|PL)$/)).toBeNull();
-  });
+      expect(cardOf('あおい').getByText('GM')).toBeVisible();
+      expect(cardOf('あおい').queryByText('PL')).toBeNull();
+      expect(cardOf('いつき').getByText('PL')).toBeVisible();
+      expect(cardOf('いつき').queryByText('GM')).toBeNull();
+      expect(cardOf('うた').queryByText(/^(GM|PL)$/)).toBeNull();
+    },
+  );
 
   it(
     '星の評価を「評価 N / 5」と読み上げる',
@@ -265,7 +269,7 @@ describe('続きの読み込みと並び替え', () => {
 
   it(
     '開くと、読み込み済みの先頭の10件を出し、続きを取りに行かない',
-    { meta: { criteria: ['scenarios.review.list.first-page'] } },
+    { meta: { criteria: ['scenarios.review.list.first-page#shown'] } },
     async () => {
       open({ firstPage });
       expect(authors()).toEqual(names(1, 10));
@@ -278,7 +282,7 @@ describe('続きの読み込みと並び替え', () => {
     {
       meta: {
         criteria: [
-          'scenarios.review.list.load-more',
+          'scenarios.review.list.load-more#append',
           'scenarios.review.list.loading-more',
         ],
       },

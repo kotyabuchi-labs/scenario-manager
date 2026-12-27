@@ -9587,7 +9587,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenario-review-write.spec.ts\",[\"シナリオ詳細からレビューのフォームを開き、評価と感想を書いて、プレイ済みにするかを選んで投稿できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "12bf7ac6c971914339c33e6f0c6f8bfb22322b92ad1dcaf086d126087ae79eac",
+      "fingerprint": "4a78c02cfe1403d7223d244fabf02798f723da819ee13f8db569edd2112b67d8",
       "serialGroup": null,
       "caseId": "storybook-scenario-review-post",
       "variant": "desktop-1920",

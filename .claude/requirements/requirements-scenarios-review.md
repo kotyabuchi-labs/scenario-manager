@@ -101,6 +101,11 @@
   kind: behavior
   status: active
   statement: セッションに紐づいたレビューのカードには、投稿者がそのセッションの GM なら「GM」、それ以外なら「PL」が表示される。セッションに紐づいていないレビューには役割を表示しない
+  conditions:
+    - id: card
+      expectation: 役割の決まったレビューのカードには「GM」か「PL」が表示され、役割の無いレビューのカードにはどちらも表示されない
+    - id: decision
+      expectation: セッションに紐づいたレビューの役割は、投稿者がそのセッションの GM なら GM、それ以外なら PL に決まり、紐づいていないレビューには役割が無い
 - id: scenarios.review.list.line-breaks
   kind: behavior
   status: active
@@ -121,10 +126,20 @@
   kind: behavior
   status: active
   statement: シナリオ詳細を開くと、選んでいる並び順の先頭から最大10件のレビューが表示される
+  conditions:
+    - id: shown
+      expectation: 読み込んだ先頭のレビューが、選んでいる並び順のまま表示される
+    - id: max-ten
+      expectation: 11件以上あっても、開いたときに読み込むのは先頭の10件までになる
 - id: scenarios.review.list.load-more
   kind: behavior
   status: active
   statement: 表示していないレビューが残っているときは「もっと見る」が表示され、押すと同じ並び順の続きが最大10件、今のレビューの下に足される。残りが無くなると「もっと見る」は表示されない
+  conditions:
+    - id: append
+      expectation: 「もっと見る」を押すと同じ並び順の続きが今のレビューの下に足され、残りが無くなると「もっと見る」は表示されない
+    - id: remaining
+      expectation: 1回に読み込むのは最大10件で、その先にもレビューがあるときだけ、残りがあると判定される
 - id: scenarios.review.list.load-failed
   kind: behavior
   status: active
@@ -253,6 +268,11 @@
   kind: behavior
   status: active
   statement: 履歴の詳細から投稿したレビューは、投稿者がそのセッションの GM か確定した PL なら、そのセッションに結び付く。作成しただけの人と観戦した人のレビューは、セッションに結び付かない
+  conditions:
+    - id: who
+      expectation: 投稿者が GM か確定した PL のときだけセッションに結び付け、作成しただけの人と観戦した人では結び付けない
+    - id: sent
+      expectation: 履歴の詳細から投稿すると、そのセッションに結び付けて送られる
 - id: scenarios.review.post.persists
   kind: behavior
   status: active
@@ -383,6 +403,13 @@
   kind: behavior
   status: active
   statement: 投稿・編集・削除の送信中は、確定のボタンをもう一度押しても送信されない
+  conditions:
+    - id: post
+      expectation: 投稿の確定のボタンを続けて押しても、送信は1回になる
+    - id: edit
+      expectation: 編集の確定のボタンを続けて押しても、送信は1回になる
+    - id: delete
+      expectation: 削除の確定のボタンを続けて押しても、送信は1回になる
 ```
 
 
@@ -420,6 +447,11 @@
   kind: constraint
   status: active
   statement: フォームの検証エラーは該当する入力欄に結び付けられ（aria-describedby と aria-invalid）、保存の失敗の文はスクリーンリーダーに読み上げられる
+  conditions:
+    - id: field
+      expectation: 検証エラーが、該当する入力欄に結び付けられる（aria-describedby と aria-invalid）
+    - id: save-failure
+      expectation: 保存の失敗の文が、スクリーンリーダーに読み上げられる
 ```
 
 ## 9. 決定事項
