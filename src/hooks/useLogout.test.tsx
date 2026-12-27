@@ -12,7 +12,7 @@ vi.mock('@/app/(auth)/logout/actions');
 it(
   'ログアウトすると、ログインし直したときに戻すための入力をブラウザーから消す',
   {
-    meta: { criteria: ['common.login-expired.discard'] },
+    meta: { criteria: ['common.login-expired.discard#logout'] },
   },
   async () => {
     vi.mocked(logout).mockResolvedValue({ success: true, data: undefined });

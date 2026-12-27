@@ -11,6 +11,7 @@ import { updateProfile } from './actions';
 import ErrorPage from './error';
 import ProfilePage, { metadata } from './page';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { logout } from '@/app/(auth)/logout/actions';
@@ -578,15 +579,21 @@ describe('更新', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#profile',
+          'common.login-expired.restore#profile',
+          'common.login-expired.focus#profile',
+          'common.login-expired.discard#profile',
         ],
       },
     },
     async () => {
-      vi.mocked(updateProfile).mockResolvedValueOnce(
-        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-      );
+      window.localStorage.clear();
+      blurDisabledElements();
+      const expired = err({
+        reason: 'unauthenticated',
+        message: 'ログインが必要です',
+      } as const);
+      vi.mocked(updateProfile).mockResolvedValueOnce(expired);
       const user = await openPage();
       await user.clear(nickname());
       await user.type(nickname(), 'ゆず');
@@ -597,6 +604,7 @@ describe('更新', () => {
       );
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await waitFor(() => expect(save()).toHaveFocus());
       expect(nickname()).toHaveValue('ゆず');
 
       cleanup();
@@ -606,11 +614,19 @@ describe('更新', () => {
       ).toBeVisible();
       expect(nickname()).toHaveValue('ゆず');
       expect(status()).toHaveTextContent('未保存の変更があります');
+
+      // もう一度切れても、同じ画面のままログインし直して更新できれば、残した入力は消える
+      vi.mocked(updateProfile).mockResolvedValueOnce(expired);
+      await user.click(save());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(save()).toHaveFocus());
       vi.mocked(updateProfile).mockResolvedValueOnce(ok(undefined));
       await user.click(save());
       await waitFor(() =>
         expect(status()).toHaveTextContent('プロフィールを更新しました'),
       );
+      expect(window.localStorage).toHaveLength(0);
     },
   );
 

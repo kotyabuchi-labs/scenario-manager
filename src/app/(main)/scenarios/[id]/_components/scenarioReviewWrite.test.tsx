@@ -15,6 +15,7 @@ import {
   scenarioFixture,
 } from './ScenarioDetailPanel/fixtures';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import {
   createQueryTestWrapper,
   createTestQueryClient,
@@ -623,13 +624,15 @@ describe('レビューの投稿', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.focus',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#review-post',
+          'common.login-expired.restore#review-post',
+          'common.login-expired.focus#review-post',
+          'common.login-expired.discard#review-post',
         ],
       },
     },
     async () => {
+      blurDisabledElements();
       const { user, unmount } = open();
       const response = hold(createReviewAction);
       await fill(user);
@@ -645,6 +648,7 @@ describe('レビューの投稿', () => {
       await waitFor(() =>
         expect(screen.getByRole('button', { name: '投稿する' })).toHaveFocus(),
       );
+      await expectFilled();
       unmount();
 
       // レビューを読み込めずフォームを出せない間は、残した入力を使わずに置いておく。
@@ -654,6 +658,19 @@ describe('レビューの投稿', () => {
 
       open();
       await expectFilled();
+
+      // もう一度切れても、同じ画面のままログインし直して投稿できれば、残した入力は消える
+      const expiredAgain = hold(createReviewAction);
+      await press(user, '投稿する');
+      await expiredAgain.fail(EXPIRED);
+      await press(user, 'あとで');
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await expectFilled();
+      const retry = hold(createReviewAction);
+      await press(user, '投稿する');
+      await retry.succeed();
+      expect(comments()).toEqual(['よかった', '人の感想']);
+      expect(window.localStorage).toHaveLength(0);
     },
   );
 });
@@ -874,19 +891,98 @@ describe('自分のレビューの編集と削除', () => {
     },
   );
 
-  it('削除のときにログインが切れていたら、レビューを戻してログインの案内を開く', async () => {
-    const { user } = open({ reviews: [own] });
-    const response = hold(deleteReviewAction);
-    const dialog = await confirmDelete(user);
-    await user.click(dialog.getByRole('button', { name: '削除する' }));
-    await response.fail(EXPIRED);
-    expect(
-      await screen.findByText(
-        /ログインが切れたため、レビューを削除できませんでした。ログインしてから/,
-      ),
-    ).toBeVisible();
-    await waitFor(() => expect(comments()).toEqual(['前の感想']));
-  });
+  it(
+    '削除のときにログインが切れていたら、レビューを戻してログインの案内を開く',
+    {
+      meta: { criteria: ['common.login-expired.action-prompt#review-delete'] },
+    },
+    async () => {
+      const { user } = open({ reviews: [own] });
+      const response = hold(deleteReviewAction);
+      const dialog = await confirmDelete(user);
+      await user.click(dialog.getByRole('button', { name: '削除する' }));
+      await response.fail(EXPIRED);
+      expect(
+        await screen.findByText(
+          /ログインが切れたため、レビューを削除できませんでした。ログインしてから/,
+        ),
+      ).toBeVisible();
+      expect(
+        document.querySelector('[aria-live="polite"]'),
+      ).toBeEmptyDOMElement();
+      await waitFor(() => expect(comments()).toEqual(['前の感想']));
+    },
+  );
+
+  it(
+    '編集のときにログインが切れていたら、入力を残して案内を開き、ログインし直すと編集のフォームに戻って更新できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt#review-edit',
+          'common.login-expired.restore#review-edit',
+          'common.login-expired.focus#review-edit',
+          'common.login-expired.discard#review-edit',
+        ],
+      },
+    },
+    async () => {
+      blurDisabledElements();
+      const { user, unmount } = open({ reviews: [others, own] });
+      await press(user, '自分のレビューを編集');
+      await form('レビューを編集');
+      await waitFor(() => expect(star(3)).toBeChecked());
+      await user.clear(openComment());
+      await user.click(openComment());
+      await user.paste('よかった');
+      await user.clear(spoilerComment());
+      await user.click(spoilerComment());
+      await user.paste('結末がよい');
+      await user.click(star(4));
+      const response = hold(updateReviewAction);
+      await press(user, '保存する');
+      await response.fail(EXPIRED);
+      expect(
+        await screen.findByText(
+          'ログインが切れたため、レビューを保存できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+        ),
+      ).toBeVisible();
+      expect(
+        document.querySelector('[aria-live="polite"]'),
+      ).toBeEmptyDOMElement();
+      await press(user, 'あとで');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: '保存する' })).toHaveFocus(),
+      );
+      await expectFilled('レビューを編集');
+      unmount();
+
+      open({ reviews: [others, own] });
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
+      await expectFilled('レビューを編集');
+
+      // もう一度切れても、同じ画面のままログインし直して更新できれば、残した入力は消える
+      const expiredAgain = hold(updateReviewAction);
+      await press(user, '保存する');
+      await expiredAgain.fail(EXPIRED);
+      await press(user, 'あとで');
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await expectFilled('レビューを編集');
+      const retry = hold(updateReviewAction);
+      await press(user, '保存する');
+      await retry.succeed();
+      expect(comments()).toEqual(['人の感想', 'よかった']);
+      expect(window.localStorage).toHaveLength(0);
+      expect(updateReviewAction).toHaveBeenCalledTimes(3);
+      expect(updateReviewAction).toHaveBeenLastCalledWith(
+        { scenarioId: scenarioFixture.scenarioId, userReviewId: 'r-own' },
+        WRITTEN,
+      );
+      expect(createReviewAction).not.toHaveBeenCalled();
+    },
+  );
 });
 
 it(

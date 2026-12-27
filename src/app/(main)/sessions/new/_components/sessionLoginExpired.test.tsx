@@ -99,7 +99,7 @@ const failByLoginExpired = async (beforeSubmit?: () => void) => {
 
 it(
   '作成のときにログインが切れていると、上部の知らせの代わりにログインの案内を開き、入力は残す',
-  { meta: { criteria: ['common.login-expired.prompt'] } },
+  { meta: { criteria: ['common.login-expired.prompt#session-new'] } },
   async () => {
     const { user, dialog } = await failByLoginExpired();
 
@@ -118,7 +118,7 @@ it(
 
 it(
   'ログインし直して画面を開くと、選んだシナリオと招待した人も含めて入力が戻り、作成できる',
-  { meta: { criteria: ['common.login-expired.restore'] } },
+  { meta: { criteria: ['common.login-expired.restore#session-new'] } },
   async () => {
     const { user, page } = await failByLoginExpired();
     page.unmount();
@@ -186,7 +186,7 @@ it('ログインが切れたことに画面が先に気づいていても、入�
 
 it(
   '同じ画面のままログインし直して作成できたら、次に開いた画面に入力を戻さない',
-  { meta: { criteria: ['common.login-expired.discard'] } },
+  { meta: { criteria: ['common.login-expired.discard#session-new'] } },
   async () => {
     const { user, page, dialog } = await failByLoginExpired();
     await user.click(within(dialog).getByRole('button', { name: 'あとで' }));

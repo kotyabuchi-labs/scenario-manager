@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { confirmScheduleTimeBlocksAction } from './confirm/actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import {
   actionBar,
   closeTab,
@@ -497,8 +498,10 @@ describe('日程の確定画面の操作', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#schedule-confirm',
+          'common.login-expired.restore#schedule-confirm',
+          'common.login-expired.focus#schedule-confirm',
+          'common.login-expired.discard#schedule-confirm',
           'common.login-expired.leave',
         ],
       },
@@ -507,6 +510,7 @@ describe('日程の確定画面の操作', () => {
       confirmAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
+      blurDisabledElements();
       const user = userEvent.setup();
       await open({ Wrapper: AuthPromptProvider });
       await addTimeBlock('12-12T13:00', '12-12T16:00');
@@ -527,11 +531,22 @@ describe('日程の確定画面の操作', () => {
       await open({ Wrapper: AuthPromptProvider });
       await waitFor(() => expect(selected()).toEqual(added));
       expect(closeTab()).toBe(false);
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      confirmAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await user.click(confirmButton());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(confirmButton()).toHaveFocus());
       confirmAction.mockResolvedValueOnce(ok([CONFIRMED_ROW]));
       await user.click(confirmButton());
       await screen.findByText('確定日程を保存しました。');
-      const [first, second] = confirmAction.mock.calls;
+      expect(window.localStorage).toHaveLength(0);
+      const [first, second, third] = confirmAction.mock.calls;
       expect(second).toEqual(first);
+      expect(third).toEqual(first);
     },
   );
 

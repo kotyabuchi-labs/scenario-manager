@@ -9,6 +9,7 @@ import {
   updateStatusAction,
 } from '../actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import {
   changePostStatus,
   expireSession,
@@ -890,7 +891,7 @@ describe('投票の失敗', () => {
 
   it(
     'ログインの期限が切れていたら、投票できなかったことを添えたログインの案内を開き、票を元に戻す',
-    { meta: { criteria: ['common.login-expired.action-prompt'] } },
+    { meta: { criteria: ['common.login-expired.action-prompt#vote'] } },
     async () => {
       const { user } = await openDetail();
       expireSession();
@@ -1154,12 +1155,16 @@ describe('コメント', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#feedback-comment',
+          'common.login-expired.restore#feedback-comment',
+          'common.login-expired.focus#feedback-comment',
+          'common.login-expired.discard#feedback-comment',
         ],
       },
     },
     async () => {
+      window.localStorage.clear();
+      blurDisabledElements();
       const { user, reload } = await openDetail();
       const logInAgain = expireSession();
       await user.type(commentInput(), '切れる前のコメント');
@@ -1173,6 +1178,7 @@ describe('コメント', () => {
       await waitFor(() =>
         expect(commentInput()).toHaveValue('切れる前のコメント'),
       );
+      await waitFor(() => expect(sendComment()).toHaveFocus());
       expect(region('コメント').queryByRole('alert')).toBeNull();
 
       logInAgain();
@@ -1181,8 +1187,19 @@ describe('コメント', () => {
         await screen.findByText('ログインの前に入力していた内容を戻しました'),
       ).toBeVisible();
       expect(commentInput()).toHaveValue('切れる前のコメント');
+
+      // もう一度切れても、同じ画面のままログインし直して送れれば、残した入力は消える
+      const logInOnSamePage = expireSession();
+      await user.click(sendComment());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      logInOnSamePage();
+      await waitFor(() =>
+        expect(commentInput()).toHaveValue('切れる前のコメント'),
+      );
       await user.click(sendComment());
       await waitFor(() => expect(comments()).toEqual(['切れる前のコメント']));
+      await waitFor(() => expect(window.localStorage).toHaveLength(0));
       await reload();
       expect(commentInput()).toHaveValue('');
     },
@@ -1376,12 +1393,16 @@ describe('自分の投稿の編集', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#feedback-edit',
+          'common.login-expired.restore#feedback-edit',
+          'common.login-expired.focus#feedback-edit',
+          'common.login-expired.discard#feedback-edit',
         ],
       },
     },
     async () => {
+      window.localStorage.clear();
+      blurDisabledElements();
       const { user, reload, title, save } = await openEdit();
       const logInAgain = expireSession();
       await user.type(title, 'を直す');
@@ -1395,6 +1416,7 @@ describe('自分の投稿の編集', () => {
       await waitFor(() => expect(prompt).not.toBeInTheDocument());
       expect(title).toBeVisible();
       expect(title).toHaveValue('開いた声を直す');
+      await waitFor(() => expect(save).toHaveFocus());
 
       logInAgain();
       await reload();
@@ -1407,10 +1429,20 @@ describe('自分の投稿の編集', () => {
       expect(dialog.getByRole('textbox', { name: /詳細/ })).toHaveValue(
         '元の本文',
       );
-      await user.click(dialog.getByRole('button', { name: '更新する' }));
+
+      // もう一度切れても、同じ画面のままログインし直して送れれば、残した入力は消える
+      const update = dialog.getByRole('button', { name: '更新する' });
+      const logInOnSamePage = expireSession();
+      await user.click(update);
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      logInOnSamePage();
+      await waitFor(() => expect(update).toHaveFocus());
+      await user.click(update);
       expect(
         await dialog.findByText('フィードバックを更新しました。'),
       ).toBeVisible();
+      expect(window.localStorage).toHaveLength(0);
     },
   );
 
@@ -1696,12 +1728,16 @@ describe('運営の管理者設定', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#feedback-admin',
+          'common.login-expired.restore#feedback-admin',
+          'common.login-expired.focus#feedback-admin',
+          'common.login-expired.discard#feedback-admin',
         ],
       },
     },
     async () => {
+      window.localStorage.clear();
+      blurDisabledElements();
       const { user, reload } = await openDetail(before, { viewer: MODERATOR });
       const logInAgain = expireSession();
       await user.click(choice('ステータスを変更', '対応中'));
@@ -1714,6 +1750,7 @@ describe('運営の管理者設定', () => {
       );
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await waitFor(() => expect(saveButton()).toHaveFocus());
       expect(note()).toHaveValue('前のメモの続き');
       // 詳細の表示は、保存できていないので保存前に戻る
       expect(currentStep()).toHaveTextContent('新規');
@@ -1722,10 +1759,19 @@ describe('運営の管理者設定', () => {
       await reload();
       await waitFor(() => expect(note()).toHaveValue('前のメモの続き'));
       expect(choice('ステータスを変更', '対応中')).toBeChecked();
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      const logInOnSamePage = expireSession();
+      await user.click(saveButton());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      logInOnSamePage();
+      await waitFor(() => expect(saveButton()).toHaveFocus());
       await user.click(saveButton());
       expect(
         await region('管理者設定').findByText('保存しました'),
       ).toBeVisible();
+      expect(window.localStorage).toHaveLength(0);
       await reload();
       expectShown('対応中', '高', '前のメモの続き');
     },

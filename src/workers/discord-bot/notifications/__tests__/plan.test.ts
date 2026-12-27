@@ -310,42 +310,50 @@ describe('planScheduleReminders', () => {
     );
   });
 
-  it('DM 通知に同意していない人には提出リマインドを送らない', () => {
-    const jobs = planScheduleReminders({
-      now: at20Jst,
-      sessions: [adjusting],
-      participants: [...participants, member('u-optout')],
-      availabilities: [
-        submitted('u-gm'),
-        submitted('u-pl1'),
-        submitted('u-pl2'),
-      ],
-      users,
-      appBaseUrl: APP,
-    });
-    expect(jobs).toEqual([]);
-  });
+  it(
+    'DM 通知に同意していない人には提出リマインドを送らない',
+    { meta: { criteria: ['auth.dm.delivery-opt-in'] } },
+    () => {
+      const jobs = planScheduleReminders({
+        now: at20Jst,
+        sessions: [adjusting],
+        participants: [...participants, member('u-optout')],
+        availabilities: [
+          submitted('u-gm'),
+          submitted('u-pl1'),
+          submitted('u-pl2'),
+        ],
+        users,
+        appBaseUrl: APP,
+      });
+      expect(jobs).toEqual([]);
+    },
+  );
 
-  it('GM が DM 通知に同意していなければ日程確定のリマインドを送らない', () => {
-    const optoutGm = [
-      member('u-optout', { participant_type: 'KEEPER' }),
-      member('u-pl1'),
-    ];
-    const jobs = planScheduleReminders({
-      now: at20Jst,
-      sessions: [
-        session({
-          schedule_phase: 'ADJUSTING',
-          manager_ids: ['u-optout'],
-        }),
-      ],
-      participants: optoutGm,
-      availabilities: optoutGm.map((p) => submitted(p.user_id)),
-      users,
-      appBaseUrl: APP,
-    });
-    expect(jobs).toEqual([]);
-  });
+  it(
+    'GM が DM 通知に同意していなければ日程確定のリマインドを送らない',
+    { meta: { criteria: ['auth.dm.delivery-opt-in'] } },
+    () => {
+      const optoutGm = [
+        member('u-optout', { participant_type: 'KEEPER' }),
+        member('u-pl1'),
+      ];
+      const jobs = planScheduleReminders({
+        now: at20Jst,
+        sessions: [
+          session({
+            schedule_phase: 'ADJUSTING',
+            manager_ids: ['u-optout'],
+          }),
+        ],
+        participants: optoutGm,
+        availabilities: optoutGm.map((p) => submitted(p.user_id)),
+        users,
+        appBaseUrl: APP,
+      });
+      expect(jobs).toEqual([]);
+    },
+  );
 
   it('20時台以外は送らない', () => {
     expect(

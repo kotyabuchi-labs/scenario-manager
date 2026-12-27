@@ -12,6 +12,7 @@ import {
 import { getApplicationSessionSummary, getApplications } from '../adapter';
 import ApplicationsPage from '../page';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import {
@@ -999,18 +1000,23 @@ describe('承認待ちの申請の一括拒否', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
-          'common.login-expired.focus',
+          'common.login-expired.prompt#bulk-reject',
+          'common.login-expired.restore#bulk-reject',
+          'common.login-expired.focus#bulk-reject',
+          'common.login-expired.discard#bulk-reject',
         ],
       },
     },
     async () => {
+      blurDisabledElements();
       window.localStorage.clear();
+      const expired = err({
+        reason: 'unauthenticated',
+        message: 'ログインが必要です',
+      } as const);
       vi.mocked(rejectAllApplicationsAction)
-        .mockResolvedValueOnce(
-          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-        )
+        .mockResolvedValueOnce(expired)
+        .mockResolvedValueOnce(expired)
         .mockResolvedValueOnce(ok(3));
       const user = userEvent.setup();
       const options = { overrides: PREPARATION, Wrapper: AuthPromptProvider };
@@ -1028,6 +1034,7 @@ describe('承認待ちの申請の一括拒否', () => {
       await waitFor(() => expect(bulkButton()).toHaveFocus());
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
       expect(screen.queryByRole('alert')).toBeNull();
+      expect((await openBulk(user)).reason).toHaveValue('満席のため');
 
       await open(options);
       const dialog = within(await screen.findByRole('alertdialog'));
@@ -1039,6 +1046,16 @@ describe('承認待ちの申請の一括拒否', () => {
       expect(rejectAllApplicationsAction).toHaveBeenLastCalledWith(id, {
         reason: '満席のため',
       });
+
+      // もう一度切れても、同じ画面のままログインし直して拒否できれば、残した入力は消える
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(bulkButton()).toHaveFocus());
+      const retry = await openBulk(user);
+      expect(retry.reason).toHaveValue('満席のため');
+      await retry.press('すべて拒否する');
+      await waitFor(() => expect(window.localStorage).toHaveLength(0));
+      expect(rejectAllApplicationsAction).toHaveBeenCalledTimes(3);
     },
   );
 

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { saveAvailabilityTimeBlocksAction } from './availability/actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import {
   actionBar,
   closeTab,
@@ -101,8 +102,10 @@ describe('スケジュールの提出画面', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#schedule-submit',
+          'common.login-expired.restore#schedule-submit',
+          'common.login-expired.focus#schedule-submit',
+          'common.login-expired.discard#schedule-submit',
           'common.login-expired.leave',
         ],
       },
@@ -111,6 +114,7 @@ describe('スケジュールの提出画面', () => {
       saveAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
+      blurDisabledElements();
       const user = userEvent.setup();
       await open({ Wrapper: AuthPromptProvider });
       await user.click(day(/12月12日/));
@@ -135,11 +139,22 @@ describe('スケジュールの提出画面', () => {
       await open({ Wrapper: AuthPromptProvider });
       await waitFor(() => expect(mine()).toEqual(added));
       expect(closeTab()).toBe(false);
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      saveAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await user.click(saveButton());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(saveButton()).toHaveFocus());
       saveAction.mockResolvedValueOnce(ok([SAVED_ROW]));
       await user.click(saveButton());
       await screen.findByText('スケジュールを保存しました。');
-      const [first, second] = saveAction.mock.calls;
+      expect(window.localStorage).toHaveLength(0);
+      const [first, second, third] = saveAction.mock.calls;
       expect(second).toEqual(first);
+      expect(third).toEqual(first);
     },
   );
 

@@ -89,7 +89,7 @@ afterEach(() => {
 
 it(
   'ログインしたあとに利用者のページを開くと、最終ログインにログインした日が出る',
-  { meta: { criteria: ['users.profile.last-login-recorded'] } },
+  { meta: { criteria: ['users.profile.last-login-recorded#page'] } },
   async () => {
     const response = await authCallback(
       new Request('https://app.example/auth/callback?code=code'),

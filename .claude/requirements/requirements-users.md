@@ -141,6 +141,11 @@
   kind: behavior
   status: active
   statement: 利用者がログインしたあとに、その利用者のページを開くと、最終ログインにログインした日が表示される
+  conditions:
+    - id: page
+      expectation: ログインしたあとに利用者のページを開くと、最終ログインにその日が表示される
+    - id: record
+      expectation: ログインすると、保存されている本人の最終ログインがその時刻に変わる
 - id: users.profile.favorite-scenarios
   kind: behavior
   status: planned

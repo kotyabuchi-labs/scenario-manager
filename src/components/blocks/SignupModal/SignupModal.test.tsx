@@ -143,6 +143,13 @@ describe('SignupModal', () => {
       expect(detailsStep).toHaveTextContent('追加情報');
       expect(notificationStep).toHaveTextContent('通知');
 
+      // Discord から入った初期値と違う内容にして進む
+      const rewrite = async (label: RegExp, value: string) => {
+        await user.clear(screen.getByLabelText(label));
+        await user.type(screen.getByLabelText(label), value);
+      };
+      await rewrite(/ユーザーID/, 'haruka.trpg');
+      await rewrite(/表示名/, 'はるか');
       await user.click(screen.getByRole('button', { name: '次へ' }));
 
       const bio = await screen.findByRole('textbox', { name: /自己紹介/ });
@@ -179,8 +186,8 @@ describe('SignupModal', () => {
         name: /ユーザーID/,
       });
       expect(userName).toHaveFocus();
-      expect(userName).toHaveValue('taro_trpg');
-      expect(screen.getByLabelText(/表示名/)).toHaveValue('太郎');
+      expect(userName).toHaveValue('haruka.trpg');
+      expect(screen.getByLabelText(/表示名/)).toHaveValue('はるか');
       expect(basicStep).toHaveAttribute('aria-current', 'step');
     },
   );

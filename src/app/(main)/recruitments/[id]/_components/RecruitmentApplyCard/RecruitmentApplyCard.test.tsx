@@ -10,6 +10,7 @@ import {
 } from './RecruitmentApplyCard';
 import * as stories from './RecruitmentApplyCard.stories';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -244,18 +245,25 @@ describe('募集詳細の参加申請カード', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#recruitment-apply',
+          'common.login-expired.restore#recruitment-apply',
+          'common.login-expired.focus#recruitment-apply',
+          'common.login-expired.discard#recruitment-apply',
         ],
       },
     },
     async () => {
+      blurDisabledElements();
+      window.localStorage.clear();
       const user = userEvent.setup();
+      const expired = err({
+        reason: 'unauthenticated',
+        message: 'ログインが必要です',
+      } as const);
       const onApply = vi
         .fn<RecruitmentApplyCardProps['onApply']>()
-        .mockResolvedValueOnce(
-          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-        )
+        .mockResolvedValueOnce(expired)
+        .mockResolvedValueOnce(expired)
         .mockResolvedValueOnce(ok(undefined));
       const open = () =>
         render(
@@ -298,6 +306,14 @@ describe('募集詳細の参加申請カード', () => {
       await waitFor(() => expect(onApply).toHaveBeenCalledTimes(2));
       const [first, second] = onApply.mock.calls;
       expect(second).toEqual(first);
+
+      // もう一度切れても、同じ画面のままログインし直して申請できれば、残した入力は消える
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await apply();
+      await waitFor(() => expect(window.localStorage).toHaveLength(0));
+      expect(onApply).toHaveBeenCalledTimes(3);
     },
   );
 });
