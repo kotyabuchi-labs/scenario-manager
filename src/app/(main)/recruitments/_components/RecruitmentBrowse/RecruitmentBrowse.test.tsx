@@ -148,6 +148,7 @@ const expectInvalidSearchGuide = async () => {
   expect(
     screen.queryByText('条件に合う募集はありません'),
   ).not.toBeInTheDocument();
+  expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
   expect(document.body).not.toHaveTextContent(/(?<!\d)0件/);
 };
 
@@ -685,6 +686,7 @@ describe('募集一覧', () => {
         expect(
           screen.queryByText('条件に合う募集はありません'),
         ).not.toBeInTheDocument();
+        expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
         expect(container).not.toHaveTextContent(/(?<!\d)0件/);
         if (isDetailOpen)
           expect(

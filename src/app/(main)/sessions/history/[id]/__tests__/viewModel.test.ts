@@ -259,7 +259,7 @@ describe('過去のセッションの詳細', () => {
       meta: {
         criteria: [
           'scenarios.review.post.from-session',
-          'sessions.history.detail.review-form#viewer',
+          'sessions.history.detail.review-viewers',
         ],
       },
     },

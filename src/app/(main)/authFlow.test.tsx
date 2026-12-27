@@ -977,7 +977,7 @@ describe('認証を始めた画面への戻り', () => {
   );
 
   it(
-    '認証を始められないか認証の処理に失敗すると、元の画面で知らせ、もう一度ログインを始められる',
+    '認証を始められないか認証の処理に失敗すると、元の画面で1つだけ知らせ、もう一度ログインを始められる',
     {
       meta: {
         criteria: ['auth.login.failure', 'common.notice.retry-replaces#login'],
@@ -1003,6 +1003,17 @@ describe('認証を始めた画面への戻り', () => {
         signInWithOAuth.mockRejectedValueOnce(new Error('storage'));
         const user = await openPage(START);
         await startLoginFromHeader(user, headers()[0]);
+        await screen.findByText(LOGIN_FAILURE);
+
+        // もう一度失敗しても、知らせは1つだけ
+        const retry = Promise.withResolvers<never>();
+        signInWithOAuth.mockReturnValueOnce(retry.promise);
+        await expectCanLoginAgain(user);
+        await waitFor(() =>
+          expect(screen.queryByText(LOGIN_FAILURE)).toBeNull(),
+        );
+        await act(async () => retry.reject(new Error('storage')));
+        expect(await screen.findAllByText(LOGIN_FAILURE)).toHaveLength(1);
         await expectFailureShown(user, `認証の開始（幅 ${width}）`);
       }
 

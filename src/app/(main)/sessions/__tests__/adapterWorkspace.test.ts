@@ -205,10 +205,16 @@ class Query {
       if (selected.includes('pending_applications:')) {
         rows = rows.map((row) => ({
           ...row,
-          pending_applications: matchingChildren(
-            row,
-            'pending_applications.participant_status',
-            'PENDING',
+          // 状態の絞り込みは、問い合わせに付いた条件のとおりに効かせる
+          pending_applications: (data.session_participants ?? []).filter(
+            (child) =>
+              child.session_id === row.game_session_id &&
+              this.call.filters.every(
+                ([op, column, value]) =>
+                  op !== 'eq' ||
+                  !column.startsWith('pending_applications.') ||
+                  child[column.split('.')[1] ?? ''] === value,
+              ),
           ),
         }));
       }
@@ -566,7 +572,7 @@ describe('セッション一覧の取得契約', () => {
     'カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する',
     {
       meta: {
-        criteria: ['sessions.list.card.action-review-applications#count'],
+        criteria: ['sessions.list.card.pending-applications-data'],
       },
     },
     async () => {
@@ -600,6 +606,11 @@ describe('セッション一覧の取得契約', () => {
         {
           ...participant('hosted', 'SPECTATOR', 'PENDING'),
           user_id: 'applicant-2',
+        },
+        { ...participant('hosted'), user_id: 'confirmed' },
+        {
+          ...participant('hosted', 'PLAYER', 'WITHDRAWN'),
+          user_id: 'withdrawn',
         },
         { ...participant('joined', 'PLAYER', 'PENDING'), user_id: 'applicant' },
       ];
@@ -732,7 +743,7 @@ describe('セッション一覧の取得契約', () => {
 
   it(
     'カードの役割を、作成者・GM・参加の種類から決める',
-    { meta: { criteria: ['sessions.list.card.roles#source'] } },
+    { meta: { criteria: ['sessions.list.card.roles-data'] } },
     async () => {
       data.game_sessions = [
         session('organizer', 'RECRUITING', null, true),
@@ -1366,7 +1377,7 @@ describe('getCalendarAvailability', () => {
     '閲覧範囲のうち調整中で開催前の卓に自分が出した、範囲と重なるスケジュールを返す',
     {
       meta: {
-        criteria: ['sessions.list.calendar.availability-overlay#adjusting'],
+        criteria: ['sessions.list.calendar.availability-adjusting-only'],
       },
     },
     async () => {

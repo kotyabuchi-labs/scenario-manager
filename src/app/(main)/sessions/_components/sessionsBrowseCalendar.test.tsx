@@ -291,7 +291,7 @@ describe('マスの日程', () => {
     {
       meta: {
         criteria: [
-          'sessions.list.calendar.confirmed-schedules#cell',
+          'sessions.list.calendar.confirmed-schedules',
           'sessions.list.calendar.overnight',
           'sessions.list.calendar.date-only',
           'sessions.list.a11y.calendar-entry-name',
@@ -506,7 +506,7 @@ describe('出したスケジュールの重ね合わせ', () => {
     {
       meta: {
         criteria: [
-          'sessions.list.calendar.availability-overlay#cell',
+          'sessions.list.calendar.availability-overlay',
           'sessions.list.calendar.availability-url',
         ],
       },

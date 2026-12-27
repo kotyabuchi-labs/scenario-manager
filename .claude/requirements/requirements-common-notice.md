@@ -39,19 +39,19 @@
   statement: 失敗を画面の上部に知らせた操作を同じ対象にやり直すと、その操作の前の失敗の知らせが消え、また失敗しても知らせは1つだけ表示される。ほかの操作の失敗の知らせは残る
   conditions:
     - id: button
-      expectation: お気に入り・プレイ済み、投票、ログアウト、通知の既読、キャラシの登録を促すボタンをやり直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
+      expectation: お気に入り・プレイ済み、フォロー、投票、ログアウト、通知の既読、キャラシの登録を促すボタンをやり直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
     - id: share
       expectation: シェアをやり直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
     - id: scenario-create
-      expectation: シナリオの登録をやり直すと、前の失敗の知らせが消える
+      expectation: シナリオの登録をやり直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
     - id: session-create
-      expectation: セッションの作成をやり直すと、前の失敗の知らせが消える
+      expectation: セッションの作成をやり直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
     - id: review-delete
-      expectation: レビューの削除をやり直すと、前の失敗の知らせが消える
+      expectation: レビューの削除をやり直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
     - id: login
-      expectation: ログインを始め直すと、前の失敗の知らせが消える
-    - id: other-target
-      expectation: 同じ種類の操作をやり直しても、別の対象の失敗の知らせは残る
+      expectation: ログインを始め直すと、前の失敗の知らせが消え、また失敗しても1つだけ表示される
+    - id: other-notices
+      expectation: 失敗した操作をやり直しても、ほかの操作の失敗の知らせと、同じ種類の操作の別の対象の失敗の知らせは残る
 - id: common.notice.retry-pending
   kind: behavior
   status: active

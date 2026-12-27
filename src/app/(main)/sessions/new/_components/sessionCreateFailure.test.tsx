@@ -87,7 +87,7 @@ const failures = [
 ] as const;
 
 it(
-  '作成に失敗すると、入力と選んだ参加者・シナリオを保ったまま知らせて、もう一度作成できる',
+  '作成に失敗すると、入力と選んだ参加者・シナリオを保ったまま知らせて、もう一度作成できる。やり直すと前の知らせは消え、また失敗しても1つだけ出る',
   {
     meta: {
       criteria: [
@@ -150,8 +150,9 @@ it(
       ).toBeVisible();
       expect(invited()).toBeVisible();
 
-      const retry = Promise.withResolvers<typeof created>();
-      vi.mocked(createSession).mockReturnValueOnce(retry.promise as never);
+      const retry =
+        Promise.withResolvers<Awaited<ReturnType<typeof createSession>>>();
+      vi.mocked(createSession).mockReturnValueOnce(retry.promise);
       await user.click(
         await screen.findByRole('button', { name: 'セッションを作成' }),
       );
@@ -159,7 +160,15 @@ it(
       await waitFor(() => expect(screen.queryByText(message)).toBeNull());
       expect(push).not.toHaveBeenCalled();
 
-      await act(async () => retry.resolve(created));
+      await act(async () =>
+        retry.resolve(err(new Error('violates check constraint'))),
+      );
+      expect(await screen.findAllByText(FAILED)).toHaveLength(1);
+      expect(push).not.toHaveBeenCalled();
+
+      await user.click(
+        await screen.findByRole('button', { name: 'セッションを作成' }),
+      );
       await waitFor(() =>
         expect(push).toHaveBeenCalledExactlyOnceWith(
           '/sessions/01KD0000000000000000000001',

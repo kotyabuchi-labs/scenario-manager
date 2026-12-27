@@ -159,7 +159,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('過去のセッションからのレビュー', () => {
   it(
     'まだ投稿していなければ、評価と2つの感想の入力欄と「投稿する」を出す',
-    { meta: { criteria: ['sessions.history.detail.review-form#fields'] } },
+    { meta: { criteria: ['sessions.history.detail.review-form'] } },
     () => {
       open();
       expect(section().getAllByRole('radio')).toHaveLength(5);
@@ -554,7 +554,7 @@ describe('過去のセッションからのレビュー', () => {
   );
 
   it(
-    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる。やり直すと前の知らせは消える',
+    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる。やり直すと前の知らせは消え、また失敗しても1つだけ出る',
     {
       meta: {
         criteria: [
@@ -585,6 +585,7 @@ describe('過去のセッションからのレビュー', () => {
         const notice = await screen.findByText(message);
         expect(notice).toBeVisible();
         expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
+        expect(screen.getAllByText(/^レビューを削除でき/)).toHaveLength(1);
       }
     },
   );

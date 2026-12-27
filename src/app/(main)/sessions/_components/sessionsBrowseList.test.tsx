@@ -505,7 +505,7 @@ describe('カードの内容', () => {
 
   it(
     '作成した人には「主催」を、参加の種類に応じて「GM」「PL」「観戦」を出す',
-    { meta: { criteria: ['sessions.list.card.roles#label'] } },
+    { meta: { criteria: ['sessions.list.card.roles'] } },
     async () => {
       const labels = ['主催', 'GM', 'PL', '観戦'];
       await forEachCase(
@@ -531,7 +531,7 @@ describe('カードの内容', () => {
     {
       meta: {
         criteria: [
-          'sessions.list.card.action-review-applications#label',
+          'sessions.list.card.action-review-applications',
           'sessions.list.card.action-submit-availability',
           'sessions.list.card.action-awaiting-approval',
           'sessions.list.card.action-default',

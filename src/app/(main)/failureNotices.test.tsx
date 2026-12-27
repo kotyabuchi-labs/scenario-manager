@@ -96,6 +96,18 @@ const forEachCase = createForEachCase({ setUp, tearDown: () => {} });
 
 const operations = [
   { name: 'お気に入り・プレイ済み', ui: <Preference />, action: onToggle },
+  {
+    name: 'フォロー',
+    ui: (
+      <FollowButton
+        userId="user-1"
+        nickname="あかね"
+        isFollowing={false}
+        isLoggedIn
+      />
+    ),
+    action: vi.mocked(setFollowAction),
+  },
   { name: '投票', ui: <Vote />, action: vi.mocked(toggleVoteAction) },
   { name: 'ログアウト', ui: <Logout />, action: vi.mocked(logout) },
   {
@@ -223,13 +235,22 @@ const targetedOperations = [
 describe('画面の上部の失敗の知らせ', () => {
   it(
     'やり直すと前の失敗が消えて、また失敗しても1つだけ出る。ほかの操作の失敗は残る',
-    { meta: { criteria: ['common.notice.retry-replaces#button'] } },
+    {
+      meta: {
+        criteria: [
+          'common.notice.retry-replaces#button',
+          'common.notice.retry-replaces#other-notices',
+        ],
+      },
+    },
     () =>
       forEachCase(operations, async ({ ui, action }) => {
         const user = userEvent.setup();
         renderNotices(ui);
         const operate = () =>
-          user.click(screen.getByRole('button', { name: /操作する|促す/ }));
+          user.click(
+            screen.getByRole('button', { name: /操作する|フォローする|促す/ }),
+          );
         const failure = err({ message: '理由' });
         await user.click(screen.getByRole('button', { name: '別の操作' }));
 
@@ -250,8 +271,15 @@ describe('画面の上部の失敗の知らせ', () => {
   );
 
   it(
-    'PC とスマホのどちらのクイック操作でも、シェアをやり直すと前の失敗が消えて、また失敗しても1つだけ出る',
-    { meta: { criteria: ['common.notice.retry-replaces#share'] } },
+    'PC とスマホのどちらのクイック操作でも、シェアをやり直すと前の失敗が消えて、また失敗しても1つだけ出る。ほかの操作の失敗は残る',
+    {
+      meta: {
+        criteria: [
+          'common.notice.retry-replaces#share',
+          'common.notice.retry-replaces#other-notices',
+        ],
+      },
+    },
     () =>
       forEachCase(
         [<SpeedDialFAB key="pc" isAuthenticated />, <BottomNav key="phone" />],
@@ -294,8 +322,8 @@ describe('画面の上部の失敗の知らせ', () => {
   );
 
   it(
-    '同じ種類の操作をやり直しても、別の対象の失敗は残る',
-    { meta: { criteria: ['common.notice.retry-replaces#other-target'] } },
+    '同じ種類の操作をやり直しても、別の対象とほかの操作の失敗は残る',
+    { meta: { criteria: ['common.notice.retry-replaces#other-notices'] } },
     () =>
       forEachCase(targetedOperations, async ({ ui, name, action }) => {
         const user = userEvent.setup();
@@ -309,21 +337,30 @@ describe('画面の上部の失敗の知らせ', () => {
           err({ reason: 'unavailable', message }) as never;
         const first = expect.stringContaining('1つ目の対象の失敗');
         const second = expect.stringContaining('2つ目の対象の失敗');
+        await user.click(screen.getByRole('button', { name: '別の操作' }));
 
         action.mockResolvedValueOnce(failure('1つ目の対象の失敗'));
         await operate(0);
-        await waitFor(() => expect(shownMessages()).toEqual([first]));
+        await waitFor(() =>
+          expect(shownMessages()).toEqual([OTHER_FAILURE, first]),
+        );
         action.mockResolvedValueOnce(failure('2つ目の対象の失敗'));
         await operate(1);
-        await waitFor(() => expect(shownMessages()).toEqual([first, second]));
+        await waitFor(() =>
+          expect(shownMessages()).toEqual([OTHER_FAILURE, first, second]),
+        );
 
         const retry = Promise.withResolvers<never>();
         action.mockReturnValueOnce(retry.promise);
         await operate(0);
-        await waitFor(() => expect(shownMessages()).toEqual([second]));
+        await waitFor(() =>
+          expect(shownMessages()).toEqual([OTHER_FAILURE, second]),
+        );
 
         await act(async () => retry.resolve(failure('1つ目の対象の失敗')));
-        await waitFor(() => expect(shownMessages()).toEqual([second, first]));
+        await waitFor(() =>
+          expect(shownMessages()).toEqual([OTHER_FAILURE, second, first]),
+        );
       }),
   );
 });

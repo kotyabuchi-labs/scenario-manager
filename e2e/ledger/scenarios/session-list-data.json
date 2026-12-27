@@ -119,8 +119,7 @@
           "sessions.list.scope.involved-only",
           "sessions.list.scope.pending-applicant",
           "sessions.list.scope.spectator",
-          "sessions.list.scope.withdrawn-excluded",
-          "sessions.list.calendar.confirmed-schedules#own"
+          "sessions.list.scope.withdrawn-excluded"
         ]
       },
       {
