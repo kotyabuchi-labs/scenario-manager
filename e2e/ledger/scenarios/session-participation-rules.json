@@ -432,7 +432,8 @@
         "satisfies": [
           "sessions.participation.rule.review-phase",
           "sessions.participation.rule.reject-not-recorded",
-          "sessions.participation.rule.reject-allows-reapply"
+          "sessions.participation.rule.reject-allows-reapply#visible",
+          "sessions.participation.rule.reject-allows-reapply#not-visible"
         ]
       },
       {
@@ -524,7 +525,9 @@
             "layer": "integration"
           }
         ],
-        "satisfies": ["sessions.participation.access.reject-manager-only"]
+        "satisfies": [
+          "sessions.participation.access.reject-manager-only#single"
+        ]
       },
       {
         "caseId": "session-reject-invalid",
@@ -759,11 +762,12 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.access.reject-manager-only#bulk"]
       },
       {
         "caseId": "session-self-confirm-denied",
-        "title": "申請者は、自分の申請を直接書き換えても確定にできない",
+        "title": "利用者は、自分の参加を DB に直接書き込んでも確定にできない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -790,7 +794,11 @@
             "layer": "integration"
           }
         ],
-        "satisfies": ["sessions.participation.access.self-confirm-rejected"]
+        "satisfies": [
+          "sessions.participation.access.self-confirm-rejected#pending",
+          "sessions.participation.access.self-confirm-rejected#withdrawn",
+          "sessions.participation.access.self-confirm-rejected#insert"
+        ]
       },
       {
         "caseId": "session-review-seats",
