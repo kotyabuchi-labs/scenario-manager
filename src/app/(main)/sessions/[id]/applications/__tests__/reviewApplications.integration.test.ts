@@ -21,6 +21,7 @@ import {
 const NAME = '卓';
 const MALFORMED_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAI';
 const INSUFFICIENT_PRIVILEGE = '42501';
+const PHASE_DENIED = 'PT409';
 const RAISED = 'P0001';
 const NO_PERMISSION = 'この操作を行う権限がありません';
 const NO_SEATS = '残りのプレイヤー募集席がありません';
@@ -181,6 +182,24 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
               });
               expect(await read()).toEqual(initial);
             }
+
+            // Action を通さずに書いても、承認も拒否もできない。
+            const { client } = fixture.actors['creator-only'];
+            const approved = await client
+              .from('session_participants')
+              .update({ participant_status: 'CONFIRMED' })
+              .eq('session_id', sessionId)
+              .eq('user_id', applicantId);
+            expect(approved.error?.code, phase).toBe(PHASE_DENIED);
+            // 削除は規則に合う行だけが対象になるので、エラーにはならず0件になる。
+            const rejected = await client
+              .from('session_participants')
+              .delete()
+              .eq('session_id', sessionId)
+              .eq('user_id', applicantId)
+              .select('user_id');
+            expect(rejected, phase).toMatchObject({ error: null, data: [] });
+            expect(await read()).toEqual(initial);
           }
           expect(revalidatePath).not.toHaveBeenCalled();
           for (const target of ['approve', 'reject'] as const)
