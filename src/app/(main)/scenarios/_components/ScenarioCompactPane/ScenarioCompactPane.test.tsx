@@ -243,9 +243,9 @@ describe('ScenarioCompactPane', () => {
 
   it('見つからない指定を検索欄の下で通知する', () => {
     setup('?unmatched=tags%3A存在しないタグ');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'タグ『存在しないタグ』は見つかりません',
-    );
+    expect(
+      screen.getAllByRole('status').map(({ textContent }) => textContent),
+    ).toContain('タグ『存在しないタグ』は見つかりません');
   });
 
   it('条件の指定がないときは要約を表示し、チップを出さない', () => {

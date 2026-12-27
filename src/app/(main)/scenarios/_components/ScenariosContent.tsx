@@ -212,6 +212,7 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       isLoading={isPending && !isRetrying}
       isFetching={isFetching}
       isShowingPreviousData={isPlaceholderData}
+      isCountUnknown={isNil(currentData)}
       hasMore={hasNextPage && !isPlaceholderData && !hasError}
       isLoadingMore={isFetchingNextPage}
       onLoadMore={loadNextPage}

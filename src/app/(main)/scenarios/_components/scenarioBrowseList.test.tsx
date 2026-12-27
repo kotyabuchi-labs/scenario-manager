@@ -53,6 +53,13 @@ vi.setConfig({ testTimeout: 15_000 });
 
 describe('シナリオ一覧の表示', () => {
   it(
+/** status の領域でいま知らせている文 */
+const announced = () =>
+  screen
+    .getAllByRole('status')
+    .map(({ textContent }) => textContent)
+    .filter((text) => text !== '');
+
     '21件以上あると最初に20件と「もっと見る」を出し、件数には総件数を出す',
     {
       meta: {
@@ -179,6 +186,123 @@ describe('シナリオ一覧の表示', () => {
       const { user, lastUrl, requests } = setupScenarioBrowse({
         searchParams: '?q=存在しない&systems=coc7&tags=horror&minPlayer=3',
         select: (query) => (query.has('q') ? [] : scenarios),
+  it(
+    '条件を変えて検索が終わると、フォーカスを動かさずに新しい総件数を status で知らせる。最初に開いたときは知らせない',
+    { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
+    async () => {
+      const { user, requests } = setupScenarioBrowse({
+        select: (query) =>
+          query.get('q') === '黄昏' ? manyScenarios : scenarios,
+      });
+      await waitFor(() => expect(cardNames()).toHaveLength(scenarios.length));
+      expect(announced()).toEqual([]);
+      // 領域ごと差し込むと読み上げられないので、条件を変える前からある領域の中身が変わることを確かめる
+      const region = within(
+        screen.getByRole('region', { name: 'シナリオ' }),
+      ).getByRole('status');
+
+      await user.type(searchBox(), '黄昏{Enter}');
+      await waitFor(() => expect(announced()).toEqual(['検索結果：45件']));
+      expect(region).toHaveTextContent('検索結果：45件');
+      expect(searchBox()).toHaveFocus();
+      // 読み進めたときに、同じ件数を2回読ませない
+      expect(screen.getAllByText('検索結果：45件')).toHaveLength(1);
+
+      await user.clear(searchBox());
+      await user.type(searchBox(), '海{Enter}');
+      await waitFor(() => expect(announced()).toEqual(['検索結果：6件']));
+
+      // 取得済みの条件に変えて、件数が同じでも知らせ直す
+      const [before] = region.children;
+      const requestCount = requests().length;
+      await user.clear(searchBox());
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(region.children[0]).not.toBe(before));
+      expect(announced()).toEqual(['検索結果：6件']);
+      expect(requests()).toHaveLength(requestCount);
+    },
+  );
+
+  it(
+    '詳細を開いて左に縮めた一覧でも、条件を変えて検索が終わると新しい総件数を status で知らせる',
+    { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
+    async () => {
+      const { user } = setupScenarioBrowse({
+        isDetailOpen: true,
+        searchParams: '?tags=horror',
+        select: (query) => (query.has('tags') ? scenarios : manyScenarios),
+      });
+      await screen.findByText('検索結果：6件');
+      expect(announced()).toEqual([]);
+
+      await user.click(
+        screen.getByRole('button', { name: /^条件「.*」を外す$/ }),
+      );
+      await waitFor(() => expect(announced()).toEqual(['検索結果：45件']));
+    },
+  );
+
+  it(
+    '絞り込みのシートで条件を変えたときは、シートの中の status で新しい総件数を知らせる',
+    { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
+    async () => {
+      const { user } = setupScenarioBrowse({
+        select: (query) => (query.has('systems') ? manyScenarios : scenarios),
+      });
+      await screen.findByText('検索結果：6件');
+      await user.click(screen.getByRole('button', { name: '絞り込み' }));
+      const sheet = within(
+        await screen.findByRole('dialog', { name: '絞り込み' }),
+      );
+      const region = sheet.getByRole('status');
+      expect(region).toBeEmptyDOMElement();
+
+      await user.click(
+        sheet.getByRole('checkbox', { name: /^エモクロアTRPG（/ }),
+      );
+      await waitFor(() => expect(region).toHaveTextContent('検索結果：45件'));
+      expect(screen.getAllByText('検索結果：45件')).toHaveLength(1);
+
+      await user.click(sheet.getByRole('button', { name: '45件を表示' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(announced()).toEqual([]);
+      expect(screen.getByText('検索結果：45件')).toBeVisible();
+    },
+  );
+
+  it('「もっと見る」に失敗してやり直しても、条件が同じなら件数を知らせ直さない', async () => {
+    const { user, fetcher } = setupScenarioBrowse({
+      select: () => manyScenarios,
+    });
+    await screen.findByText('検索結果：45件');
+    await user.type(searchBox(), '海{Enter}');
+    await waitFor(() => expect(announced()).toEqual(['検索結果：45件']));
+    const text = screen.getByText('検索結果：45件');
+
+    fetcher.mockResolvedValueOnce(failedResponse());
+    await user.click(screen.getByRole('button', { name: 'もっと見る' }));
+    const alert = within(await screen.findByRole('alert'));
+    expect(text).toBeInTheDocument();
+    await user.click(alert.getByRole('button', { name: '再試行' }));
+    await waitFor(() => expect(cardNames()).toHaveLength(40));
+    expect(screen.getByText('検索結果：45件')).toBe(text);
+  });
+
+  it('条件を変えた検索に失敗したら、前の条件の件数を知らせない', async () => {
+    const { user, fetcher } = setupScenarioBrowse();
+    await screen.findByText('検索結果：6件');
+
+    fetcher.mockResolvedValueOnce(failedResponse());
+    await user.type(searchBox(), '海{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      FETCH_ERROR_MESSAGE,
+    );
+    expect(announced()).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: '再試行' }));
+    await waitFor(() => expect(announced()).toEqual(['検索結果：6件']));
+  });
+
       });
       expect(
         await screen.findByText('条件に一致するシナリオが見つかりませんでした'),

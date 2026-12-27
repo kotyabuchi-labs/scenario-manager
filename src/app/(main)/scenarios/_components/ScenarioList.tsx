@@ -14,6 +14,8 @@ import { LinkButton } from '@/components/elements/link-button';
 import type { ScenarioListProps } from '../interface';
 
 type ScenarioListWithActionsProps = ScenarioListProps & {
+  /** 出しているカードを残したまま取得している */
+  isFetching?: boolean;
   onReset?: () => void;
   /** 未ログインで個人の分類がURLに指定されている空状態 */
   requiresLogin?: boolean;
@@ -23,6 +25,7 @@ type ScenarioListWithActionsProps = ScenarioListProps & {
 export const ScenarioList = ({
   scenarios,
   isLoading,
+  isFetching = false,
   onReset,
   requiresLogin = false,
   onRequireLogin,
@@ -79,7 +82,7 @@ export const ScenarioList = ({
   }
 
   return (
-    <div className={styles.scenarioListContainer}>
+    <div className={styles.scenarioListContainer} aria-busy={isFetching}>
       {scenarios.map((scenario) => (
         <ScenarioCard
           key={scenario.scenarioId}

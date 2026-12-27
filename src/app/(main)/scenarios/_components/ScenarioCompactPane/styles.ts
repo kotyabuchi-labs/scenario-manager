@@ -7,8 +7,6 @@ export const head = css({
   gap: '4',
 });
 
-export const srOnly = css({ srOnly: true });
-
 // 適用中の条件チップ（モックの .chip）
 export const chipList = css({
   display: 'flex',

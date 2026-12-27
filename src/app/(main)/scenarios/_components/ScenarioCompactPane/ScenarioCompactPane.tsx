@@ -54,7 +54,8 @@ export type ScenarioCompactPaneProps = {
   listHref: string;
   isLoading?: boolean;
   isFetching?: boolean;
-  searchStatus?: ReactNode;
+  /** 検索中と件数の読み上げ */
+  resultStatus?: ReactNode;
   errorNotice?: ReactNode;
   hasMore?: boolean;
   isLoadingMore?: boolean;
@@ -85,7 +86,7 @@ export const ScenarioCompactPane = ({
   listHref,
   isLoading = false,
   isFetching = isLoading,
-  searchStatus,
+  resultStatus,
   errorNotice,
   hasMore = false,
   isLoadingMore = false,
@@ -171,7 +172,6 @@ export const ScenarioCompactPane = ({
     >
       <BrowsePanel
         layout="compact"
-        aria-busy={isFetching && !isLoading && !searchStatus}
         fixedHeader={
           <div className={styles.head}>
             <BrowsePanelHeader
@@ -188,11 +188,10 @@ export const ScenarioCompactPane = ({
               }
               titleAddon={
                 <>
-                  <Badge size="sm" variant="muted">
+                  <Badge size="sm" variant="muted" aria-hidden="true">
                     {totalCount}
-                    <span className={styles.srOnly}>件</span>
                   </Badge>
-                  {searchStatus}
+                  {resultStatus}
                 </>
               }
               actions={
@@ -314,7 +313,7 @@ export const ScenarioCompactPane = ({
             )}
           </div>
         ) : scenarios.length > 0 ? (
-          <ul className={styles.rowList}>
+          <ul className={styles.rowList} aria-busy={isFetching}>
             {scenarios.map((scenario) => {
               const isSelected = scenario.scenarioId === selectedScenarioId;
               return (
