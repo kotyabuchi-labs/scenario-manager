@@ -184,12 +184,31 @@ describe('セッションの進行の操作', () => {
 
   it(
     '完了のダイアログで任意のメモを書いて確定すると、完了したことを伝えて完了に変わる',
-    { meta: { criteria: ['sessions.detail.complete.done'] } },
+    {
+      meta: {
+        criteria: [
+          'sessions.detail.complete.done',
+          'sessions.detail.complete.review-link',
+        ],
+      },
+    },
     async () => {
       const user = userEvent.setup();
-      for (const note of ['次回は導入を短くする', '']) {
+      const reviewHref = `/sessions/history/${id}#session-review`;
+      for (const { note, scenario, reviewLinks } of [
+        {
+          note: '次回は導入を短くする',
+          scenario: mockSession.scenario,
+          reviewLinks: [reviewHref],
+        },
+        // シナリオが決まっていなければ、レビューへの入口は出ない
+        { note: '', scenario: null, reviewLinks: [] },
+      ]) {
         vi.mocked(completeSessionAction).mockReset();
-        const detail = await openAsManager({ sessionPhase: 'IN_PROGRESS' });
+        const detail = await openAsManager({
+          sessionPhase: 'IN_PROGRESS',
+          scenario,
+        });
         vi.mocked(completeSessionAction).mockImplementation(async () => {
           await detail.refresh({ sessionPhase: 'COMPLETED' });
           return ok(undefined);
@@ -205,6 +224,15 @@ describe('セッションの進行の操作', () => {
         expect(
           await screen.findByText('セッションが完了しました'),
         ).toBeVisible();
+        const result = within(screen.getByRole('dialog', { name: '完了' }));
+        expect(
+          result
+            .queryAllByRole('link', { name: 'レビューを書く' })
+            .map((link) => link.getAttribute('href')),
+        ).toEqual(reviewLinks);
+        expect(
+          result.queryAllByRole('button', { name: 'あとで' }),
+        ).toHaveLength(reviewLinks.length);
         expect(completeSessionAction).toHaveBeenCalledExactlyOnceWith(
           id,
           updatedAt,

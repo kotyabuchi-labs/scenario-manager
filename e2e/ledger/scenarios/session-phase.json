@@ -172,7 +172,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.detail.rule.phase-transitions-reopen"]
+        "satisfies": ["sessions.detail.rule.phase-transitions-reopen#organizer"]
       },
       {
         "caseId": "session-phase-auto-start",
@@ -204,8 +204,8 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "sessions.detail.rule.phase-transitions-reopen",
-          "sessions.detail.rule.auto-start"
+          "sessions.detail.rule.phase-transitions-reopen#start-time",
+          "sessions.detail.rule.auto-start#confirmed"
         ]
       }
     ]

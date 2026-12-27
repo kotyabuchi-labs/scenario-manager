@@ -16,6 +16,7 @@ import {
   withSessions,
 } from '@/__tests__/helpers/sessionsIntegration';
 import { buildNotificationView } from '@/app/(main)/notifications/buildNotificationView';
+import { setFollowAction } from '@/app/(main)/users/[id]/follow/actions';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
@@ -104,13 +105,24 @@ describe.sequential('アプリの中での招待の規則', () => {
             completeIntegrationCheck(evidence, INVITE, 'persist');
             completeIntegrationCheck(evidence, INVITE_RPC, 'persist');
 
-            // 主催者のどちらが開いても、招待済みと分かる
+            const playerId = idOf(fixture, 'confirmed-player');
+            for (const [follower, followeeId] of [
+              [variant, playerId],
+              ['outsider', idOf(fixture, variant)],
+            ] as const)
+              expect(
+                await as(follower, () => setFollowAction(followeeId, true)),
+              ).toMatchObject({ success: true });
+            // 主催者のどちらが開いても、招待済みと分かる。候補は開いた人がフォローしている人だけで、フォロワーは入らない
             for (const actor of ['creator-only', 'keeper-only'] as const)
               expect(
                 await as(actor, () => getInviteCandidatesAction(sessionId)),
               ).toMatchObject({
                 success: true,
-                data: { invitedUserIds: [outsiderId] },
+                data: {
+                  following: actor === variant ? [{ user_id: playerId }] : [],
+                  invitedUserIds: [outsiderId],
+                },
               });
             completeIntegrationCheck(evidence, CANDIDATES, 'response');
             completeIntegrationCheck(evidence, INVITED_RPC, 'response');

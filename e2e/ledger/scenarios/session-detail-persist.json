@@ -108,7 +108,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.detail.links.persists"]
+        "satisfies": [
+          "sessions.detail.links.persists",
+          "sessions.detail.links.member-list#confirmed-member"
+        ]
       },
       {
         "caseId": "session-detail-sheet-persist",

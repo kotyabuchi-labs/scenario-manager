@@ -459,7 +459,7 @@ describe('セッション詳細の本文', () => {
 
   it(
     '会場・ツールにリンクをラベルで並べ、ラベルが無ければ種類の名前、リンクが無ければ案内を表示する',
-    { meta: { criteria: ['sessions.detail.links.member-list'] } },
+    { meta: { criteria: ['sessions.detail.links.member-list#organizer'] } },
     async () => {
       await openSessionDetail({
         viewerId: CREATOR_ID,
@@ -498,6 +498,28 @@ describe('セッション詳細の本文', () => {
       expect(
         region('会場・ツール').getByText('リンクはまだ追加されていません'),
       ).toBeVisible();
+    },
+  );
+
+  it(
+    '参加が確定した人でも主催者でもない利用者には、リンクの代わりに公開範囲を伝える',
+    { meta: { criteria: ['sessions.detail.links.non-member-hidden'] } },
+    async () => {
+      const session = createDetail({
+        links: [createLink({ label: '卓のサーバー' })],
+      });
+      const notice = 'リンクは参加が確定した人にだけ表示されます';
+      for (const viewerId of [applicant.userId, 'id-無関係の人', null]) {
+        await openSessionDetail({ viewerId, session });
+        const tools = region('会場・ツール');
+        expect(tools.getByText(notice)).toBeVisible();
+        expect(tools.queryByRole('link')).toBeNull();
+      }
+
+      await openSessionDetail({ viewerId: player.userId, session });
+      const tools = region('会場・ツール');
+      expect(tools.getByRole('link', { name: '卓のサーバー' })).toBeVisible();
+      expect(tools.queryByText(notice)).toBeNull();
     },
   );
 

@@ -771,43 +771,61 @@ describe.sequential('セッションの閲覧の範囲', () => {
         await withSessions(
           context,
           variant,
-          linkOnlySessions,
+          [
+            ...linkOnlySessions,
+            ...(['PREPARATION', 'IN_PROGRESS', 'CANCELLED'] as const).map(
+              (session_phase) => ({
+                session_name: session_phase,
+                session_phase,
+                participants: [KEEPER, PLAYER],
+                links: [session_phase],
+                ...LINK_ONLY,
+              }),
+            ),
+          ],
           async ({ actors, search, journal }, evidence) => {
             const actor = actors[variant];
             const publicId = search.sessionIdByName.get('公開');
-            const sessionId = search.sessionIdByName.get('URL限定');
-            if (isNil(publicId) || isNil(sessionId))
-              throw new Error('開くセッションを作っていません。');
+            for (const name of [
+              'URL限定',
+              'PREPARATION',
+              'IN_PROGRESS',
+              'CANCELLED',
+            ]) {
+              const sessionId = search.sessionIdByName.get(name);
+              if (isNil(publicId) || isNil(sessionId))
+                throw new Error('開くセッションを作っていません。');
 
-            // 条件を付けずに読んでも、指定した1件のほかは返らない
-            const sessions = await actor.client
-              .from('game_sessions')
-              .select('game_session_id')
-              .eq('visibility', 'LINK_ONLY')
-              .setHeader(SESSION_ID_HEADER, sessionId);
-            expect(sessions).toMatchObject({
-              error: null,
-              data: [{ game_session_id: sessionId }],
-            });
-            const participants = await actor.client
-              .from('session_participants')
-              .select('session_id')
-              .in('session_id', [...search.sessionIdByName.values()])
-              .setHeader(SESSION_ID_HEADER, sessionId);
-            expect(participants.error).toBeNull();
-            expect(
-              new Set(participants.data?.map((row) => row.session_id)),
-            ).toEqual(new Set([publicId, sessionId]));
+              // 条件を付けずに読んでも、指定した1件のほかは返らない
+              const sessions = await actor.client
+                .from('game_sessions')
+                .select('game_session_id')
+                .eq('visibility', 'LINK_ONLY')
+                .setHeader(SESSION_ID_HEADER, sessionId);
+              expect(sessions, name).toMatchObject({
+                error: null,
+                data: [{ game_session_id: sessionId }],
+              });
+              const participants = await actor.client
+                .from('session_participants')
+                .select('session_id')
+                .in('session_id', [...search.sessionIdByName.values()])
+                .setHeader(SESSION_ID_HEADER, sessionId);
+              expect(participants.error).toBeNull();
+              expect(
+                new Set(participants.data?.map((row) => row.session_id)),
+              ).toEqual(new Set([publicId, sessionId]));
 
-            const detail = await withIntegrationRequest(
-              actor,
-              journal.ownerTag,
-              () => loadSessionDetailView(sessionId),
-            );
-            if (!detail.success) throw detail.error;
-            expect(detail.data.session.sessionName).toBe('URL限定');
-            expect(detail.data.session.participants).toHaveLength(2);
-            expect(detail.data.session.links).toEqual([]);
+              const detail = await withIntegrationRequest(
+                actor,
+                journal.ownerTag,
+                () => loadSessionDetailView(sessionId),
+              );
+              if (!detail.success) throw detail.error;
+              expect(detail.data.session.sessionName).toBe(name);
+              expect(detail.data.session.participants).toHaveLength(2);
+              expect(detail.data.session.links).toEqual([]);
+            }
             completeIntegrationCheck(evidence, DETAIL, 'authorization');
           },
         );
@@ -1074,6 +1092,7 @@ describe.sequential('セッションの閲覧の範囲', () => {
           [
             { session_name: '検索する公開', participants },
             { session_name: '検索する限定', participants, ...FOLLOWERS_ONLY },
+            { session_name: '検索するURL限定', participants, ...LINK_ONLY },
           ],
           async (fixture, evidence) => {
             const response = await requestAs(

@@ -74,6 +74,11 @@
   kind: authorization
   status: active
   statement: ログイン済みの利用者が、関係者でも、GM（GM が決まっていなければ作成者）のフォロワーでもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
+  conditions:
+    - id: unrelated
+      expectation: 関係者でも、GM や作成者のフォロワーでもない利用者には、1件も返らない
+    - id: creator-follower
+      expectation: GM がいるセッションは、作成者だけをフォローしている利用者にも、1件も返らない
 - id: sessions.access.followers-only-unrelated-not-found
   kind: behavior
   status: active
@@ -180,10 +185,20 @@
   kind: behavior
   status: active
   statement: 「招待を送る」のダイアログを開くと、検索する前は自分がフォローしている人が候補に並ぶ
+  conditions:
+    - id: list
+      expectation: ダイアログを開くと、検索する前に、読み込んだフォロー中の人が候補に並ぶ
+    - id: own-following
+      expectation: 候補として読み込まれるのは、開いた主催者がフォローしている人だけで、その主催者のフォロワーは入らない
 - id: sessions.invite.search
   kind: behavior
   status: active
   statement: 「招待を送る」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
+  conditions:
+    - id: list
+      expectation: ダイアログで2文字以上入れると、見つかった利用者が候補に並ぶ
+    - id: partial-match
+      expectation: ユーザーIDの一部でも表示名の一部でも、一致する利用者だけが見つかる
 - id: sessions.invite.status
   kind: behavior
   status: active
@@ -238,6 +253,11 @@
   kind: constraint
   status: active
   statement: 1回に招待できるのは50人までで、51人以上を選んで送ると「1回に招待できるのは50人までです」のエラーになり、招待は送られない
+  conditions:
+    - id: dialog
+      expectation: ダイアログで51人を選んで送ると「1回に招待できるのは50人までです」のエラーになり、招待は送られない
+    - id: server
+      expectation: 画面を通さずに51人への招待を送っても、サーバーが受け付けない
 ```
 
 ## 8. 非機能要件
