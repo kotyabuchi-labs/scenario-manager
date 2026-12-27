@@ -109,6 +109,11 @@
   kind: behavior
   status: active
   statement: 受け付けられない検索条件（201文字以上のキーワード、開始が終了より後の開催日など）の付いた URL で募集の一覧か縮めた一覧を開くと、検索条件の見直しを促す案内が表示され、再試行・募集なし・0件の表示は出ない。絞り込みを開くと、キーワードの長さか開催日の範囲が誤っている欄にエラーが表示される
+  conditions:
+    - id: list
+      expectation: 募集の一覧で、条件の見直しを促す案内と、誤っている欄のエラーが表示される
+    - id: compact
+      expectation: 縮めた一覧で、条件の見直しを促す案内と、絞り込みの誤っている欄のエラーが表示される
 - id: recruitments.list.validation.keyword-too-long
   kind: behavior
   status: active

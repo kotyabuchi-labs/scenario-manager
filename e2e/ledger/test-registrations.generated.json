@@ -10760,7 +10760,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/sessions-browse.spec.ts\",[\"スマホのカレンダー表示で、日ごとの一覧の項目は詳細へのリンク\"],0]",
       "profile": "storybook",
-      "fingerprint": "459cb75b024ab46fce18167528716d755073603bfd0145e1ab3bfd14ac422dc4",
+      "fingerprint": "2abb9ecdd762b181a235f77708a42c2762c86ba6db413e834f8f086e626ed7f3",
       "serialGroup": null,
       "caseId": "storybook-sessions-browse-agenda",
       "variant": "calendar-390",

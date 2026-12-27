@@ -571,7 +571,7 @@ describe('登録の失敗', () => {
 
   it(
     '登録し直すと前の失敗が消え、登録できたら成功だけを知らせる',
-    { meta: { criteria: ['common.notice.retry-replaces'] } },
+    { meta: { criteria: ['common.notice.retry-replaces#scenario-create'] } },
     async () => {
       const user = await openForm();
       await fillRequired(user);

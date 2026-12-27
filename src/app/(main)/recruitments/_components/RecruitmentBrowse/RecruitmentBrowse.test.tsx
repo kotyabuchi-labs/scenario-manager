@@ -97,7 +97,27 @@ const setup = (firstPage = result('最初の募集')) => {
 const INVALID_SEARCH_GUIDE =
   'この検索条件では一覧を表示できません。キーワード（200文字以内）や開催日などの条件を見直してください。';
 
-const renderInvalidSearch = ({ isDetailOpen }: { isDetailOpen: boolean }) => {
+/** 受け付けられない条件の URL と、誤りを知らせる欄 */
+const invalidSearches = [
+  {
+    searchParams: `?q=${'あ'.repeat(201)}`,
+    field: 'キーワード',
+    error: 'キーワードは200文字以内で入力してください',
+  },
+  {
+    searchParams: '?dateFrom=2026-12-20&dateTo=2026-12-10',
+    field: '開催日',
+    error: '開催日の範囲が正しくありません',
+  },
+] as const;
+
+const renderInvalidSearch = ({
+  isDetailOpen,
+  searchParams,
+}: {
+  isDetailOpen: boolean;
+  searchParams: string;
+}) => {
   const fetcher = vi
     .fn<typeof fetch>()
     .mockResolvedValue(
@@ -112,11 +132,39 @@ const renderInvalidSearch = ({ isDetailOpen }: { isDetailOpen: boolean }) => {
     {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
-        searchParams: `?q=${'あ'.repeat(201)}`,
+        searchParams,
       }),
     },
   );
   return userEvent.setup();
+};
+
+/** 条件の見直しを促し、再試行・募集なし・0件を出さない */
+const expectInvalidSearchGuide = async () => {
+  expect(await screen.findByText(INVALID_SEARCH_GUIDE)).toHaveRole('alert');
+  expect(
+    screen.queryByRole('button', { name: '再試行' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('条件に合う募集はありません'),
+  ).not.toBeInTheDocument();
+  expect(document.body).not.toHaveTextContent(/(?<!\d)0件/);
+};
+
+/** 誤っている欄にだけエラーが出る */
+const expectInvalidField = async (
+  scope: Pick<typeof screen, 'getByRole'>,
+  { field, error }: (typeof invalidSearches)[number],
+) => {
+  const keyword = () => scope.getByRole('searchbox', { name: 'キーワード' });
+  const dates = () => scope.getByRole('group', { name: '開催日' });
+  if (field === 'キーワード') {
+    await waitFor(() => expect(keyword()).toHaveAccessibleDescription(error));
+    expect(within(dates()).queryByRole('alert')).not.toBeInTheDocument();
+    return;
+  }
+  expect(await within(dates()).findByRole('alert')).toHaveTextContent(error);
+  expect(keyword()).toHaveAccessibleDescription('');
 };
 
 // Ark UI の絞り込みパネルを jsdom で描画して操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -608,99 +656,96 @@ describe('募集一覧', () => {
   });
 
   it(
-    '取得に失敗すると、検索条件を保ったまま再試行でき、成功すると一覧を表示する',
+    '一覧でも詳細の左の一覧でも、取得に失敗すると、検索条件を保ったまま再試行でき、成功すると一覧を表示する',
     { meta: { criteria: ['recruitments.error.search-retry'] } },
     async () => {
-      const queryClient = createTestQueryClient();
-      const user = userEvent.setup();
-      const fetcher = vi
-        .fn<typeof fetch>()
-        .mockResolvedValueOnce(new Response(null, { status: 503 }))
-        .mockResolvedValueOnce(Response.json(result('再試行後の募集')));
+      for (const isDetailOpen of [false, true]) {
+        const user = userEvent.setup();
+        const fetcher = vi
+          .fn<typeof fetch>()
+          .mockResolvedValueOnce(new Response(null, { status: 503 }))
+          .mockResolvedValueOnce(Response.json(result('再試行後の募集')));
 
-      const { container } = render(
-        <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
-        {
-          wrapper: createQueryTestWrapper({
-            queryClient,
-            searchParams: '?q=港町',
-          }),
-        },
-      );
-      // Ark の Combobox が body 直下に足す読み上げ用の role="alert" を除く
-      const alert = await within(container).findByRole('alert');
-      expect(alert).toHaveTextContent('一覧を取得できませんでした');
-      expect(
-        screen.queryByText('条件に合う募集はありません'),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
-      expect(screen.getByRole('searchbox', { name: 'キーワード' })).toHaveValue(
-        '港町',
-      );
+        const { container } = render(
+          <TwoPaneStateContext.Provider
+            value={{ isDetailOpen, isListVisible: true, openedInApp: false }}
+          >
+            <RecruitmentBrowse systems={[]} fetcher={fetcher} />
+          </TwoPaneStateContext.Provider>,
+          {
+            wrapper: createQueryTestWrapper({
+              queryClient: createTestQueryClient(),
+              searchParams: '?q=港町',
+            }),
+          },
+        );
+        // Ark の Combobox が body 直下に足す読み上げ用の role="alert" を除く
+        const alert = await within(container).findByRole('alert');
+        expect(alert).toHaveTextContent('募集の一覧を取得できませんでした');
+        expect(
+          screen.queryByText('条件に合う募集はありません'),
+        ).not.toBeInTheDocument();
+        expect(container).not.toHaveTextContent(/(?<!\d)0件/);
+        if (isDetailOpen)
+          expect(
+            screen.getByText('募集中・準備中 / 港町 / 開催日順'),
+          ).toBeVisible();
+        else
+          expect(
+            screen.getByRole('searchbox', { name: 'キーワード' }),
+          ).toHaveValue('港町');
 
-      await user.click(within(alert).getByRole('button', { name: '再試行' }));
-      expect(
-        await screen.findByRole('link', { name: '再試行後の募集' }),
-      ).toBeVisible();
-      expect(alert).not.toBeInTheDocument();
-      expect(fetcher).toHaveBeenCalledTimes(2);
-      expect(fetcher.mock.calls[1]?.[0]).toBe(fetcher.mock.calls[0]?.[0]);
+        await user.click(within(alert).getByRole('button', { name: '再試行' }));
+        expect(
+          await screen.findByRole('link', { name: /再試行後の募集/ }),
+        ).toBeVisible();
+        expect(alert).not.toBeInTheDocument();
+        expect(fetcher).toHaveBeenCalledTimes(2);
+        expect(fetcher.mock.calls[1]?.[0]).toBe(fetcher.mock.calls[0]?.[0]);
+        cleanup();
+      }
     },
   );
 
   it(
     '受け付けられない条件の URL で一覧を開くと、再試行ではなく条件の見直しを促す',
-    { meta: { criteria: ['recruitments.error.search-invalid'] } },
+    { meta: { criteria: ['recruitments.error.search-invalid#list'] } },
     async () => {
-      renderInvalidSearch({ isDetailOpen: false });
+      for (const search of invalidSearches) {
+        renderInvalidSearch({
+          isDetailOpen: false,
+          searchParams: search.searchParams,
+        });
 
-      expect(await screen.findByText(INVALID_SEARCH_GUIDE)).toHaveRole('alert');
-      expect(
-        screen.queryByRole('button', { name: '再試行' }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText('条件に合う募集はありません'),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
-      await waitFor(() =>
-        expect(
-          screen.getByRole('searchbox', { name: 'キーワード' }),
-        ).toHaveAccessibleDescription(
-          'キーワードは200文字以内で入力してください',
-        ),
-      );
+        await expectInvalidSearchGuide();
+        await expectInvalidField(screen, search);
+        cleanup();
+      }
     },
   );
 
   it(
     '受け付けられない条件の URL で詳細を開くと、左の一覧と絞り込みでも条件の見直しを促す',
-    { meta: { criteria: ['recruitments.error.search-invalid'] } },
+    { meta: { criteria: ['recruitments.error.search-invalid#compact'] } },
     async () => {
-      const user = renderInvalidSearch({ isDetailOpen: true });
+      for (const search of invalidSearches) {
+        const user = renderInvalidSearch({
+          isDetailOpen: true,
+          searchParams: search.searchParams,
+        });
 
-      expect(await screen.findByText(INVALID_SEARCH_GUIDE)).toHaveRole('alert');
-      expect(
-        screen.queryByRole('button', { name: '再試行' }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText('条件に合う募集はありません'),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText(/\d+件/)).not.toBeInTheDocument();
+        await expectInvalidSearchGuide();
 
-      await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
-      const filter = within(
-        await screen.findByRole('dialog', { name: '絞り込み' }),
-      );
-      await waitFor(() =>
+        await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
+        const filter = within(
+          await screen.findByRole('dialog', { name: '絞り込み' }),
+        );
+        await expectInvalidField(filter, search);
         expect(
-          filter.getByRole('searchbox', { name: 'キーワード' }),
-        ).toHaveAccessibleDescription(
-          'キーワードは200文字以内で入力してください',
-        ),
-      );
-      expect(
-        filter.getByRole('button', { name: 'この条件で表示' }),
-      ).toBeVisible();
+          filter.getByRole('button', { name: 'この条件で表示' }),
+        ).toBeVisible();
+        cleanup();
+      }
     },
   );
 

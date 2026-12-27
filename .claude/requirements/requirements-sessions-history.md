@@ -39,6 +39,11 @@
   kind: behavior
   status: active
   statement: 完了したセッションの詳細を、そのセッションの主催者・確定した参加者のどれかで、そのシナリオのレビューをまだ投稿していない利用者が開くと、「シナリオのレビュー」の節に、評価・公開コメント・ネタバレを含む感想の入力欄と「投稿する」が表示される
+  conditions:
+    - id: fields
+      expectation: まだ投稿していない状態の「シナリオのレビュー」の節に、評価・公開コメント・ネタバレを含む感想の入力欄と「投稿する」が表示される
+    - id: viewer
+      expectation: 主催者・GM・PL・観戦のどの立場で開いても、まだ投稿していない状態の節になる
 - id: sessions.history.detail.review-own
   kind: behavior
   status: active

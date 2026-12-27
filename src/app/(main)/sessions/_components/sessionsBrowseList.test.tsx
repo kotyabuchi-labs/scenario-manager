@@ -30,7 +30,8 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const SCHEDULED = '参加予定';
 const UNSCHEDULED = '日程調整・募集中';
-const FETCH_ERROR = '一覧を取得できませんでした。もう一度お試しください。';
+const FETCH_ERROR =
+  'セッションの一覧を取得できませんでした。もう一度お試しください。';
 
 const decided = createScheduledSession('決まった卓', [
   { date: '2026-12-12', from: '13:00', to: '17:00' },
@@ -504,7 +505,7 @@ describe('カードの内容', () => {
 
   it(
     '作成した人には「主催」を、参加の種類に応じて「GM」「PL」「観戦」を出す',
-    { meta: { criteria: ['sessions.list.card.roles'] } },
+    { meta: { criteria: ['sessions.list.card.roles#label'] } },
     async () => {
       const labels = ['主催', 'GM', 'PL', '観戦'];
       await forEachCase(
@@ -530,7 +531,7 @@ describe('カードの内容', () => {
     {
       meta: {
         criteria: [
-          'sessions.list.card.action-review-applications',
+          'sessions.list.card.action-review-applications#label',
           'sessions.list.card.action-submit-availability',
           'sessions.list.card.action-awaiting-approval',
           'sessions.list.card.action-default',

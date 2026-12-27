@@ -562,107 +562,118 @@ describe('セッション一覧の取得契約', () => {
     },
   );
 
-  it('カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する', async () => {
-    const hosted = {
-      ...session('hosted', 'RECRUITING', '2026-11-02', true),
-      participants: [
-        participant('hosted', 'KEEPER'),
-        participant('hosted', 'PLAYER'),
-        participant('hosted', 'SPECTATOR'),
-        participant('hosted', 'PLAYER', 'PENDING'),
-        participant('hosted', 'PLAYER', 'WITHDRAWN'),
-      ],
-    };
-    data.game_sessions = [
-      session('earlier', 'PREPARATION', '2026-11-01', true),
-      hosted,
-      {
-        ...session('joined', 'PREPARATION', '2026-11-03'),
-        schedule_phase: 'CONFIRMED',
+  it(
+    'カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する',
+    {
+      meta: {
+        criteria: ['sessions.list.card.action-review-applications#count'],
       },
-      session('pending', 'RECRUITING', '2026-11-04'),
-    ];
-    data.session_participants = [
-      participant('joined'),
-      participant('pending', 'PLAYER', 'PENDING'),
-      { ...participant('earlier', 'PLAYER', 'PENDING'), user_id: 'applicant' },
-      { ...participant('hosted', 'PLAYER', 'PENDING'), user_id: 'applicant' },
-      {
-        ...participant('hosted', 'SPECTATOR', 'PENDING'),
-        user_id: 'applicant-2',
-      },
-      { ...participant('joined', 'PLAYER', 'PENDING'), user_id: 'applicant' },
-    ];
-    data.session_availability_time_blocks = [
-      { session_id: 'hosted', user_id: 'someone-else' },
-      { session_id: 'joined', user_id: 'viewer' },
-      { session_id: 'joined', user_id: 'viewer' },
-    ];
-
-    const result = await getUpcomingSessions('viewer', 'date_asc', 3, 1);
-
-    expect(result.success && result.data).toMatchObject({
-      totalCount: 4,
-      sessions: [
+    },
+    async () => {
+      const hosted = {
+        ...session('hosted', 'RECRUITING', '2026-11-02', true),
+        participants: [
+          participant('hosted', 'KEEPER'),
+          participant('hosted', 'PLAYER'),
+          participant('hosted', 'SPECTATOR'),
+          participant('hosted', 'PLAYER', 'PENDING'),
+          participant('hosted', 'PLAYER', 'WITHDRAWN'),
+        ],
+      };
+      data.game_sessions = [
+        session('earlier', 'PREPARATION', '2026-11-01', true),
+        hosted,
         {
-          gameSessionId: 'hosted',
-          confirmedCount: 2,
-          maxParticipantCount: 4,
-          scenario: {
-            minPlaytime: 120,
-            maxPlaytime: 180,
-            system: { color: 'oklch(0.674 0.103 245)' },
+          ...session('joined', 'PREPARATION', '2026-11-03'),
+          schedule_phase: 'CONFIRMED',
+        },
+        session('pending', 'RECRUITING', '2026-11-04'),
+      ];
+      data.session_participants = [
+        participant('joined'),
+        participant('pending', 'PLAYER', 'PENDING'),
+        {
+          ...participant('earlier', 'PLAYER', 'PENDING'),
+          user_id: 'applicant',
+        },
+        { ...participant('hosted', 'PLAYER', 'PENDING'), user_id: 'applicant' },
+        {
+          ...participant('hosted', 'SPECTATOR', 'PENDING'),
+          user_id: 'applicant-2',
+        },
+        { ...participant('joined', 'PLAYER', 'PENDING'), user_id: 'applicant' },
+      ];
+      data.session_availability_time_blocks = [
+        { session_id: 'hosted', user_id: 'someone-else' },
+        { session_id: 'joined', user_id: 'viewer' },
+        { session_id: 'joined', user_id: 'viewer' },
+      ];
+
+      const result = await getUpcomingSessions('viewer', 'date_asc', 3, 1);
+
+      expect(result.success && result.data).toMatchObject({
+        totalCount: 4,
+        sessions: [
+          {
+            gameSessionId: 'hosted',
+            confirmedCount: 2,
+            maxParticipantCount: 4,
+            scenario: {
+              minPlaytime: 120,
+              maxPlaytime: 180,
+              system: { color: 'oklch(0.674 0.103 245)' },
+            },
+            pendingApplicationCount: 2,
+            hasAvailabilitySubmission: false,
+            actionLabel: '申請を確認',
           },
-          pendingApplicationCount: 2,
-          hasAvailabilitySubmission: false,
-          actionLabel: '申請を確認',
-        },
-        {
-          gameSessionId: 'joined',
-          pendingApplicationCount: 0,
-          hasAvailabilitySubmission: true,
-          actionLabel: '詳細を見る',
-        },
-        {
-          gameSessionId: 'pending',
-          myParticipantStatus: 'PENDING',
-          pendingApplicationCount: 0,
-          hasAvailabilitySubmission: false,
-          actionLabel: '承認待ち',
-        },
-      ],
-    });
-    const listQuery = calls.find((call) =>
-      call.selection.includes('participants:session_participants'),
-    );
-    expect(listQuery?.selection).toContain('max_participant_count');
-    expect(listQuery?.selection).toContain('min_playtime, max_playtime');
-    expect(listQuery?.selection).toContain(
-      'participant_status, participant_type',
-    );
-    const actionQueries = calls.filter((call) =>
-      /pending_applications:|submission:/.test(call.selection),
-    );
-    expect(actionQueries).toHaveLength(2);
-    for (const query of actionQueries) {
-      expect(query.filters).toContainEqual([
-        'in',
-        'game_session_id',
-        ['hosted', 'joined', 'pending'],
-      ]);
-    }
-
-    calls.length = 0;
-    expect(await getUpcomingSessions('viewer', 'date_asc', 3, 4)).toEqual({
-      success: true,
-      data: { sessions: [], totalCount: 4 },
-    });
-    expect(
-      calls.some((call) =>
+          {
+            gameSessionId: 'joined',
+            pendingApplicationCount: 0,
+            hasAvailabilitySubmission: true,
+            actionLabel: '詳細を見る',
+          },
+          {
+            gameSessionId: 'pending',
+            myParticipantStatus: 'PENDING',
+            pendingApplicationCount: 0,
+            hasAvailabilitySubmission: false,
+            actionLabel: '承認待ち',
+          },
+        ],
+      });
+      const listQuery = calls.find((call) =>
+        call.selection.includes('participants:session_participants'),
+      );
+      expect(listQuery?.selection).toContain('max_participant_count');
+      expect(listQuery?.selection).toContain('min_playtime, max_playtime');
+      expect(listQuery?.selection).toContain(
+        'participant_status, participant_type',
+      );
+      const actionQueries = calls.filter((call) =>
         /pending_applications:|submission:/.test(call.selection),
-      ),
-    ).toBe(false);
-  });
+      );
+      expect(actionQueries).toHaveLength(2);
+      for (const query of actionQueries) {
+        expect(query.filters).toContainEqual([
+          'in',
+          'game_session_id',
+          ['hosted', 'joined', 'pending'],
+        ]);
+      }
+
+      calls.length = 0;
+      expect(await getUpcomingSessions('viewer', 'date_asc', 3, 4)).toEqual({
+        success: true,
+        data: { sessions: [], totalCount: 4 },
+      });
+      expect(
+        calls.some((call) =>
+          /pending_applications:|submission:/.test(call.selection),
+        ),
+      ).toBe(false);
+    },
+  );
 
   it('履歴にも確定人数・上限0・未設定のシナリオ所要時間が載る', async () => {
     const historyParticipants = [
@@ -718,6 +729,45 @@ describe('セッション一覧の取得契約', () => {
       ),
     ).toBe(false);
   });
+
+  it(
+    'カードの役割を、作成者・GM・参加の種類から決める',
+    { meta: { criteria: ['sessions.list.card.roles#source'] } },
+    async () => {
+      data.game_sessions = [
+        session('organizer', 'RECRUITING', null, true),
+        {
+          ...session('organizer-keeper', 'RECRUITING', null, true),
+          keeper_id: 'viewer',
+        },
+        { ...session('keeper', 'RECRUITING', null), keeper_id: 'viewer' },
+        session('player', 'RECRUITING', null),
+        session('spectator', 'RECRUITING', null),
+      ];
+      data.session_participants = [
+        participant('player'),
+        participant('spectator', 'SPECTATOR'),
+      ];
+
+      const result = await getUpcomingSessions('viewer');
+
+      expect(
+        result.success &&
+          Object.fromEntries(
+            result.data.sessions.map((row) => [
+              row.gameSessionId,
+              { isOrganizer: row.isOrganizer, myRole: row.myRole },
+            ]),
+          ),
+      ).toEqual({
+        organizer: { isOrganizer: true, myRole: null },
+        'organizer-keeper': { isOrganizer: true, myRole: 'KEEPER' },
+        keeper: { isOrganizer: false, myRole: 'KEEPER' },
+        player: { isOrganizer: false, myRole: 'PLAYER' },
+        spectator: { isOrganizer: false, myRole: 'SPECTATOR' },
+      });
+    },
+  );
 
   it('主催と非辞退参加の和集合を重複なく返し、日程別の件数とページ境界を保つ', async () => {
     data.game_sessions = [
@@ -1312,70 +1362,83 @@ describe('getCalendarAvailability', () => {
     end_at: endAt,
   });
 
-  it('閲覧範囲のうち調整中で開催前の卓に自分が出した、範囲と重なるスケジュールを返す', async () => {
-    data.game_sessions = [
-      session('hosting', 'PREPARATION', null, true),
-      session('participating', 'RECRUITING', null),
-      {
-        ...session('confirmed', 'PREPARATION', null, true),
-        schedule_phase: 'CONFIRMED',
+  it(
+    '閲覧範囲のうち調整中で開催前の卓に自分が出した、範囲と重なるスケジュールを返す',
+    {
+      meta: {
+        criteria: ['sessions.list.calendar.availability-overlay#adjusting'],
       },
-      session('completed', 'COMPLETED', null, true),
-      session('outside-scope', 'PREPARATION', null),
-    ];
-    data.session_participants = [
-      participant('participating'),
-      participant('outside-scope', 'PLAYER', 'WITHDRAWN'),
-    ];
-    const rangeStart = '2026-10-25T15:00:00.000Z';
-    const rangeEnd = '2026-12-06T15:00:00.000Z';
-    const previousDay = '2026-10-25T14:00:00.000Z';
-    const overlapsStart = '2026-10-25T16:00:00.000Z';
-    data.session_availability_time_blocks = [
-      block('03', 'hosting'),
-      block('02', 'participating'),
-      {
-        ...block('01', 'participating'),
-        start_at: previousDay,
-        end_at: overlapsStart,
-      },
-      { ...block('04', 'hosting'), user_id: 'other' },
-      block('05', 'confirmed'),
-      block('06', 'completed'),
-      block('07', 'outside-scope'),
-      {
-        ...block('08', 'hosting'),
-        start_at: previousDay,
-        end_at: rangeStart,
-      },
-      {
-        ...block('09', 'hosting'),
-        start_at: rangeEnd,
-        end_at: '2026-12-06T16:00:00.000Z',
-      },
-    ];
+    },
+    async () => {
+      data.game_sessions = [
+        session('hosting', 'PREPARATION', null, true),
+        session('participating', 'RECRUITING', null),
+        {
+          ...session('confirmed', 'PREPARATION', null, true),
+          schedule_phase: 'CONFIRMED',
+        },
+        session('completed', 'COMPLETED', null, true),
+        session('outside-scope', 'PREPARATION', null),
+      ];
+      data.session_participants = [
+        participant('participating'),
+        participant('outside-scope', 'PLAYER', 'WITHDRAWN'),
+      ];
+      const rangeStart = '2026-10-25T15:00:00.000Z';
+      const rangeEnd = '2026-12-06T15:00:00.000Z';
+      const previousDay = '2026-10-25T14:00:00.000Z';
+      const overlapsStart = '2026-10-25T16:00:00.000Z';
+      data.session_availability_time_blocks = [
+        block('03', 'hosting'),
+        block('02', 'participating'),
+        {
+          ...block('01', 'participating'),
+          start_at: previousDay,
+          end_at: overlapsStart,
+        },
+        { ...block('04', 'hosting'), user_id: 'other' },
+        block('05', 'confirmed'),
+        block('06', 'completed'),
+        block('07', 'outside-scope'),
+        {
+          ...block('08', 'hosting'),
+          start_at: previousDay,
+          end_at: rangeStart,
+        },
+        {
+          ...block('09', 'hosting'),
+          start_at: rangeEnd,
+          end_at: '2026-12-06T16:00:00.000Z',
+        },
+      ];
 
-    expect(await getCalendarAvailability('viewer', 2026, 11)).toEqual({
-      success: true,
-      data: {
-        blocks: [
-          {
-            gameSessionId: 'participating',
-            sessionName: 'participating',
-            startAt: previousDay,
-            endAt: overlapsStart,
-          },
-          {
-            gameSessionId: 'participating',
-            sessionName: 'participating',
-            startAt,
-            endAt,
-          },
-          { gameSessionId: 'hosting', sessionName: 'hosting', startAt, endAt },
-        ],
-      },
-    });
-  });
+      expect(await getCalendarAvailability('viewer', 2026, 11)).toEqual({
+        success: true,
+        data: {
+          blocks: [
+            {
+              gameSessionId: 'participating',
+              sessionName: 'participating',
+              startAt: previousDay,
+              endAt: overlapsStart,
+            },
+            {
+              gameSessionId: 'participating',
+              sessionName: 'participating',
+              startAt,
+              endAt,
+            },
+            {
+              gameSessionId: 'hosting',
+              sessionName: 'hosting',
+              startAt,
+              endAt,
+            },
+          ],
+        },
+      });
+    },
+  );
 
   it('ID の分割とページ送りをまたいで開始時刻とブロック ID の順に返す', async () => {
     data.game_sessions = Array.from({ length: 101 }, (_, index) =>

@@ -243,10 +243,20 @@ PL（申請した卓の承認を待っている）:
   kind: behavior
   status: active
   statement: 自分が作成したセッションのカードには「主催」が、自分の参加の種類に応じて「GM」「PL」「観戦」のどれかが表示される
+  conditions:
+    - id: label
+      expectation: 役割ごとに、カードに「主催」「GM」「PL」「観戦」の文字が表示される
+    - id: source
+      expectation: カードに出す役割が、作成者・GM・参加の種類のとおりに決まる
 - id: sessions.list.card.action-review-applications
   kind: behavior
   status: active
   statement: 主催者である利用者のカードで、承認を待っている参加申請があるセッションには「申請を確認」と表示される
+  conditions:
+    - id: label
+      expectation: 承認を待っている参加申請のある主催者のカードに「申請を確認」と表示される
+    - id: count
+      expectation: 承認を待っている参加申請は、自分が主催者であるセッションについてだけ数えられ、「申請を確認」になる
 - id: sessions.list.card.action-submit-availability
   kind: behavior
   status: active
@@ -343,6 +353,11 @@ PL（申請した卓の承認を待っている）:
   kind: behavior
   status: active
   statement: カレンダー表示のマスには、自分のセッションの確定した日程が、開始日のマスに「13:00 セッション名」の形で表示される
+  conditions:
+    - id: cell
+      expectation: 確定した日程が、開始日のマスに「13:00 セッション名」の形で表示される
+    - id: own
+      expectation: 表示されるのは、自分が主催者か、辞退していない参加者であるセッションの日程だけで、ほかの公開セッションの日程は出ない
 - id: sessions.list.calendar.overnight
   kind: behavior
   status: active
@@ -399,6 +414,11 @@ PL（申請した卓の承認を待っている）:
   kind: behavior
   status: active
   statement: 「出したスケジュールを重ねる」を入れると、日程を調整中のセッションに自分が出したスケジュールが、その日のマスに「13:00〜17:00 セッション名」の形で表示される
+  conditions:
+    - id: cell
+      expectation: スイッチを入れると、出したスケジュールがその日のマスに「13:00〜17:00 セッション名」の形で表示される
+    - id: adjusting
+      expectation: 重なるのは日程を調整中のセッションに自分が出したスケジュールだけで、日程が確定した・完了したセッションのものは出ない
 - id: sessions.list.calendar.availability-not-link
   kind: behavior
   status: active

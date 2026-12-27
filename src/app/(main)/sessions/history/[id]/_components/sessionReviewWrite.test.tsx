@@ -159,7 +159,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('過去のセッションからのレビュー', () => {
   it(
     'まだ投稿していなければ、評価と2つの感想の入力欄と「投稿する」を出す',
-    { meta: { criteria: ['sessions.history.detail.review-form'] } },
+    { meta: { criteria: ['sessions.history.detail.review-form#fields'] } },
     () => {
       open();
       expect(section().getAllByRole('radio')).toHaveLength(5);
@@ -554,10 +554,13 @@ describe('過去のセッションからのレビュー', () => {
   );
 
   it(
-    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる',
+    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる。やり直すと前の知らせは消える',
     {
       meta: {
-        criteria: ['sessions.history.error.review-delete'],
+        criteria: [
+          'sessions.history.error.review-delete',
+          'common.notice.retry-replaces#review-delete',
+        ],
         commonEvidence: ['session-review-delete-failed'],
       },
     },
@@ -573,6 +576,7 @@ describe('過去のセッションからのレビュー', () => {
         const response = hold(deleteReviewAction);
         await confirmDelete(user);
         expect(section().queryByRole('article')).toBeNull();
+        expect(screen.queryByText(/^レビューを削除でき/)).toBeNull();
         await response[outcome]();
         await waitFor(() => expect(ownReview()).toBeVisible());
         expect(

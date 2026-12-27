@@ -978,7 +978,11 @@ describe('認証を始めた画面への戻り', () => {
 
   it(
     '認証を始められないか認証の処理に失敗すると、元の画面で知らせ、もう一度ログインを始められる',
-    { meta: { criteria: ['auth.login.failure'] } },
+    {
+      meta: {
+        criteria: ['auth.login.failure', 'common.notice.retry-replaces#login'],
+      },
+    },
     async () => {
       const expectFailureShown = async (
         user: ReturnType<typeof userEvent.setup>,
