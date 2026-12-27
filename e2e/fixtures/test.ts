@@ -3,6 +3,7 @@ import { isNil } from 'ramda';
 
 import { readEnvironmentCredentials } from '../../scripts/e2e/environmentCredentials';
 import { DESKTOP_DEVICE, MOBILE_DEVICE } from '../devices';
+import { tokyoTime } from '../helpers/session-journey';
 import { ISOLATED_BASE_URL } from '../isolatedRuntime';
 import {
   createApplicationActors,
@@ -144,7 +145,10 @@ export const test = withActors(createCaseActors).extend<{
     use,
   ) => {
     await use(
-      await createSessionFixture(fixtureConnection, fixtureJournal, actors),
+      await createSessionFixture(fixtureConnection, fixtureJournal, actors, {
+        // 実行時刻から決めると、夜に流したときだけ終了が翌日になり、画面の日時の書き方が変わる
+        startAt: tokyoTime(Date.now(), 7, 14),
+      }),
     );
   },
 });
