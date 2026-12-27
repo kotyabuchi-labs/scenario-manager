@@ -6,7 +6,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   getScenarioDetailSections,
@@ -353,5 +353,22 @@ describe('ScenarioDetailPanel', () => {
     expect(
       drawer.queryByRole('link', { name: 'タグ' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('登録の月と日付は、DB の時差の無い日時を UTC として、日本時間の日付で出す', () => {
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    render(
+      <ScenarioDetailPanel
+        {...defaultProps}
+        scenario={{ ...scenarioFixture, createdAt: '2025-10-31T16:11:00' }}
+      />,
+    );
+
+    expect(screen.getByText('2025年11月')).toBeVisible();
+    expect(screen.getByText('2025年11月1日')).toBeVisible();
   });
 });

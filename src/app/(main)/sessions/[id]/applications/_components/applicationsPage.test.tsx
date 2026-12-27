@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   approveApplicationAction,
@@ -378,6 +378,19 @@ describe('参加申請の一覧', () => {
       expect(withoutMessage.queryByRole('blockquote')).toBeNull();
     },
   );
+
+  it('申請日時は、DB の時差の無い日時を UTC として、日本時間で出す', async () => {
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    await open({
+      applications: [{ ...kasumi, appliedAt: '2026-03-01T16:11:00' }],
+    });
+
+    expect(within(card('かすみ')).getByText('3月2日 01:11')).toBeVisible();
+  });
 
   it(
     '状態で絞り込み、選んだ状態を URL に反映する',

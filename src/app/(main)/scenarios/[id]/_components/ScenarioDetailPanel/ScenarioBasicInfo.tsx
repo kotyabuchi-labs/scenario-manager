@@ -5,6 +5,7 @@ import { getHandoutText } from './handout';
 import * as styles from './styles';
 
 import { formatDateJst } from '@/lib/formatters';
+import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 
 import type { ScenarioDetail } from '../../interface';
 
@@ -59,7 +60,9 @@ export const ScenarioBasicInfo = ({ scenario }: ScenarioBasicInfoProps) => {
       <div className={styles.basicInfo_tile}>
         <dt className={styles.basicInfo_label}>登録日</dt>
         <dd className={styles.basicInfo_value}>
-          <time dateTime={createdAt}>{formatDateJst(createdAt)}</time>
+          <time dateTime={createdAt}>
+            {formatDateJst(withUtcOffsetFallback(createdAt))}
+          </time>
         </dd>
       </div>
     </dl>

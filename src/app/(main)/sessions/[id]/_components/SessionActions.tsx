@@ -40,9 +40,11 @@ import { LinkButton } from '@/components/elements/link-button';
 import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { formatDateJst } from '@/lib/formatters';
 import {
   formatSessionSchedule,
   getFirstSessionSchedule,
+  withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -382,11 +384,7 @@ export const SessionActions = ({
         system={session.scenario?.system}
         scheduleLabel={
           !isNil(session.scheduleDate)
-            ? new Date(session.scheduleDate).toLocaleDateString('ja-JP', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })
+            ? formatDateJst(withUtcOffsetFallback(session.scheduleDate))
             : '日程未定'
         }
         open={openDialog === 'complete'}

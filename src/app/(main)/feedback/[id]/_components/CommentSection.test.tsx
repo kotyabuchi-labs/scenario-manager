@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { mockComments } from '../../__mocks__/feedbackDetailMocks';
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
@@ -97,5 +97,20 @@ describe('コメント欄', () => {
     expect(
       screen.getByText('運営として投稿すると「運営チーム」が付きます'),
     ).toBeVisible();
+  });
+
+  it('コメントの日付は、DB の時差の無い日時を UTC として、日本時間の日付で出す', () => {
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    renderComments({
+      comments: mockComments
+        .slice(0, 1)
+        .map((comment) => ({ ...comment, createdAt: '2025-11-17T16:11:00' })),
+    });
+
+    expect(screen.getByText('2025年11月18日')).toBeVisible();
   });
 });
