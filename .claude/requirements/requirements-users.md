@@ -141,11 +141,6 @@
   kind: behavior
   status: active
   statement: 利用者がログインしたあとに、その利用者のページを開くと、最終ログインにログインした日が表示される
-  conditions:
-    - id: page
-      expectation: ログインしたあとに利用者のページを開くと、最終ログインにその日が表示される
-    - id: record
-      expectation: ログインすると、保存されている本人の最終ログインがその時刻に変わる
 - id: users.profile.favorite-scenarios
   kind: behavior
   status: planned
@@ -262,7 +257,14 @@
 
 ## 6. 業務ルールと不変条件
 
-なし（このページは表示だけで、データを変えない。表示する集合の規則は 5 に書いた）
+このページは表示だけで、データを変えない（表示する集合の規則は 5 に書いた）。表示する最終ログインは、ログインのときに保存する。
+
+```criteria
+- id: users.login.last-login-saved
+  kind: invariant
+  status: active
+  statement: 登録済みの利用者がログインすると、保存されているその利用者の最終ログインの日時が、ログインした時刻に変わる
+```
 
 ## 7. 入力の検証とエラー時の振る舞い
 

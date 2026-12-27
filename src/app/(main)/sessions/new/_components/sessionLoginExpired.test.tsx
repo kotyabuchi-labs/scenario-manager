@@ -1,4 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -13,10 +20,12 @@ import { createSessionAction } from '../actions';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './SessionFormContainer';
 
+import { logout } from '@/app/(auth)/logout/actions';
 import { StaleFormDraftCleaner } from '@/app/(main)/_components/MainLayoutContent/StaleFormDraftCleaner';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { useLogout } from '@/hooks/useLogout';
 import { err, ok } from '@/types/result';
 
 const { push, useAuth } = vi.hoisted(() => ({
@@ -25,6 +34,7 @@ const { push, useAuth } = vi.hoisted(() => ({
 }));
 vi.mock('../actions');
 vi.mock('../../memberSearch/actions');
+vi.mock('@/app/(auth)/logout/actions');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
@@ -200,5 +210,27 @@ it(
     openPage();
 
     expect(title()).toHaveValue('');
+  },
+);
+
+it(
+  'ログアウトすると、残した入力をブラウザーから消し、次に開いた画面に戻さない',
+  { meta: { criteria: ['common.login-expired.discard#logout'] } },
+  async () => {
+    vi.mocked(logout).mockResolvedValue(ok(undefined));
+    const { page } = await failByLoginExpired();
+    page.unmount();
+    expect(window.localStorage.length).toBeGreaterThan(0);
+    const { result, unmount } = renderHook(useLogout, {
+      wrapper: JotaiProvider,
+    });
+
+    await act(async () => result.current.handleLogout());
+
+    expect(window.localStorage).toHaveLength(0);
+    unmount();
+    openPage();
+    expect(title()).toHaveValue('');
+    expect(screen.queryByText(RESTORED)).toBeNull();
   },
 );

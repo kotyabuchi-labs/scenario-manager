@@ -602,6 +602,7 @@ describe('更新', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、プロフィールを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await waitFor(() => expect(save()).toHaveFocus());
@@ -627,6 +628,9 @@ describe('更新', () => {
         expect(status()).toHaveTextContent('プロフィールを更新しました'),
       );
       expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openPage();
+      expect(nickname()).toHaveValue('あかね');
     },
   );
 

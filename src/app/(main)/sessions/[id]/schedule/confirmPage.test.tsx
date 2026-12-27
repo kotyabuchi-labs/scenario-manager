@@ -111,6 +111,14 @@ const addTimeBlock = async (start: string, end: string) => {
   await userEvent.click(editor.getByRole('button', { name: '追加' }));
 };
 
+/** ログインの案内と上部の知らせを出す、アプリの外枠 */
+const Wrapper = ({ children }: PropsWithChildren) => (
+  <AuthPromptProvider>
+    {children}
+    <SystemMessage />
+  </AuthPromptProvider>
+);
+
 beforeEach(() => {
   window.localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -512,7 +520,7 @@ describe('日程の確定画面の操作', () => {
       );
       blurDisabledElements();
       const user = userEvent.setup();
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await addTimeBlock('12-12T13:00', '12-12T16:00');
       const added = selected();
       expect(added).toHaveLength(1);
@@ -522,14 +530,18 @@ describe('日程の確定画面の操作', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、日程を確定できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(selected()).toEqual(added));
       await waitFor(() => expect(confirmButton()).toHaveFocus());
 
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await waitFor(() => expect(selected()).toEqual(added));
+      expect(
+        screen.getByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       expect(closeTab()).toBe(false);
 
       // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
@@ -547,6 +559,8 @@ describe('日程の確定画面の操作', () => {
       const [first, second, third] = confirmAction.mock.calls;
       expect(second).toEqual(first);
       expect(third).toEqual(first);
+      await open({ Wrapper });
+      expect(selected()).toEqual([]);
     },
   );
 
@@ -556,12 +570,6 @@ describe('日程の確定画面の操作', () => {
     async () => {
       confirmAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-      );
-      const Wrapper = ({ children }: PropsWithChildren) => (
-        <AuthPromptProvider>
-          {children}
-          <SystemMessage />
-        </AuthPromptProvider>
       );
       await open({ Wrapper });
       await addTimeBlock('12-12T13:00', '12-12T16:00');

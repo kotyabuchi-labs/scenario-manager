@@ -187,6 +187,7 @@ it(
       'ログインが切れたため、フィードバックを送れませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
     );
     expect(prompt).toBeVisible();
+    expect(screen.queryByText(/ログインが必要です/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'あとで' }));
     await waitFor(() => expect(prompt).not.toBeInTheDocument());
     expect(title()).toBeVisible();
@@ -217,6 +218,10 @@ it(
     await user.click(restored.submit());
     expect(await restored.dialog.findByText(THANKS)).toBeVisible();
     expect(window.localStorage).toHaveLength(0);
+    await reload();
+    expect(
+      screen.queryByText(/^ログインの前に入力していた内容を戻しました/),
+    ).toBeNull();
   },
 );
 

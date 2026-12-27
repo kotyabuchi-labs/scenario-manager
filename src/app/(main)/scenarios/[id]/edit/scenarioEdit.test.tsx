@@ -692,6 +692,35 @@ describe('保存できないとき', () => {
       await user.click(save());
       await waitFor(() => expect(push).toHaveBeenCalled());
       expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openPage();
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前');
+    },
+  );
+
+  it(
+    '新しい画像を選んでいてログインが切れたら、入力を戻したときに、画像をもう一度選ぶよう知らせる',
+    {
+      meta: {
+        criteria: ['common.login-expired.image-note#scenario-edit-image'],
+      },
+    },
+    async () => {
+      mockUpload(
+        Response.json({ error: 'ログインが必要です' }, { status: 401 }),
+      );
+      const { user } = await openPage();
+      await chooseImage(user);
+      await user.click(save());
+      await screen.findByText(/^ログインが切れたため/);
+
+      cleanup();
+      await openPage();
+      expect(
+        await screen.findByText(
+          'ログインの前に入力していた内容を戻しました。画像は、もう一度選んでください',
+        ),
+      ).toBeVisible();
     },
   );
 });

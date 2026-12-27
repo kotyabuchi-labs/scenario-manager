@@ -32,7 +32,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["users.profile.last-login-recorded#record"]
+        "satisfies": ["users.login.last-login-saved"]
       },
       {
         "caseId": "users-login-guest-deny",

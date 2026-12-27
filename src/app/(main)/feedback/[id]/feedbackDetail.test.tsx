@@ -901,6 +901,7 @@ describe('投票の失敗', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、投票できませんでした。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       await waitFor(() =>
         expect(
           screen.getByRole('button', { name: '投票する', hidden: true }),
@@ -1412,6 +1413,7 @@ describe('自分の投稿の編集', () => {
         'ログインが切れたため、フィードバックを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
       expect(prompt).toBeVisible();
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(prompt).not.toBeInTheDocument());
       expect(title).toBeVisible();
@@ -1423,6 +1425,9 @@ describe('自分の投稿の編集', () => {
       const dialog = within(
         await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
       );
+      expect(
+        screen.getByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       expect(dialog.getByRole('textbox', { name: /タイトル/ })).toHaveValue(
         '開いた声を直す',
       );
@@ -1443,6 +1448,10 @@ describe('自分の投稿の編集', () => {
         await dialog.findByText('フィードバックを更新しました。'),
       ).toBeVisible();
       expect(window.localStorage).toHaveLength(0);
+      await reload();
+      expect(
+        screen.queryByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeNull();
     },
   );
 
@@ -1748,6 +1757,7 @@ describe('運営の管理者設定', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、管理者設定を保存できませんでした。入力した内容は残っています。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await waitFor(() => expect(saveButton()).toHaveFocus());
@@ -1757,7 +1767,10 @@ describe('運営の管理者設定', () => {
 
       logInAgain();
       await reload();
-      await waitFor(() => expect(note()).toHaveValue('前のメモの続き'));
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(note()).toHaveValue('前のメモの続き');
       expect(choice('ステータスを変更', '対応中')).toBeChecked();
 
       // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
@@ -1774,6 +1787,9 @@ describe('運営の管理者設定', () => {
       expect(window.localStorage).toHaveLength(0);
       await reload();
       expectShown('対応中', '高', '前のメモの続き');
+      expect(
+        screen.queryByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeNull();
     },
   );
 });

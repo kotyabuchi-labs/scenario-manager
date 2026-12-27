@@ -739,6 +739,9 @@ describe('登録のときのログイン切れ', () => {
       await waitFor(() => expect(push).toHaveBeenCalled());
       expect(adapter.createScenario).toHaveBeenCalledTimes(1);
       expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openForm();
+      expect(textbox('シナリオ名')).toHaveValue('');
     },
   );
 

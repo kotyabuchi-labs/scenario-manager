@@ -1,7 +1,8 @@
 import { onTestFinished } from 'vitest';
 
 /**
- * ブラウザーと同じく、押せなくなった（disabled の）ボタンからフォーカスを外す。
+ * 押せなくなった（disabled の）ボタンからフォーカスを外す。
+ * Chrome と今の HTML の仕様では、disabled になったボタンからフォーカスが外れる。
  * jsdom は外さないので、フォーカスの戻り先を確かめる test の始めに呼ぶ。
  */
 export const blurDisabledElements = () => {

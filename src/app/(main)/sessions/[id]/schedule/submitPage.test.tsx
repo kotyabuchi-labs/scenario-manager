@@ -85,6 +85,14 @@ const fill = (start: string, end: string) => {
   });
 };
 
+/** ログインの案内と上部の知らせを出す、アプリの外枠 */
+const Wrapper = ({ children }: PropsWithChildren) => (
+  <AuthPromptProvider>
+    {children}
+    <SystemMessage />
+  </AuthPromptProvider>
+);
+
 beforeEach(() => {
   window.localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -116,7 +124,7 @@ describe('スケジュールの提出画面', () => {
       );
       blurDisabledElements();
       const user = userEvent.setup();
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await user.click(day(/12月12日/));
       fill('12-12T13:00', '12-12T16:00');
       await user.click(
@@ -130,14 +138,18 @@ describe('スケジュールの提出画面', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、スケジュールを保存できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(mine()).toEqual(added));
       await waitFor(() => expect(saveButton()).toHaveFocus());
 
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await waitFor(() => expect(mine()).toEqual(added));
+      expect(
+        screen.getByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       expect(closeTab()).toBe(false);
 
       // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
@@ -155,6 +167,8 @@ describe('スケジュールの提出画面', () => {
       const [first, second, third] = saveAction.mock.calls;
       expect(second).toEqual(first);
       expect(third).toEqual(first);
+      await open({ Wrapper });
+      expect(mine()).toEqual([]);
     },
   );
 
@@ -164,12 +178,6 @@ describe('スケジュールの提出画面', () => {
     async () => {
       saveAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-      );
-      const Wrapper = ({ children }: PropsWithChildren) => (
-        <AuthPromptProvider>
-          {children}
-          <SystemMessage />
-        </AuthPromptProvider>
       );
       await open({ Wrapper });
       fill('2027-01-12T13:00', '2027-01-12T16:00');
@@ -202,7 +210,7 @@ describe('スケジュールの提出画面', () => {
     const user = userEvent.setup();
     const add = () =>
       user.click(screen.getByRole('button', { name: 'スケジュールを追加' }));
-    await open({ Wrapper: AuthPromptProvider });
+    await open({ Wrapper });
     await user.click(day(/12月12日/));
     fill('12-12T13:00', '12-12T16:00');
     await add();

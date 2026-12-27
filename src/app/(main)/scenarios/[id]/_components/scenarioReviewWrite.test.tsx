@@ -643,6 +643,7 @@ describe('レビューの投稿', () => {
           /ログインが切れたため、レビューを保存できませんでした。入力した内容は残っています。/,
         ),
       ).toBeVisible();
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       expect(comments()).toEqual(['人の感想']);
       await user.keyboard('{Escape}');
       await waitFor(() =>
@@ -656,7 +657,10 @@ describe('レビューの投稿', () => {
       expect(await screen.findByText(/読み込めませんでした/)).toBeVisible();
       unmountFailed();
 
-      open();
+      const { unmount: unmountRestored } = open();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       await expectFilled();
 
       // もう一度切れても、同じ画面のままログインし直して投稿できれば、残した入力は消える
@@ -671,6 +675,9 @@ describe('レビューの投稿', () => {
       await retry.succeed();
       expect(comments()).toEqual(['よかった', '人の感想']);
       expect(window.localStorage).toHaveLength(0);
+      unmountRestored();
+      open();
+      expect(screen.queryByRole('dialog')).toBeNull();
     },
   );
 });
@@ -957,7 +964,7 @@ describe('自分のレビューの編集と削除', () => {
       await expectFilled('レビューを編集');
       unmount();
 
-      open({ reviews: [others, own] });
+      const { unmount: unmountRestored } = open({ reviews: [others, own] });
       expect(
         await screen.findByText('ログインの前に入力していた内容を戻しました'),
       ).toBeInTheDocument();
@@ -981,6 +988,9 @@ describe('自分のレビューの編集と削除', () => {
         WRITTEN,
       );
       expect(createReviewAction).not.toHaveBeenCalled();
+      unmountRestored();
+      open({ reviews: [others, own] });
+      expect(screen.queryByRole('dialog')).toBeNull();
     },
   );
 });

@@ -202,8 +202,6 @@ describe('ログインが切れていたときのボタンの操作', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.action-prompt#preference',
-          'common.login-expired.action-prompt#vote',
           'common.login-expired.action-prompt#notification-read',
           'common.login-expired.action-prompt#character-sheet-request',
         ],
