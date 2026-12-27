@@ -31,8 +31,7 @@
             ]
           }
         ],
-        "testBindings": ["main"],
-        "satisfies": ["sessions.participation.add.search"]
+        "testBindings": ["main"]
       },
       {
         "caseId": "session-member-search-guest",

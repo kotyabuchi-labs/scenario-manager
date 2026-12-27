@@ -535,12 +535,7 @@
 - id: sessions.participation.rule.reject-allows-reapply
   kind: invariant
   status: active
-  statement: 申請を拒否された利用者は、そのセッションが募集中で、自分が読み出せるセッションならもう一度申請でき、読み出せないセッションには申請できない
-  conditions:
-    - id: visible
-      expectation: 募集中で読み出せるセッションに、もう一度申請できる
-    - id: not-visible
-      expectation: 募集中でも読み出せなくなったセッションには、DB を直接呼んだ場合も申請できず、参加は作られない
+  statement: 申請を拒否された利用者は、そのセッションが募集中で、自分が読み出せるセッションならもう一度申請できる
 - id: sessions.participation.rule.withdraw-not-ended
   kind: invariant
   status: active

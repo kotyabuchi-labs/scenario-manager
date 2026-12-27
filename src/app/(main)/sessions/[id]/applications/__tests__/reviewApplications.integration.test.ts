@@ -172,6 +172,12 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
               });
             expect(direct.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
             expect(await read()).toEqual(rejected);
+            expect(
+              await actors.outsider.client
+                .from('game_sessions')
+                .select('game_session_id')
+                .eq('game_session_id', sessionId),
+            ).toMatchObject({ data: [], error: null });
 
             for (const target of ['approve', 'reject'] as const) {
               completeIntegrationCheck(

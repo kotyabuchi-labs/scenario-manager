@@ -432,8 +432,8 @@
         "satisfies": [
           "sessions.participation.rule.review-phase",
           "sessions.participation.rule.reject-not-recorded",
-          "sessions.participation.rule.reject-allows-reapply#visible",
-          "sessions.participation.rule.reject-allows-reapply#not-visible"
+          "sessions.participation.rule.reject-allows-reapply",
+          "sessions.access.followers-only-apply-denied"
         ]
       },
       {
