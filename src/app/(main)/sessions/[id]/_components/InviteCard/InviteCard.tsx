@@ -14,7 +14,7 @@ import type { SessionParticipantView } from '../../../interface';
 type InviteCardProps = {
   sessionId: string;
   participants: SessionParticipantView[];
-  /** 作成者と GM。参加者の一覧にいなくても、招待の候補では選べない */
+  /** 主催者。参加者の一覧にいなくても、招待の候補では選べない */
   organizerIds: string[];
 };
 

@@ -27,7 +27,7 @@ import type { UserSummary } from '../../../memberSearch/actions';
 type InviteDialogProps = {
   sessionId: string;
   participants: SessionParticipantView[];
-  /** 作成者と GM。参加者の一覧にいなくても選べない */
+  /** 主催者。参加者の一覧にいなくても選べない */
   organizerIds: string[];
 };
 

@@ -200,9 +200,7 @@ export const BasicInfoSection = ({
           <InviteCard
             sessionId={session.gameSessionId}
             participants={session.participants}
-            organizerIds={[session.creator, keeper].flatMap((organizer) =>
-              isNil(organizer) ? [] : [organizer.userId],
-            )}
+            organizerIds={session.managerIds}
           />
         )}
       </section>

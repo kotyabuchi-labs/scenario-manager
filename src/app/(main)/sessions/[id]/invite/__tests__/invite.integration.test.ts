@@ -1,6 +1,7 @@
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
+import { removeParticipantAction } from '../../actions';
 import { getInviteCandidatesAction, inviteToSessionAction } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -215,6 +216,11 @@ describe.sequential('アプリの中での招待の規則', () => {
             ],
             ...LINK_ONLY,
           },
+          {
+            session_name: '作成者が外れた',
+            participants: [KEEPER, participant('creator-only')],
+            ...LINK_ONLY,
+          },
         ],
         async (fixture, evidence) => {
           const everyone = [
@@ -244,6 +250,37 @@ describe.sequential('アプリの中での招待の規則', () => {
           expect(await noticesOf(fixture, '辞退済み', 'outsider')).toHaveLength(
             1,
           );
+
+          // GM に外された作成者は、GM がいる間は主催者でないので、招待が届く
+          const left = sessionReader(fixture, '作成者が外れた');
+          expect(
+            await left.as('keeper-only', () =>
+              removeParticipantAction(
+                left.sessionId,
+                idOf(fixture, 'creator-only'),
+                { message: '' },
+              ),
+            ),
+          ).toMatchObject({ success: true });
+          expect(
+            await invite(fixture, '作成者が外れた', 'keeper-only', [
+              'creator-only',
+              'keeper-only',
+            ]),
+          ).toEqual({ success: true, data: 1 });
+          expect(
+            await noticesOf(fixture, '作成者が外れた', 'creator-only'),
+          ).toContainEqual(
+            expect.objectContaining({
+              type: 'SESSION_INVITED',
+              actor: expect.objectContaining({
+                user_id: idOf(fixture, 'keeper-only'),
+              }),
+            }),
+          );
+          expect(
+            await noticesOf(fixture, '作成者が外れた', 'keeper-only'),
+          ).toEqual([]);
 
           // 画面を通さない呼び出しでも、1回に届けられる人数に上限がある
           const { sessionId } = sessionReader(fixture, '辞退済み');

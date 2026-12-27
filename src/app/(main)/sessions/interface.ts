@@ -79,6 +79,7 @@ type SessionDetailView = Pick<
   | 'maxParticipantCount'
   | 'remainingSeatCount'
   | 'tools'
+  | 'managerIds'
   | 'createdAt'
   | 'updatedAt'
 > & {
