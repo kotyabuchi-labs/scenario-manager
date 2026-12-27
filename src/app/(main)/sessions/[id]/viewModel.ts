@@ -37,6 +37,7 @@ export const toSessionDetailView = (
   maxParticipantCount: session.maxParticipantCount,
   remainingSeatCount: session.remainingSeatCount,
   tools: session.tools,
+  managerIds: session.managerIds,
   createdAt: session.createdAt,
   updatedAt: session.updatedAt,
   ...(userRole === 'manager' ? { sessionMemo: session.sessionMemo } : {}),
