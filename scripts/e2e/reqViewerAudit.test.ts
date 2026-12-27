@@ -66,6 +66,17 @@ const setup = (current: Criterion, previous = before) => {
   };
   return input;
 };
+const commonTarget = (name: string, expectation: string): CommonTarget => ({
+  target: name,
+  criteria: [
+    {
+      id: before.id,
+      conditions: [
+        { id: 'guest', expectation, evidence: [{ unit: 'example' }] },
+      ],
+    },
+  ],
+});
 describe('要件の一括点検', () => {
   it('対応と実行を区別し、旧形式も残す', () => {
     const audit = buildAudit(setup(before));
@@ -127,19 +138,8 @@ describe('要件の一括点検', () => {
   it('共通要件は同じ条件IDでも入口ごとに比較し、未判定を変更に数えない', () => {
     const c = criterionFixture({ scope: ['screen'] });
     const data = setup(c, c);
-    const target = (name: string, expectation: string): CommonTarget => ({
-      target: name,
-      criteria: [
-        {
-          id: c.id,
-          conditions: [
-            { id: 'guest', expectation, evidence: [{ unit: 'example' }] },
-          ],
-        },
-      ],
-    });
-    data.targets = [target('a', '401'), target('b', '403')];
-    data.previousTargets = [target('a', '403'), target('b', '403')];
+    data.targets = [commonTarget('a', '401'), commonTarget('b', '403')];
+    data.previousTargets = [commonTarget('a', '403'), commonTarget('b', '403')];
     data.units = [
       {
         id: 'example',
@@ -155,6 +155,22 @@ describe('要件の一括点検', () => {
     expect(rows.filter((r) => !r.linked).map((r) => r.target)).toEqual([
       'a',
       'other',
+    ]);
+  });
+  it('比較元に無かった入口は、共通要件の文が変わったときだけ見直しに出す', () => {
+    const c = criterionFixture({ scope: ['screen'] });
+    const reviewed = (current: Criterion) => {
+      const data = setup(current, c);
+      data.targets = [commonTarget('a', '401'), commonTarget('added', '404')];
+      data.previousTargets = [commonTarget('a', '403')];
+      return buildAudit(data)
+        .rows.filter((r) => r.review)
+        .map((r) => r.target);
+    };
+    expect(reviewed(c)).toEqual(['a']);
+    expect(reviewed({ ...c, statement: '一覧から消える' })).toEqual([
+      'a',
+      'added',
     ]);
   });
 });

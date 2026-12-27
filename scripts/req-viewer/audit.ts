@@ -159,6 +159,7 @@ export const buildAudit = (input: Input) => {
   }
   for (const q of commonDefinitions(input.previousTargets))
     previous.set(keyOf(q), q.expectation);
+  const previousTargets = new Set(input.previousTargets.map((t) => t.target));
 
   const points = input.criteria.flatMap((c) =>
     c.scope ? [] : ordinaryPoints(c, input),
@@ -209,11 +210,14 @@ export const buildAudit = (input: Input) => {
     if (!c) return [];
     const before = old.get(id);
     const original = previous.get(keyOf(point));
-    // 適用判定待ちの入口には、比較できる検証条件がまだ無い。
+    // 適用判定待ちの入口と、比較元に無かった入口には、比べる期待結果が無い。
+    const isComparable =
+      point.expectation !== '' &&
+      (isNil(point.target) || previousTargets.has(point.target));
     const changed =
       !isNil(before) &&
       (before.statement !== c.statement ||
-        (point.expectation !== '' && original !== point.expectation));
+        (isComparable && original !== point.expectation));
     const tests = point.tests;
     const excluded = point.excluded;
     return [
