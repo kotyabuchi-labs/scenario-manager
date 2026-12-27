@@ -447,7 +447,7 @@
 - id: sessions.participation.rule.apply-recruiting-only
   kind: invariant
   status: active
-  statement: 募集中でないセッションへの参加申請は、サーバーが「このセッションは募集を終了しています」のエラーで受け付けず、申請は記録されない
+  statement: 募集中でないセッションへの参加申請は、サーバーが「このセッションは募集を終了しています」のエラーで受け付けない。辞退した人の申請し直しも、DB を直接呼んだ場合も受け付けず、申請は記録されない
 - id: sessions.participation.rule.seat-limit
   kind: invariant
   status: active
@@ -471,7 +471,7 @@
 - id: sessions.participation.rule.cancel-pending-only
   kind: invariant
   status: active
-  statement: 確定した参加は申請の取り消しの操作では消せず、「承認済みの申請は取り消せません。辞退してください」のエラーになる
+  statement: 確定した参加は申請の取り消しの操作では消せず、「承認済みの申請は取り消せません。辞退してください」のエラーになる。DB を直接呼んだ場合も、確定した参加は消えない
 - id: sessions.participation.rule.bulk-reject-phase
   kind: invariant
   status: active
@@ -511,7 +511,7 @@
 - id: sessions.participation.rule.review-phase-ended-rejected
   kind: invariant
   status: active
-  statement: 完了か中止のセッションでの承認と拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けず、申請は申請中のまま残る
+  statement: 完了か中止のセッションでの承認と拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けない。DB を直接呼んだ場合も受け付けず、申請は申請中のまま残る
 - id: sessions.participation.rule.pending-kept-on-close
   kind: invariant
   status: active
@@ -531,7 +531,7 @@
 - id: sessions.participation.rule.withdraw-ended-rejected
   kind: invariant
   status: active
-  statement: 完了か中止のセッションでの辞退は「このセッションからは辞退できません」のエラーになり、参加は変わらない
+  statement: 完了か中止のセッションでの辞退は「このセッションからは辞退できません」のエラーになる。DB を直接呼んだ場合も受け付けず、参加は変わらない
 - id: sessions.participation.rule.keeper-withdraw-vacates
   kind: invariant
   status: active
@@ -789,6 +789,12 @@
   status: accepted
   decision: 席の増減は DB で、参加の状態が変わったときに同じトランザクションの中で行い、残りの席が足りなければ承認を失敗させる
   reason: 画面やサーバーの確認だけでは、同時の承認で上限を超えうる
+- id: sessions.decision.participation-phase-in-db
+  status: accepted
+  decision: 申請・申請し直し・承認・拒否・辞退を受け付けるセッションの状態と、確定した参加を消せないことは、サーバーの確認に加えて DB でも守る。サーバーの確認は、断る理由を利用者に伝えるために残す
+  reason: 2026-12-28 にユーザーが決めた。サーバーの確認だけでは、DB を直接呼ぶ書き込みと、確認のあとに状態が変わった書き込みを防げない
+  rejected:
+    - サーバーの確認だけにする: 完了したセッションの参加の記録が、あとから変わりうる
 - id: sessions.decision.participation-review-optimistic
   status: accepted
   decision: 承認・拒否・一括拒否は、サーバーの応答を待たずに一覧・件数・席の表示に反映し、失敗したら元に戻す。参加申請・申請の取り消し・辞退は、ダイアログを開いたまま応答を待ち、失敗をダイアログの中に出す

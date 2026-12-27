@@ -26,6 +26,7 @@ import {
 const NAME = '卓';
 const INSUFFICIENT_PRIVILEGE = '42501';
 const UNIQUE_VIOLATION = '23505';
+const PHASE_DENIED = 'PT409';
 const APPLICATION = {
   participantType: 'PLAYER',
   applicationMessage: '参加したいです',
@@ -129,9 +130,13 @@ describe.sequential('参加の申請・辞退の規則', () => {
         phases.map((session_phase) => ({
           session_name: session_phase,
           session_phase,
-          participants: [PLAYER],
+          participants: [
+            PLAYER,
+            participant('keeper-only', 'PLAYER', 'WITHDRAWN'),
+          ],
         })),
         async (fixture, evidence) => {
+          const { actors } = fixture;
           for (const phase of phases) {
             const { sessionId, read, as } = sessionReader(fixture, phase);
             const initial = await read();
@@ -143,6 +148,24 @@ describe.sequential('参加の申請・辞退の規則', () => {
               success: false,
               error: { message: 'このセッションは募集を終了しています' },
             });
+            expect(await read()).toEqual(initial);
+
+            // Action を通さずに書いても、新しい申請も、辞退した人の申請し直しもできない。
+            const applied = await actors.outsider.client
+              .from('session_participants')
+              .insert({
+                session_id: sessionId,
+                user_id: actors.outsider.identity.appUserId,
+                participant_type: 'PLAYER',
+                participant_status: 'PENDING',
+              });
+            expect(applied.error?.code, phase).toBe(INSUFFICIENT_PRIVILEGE);
+            const reapplied = await actors['keeper-only'].client
+              .from('session_participants')
+              .update({ participant_status: 'PENDING' })
+              .eq('session_id', sessionId)
+              .eq('user_id', actors['keeper-only'].identity.appUserId);
+            expect(reapplied.error?.code, phase).toBe(PHASE_DENIED);
             expect(await read()).toEqual(initial);
           }
           expect(revalidatePath).not.toHaveBeenCalled();
@@ -389,6 +412,7 @@ describe.sequential('参加の申請・辞退の規則', () => {
           participants: [participant('confirmed-player', 'PLAYER', status)],
         })),
         async (fixture, evidence) => {
+          const { client, identity } = fixture.actors['confirmed-player'];
           for (const { name, isEnded } of seeds) {
             const { sessionId, read, as } = sessionReader(fixture, name);
             const initial = await read();
@@ -402,6 +426,15 @@ describe.sequential('参加の申請・辞退の規則', () => {
                 error: { message: 'このセッションからは辞退できません' },
               });
               expect(saved).toEqual(initial);
+
+              // Action を通さずに書いても、辞退にはならない。
+              const withdrawn = await client
+                .from('session_participants')
+                .update({ participant_status: 'WITHDRAWN' })
+                .eq('session_id', sessionId)
+                .eq('user_id', identity.appUserId);
+              expect(withdrawn.error?.code, name).toBe(PHASE_DENIED);
+              expect(await read()).toEqual(initial);
               continue;
             }
             expect(result).toMatchObject({ success: true });
