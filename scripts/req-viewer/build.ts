@@ -9,8 +9,13 @@ import { z } from 'zod';
 
 import { contractSchema, scenarioSchema } from '../../e2e/ledger/schema';
 import { baselineSchema } from '../e2e/baseline';
-import { COMMON_PENDING_PATH, readCommonTargets } from '../e2e/commonCriteria';
-import { readRequirements } from '../e2e/criteria';
+import {
+  COMMON_CRITERIA_DIR,
+  COMMON_PENDING_PATH,
+  readCommonTargets,
+  readCommonTargetsFrom,
+} from '../e2e/commonCriteria';
+import { readRequirements, readRequirementsFrom } from '../e2e/criteria';
 import {
   evaluateCriteriaCoverage,
   readCriteriaPending,
@@ -18,6 +23,7 @@ import {
 import { readCriteriaLinks } from '../e2e/criteriaLinks';
 import { INVENTORY_OUTPUT } from '../e2e/inventory';
 import { inventorySchema } from '../e2e/inventorySchema';
+import { buildAudit } from './audit';
 import { compareDocs } from './diff';
 import {
   alignFeatures,
@@ -29,6 +35,7 @@ import {
   linkDecisions,
   matchIssues,
 } from './model';
+import { readResults } from './results';
 
 import { execFile, execFileSync } from 'node:child_process';
 import {
@@ -41,12 +48,20 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
 const REPO = 'kotyabuchi-labs/scenario-manager';
 const ISSUE_LIMIT = 1000;
 const root = process.cwd();
-const outDir = process.argv[2] ?? 'test-results/req-viewer';
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    base: { type: 'string' },
+    'unit-report': { type: 'string' },
+    verification: { type: 'string' },
+  },
+});
+const outDir = positionals[0] ?? 'test-results/req-viewer';
 
 const rel = (p: string) => relative(root, p).split(sep).join('/');
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -432,7 +447,9 @@ for (const name of readdirSync(join(root, 'e2e/ledger/contracts'))) {
 }
 
 // ---- テスト ----
+const results = readResults(root, values['unit-report'], values.verification);
 type TestRef = {
+  result?: ReturnType<typeof results.unit>;
   file: string;
   line: number;
   title: string;
@@ -498,6 +515,11 @@ for (const link of criteriaLinks.links) {
     file: link.file,
     line: link.line,
     title: link.name,
+    result: results.unit({
+      file: link.file,
+      line: link.line,
+      title: link.name,
+    }),
     layer: link.layer,
     snippet: addSnippet(link.file, link.line, 0, 24),
   });
@@ -510,12 +532,18 @@ for (const link of criteriaLinks.evidence) {
     file: link.file,
     line: link.line,
     title: link.name,
+    result: results.unit({
+      file: link.file,
+      line: link.line,
+      title: link.name,
+    }),
     layer: link.layer,
     snippet: addSnippet(link.file, link.line, 0, 24),
   });
 }
 
 // ---- 台帳: シナリオと case ----
+const cases: Parameters<typeof buildAudit>[0]['cases'] = new Map();
 const scenarios = readdirSync(join(root, 'e2e/ledger/scenarios')).flatMap(
   (name) => {
     const file = `e2e/ledger/scenarios/${name}`;
@@ -527,11 +555,17 @@ const scenarios = readdirSync(join(root, 'e2e/ledger/scenarios')).flatMap(
         title: s.title,
         file,
         cases: s.cases.map((c) => {
+          cases.set(c.caseId, {
+            item: c,
+            file,
+            tests: testsByCase[c.caseId] ?? [],
+          });
           for (const ch of c.checks) describeTarget(ch.target);
           return {
             caseId: c.caseId,
             title: c.title,
             status: c.status,
+            result: results.scenario(c),
             layer: c.layer,
             fixture: c.fixture,
             roles: c.roles,
@@ -682,23 +716,105 @@ const gate = evaluateCriteriaCoverage(
   // 比較元を今と同じにして、降格の検査を起こさない（ビュワーは今の状態だけを見る）
   { requirements, pending: undefined },
 );
-const counted = gate.criteria.filter(({ id, scope, links }) =>
-  isNil(scope) ? links.some((l) => l.counts) : !pendingCommonIds.has(id),
+const missingRefs = new Set(
+  Object.values(gate.pending)
+    .flat()
+    .map((ref) => ref.split('#')[0] ?? ref),
+);
+const conditionChecks = Object.fromEntries(
+  gate.criteria.filter((c) => c.checks.length > 0).map((c) => [c.id, c.checks]),
+);
+const counted = gate.criteria.filter(({ id, scope }) =>
+  isNil(scope) ? !missingRefs.has(id) : !pendingCommonIds.has(id),
 );
 // 結び付けはあるが、ゲートが数えないもの（case が planned、invariant・authorization を integration 以外で確かめている）
 const uncounted = gate.criteria
   .filter(({ links }) => links.length > 0 && !links.some((l) => l.counts))
   .map(({ id }) => id);
 const coverage = {
+  conditionChecks,
   ...buildCoverage(docs, {
     counted: new Set(counted.map(({ id }) => id)),
-    pending: new Set([...criteriaPending, ...pendingCommonIds]),
+    pending: new Set([
+      ...criteriaPending.map((ref) => ref.split('#')[0] ?? ref),
+      ...pendingCommonIds,
+    ]),
   }),
   uncounted,
 };
 
-const data = {
+// 作業ツリーと比較する要件の版をコミットに固定する。
+const revision = values.base
+  ? git('rev-parse', '--verify', '--end-of-options', `${values.base}^{commit}`)
+  : developFork || headCommit;
+if (!revision) throw new Error('要件の比較元を解決できません');
+// pre-commit でも呼ぶため、比較元の文書と共通台帳を1回の cat-file にまとめる。
+const baselineFiles = new Map<string, string>();
+const tree = execFileSync(
+  'git',
+  [
+    'ls-tree',
+    revision,
+    '--',
+    `${REQUIREMENTS_DIR}/`,
+    `${COMMON_CRITERIA_DIR}/`,
+  ],
+  { cwd: root, encoding: 'utf8' },
+);
+for (const row of tree.split('\n')) {
+  const [, hash, file] = row.match(/^\d+ blob (\w+)\t(.+)$/) ?? [];
+  if (hash && file) baselineFiles.set(file, hash);
+}
+const missing = readBlobs([
+  ...new Set(
+    [...baselineFiles.values()].filter((hash) => !blobTexts.has(hash)),
+  ),
+]);
+const namesIn = (dir: string) =>
+  [...baselineFiles.keys()]
+    .filter((file) => dirname(file) === dir)
+    .map((file) => basename(file));
+const contentsOf = (file: string) => {
+  const hash = baselineFiles.get(file);
+  const contents = hash && (blobTexts.get(hash) ?? missing.get(hash));
+  if (isNil(contents)) throw new Error(`${file} の比較元が読めません`);
+  return contents;
+};
+const comparison = readRequirementsFrom({
+  names: () => namesIn(REQUIREMENTS_DIR),
+  read: contentsOf,
+});
+if (comparison.problems.length)
+  throw new Error(
+    `比較元の要件を読めません: ${comparison.problems[0]?.message}`,
+  );
+const audit = {
+  revision,
   generatedAt: new Date().toISOString(),
+  commit: headCommit,
+  issues: gate.issues,
+  verification: values.verification ?? null,
+  unitReport: values['unit-report'] ? basename(values['unit-report']) : null,
+  ...buildAudit({
+    docs,
+    criteria: gate.criteria,
+    previous: comparison.entries.flatMap((entry) =>
+      entry.kind === 'decision' || entry.status !== 'active' ? [] : [entry],
+    ),
+    previousTargets: readCommonTargetsFrom(
+      namesIn(COMMON_CRITERIA_DIR),
+      contentsOf,
+    ),
+    targets: commonTargets,
+    pending: commonPending,
+    cases,
+    units: criteriaLinks.evidence,
+    results,
+  }),
+};
+const data = {
+  audit,
+  generatedAt: audit.generatedAt,
   repo: REPO,
   // ビュワーが worktree の一覧を取る場所。git はメインを必ず先頭に出す
   main: git('worktree', 'list', '--porcelain')
@@ -728,6 +844,10 @@ const data = {
 };
 
 mkdirSync(outDir, { recursive: true });
+writeFileSync(
+  join(outDir, 'audit.json'),
+  `${JSON.stringify(audit, null, 2)}\n`,
+);
 writeFileSync(join(outDir, 'data.json'), JSON.stringify(data));
 const viewerDir = dirname(fileURLToPath(import.meta.url));
 copyFileSync(join(viewerDir, 'index.html'), join(outDir, 'index.html'));

@@ -272,7 +272,7 @@ const ix={};
 let lqTimer;
 
 // テストとの結び付きの状態の表示名。gap は active なのに結び付けにも不足にも無い食い違い（品質ゲートで止まるはずのもの）
-const TEST_LABEL={linked:'結び付け済み',pending:'不足',gap:'食い違い',none:'対象外'};
+const TEST_LABEL={linked:'テストあり',pending:'不足',gap:'食い違い',none:'対象外'};
 
 const load=async()=>{
   const r=await fetch('data.json');
@@ -284,6 +284,11 @@ const load=async()=>{
 };
 
 const index=()=>{
+  ix.audit={};
+  for(const row of D.audit?.rows??[]){
+    if(!ix.audit[row.id])ix.audit[row.id]=[];
+    ix.audit[row.id].push(row);
+  }
   ix.crit={};ix.case={};ix.scnOfCase={};ix.casesByTarget={};ix.casesByCrit={};ix.scn={};ix.doc={};ix.critsByIssue={};
   for(const d of D.docs){ix.doc[d.file]=d;
     for(const c of d.criteria)ix.crit[c.id]={...c,doc:d.file,feature:d.feature};
@@ -331,6 +336,54 @@ const gh=(file,line)=>`https://github.com/${D.repo}/blob/${encodeURIComponent(re
 const ghA=(file,line,label)=>`<a class="lk" href="${esc(gh(file,line))}" target="_blank" rel="noopener">${esc(label??`${file}${line?`:${line}`:''}`)} ↗</a>`;
 const snip=(key,hl)=>{const s=D.snippets[key];if(!s)return '';
   return `<pre class="snip">${s.lines.map((l,i)=>`<span class="${s.start+i===hl?'on':''}"><i>${s.start+i}</i>${esc(l)}</span>`).join('')}</pre>`};
+// テストとの対応と実行記録を別々に表示する。判定は一覧の出力と共有する。
+const executionSummary=rows=>{
+  const states=[...new Set(rows.filter(r=>r.linked).map(r=>r.result))];
+  return states.length===1?states[0]:states.length?'結果混在':'';
+};
+const auditRow=r=>{
+  const text=[r.target,r.expectation||r.statement].filter(Boolean).join('　');
+  const result=r.linked?`・実行 ${esc(r.result)}`:'';
+  return `<li><p><button type="button" class="idref" data-crit="${esc(r.id)}">${esc(r.ref)}</button>　${esc(r.registration)}${result}</p>
+    <p class="note">${esc(text)}${r.reason?`　${esc(r.reason)}`:''}</p></li>`;
+};
+const auditPanel=()=>{
+  if(!D.audit)return '';
+  const {rows,documents,features,revision,unitReport,verification}=D.audit;
+  const sources=[unitReport,verification].filter(Boolean).join('・')||'指定なし';
+  const docs=documents.filter(d=>d.state.startsWith('未点検'));
+  const changes=rows.filter(r=>r.review);
+  const groups=features.map(f=>{
+    const items=rows.filter(r=>r.feature===f.feature);
+    const targets=new Map();
+    for(const item of items){
+      const group=item.target??item.file;
+      if(!targets.has(group))targets.set(group,[]);
+      targets.get(group).push(item);
+    }
+    const sections=[...targets].map(([key,group])=>`<details><summary>${esc(key)}（${group.length}件）</summary><ul class="judged">${group.map(auditRow).join('')}</ul></details>`).join('');
+    return `<details><summary>${esc(f.feature)}　${f.documents}文書・${f.requirements}要件・不足 ${f.missing}・要レビュー ${f.review}</summary>${sections}</details>`;
+  }).join('');
+  return `<section class="scn"><h3>一括点検</h3>
+    <p class="note">比較元 ${esc(revision.slice(0,10))}　実行記録 ${esc(sources)}。テストの有無は台帳の対応、実行結果は指定した記録の判定です。</p>
+    <details><summary>期待結果の変更をレビュー（${changes.length}件）</summary><ul class="judged">${changes.map(auditRow).join('')}</ul></details>
+    <details><summary>未点検の旧形式（${docs.length}文書）</summary>${docs.map(d=>`<button type="button" class="row" data-doc="${esc(d.file)}">${esc(d.title)}</button>`).join('')}</details>
+    <details><summary>機能別の点検一覧（${documents.length}文書）</summary>${groups}</details></section>`;
+};
+const reviewDetail=id=>{
+  const changed=(ix.audit[id]??[]).filter(r=>r.review);
+  if(!changed.length)return '';
+  return `<h4>要レビュー（比較元 ${esc(D.audit.revision.slice(0,10))}）</h4>${changed.map(r=>{
+    const tests=r.tests.map(t=>{
+      const where=(t.locations??[]).map(p=>`<li>${esc(p.title)}　${esc(p.file)}:${p.line}</li>`).join('');
+      return `<li>${esc(t.test)}　${esc(t.file)}${t.line?`:${t.line}`:''}　実行 ${esc(t.result)}${where?`<ul>${where}</ul>`:''}</li>`;
+    }).join('');
+    return `<p class="note">${esc(r.ref)}　${esc(r.target??'')}</p>
+    <dl class="kv"><dt>変更前</dt><dd>${esc(r.review.before)}</dd><dt>変更後</dt><dd>${esc(r.review.after)}</dd></dl>
+    <p class="note">${esc(r.review.focus)}</p><ul>${tests||'<li>対応テストなし</li>'}</ul>`;
+  }).join('')}`;
+};
+
 const stateOf=id=>D.coverage.states[id]??'none';
 const idRef=id=>`<button type="button" class="idref" data-crit="${esc(id)}"><code>${esc(id)}</code></button>`;
 
@@ -340,12 +393,16 @@ const ICON={
   pending:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/></svg>',
   gap:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 12h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 11.6v.9" stroke="currentColor" stroke-width="1.8"/></svg>'};
 const linkCount=id=>{
-  if(ix.crit[id]?.scope){const n=state=>(ix.commonByCrit[id]??[]).filter(r=>r.state===state).length;return `入口 確認済み ${n('verified')}・不足 ${n('pending')+n('undecided')}`}
+  if(ix.crit[id]?.scope){const n=state=>(ix.commonByCrit[id]??[]).filter(r=>r.state===state).length;return `入口 テストあり ${n('verified')}・不足 ${n('pending')+n('undecided')}`}
   const t=(D.testsByCriteria[id]??[]).length,c=(ix.casesByCrit[id]??[]).length;return t||c?`テスト ${t}・case ${c}`:'結び付きなし'};
 // テストの状態。detail のときは結び付きの数も添え、押すと右の欄を開くボタンにする
 const testBadge=(id,detail)=>{const s=stateOf(id);
   if(s==='none')return detail&&linkCount(id)!=='結び付きなし'?`<button type="button" class="lk" data-crit="${esc(id)}">${linkCount(id)}</button>`:'';
-  const body=`${ICON[s]}${TEST_LABEL[s]}${detail?`：${linkCount(id)}`:''}`;
+  const checks=D.coverage.conditionChecks?.[id]??[], done=checks.filter(q=>q.verified).length;
+  const summary=checks.length&&s!=='gap'&&s!=='none'?`テストあり ${done}/${checks.length}`:TEST_LABEL[s];
+  const result=executionSummary(ix.audit[id]??[]);
+  const review=ix.audit[id]?.some(r=>r.review)?'・要レビュー':'';
+  const body=`${ICON[s]}${summary}${review}${result?`・実行 ${esc(result)}`: ''}${detail&&!checks.length?`：${linkCount(id)}`:''}`;
   return detail?`<button type="button" class="badge t2 b-${s}" data-crit="${esc(id)}">${body}</button>`:`<span class="badge t2 b-${s}">${body}</span>`};
 // active・accepted は既定なので出さず、それ以外の状態だけを札にする
 const STATUS_LABEL={planned:'後回し（planned）',retired:'廃止（retired）',superseded:'置き換え済み',rejected:'不採用（rejected）'};
@@ -528,7 +585,7 @@ const renderFeat=()=>{
    <div class="sbar" role="img" aria-label="結び付け ${pct}%"><i style="width:${pct}%"></i></div>
    <div class="t2 sub2">不足 ${fc.pending}・食い違い ${fc.gap}${fc.gap?'（品質ゲートで止まるはずなので台帳を更新してください）':''}</div>`:'<p class="t3">この機能の文書はすべて旧形式で、criteria のブロックがありません。</p>'}
    <h3>文書ごとの件数</h3>
-   <div class="tw"><table class="tbl"><thead><tr><th>文書</th><th>active</th><th>結び付け済み</th><th>不足</th><th>食い違い</th><th>Issue</th></tr></thead><tbody>
+   <div class="tw"><table class="tbl"><thead><tr><th>文書</th><th>active</th><th>テストあり</th><th>不足</th><th>食い違い</th><th>Issue</th></tr></thead><tbody>
    ${f.docs.map(x=>{const d=ix.doc[x],c=D.coverage.byDoc[x];return `<tr><td><button type="button" class="idref" data-doc="${esc(x)}">${esc(docName(d))}</button>${d.format==='old'?' <span class="t4">旧形式</span>':''}</td>${countCells(c)}${num((D.issuesByDoc[x]??[]).length)}</tr>`}).join('')}
    <tr class="total"><td>合計</td>${countCells(fc)}${num(docIssues.length)}</tr></tbody></table></div>
    ${fc.active?`<div class="links"><button type="button" class="lk strong" data-listfeat="${esc(f.id)}">この機能の criteria を一覧で絞り込む</button></div>`:''}
@@ -553,9 +610,10 @@ const renderListView=()=>{
   const totals=D.features.filter(f=>D.coverage.byFeature[f.id].active);
   const opts=(vals,lab)=>[['all','すべて'],...vals.map(v=>[v,lab?.[v]??v])];
   $('#main').innerHTML=`<header class="dochead"><h2>criteria の一覧</h2><div class="metas"><span>全文書の criteria ${all.length} 件</span><span>テストの状態は品質ゲートと同じ読み方（criteria-pending/ と、テストの meta.criteria・台帳の case の satisfies）</span></div></header>
+  ${auditPanel()}
   <div class="scn">
    <h3>機能・文書ごとの件数（active）</h3>
-   <div class="tw"><table class="tbl"><thead><tr><th>機能・文書</th><th>active</th><th>結び付け済み</th><th>不足</th><th>食い違い</th></tr></thead><tbody>
+   <div class="tw"><table class="tbl"><thead><tr><th>機能・文書</th><th>active</th><th>テストあり</th><th>不足</th><th>食い違い</th></tr></thead><tbody>
    ${totals.map(f=>`<tr><td><button type="button" class="idref" data-listfeat="${esc(f.id)}"><strong>${esc(f.id)}</strong></button></td>${countCells(D.coverage.byFeature[f.id])}</tr>${f.docs.filter(x=>D.coverage.byDoc[x].active).map(x=>`<tr class="sub"><td><button type="button" class="idref" data-doc="${esc(x)}">${esc(docName(ix.doc[x]))}</button></td>${countCells(D.coverage.byDoc[x])}</tr>`).join('')}`).join('')}
    </tbody></table></div>
    ${D.coverage.uncounted.length?`<p class="note">結び付けはあるが品質ゲートが数えないもの（case が planned、invariant・authorization を integration 以外で確かめている）: ${D.coverage.uncounted.map(idRef).join(' ')}</p>`:''}
@@ -585,7 +643,7 @@ const renderListRows=()=>{
 };
 
 // ---- 本体: 台帳のシナリオ ----
-const caseRow=c=>`<button type="button" class="row" data-case="${esc(c.caseId)}"><span class="t">${esc(c.title)}</span><span class="s">${esc(c.caseId)}・${esc(c.layer)}・${esc(c.status)}・テスト ${c.tests.length}・入口 ${c.checks.length}</span></button>`;
+const caseRow=c=>`<button type="button" class="row" data-case="${esc(c.caseId)}"><span class="t">${esc(c.title)}</span><span class="s">${esc(c.caseId)}・${esc(c.layer)}・${esc(c.status)}・実行 ${esc(c.result??"記録なし")}・テスト ${c.tests.length}・入口 ${c.checks.length}</span></button>`;
 // case の状態: planned は後回し、implemented でテストが見つからないものは食い違いとして目立たせる
 const caseBadge=c=>c.status==='planned'?statusBadge('planned'):c.tests.length?`<span class="badge t2 b-linked">${ICON.linked}実装済み：テスト ${c.tests.length}</span>`:`<span class="badge t2 b-gap">${ICON.gap}テストが見つからない</span>`;
 const renderScn=()=>{
@@ -655,7 +713,7 @@ const splitBar=parts=>{
   const t=parts.reduce((sum,[,n])=>sum+n,0);if(!t)return '<p class="none">なし</p>';
   return `<div class="split"><div class="track" aria-hidden="true">${parts.filter(([,n])=>n).map(([l,n,c])=>`<i class="${c}" style="flex-grow:${n}" title="${esc(l)} ${n} 件（${pctText(n,t)}）"></i>`).join('')}</div>
   <ul>${parts.map(([l,n,c])=>`<li class="${c}"><span>${esc(l)}</span><b>${n} 件</b><span>${pctText(n,t)}</span></li>`).join('')}</ul></div>`};
-const coverageBars=c=>`<h4>テストとの結び付き（active な criteria ${c.active} 件）</h4>${splitBar([['結び付け済み',c.linked,'c-linked'],['不足',c.pending,'c-pending'],...(c.gap?[['食い違い',c.gap,'c-gap']]:[])])}
+const coverageBars=c=>`<h4>テストとの結び付き（active な criteria ${c.active} 件）</h4>${splitBar([['テストあり',c.linked,'c-linked'],['不足',c.pending,'c-pending'],...(c.gap?[['食い違い',c.gap,'c-gap']]:[])])}
   ${c.gap?`<p class="note"><span class="badge t2 b-gap">${ICON.gap}食い違い</span> は active なのに、テストにも不足（criteria-pending/）にも無い criteria です。品質ゲートで止まるはずなので、台帳を更新してください。</p>`:''}`;
 const summary=()=>{
   if(S.view==='ledger'){
@@ -680,25 +738,35 @@ const summary=()=>{
   const notActive=d.criteria.filter(x=>x.status!=='active').length;
   const c=D.coverage.byDoc[d.file];
   return `<h3>この文書のまとめ</h3>${coverageBars(c)}
-   ${c.pending?`<p class="note">不足の ${c.pending} 件は、テストや case から ID で指されていません（結び方は docs/testing/e2e-ledger-howto.md の「criteria とテストを結ぶ」）。</p>`:''}
+   ${c.pending?`<p class="note">不足の ${c.pending} 件は、必要な条件の一部または全部にテストの結び付きがありません（結び方は docs/testing/e2e-ledger-howto.md の「criteria とテストを結ぶ」）。</p>`:''}
    <h4>criteria の種類（${d.criteria.length} 件${notActive?`。active でない ${notActive} 件を含む`:''}）</h4>${splitBar(KINDS.map(k=>[k,d.criteria.filter(x=>x.kind===k).length,`c-${k}`]).filter(([,n])=>n))}
    ${d.decisions.length?`<p class="t3">このほかに、決定事項（decisions）が ${d.decisions.length} 件あります。</p>`:''}
    <h4>この文書を指している Issue</h4>${noIssueNote()}<p class="note">本文に文書のファイル名を書いた Issue です。</p>${issueRows(docIssues)}`;
 };
-const testRow=t=>`<button type="button" class="row" data-test="${esc(t.file)}|${t.line}"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.layer)}・${esc(t.file)}:${t.line}</span></button>`;
+const testRow=t=>`<button type="button" class="row" data-test="${esc(t.file)}|${t.line}"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.layer)}・${esc(t.file)}:${t.line}${t.result?`・実行 ${esc(t.result)}`:""}</span></button>`;
 const targetRow=(id,aspect)=>{const t=D.targets[id]??{label:id};return `<button type="button" class="row" data-target="${esc(id)}"><span class="t">${esc(t.label)}${aspect?`（${esc(aspect)}）`:''}</span><span class="s">${esc(t.file??'')}${t.line?`:${t.line}`:''}</span></button>`};
-const critRow=x=>`<button type="button" class="row" data-crit="${esc(x)}"><span class="t">${esc(ix.crit[x]?.statement??ix.crit[x]?.decision??x)}</span><span class="s">${esc(x)}</span></button>`;
+const critRow=ref=>{const x=ref.split('#')[0];return `<button type="button" class="row" data-crit="${esc(x)}"><span class="t">${esc(ix.crit[x]?.statement??ix.crit[x]?.decision??x)}</span><span class="s">${esc(ref)}</span></button>`};
 
 // 共通要件の判定1件。証拠の case と test は、押すとその詳細へ移る
-const commonState={verified:'確認済み',pending:'不足',undecided:'未判定','not-applicable':'非適用'};
+const commonState={verified:'テストあり',pending:'不足',undecided:'未判定','not-applicable':'非適用'};
 const evidenceRow=e=>e.unit?(D.testsByEvidence[e.unit]??[]).map(testRow).join(''):ix.case[e.case]?`<p class="note">実行条件: ${esc(e.variants.join('、'))}</p>${caseRow(ix.case[e.case])}`:'';
+const commonExecution=(r,x)=>{
+  const row=ix.audit[r.id]?.find(a=>a.target===r.target&&a.ref===`${r.id}#${x.id}`);
+  return row?.linked?`・実行 ${esc(row.result)}`:''};
 const commonDetail=r=>r.notApplicable?`<p class="note">${esc(r.notApplicable.reason)}（${esc(r.notApplicable.reference)}）</p>`
-  :r.conditions.map(x=>`<p class="note">${x.verified?'確認済み':'不足'}：${esc(x.expectation)}</p>${x.evidence.map(evidenceRow).join('')}`).join('');
+  :r.conditions.map(x=>`<p class="note">${x.verified?'テストあり':'不足'}${commonExecution(r,x)}：${esc(x.expectation)}</p>${x.evidence.map(evidenceRow).join('')}`).join('');
 // 条件の無い入口が並ぶことが多いので、説明は1件ごとに出さず、先頭に1回だけ出す
 const commonNote={pending:'条件が書かれていない入口は、当てはまるが、確かめる条件をまだ決めていないものです。',undecided:'当てはまるかを、まだ判定していない入口です。'};
 const commonGroups=(rows,head)=>Object.entries(commonState).map(([state,label])=>{const hit=rows.filter(r=>r.state===state);
   return hit.length?`<details><summary>${label}（${hit.length}）</summary>${commonNote[state]&&hit.some(r=>!r.conditions.length)?`<p class="note">${commonNote[state]}</p>`:''}<ul class="judged">${hit.map(r=>`<li>${head(r)}${commonDetail(r)}</li>`).join('')}</ul></details>`:''}).join('');
 
+const conditionDetail=q=>{
+  const row=ix.audit[q.ref.split('#')[0]]?.find(r=>r.ref===q.ref);
+  const label=q.verified?'テストあり':'不足';
+  const reason=!q.verified&&q.reason?`<p class="note">${esc(q.reason)}</p>`:'';
+  const tests=(D.testsByCriteria[q.ref]??[]).map(testRow).join('');
+  const cases=(ix.casesByCrit[q.ref]??[]).map(caseRow).join('');
+  return `<p class="note"><strong>${label}</strong>${row?.linked?`・実行 ${esc(row.result)}`: ''}　<code>${esc(q.ref.split('#')[1])}</code>　${esc(q.expectation)}</p>${reason}${tests}${cases}`};
 const views={
   crit(id){const c=ix.crit[id];if(!c)return '<p>見つかりません</p>';
     const issues=D.issuesByCriterion[id]??[];
@@ -708,12 +776,14 @@ const views={
       return `<h3>${esc(c.decision)}</h3>${stateRow([changeBadgeOf(id),c.supersededBy?`<span class="badge t2 b-sup">置き換え済み</span>`:statusBadge(c.status)])}<div class="meta t4"><code>${esc(id)}</code><span>${esc(c.status==='accepted'?'採用中':c.status)}</span></div>${docLink}${changePart(id)}
       <dl class="kv"><dt>理由</dt><dd>${esc(c.reason)}</dd></dl>
       ${c.supersededBy?`<h4>置き換え先</h4>${critRow(c.supersededBy)}`:''}${L.replaces.length?`<h4>置き換え元</h4>${L.replaces.map(critRow).join('')}`:''}${L.retires.length?`<h4>やめた約束</h4>${L.retires.map(critRow).join('')}`:''}${issuePart}`}
-    const tests=D.testsByCriteria[id]??[],cases=ix.casesByCrit[id]??[],rel=related(id).filter(x=>!cases.includes(x));
+    const checks=D.coverage.conditionChecks?.[id]??[],refs=checks.length?checks.map(q=>q.ref):[id];
+    const tests=D.testsByCriteria[id]??[],cases=refs.flatMap(ref=>ix.casesByCrit[ref]??[]),rel=related(id).filter(x=>!cases.includes(x));
     const by=decisionLinksOf(id).retiredBy;
     return `<h3>${esc(c.statement)}</h3>${stateRow([changeBadgeOf(id),testBadge(id,false),statusBadge(c.status)])}<div class="meta t4"><code>${esc(id)}</code><span>${esc(c.kind)}</span>${c.section?`<span>${esc(c.section)}</span>`:''}</div>${docLink}${changePart(id)}
     ${c.status==='retired'?`<h4>置き換えた判断（文にこの ID を書いたもの）</h4>${by.map(critRow).join('')||'<p class="note">見つかりません</p>'}`:''}
+    ${reviewDetail(id)}
     ${issuePart}
-    ${c.scope?`<h4>入口ごとの判定</h4>${commonGroups(ix.commonByCrit[id]??[],r=>targetRow(r.target))||'<p class="none">なし</p>'}`:`<h4>結び付いたテスト（ID で指しているもの）</h4>${tests.map(testRow).join('')||'<p class="none">なし</p>'}
+    ${c.scope?`<h4>入口ごとの判定</h4>${commonGroups(ix.commonByCrit[id]??[],r=>targetRow(r.target))||'<p class="none">なし</p>'}`:checks.length?`<h4>条件ごとのテスト</h4>${checks.map(conditionDetail).join('')}`:`<h4>結び付いたテスト（ID で指しているもの）</h4>${tests.map(testRow).join('')||'<p class="none">なし</p>'}
     <h4>結び付いた case（satisfies）</h4>${cases.map(caseRow).join('')||'<p class="none">なし</p>'}`}
     <h4>同じ機能の台帳（推定・${rel.length}件）</h4><p class="note">機能名「${esc(feat(id))}」がシナリオ・case・テストのパスに含まれるものです。この条件を確かめているとは限りません。</p>${rel.map(caseRow).join('')}`},
   issue(n){const i=D.issues[n];if(!i)return '<p>見つかりません</p>';

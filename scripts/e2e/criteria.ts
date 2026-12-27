@@ -28,6 +28,7 @@ const HEADINGS = [
   '未決定事項',
 ];
 const SEGMENT = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const CONDITION_ID = new RegExp(`^${SEGMENT}$`);
 
 /** 要件定義書 requirements-{名前}.md の名前。ID の規則と、文書ごとの台帳のファイル名に使う。 */
 export const requirementsNameOf = (file: string) =>
@@ -40,7 +41,12 @@ export const requirementsNameOf = (file: string) =>
 export const requiresIntegration = ({ kind }: { kind: string }) =>
   kind === 'invariant' || kind === 'authorization';
 
-export const CRITERIA_ID = new RegExp(`^${SEGMENT}(?:\\.${SEGMENT}){2,3}$`);
+const CRITERIA_PATTERN = `^${SEGMENT}(?:\\.${SEGMENT}){2,3}`;
+export const CRITERIA_ID = new RegExp(`${CRITERIA_PATTERN}$`);
+/** テストと不足一覧から条件を指す参照。要件自体の ID に # は使わない。 */
+export const CRITERIA_REFERENCE = new RegExp(
+  `${CRITERIA_PATTERN}(?:#${SEGMENT})?$`,
+);
 
 const DECISION_ID = new RegExp(`^${SEGMENT}\\.decision\\.${SEGMENT}$`);
 // 「不適切」は確かめ方の決まらない言葉に含めない。
@@ -63,6 +69,22 @@ const criteriaSchema = z.strictObject({
   kind: z.enum(['behavior', 'invariant', 'authorization', 'constraint']),
   status: z.enum(['active', 'planned', 'retired']),
   statement: nonBlank,
+  conditions: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(CONDITION_ID),
+        expectation: nonBlank,
+        reason: nonBlank.optional(),
+      }),
+    )
+    .min(2)
+    .refine(
+      (items) =>
+        new Set(items.map((item) => item.id)).size === items.length &&
+        new Set(items.map((item) => item.expectation.trim())).size ===
+          items.length,
+    )
+    .optional(),
   scope: z
     .array(criterionScopeSchema)
     .min(1)
@@ -220,6 +242,14 @@ const checkCriterion = (
   if (invalidFields.has('status'))
     at(
       `status が ${criteriaSchema.shape.status.options.join(' | ')} のどれでもない: ${describeValue(value.status)}`,
+    );
+  if (invalidFields.has('conditions'))
+    at(
+      'conditions は2件以上必要です。id は英小文字・数字・ハイフン、expectation は空でない文にし、それぞれ重複を避けてください（reason は任意）',
+    );
+  if (!isNil(value.conditions) && !isNil(value.scope))
+    at(
+      'scope と conditions は併用できない。共通要件の条件は入口ごとの台帳に書く',
     );
   if (invalidFields.has('scope'))
     at(
