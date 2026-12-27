@@ -783,6 +783,20 @@ describe('おすすめ候補の並び', () => {
       await open({ minPlaytime: null, submissions });
       expect(combos()).toContain(`${c} + ${d}`);
 
+      // 1時間ずつの5件は、すべて足さないと5時間に届かない
+      await open({
+        minPlaytime: 300,
+        submissions: submittedByAll(
+          ['12-12T10:00', '12-12T11:00'],
+          ['12-12T12:00', '12-12T13:00'],
+          ['12-12T14:00', '12-12T15:00'],
+          ['12-12T16:00', '12-12T17:00'],
+          ['12-12T18:00', '12-12T19:00'],
+        ),
+      });
+      expect(candidateTimes()).toHaveLength(5);
+      expect(combos()).toEqual([]);
+
       // 前の条件が同じ2組を、次の条件だけで比べる
       const pairs = [
         {
@@ -920,6 +934,21 @@ describe('おすすめ候補の並び', () => {
       expect(candidate(early, morning)).toHaveTextContent('同日で完結');
       expect(candidate(early, morning, night)).toHaveTextContent('同日で完結');
       expect(candidate(night, midnight)).not.toHaveTextContent('同日で完結');
+
+      // 始まる日は同じでも、終わりが次の日になる
+      await open({
+        minPlaytime: null,
+        submissions: submittedByAll(
+          ['12-12T13:00', '12-12T15:00'],
+          ['12-12T22:00', '12-13T02:00'],
+        ),
+      });
+      expect(
+        candidate(
+          '12/12 (土) 13:00〜15:00',
+          '12/12 (土) 22:00〜12/13 (日) 02:00',
+        ),
+      ).not.toHaveTextContent('同日で完結');
     },
   );
 });
