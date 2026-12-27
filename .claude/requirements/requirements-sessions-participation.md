@@ -44,11 +44,23 @@
 - id: sessions.participation.access.reject-manager-only
   kind: authorization
   status: active
-  statement: 作成者でも GM でもない利用者が申請の拒否を実行すると拒否され、申請は申請中のまま残る
+  statement: 作成者でも GM でもない利用者が申請の拒否を実行すると、1件ずつでもまとめてでも拒否され、申請は申請中のまま残る
+  conditions:
+    - id: single
+      expectation: 申請を1件ずつ拒否しようとすると断られ、申請は申請中のまま残る
+    - id: bulk
+      expectation: 申請をまとめて拒否しようとすると断られ、申請は申請中のまま残る
 - id: sessions.participation.access.self-confirm-rejected
   kind: authorization
   status: active
-  statement: 申請者本人が DB を直接更新して自分の申請を確定にしようとすると拒否され、申請は申請中のまま残る
+  statement: 利用者が DB を直接呼んで、主催者の承認なしに自分の参加を確定にしようとすると拒否され、参加は変わらない
+  conditions:
+    - id: pending
+      expectation: 自分の申請を確定に変えようとすると拒否され、申請は申請中のまま残る
+    - id: withdrawn
+      expectation: 自分の辞退した参加を確定に戻そうとすると拒否され、参加は辞退済みのまま残る
+    - id: insert
+      expectation: 申請せずに、確定した参加を自分で作ろうとすると拒否され、参加は作られない
 - id: sessions.participation.access.withdraw-own-only
   kind: authorization
   status: active

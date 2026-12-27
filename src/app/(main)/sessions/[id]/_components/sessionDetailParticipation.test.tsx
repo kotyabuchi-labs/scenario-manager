@@ -236,6 +236,26 @@ describe('参加申請', () => {
       const undecided = await openApply(user);
       expect(within(undecided).queryByText(scenario.name)).toBeNull();
       expect(within(undecided).getByText('現3人 ・ 日程調整中')).toBeVisible();
+
+      await openAs(OUTSIDER_ID, {
+        schedulePhase: 'CONFIRMED',
+        scheduleTimeBlocks: [
+          {
+            gameScheduleTimeBlockId: 'block-1',
+            sessionId: createDetail().gameSessionId,
+            startAt: '2030-05-01T20:00:00+09:00',
+            endAt: '2030-05-01T23:00:00+09:00',
+            blockOrder: 1,
+            createdAt: '2026-03-10T10:00:00Z',
+            updatedAt: '2026-03-10T10:00:00Z',
+            createdBy: gm.userId,
+          },
+        ],
+      });
+      const scheduled = await openApply(user);
+      expect(
+        within(scheduled).getByText('現2人 ・ 5月1日（水）20:00〜23:00'),
+      ).toBeVisible();
     },
   );
 
