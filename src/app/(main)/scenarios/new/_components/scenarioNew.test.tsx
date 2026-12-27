@@ -685,37 +685,69 @@ describe('登録のときのログイン切れ', () => {
     signIn('viewer');
   });
 
-  it('上部の知らせの代わりにログインの案内を開き、ログインし直して画面を開くと入力が戻って登録できる', async () => {
-    const user = await openForm();
-    await fillRequired(user);
-    await user.type(textbox('作者名'), '灯台文庫');
+  const expireOnce = () =>
     getUser.mockResolvedValueOnce({
       data: { user: null },
       error: new AuthSessionMissingError(),
     });
-    await user.click(submit());
 
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(EXPIRED)).toBeVisible();
-    expect(screen.queryByText('ログインが必要です')).toBeNull();
+  it(
+    '上部の知らせの代わりにログインの案内を開いて入力を残し、ログインし直して画面を開くと入力が戻って登録できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt#scenario-new',
+          'common.login-expired.restore#scenario-new',
+          'common.login-expired.discard#scenario-new',
+        ],
+      },
+    },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      await user.type(textbox('作者名'), '灯台文庫');
+      const expectInput = () => {
+        expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+        expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+        expect(
+          within(handout()).getByRole('radio', { name: '秘匿' }),
+        ).toBeChecked();
+        expect(textbox('作者名')).toHaveValue('灯台文庫');
+      };
+      expireOnce();
+      await user.click(submit());
 
-    cleanup();
-    await openForm();
-    expect(await screen.findByText(RESTORED)).toBeVisible();
-    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
-    expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
-    expect(
-      within(handout()).getByRole('radio', { name: '秘匿' }),
-    ).toBeChecked();
-    expect(textbox('作者名')).toHaveValue('灯台文庫');
-    await user.click(submit());
-    await waitFor(() => expect(push).toHaveBeenCalled());
-    expect(adapter.createScenario).toHaveBeenCalledTimes(1);
-  });
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(EXPIRED)).toBeVisible();
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+      await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expectInput();
+
+      cleanup();
+      await openForm();
+      expect(await screen.findByText(RESTORED)).toBeVisible();
+      expectInput();
+
+      // もう一度切れても、同じ画面のままログインし直して登録できれば、残した入力は消える
+      expireOnce();
+      await user.click(submit());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await user.click(submit());
+      await waitFor(() => expect(push).toHaveBeenCalled());
+      expect(adapter.createScenario).toHaveBeenCalledTimes(1);
+      expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openForm();
+      expect(textbox('シナリオ名')).toHaveValue('');
+    },
+  );
 
   it(
     '画像を選んでいたときは、画像をもう一度選ぶよう知らせる',
-    { meta: { criteria: ['common.login-expired.image-note'] } },
+    { meta: { criteria: ['common.login-expired.image-note#scenario-image'] } },
     async () => {
       const fetchSpy = vi
         .spyOn(globalThis, 'fetch')
@@ -742,10 +774,7 @@ describe('登録のときのログイン切れ', () => {
   it('ほかの人がログインしたときは、入力を戻さない', async () => {
     const user = await openForm();
     await fillRequired(user);
-    getUser.mockResolvedValueOnce({
-      data: { user: null },
-      error: new AuthSessionMissingError(),
-    });
+    expireOnce();
     await user.click(submit());
     await screen.findByRole('dialog');
 

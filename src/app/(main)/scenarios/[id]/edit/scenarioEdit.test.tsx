@@ -643,28 +643,84 @@ describe('保存できないとき', () => {
     },
   );
 
-  it('ログインが切れると案内を開き、ログインし直して同じ画面を開くと入力が戻る。画像は今のものを出す', async () => {
-    serve({ scenarioImageUrl: IMAGE_URL });
-    const { user } = await openPage();
-    await user.type(textbox('シナリオ名'), 'の直し');
-    failViewerOnce('unauthenticated');
-    await user.click(save());
-    expect(
-      within(await screen.findByRole('dialog')).getByText(
-        /^ログインが切れたため、シナリオを更新できませんでした。/,
-      ),
-    ).toBeVisible();
+  it(
+    'ログインが切れると案内を開いて入力を残し、ログインし直して同じ画面を開くと入力が戻って保存できる。画像は今のものを出す',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt#scenario-edit',
+          'common.login-expired.restore#scenario-edit',
+          'common.login-expired.discard#scenario-edit',
+        ],
+      },
+    },
+    async () => {
+      serve({ scenarioImageUrl: IMAGE_URL });
+      const { user } = await openPage();
+      await user.type(textbox('シナリオ名'), 'の直し');
+      failViewerOnce('unauthenticated');
+      await user.click(save());
+      const dialog = await screen.findByRole('dialog');
+      expect(
+        within(dialog).getByText(
+          'ログインが切れたため、シナリオを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+        ),
+      ).toBeVisible();
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+      await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
 
-    cleanup();
-    const replaced = 'https://example.com/replaced.png';
-    serve({ scenarioImageUrl: replaced });
-    await openPage();
-    expect(
-      await screen.findByText('ログインの前に入力していた内容を戻しました'),
-    ).toBeVisible();
-    expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
-    expect(
-      screen.getByRole('img', { name: 'サムネイル画像のプレビュー' }),
-    ).toHaveAttribute('src', replaced);
-  });
+      cleanup();
+      const replaced = 'https://example.com/replaced.png';
+      serve({ scenarioImageUrl: replaced });
+      await openPage();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
+      expect(
+        screen.getByRole('img', { name: 'サムネイル画像のプレビュー' }),
+      ).toHaveAttribute('src', replaced);
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      failViewerOnce('unauthenticated');
+      await user.click(save());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await user.click(save());
+      await waitFor(() => expect(push).toHaveBeenCalled());
+      expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openPage();
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前');
+    },
+  );
+
+  it(
+    '新しい画像を選んでいてログインが切れたら、入力を戻したときに、画像をもう一度選ぶよう知らせる',
+    {
+      meta: {
+        criteria: ['common.login-expired.image-note#scenario-edit-image'],
+      },
+    },
+    async () => {
+      mockUpload(
+        Response.json({ error: 'ログインが必要です' }, { status: 401 }),
+      );
+      const { user } = await openPage();
+      await chooseImage(user);
+      await user.click(save());
+      await screen.findByText(/^ログインが切れたため/);
+
+      cleanup();
+      await openPage();
+      expect(
+        await screen.findByText(
+          'ログインの前に入力していた内容を戻しました。画像は、もう一度選んでください',
+        ),
+      ).toBeVisible();
+    },
+  );
 });

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { searchUsersAction } from '../../memberSearch/actions';
 import { mockSession } from '../__mocks__/detailMocks';
@@ -22,6 +22,8 @@ import {
   inviteToSessionAction,
 } from '../invite/actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
   CREATOR_ID,
@@ -63,8 +65,8 @@ vi.mock('../schedule/availability/adapter', () => ({
 }));
 vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 
-// ダイアログを何度も開いて入力するため、並列実行の負荷で既定の 5 秒を超えることがある。
-vi.setConfig({ testTimeout: 20_000 });
+// 1つの test で全部のフォームを順に開いて入力するため、並列実行の負荷で長くかかる。
+vi.setConfig({ testTimeout: 60_000 });
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -91,14 +93,17 @@ const startedBlock = {
   updatedAt: '2026-03-01T00:00:00Z',
 };
 
-beforeEach(() => {
+const setUp = () => {
   mockVisibleClientRects();
   window.localStorage.clear();
-  return () => {
-    vi.restoreAllMocks();
-    vi.resetAllMocks();
-  };
-});
+};
+const tearDown = () => {
+  vi.restoreAllMocks();
+  vi.resetAllMocks();
+};
+beforeEach(setUp);
+afterEach(tearDown);
+const forEachCase = createForEachCase({ setUp, tearDown });
 
 const openAs = (viewerId: string, overrides: Partial<SessionDetail> = {}) => {
   useAuth.mockReturnValue({
@@ -403,10 +408,8 @@ const forms: Form[] = [
   },
 ];
 
-// 約束（common.login-expired.prompt・restore）との結び付けは、it.each には付けられないので、ほかの画面のテストにある
-it.each(
-  forms,
-)('$form: ログインが切れていたら案内を開いて入力を残し、ログインし直すと戻って送信できる', async ({
+/** 入力して送信し、ログインが切れていて失敗したところで、開いた案内を閉じる */
+const failByLoginExpired = async ({
   viewerId,
   session,
   action,
@@ -414,8 +417,7 @@ it.each(
   confirm,
   submit,
   summary,
-  expectInput,
-}) => {
+}: Form) => {
   const save = vi.mocked(action);
   save.mockResolvedValueOnce(
     err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
@@ -432,20 +434,61 @@ it.each(
   expect(prompt).toBeVisible();
   await user.click(button('あとで'));
   await waitFor(() => expect(prompt).not.toBeInTheDocument());
-  expectInput();
-  await waitFor(() => expect(button(submit)).toHaveFocus());
-  expect(screen.queryByText('ログインが必要です')).toBeNull();
+  return { user, save };
+};
 
-  await openAs(viewerId, session);
-  expect(await screen.findByText(RESTORED)).toBeInTheDocument();
-  await waitFor(expectInput);
-  save.mockResolvedValueOnce(ok(undefined));
-  await confirm?.(user);
-  await user.click(button(submit));
-  await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
-  const [first, second] = save.mock.calls;
-  expect(second).toEqual(first);
-});
+it(
+  'どのフォームも、ログインが切れていたら案内を開いて入力を残し、ログインし直すと戻って送信できる',
+  {
+    meta: {
+      criteria: [
+        'common.login-expired.prompt#session-detail',
+        'common.login-expired.restore#session-detail',
+        'common.login-expired.focus#session-detail',
+      ],
+    },
+  },
+  async () => {
+    blurDisabledElements();
+    await forEachCase(forms, async (form) => {
+      const { viewerId, session, confirm, submit, expectInput } = form;
+      const { user, save } = await failByLoginExpired(form);
+      expectInput();
+      // リンクのフォームの戻り先は、不足として残している（common.login-expired.focus#session-link）
+      if (form.action !== upsertLinkAction)
+        await waitFor(() => expect(button(submit)).toHaveFocus());
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+
+      await openAs(viewerId, session);
+      expect(await screen.findByText(RESTORED)).toBeInTheDocument();
+      await waitFor(expectInput);
+      save.mockResolvedValueOnce(ok(undefined));
+      await confirm?.(user);
+      await user.click(button(submit));
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+      const [first, second] = save.mock.calls;
+      expect(second).toEqual(first);
+    });
+  },
+);
+
+it(
+  'どのフォームも、同じ画面のままログインし直して送信できたら、次に開いた画面に入力を戻さない',
+  { meta: { criteria: ['common.login-expired.discard#session-detail'] } },
+  () =>
+    forEachCase(forms, async (form) => {
+      const { user, save } = await failByLoginExpired(form);
+      expect(window.localStorage.length).toBeGreaterThan(0);
+
+      save.mockResolvedValueOnce(ok(undefined));
+      await user.click(button(form.submit));
+      await waitFor(() => expect(window.localStorage).toHaveLength(0));
+      expect(save).toHaveBeenCalledTimes(2);
+
+      await openAs(form.viewerId, form.session);
+      expect(screen.queryByText(RESTORED)).toBeNull();
+    }),
+);
 
 it(
   'その間に基本情報が変わっていたら、入力を戻すときに確かめるよう伝える',

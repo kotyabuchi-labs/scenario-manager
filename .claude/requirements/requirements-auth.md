@@ -24,10 +24,20 @@
   kind: authorization
   status: active
   statement: 未ログインの呼び出しでDM通知の設定を変更しようとしても拒否され、どの利用者の設定も回答日時も変わらない
+  conditions:
+    - id: settings
+      expectation: 設定の「通知」の変更を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
+    - id: answer
+      expectation: ログイン時の確認への回答を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
 - id: auth.access.dm-own-only
   kind: authorization
   status: active
   statement: ログイン中の利用者が他人のDM通知の設定や回答日時を画面を通さずに変更しようとしても拒否され、他人の設定も回答日時も変わらない
+  conditions:
+    - id: settings
+      expectation: 設定の「通知」の変更に他人を指定しても、他人の設定も回答日時も変わらない
+    - id: answer
+      expectation: ログイン時の確認への回答に他人を指定しても、他人の設定も回答日時も変わらない
 - id: auth.access.guest-no-onboarding
   kind: behavior
   status: active
@@ -119,6 +129,13 @@
   kind: behavior
   status: active
   statement: ログイン前に開いていたアプリ内のページからDiscord認証を始めて成功すると、検索条件とフラグメントを含めて元のURLに戻る
+  conditions:
+    - id: header
+      expectation: ヘッダーかクイック操作のログインから始めると、検索条件とフラグメントを含めて元のURLに戻る
+    - id: scenarios-prompt
+      expectation: シナリオの一覧で出たログインの案内から始めると、検索条件と並び順を含めて元の一覧に戻る
+    - id: sessions-prompt
+      expectation: セッションの一覧で出たログインの案内から始めると、表示の種類や絞り込みを含めて元の一覧に戻る
 - id: auth.return.default-home
   kind: behavior
   status: active
@@ -146,6 +163,13 @@
   kind: behavior
   status: active
   statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーと利用規約のページを除く。[requirements-privacy.md](requirements-privacy.md) と [requirements-terms.md](requirements-terms.md) の 5.2）
+  conditions:
+    - id: return
+      expectation: 認証から元の画面に戻ると、プロフィール設定のダイアログが開く
+    - id: privacy
+      expectation: プライバシーポリシーのページでは、ダイアログを開かずに本文を読める
+    - id: terms
+      expectation: 利用規約のページでは、ダイアログを開かずに本文を読める
 - id: auth.signup.finish
   kind: behavior
   status: active

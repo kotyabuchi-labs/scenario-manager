@@ -116,7 +116,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["auth.access.dm-guest-denied"]
+        "satisfies": ["auth.access.dm-guest-denied#settings"]
       },
       {
         "caseId": "profile-dm-own-only",
@@ -147,7 +147,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["auth.access.dm-own-only"]
+        "satisfies": ["auth.access.dm-own-only#settings"]
       },
       {
         "caseId": "profile-dm-invalid",

@@ -701,7 +701,14 @@ describe('一覧のカードのお気に入り', () => {
 describe('一覧からのログイン', () => {
   it(
     '分類やカードのお気に入りの案内からログインすると、押す前の条件と並び順の一覧に戻る',
-    { meta: { criteria: ['scenarios.browse.access.login-returns-to-list'] } },
+    {
+      meta: {
+        criteria: [
+          'auth.return.original-page#scenarios-prompt',
+          'scenarios.browse.access.login-returns-to-list',
+        ],
+      },
+    },
     async () => {
       useAuth.mockReturnValue({
         user: null,
