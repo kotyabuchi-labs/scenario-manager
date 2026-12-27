@@ -100,7 +100,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 
 ### Step 4. 台帳を書く・結び付きを確かめる
 
-要件の期待結果を変えた場合は `pnpm req-viewer --base <比較元>` の「一覧 → 一括点検 → 期待結果の変更」を開く。対象の条件 ID と入口ごとに、変更前の期待結果なら落ちる assertion と実行した記録を照合する。対応テストがあっても実行記録がなければ「記録なし」と報告する。[実行記録を指定する方法](../../../docs/testing/e2e-ledger-howto.md#一括点検と期待結果の変更レビュー)
+要件の文を同じ ID のまま直した場合（statement、または条件の expectation）は `pnpm req-viewer --base <比較元>` の「一覧 → 一括点検 → 期待結果の変更」を開く。対象の条件 ID と入口ごとに、変更前の期待結果なら落ちる assertion と実行した記録を照合する。対応テストがあっても実行記録がなければ「記録なし」と報告する。約束の中身を変えた場合は、古い ID を `retired` にして新しい ID を足す（`tdd-workflow.md` の「criteria を変える」）ので、この一覧には出ない。古い ID を確かめていたテストを新しい約束に書き換えて結び直す。[実行記録を指定する方法](../../../docs/testing/e2e-ledger-howto.md#一括点検と期待結果の変更レビュー)
 
 unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。書いたら、その場で `pnpm typecheck` を流す。
 
