@@ -25,7 +25,7 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
 
 ## 大原則
 
-1. **1件の criteria に、受け入れテストを1本。** statement 全体を確かめるテストにする（一部だけを確かめるテストは受け入れテストにならない）。実装を進めるための単体テストは、内側の TDD で1本ずつ書く。受け入れテストは case の `satisfies` または test の options の `meta.criteria` に ID を書いて結ぶ。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)
+1. **通常要件は検証条件ごとに受け入れテストを結ぶ。** `conditions` があれば1条件ずつ expectation と statement の該当箇所を確かめ、`親ID#条件ID` を使う。条件を分けていない通常要件は statement 全体を1本で確かめる。実装を進めるための単体テストは、内側の TDD で1本ずつ書く。受け入れテストは case の `satisfies` または test の options の `meta.criteria` に ID を書いて結ぶ。[criteria とテストを結ぶ](../../../docs/testing/e2e-ledger-howto.md#criteria-とテストを結ぶ)
 2. **実装が壊れたら落ちるテストにする。** 自分で作ったスタブやモックの戻り値を確かめるだけのテストは書かない（実装後も成功し続け、何も保証しない）。対象の関数・部品は本物を import する。まだ無ければ、import できないこと自体が Red になる。
 3. **約束が観測できる一番下の層で確かめる。** 下の層で確かめられるものを E2E に上げない。逆に、DB の制約・RLS・権限は DB を通さないと確かめられないので、単体テストで代わりにしない。
 4. **台帳を通す。** 台帳の対象になる層（storybook・isolated・integration）のテストは、契約・case・tag を同じ変更で書く。新しいブラウザのテストを app の profile（`playwright.shared-seed.config.ts` の対象。`e2e/` と `e2e/auth/` のうち `isolated` 以外）に足さない。howto の手順1の5（app の test を case に結ぶ）は、既にある app の test を直すときだけに使う。
@@ -41,14 +41,14 @@ criteria を1件選ぶ → [/gen-test: 受け入れテスト（Red）] → 内�
    pnpm requirements:check ".claude/requirements/requirements-{機能}.md"
    ```
 
-2. その criteria が `status: active` であることを確かめる。`planned`・`retired` は書かない。
+2. `親ID#条件ID` が渡されたら親の criteria を読み、指定された条件を探す。親 ID だけで `conditions` があれば、不足している条件を1件ずつ扱う。その criteria が `status: active` であることを確かめる。`planned`・`retired` は書かない。
 3. ID を渡されず機能名だけのときは、active な criteria のうち受け入れテストが無いものを一覧にし、どれから始めるかを聞く（計画書の Batch に ID が書いてあれば、その順に従う）。
 4. 要件定義書が旧形式（criteria ブロックが無い）なら、テストを書かず、先に `/requirements` で書き直す（ID の無い約束には受け入れテストを結べない）。
-5. 既に受け入れテストにできるものがあるかを探す。statement 全体を確かめ、層の下限を満たす実行対象のテストがあれば再利用する。既に criteria に結ばれていれば報告し、結ばれていなければ Step 3・4 で結ぶ。
+5. 既に受け入れテストにできるものがあるかを探す。対象の条件全体（分けていなければ statement 全体）を確かめ、層の下限を満たす実行対象のテストがあれば再利用する。既に criteria に結ばれていれば報告し、結ばれていなければ Step 3・4 で結ぶ。
 
 ### Step 2. 層を決める
 
-criteria の kind から層を1つ決める。1つの層で確かめられない statement は、テンプレートの規則（1つの層で1回の観測）に反しているので、テストを書かずに `/requirements` で分ける。
+criteria の kind から層を1つ決める。観測する層・時点や適用する status が違う場合は、先に `/requirements` の Step 4 で別の criteria に分ける。同じ表示で確認できる通知の1行目と2行目は1件にまとめて両方を検証する。同じルールを別々の操作で確かめ、不足を個別に追う場合だけ `conditions` を使う。分け方を変えるときは先に `/requirements` で要件と台帳をそろえる。
 
 | 確かめたいこと | 層 | 置き場所 | 台帳 | 実行 |
 |---|---|---|---|---|
@@ -100,13 +100,15 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 
 ### Step 4. 台帳を書く・結び付きを確かめる
 
+要件の期待結果を変えた場合は `pnpm req-viewer --base <比較元>` の「一覧 → 一括点検 → 期待結果の変更」を開く。対象の条件 ID と入口ごとに、変更前の期待結果なら落ちる assertion と実行した記録を照合する。対応テストがあっても実行記録がなければ「記録なし」と報告する。[実行記録を指定する方法](../../../docs/testing/e2e-ledger-howto.md#一括点検と期待結果の変更レビュー)
+
 unit・unit-dom・component の受け入れテストは、`it` / `test` の options の `meta.criteria` に ID を書いて結ぶ（台帳は書かない）。書いたら、その場で `pnpm typecheck` を流す。
 
 `scope` 付きの共通要件は、`meta.criteria` や `satisfies` では結ばない。確かめる入口を1つ決め、`e2e/ledger/common-criteria/{機能}.json` のその入口に条件と証拠（case の variant か、テストの `meta.commonEvidence` の ID）を書く（[共通要件を入口ごとに確かめる](../../../docs/testing/e2e-ledger-howto.md#共通要件を入口ごとに確かめるcommon-criteria)）。
 
 新しい入口を足したときも、同じファイルにその入口の判定を書く。
 
-結ぶ前に、statement を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとに確かめている assertion を表にする。欠けた句があるテストは結ばず、足りない句のテストを足す（例: 「日本時間の同じ日付で1回」は、UTC の実装なら必ず落ちる時刻の組が要る）。
+結ぶ前に、対象の条件と statement の該当部分を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとに確かめている assertion を表にする。欠けた句があるテストは結ばず、足りない句のテストを足す（例: 「日本時間の同じ日付で1回」は、UTC の実装なら必ず落ちる時刻の組が要る）。
 
 storybook・isolated・統合では、`docs/testing/e2e-ledger-howto.md` の「手順1」に従う。
 
@@ -124,7 +126,7 @@ pnpm e2e:ledger:update
 pnpm e2e:ledger:check --base <比較元の SHA>
 ```
 
-結んだ ID が `e2e/ledger/criteria-pending/` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
+結んだ ID（分割時は `親ID#条件ID`）だけが `e2e/ledger/criteria-pending/` の不足から消えたことを確かめる。エラーコードの意味と直し方は howto の「エラーコード早見表」。
 
 ### Step 5. 失敗することを確かめる
 
