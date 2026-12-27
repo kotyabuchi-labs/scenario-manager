@@ -12,7 +12,7 @@ const meta = {
   component: SessionCompactRow,
   args: {
     session: createUpcomingSession({
-      scheduleDate: '2026-11-08T13:00:00',
+      scheduleDate: '2026-11-08T13:00:00+09:00',
       schedulePhase: 'CONFIRMED',
       sessionPhase: 'PREPARATION',
       myRole: 'PLAYER',
@@ -38,7 +38,7 @@ export const CalendarRow: Story = {
   args: {
     session: toCalendarSession(
       createMySession({
-        scheduleDate: '2026-11-08T13:00:00',
+        scheduleDate: '2026-11-08T13:00:00+09:00',
         schedulePhase: 'CONFIRMED',
         sessionPhase: 'PREPARATION',
         myRole: 'PLAYER',

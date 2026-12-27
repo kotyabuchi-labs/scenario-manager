@@ -10,7 +10,7 @@ import type { ComponentProps } from 'react';
 
 const selected = createUpcomingSession({
   sessionName: '星降る夜の約束',
-  scheduleDate: '2026-11-08T13:00:00',
+  scheduleDate: '2026-11-08T13:00:00+09:00',
   schedulePhase: 'CONFIRMED',
   sessionPhase: 'PREPARATION',
   myRole: 'PLAYER',

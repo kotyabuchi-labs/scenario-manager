@@ -442,6 +442,27 @@ describe('セッション一覧の取得契約', () => {
     });
   });
 
+  it('募集の開催日の範囲は、日本時間の日の始まりで区切る', async () => {
+    // 比べる値と同じ形にするため、DB の UTC の日時に Z を付けて置く
+    data.game_sessions = [
+      session('前日の終わり', 'RECRUITING', '2026-11-30T14:59:00.000Z'),
+      session('初日の0時', 'RECRUITING', '2026-11-30T15:00:00.000Z'),
+      session('最終日の終わり', 'RECRUITING', '2026-12-02T14:59:00.000Z'),
+      session('翌日の0時', 'RECRUITING', '2026-12-02T15:00:00.000Z'),
+    ];
+
+    const result = await searchPublicSessions({
+      dateFrom: new Date('2026-12-01T00:00:00Z'),
+      dateTo: new Date('2026-12-02T00:00:00Z'),
+    });
+
+    if (!result.success) throw result.error;
+    expect(result.data.sessions.map(({ sessionName }) => sessionName)).toEqual([
+      '初日の0時',
+      '最終日の終わり',
+    ]);
+  });
+
   it('募集のGMは確定済みのKEEPER参加者から判定する', async () => {
     data.game_sessions = [
       {
@@ -1336,6 +1357,22 @@ describe('セッション一覧の取得契約', () => {
         ['gt', 'end_at', '2026-10-25T15:00:00.000Z'],
       ]),
     );
+  });
+
+  it('確定枠の無い日程も、カレンダーの範囲を日本時間の日の始まりで区切る', async () => {
+    data.game_sessions = [
+      session('前日の終わり', 'RECRUITING', '2026-10-25T14:59:00.000Z', true),
+      session('初日の0時', 'RECRUITING', '2026-10-25T15:00:00.000Z', true),
+      session('最終日の終わり', 'RECRUITING', '2026-12-06T14:59:00.000Z', true),
+      session('翌日の0時', 'RECRUITING', '2026-12-06T15:00:00.000Z', true),
+    ];
+
+    const result = await getCalendarSessions('viewer', 2026, 11);
+
+    if (!result.success) throw result.error;
+    expect(
+      result.data.sessions.map(({ gameSessionId }) => gameSessionId).toSorted(),
+    ).toEqual(['初日の0時', '最終日の終わり']);
   });
 
   it('クエリ失敗を空一覧として扱わず、公開結果から内部の列を除く', async () => {

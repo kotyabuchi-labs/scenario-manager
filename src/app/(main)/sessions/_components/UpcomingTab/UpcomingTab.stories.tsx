@@ -12,11 +12,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
 
 const scheduled = [
-  createUpcomingSession({ scheduleDate: '2026-11-01T20:00:00' }),
+  createUpcomingSession({ scheduleDate: '2026-11-01T20:00:00+09:00' }),
   createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
     sessionName: '星降る夜の約束',
-    scheduleDate: '2026-11-03T21:00:00',
+    scheduleDate: '2026-11-03T21:00:00+09:00',
   }),
 ];
 const empty = { sessions: [], totalCount: 0 };

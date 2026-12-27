@@ -1,3 +1,4 @@
+import { isValid, min } from 'date-fns';
 import { isNil } from 'ramda';
 
 import { SESSION_VISIBILITY_NOTES } from '@/components/blocks/SessionVisibilityField';
@@ -6,10 +7,8 @@ import {
   SessionPhases,
   SessionVisibilities,
 } from '@/db/enum';
-import {
-  compareSessionSchedules,
-  toSessionSchedule,
-} from '@/lib/sessionSchedule';
+import { parseJstInput } from '@/lib/jstInput';
+import { getTokyoDate } from '@/lib/sessionSchedule';
 
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
 import type { UserSummary } from '../memberSearch/actions';
@@ -67,13 +66,14 @@ export const toRecruitmentPreview = (
   const seats = Math.max(0, values.recruitedPlayerCount || 0);
   const capacity = confirmedCount + seats;
 
-  const schedule =
-    values.scheduleType === 'specify'
-      ? ((values.scheduleCandidates ?? [])
-          .flatMap(({ from }) => toSessionSchedule([], from))
-          .sort(compareSessionSchedules)[0] ??
-        toSessionSchedule([], values.scheduledAt ?? null)[0])
-      : undefined;
+  // 入力の途中で日時として読めない候補は、日程に数えない。
+  const candidateStarts = (values.scheduleCandidates ?? [])
+    .map(({ from }) => parseJstInput(from))
+    .filter(isValid);
+  const startsAt =
+    candidateStarts.length > 0
+      ? min(candidateStarts)
+      : parseJstInput(values.scheduledAt ?? '');
 
   return {
     sessionName: values.sessionName.trim() || 'セッション名未入力',
@@ -87,7 +87,10 @@ export const toRecruitmentPreview = (
         : invitedKeeper.nickname,
     isKeeperUndecided: !isCreatorKeeper && isNil(invitedKeeperId),
     sessionPhase: SessionPhases.RECRUITING.value,
-    scheduleDate: schedule?.date ?? null,
+    scheduleDate:
+      values.scheduleType === 'specify' && isValid(startsAt)
+        ? getTokyoDate(startsAt)
+        : null,
     maxPlayer: capacity || null,
     remainingSeatCount: capacity ? seats : null,
     minPlaytime: scenario?.minPlaytime ?? null,

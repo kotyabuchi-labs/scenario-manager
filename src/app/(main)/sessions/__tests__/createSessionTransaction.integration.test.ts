@@ -8,6 +8,7 @@ import {
   sessionNotice,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { Database } from '@/db/types';
 import type { CreateSessionRpcArgs } from '../new/adapter';
@@ -91,13 +92,17 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
         async (fixture, evidence) => {
           const creator = fixture.actors['creator-only'].identity.appUserId;
           const player = fixture.actors['confirmed-player'].identity.appUserId;
-          const result = await callRpc(
-            fixture.actors['creator-only'],
-            rpcArguments(fixture, [
+          const result = await callRpc(fixture.actors['creator-only'], {
+            ...rpcArguments(fixture, [
               { userId: player, participantType: 'PLAYER' },
             ]),
-          );
+            p_scheduled_at: '2027-01-10T11:00:00.000Z',
+          });
           expect(result.error).toBeNull();
+          // DB に入れて読み直しても、日本時間の同じ時刻になる。
+          expect(
+            toSessionSchedule([], result.data?.[0]?.scheduled_at ?? null),
+          ).toMatchObject([{ date: '2027-01-10', startTime: '20:00' }]);
           expect(result.data).toEqual([
             expect.objectContaining({
               game_session_id: fixture.session.sessionId,

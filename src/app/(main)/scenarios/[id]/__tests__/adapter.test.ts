@@ -244,7 +244,7 @@ describe('Scenario Detail Adapter', () => {
         max_participant_count: 5,
         remaining_seat_count: 2,
         schedule_date: null,
-        scheduled_at: '2026-12-07T20:00:00',
+        scheduled_at: '2026-12-07T11:00:00',
       });
       recruitingSessionId = recruitingSession.game_session_id;
       createdSessionIds.push(recruitingSessionId);
@@ -265,8 +265,8 @@ describe('Scenario Detail Adapter', () => {
         visibility: 'FOLLOWERS_ONLY',
         max_participant_count: 0,
         remaining_seat_count: 0,
-        schedule_date: '2026-12-05T19:00:00',
-        scheduled_at: '2026-12-04T20:00:00',
+        schedule_date: '2026-12-05T10:00:00',
+        scheduled_at: '2026-12-04T11:00:00',
       });
       privateCompletedSessionId = privateCompletedSession.game_session_id;
       createdSessionIds.push(privateCompletedSessionId);
