@@ -160,12 +160,12 @@ export const evaluateCriteriaCoverage = (
   for (const link of [...caseLinks, ...testLinks.links]) {
     const parent = link.id.split('#')[0] ?? link.id;
     const covered = active.get(parent);
+    const at =
+      'caseId' in link
+        ? `${link.file}#${link.caseId} (satisfies)`
+        : location(link);
     if (isNil(covered)) {
       const entry = current.get(parent);
-      const at =
-        'caseId' in link
-          ? `${link.file}#${link.caseId} (satisfies)`
-          : location(link);
       const problem = isNil(entry)
         ? '要件定義書にありません'
         : ` ${entry.status} です`;
@@ -189,9 +189,7 @@ export const evaluateCriteriaCoverage = (
       issues.push({
         code: 'INVALID_CRITERIA_REFERENCE',
         subject: link.id,
-        message:
-          link.id +
-          ' は検証条件と一致しません。要件定義書の ID#条件を確認してください',
+        message: `${at}: ${link.id} は検証条件と一致しません。要件定義書の ID#条件を確認してください`,
       });
       continue;
     }
@@ -255,6 +253,16 @@ export const evaluateCriteriaCoverage = (
       if (isNil(previous) || previouslyPending.has(entry.id)) continue;
       // 初回の分割で、不足だった親の ID を条件別の不足へ引き継ぐ。
       if (isNil(previous.conditions) && previouslyPending.has(parent)) continue;
+      // 気づいた条件を足すのは、検査を厳しくする変更なので止めない。
+      // どの条件も確かめていなければ、親の後退なので止める。
+      const isNewCondition =
+        entry.id !== parent &&
+        !previous.conditions?.some(({ id }) => `${parent}#${id}` === entry.id);
+      if (
+        isNewCondition &&
+        active.get(parent)?.checks.some(({ verified }) => verified)
+      )
+        continue;
       issues.push({
         code: 'NEW_CRITERIA_PENDING',
         subject: entry.id,

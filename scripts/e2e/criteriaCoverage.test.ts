@@ -452,6 +452,7 @@ describe('通常要件の検証条件', () => {
   });
   it('一部不足のまま確認済みの条件が失われると止める', () => {
     const state = setup();
+    state.testLinks.links.push({ ...testLink, id: `${ID}#edit` });
     expect(check(state, [`${ID}#edit`]).issues).toContainEqual(
       expect.objectContaining({
         code: 'NEW_CRITERIA_PENDING',
@@ -471,14 +472,19 @@ describe('通常要件の検証条件', () => {
   it.each([
     ID,
     `${ID}#unknown`,
-  ])('親だけの参照や未定義条件を拒否する %s', (id) => {
+  ])('親だけの参照や未定義条件を、参照元の場所を付けて拒否する %s', (id) => {
     const state = setup();
     state.caseLinks.push({ ...caseLink, id });
-    expect(check(state, [ID]).issues).toContainEqual(
-      expect.objectContaining({
-        code: 'INVALID_CRITERIA_REFERENCE',
-        subject: id,
-      }),
+    state.testLinks.links.push({ ...testLink, id });
+    const invalid = check(state, [ID]).issues.filter(
+      ({ code }) => code === 'INVALID_CRITERIA_REFERENCE',
+    );
+    expect(invalid.map(({ subject }) => subject)).toEqual([id, id]);
+    expect(invalid[0]?.message).toContain(
+      `${caseLink.file}#${caseLink.caseId} (satisfies): ${id} は`,
+    );
+    expect(invalid[1]?.message).toContain(
+      `${testLink.file}:${testLink.line}: ${id} は`,
     );
   });
   it('必要な検証の層を条件ごとに守る', () => {
@@ -504,7 +510,36 @@ describe('通常要件の検証条件', () => {
     );
   });
 
-  it('分割しても検証済みの親を不足に戻せない', () => {
+  it('検証済みの親を分けると、1条件でも確かめていれば残りを不足として記録できる', () => {
+    const state = setup();
+    state.testLinks.links.push({ ...testLink, id: `${ID}#create` });
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: stateFor(criterionFixture()).requirements,
+      pending: pending(),
+    });
+    expect(result.issues).toEqual([]);
+    expect(result.pending).toEqual(pending(`${ID}#edit`));
+  });
+  it('分けたあとで気づいた条件は不足として足せるが、確認済みだった条件は不足に戻せない', () => {
+    const state = stateFor(
+      criterionFixture({
+        conditions: [
+          ...conditions,
+          { id: 'remove', expectation: '削除すると通知が届く' },
+        ],
+      }),
+    );
+    state.testLinks.links.push({ ...testLink, id: `${ID}#create` });
+    const result = evaluateCriteriaCoverage(state, {
+      requirements: setup().requirements,
+      pending: pending(),
+    });
+    expect(result.issues.map(({ code, subject }) => [code, subject])).toEqual([
+      ['NEW_CRITERIA_PENDING', `${ID}#edit`],
+    ]);
+    expect(result.pending).toEqual(pending(`${ID}#edit`, `${ID}#remove`));
+  });
+  it('どの条件も確かめていなければ、分割しても検証済みの親を不足に戻せない', () => {
     const state = setup();
     const result = evaluateCriteriaCoverage(state, {
       requirements: stateFor(criterionFixture()).requirements,
