@@ -23,6 +23,7 @@ import { Roles } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatCompactDateJst } from '@/lib/formatters';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 
 import type { CommentWithUser } from '../../interface';
 
@@ -167,7 +168,9 @@ export const CommentSection = ({
                         className={styles.commentCard_date}
                         dateTime={comment.createdAt}
                       >
-                        {formatCompactDateJst(comment.createdAt)}
+                        {formatCompactDateJst(
+                          withUtcOffsetFallback(comment.createdAt),
+                        )}
                       </time>
                     </div>
                     <p className={styles.commentCard_content}>

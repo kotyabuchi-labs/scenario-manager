@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { FeedbackDetailHeader } from './FeedbackDetailHeader';
@@ -76,5 +76,27 @@ describe('フィードバック詳細の見出し', () => {
       screen.getByText('1月1日'),
     );
     expect(screen.getByText('1月1日')).toHaveAttribute('datetime', updatedAt);
+  });
+
+  it('投稿日と最終更新は、DB の時差の無い日時を UTC として、日本時間の日付で出す', () => {
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    render(
+      <FeedbackDetailHeader
+        feedback={{
+          ...mockFeedbackDetail,
+          createdAt: '2025-11-17T16:11:00',
+          updatedAt: '2025-11-19T16:11:00',
+        }}
+        headingId="feedback-title"
+        isModerator={false}
+      />,
+    );
+
+    expect(screen.getByText('2025年11月18日')).toBeVisible();
+    expect(screen.getByText('2025年11月20日')).toBeVisible();
   });
 });

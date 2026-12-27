@@ -3,7 +3,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { fn } from 'storybook/test';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { recruitmentDetailPath } from '../../../__mocks__/RecruitmentsStoryFrame';
 import * as stories from './RecruitmentDetailContent.stories';
@@ -281,5 +281,20 @@ describe('募集詳細の本文', () => {
 
     expect(screen.getByText('日程未定')).toBeVisible();
     expect(screen.queryByText('14:00〜18:00')).not.toBeInTheDocument();
+  });
+
+  it('募集開始は、DB の時差の無い日時を UTC として、日本時間の日付で出す', () => {
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    render(
+      <Default
+        session={{ ...mockSession, createdAt: '2026-01-31T16:11:00' }}
+      />,
+    );
+
+    expect(screen.getByText('2月1日')).toBeVisible();
   });
 });
