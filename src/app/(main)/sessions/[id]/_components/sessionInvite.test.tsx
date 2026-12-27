@@ -14,6 +14,7 @@ import {
   applicant,
   CREATOR_ID,
   createDetail,
+  gm,
   holdResponse,
   MANAGERS,
   openAsManager,
@@ -209,6 +210,29 @@ describe('招待を送る', () => {
       }
     },
   );
+
+  it('GM に外された作成者は、GM がいる間は主催者でないので、選んで招待できる', async () => {
+    const user = userEvent.setup();
+    const creator = toSummary(CREATOR_ID, '作成者の人');
+    vi.mocked(getInviteCandidatesAction).mockResolvedValue(
+      ok({ following: [creator], invitedUserIds: [] }),
+    );
+    vi.mocked(inviteToSessionAction).mockResolvedValue(ok(1));
+    await openSessionDetail({
+      viewerId: gm.userId,
+      session: createDetail({ ...LINK_ONLY, managerIds: [gm.userId] }),
+    });
+    const dialog = await openInvite(user);
+    const checkbox = await option(dialog, /作成者の人/);
+    expect(checkbox).not.toHaveAccessibleName(/主催者/);
+    await user.click(checkbox);
+    await press(user, dialog, '1人に送る');
+    expect(await screen.findByText('1人に招待を送りました')).toBeVisible();
+    expect(inviteToSessionAction).toHaveBeenCalledExactlyOnceWith(
+      mockSession.gameSessionId,
+      { userIds: [CREATOR_ID] },
+    );
+  });
 
   it('検索し直しても選んだ人は残り、もう一度押すと外れる', async () => {
     const user = userEvent.setup();
