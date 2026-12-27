@@ -28,6 +28,7 @@ import ScenarioNewPage from '../page';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import { AuthPopupListener } from '@/app/(main)/_components/MainLayoutContent/AuthPopupListener';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
@@ -37,21 +38,21 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
 
-const { push, useAuth, getUser, maybeSingle, signInWithOAuth } = vi.hoisted(
-  () => ({
+const { push, refresh, useAuth, getUser, maybeSingle, signInWithOAuth } =
+  vi.hoisted(() => ({
     push: vi.fn(),
+    refresh: vi.fn(),
     useAuth: vi.fn(),
     getUser: vi.fn(),
     maybeSingle: vi.fn(),
     signInWithOAuth: vi.fn(),
-  }),
-);
+  }));
 vi.mock('../../adapter');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', async (importActual) => ({
   ...(await importActual<typeof import('next/navigation')>()),
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, refresh }),
 }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -107,6 +108,7 @@ const Providers = ({ children }: PropsWithChildren) => {
     <JotaiProvider>
       <QueryClientProvider client={createTestQueryClient()}>
         <SystemMessage />
+        <AuthPopupListener />
         <AuthPromptProvider>{children}</AuthPromptProvider>
       </QueryClientProvider>
     </JotaiProvider>
@@ -195,19 +197,36 @@ describe('ログインの案内', () => {
     },
   );
 
-  it('未ログインの案内からログインすると、戻り先に登録の画面を渡す', async () => {
-    window.history.replaceState(null, '', '/scenarios/new');
-    const user = await openAsGuest();
-    await user.click(
-      within(await screen.findByRole('dialog')).getByRole('button', {
-        name: 'Discordで続ける',
-      }),
-    );
-    expect(signInWithOAuth).toHaveBeenCalledTimes(1);
-    expect(window.sessionStorage.getItem(AUTH_RETURN_TO_KEY)).toBe(
-      '/scenarios/new',
-    );
-  });
+  it(
+    '未ログインの案内からログインすると、登録の画面に戻る',
+    { meta: { criteria: ['scenarios.new.access.guest-return-after-login'] } },
+    async () => {
+      window.history.replaceState(null, '', '/scenarios/new');
+      onTestFinished(() => window.history.replaceState(null, '', '/'));
+      const user = await openAsGuest();
+      await user.click(
+        within(await screen.findByRole('dialog')).getByRole('button', {
+          name: 'Discordで続ける',
+        }),
+      );
+      expect(signInWithOAuth).toHaveBeenCalledTimes(1);
+      expect(window.sessionStorage.getItem(AUTH_RETURN_TO_KEY)).toBe(
+        '/scenarios/new',
+      );
+
+      // ログインのポップアップから届く、成功の知らせ
+      const channel = new BroadcastChannel('auth');
+      channel.postMessage({
+        type: 'success',
+        redirectTo: '/home',
+        isNewUser: false,
+      });
+      channel.close();
+      await waitFor(() =>
+        expect(push).toHaveBeenCalledExactlyOnceWith('/scenarios/new'),
+      );
+    },
+  );
 });
 
 describe('読み込みの失敗', () => {

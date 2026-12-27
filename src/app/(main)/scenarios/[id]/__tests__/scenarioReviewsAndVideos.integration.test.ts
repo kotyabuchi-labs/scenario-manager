@@ -14,6 +14,7 @@ import {
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import {
+  becomeModerator,
   KEEPER,
   openDetail,
   scenarioIdOf,
@@ -389,36 +390,41 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
           });
           expect(inserted.error?.code).toBe('42501');
 
-          for (const userId of [outsiderId, playerId]) {
-            expect(
-              await asOutsider(() =>
-                updateReview(
-                  reviewId,
-                  { rating: 1, openComment: null, spoilerComment: null },
-                  userId,
+          // 運営も、ほかの利用者のレビューは変えられない。
+          for (const role of ['MEMBER', 'MODERATOR'] as const) {
+            if (role === 'MODERATOR')
+              await becomeModerator(fixture, 'outsider');
+            for (const userId of [outsiderId, playerId]) {
+              expect(
+                await asOutsider(() =>
+                  updateReview(
+                    reviewId,
+                    { rating: 1, openComment: null, spoilerComment: null },
+                    userId,
+                  ),
                 ),
-              ),
-            ).toEqual({ success: true, data: null });
-            expect(
-              await asOutsider(() => deleteReview(reviewId, userId)),
-            ).toEqual({
-              success: true,
-              data: false,
-            });
+              ).toEqual({ success: true, data: null });
+              expect(
+                await asOutsider(() => deleteReview(reviewId, userId)),
+              ).toEqual({
+                success: true,
+                data: false,
+              });
+            }
+            const changed = await client
+              .from('user_reviews')
+              .update({ open_comment: '書き換え' })
+              .eq('user_review_id', reviewId)
+              .select('user_review_id');
+            expect(changed).toMatchObject({ error: null, data: [] });
+            const removed = await client
+              .from('user_reviews')
+              .delete()
+              .eq('user_review_id', reviewId)
+              .select('user_review_id');
+            expect(removed).toMatchObject({ error: null, data: [] });
+            expect(await readReviews(first), role).toEqual(before);
           }
-          const changed = await client
-            .from('user_reviews')
-            .update({ open_comment: '書き換え' })
-            .eq('user_review_id', reviewId)
-            .select('user_review_id');
-          expect(changed).toMatchObject({ error: null, data: [] });
-          const removed = await client
-            .from('user_reviews')
-            .delete()
-            .eq('user_review_id', reviewId)
-            .select('user_review_id');
-          expect(removed).toMatchObject({ error: null, data: [] });
-          expect(await readReviews(first)).toEqual(before);
 
           // 自分のレビューを、ほかの利用者のものに付け替えることもできない。
           const own = {

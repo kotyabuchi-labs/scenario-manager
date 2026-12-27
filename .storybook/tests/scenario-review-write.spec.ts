@@ -61,8 +61,8 @@ test(
     await expect(star(2)).not.toBeChecked();
     await star(4).click();
     await expect(star(4)).toBeChecked();
-    await openComment.fill('余韻の残る終わり方でした。');
-    await spoilerComment.fill('灯台守の正体に驚きました。');
+    await openComment.fill('余韻の残る終わり方でした。\n\nまた遊びたいです。');
+    await spoilerComment.fill('灯台守の正体に驚きました。\n手紙も好きです。');
 
     // 確認を「キャンセル」と Escape でやめると、書いた内容を残してフォームに戻る
     const submit = form.getByRole('button', { name: '投稿する' });
@@ -74,8 +74,12 @@ test(
     await page.keyboard.press('Escape');
     await expect(confirm).toBeHidden();
     await expect(star(4)).toBeChecked();
-    await expect(openComment).toHaveValue('余韻の残る終わり方でした。');
-    await expect(spoilerComment).toHaveValue('灯台守の正体に驚きました。');
+    await expect(openComment).toHaveValue(
+      '余韻の残る終わり方でした。\n\nまた遊びたいです。',
+    );
+    await expect(spoilerComment).toHaveValue(
+      '灯台守の正体に驚きました。\n手紙も好きです。',
+    );
 
     await submit.click();
     await confirm.getByRole('button', { name: 'プレイ済みにせず投稿' }).click();
@@ -89,6 +93,21 @@ test(
     await expect(button(page, 'レビューを書く')).toHaveCount(0);
     // 開いたボタンが消えるので、投稿したレビューへフォーカスが移る
     await expect(posted).toBeFocused();
+
+    // 公開コメントもネタバレを含む感想も、書いたときの改行のまま表示する
+    await expect(
+      posted.getByText('余韻の残る終わり方でした。'),
+    ).toHaveJSProperty(
+      'innerText',
+      '余韻の残る終わり方でした。\n\nまた遊びたいです。',
+    );
+    await posted.getByRole('button', { name: '表示する' }).click();
+    await expect(
+      posted.getByText('灯台守の正体に驚きました。'),
+    ).toHaveJSProperty(
+      'innerText',
+      '灯台守の正体に驚きました。\n手紙も好きです。',
+    );
   },
 );
 

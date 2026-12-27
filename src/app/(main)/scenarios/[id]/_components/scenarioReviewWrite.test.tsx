@@ -267,7 +267,7 @@ describe('レビューの投稿', () => {
       meta: {
         criteria: [
           'scenarios.review.post.shows',
-          'scenarios.review.submit.no-double-submit',
+          'scenarios.review.submit.no-double-submit#post',
         ],
         commonEvidence: ['review-submit-pending'],
       },
@@ -454,6 +454,7 @@ describe('レビューの投稿', () => {
         criteria: [
           'scenarios.review.error.save-failed',
           'scenarios.review.error.played-post-failed',
+          'scenarios.review.a11y.form-errors#save-failure',
         ],
         commonEvidence: [
           'review-submit-failed',
@@ -593,7 +594,7 @@ describe('レビューの投稿', () => {
       meta: {
         criteria: [
           'scenarios.review.validation.comment-length-message',
-          'scenarios.review.a11y.form-errors',
+          'scenarios.review.a11y.form-errors#field',
         ],
       },
     },
@@ -713,6 +714,7 @@ describe('自分のレビューの編集と削除', () => {
         criteria: [
           'scenarios.review.edit.prefilled',
           'scenarios.review.edit.saves',
+          'scenarios.review.submit.no-double-submit#edit',
         ],
       },
     },
@@ -729,7 +731,7 @@ describe('自分のレビューの編集と削除', () => {
       await user.clear(openComment());
       await user.click(openComment());
       await user.paste('直した感想');
-      await press(user, '保存する');
+      await user.dblClick(screen.getByRole('button', { name: '保存する' }));
       await closed();
       expect(updateReviewAction).toHaveBeenCalledExactlyOnceWith(
         { scenarioId: scenarioFixture.scenarioId, userReviewId: 'r-own' },
@@ -811,6 +813,7 @@ describe('自分のレビューの編集と削除', () => {
         criteria: [
           'scenarios.review.delete.removes',
           'scenarios.review.delete.can-post-again',
+          'scenarios.review.submit.no-double-submit#delete',
         ],
         commonEvidence: ['review-delete-pending'],
       },
