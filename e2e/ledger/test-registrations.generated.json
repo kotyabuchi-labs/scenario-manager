@@ -9162,7 +9162,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオのレビューの続きを読み込み、失敗してももう一度読み込める\"],0]",
       "profile": "storybook",
-      "fingerprint": "1f14bec5bce3b54990e2b3f4be028fcf06d9ddbdcaf1eb719e6604f0556ae1c7",
+      "fingerprint": "9af9ccbeb8c7612b23e0eec461caed6f20ea62c083cbc852214d6ec902657f64",
       "serialGroup": null,
       "caseId": "storybook-scenario-review-load-more",
       "variant": "desktop-1920",
