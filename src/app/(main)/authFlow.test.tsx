@@ -1097,9 +1097,17 @@ describe('認証を始めた画面への戻り', () => {
 describe('利用者を確認できないとき', () => {
   const FAILURE = '利用者を確認できませんでした';
   const expectUnavailableHeaders = async () => {
-    expect(headers()).toHaveLength(2);
-    for (const header of headers()) {
-      expect(await within(header).findByText(FAILURE)).toBeVisible();
+    // 認証の直後は「Discordでログイン中」が閉じる途中のことがあり、その見出しもヘッダーに数えられる
+    const shownHeaders = await waitFor(() => {
+      expect(loginProgress()).toBeNull();
+      const found = headers();
+      expect(found).toHaveLength(2);
+      for (const header of found) {
+        expect(within(header).getByText(FAILURE)).toBeVisible();
+      }
+      return found;
+    });
+    for (const header of shownHeaders) {
       expect(
         within(header).getByRole('button', { name: '再試行' }),
       ).toBeVisible();
@@ -1286,6 +1294,7 @@ describe('Discord のアイコン', () => {
       await completeLogin();
 
       await userMenu();
+      await waitFor(() => expect(loginProgress()).toBeNull());
       const image = avatarPath(USER_ID, NEW_HASH);
       expect(headerImages()).toEqual([image, image]);
       expect(bucket.put).toHaveBeenCalledOnce();
@@ -1328,6 +1337,7 @@ describe('Discord のアイコン', () => {
         await completeLogin();
 
         await userMenu();
+        await waitFor(() => expect(loginProgress()).toBeNull());
         expect(headerImages(), name).toEqual([image, image]);
         expect(bucket.delete, name).not.toHaveBeenCalled();
         cleanup();
