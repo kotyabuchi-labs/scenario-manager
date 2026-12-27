@@ -28,7 +28,7 @@ import type {
 import type { RequirementEntry } from './criteria';
 import type { Inventory } from './inventorySchema';
 
-const COMMON_CRITERIA_DIR = 'e2e/ledger/common-criteria';
+export const COMMON_CRITERIA_DIR = 'e2e/ledger/common-criteria';
 export const COMMON_PENDING_PATH = 'e2e/ledger/common-criteria-pending.json';
 
 const commonPendingSchema = z.strictObject({
@@ -101,7 +101,10 @@ export const parseCommonTargets = (items: unknown[]): CommonTarget[] => {
   return targets;
 };
 
-const readTargets = (names: string[], read: (file: string) => string) =>
+export const readCommonTargetsFrom = (
+  names: string[],
+  read: (file: string) => string,
+) =>
   parseCommonTargets(
     names
       .filter((name) => name.endsWith('.json'))
@@ -120,7 +123,7 @@ const readTargets = (names: string[], read: (file: string) => string) =>
 export const readCommonTargets = (root: string) => {
   const directory = join(root, COMMON_CRITERIA_DIR);
   if (!existsSync(directory)) return [];
-  return readTargets(readdirSync(directory), (file) =>
+  return readCommonTargetsFrom(readdirSync(directory), (file) =>
     readFileSync(join(root, file), 'utf8'),
   );
 };
@@ -137,7 +140,7 @@ const readCommonComparison = (
     return { requirements: [], targets: [], pending: undefined };
   return {
     requirements,
-    targets: readTargets(
+    targets: readCommonTargetsFrom(
       readRevisionDirectoryNames(root, revision, COMMON_CRITERIA_DIR),
       (file) => {
         const contents = readRevisionFile(root, revision, file);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CRITERIA_ID } from '../../scripts/e2e/criteria';
+import { CRITERIA_ID, CRITERIA_REFERENCE } from '../../scripts/e2e/criteria';
 
 const text = z.string().trim().min(1);
 export const id = text.regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/);
@@ -102,7 +102,7 @@ export const caseSchema = z.strictObject({
   executionGroup: id.optional(),
   /** full-only は長い通しの case。develop 向けの PR では、spec 自体を変えたときと全件に広がったときだけ流す。 */
   selection: z.literal('full-only').optional(),
-  satisfies: z.array(z.string().regex(CRITERIA_ID)).optional(),
+  satisfies: z.array(z.string().regex(CRITERIA_REFERENCE)).optional(),
 });
 export const scenarioSchema = z.strictObject({
   scenarioId: id,

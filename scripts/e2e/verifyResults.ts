@@ -29,7 +29,7 @@ const isControlAnnotation = ({
 const control = (annotations: VerificationTestResult['annotations']) =>
   annotations.some(isControlAnnotation);
 
-const cleanPass = (result: VerificationTestResult) =>
+export const cleanPass = (result: VerificationTestResult) =>
   result.expectedStatus === 'passed' &&
   result.outcome === 'expected' &&
   !control(result.annotations) &&

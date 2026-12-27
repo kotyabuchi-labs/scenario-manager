@@ -710,3 +710,33 @@ describe('stagedRequirementsSource', () => {
     expect(staged).toMatchObject({ files: [], entries: [], problems: [] });
   });
 });
+
+describe('通常の criteria の検証条件', () => {
+  const pair =
+    '  conditions:\n    - id: add\n      expectation: 追加できる\n    - id: remove\n      expectation: 取り消せる';
+  it('2条件を持つ正しい文書を読み、親 ID は変えない', () => {
+    const { root, write } = fixture();
+    write(document({ 5: block('criteria', `${criterion}\n${pair}`) }));
+    const result = readRequirements(root);
+    expect(result.problems).toEqual([]);
+    expect(result.entries[0]).toMatchObject({
+      conditions: [{ id: 'add' }, { id: 'remove' }],
+    });
+  });
+  it.each([
+    pair.replace('id: remove', 'id: add'),
+    pair.replace('id: add', 'id: A'),
+    pair.replace('取り消せる', '追加できる'),
+    pair.replace('追加できる', '""'),
+    `${pair}\n  scope: [screen]`,
+    '  conditions: []',
+  ])('不正な条件を拒否する %s', (yaml) => {
+    const { root, write } = fixture();
+    write(document({ 5: block('criteria', `${criterion}\n${yaml}`) }));
+    expect(
+      readRequirements(root).problems.some((p) =>
+        p.message.includes('conditions'),
+      ),
+    ).toBe(true);
+  });
+});

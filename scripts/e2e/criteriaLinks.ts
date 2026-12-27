@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { id as evidenceId } from '../../e2e/ledger/schema';
-import { CRITERIA_ID } from './criteria';
+import { CRITERIA_REFERENCE } from './criteria';
 import { unwrapExpression } from './extractors/dependencyProvenance';
 import { getTestProjects } from './testClassification';
 
@@ -36,7 +36,7 @@ const META_KEYS = [
   {
     key: 'criteria',
     group: 'links',
-    isValid: (value: string) => CRITERIA_ID.test(value),
+    isValid: (value: string) => CRITERIA_REFERENCE.test(value),
   },
   {
     key: 'commonEvidence',
