@@ -125,6 +125,7 @@ const mockSession: SessionDetail = {
   keeperId: '01HKEEPER00000000000000001',
   organizerId: '01HKEEPER00000000000000001',
   createdById: '01HCREATOR0000000000000001',
+  managerIds: ['01HKEEPER00000000000000001', '01HCREATOR0000000000000001'],
   maxParticipantCount: 5,
   remainingSeatCount: 3,
   recruitedPlayerCount: 4,

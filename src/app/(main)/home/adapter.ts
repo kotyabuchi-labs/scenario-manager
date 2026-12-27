@@ -83,7 +83,7 @@ export const getUpcomingSessions = async (
     const roles = new Map(
       participations.map((p) => [p.session_id, p.participant_type]),
     );
-    const conditions = [`created_by_id.eq.${userId}`, `keeper_id.eq.${userId}`];
+    const conditions = [`manager_ids.cs.{${userId}}`];
     if (roles.size > 0) {
       conditions.push(`game_session_id.in.(${[...roles.keys()].join(',')})`);
     }
@@ -153,7 +153,6 @@ export const getHomeTodos = async (
 ): Promise<Result<HomeTodo[]>> => {
   try {
     const supabase = await createDbClient();
-    const hostConditions = `created_by_id.eq.${userId},keeper_id.eq.${userId}`;
     const adjustingSessions = <Columns extends string>(columns: Columns) =>
       supabase
         .from('game_sessions')
@@ -164,7 +163,10 @@ export const getHomeTodos = async (
 
     const [actionData, hosted, participating] = await Promise.all([
       getSessionActionData(supabase, userId, { kind: 'todo' }),
-      adjustingSessions('game_session_id, session_name').or(hostConditions),
+      adjustingSessions('game_session_id, session_name').contains(
+        'manager_ids',
+        [userId],
+      ),
       adjustingSessions(
         'game_session_id, session_name, participant:session_participants!inner(user_id)',
       )
@@ -251,8 +253,6 @@ export const getRecentActivity = async (
   try {
     const supabase = await createDbClient();
 
-    const hosted = `keeper_id.eq.${userId},created_by_id.eq.${userId}`;
-
     // 4種類のアクティビティを並列取得
     const [participantResult, scenarioResult, completedResult, reviewResult] =
       await Promise.all([
@@ -262,7 +262,7 @@ export const getRecentActivity = async (
           .select(
             'user_id, applied_at, session_id, participant_status, user:users(nickname), session:game_sessions!inner(session_name)',
           )
-          .or(hosted, { referencedTable: 'session' })
+          .contains('session.manager_ids', [userId])
           .neq('user_id', userId)
           .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
           .not('applied_at', 'is', null)
@@ -281,7 +281,7 @@ export const getRecentActivity = async (
         supabase
           .from('game_sessions')
           .select('game_session_id, session_name, completed_at, updated_at')
-          .or(hosted)
+          .contains('manager_ids', [userId])
           .eq('session_phase', SessionPhases.COMPLETED.value)
           .order('completed_at', { ascending: false, nullsFirst: false })
           .order('updated_at', { ascending: false })
@@ -396,7 +396,7 @@ export const getSessionDatesForRange = async (
       supabase
         .from('game_sessions')
         .select(columns)
-        .or(`keeper_id.eq.${userId},created_by_id.eq.${userId}`)
+        .contains('manager_ids', [userId])
         .gte('schedule_date', startDate)
         .lt('schedule_date', endDateExclusive),
     ]);

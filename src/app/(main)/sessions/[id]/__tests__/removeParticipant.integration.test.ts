@@ -460,55 +460,52 @@ describe.sequential('参加者を外す規則', () => {
       },
     );
 
-  test(
-    '作成者でない GM は、作成者も自分も外せない',
-    {
-      meta: {
-        ledger: {
-          caseId: 'session-remove-creator-denied',
-          variant: 'keeper-only',
-          binding: 'main',
+  for (const variant of ['creator-only', 'keeper-only'] as const)
+    test(
+      `主催者は、自分を参加者から外せない（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-remove-self-denied',
+            variant,
+            binding: 'main',
+          },
         },
       },
-    },
-    async (context) => {
-      await withSessions(
-        context,
-        'keeper-only',
-        [
-          {
-            session_name: NAME,
-            participants: [KEEPER, participant('creator-only')],
-          },
-        ],
-        async (fixture, evidence) => {
-          const { sessionId, read, as } = sessionReader(fixture, NAME);
-          const initial = await read();
-          for (const target of ['creator-only', 'keeper-only'] as const) {
+      async (context) => {
+        await withSessions(
+          context,
+          variant,
+          [
+            {
+              session_name: NAME,
+              participants: [KEEPER, participant('creator-only')],
+            },
+          ],
+          async (fixture, evidence) => {
+            const { sessionId, read, as } = sessionReader(fixture, NAME);
+            const initial = await read();
             expect(
-              await as('keeper-only', () =>
+              await as(variant, () =>
                 removeParticipantAction(
                   sessionId,
-                  fixture.actors[target].identity.appUserId,
+                  fixture.actors[variant].identity.appUserId,
                   { message: '' },
                 ),
               ),
-              target,
             ).toEqual({ success: false, error: { message: NO_PERMISSION } });
             expect(
-              (await callDirectly(fixture, 'keeper-only', sessionId, target))
-                .error?.code,
-              target,
+              (await callDirectly(fixture, variant, sessionId, variant)).error
+                ?.code,
             ).toBe(INSUFFICIENT_PRIVILEGE);
-          }
-          expect(await read()).toEqual(initial);
-          expect(await noticesOf(fixture, NAME, 'creator-only')).toEqual([]);
-          completeIntegrationCheck(evidence, ACTION, 'authorization');
-          completeIntegrationCheck(evidence, RPC, 'authorization');
-        },
-      );
-    },
-  );
+            expect(await read()).toEqual(initial);
+            expect(await noticesOf(fixture, NAME, variant)).toEqual([]);
+            completeIntegrationCheck(evidence, ACTION, 'authorization');
+            completeIntegrationCheck(evidence, RPC, 'authorization');
+          },
+        );
+      },
+    );
 
   for (const variant of ['creator-only', 'keeper-only'] as const)
     test(

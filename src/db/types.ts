@@ -371,9 +371,11 @@ export type Database = {
           completion_note: string | null;
           created_at: string;
           created_by_id: string;
+          creator_removed_at: string | null;
           game_session_id: string;
           is_beginner_friendly: boolean;
           keeper_id: string | null;
+          manager_ids: string[];
           max_participant_count: number;
           organizer_id: string;
           recruited_player_count: number | null;
@@ -398,9 +400,11 @@ export type Database = {
           completion_note?: string | null;
           created_at?: string;
           created_by_id: string;
+          creator_removed_at?: string | null;
           game_session_id: string;
           is_beginner_friendly?: boolean;
           keeper_id?: string | null;
+          manager_ids?: string[];
           max_participant_count?: number;
           organizer_id?: never;
           recruited_player_count?: number | null;
@@ -425,9 +429,11 @@ export type Database = {
           completion_note?: string | null;
           created_at?: string;
           created_by_id?: string;
+          creator_removed_at?: string | null;
           game_session_id?: string;
           is_beginner_friendly?: boolean;
           keeper_id?: string | null;
+          manager_ids?: string[];
           max_participant_count?: number;
           organizer_id?: never;
           recruited_player_count?: number | null;

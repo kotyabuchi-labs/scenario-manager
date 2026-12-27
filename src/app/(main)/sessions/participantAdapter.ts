@@ -15,7 +15,7 @@ import type { Enums } from '@/db/types';
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * セッションの管理者（KeeperまたはCreator）かどうかを確認する。
+ * セッションの主催者かどうかを確認する。
  * 確認できなかったときは、権限が無い（false）と区別できるように例外を投げる
  */
 export const isSessionManager = async (
@@ -25,7 +25,7 @@ export const isSessionManager = async (
   const supabase = await createDbClient();
   const { data: session, error } = await supabase
     .from('game_sessions')
-    .select('keeper_id, created_by_id')
+    .select('manager_ids')
     .eq('game_session_id', sessionId)
     .maybeSingle();
 
@@ -34,7 +34,7 @@ export const isSessionManager = async (
     throw new Error('セッションの管理者かどうかを確認できませんでした');
   }
 
-  return session?.keeper_id === userId || session?.created_by_id === userId;
+  return session?.manager_ids.includes(userId) ?? false;
 };
 
 /**

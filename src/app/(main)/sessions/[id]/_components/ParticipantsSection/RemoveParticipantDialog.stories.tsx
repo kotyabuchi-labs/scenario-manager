@@ -22,7 +22,8 @@ const meta = {
     target: {
       userId: '01HPLAYER000000000000000001',
       name: '潮見',
-      isKeeper: false,
+      isLastKeeper: false,
+      isCreator: false,
     },
     open: true,
     onOpenChange: fn(),
@@ -55,16 +56,36 @@ export const Mobile: Story = {
   globals: { viewport: { value: 'mobile1' } },
 };
 
-/** 作成者が GM を外すとき。GM がいなくなることを知らせる。 */
+/** ただ1人の GM を外すとき。GM がいなくなることを知らせる。 */
 export const Keeper: Story = {
   name: 'GM を外す',
   args: {
     target: {
       userId: '01HKEEPER00000000000000001',
       name: '遥',
-      isKeeper: true,
+      isLastKeeper: true,
+      isCreator: false,
     },
   },
+};
+
+/** GM が作成者を外すとき。作成者が管理もできなくなることを知らせる。 */
+export const Creator: Story = {
+  name: '作成者を外す',
+  args: {
+    target: {
+      userId: '01HCREATOR0000000000000001',
+      name: '澪',
+      isLastKeeper: false,
+      isCreator: true,
+    },
+  },
+};
+
+export const CreatorMobile: Story = {
+  ...Creator,
+  name: '作成者を外す（スマホ）',
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 /** 応答を待っている間。閉じることも、もう一度送ることもできない。 */

@@ -160,11 +160,12 @@ const playedButton = () =>
 const fill = async (user: User) => {
   await press(user, 'レビューを書く');
   await form();
-  await user.click(star(4));
   await user.click(openComment());
   await user.paste('よかった');
   await user.click(spoilerComment());
   await user.paste('結末がよい');
+  // 星は、押した次の描画でもう一度フォーカスを取る。先に押すと、続けて貼り付けた感想が入らないことがある
+  await user.click(star(4));
 };
 const WRITTEN = {
   rating: 4,

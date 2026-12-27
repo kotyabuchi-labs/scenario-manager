@@ -169,7 +169,7 @@ describe.sequential('セッション一覧の DB の結果', () => {
     'outsider',
   ] as const)
     test(
-      `一覧には、自分が作成者・GM・辞退していない参加者のセッションだけが並ぶ（${variant}）`,
+      `一覧には、自分が主催者か、辞退していない参加者のセッションだけが並ぶ（${variant}）`,
       {
         meta: {
           ledger: { caseId: 'session-list-scope', variant, binding: 'main' },
@@ -516,7 +516,7 @@ describe.sequential('セッション一覧の DB の結果', () => {
     'confirmed-player',
   ] as const)
     test(
-      `次の開催は、作成者・GM か参加が確定した、今日以降で最も早いセッションになる（${variant}）`,
+      `次の開催は、主催者か参加が確定した、今日以降で最も早いセッションになる（${variant}）`,
       {
         meta: {
           ledger: { caseId: 'session-list-next', variant, binding: 'main' },

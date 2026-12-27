@@ -1,6 +1,5 @@
 import { isNil } from 'ramda';
 
-import { managerIdsOf } from '../sessionManagers';
 import { DAY_MS, EMBED_TITLE_MAX_LENGTH, HOUR_MS } from './constants';
 import { toJstDateKey, toJstDisplay, toJstHour, truncate } from './format';
 
@@ -242,7 +241,7 @@ export const planScheduleReminders = ({
       '日程を確定してください。',
       linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/confirm`),
     ].join('\n');
-    return managerIdsOf(session).flatMap((managerId) => {
+    return session.manager_ids.flatMap((managerId) => {
       const discordUserId = dmRecipientOf(users, managerId);
       if (isNil(discordUserId)) return [];
       return [

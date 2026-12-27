@@ -834,7 +834,7 @@
       {
         "aspect": "persist",
         "layers": ["browser", "integration"],
-        "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。提出済みのスケジュールは削除せずに残す。Action境界の観測とする。通知のfixtureでは、確定した参加者の辞退でセッションの作成者と作成者でないGMに辞退の通知（PARTICIPANT_WITHDRAWN）が1件ずつでき、GMの辞退では作成者にだけできてGM本人にはできず、承認前の申請者の辞退ではどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。作成者でないGMが辞退すると、セッションのkeeper_idが空になり、辞退した人はGMの枠の申請を承認できず、作成者は承認できることを確認する。確定したGMの行が消えたときもkeeper_idが空になる。辞退の前に、GM本人のJWTではセッションの作成者とGMの列を変えられないことを確認する。",
+        "expectation": "承認済みの参加者が200文字の辞退理由で辞退すると、本人の行がWITHDRAWNになり辞退理由が保存される。主催者の新規リクエストからの再取得、他参加者行の保持、残りの席の1増加、詳細と一覧の再検証を確認する。提出済みのスケジュールは削除せずに残す。Action境界の観測とする。通知のfixtureでは、確定した参加者の辞退でセッションの作成者と作成者でないGMに辞退の通知（PARTICIPANT_WITHDRAWN）が1件ずつでき、GMの辞退では作成者にだけできてGM本人にはできず、承認前の申請者の辞退ではどの利用者にも通知ができないことを、各利用者のJWTで通知を読み直して確認する。作成者でないGMが辞退すると、セッションのkeeper_idが空になり、辞退した人はGMの枠の申請を承認できず、作成者は承認できることを確認する。確定したGMの行が消えたときは、残っているGMがkeeper_idに入り、いなければ空になる。辞退の前に、GM本人のJWTではセッションの作成者とGMの列を変えられないことを確認する。",
         "basis": [
           ".claude/requirements/requirements-notifications.md#notifications.create.no-notice-on-application-withdrawal",
           ".claude/requirements/requirements-notifications.md#notifications.create.participant-withdrawn",

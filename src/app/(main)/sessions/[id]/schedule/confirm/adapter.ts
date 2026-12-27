@@ -126,7 +126,7 @@ export const getScheduleRecommendations = async (
       supabase
         .from('game_sessions')
         .select(
-          'game_session_id, created_by_id, scenario:scenarios(min_playtime)',
+          'game_session_id, created_by_id, manager_ids, scenario:scenarios(min_playtime)',
         )
         .eq('game_session_id', sessionId)
         .maybeSingle(),
@@ -161,7 +161,7 @@ export const getScheduleRecommendations = async (
     const timeBlocks = availabilityTimeBlocks ?? [];
     const members = buildScheduleMembers({
       participants: participants ?? [],
-      hostUserId: session.created_by_id,
+      session,
       userNames: new Map(),
       submittedUserIds: new Set(timeBlocks.map((block) => block.user_id)),
       currentUserId: null,
