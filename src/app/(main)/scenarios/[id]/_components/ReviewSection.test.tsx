@@ -203,7 +203,7 @@ describe('レビューの一覧', () => {
 
   it(
     'セッションに紐づいたレビューだけに、GM か PL を出す',
-    { meta: { criteria: ['scenarios.review.list.role#card'] } },
+    { meta: { criteria: ['scenarios.review.list.role'] } },
     () => {
       open({
         reviews: [
@@ -269,7 +269,7 @@ describe('続きの読み込みと並び替え', () => {
 
   it(
     '開くと、読み込み済みの先頭の10件を出し、続きを取りに行かない',
-    { meta: { criteria: ['scenarios.review.list.first-page#shown'] } },
+    { meta: { criteria: ['scenarios.review.list.first-page'] } },
     async () => {
       open({ firstPage });
       expect(authors()).toEqual(names(1, 10));
@@ -282,7 +282,7 @@ describe('続きの読み込みと並び替え', () => {
     {
       meta: {
         criteria: [
-          'scenarios.review.list.load-more#append',
+          'scenarios.review.list.load-more',
           'scenarios.review.list.loading-more',
         ],
       },

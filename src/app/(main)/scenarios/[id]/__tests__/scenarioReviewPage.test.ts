@@ -59,10 +59,7 @@ describe('レビューの1ページの取得', () => {
     '10件までを返し、11件目があるときだけ続きがあると伝える',
     {
       meta: {
-        criteria: [
-          'scenarios.review.list.first-page#max-ten',
-          'scenarios.review.list.load-more#remaining',
-        ],
+        criteria: ['scenarios.review.limit.page-size'],
       },
     },
     async () => {
