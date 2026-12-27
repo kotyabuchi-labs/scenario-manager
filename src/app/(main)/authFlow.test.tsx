@@ -1294,6 +1294,7 @@ describe('Discord のアイコン', () => {
       await completeLogin();
 
       await userMenu();
+      await waitFor(() => expect(loginProgress()).toBeNull());
       const image = avatarPath(USER_ID, NEW_HASH);
       expect(headerImages()).toEqual([image, image]);
       expect(bucket.put).toHaveBeenCalledOnce();
@@ -1336,6 +1337,7 @@ describe('Discord のアイコン', () => {
         await completeLogin();
 
         await userMenu();
+        await waitFor(() => expect(loginProgress()).toBeNull());
         expect(headerImages(), name).toEqual([image, image]);
         expect(bucket.delete, name).not.toHaveBeenCalled();
         cleanup();
