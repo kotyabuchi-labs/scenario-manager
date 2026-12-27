@@ -74,6 +74,11 @@
   kind: authorization
   status: active
   statement: ログイン済みの利用者が、関係者でも、GM（GM が決まっていなければ作成者）のフォロワーでもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
+  conditions:
+    - id: unrelated
+      expectation: 関係者でも、GM や作成者のフォロワーでもない利用者には、1件も返らない
+    - id: creator-follower
+      expectation: GM がいるセッションは、作成者だけをフォローしている利用者にも、1件も返らない
 - id: sessions.access.followers-only-unrelated-not-found
   kind: behavior
   status: active
@@ -179,11 +184,11 @@
 - id: sessions.invite.following-first
   kind: behavior
   status: active
-  statement: 「招待を送る」のダイアログを開くと、検索する前は自分がフォローしている人が候補に並ぶ
+  statement: 「招待を送る」のダイアログを開くと、検索する前はフォロー中の人（`sessions.invite.candidates-following`）が候補に並ぶ
 - id: sessions.invite.search
   kind: behavior
   status: active
-  statement: 「招待を送る」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
+  statement: 「招待を送る」のダイアログで2文字以上入れると、一致する利用者（`sessions.invite.search-match`）が候補に並ぶ
 - id: sessions.invite.status
   kind: behavior
   status: active
@@ -211,6 +216,14 @@
   kind: invariant
   status: active
   statement: URL を知っている人だけの募集中のセッションでなければ、招待はサーバーが受け付けず、通知は届かない
+- id: sessions.invite.candidates-following
+  kind: invariant
+  status: active
+  statement: 主催者が招待の候補を読み出すと、その主催者がフォローしている人だけが返り、主催者がフォローしていないフォロワーは入らない
+- id: sessions.invite.search-match
+  kind: invariant
+  status: active
+  statement: 招待する利用者を2文字以上で検索すると、ユーザーIDか表示名の一部が一致する利用者だけが返る
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -238,6 +251,10 @@
   kind: constraint
   status: active
   statement: 1回に招待できるのは50人までで、51人以上を選んで送ると「1回に招待できるのは50人までです」のエラーになり、招待は送られない
+- id: sessions.invite.limit-server
+  kind: constraint
+  status: active
+  statement: 画面を通さない呼び出しで、1回に51人以上へ招待を送ろうとしても、サーバーが受け付けない
 ```
 
 ## 8. 非機能要件

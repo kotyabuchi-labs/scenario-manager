@@ -495,7 +495,7 @@
 - id: sessions.detail.rule.phase-transitions-reopen
   kind: invariant
   status: active
-  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたときに限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整（`sessions.schedule.rule.reschedule-phase`）だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
+  statement: フェーズは、募集中から準備中、準備中から進行中、進行中から完了へ進み、確定した日程の開始時刻を過ぎたとき（`sessions.detail.rule.auto-start`）に限って募集中から進行中へも進む。戻れるのは、募集の再開による準備中から募集中と、日程の再調整（`sessions.schedule.rule.reschedule-phase`）だけで、中止には完了と中止を除くどのフェーズからも変えられる。それ以外の変更はサーバーが受け付けず、フェーズは変わらない
 - id: sessions.detail.rule.reopen-keeps
   kind: invariant
   status: active
@@ -503,7 +503,7 @@
 - id: sessions.detail.rule.auto-start
   kind: invariant
   status: active
-  statement: 募集中か準備中のセッションは、確定した日程のうちいちばん早い開始時刻を過ぎると、主催者が操作しなくても進行中になる。日程が確定していないセッションは進行中にならない
+  statement: 募集中か準備中のセッションは、確定した日程のうちいちばん早い開始時刻を過ぎると、主催者が操作しなくても進行中になる。日程が確定していないセッションは進行中にならない（再調整で日程を残したときは `sessions.schedule.rule.reschedule-no-auto-start`）
 - id: sessions.detail.complete.participant-status
   kind: invariant
   status: planned
