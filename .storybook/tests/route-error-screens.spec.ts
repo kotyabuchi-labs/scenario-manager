@@ -30,11 +30,15 @@ const routes = [
     name: '作成ページ',
     message: '利用者を確認できませんでした。時間をおいて再度お試しください',
   },
+  {
+    name: 'シナリオの一覧',
+    message: 'システムとタグの一覧を取得できませんでした',
+  },
 ] as const;
 
 for (const { variant, viewport } of viewports) {
   test(
-    `9画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `10画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

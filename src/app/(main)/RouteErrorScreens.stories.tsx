@@ -4,6 +4,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import FeedbackError from './feedback/[id]/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
+import { ScenarioMasterError } from './scenarios/_components/ScenarioMasterError';
 import ScenarioError from './scenarios/(browse)/[id]/error';
 import ScenarioEditError from './scenarios/[id]/edit/error';
 import ScenarioNewError from './scenarios/new/error';
@@ -26,20 +27,21 @@ const RouteErrorScreens = () => {
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
   const [scenarioRetries, setScenarioRetries] = useState(0);
   const [scenarioEditRetries, setScenarioEditRetries] = useState(0);
+  const [scenarioListRetries, setScenarioListRetries] = useState(0);
   const [scenarioNewRetries, setScenarioNewRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
 
-  // 作成ページは error.tsx ではなく画面の中身として出すので、押すとルーターで取り直す
-  const router: AppRouterInstance = {
+  // 作成ページとシナリオの一覧は error.tsx ではなく画面の中身として出すので、押すとルーターで取り直す
+  const routerOf = (refresh: () => void): AppRouterInstance => ({
     bfcacheId: 'storybook',
     back: noop,
     forward: noop,
     prefetch: noop,
     push: noop,
     replace: noop,
-    refresh: () => setCreatePageRetries((count) => count + 1),
-  };
+    refresh,
+  });
 
   return (
     <main>
@@ -101,8 +103,20 @@ const RouteErrorScreens = () => {
         />
       </section>
       <section aria-label="作成ページ" data-retry-count={createPageRetries}>
-        <AppRouterContext value={router}>
+        <AppRouterContext
+          value={routerOf(() => setCreatePageRetries((count) => count + 1))}
+        >
           <ViewerUnavailablePage title="シナリオ登録" />
+        </AppRouterContext>
+      </section>
+      <section
+        aria-label="シナリオの一覧"
+        data-retry-count={scenarioListRetries}
+      >
+        <AppRouterContext
+          value={routerOf(() => setScenarioListRetries((count) => count + 1))}
+        >
+          <ScenarioMasterError />
         </AppRouterContext>
       </section>
     </main>

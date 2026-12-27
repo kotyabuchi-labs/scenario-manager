@@ -9001,15 +9001,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "9画面のエラーと再試行を1920pxで確認する"
+        "10画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"9画面のエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"10画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "71cde77d9923cc9cf597539283b451c134b2fbf726e1920c0881278c45ccd520",
+      "fingerprint": "370a510234514488c961b60c5aa281604a2647ebc960dfe764660aa9ba3f368a",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9018,15 +9018,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "9画面のエラーと再試行を390pxで確認する"
+        "10画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"9画面のエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"10画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "71cde77d9923cc9cf597539283b451c134b2fbf726e1920c0881278c45ccd520",
+      "fingerprint": "370a510234514488c961b60c5aa281604a2647ebc960dfe764660aa9ba3f368a",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",
