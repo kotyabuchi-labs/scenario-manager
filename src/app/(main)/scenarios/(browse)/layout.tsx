@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { ScenarioCardSkeletonGrid } from '../_components/ScenarioCardSkeletonGrid';
+import { ScenarioMasterError } from '../_components/ScenarioMasterError';
 import { ScenarioShell } from '../_components/ScenarioShell';
 import { ScenariosContent } from '../_components/ScenariosContent';
 import * as styles from '../_components/styles';
@@ -32,11 +33,7 @@ export default async function ScenarioBrowseLayout({
               <ScenariosContent systems={systems.data} tags={tags.data} />
             </Suspense>
           ) : (
-            <div className={styles.scenarioListEmpty}>
-              <span className={styles.scenarioListEmptyText}>
-                システムとタグの一覧を取得できませんでした
-              </span>
-            </div>
+            <ScenarioMasterError />
           )}
         </div>
       }

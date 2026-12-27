@@ -9,6 +9,7 @@ import { ScenarioFilterSheet, ScenarioFilters } from '../ScenarioFilters';
 import { ScenarioList } from '../ScenarioList';
 import { useSearchQueryText } from '../useSearchQueryText';
 import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
+import { ScenarioResultStatus } from './ScenarioResultStatus';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
@@ -61,6 +62,8 @@ export type ScenarioListPanelProps = {
   isLoading?: boolean;
   isFetching?: boolean;
   isShowingPreviousData?: boolean;
+  /** 今の条件の件数がまだ分からない（最初の取得中・条件を変えた取得に失敗） */
+  isCountUnknown?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -104,6 +107,7 @@ export const ScenarioListPanel = ({
   isLoading = false,
   isFetching = isLoading,
   isShowingPreviousData = false,
+  isCountUnknown = isLoading,
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
@@ -136,9 +140,6 @@ export const ScenarioListPanel = ({
     draftState.committed,
     categoryCounts,
   );
-  const searchStatus = isShowingPreviousData ? (
-    <output className={styles.searchProgress}>検索中</output>
-  ) : null;
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
   );
@@ -161,6 +162,15 @@ export const ScenarioListPanel = ({
     </div>
   ) : null;
 
+  const resultStatus = (
+    <ScenarioResultStatus
+      totalCount={totalCount}
+      conditionKey={listHref}
+      isSearching={isShowingPreviousData}
+      isCountUnknown={isCountUnknown}
+    />
+  );
+
   if (variant === 'compact') {
     return (
       <ScenarioCompactPane
@@ -173,7 +183,7 @@ export const ScenarioListPanel = ({
         {...(categoryCounts ? { categoryCounts } : {})}
         isLoading={isLoading}
         isFetching={isFetching}
-        searchStatus={searchStatus}
+        resultStatus={resultStatus}
         errorNotice={errorNotice}
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
@@ -216,10 +226,7 @@ export const ScenarioListPanel = ({
         </div>
 
         <BrowsePanel layout="list" aria-labelledby={titleId}>
-          <div
-            className={styles.panelBody}
-            aria-busy={isFetching && !isLoading && !isShowingPreviousData}
-          >
+          <div className={styles.panelBody}>
             <BrowsePanelHeader
               id={titleId}
               level="h1"
@@ -230,10 +237,7 @@ export const ScenarioListPanel = ({
                   <Badge size="sm" variant="muted" aria-hidden="true">
                     {totalCount}
                   </Badge>
-                  <span className={styles.srOnly}>
-                    検索結果：{totalCount}件
-                  </span>
-                  {searchStatus}
+                  {isFilterSheetOpen ? null : resultStatus}
                 </>
               }
               actions={
@@ -255,6 +259,8 @@ export const ScenarioListPanel = ({
                       totalCount={totalCount}
                       open={isFilterSheetOpen}
                       onOpenChange={setIsFilterSheetOpen}
+                      // 開いている間、シートの外は読み上げの対象から外れる
+                      resultStatus={isFilterSheetOpen ? resultStatus : null}
                       queryLengthAlert={
                         isFilterSheetOpen ? queryLengthAlert : null
                       }
@@ -279,6 +285,7 @@ export const ScenarioListPanel = ({
               <ScenarioList
                 scenarios={scenarios}
                 isLoading={isLoading}
+                isFetching={isFetching}
                 onReset={handleClear}
                 requiresLogin={requiresLogin}
                 onRequireLogin={handleRequireLogin}

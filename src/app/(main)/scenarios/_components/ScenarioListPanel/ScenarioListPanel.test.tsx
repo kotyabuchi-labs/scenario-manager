@@ -116,6 +116,19 @@ describe('ScenarioListPanel', () => {
     expect(getCardTitles()).toHaveLength(2);
   });
 
+  it.each([
+    'grid',
+    'compact',
+  ] as const)('取得し直している間も、件数を知らせる領域は aria-busy の外に置く（%s）', (variant) => {
+    const { update } = setup({ variant });
+    update({ variant, isFetching: true, listHref: '/scenarios?q=海' });
+    expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(
+      screen.getByText('検索結果：12件').closest('[aria-busy="true"]'),
+    ).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('検索結果：12件');
+  });
+
   it('検索中は空結果を表示せず、読込状態を通知する', () => {
     setup({ scenarios: [], totalCount: 0, isLoading: true });
     const status = screen.getByRole('status', { name: '検索中' });
@@ -201,11 +214,10 @@ describe('ScenarioListPanel', () => {
     expect(descriptionIds).toEqual(
       expect.arrayContaining([expect.any(String)]),
     );
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'タグ『存在しないタグ』は見つかりません',
-    );
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'システム『存在しないシステム』は見つかりません',
+    expect(
+      screen.getAllByRole('status').map(({ textContent }) => textContent),
+    ).toContain(
+      'タグ『存在しないタグ』は見つかりませんシステム『存在しないシステム』は見つかりません',
     );
   });
 

@@ -395,9 +395,11 @@ test.describe('シナリオの検索条件', () => {
 
       await expect(scenariosPage.emptyMessage).toBeVisible();
       await expect(scenariosPage.resultCount).toHaveText('検索結果：0件');
-      await expect(scenariosPage.listPane.getByRole('status')).toContainText(
-        `タグ『${missingTag}』は見つかりません`,
-      );
+      await expect(
+        scenariosPage.listPane
+          .getByRole('search', { name: 'シナリオ検索' })
+          .getByRole('status'),
+      ).toContainText(`タグ『${missingTag}』は見つかりません`);
     },
   );
 

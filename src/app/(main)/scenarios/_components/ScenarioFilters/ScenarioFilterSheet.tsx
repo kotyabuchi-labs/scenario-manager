@@ -1,5 +1,7 @@
 'use client';
 
+import * as styles from './styles';
+
 import { FilterPanel } from '@/components/blocks/FilterPanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { Button } from '@/components/elements/button/button';
@@ -12,6 +14,8 @@ type ScenarioFilterSheetProps = ScenarioFiltersProps & {
   totalCount: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 検索中と件数の読み上げ。見た目の件数は閉じるボタンにあるので、文は見せない */
+  resultStatus: ReactNode;
   queryLengthAlert: ReactNode;
 };
 
@@ -33,6 +37,7 @@ export const ScenarioFilterSheet = ({
   onRequireLogin,
   open,
   onOpenChange,
+  resultStatus,
   queryLengthAlert,
 }: ScenarioFilterSheetProps) => (
   <FilterSheet
@@ -54,6 +59,7 @@ export const ScenarioFilterSheet = ({
       ) : null
     }
   >
+    <div className={styles.srOnly}>{resultStatus}</div>
     {queryLengthAlert}
     <FilterPanel
       key={resetKey}
