@@ -86,7 +86,8 @@
             "actorBindings": []
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.review.list.line-breaks"]
       },
       {
         "caseId": "storybook-scenario-review-post-played",

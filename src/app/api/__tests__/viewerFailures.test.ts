@@ -13,6 +13,7 @@ import { GET as getAvailability } from '../sessions/calendar/availability/route'
 import { GET as getCalendar } from '../sessions/calendar/route';
 import { GET as getHistoryOverview } from '../sessions/history/overview/route';
 import { GET as getHistory } from '../sessions/history/route';
+import { GET as searchSessions } from '../sessions/search/route';
 import { GET as getUpcoming } from '../sessions/upcoming/route';
 
 const { createDbClient, getCloudflareContext, getUser, maybeSingle } =
@@ -60,6 +61,10 @@ const ROUTES: [string, () => Promise<Response>][] = [
   ],
   ['過去のセッション', () => getHistory(request('sessions/history'))],
   ['過去のセッションの集計', () => getHistoryOverview()],
+  [
+    'フォロー中の主催者の募集の検索',
+    () => searchSessions(request('sessions/search?following=true')),
+  ],
   [
     'フィードバックの検索',
     () => searchFeedbacks(request('feedback/search?mine=true')),

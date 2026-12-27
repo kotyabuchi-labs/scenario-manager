@@ -24,16 +24,20 @@ const rows = (count: number) =>
     session: null,
   }));
 
-/** 件数の取得（limit=0）と、一覧の取得への応答を分けて返す。 */
-const mockDb = (list: Response, count: Response) =>
+/** 件数の取得（limit=0）と、一覧の取得への応答を分けて返す。一覧は、求めた件数までに切る。 */
+const mockDb = (list: readonly unknown[] | Response, count: Response) =>
   vi.mocked(createDbClient).mockResolvedValue(
     createClient<Database>('https://supabase.example.test', 'test-key', {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
-        fetch: async (input) =>
-          new URL(String(input)).searchParams.get('limit') === '0'
-            ? count
-            : list,
+        fetch: async (input) => {
+          const limit = Number(
+            new URL(String(input)).searchParams.get('limit'),
+          );
+          if (limit === 0) return count;
+          if (list instanceof Response) return list;
+          return Response.json(list.slice(0, limit));
+        },
       },
     }),
   );
@@ -51,20 +55,32 @@ const load = async () => {
 beforeEach(() => vi.resetAllMocks());
 
 describe('レビューの1ページの取得', () => {
-  it('10件までを返し、11件目があるときだけ続きがあると伝える', async () => {
-    mockDb(Response.json(rows(10)), countOf(10));
-    expect(await load()).toEqual({
-      loaded: 10,
-      totalCount: 10,
-      hasMore: false,
-    });
+  it(
+    '10件までを返し、11件目があるときだけ続きがあると伝える',
+    {
+      meta: {
+        criteria: ['scenarios.review.limit.page-size'],
+      },
+    },
+    async () => {
+      mockDb(rows(10), countOf(10));
+      expect(await load()).toEqual({
+        loaded: 10,
+        totalCount: 10,
+        hasMore: false,
+      });
 
-    mockDb(Response.json(rows(11)), countOf(25));
-    expect(await load()).toEqual({ loaded: 10, totalCount: 25, hasMore: true });
-  });
+      mockDb(rows(25), countOf(25));
+      expect(await load()).toEqual({
+        loaded: 10,
+        totalCount: 25,
+        hasMore: true,
+      });
+    },
+  );
 
   it('件数だけを取得できなければ、0件ではなく分からないと伝え、レビューは返す', async () => {
-    mockDb(Response.json(rows(11)), failure());
+    mockDb(rows(11), failure());
     expect(await load()).toEqual({
       loaded: 10,
       totalCount: null,

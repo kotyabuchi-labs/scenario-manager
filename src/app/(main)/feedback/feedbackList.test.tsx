@@ -533,7 +533,7 @@ describe('一覧の表示', () => {
 
   it(
     '取得に失敗すると再試行を出し、押すと取得し直す',
-    { meta: { criteria: ['feedback.error.list-fetch-failed-named'] } },
+    { meta: { criteria: ['feedback.error.list-fetch-failed-named#first'] } },
     async () => {
       let isDown = true;
       const { user } = await setupFeedback({
@@ -545,7 +545,7 @@ describe('一覧の表示', () => {
       });
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent(
-        '一覧を取得できませんでした。もう一度お試しください。',
+        'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
       );
 
       isDown = false;

@@ -114,42 +114,54 @@ it('検索開始後の投票が古い初回検索結果で上書きされない'
   client.clear();
 });
 
-it('通信が途切れても画面を保ち、押す前の値に戻して知らせ、もう一度押せる', async () => {
-  vi.mocked(toggleVoteAction)
-    .mockRejectedValueOnce(new Error('network'))
-    .mockResolvedValueOnce({ success: true, data: { hasVoted: true } });
-  const client = new QueryClient();
-  const invalidate = vi.spyOn(client, 'invalidateQueries');
-  const Vote = () => {
-    const vote = useVoteToggle('feedback-1', false, 0);
-    return (
-      <button type="button" onClick={vote.toggle} aria-pressed={vote.hasVoted}>
-        {vote.voteCount}
-      </button>
+it(
+  '通信が途切れても画面を保ち、押す前の値に戻して知らせ、もう一度押せる',
+  { meta: { criteria: ['feedback.vote.error.toast-other#no-response'] } },
+  async () => {
+    vi.mocked(toggleVoteAction)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ success: true, data: { hasVoted: true } });
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const Vote = () => {
+      const vote = useVoteToggle('feedback-1', false, 0);
+      return (
+        <button
+          type="button"
+          onClick={vote.toggle}
+          aria-pressed={vote.hasVoted}
+        >
+          {vote.voteCount}
+        </button>
+      );
+    };
+    const view = render(
+      <QueryClientProvider client={client}>
+        <JotaiProvider>
+          <SystemMessage />
+          <Vote />
+        </JotaiProvider>
+      </QueryClientProvider>,
     );
-  };
-  const view = render(
-    <QueryClientProvider client={client}>
-      <JotaiProvider>
-        <SystemMessage />
-        <Vote />
-      </JotaiProvider>
-    </QueryClientProvider>,
-  );
-  const button = screen.getByRole('button', { name: '0' });
+    const button = screen.getByRole('button', { name: '0' });
 
-  fireEvent.click(button);
+    fireEvent.click(button);
 
-  expect(await screen.findByText(VOTE_FAILED_MESSAGE)).toBeVisible();
-  await waitFor(() => expect(button).toHaveTextContent(/^0$/));
-  expect(button).toHaveAttribute('aria-pressed', 'false');
-  expect(invalidate).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(
+        '投票できませんでした。時間をおいてもう一度お試しください。',
+      ),
+    ).toBeVisible();
+    await waitFor(() => expect(button).toHaveTextContent(/^0$/));
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(invalidate).not.toHaveBeenCalled();
 
-  fireEvent.click(button);
-  await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
-  view.unmount();
-  client.clear();
-});
+    fireEvent.click(button);
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
+    view.unmount();
+    client.clear();
+  },
+);
 
 it('投票が終わっていて断られたときだけ、一覧と詳細を取り直す', async () => {
   const client = new QueryClient();

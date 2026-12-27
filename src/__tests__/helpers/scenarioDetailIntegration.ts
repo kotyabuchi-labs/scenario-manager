@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { expect } from 'vitest';
 
+import { createIntegrationAdminClient } from './integrationFixture';
 import { withIntegrationRequest } from './integrationRequest';
 
 import { getScenarioDetailViewModel } from '@/app/(main)/scenarios/[id]/viewModel';
@@ -22,6 +23,18 @@ export const scenarioIdOf = (
   const id = [...search.nameById].find(([, value]) => value === name)?.[0];
   if (isNil(id)) throw new Error(`シナリオ「${name}」を作っていません。`);
   return id;
+};
+
+/** 権限を通さずに、利用者を運営にする。ログインし直さなくても、次の操作から運営として扱われる。 */
+export const becomeModerator = async (
+  { actors }: ScenarioSearchIntegrationFixture,
+  actor: Exclude<keyof ScenarioSearchIntegrationFixture['actors'], 'anonymous'>,
+) => {
+  const { error } = await createIntegrationAdminClient()
+    .from('users')
+    .update({ role: 'MODERATOR' })
+    .eq('user_id', actors[actor].identity.appUserId);
+  expect(error).toBeNull();
 };
 
 /** 詳細ページが使う表示データを、利用者の cookie で組み立てる。 */

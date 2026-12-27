@@ -32,7 +32,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["scenarios.review.sort.default"]
+        "satisfies": [
+          "scenarios.review.sort.default",
+          "scenarios.review.role-by-session"
+        ]
       },
       {
         "caseId": "scenario-review-sort",
@@ -518,7 +521,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["scenarios.review.post-with-played-atomic"]
+        "satisfies": ["scenarios.review.post-with-played-atomic#review-failed"]
       },
       {
         "caseId": "scenario-review-session-link",

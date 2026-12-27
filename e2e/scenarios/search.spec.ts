@@ -189,6 +189,8 @@ test.describe('シナリオ検索', () => {
       const pageSize = 20;
       await expect(scenariosPage.scenarioCards).toHaveCount(pageSize);
       await expect(scenariosPage.loadMoreButton).toBeVisible();
+      // 読み込んだ20件ではなく、条件に一致する総件数を出す
+      await expect(scenariosPage.resultCount).toHaveText('検索結果：21件');
 
       const origin = new URL(page.url()).origin;
       const [response] = await Promise.all([

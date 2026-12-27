@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { confirmScheduleTimeBlocksAction } from './confirm/actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import {
   actionBar,
   closeTab,
@@ -109,6 +110,14 @@ const addTimeBlock = async (start: string, end: string) => {
   });
   await userEvent.click(editor.getByRole('button', { name: '追加' }));
 };
+
+/** ログインの案内と上部の知らせを出す、アプリの外枠 */
+const Wrapper = ({ children }: PropsWithChildren) => (
+  <AuthPromptProvider>
+    {children}
+    <SystemMessage />
+  </AuthPromptProvider>
+);
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -497,8 +506,10 @@ describe('日程の確定画面の操作', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#schedule-confirm',
+          'common.login-expired.restore#schedule-confirm',
+          'common.login-expired.focus#schedule-confirm',
+          'common.login-expired.discard#schedule-confirm',
           'common.login-expired.leave',
         ],
       },
@@ -507,8 +518,9 @@ describe('日程の確定画面の操作', () => {
       confirmAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
+      blurDisabledElements();
       const user = userEvent.setup();
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await addTimeBlock('12-12T13:00', '12-12T16:00');
       const added = selected();
       expect(added).toHaveLength(1);
@@ -518,20 +530,37 @@ describe('日程の確定画面の操作', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、日程を確定できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(selected()).toEqual(added));
       await waitFor(() => expect(confirmButton()).toHaveFocus());
 
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await waitFor(() => expect(selected()).toEqual(added));
+      expect(
+        screen.getByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       expect(closeTab()).toBe(false);
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      confirmAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await user.click(confirmButton());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(confirmButton()).toHaveFocus());
       confirmAction.mockResolvedValueOnce(ok([CONFIRMED_ROW]));
       await user.click(confirmButton());
       await screen.findByText('確定日程を保存しました。');
-      const [first, second] = confirmAction.mock.calls;
+      expect(window.localStorage).toHaveLength(0);
+      const [first, second, third] = confirmAction.mock.calls;
       expect(second).toEqual(first);
+      expect(third).toEqual(first);
+      await open({ Wrapper });
+      expect(selected()).toEqual([]);
     },
   );
 
@@ -541,12 +570,6 @@ describe('日程の確定画面の操作', () => {
     async () => {
       confirmAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-      );
-      const Wrapper = ({ children }: PropsWithChildren) => (
-        <AuthPromptProvider>
-          {children}
-          <SystemMessage />
-        </AuthPromptProvider>
       );
       await open({ Wrapper });
       await addTimeBlock('12-12T13:00', '12-12T16:00');
@@ -783,6 +806,20 @@ describe('おすすめ候補の並び', () => {
       await open({ minPlaytime: null, submissions });
       expect(combos()).toContain(`${c} + ${d}`);
 
+      // 1時間ずつの5件は、すべて足さないと5時間に届かない
+      await open({
+        minPlaytime: 300,
+        submissions: submittedByAll(
+          ['12-12T10:00', '12-12T11:00'],
+          ['12-12T12:00', '12-12T13:00'],
+          ['12-12T14:00', '12-12T15:00'],
+          ['12-12T16:00', '12-12T17:00'],
+          ['12-12T18:00', '12-12T19:00'],
+        ),
+      });
+      expect(candidateTimes()).toHaveLength(5);
+      expect(combos()).toEqual([]);
+
       // 前の条件が同じ2組を、次の条件だけで比べる
       const pairs = [
         {
@@ -920,6 +957,21 @@ describe('おすすめ候補の並び', () => {
       expect(candidate(early, morning)).toHaveTextContent('同日で完結');
       expect(candidate(early, morning, night)).toHaveTextContent('同日で完結');
       expect(candidate(night, midnight)).not.toHaveTextContent('同日で完結');
+
+      // 始まる日は同じでも、終わりが次の日になる
+      await open({
+        minPlaytime: null,
+        submissions: submittedByAll(
+          ['12-12T13:00', '12-12T15:00'],
+          ['12-12T22:00', '12-13T02:00'],
+        ),
+      });
+      expect(
+        candidate(
+          '12/12 (土) 13:00〜15:00',
+          '12/12 (土) 22:00〜12/13 (日) 02:00',
+        ),
+      ).not.toHaveTextContent('同日で完結');
     },
   );
 });

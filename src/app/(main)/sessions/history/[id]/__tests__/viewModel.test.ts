@@ -256,12 +256,7 @@ describe('過去のセッションの詳細', () => {
   it(
     'GM と PL のレビューだけをセッションに結び付け、作成しただけの人と観戦した人のレビューは結び付けない',
     {
-      meta: {
-        criteria: [
-          'scenarios.review.post.from-session',
-          'sessions.history.detail.review-viewers',
-        ],
-      },
+      meta: { criteria: ['sessions.history.detail.review-viewers'] },
     },
     async () => {
       const participants = completedSession.participants.filter(

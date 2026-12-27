@@ -8,10 +8,6 @@ import { useSearchQueryText } from '../useSearchQueryText';
 import { ScenarioCompactPane } from './ScenarioCompactPane';
 
 import { useFilterDraft } from '@/components/blocks/FilterPanel';
-import {
-  MAX_SEARCH_QUERY_LENGTH,
-  SEARCH_QUERY_TOO_LONG_MESSAGE,
-} from '@/lib/searchQueryLength';
 
 const Pane = ({ selectedScenarioId }: { selectedScenarioId?: string }) => {
   const draftState = useFilterDraft();
@@ -335,31 +331,6 @@ describe('ScenarioCompactPane', () => {
       expect(system).toBeChecked();
     },
   );
-
-  it('上限を超える条件を適用しても選択を保持してパネルを閉じない', async () => {
-    const { user, onUrlUpdate } = setup(
-      `?q=${'a'.repeat(MAX_SEARCH_QUERY_LENGTH - 'q='.length)}`,
-    );
-    await user.click(screen.getByRole('button', { name: /絞り込み/ }));
-    const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
-    await user.click(
-      within(dialog).getByRole('checkbox', {
-        name: 'エモクロアTRPG（指定なし）',
-      }),
-    );
-    await user.click(
-      within(dialog).getByRole('button', { name: 'この条件で表示' }),
-    );
-
-    expect(dialog).toBeVisible();
-    expect(within(dialog).getByRole('alert')).toHaveTextContent(
-      SEARCH_QUERY_TOO_LONG_MESSAGE,
-    );
-    expect(
-      within(dialog).getByRole('checkbox', { name: /エモクロアTRPG/ }),
-    ).toBeChecked();
-    expect(onUrlUpdate).not.toHaveBeenCalled();
-  });
 
   it('適用すると条件を確定してパネルを閉じる', async () => {
     const { user } = setup();

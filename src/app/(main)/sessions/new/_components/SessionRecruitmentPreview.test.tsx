@@ -26,11 +26,19 @@ const TestForm = () => {
   );
 };
 
-it('フィードバックに添える要素の文言に、入力中のセッション名を入れない', () => {
-  const { container } = render(<TestForm />);
-  expect(screen.getByRole('heading', { name: /秘密の卓/ })).toBeVisible();
-  expect(describeElement(container).label).toBe('作成の手順');
-});
+it(
+  'フィードバックに添える要素の文言に、入力中のセッション名を入れない',
+  {
+    meta: {
+      criteria: ['feedback.element.privacy.no-input-values#session-preview'],
+    },
+  },
+  () => {
+    const { container } = render(<TestForm />);
+    expect(screen.getByRole('heading', { name: /秘密の卓/ })).toBeVisible();
+    expect(describeElement(container).label).toBe('作成の手順');
+  },
+);
 
 it.each([
   ['PUBLIC', true, '誰でも募集一覧から見られます。'],

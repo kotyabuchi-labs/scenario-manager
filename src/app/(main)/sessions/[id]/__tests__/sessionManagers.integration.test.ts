@@ -373,15 +373,83 @@ describe.sequential('セッションの主催者', () => {
       },
     },
     async (context) => {
+      const confirmed = [
+        participant('confirmed-player', 'KEEPER'),
+        KEEPER,
+        participant('creator-only'),
+      ];
       await withSessions(
         context,
         'keeper-only',
-        sessionsOf([
-          participant('confirmed-player', 'KEEPER'),
-          KEEPER,
-          participant('creator-only'),
-        ]),
+        [
+          ...sessionsOf(confirmed),
+          {
+            session_name: '申請が届く卓',
+            participants: [
+              ...confirmed,
+              participant('outsider', 'PLAYER', 'WITHDRAWN'),
+            ],
+          },
+          {
+            session_name: '作成者も申請する卓',
+            participants: [
+              participant('confirmed-player', 'KEEPER'),
+              KEEPER,
+              participant('creator-only', 'PLAYER', 'WITHDRAWN'),
+            ],
+          },
+        ],
         async (fixture, evidence) => {
+          // 申請は、作成者と GM の全員に1件ずつ知らせる
+          const received = sessionReader(fixture, '申請が届く卓');
+          expect(
+            await received.as('outsider', () =>
+              applyToSessionAction(received.sessionId, {
+                participantType: 'PLAYER',
+              }),
+            ),
+          ).toMatchObject({ success: true });
+          for (const actor of [
+            'creator-only',
+            'keeper-only',
+            'confirmed-player',
+          ] as const)
+            expect(
+              await noticesOf(fixture, '申請が届く卓', actor),
+              actor,
+            ).toEqual([
+              expect.objectContaining({ type: 'APPLICATION_RECEIVED' }),
+            ]);
+
+          // 作成者が自分で申請して自分で承認すると、GM には申請を知らせ、作成者には何も知らせない
+          const own = sessionReader(fixture, '作成者も申請する卓');
+          expect(
+            await own.as('creator-only', () =>
+              applyToSessionAction(own.sessionId, {
+                participantType: 'PLAYER',
+              }),
+            ),
+          ).toMatchObject({ success: true });
+          expect(
+            await own.as('creator-only', () =>
+              approveApplicationAction(
+                own.sessionId,
+                idOf(fixture, 'creator-only'),
+                'PLAYER',
+              ),
+            ),
+          ).toMatchObject({ success: true });
+          for (const actor of ['keeper-only', 'confirmed-player'] as const)
+            expect(
+              await noticesOf(fixture, '作成者も申請する卓', actor),
+              actor,
+            ).toEqual([
+              expect.objectContaining({ type: 'APPLICATION_RECEIVED' }),
+            ]);
+          expect(
+            await noticesOf(fixture, '作成者も申請する卓', 'creator-only'),
+          ).toEqual([]);
+
           const recruiting = sessionReader(fixture, RECRUITING);
           expect((await recruiting.read()).session.keeper_id).toBe(
             idOf(fixture, 'confirmed-player'),

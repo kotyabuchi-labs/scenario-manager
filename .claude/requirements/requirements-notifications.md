@@ -374,10 +374,20 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: プレイヤーがセッションに参加を申請すると、そのセッションの主催者である作成者に、参加申請が届いた通知が1件作られる
+  conditions:
+    - id: manager
+      expectation: 作成者が主催者であるセッションに申請すると、作成者に通知が1件作られる
+    - id: removed-creator
+      expectation: GM に外されて主催者でなくなった作成者には、そのあとの申請の通知が作られない
 - id: notifications.create.application-received-keeper
   kind: invariant
   status: active
   statement: 作成者でない GM がいるセッションに、利用者がどの枠でも参加を申請すると、その GM のそれぞれにも、参加申請が届いた通知が1件作られる
+  conditions:
+    - id: any-role
+      expectation: プレイヤー・GM・観戦のどの枠で申請しても、また辞退したあとに申請し直しても、作成者でない GM に通知が1件作られる
+    - id: every-keeper
+      expectation: GM が2人以上いるセッションでは、作成者でない GM のそれぞれに通知が1件ずつ作られる
 - id: notifications.create.application-approved
   kind: invariant
   status: active
@@ -390,6 +400,13 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: 申請を経ずに確定した参加者として加えられた利用者に、参加者に追加された通知が1件作られる
+  conditions:
+    - id: on-create
+      expectation: セッションの作成のときに招待された利用者に通知が1件作られる
+    - id: added-later
+      expectation: 今あるセッションに主催者が加えた利用者に通知が1件作られる
+    - id: re-added
+      expectation: 辞退した利用者を主催者が加え直すと、その利用者に通知が1件作られる
 - id: notifications.create.participant-withdrawn
   kind: invariant
   status: active
@@ -402,6 +419,11 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: 承認される前の申請を申請者が取り下げても、通知は作られない
+  conditions:
+    - id: cancel
+      expectation: 承認される前の申請を取り下げても、どの利用者にも通知が作られない
+    - id: withdraw
+      expectation: 承認される前の申請者が参加を辞退しても、どの利用者にも通知が作られない
 - id: notifications.create.schedule-requested-on-reschedule
   kind: invariant
   status: active
@@ -438,6 +460,11 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: セッションがキャンセルされると、確定した参加者と申請中の利用者それぞれに、キャンセルの通知が1件ずつ作られる
+  conditions:
+    - id: cancel
+      expectation: 主催者がセッションを中止すると、確定した参加者と申請中の利用者それぞれに通知が1件ずつ作られる
+    - id: phase-change
+      expectation: 主催者がセッションの状態を中止に変えたときも、確定した参加者と申請中の利用者それぞれに通知が1件ずつ作られる
 - id: notifications.create.character-sheet-requested
   kind: invariant
   status: active
@@ -462,10 +489,39 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: 出来事を起こした本人が受け取る人に当たる場合、その本人には通知が作られない
+  conditions:
+    - id: create
+      expectation: 参加者としてセッションを作成した本人には、参加者に追加された通知が作られない
+    - id: withdraw
+      expectation: 辞退した GM 本人には、辞退の通知が作られない
+    - id: confirm-date
+      expectation: 日程を確定した主催者本人には、日程が確定した通知が作られない
+    - id: cancel
+      expectation: 中止した主催者本人には、キャンセルの通知が作られない
+    - id: reschedule
+      expectation: 再調整を始めた主催者本人には、参加者でもスケジュールの提出を依頼する通知が作られない
+    - id: replace-keeper
+      expectation: 自分の交代になる申請を承認した前の GM 本人には、GM の交代の通知が作られない
+    - id: apply
+      expectation: 自分のセッションに参加を申請し、それを自分で承認した作成者本人には、参加申請が届いた通知も、承認の通知も作られない
+    - id: reject-all
+      expectation: 自分の申請を含めて承認待ちをまとめて拒否した主催者本人には、申請が見送られた通知が作られない
+    - id: remind
+      expectation: キャラシの登録を促した主催者本人には、キャラシが未登録のプレイヤーでも、登録を依頼する通知が作られない
+    - id: feedback
+      expectation: 自分の投稿の状態を変えた、または自分の投稿に公式のコメントを書いた運営本人には、その通知が作られない
 - id: notifications.create.no-voter-notice
   kind: invariant
   status: active
   statement: フィードバックの状態の変更・公式のコメント・統合では、投票した人には通知が作られない
+  conditions:
+    - id: status
+      expectation: 状態が変わっても、投票した人には通知が作られない
+    - id: official-comment
+      expectation: 公式のコメントが付いても、投票した人には通知が作られない
+    - id: merge
+      expectation: ほかの投稿に統合されても、投票した人には通知が作られない
+      reason: 投稿を統合する操作がまだ無く、利用者の権限では統合先を書き込めないため、統合を起こして確かめられない
 - id: notifications.create.unread-on-create
   kind: invariant
   status: active
@@ -504,6 +560,11 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 既読にする操作が失敗すると、既読にした行は未読の表示に戻り、未読の件数も元に戻る
+  conditions:
+    - id: page
+      expectation: 通知の画面で既読にする操作が失敗すると、行が未読の表示に戻り、未読の件数も元に戻る
+    - id: bell
+      expectation: ベルのパネルの「すべて既読にする」が失敗すると、行が未読の表示に戻り、未読の件数とバッジも元に戻る
 - id: notifications.read.error-message
   kind: behavior
   status: retired
@@ -512,6 +573,11 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 既読にする操作がログインが切れていたこと以外の理由で失敗すると、画面の上部に既読にできなかったことを知らせるメッセージが表示される
+  conditions:
+    - id: page
+      expectation: 通知の画面で既読にする操作が失敗すると、メッセージが表示される
+    - id: bell
+      expectation: ベルのパネルの「すべて既読にする」が失敗すると、メッセージが表示される
 - id: notifications.remind.once-per-day-message
   kind: behavior
   status: active
@@ -589,6 +655,11 @@ GM（募集したセッションの作成者）:
   kind: constraint
   status: active
   statement: 同じセッションでキャラシの登録を促す操作は、日本時間の同じ日付の中で1回まで。同じ日付の2回目はサーバーが受け付けず、通知は作られない
+  conditions:
+    - id: same-day
+      expectation: 同じセッションでは、日本時間の同じ日付の2回目は受け付けられず、日付が変わると受け付けられる
+    - id: per-session
+      expectation: 同じ日付でも、別のセッションで促す操作は受け付けられ、そのセッションの通知が作られる
 - id: notifications.remind.no-targets-rejected
   kind: constraint
   status: active

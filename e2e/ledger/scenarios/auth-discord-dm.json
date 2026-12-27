@@ -151,7 +151,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["auth.access.dm-guest-denied#answer"]
       },
       {
         "caseId": "dm-answer-unregistered-deny",
@@ -216,7 +217,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["auth.access.dm-own-only#answer"]
       },
       {
         "caseId": "dm-answer-invalid",

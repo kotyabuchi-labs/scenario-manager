@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
+import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { z } from 'zod';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
@@ -13,7 +15,7 @@ import type { Database } from '../../src/db/types';
 import type { NotificationInboxActors } from './actors';
 import type { FixtureJournal } from './fixtureManifest';
 
-// セッションを対象にする種類だけを作る。フィードバックの種類は対象の行が別に要る。
+// FEEDBACK_STATUS_CHANGED は受け手の投稿を、ほかの種類はキーパーのセッションを対象にする。
 const notificationSeedSchema = z.strictObject({
   type: z.enum([
     'APPLICATION_RECEIVED',
@@ -24,6 +26,7 @@ const notificationSeedSchema = z.strictObject({
     'DATE_CONFIRMED',
     'SESSION_CANCELLED',
     'CHARACTER_SHEET_REQUESTED',
+    'FEEDBACK_STATUS_CHANGED',
   ]),
   isRead: z.boolean(),
   /** 今から何分前に作られたことにするか。並び順と日ごとのまとまりを確かめるのに使う。 */
@@ -72,7 +75,7 @@ const assertOwnedActors = (
 };
 
 /**
- * 受け手（applicant）あての通知を、キーパーのセッションを対象に service_role で直接作る。
+ * 受け手（applicant）あての通知を、キーパーのセッションか受け手の投稿を対象に、service_role で直接作る。
  * 通知の画面とベルの isolated の case で使う。作った行は journal に記録し、後始末で消す。
  */
 export const createNotificationInboxFixture = async (
@@ -107,6 +110,33 @@ export const createNotificationInboxFixture = async (
     session: { session_phase: 'RECRUITING', schedule_phase: 'ADJUSTING' },
   });
 
+  let feedbackId: string | null = null;
+  /** 状態が変わった通知の対象にする、受け手の投稿。通知が要るときに1件だけ作る。 */
+  const ownFeedback = async () => {
+    if (!isNil(feedbackId)) return feedbackId;
+    const id = ulid();
+    await createOwnedRow(
+      journal,
+      { kind: 'feedbacks', id, userId: recipient },
+      () =>
+        admin
+          .from('feedbacks')
+          .insert({
+            feedback_id: id,
+            user_id: recipient,
+            title: `E2E 通知の受け手 ${id}`,
+            description: '状態が変わった通知の対象にする投稿です。',
+            category: 'FEATURE',
+          })
+          .select('feedback_id, user_id')
+          .single(),
+      { feedback_id: id, user_id: recipient },
+      '通知の受け手のfixtureの投稿作成に失敗しました。',
+    );
+    feedbackId = id;
+    return id;
+  };
+
   const insertNotification = async (
     seed: NotificationSeed,
     now: number,
@@ -114,6 +144,13 @@ export const createNotificationInboxFixture = async (
   ) => {
     const { type, isRead, minutesAgo } = notificationSeedSchema.parse(seed);
     await assertFixtureConnection(connection);
+    const target =
+      type === 'FEEDBACK_STATUS_CHANGED'
+        ? {
+            feedback_id: await ownFeedback(),
+            feedback_status: 'IN_PROGRESS' as const,
+          }
+        : { session_id: sessionId };
     const id = randomUUID();
     // 一覧は作成日時の新しい順に並ぶ。同じ分を指定しても順が決まるよう、並べた順にミリ秒ずつ古くする。
     const createdAt = new Date(now - minutesAgo * MINUTE - order).toISOString();
@@ -128,7 +165,7 @@ export const createNotificationInboxFixture = async (
             recipient_id: recipient,
             actor_id: keeper,
             type,
-            session_id: sessionId,
+            ...target,
             is_read: isRead,
             created_at: createdAt,
           })

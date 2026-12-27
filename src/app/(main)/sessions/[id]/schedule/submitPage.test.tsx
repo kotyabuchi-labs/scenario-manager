@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { saveAvailabilityTimeBlocksAction } from './availability/actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import {
   actionBar,
   closeTab,
@@ -84,6 +85,14 @@ const fill = (start: string, end: string) => {
   });
 };
 
+/** ログインの案内と上部の知らせを出す、アプリの外枠 */
+const Wrapper = ({ children }: PropsWithChildren) => (
+  <AuthPromptProvider>
+    {children}
+    <SystemMessage />
+  </AuthPromptProvider>
+);
+
 beforeEach(() => {
   window.localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -101,8 +110,10 @@ describe('スケジュールの提出画面', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#schedule-submit',
+          'common.login-expired.restore#schedule-submit',
+          'common.login-expired.focus#schedule-submit',
+          'common.login-expired.discard#schedule-submit',
           'common.login-expired.leave',
         ],
       },
@@ -111,8 +122,9 @@ describe('スケジュールの提出画面', () => {
       saveAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
+      blurDisabledElements();
       const user = userEvent.setup();
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await user.click(day(/12月12日/));
       fill('12-12T13:00', '12-12T16:00');
       await user.click(
@@ -126,20 +138,37 @@ describe('スケジュールの提出画面', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、スケジュールを保存できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(mine()).toEqual(added));
       await waitFor(() => expect(saveButton()).toHaveFocus());
 
-      await open({ Wrapper: AuthPromptProvider });
+      await open({ Wrapper });
       await waitFor(() => expect(mine()).toEqual(added));
+      expect(
+        screen.getByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       expect(closeTab()).toBe(false);
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      saveAction.mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await user.click(saveButton());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(saveButton()).toHaveFocus());
       saveAction.mockResolvedValueOnce(ok([SAVED_ROW]));
       await user.click(saveButton());
       await screen.findByText('スケジュールを保存しました。');
-      const [first, second] = saveAction.mock.calls;
+      expect(window.localStorage).toHaveLength(0);
+      const [first, second, third] = saveAction.mock.calls;
       expect(second).toEqual(first);
+      expect(third).toEqual(first);
+      await open({ Wrapper });
+      expect(mine()).toEqual([]);
     },
   );
 
@@ -149,12 +178,6 @@ describe('スケジュールの提出画面', () => {
     async () => {
       saveAction.mockResolvedValueOnce(
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-      );
-      const Wrapper = ({ children }: PropsWithChildren) => (
-        <AuthPromptProvider>
-          {children}
-          <SystemMessage />
-        </AuthPromptProvider>
       );
       await open({ Wrapper });
       fill('2027-01-12T13:00', '2027-01-12T16:00');
@@ -187,7 +210,7 @@ describe('スケジュールの提出画面', () => {
     const user = userEvent.setup();
     const add = () =>
       user.click(screen.getByRole('button', { name: 'スケジュールを追加' }));
-    await open({ Wrapper: AuthPromptProvider });
+    await open({ Wrapper });
     await user.click(day(/12月12日/));
     fill('12-12T13:00', '12-12T16:00');
     await add();

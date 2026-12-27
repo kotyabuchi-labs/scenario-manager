@@ -400,6 +400,24 @@ describe('自分のキャラシの URL の編集', () => {
         expect(card().queryByRole('textbox')).toBeNull();
       }
 
+      // 観戦者も登録でき、応答を待たずに「登録」が編集のボタンに変わる
+      const spectator = createMember('観戦の人', {
+        participantType: 'SPECTATOR',
+      });
+      const save = holdResponse(updateCharacterSheetAction);
+      await openSessionDetail({
+        viewerId: spectator.userId,
+        session: createDetail({ participants: [gm, spectator] }),
+      });
+      await user.click(card().getByRole('button', { name: '登録' }));
+      await user.type(card().getByRole('textbox', { name: URL_LABEL }), url);
+      await user.click(card().getByRole('button', { name: '保存' }));
+      expect(
+        await card().findByRole('button', { name: `${URL_LABEL}を編集` }),
+      ).toBeVisible();
+      expect(updateCharacterSheetAction).toHaveBeenLastCalledWith(id, url);
+      await save.respond(ok(undefined));
+
       // GM には、自分のカードに登録の入口が出ない
       await openSessionDetail({ viewerId: gm.userId });
       expect(

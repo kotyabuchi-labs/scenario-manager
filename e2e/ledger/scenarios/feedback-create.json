@@ -37,7 +37,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["feedback.element.rule.saved-with-post"]
+        "satisfies": ["feedback.element.rule.saved-with-post#image-or-post"]
       },
       {
         "caseId": "feedback-create-element-text-limits",
@@ -508,7 +508,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.rule.saved-with-post#element"]
       },
       {
         "caseId": "feedback-create-rpc-deny",

@@ -84,7 +84,7 @@
           "sessions.access.public-anyone",
           "sessions.access.followers-only-anon-denied",
           "sessions.access.followers-only-members",
-          "sessions.access.followers-only-unrelated-denied"
+          "sessions.access.followers-only-unrelated-denied#unrelated"
         ]
       },
       {
@@ -231,7 +231,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "sessions.access.followers-only-unrelated-denied",
+          "sessions.access.followers-only-unrelated-denied#unrelated",
           "sessions.access.followers-only-apply-denied"
         ]
       },
@@ -375,7 +375,8 @@
         "satisfies": [
           "sessions.access.followers-can-view",
           "sessions.access.followers-apply",
-          "sessions.access.unfollow-denied"
+          "sessions.access.unfollow-denied",
+          "sessions.access.followers-only-unrelated-denied#creator-follower"
         ]
       },
       {

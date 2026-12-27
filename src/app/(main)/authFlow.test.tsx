@@ -97,7 +97,7 @@ const {
     discordAvatarUrl: null as string | null,
     row: null as UserRow | null,
     /** 問い合わせを失敗させる相手 */
-    failing: null as 'auth' | 'users' | 'exchange' | null,
+    failing: null as 'auth' | 'users' | 'update' | 'exchange' | null,
   },
   /** 画面を開いたあとの、認証状態の変化を受け取る関数 */
   authListeners: new Set<(event: string) => void>(),
@@ -165,6 +165,8 @@ const buildClient = () => ({
   from: () => ({
     update: (values: Partial<UserRow>) => ({
       eq: async () => {
+        if (server.failing === 'update')
+          return { error: { message: 'db', code: '57014' } };
         if (!isNil(server.row)) server.row = { ...server.row, ...values };
         return { error: null };
       },
@@ -638,7 +640,7 @@ describe('認証のあと', () => {
 
   it(
     'まだ登録していない人が認証から戻ると、プロフィール登録が自動で開く',
-    { meta: { criteria: ['auth.signup.open'] } },
+    { meta: { criteria: ['auth.signup.open#return'] } },
     async () => {
       await openPage('/scenarios');
       expect(signupDialog()).toBeNull();
@@ -653,7 +655,14 @@ describe('認証のあと', () => {
 
   it(
     '登録を終えていない人がプライバシーポリシーを開くと、登録のダイアログを重ねずに読める',
-    { meta: { criteria: ['privacy.entry.unregistered-read'] } },
+    {
+      meta: {
+        criteria: [
+          'auth.signup.open#privacy',
+          'privacy.entry.unregistered-read',
+        ],
+      },
+    },
     async () => {
       signIn();
       await openPage('/privacy');
@@ -665,7 +674,11 @@ describe('認証のあと', () => {
 
   it(
     '登録を終えていない人が利用規約を開くと、登録のダイアログを重ねずに読める',
-    { meta: { criteria: ['terms.entry.unregistered-read'] } },
+    {
+      meta: {
+        criteria: ['auth.signup.open#terms', 'terms.entry.unregistered-read'],
+      },
+    },
     async () => {
       signIn();
       await openPage('/terms');
@@ -810,7 +823,7 @@ describe('認証を始めた画面への戻り', () => {
 
   it(
     'ヘッダーかクイック操作から認証すると、検索条件とフラグメントを含めて元の URL に戻る',
-    { meta: { criteria: ['auth.return.original-page'] } },
+    { meta: { criteria: ['auth.return.original-page#header'] } },
     async () => {
       register();
       const startFromQuickActions = async (
@@ -998,23 +1011,36 @@ describe('認証を始めた画面への戻り', () => {
         cleanup();
       };
 
+      const failStart = [
+        () => signInWithOAuth.mockRejectedValueOnce(new Error('storage')),
+        () =>
+          signInWithOAuth.mockResolvedValueOnce({
+            data: { url: null },
+            error: new Error('provider is not enabled'),
+          }),
+      ];
       for (const width of [PC_WIDTH, PHONE_WIDTH]) {
-        vi.stubGlobal('innerWidth', width);
-        signInWithOAuth.mockRejectedValueOnce(new Error('storage'));
-        const user = await openPage(START);
-        await startLoginFromHeader(user, headers()[0]);
-        await screen.findByText(LOGIN_FAILURE);
+        for (const [index, fail] of failStart.entries()) {
+          vi.stubGlobal('innerWidth', width);
+          fail();
+          const user = await openPage(START);
+          await startLoginFromHeader(user, headers()[0]);
+          await screen.findByText(LOGIN_FAILURE);
 
-        // もう一度失敗しても、知らせは1つだけ
-        const retry = Promise.withResolvers<never>();
-        signInWithOAuth.mockReturnValueOnce(retry.promise);
-        await expectCanLoginAgain(user);
-        await waitFor(() =>
-          expect(screen.queryByText(LOGIN_FAILURE)).toBeNull(),
-        );
-        await act(async () => retry.reject(new Error('storage')));
-        expect(await screen.findAllByText(LOGIN_FAILURE)).toHaveLength(1);
-        await expectFailureShown(user, `認証の開始（幅 ${width}）`);
+          // もう一度失敗しても、知らせは1つだけ
+          const retry = Promise.withResolvers<never>();
+          signInWithOAuth.mockReturnValueOnce(retry.promise);
+          await expectCanLoginAgain(user);
+          await waitFor(() =>
+            expect(screen.queryByText(LOGIN_FAILURE)).toBeNull(),
+          );
+          await act(async () => retry.reject(new Error('storage')));
+          expect(await screen.findAllByText(LOGIN_FAILURE)).toHaveLength(1);
+          await expectFailureShown(
+            user,
+            `認証の開始（幅 ${width}、${index === 0 ? '例外' : 'エラーの値'}）`,
+          );
+        }
       }
 
       vi.stubGlobal('innerWidth', PC_WIDTH);
@@ -1324,7 +1350,8 @@ describe('Discord のアイコン', () => {
     { meta: { criteria: ['auth.avatar.refresh-failure'] } },
     async () => {
       const image = avatarPath(USER_ID, OLD_HASH);
-      const failures: [string, () => void][] = [
+      // 写したあとで使えなかった新しい画像だけは消す
+      const failures: [string, () => void, deleted?: string[]][] = [
         [
           'Discord につながらない',
           () => discordCdn.mockRejectedValueOnce(new Error('network')),
@@ -1340,10 +1367,17 @@ describe('Discord のアイコン', () => {
           '保存できない',
           () => bucket.put.mockRejectedValueOnce(new Error('r2')),
         ],
+        [
+          '利用者の画像を書き換えられない',
+          () => {
+            server.failing = 'update';
+          },
+          [`avatars/${USER_ID}/${NEW_HASH}.png`],
+        ],
       ];
       server.discordAvatarUrl = discordAvatarUrl(NEW_HASH);
 
-      for (const [name, fail] of failures) {
+      for (const [name, fail, deleted = []] of failures) {
         register(image);
         server.isSignedIn = false;
         fail();
@@ -1354,7 +1388,7 @@ describe('Discord のアイコン', () => {
         await userMenu();
         await waitFor(() => expect(loginProgress()).toBeNull());
         expect(headerImages(), name).toEqual([image, image]);
-        expect(bucket.delete, name).not.toHaveBeenCalled();
+        expect(bucket.delete.mock.calls.flat(), name).toEqual(deleted);
         cleanup();
       }
     },

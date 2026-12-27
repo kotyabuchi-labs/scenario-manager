@@ -201,21 +201,25 @@ describe('レビューの一覧', () => {
     },
   );
 
-  it('セッションに紐づいたレビューだけに、GM か PL を出す', () => {
-    open({
-      reviews: [
-        createReview('あおい', { sessionId: 'session', role: 'GM' }),
-        createReview('いつき', { sessionId: 'session', role: 'PL' }),
-        createReview('うた', { sessionId: null, role: null }),
-      ],
-    });
+  it(
+    'セッションに紐づいたレビューだけに、GM か PL を出す',
+    { meta: { criteria: ['scenarios.review.list.role'] } },
+    () => {
+      open({
+        reviews: [
+          createReview('あおい', { sessionId: 'session', role: 'GM' }),
+          createReview('いつき', { sessionId: 'session', role: 'PL' }),
+          createReview('うた', { sessionId: null, role: null }),
+        ],
+      });
 
-    expect(cardOf('あおい').getByText('GM')).toBeVisible();
-    expect(cardOf('あおい').queryByText('PL')).toBeNull();
-    expect(cardOf('いつき').getByText('PL')).toBeVisible();
-    expect(cardOf('いつき').queryByText('GM')).toBeNull();
-    expect(cardOf('うた').queryByText(/^(GM|PL)$/)).toBeNull();
-  });
+      expect(cardOf('あおい').getByText('GM')).toBeVisible();
+      expect(cardOf('あおい').queryByText('PL')).toBeNull();
+      expect(cardOf('いつき').getByText('PL')).toBeVisible();
+      expect(cardOf('いつき').queryByText('GM')).toBeNull();
+      expect(cardOf('うた').queryByText(/^(GM|PL)$/)).toBeNull();
+    },
+  );
 
   it(
     '星の評価を「評価 N / 5」と読み上げる',

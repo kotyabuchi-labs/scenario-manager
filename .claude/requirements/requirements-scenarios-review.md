@@ -100,7 +100,7 @@
 - id: scenarios.review.list.role
   kind: behavior
   status: active
-  statement: セッションに紐づいたレビューのカードには、投稿者がそのセッションの GM なら「GM」、それ以外なら「PL」が表示される。セッションに紐づいていないレビューには役割を表示しない
+  statement: セッションに紐づいたレビューのカードには、そのセッションでの投稿者の役割（`scenarios.review.role-by-session`）が「GM」か「PL」で表示される。セッションに紐づいていないレビューには役割を表示しない
 - id: scenarios.review.list.line-breaks
   kind: behavior
   status: active
@@ -120,11 +120,11 @@
 - id: scenarios.review.list.first-page
   kind: behavior
   status: active
-  statement: シナリオ詳細を開くと、選んでいる並び順の先頭から最大10件のレビューが表示される
+  statement: シナリオ詳細を開くと、選んでいる並び順の先頭から、1回に取得する件数（`scenarios.review.limit.page-size`）までのレビューが表示される
 - id: scenarios.review.list.load-more
   kind: behavior
   status: active
-  statement: 表示していないレビューが残っているときは「もっと見る」が表示され、押すと同じ並び順の続きが最大10件、今のレビューの下に足される。残りが無くなると「もっと見る」は表示されない
+  statement: 表示していないレビューが残っているときは「もっと見る」が表示され、押すと同じ並び順の続きが、1回に取得する件数（`scenarios.review.limit.page-size`）まで、今のレビューの下に足される。残りが無くなると「もっと見る」は表示されない
 - id: scenarios.review.list.load-failed
   kind: behavior
   status: active
@@ -153,7 +153,7 @@
 - id: scenarios.review.sort.options
   kind: behavior
   status: active
-  statement: 並び順は「新着順」「高評価順」「低評価順」から選べ、選ぶとそのシナリオのレビュー全件を対象にした順で、先頭から最大10件が表示し直される
+  statement: 並び順は「新着順」「高評価順」「低評価順」から選べ、選ぶとそのシナリオのレビュー全件を対象にした順で、先頭から1回に取得する件数（`scenarios.review.limit.page-size`）までが表示し直される
 - id: scenarios.review.sort.rating-order
   kind: behavior
   status: active
@@ -324,6 +324,16 @@
   kind: invariant
   status: active
   statement: 「プレイ済みにして投稿」では、レビューとプレイ済みの記録が両方保存されるか、どちらも保存されないかのどちらかになる
+  conditions:
+    - id: review-failed
+      expectation: レビューを保存できないときは、プレイ済みも記録されない
+    - id: played-failed
+      expectation: プレイ済みを記録できないときは、レビューも保存されない
+      reason: 統合テストの接続からは、レビューは保存できてプレイ済みの記録だけが失敗する状態を作れない
+- id: scenarios.review.role-by-session
+  kind: invariant
+  status: active
+  statement: レビューを読み出すと、セッションに紐づいたレビューには、投稿者がそのセッションの GM なら GM、それ以外なら PL の役割が付いて返る。紐づいていないレビューには役割が付かない
 - id: scenarios.review.cascade.scenario-deleted
   kind: invariant
   status: active
@@ -383,6 +393,13 @@
   kind: behavior
   status: active
   statement: 投稿・編集・削除の送信中は、確定のボタンをもう一度押しても送信されない
+  conditions:
+    - id: post
+      expectation: 投稿の確定のボタンを続けて押しても、送信は1回になる
+    - id: edit
+      expectation: 編集の確定のボタンを続けて押しても、送信は1回になる
+    - id: delete
+      expectation: 削除の確定のボタンを続けて押しても、送信は1回になる
 ```
 
 
@@ -396,6 +413,10 @@
 ## 8. 非機能要件
 
 ```criteria
+- id: scenarios.review.limit.page-size
+  kind: constraint
+  status: active
+  statement: レビューの1回の取得で返すのは10件まで。その先にもレビューがあるときだけ、続きがあることも返る
 - id: scenarios.review.a11y.hide-button-name
   kind: constraint
   status: active
@@ -420,6 +441,11 @@
   kind: constraint
   status: active
   statement: フォームの検証エラーは該当する入力欄に結び付けられ（aria-describedby と aria-invalid）、保存の失敗の文はスクリーンリーダーに読み上げられる
+  conditions:
+    - id: field
+      expectation: 検証エラーが、該当する入力欄に結び付けられる（aria-describedby と aria-invalid）
+    - id: save-failure
+      expectation: 保存の失敗の文が、スクリーンリーダーに読み上げられる
 ```
 
 ## 9. 決定事項

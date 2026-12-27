@@ -593,16 +593,22 @@ export const cancelApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
     }
 
-    // 申請を削除
-    const { error: deleteError } = await supabase
+    // 申請中の行だけを削除する（確認のあとに承認された参加は残す）
+    const { data: cancelled, error: deleteError } = await supabase
       .from('session_participants')
       .delete()
       .eq('session_id', sessionId)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .eq('participant_status', ParticipantStatuses.PENDING.value)
+      .select('user_id')
+      .maybeSingle();
 
     if (deleteError) {
       logger.error`申請取り消しエラー: ${deleteError.message}`;
       return err(new Error(deleteError.message));
+    }
+    if (isNil(cancelled)) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     return ok(undefined);

@@ -62,7 +62,8 @@
         "satisfies": [
           "sessions.schedule.rule.reschedule-clears-dates",
           "sessions.schedule.rule.reschedule-phase",
-          "notifications.create.schedule-requested-on-reschedule"
+          "notifications.create.schedule-requested-on-reschedule",
+          "notifications.create.no-self-notice#reschedule"
         ]
       },
       {

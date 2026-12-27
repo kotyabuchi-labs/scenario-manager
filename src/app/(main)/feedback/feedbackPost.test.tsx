@@ -1,10 +1,17 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from './__mocks__/feedbackMocks';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { expireSession } from '@/__tests__/helpers/feedbackDb';
 import {
   card,
@@ -155,13 +162,17 @@ it(
   {
     meta: {
       criteria: [
-        'common.login-expired.prompt',
-        'common.login-expired.restore',
-        'common.login-expired.image-note',
+        'common.login-expired.prompt#feedback-post',
+        'common.login-expired.restore#feedback-post',
+        'common.login-expired.focus#feedback-post',
+        'common.login-expired.discard#feedback-post',
+        'common.login-expired.image-note#feedback-image',
       ],
     },
   },
   async () => {
+    blurDisabledElements();
+    window.localStorage.clear();
     const { user, reload, dialog, title, description, submit, fileInput } =
       await openDialog();
     const logInAgain = expireSession();
@@ -176,10 +187,12 @@ it(
       'ログインが切れたため、フィードバックを送れませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
     );
     expect(prompt).toBeVisible();
+    expect(screen.queryByText(/ログインが必要です/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'あとで' }));
     await waitFor(() => expect(prompt).not.toBeInTheDocument());
     expect(title()).toBeVisible();
     expect(title()).toHaveValue('切れる前の声');
+    await waitFor(() => expect(submit()).toHaveFocus());
 
     logInAgain();
     await reload();
@@ -194,8 +207,51 @@ it(
     ).toBeChecked();
     expect(restored.title()).toHaveValue('切れる前の声');
     expect(restored.description()).toHaveValue('切れる前の本文');
+
+    // もう一度切れても、同じ画面のままログインし直して送れれば、残した入力は消える
+    const logInOnSamePage = expireSession();
+    await user.click(restored.submit());
+    await user.click(await screen.findByRole('button', { name: 'あとで' }));
+    expect(window.localStorage.length).toBeGreaterThan(0);
+    logInOnSamePage();
+    await waitFor(() => expect(restored.submit()).toHaveFocus());
     await user.click(restored.submit());
     expect(await restored.dialog.findByText(THANKS)).toBeVisible();
+    expect(window.localStorage).toHaveLength(0);
+    await reload();
+    expect(
+      screen.queryByText(/^ログインの前に入力していた内容を戻しました/),
+    ).toBeNull();
+  },
+);
+
+it(
+  '画像を付けず、画面の要素だけを選んでいたときも、もう一度付けるよう知らせる',
+  { meta: { criteria: ['common.login-expired.image-note#feedback-element'] } },
+  async () => {
+    const { user, reload, dialog, title, description } = await openDialog();
+    const logInAgain = expireSession();
+    await user.type(title(), '切れる前の声');
+    await user.type(description(), '切れる前の本文');
+    await user.click(dialog.getByRole('button', { name: '画面の要素を選ぶ' }));
+    await screen.findByRole('region', { name: '要素の選択' });
+    // 位置の無い click は、当たった要素をそのまま選ぶ（jsdom は位置から要素を探せない）
+    fireEvent.click(screen.getByRole('searchbox', { hidden: true }), {
+      detail: 0,
+    });
+    const picked = await getDialog();
+    await waitFor(() => expect(picked.submit()).toBeEnabled());
+    await user.click(picked.submit());
+    await screen.findByText(/^ログインが切れたため/);
+
+    logInAgain();
+    await reload();
+    expect((await getDialog()).title()).toHaveValue('切れる前の声');
+    expect(
+      screen.getByText(
+        'ログインの前に入力していた内容を戻しました。画像と要素は、もう一度付けてください',
+      ),
+    ).toBeInTheDocument();
   },
 );
 

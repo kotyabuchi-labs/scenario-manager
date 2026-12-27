@@ -107,4 +107,47 @@ describe('ScenarioShell', () => {
     expect(viewport.scrollTop).toBe(120);
     expect(link).toHaveFocus();
   });
+
+  it('カードの領域ではなくページ全体がスクロールする狭い幅でも、戻った一覧の位置を復元する', () => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
+    });
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(240);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const detailHref = buildScenarioDetailHref(SCENARIO_ID, SCENARIO_LIST_PATH);
+    const list = (
+      <BrowsePanel layout="list">
+        <a href={detailHref}>検索結果</a>
+      </BrowsePanel>
+    );
+    const { rerender } = render(<ScenarioShell list={list} />, {
+      wrapper: Provider,
+    });
+    const link = screen.getByRole('link', { name: '検索結果' });
+    const viewport = link.closest('[data-can-scroll-down]');
+    if (!(viewport instanceof HTMLElement)) {
+      throw new Error('一覧の viewport がありません');
+    }
+    viewport.style.overflowY = 'visible';
+    fireEvent.click(link);
+
+    navigation.pathname = `/scenarios/${SCENARIO_ID}`;
+    window.history.replaceState(null, '', detailHref);
+    rerender(
+      <ScenarioShell list={list}>
+        <h1>シナリオ詳細</h1>
+      </ScenarioShell>,
+    );
+
+    scrollY.mockReturnValue(0);
+    navigation.pathname = SCENARIO_LIST_PATH;
+    window.history.replaceState(null, '', SCENARIO_LIST_PATH);
+    rerender(<ScenarioShell list={list} />);
+    act(() => vi.advanceTimersToNextFrame());
+
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 240,
+      behavior: 'auto',
+    });
+  });
 });

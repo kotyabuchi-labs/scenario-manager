@@ -102,7 +102,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["feedback.access.edit-status-limited#action"]
       },
       {
         "caseId": "feedback-edit-invalid",
@@ -163,7 +164,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["feedback.access.edit-status-limited"]
+        "satisfies": ["feedback.access.edit-status-limited#direct"]
       },
       {
         "caseId": "feedback-edit-direct-others",
