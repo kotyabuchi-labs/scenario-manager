@@ -191,6 +191,18 @@
                 "actor": "outsider"
               }
             ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "triaged",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
           }
         ],
         "testBindings": ["main"],

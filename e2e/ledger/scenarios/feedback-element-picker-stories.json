@@ -236,7 +236,7 @@
         "title": "入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない",
         "status": "implemented",
         "layer": "storybook",
-        "satisfies": ["feedback.element.privacy.no-input-values"],
+        "satisfies": ["feedback.element.privacy.no-input-values#fields"],
         "fixture": "feedback-page-stories",
         "roles": [],
         "checks": [

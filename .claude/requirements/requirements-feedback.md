@@ -63,6 +63,11 @@
   kind: authorization
   status: active
   statement: 投稿者が、状態が新規・検討中のどちらでもない自分の投稿の種類・題名・詳細を書き換えようとすると、Server Action を通さずに DB を直接呼んだ場合も拒否され、投稿は変わらない
+  conditions:
+    - id: action
+      expectation: Server Action から書き換えようとすると拒否され、投稿は変わらない
+    - id: direct
+      expectation: DB を直接呼んで種類・題名・詳細のどれを書き換えようとしても拒否され、投稿は変わらない
 - id: feedback.access.delete-author-only
   kind: authorization
   status: active
@@ -570,6 +575,11 @@
   kind: behavior
   status: active
   statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿は残る
+  conditions:
+    - id: server-failed
+      expectation: サーバーが DB の失敗を返したとき、確認のダイアログに理由が出て、投稿は残る
+    - id: no-response
+      expectation: 通信の失敗で応答が返らないとき、確認のダイアログに同じ理由が出る
 - id: feedback.error.delete-image-failed
   kind: behavior
   status: active
@@ -578,6 +588,11 @@
   kind: behavior
   status: active
   statement: DB や通信の失敗でコメントを送れなかったとき、追加して見せたコメントは消え、入力欄に書いた内容を保ったまま「コメントを送れませんでした。時間をおいてもう一度お試しください。」と表示される
+  conditions:
+    - id: server-failed
+      expectation: サーバーが DB の失敗を返したとき、追加したコメントが消え、書いた内容が残り、理由が出る
+    - id: no-response
+      expectation: 通信の失敗で応答が返らないとき、追加したコメントが消え、書いた内容が残り、同じ理由が出る
 - id: feedback.error.comment-limit
   kind: behavior
   status: active
@@ -590,6 +605,11 @@
   kind: behavior
   status: active
   statement: 運営の「管理者設定」の保存にログインが切れていたこと以外の理由で失敗すると「管理者設定を保存できませんでした」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
+  conditions:
+    - id: server-failed
+      expectation: サーバーが DB の失敗を返したとき、失敗と出て、値と詳細の状態の表示が保存前に戻る
+    - id: no-response
+      expectation: 通信の失敗で応答が返らないとき、失敗と出て、値と詳細の状態の表示が保存前に戻る
 - id: feedback.error.list-fetch-failed
   kind: behavior
   status: retired
@@ -598,6 +618,11 @@
   kind: behavior
   status: active
   statement: 一覧の取得に失敗すると「フィードバックの一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
+  conditions:
+    - id: first
+      expectation: 最初の取得に失敗したとき、文言と「再試行」が出て、押すと取得し直す
+    - id: more
+      expectation: 「もっと見る」で続きを取得できなかったとき、文言と「再試行」が出て、押すと続きを取得し直す
 - id: feedback.error.viewer-unavailable
   kind: behavior
   status: active
