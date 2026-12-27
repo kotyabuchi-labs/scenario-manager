@@ -223,14 +223,22 @@ describe('planScheduleReminders', () => {
     () => {
       const recipientsOf = (
         managerIds: SessionRow['manager_ids'],
-        submissions = participants.map((p) => submitted(p.user_id)),
+        {
+          submissions = participants.map((p) => submitted(p.user_id)),
+          others = [],
+          schedulePhase = 'ADJUSTING',
+        }: {
+          submissions?: AvailabilityRow[];
+          others?: ParticipantRow[];
+          schedulePhase?: SessionRow['schedule_phase'];
+        } = {},
       ) =>
         planScheduleReminders({
           now: at20Jst,
           sessions: [
-            session({ schedule_phase: 'ADJUSTING', manager_ids: managerIds }),
+            session({ schedule_phase: schedulePhase, manager_ids: managerIds }),
           ],
-          participants,
+          participants: [...participants, ...others],
           availabilities: submissions,
           users,
           appBaseUrl: APP,
@@ -242,7 +250,22 @@ describe('planScheduleReminders', () => {
       const keeperAndCreator = ['u-gm', 'u-pl1'];
       expect(recipientsOf(keeperAndCreator)).toEqual([dm('d-gm'), dm('d-pl1')]);
       expect(recipientsOf(['u-pl1'])).toEqual([dm('d-pl1')]);
-      expect(recipientsOf(keeperAndCreator, [submitted('u-gm')])).toEqual([]);
+      expect(
+        recipientsOf(keeperAndCreator, { submissions: [submitted('u-gm')] }),
+      ).toEqual([]);
+
+      // 確定していない人の未提出は、揃ったかどうかに数えない
+      for (const status of ['PENDING', 'WITHDRAWN'] as const) {
+        expect(
+          recipientsOf(keeperAndCreator, {
+            others: [member('u-other', { participant_status: status })],
+          }),
+          status,
+        ).toEqual([dm('d-gm'), dm('d-pl1')]);
+      }
+      expect(
+        recipientsOf(keeperAndCreator, { schedulePhase: 'CONFIRMED' }),
+      ).toEqual([]);
     },
   );
 
