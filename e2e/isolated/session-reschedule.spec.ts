@@ -54,13 +54,7 @@ test(
         await expect(
           creatorPage
             .getByRole('definition')
-            // 日付をまたぐ時間には「1/3(日)」のかっこが入る
-            .filter({
-              hasText: new RegExp(
-                `^${text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}`,
-              ),
-              visible: true,
-            }),
+            .filter({ hasText: new RegExp(`^${text}`), visible: true }),
         ).toHaveCount(1);
       }
     };
