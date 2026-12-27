@@ -228,7 +228,7 @@
         "testBindings": ["main"],
         "satisfies": [
           "scenarios.browse.two-pane.direct-open",
-          "scenarios.detail.display.focus-title-in-app#open",
+          "scenarios.detail.display.focus-title-in-app",
           "scenarios.detail.display.not-found"
         ]
       },

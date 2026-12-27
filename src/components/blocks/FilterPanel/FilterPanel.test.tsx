@@ -192,7 +192,7 @@ describe('FilterPanelの即時適用モード', () => {
 
   it(
     '分類を先頭に件数付きのラジオとして表示し、選択を即時にURLへ反映する',
-    { meta: { criteria: ['scenarios.browse.filter.category-counts#shown'] } },
+    { meta: { criteria: ['scenarios.browse.filter.category-counts'] } },
     async () => {
       const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
       const user = userEvent.setup();

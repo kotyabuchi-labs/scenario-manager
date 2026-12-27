@@ -267,7 +267,7 @@
       },
       {
         "caseId": "legacy-scenario-load-more",
-        "satisfies": ["scenarios.browse.list.total-count#counted"],
+        "satisfies": ["scenarios.browse.list.total-count"],
         "title": "もっと見るボタンで追加のシナリオが読み込まれる",
         "status": "implemented",
         "layer": "browser",

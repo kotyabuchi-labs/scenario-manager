@@ -332,38 +332,6 @@ describe('ScenarioCompactPane', () => {
     },
   );
 
-  it(
-    '上限を超える条件を適用しても選択を保持してパネルを閉じない',
-    {
-      meta: {
-        criteria: ['scenarios.browse.validation.query-too-long#compact-filter'],
-      },
-    },
-    async () => {
-      // 「q=」と合わせてちょうど 8000 文字
-      const { user, onUrlUpdate } = setup(`?q=${'a'.repeat(7998)}`);
-      await user.click(screen.getByRole('button', { name: /絞り込み/ }));
-      const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
-      await user.click(
-        within(dialog).getByRole('checkbox', {
-          name: 'エモクロアTRPG（指定なし）',
-        }),
-      );
-      await user.click(
-        within(dialog).getByRole('button', { name: 'この条件で表示' }),
-      );
-
-      expect(dialog).toBeVisible();
-      expect(within(dialog).getByRole('alert')).toHaveTextContent(
-        '検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。',
-      );
-      expect(
-        within(dialog).getByRole('checkbox', { name: /エモクロアTRPG/ }),
-      ).toBeChecked();
-      expect(onUrlUpdate).not.toHaveBeenCalled();
-    },
-  );
-
   it('適用すると条件を確定してパネルを閉じる', async () => {
     const { user } = setup();
     const trigger = screen.getByRole('button', { name: '絞り込み' });

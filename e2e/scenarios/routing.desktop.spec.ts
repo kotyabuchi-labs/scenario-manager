@@ -321,7 +321,13 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       expect(href).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
 
       // 一覧から選んだときだけ、フォーカスを見出しに移す
+      const nextTitle = await list.scenarioCards.nth(1).innerText();
       await list.clickScenarioCard();
+      await expect(detail.title).toBeFocused();
+
+      // 詳細を開いたまま左の一覧から別のシナリオを選んだときも、新しい見出しに移す
+      await list.clickScenarioCard(1);
+      await expect(detail.title).toHaveText(nextTitle);
       await expect(detail.title).toBeFocused();
 
       await page.goto(href ?? '');

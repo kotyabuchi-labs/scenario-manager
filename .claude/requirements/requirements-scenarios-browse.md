@@ -106,11 +106,6 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: behavior
   status: active
   statement: 一覧には、読み込んだ件数ではなく、条件に一致するシナリオの総件数が表示される
-  conditions:
-    - id: shown
-      expectation: 読み込んだ件数より総件数が多いとき、一覧には総件数が表示される
-    - id: counted
-      expectation: 一度に読み込む件数を超えるシナリオが条件に一致するとき、検索の結果の総件数が、返したカードの件数ではなく一致した全体の件数になる
 - id: scenarios.browse.list.first-page
   kind: behavior
   status: active
@@ -286,12 +281,7 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
 - id: scenarios.browse.filter.category-counts
   kind: behavior
   status: active
-  statement: ログイン済みの利用者には、分類の「すべて」「お気に入り」「プレイ済み」「未プレイ」それぞれに件数が表示され、件数はほかの条件を変えても変わらない
-  conditions:
-    - id: shown
-      expectation: 「すべて」「お気に入り」「プレイ済み」「未プレイ」それぞれに件数が表示される
-    - id: counted
-      expectation: 件数は自分の記録から数えられ、ほかの条件を変えても変わらない
+  statement: ログイン済みの利用者には、分類の「すべて」「お気に入り」「プレイ済み」「未プレイ」それぞれに件数が表示される
 - id: scenarios.browse.filter.panel-immediate
   kind: behavior
   status: active
@@ -377,8 +367,9 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   conditions:
     - id: card-area
       expectation: 一覧の領域が広く、カードの領域だけがスクロールするとき、読み込んだ分のカードとカードの領域のスクロール位置が戻る
-    - id: page
-      expectation: 一覧の領域の幅が 1072px 未満で、ページ全体がスクロールするとき、ページのスクロール位置が戻る
+    - id: page-scroll
+      expectation: 一覧の領域の幅が 1072px 未満で、ページ全体がスクロールするとき、読み込んだ分のカードとページのスクロール位置が戻る
+      reason: 狭い幅で一覧に戻る操作をブラウザで通して確かめるテストが無い。部品のテストは、スクロールの指示を出すところまでしか見られない
 - id: scenarios.browse.url.return-focuses-link
   kind: behavior
   status: active
@@ -457,6 +448,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: invariant
   status: active
   statement: 登録されたシナリオは、未ログインを含むどの利用者の検索でも対象になり、条件なしで検索した総件数は登録されたシナリオの件数と一致する
+- id: scenarios.browse.category-counts-own
+  kind: invariant
+  status: active
+  statement: ログイン済みの利用者の検索で返る分類の件数は、「すべて」が登録されたシナリオの件数、「お気に入り」「プレイ済み」「未プレイ」が本人の記録だけから数えた件数で、どの条件で検索しても変わらない
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -478,9 +473,9 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 条件を足して URL にしたときの長さが 8000 文字を超えると、検索は行われず、「検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。」と表示され、それまでの結果と入力した条件はそのまま残る
   conditions:
     - id: wide-list
-      expectation: 一覧の検索欄から送ったときと、左の絞り込みで条件を足したときに、検索は行われず、理由が表示され、それまでの結果と入力した条件が残る
+      expectation: 一覧の検索欄から送ったときと、左の絞り込みで条件を足したときに、検索は行われず、理由が表示され、それまでの結果と条件が残る。検索欄から送ったときは、検索欄に入力した文字も残る
     - id: compact-filter
-      expectation: 詳細を開いている間の縮めた一覧の絞り込みで適用したときに、検索は行われず、理由が表示され、選んだ条件が残る
+      expectation: 詳細を開いている間の縮めた一覧の絞り込みで適用したときに、検索は行われず、理由が表示され、それまでの結果と選んだ条件が残る
 - id: scenarios.browse.error.fetch-failed
   kind: behavior
   status: active
@@ -517,11 +512,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   kind: behavior
   status: active
   statement: シナリオ一覧で自分のお気に入り状態の取得に失敗した場合、各カードのお気に入りを未登録として表示せず、状態を確認できなかったことと再試行の導線を表示する
-  conditions:
-    - id: shown
-      expectation: 状態を確認できなかったカードは未登録として表示されず、確認できなかったことと再試行の導線が表示される
-    - id: unknown
-      expectation: お気に入りの状態の取得だけが失敗したとき、一覧のシナリオの状態は未登録ではなく確認できなかったものとして返される
+- id: scenarios.browse.error.favorite-state-api
+  kind: constraint
+  status: active
+  statement: ログイン済みの利用者の検索で、お気に入りの状態の取得だけに失敗すると、検索の API は結果のシナリオを返し、それぞれのお気に入りを未登録（false）ではなく確認できなかったこと（null）として返す
 - id: scenarios.browse.error.category-viewer-unavailable
   kind: constraint
   status: active

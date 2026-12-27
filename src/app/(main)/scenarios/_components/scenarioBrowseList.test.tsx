@@ -79,7 +79,7 @@ describe('シナリオ一覧の表示', () => {
       meta: {
         criteria: [
           'scenarios.browse.list.first-page',
-          'scenarios.browse.list.total-count#shown',
+          'scenarios.browse.list.total-count',
         ],
       },
     },
@@ -423,7 +423,7 @@ describe('シナリオ一覧の表示', () => {
 describe('お気に入りの状態の取得の失敗', () => {
   it(
     'カードを未登録として見せずに知らせ、「再試行」で確認できると状態を出す',
-    { meta: { criteria: ['scenarios.browse.error.favorite-state#shown'] } },
+    { meta: { criteria: ['scenarios.browse.error.favorite-state'] } },
     async () => {
       let isUnknown = true;
       const { user } = setupScenarioBrowse({
@@ -633,6 +633,52 @@ describe('シナリオの取得の失敗', () => {
       expect(onUrlUpdate).not.toHaveBeenCalled();
       expect(cardNames()).toHaveLength(scenarios.length);
       expect(searchBox()).toHaveValue(`${'a'.repeat(7998)} `);
+    },
+  );
+
+  it(
+    '縮めた一覧の絞り込みで条件が長すぎると検索せず、ダイアログの中で知らせて、それまでの結果と選んだ条件を残す',
+    {
+      meta: {
+        criteria: ['scenarios.browse.validation.query-too-long#compact-filter'],
+      },
+    },
+    async () => {
+      // 「q=」と合わせてちょうど 8000 文字
+      const { user, fetcher, onUrlUpdate } = setupScenarioBrowse({
+        isDetailOpen: true,
+        searchParams: `?q=${'a'.repeat(7998)}`,
+      });
+      const rowNames = () =>
+        screen
+          .getAllByRole('link')
+          .filter((link) => link.hasAttribute('data-scenario-id'))
+          .map(({ textContent }) => textContent);
+      await waitFor(() => expect(rowNames()).toHaveLength(6));
+      const shownRows = rowNames();
+      fetcher.mockClear();
+
+      await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
+      const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+      await user.click(
+        within(dialog).getByRole('checkbox', {
+          name: 'エモクロアTRPG（指定なし）',
+        }),
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: 'この条件で表示' }),
+      );
+
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(
+        '検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。',
+      );
+      expect(dialog).toBeVisible();
+      expect(
+        within(dialog).getByRole('checkbox', { name: /^エモクロアTRPG（/ }),
+      ).toBeChecked();
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(onUrlUpdate).not.toHaveBeenCalled();
+      expect(rowNames()).toEqual(shownRows);
     },
   );
 });

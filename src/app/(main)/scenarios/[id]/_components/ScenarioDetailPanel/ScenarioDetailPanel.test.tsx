@@ -77,51 +77,43 @@ describe('ScenarioDetailPanel', () => {
     localStorage.clear();
   });
 
-  it(
-    '直開きではフォーカスを維持し、画面内で詳細を開くと見出しへ移す',
-    {
-      meta: {
-        criteria: ['scenarios.detail.display.focus-title-in-app#switch'],
-      },
-    },
-    async () => {
-      const paneState = { isDetailOpen: true, isListVisible: true };
-      const showDetail = (openedInApp: boolean, scenario = scenarioFixture) => (
-        <TwoPaneStateContext value={{ ...paneState, openedInApp }}>
-          <ScenarioDetailPanel {...defaultProps} scenario={scenario} />
-        </TwoPaneStateContext>
+  it('直開きではフォーカスを維持し、画面内で詳細を開くと見出しへ移す', async () => {
+    const paneState = { isDetailOpen: true, isListVisible: true };
+    const showDetail = (openedInApp: boolean, scenario = scenarioFixture) => (
+      <TwoPaneStateContext value={{ ...paneState, openedInApp }}>
+        <ScenarioDetailPanel {...defaultProps} scenario={scenario} />
+      </TwoPaneStateContext>
+    );
+    const { rerender } = render(showDetail(false));
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: scenarioFixture.name,
+    });
+
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    await act(async () => {
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
       );
-      const { rerender } = render(showDetail(false));
-      const heading = screen.getByRole('heading', {
-        level: 1,
-        name: scenarioFixture.name,
-      });
+    });
+    expect(heading).not.toHaveFocus();
 
-      expect(heading).toHaveAttribute('tabindex', '-1');
-      await act(async () => {
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => resolve()),
-        );
-      });
-      expect(heading).not.toHaveFocus();
+    rerender(showDetail(true));
+    await waitFor(() => expect(heading).toHaveFocus());
 
-      rerender(showDetail(true));
-      await waitFor(() => expect(heading).toHaveFocus());
+    const nextScenario = {
+      ...scenarioFixture,
+      scenarioId: 'scn_02',
+      name: '次のシナリオ',
+    };
+    rerender(showDetail(true, nextScenario));
 
-      const nextScenario = {
-        ...scenarioFixture,
-        scenarioId: 'scn_02',
-        name: '次のシナリオ',
-      };
-      rerender(showDetail(true, nextScenario));
-
-      const nextHeading = screen.getByRole('heading', {
-        level: 1,
-        name: nextScenario.name,
-      });
-      await waitFor(() => expect(nextHeading).toHaveFocus());
-    },
-  );
+    const nextHeading = screen.getByRole('heading', {
+      level: 1,
+      name: nextScenario.name,
+    });
+    await waitFor(() => expect(nextHeading).toHaveFocus());
+  });
 
   it('未ログイン時のセッション作成導線はシナリオ指定を保持して認証案内を開く', async () => {
     const openAuthPrompt = vi.fn();
