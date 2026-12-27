@@ -193,29 +193,33 @@ describe('ScenarioFavoriteButton', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('応答を受け取れないと、押下状態を戻し、読み込み直して確かめる案内を出す', async () => {
-    const request = Promise.withResolvers<Result<void, SaveFailure>>();
-    vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
-      request.promise,
-    );
-    const { user } = setup(true);
-    const button = screen.getByRole('button', {
-      name: buttonName,
-      pressed: true,
-    });
+  it(
+    '応答を受け取れないと、押下状態を戻し、読み込み直して確かめる案内を出す',
+    { meta: { criteria: ['scenarios.browse.favorite.card-toggle#remove'] } },
+    async () => {
+      const request = Promise.withResolvers<Result<void, SaveFailure>>();
+      vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
+        request.promise,
+      );
+      const { user } = setup(true);
+      const button = screen.getByRole('button', {
+        name: buttonName,
+        pressed: true,
+      });
 
-    await user.click(button);
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-    await act(async () => request.reject(new Error('fetch failed')));
+      await user.click(button);
+      expect(button).toHaveAttribute('aria-pressed', 'false');
+      await act(async () => request.reject(new Error('fetch failed')));
 
-    expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeVisible();
-    expect(setFavoriteForCurrentUserAction).toHaveBeenCalledExactlyOnceWith(
-      scenarioId,
-      false,
-    );
-    expect(button).toHaveAccessibleName(buttonName);
-    expect(button).toHaveAttribute('aria-pressed', 'true');
-  });
+      expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeVisible();
+      expect(setFavoriteForCurrentUserAction).toHaveBeenCalledExactlyOnceWith(
+        scenarioId,
+        false,
+      );
+      expect(button).toHaveAccessibleName(buttonName);
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
   it('一覧の再取得に失敗しても、保存した表示とキャッシュを保持する', async () => {
     vi.mocked(setFavoriteForCurrentUserAction).mockResolvedValueOnce(

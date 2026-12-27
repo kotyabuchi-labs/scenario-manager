@@ -119,7 +119,8 @@
         "satisfies": [
           "scenarios.detail.favorite.add-persists",
           "scenarios.detail.favorite.remove-persists",
-          "scenarios.detail.recruit.link"
+          "scenarios.detail.recruit.link",
+          "scenarios.detail.a11y.no-violations"
         ]
       },
       {

@@ -79,7 +79,7 @@ describe('シナリオ一覧の表示', () => {
       meta: {
         criteria: [
           'scenarios.browse.list.first-page',
-          'scenarios.browse.list.total-count',
+          'scenarios.browse.list.total-count#shown',
         ],
       },
     },
@@ -423,7 +423,7 @@ describe('シナリオ一覧の表示', () => {
 describe('お気に入りの状態の取得の失敗', () => {
   it(
     'カードを未登録として見せずに知らせ、「再試行」で確認できると状態を出す',
-    { meta: { criteria: ['scenarios.browse.error.favorite-state'] } },
+    { meta: { criteria: ['scenarios.browse.error.favorite-state#shown'] } },
     async () => {
       let isUnknown = true;
       const { user } = setupScenarioBrowse({
@@ -583,7 +583,7 @@ describe('シナリオの取得の失敗', () => {
     {
       meta: {
         criteria: [
-          'scenarios.browse.validation.query-too-long',
+          'scenarios.browse.validation.query-too-long#wide-list',
           'scenarios.browse.a11y.query-too-long-alert',
         ],
       },
@@ -616,6 +616,23 @@ describe('シナリオの取得の失敗', () => {
       await waitFor(() =>
         expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
       );
+
+      // 左の絞り込みで条件を足して超えたときも、同じように知らせる
+      await waitFor(() => expect(cardNames()).toHaveLength(scenarios.length));
+      fetcher.mockClear();
+      onUrlUpdate.mockClear();
+      await user.click(
+        filterPanel().getByRole('checkbox', {
+          name: 'エモクロアTRPG（指定なし）',
+        }),
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        '検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。',
+      );
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(onUrlUpdate).not.toHaveBeenCalled();
+      expect(cardNames()).toHaveLength(scenarios.length);
+      expect(searchBox()).toHaveValue(`${'a'.repeat(7998)} `);
     },
   );
 });
@@ -659,7 +676,7 @@ describe('一覧のカードのお気に入り', () => {
     {
       meta: {
         criteria: [
-          'scenarios.browse.favorite.card-toggle',
+          'scenarios.browse.favorite.card-toggle#add',
           'scenarios.browse.favorite.other-lists-follow',
         ],
       },

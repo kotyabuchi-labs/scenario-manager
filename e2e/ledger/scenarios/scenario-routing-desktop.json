@@ -228,7 +228,7 @@
         "testBindings": ["main"],
         "satisfies": [
           "scenarios.browse.two-pane.direct-open",
-          "scenarios.detail.display.focus-title-in-app",
+          "scenarios.detail.display.focus-title-in-app#open",
           "scenarios.detail.display.not-found"
         ]
       },
@@ -385,7 +385,7 @@
         "satisfies": [
           "scenarios.browse.two-pane.back-to-list",
           "scenarios.browse.url.return-focuses-link",
-          "scenarios.browse.url.return-restores-position"
+          "scenarios.browse.url.return-restores-position#card-area"
         ]
       }
     ]
