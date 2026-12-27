@@ -1,1 +1,3 @@
-[]
+[
+  "scenarios.browse.url.return-restores-position#page-scroll"
+]

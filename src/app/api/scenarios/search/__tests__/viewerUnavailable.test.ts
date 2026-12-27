@@ -13,9 +13,17 @@ import {
 } from '@/app/(main)/scenarios/adapter';
 import { ok } from '@/types/result';
 
-const { getUser, maybeSingle } = vi.hoisted(() => ({
+import type { Database } from '@/db/types';
+
+// お気に入りの問い合わせは実SDKで組み立て、リクエストをテストの fetch で受ける。
+const { createClient } = await vi.importActual<
+  typeof import('@supabase/supabase-js')
+>('@supabase/supabase-js');
+
+const { getUser, maybeSingle, createDbClient } = vi.hoisted(() => ({
   getUser: vi.fn(),
   maybeSingle: vi.fn(),
+  createDbClient: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -23,6 +31,7 @@ vi.mock('@/lib/supabase/server', () => ({
     auth: { getUser },
     rpc: () => ({ select: () => ({ maybeSingle }) }),
   }),
+  createDbClient,
 }));
 vi.mock('@/app/(main)/scenarios/adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/app/(main)/scenarios/adapter')>()),
@@ -88,6 +97,43 @@ describe('GET /api/scenarios/search', () => {
       },
     });
   });
+
+  it(
+    'お気に入りの状態の取得だけに失敗すると、一覧を返し、お気に入りを「確認できなかった」にする',
+    { meta: { criteria: ['scenarios.browse.error.favorite-state-api'] } },
+    async () => {
+      getUser.mockResolvedValue({
+        data: { user: { id: 'auth' } },
+        error: null,
+      });
+      maybeSingle.mockResolvedValue({
+        data: { user_id: 'viewer', role: 'MEMBER' },
+        error: null,
+      });
+      const requested: string[] = [];
+      createDbClient.mockResolvedValue(
+        createClient<Database>('https://supabase.example.test', 'test-key', {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: {
+            fetch: async (input) => {
+              requested.push(new URL(String(input)).pathname);
+              return Response.json({ message: '取得の失敗' }, { status: 500 });
+            },
+          },
+        }),
+      );
+
+      const [scenario] = listItems;
+      expect(await search()).toMatchObject({
+        status: 200,
+        body: {
+          scenarios: [{ name: scenario?.name, isFavorite: null }],
+          totalCount: 1,
+        },
+      });
+      expect(requested).toEqual(['/rest/v1/user_scenario_preferences']);
+    },
+  );
 
   it(
     '利用者を確認できないまま個人の分類で絞り込むと、0件ではなく503を返す',

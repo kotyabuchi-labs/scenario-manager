@@ -190,35 +190,41 @@ describe('FilterPanelの即時適用モード', () => {
     );
   });
 
-  it('分類を先頭に件数付きのラジオとして表示し、選択を即時にURLへ反映する', async () => {
-    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
-    const user = userEvent.setup();
-    render(
-      <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate}>
-        <ImmediateCategoryFilters categoryCounts={LOGGED_IN_CATEGORY_COUNTS} />
-      </NuqsTestingAdapter>,
-    );
+  it(
+    '分類を先頭に件数付きのラジオとして表示し、選択を即時にURLへ反映する',
+    { meta: { criteria: ['scenarios.browse.filter.category-counts'] } },
+    async () => {
+      const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+      const user = userEvent.setup();
+      render(
+        <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate}>
+          <ImmediateCategoryFilters
+            categoryCounts={LOGGED_IN_CATEGORY_COUNTS}
+          />
+        </NuqsTestingAdapter>,
+      );
 
-    const category = screen.getByRole('radiogroup', { name: '分類' });
-    expect(
-      within(category).getByRole('radio', { name: /^すべて\s*128件$/ }),
-    ).toBeChecked();
-    expect(
-      within(category).getByRole('radio', { name: /^お気に入り\s*12件$/ }),
-    ).toBeVisible();
-    expect(
-      within(category).getByRole('radio', { name: /^プレイ済み\s*34件$/ }),
-    ).toBeVisible();
-    expect(
-      within(category).getByRole('radio', { name: /^未プレイ\s*94件$/ }),
-    ).toBeVisible();
+      const category = screen.getByRole('radiogroup', { name: '分類' });
+      expect(
+        within(category).getByRole('radio', { name: /^すべて\s*128件$/ }),
+      ).toBeChecked();
+      expect(
+        within(category).getByRole('radio', { name: /^お気に入り\s*12件$/ }),
+      ).toBeVisible();
+      expect(
+        within(category).getByRole('radio', { name: /^プレイ済み\s*34件$/ }),
+      ).toBeVisible();
+      expect(
+        within(category).getByRole('radio', { name: /^未プレイ\s*94件$/ }),
+      ).toBeVisible();
 
-    await user.click(
-      within(category).getByRole('radio', { name: /^お気に入り\s*12件$/ }),
-    );
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
-    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('is')).toBe('fav');
-  });
+      await user.click(
+        within(category).getByRole('radio', { name: /^お気に入り\s*12件$/ }),
+      );
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('is')).toBe('fav');
+    },
+  );
 
   it('分類件数がない選択肢では条件を変えずログインを促す', async () => {
     const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();

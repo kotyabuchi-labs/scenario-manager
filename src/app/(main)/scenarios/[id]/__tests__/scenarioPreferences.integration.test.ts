@@ -230,6 +230,16 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
               togglePlayedForCurrentUserAction(scenarioId),
             ),
           ).resolves.toEqual(LOGIN_REQUIRED);
+          // Action を通さず DB を直接呼んでも、利用者を名乗って記録を作れない。
+          for (const values of [{ is_like: true }, { is_played: true }]) {
+            const created = await actors.anonymous.client
+              .from('user_scenario_preferences')
+              .insert({
+                scenario_id: scenarioId,
+                ...row(session.playerId, values),
+              });
+            expect(created.error?.code).toBe('42501');
+          }
           expect(await readPreferences(scenarioId)).toEqual([]);
           expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, FAVORITE, 'authorization');
