@@ -110,6 +110,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     reason: '固定コマンドを照合するためにルート直下の package.json を読む。',
   },
   {
+    file: 'scripts/e2e/reqViewerAudit.test.ts',
+    reason:
+      'Vitest の実行記録に使う架空の絶対パスを組み立てるために作業ディレクトリを参照する。ソースは読まない。',
+  },
+  {
     file: 'scripts/e2e/runChangedVerification.test.ts',
     reason:
       'リポジトリのパスを合成した入力 fingerprint に記録し、入力ファイルは読まない。',
