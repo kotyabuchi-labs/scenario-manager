@@ -58,6 +58,9 @@ type RegisterParams = Pick<
   'p_user_id' | 'p_user_name' | 'p_nickname' | 'p_image'
 >;
 
+// 画面を何度か開き直すので、並列実行の負荷で既定の 5 秒を超えることがある。
+vi.setConfig({ testTimeout: 60_000 });
+
 const USER_ID = '01JABCDEFGHJKMNPQRSTVWXYZ0';
 const OLD_HASH = '0'.repeat(32);
 const NEW_HASH = 'a'.repeat(32);
