@@ -116,6 +116,18 @@ describe('POST /api/upload', () => {
     });
   });
 
+  it('保存先への保存に失敗したら、500と失敗の文言を返す', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+    put.mockRejectedValue(new Error('R2 is unavailable'));
+
+    const response = await POST(buildRequest());
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      error: '画像のアップロードに失敗しました',
+    });
+  });
+
   it.each([
     ['既定の保存先', undefined],
     ['R2_PUBLIC_URL で変えた保存先', PUBLIC_URL],

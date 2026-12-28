@@ -454,9 +454,7 @@ it(
       const { viewerId, session, confirm, submit, expectInput } = form;
       const { user, save } = await failByLoginExpired(form);
       expectInput();
-      // リンクのフォームの戻り先は、不足として残している（common.login-expired.focus#session-link）
-      if (form.action !== upsertLinkAction)
-        await waitFor(() => expect(button(submit)).toHaveFocus());
+      await waitFor(() => expect(button(submit)).toHaveFocus());
       expect(screen.queryByText('ログインが必要です')).toBeNull();
 
       await openAs(viewerId, session);

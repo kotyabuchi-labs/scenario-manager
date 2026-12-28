@@ -2685,6 +2685,56 @@
           "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.add-search"
         }
       ]
+    },
+    {
+      "base": "02129c3535c36c35ffe0b57c14adb796869987ab",
+      "policy": [
+        {
+          "deltaId": "121c881ad8b1209559fff5018696c84571b41760007d58c5348c448bbc177e09",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:5648306d87419b6240f622047ad5527df9e2c46f25582e6029e48bc44cdfd4a2"
+        },
+        {
+          "deltaId": "3ba168b06fb40ed3d2fb1fe2a261f813f770dd4783cd48c086744933ef7c6b39",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json"
+        },
+        {
+          "deltaId": "54d596e7aabed818475fb53713a520eaf1d58becc3ab84ca706fa696ec59bb5d",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:f85f9fea23ce03784009cfdd9f0a38202e9e71bdb7a69664bded9bd80c982e33"
+        },
+        {
+          "deltaId": "58038800fe970be82b6e11bd0f2233510307b3f405c1656a2e98ec7a4710a5e5",
+          "reason": "観戦者も数えると読める文を、観戦者を待たない実際の動きに合わせて直したので、新しい ID（sessions.schedule.confirm.ready-reminder-required）に置き換えた。テストは新しい ID に付け替え、観戦者が未提出でも届くことを足した",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.decision.schedule-ready-reminder-without-spectators"
+        },
+        {
+          "deltaId": "68e1dfb5435ef6a1b2a17b543bb89e54f3d963a15853baac714b4e40b094d72c",
+          "reason": "観戦者も数えると読める文を、観戦者を待たない実際の動きに合わせて直したので、新しい ID（sessions.schedule.reschedule.reminder-ready-required）に置き換えた。テストは新しい ID に付け替え、観戦者が未提出でも届くことを足した",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.decision.schedule-ready-reminder-without-spectators"
+        },
+        {
+          "deltaId": "b0e331b187c66a2407e56a366a895fb48213c53a455b0525c75cae6aeaa2066e",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:3e0c581360c9a7d553b18de2ace3e38fb2cb5a9d8c424c07dda72207fe5f0bd8"
+        },
+        {
+          "deltaId": "d48cda465fa9d3542d9c2d7333e35413efc7aa0ec3efd5dc5b85fc9e96585895",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:5034235623d36e3fd6e5030f5032db6068dafc56f3ca40357aa080232cf1ff10"
+        },
+        {
+          "deltaId": "eeb1c11af9f21eec568c5fd3cd297ed61dcd9370568ea062c1aaf0670908a0cf",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:911a9fe726727d496fc1c006caf3f7cf191d274742d36e5430ced337951b871f"
+        },
+        {
+          "deltaId": "f98c46f20c054c770da359d0dad4da34a65640ba0cb74449bc8b3631d4a83467",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:d614dadc9207947b7e3a0b89813688d4d39eb447635749daf22eb347bb146b74"
+        }
+      ]
     }
   ]
 }

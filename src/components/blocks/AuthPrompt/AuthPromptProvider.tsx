@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { AuthPromptDialog } from './AuthPromptDialog';
 import { AuthPromptContext } from './authPromptContext';
+import { findSubmitButton } from './findSubmitButton';
 
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
@@ -42,7 +43,14 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
           VIEWER_CHECK_OPERATION,
         );
       else {
-        setRequest(nextRequest);
+        setRequest({
+          ...nextRequest,
+          finalFocusRef:
+            nextRequest.finalFocusRef ??
+            (nextRequest.isLoginExpired === true
+              ? { current: findSubmitButton(document.activeElement) }
+              : undefined),
+        });
         setIsOpen(true);
       }
     },

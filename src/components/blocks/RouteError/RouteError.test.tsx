@@ -41,7 +41,7 @@ describe('RouteError', () => {
 
   it(
     '取り直している間は、ボタンに「再取得中...」と表示する',
-    { meta: { criteria: ['common.notice.retry-label'] } },
+    { meta: { criteria: ['common.notice.retry-label#page'] } },
     async () => {
       const response = Promise.withResolvers<void>();
       render(

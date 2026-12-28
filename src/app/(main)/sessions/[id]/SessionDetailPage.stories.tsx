@@ -29,6 +29,7 @@ import {
   deleteLinkAction,
   rescheduleSessionAction,
   updateSessionPhaseAction,
+  upsertLinkAction,
 } from './actions';
 import { getInviteCandidatesAction } from './invite/actions';
 import { INVITE_CANDIDATES_FAILED } from './invite/messages';
@@ -161,6 +162,15 @@ export const CloseRecruitingFailed: Story = {
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
       err({ message: '募集の締め切りに失敗しました' }),
+    );
+  },
+};
+/** リンクを保存するときに、ログインが切れている主催者。 */
+export const SaveLinkLoginExpired: Story = {
+  name: 'リンクの保存でログイン切れ',
+  beforeEach: () => {
+    mocked(upsertLinkAction).mockResolvedValueOnce(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
     );
   },
 };

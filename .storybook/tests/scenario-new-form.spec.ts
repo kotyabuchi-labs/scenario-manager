@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { isNil } from 'ramda';
 
+import { closeLoginPrompt } from './closeLoginPrompt';
+
 import type { Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
@@ -215,7 +217,7 @@ test(
 );
 
 test(
-  '入力済みのシナリオ登録フォームを送信すると登録中になり、押せなくなる',
+  '入力済みのシナリオ登録フォームを送信すると登録中になって押せず、ログイン切れの案内を閉じると送信のボタンに戻る',
   {
     tag: [
       '@case:storybook-scenario-new-submit',
@@ -230,5 +232,11 @@ test(
     // 送信は Story の play が行うので、その終わりを手本と同じ長さで待つ
     await expect(submit).toBeVisible({ timeout: 15_000 });
     await expect(submit).toHaveAttribute('aria-disabled', 'true');
+
+    await openStory(page, 'pages-scenarios-作成--login-expired');
+    await closeLoginPrompt(page);
+    await expect(
+      form.getByRole('button', { name: '登録する', exact: true }),
+    ).toBeFocused();
   },
 );

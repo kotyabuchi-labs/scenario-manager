@@ -10,6 +10,7 @@
         "layer": "storybook",
         "fixture": "session-detail-dialog-stories",
         "roles": [],
+        "satisfies": ["common.login-expired.focus#session-link"],
         "checks": [
           {
             "target": "surface:7454fd159cecd1b269b10f8bbcebbc57db858825a6ce3d7650e7e129a081713e",

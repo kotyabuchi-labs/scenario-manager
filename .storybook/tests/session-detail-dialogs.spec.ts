@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { closeLoginPrompt } from './closeLoginPrompt';
+
 import type { Locator, Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
@@ -207,6 +209,27 @@ test(
         .getByRole('button', { name: 'セッションを取り消す', exact: true })
         .click();
       await expect(dialog).toBeHidden({ timeout: 15_000 });
+    });
+
+    await test.step('リンクの追加でログインが切れ、案内を閉じると「追加」に戻る', async () => {
+      const expired = await openStory(
+        page,
+        'pages-sessions-詳細--save-link-login-expired',
+      );
+      await expired
+        .getByRole('button', { name: 'リンクを追加', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', {
+        name: 'リンクを追加',
+        exact: true,
+      });
+      const url = dialog.getByRole('textbox', { name: /URL/ });
+      await url.fill('https://discord.gg/storybook');
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await url.press('Enter');
+      const submit = dialog.getByRole('button', { name: '追加', exact: true });
+      await closeLoginPrompt(page);
+      await expect(submit).toBeFocused();
     });
   },
 );

@@ -20,7 +20,6 @@ export const SessionSubmitBar = ({ isSubmitting }: SessionSubmitBarProps) => {
         type="submit"
         size="md"
         status="primary"
-        disabled={isSubmitting}
         loading={isSubmitting}
         loadingText="作成中..."
         prefix={<Plus size={18} aria-hidden="true" />}

@@ -110,7 +110,6 @@ export const LinkFormDialog = ({
         type="submit"
         status="primary"
         size="md"
-        disabled={isPending}
         loading={isPending}
         loadingText="保存中..."
         form={formId}
