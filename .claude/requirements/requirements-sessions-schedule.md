@@ -207,8 +207,12 @@
   statement: 確定画面には、主催者と確定した参加者のうちスケジュールを提出した人数と全体の人数が「スケジュールの提出 {提出した人数} / {全体の人数}人」と表示され、未提出の人がいるときはその名前が添えられる
 - id: sessions.schedule.confirm.ready-reminder
   kind: behavior
-  status: active
+  status: retired
   statement: 日程を調整中のセッションで、確定した参加者の全員がスケジュールを提出しているとき、全員のスケジュールが揃ったことを知らせる Discord の DM が主催者のそれぞれに届き、GM が決まっていないセッションでは作成者に届く
+- id: sessions.schedule.confirm.ready-reminder-required
+  kind: behavior
+  status: active
+  statement: 日程を調整中のセッションで、確定した参加者のうち観戦者を除く全員がスケジュールを提出しているとき、観戦者が未提出でも、スケジュールが揃ったことを知らせる Discord の DM が主催者のそれぞれに届き、GM が決まっていないセッションでは作成者に届く
 - id: sessions.schedule.confirm.calendar-count
   kind: behavior
   status: active
@@ -379,8 +383,12 @@
   statement: 再調整中のセッションに提出した時間帯がすべて過ぎている参加者・主催者のセッション一覧のカードには、スケジュールが未提出の人と同じ「スケジュールを提出」が表示される
 - id: sessions.schedule.reschedule.reminder-ready
   kind: behavior
-  status: active
+  status: retired
   statement: 再調整中のセッションで、全員のスケジュールが揃ったことを知らせる Discord の DM（受け取る人は `sessions.schedule.confirm.ready-reminder`）が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
+- id: sessions.schedule.reschedule.reminder-ready-required
+  kind: behavior
+  status: active
+  statement: 再調整中のセッションで、スケジュールが揃ったことを知らせる Discord の DM（受け取る人は `sessions.schedule.confirm.ready-reminder-required`）が届くのは、確定した参加者のうち観戦者を除く全員がこれからの時間帯を提出しているときだけになる
 - id: sessions.schedule.reschedule.entry
   kind: behavior
   status: active
@@ -616,6 +624,12 @@
   status: accepted
   decision: 全員のスケジュールが揃ったことを知らせる Discord の DM は、日程を確定できる GM と作成者の両方に送る
   reason: 2026-12-26 にユーザーが、作成者と GM をそろえると決めた。GM だけに送っていたので、GM が決まっていないセッションでは誰にも届かなかった
+- id: sessions.decision.schedule-ready-reminder-without-spectators
+  status: accepted
+  decision: 全員のスケジュールが揃ったことを知らせる Discord の DM は、観戦者を待たずに送る。観戦者が未提出でも、ほかの確定した参加者がそろえば届く
+  reason: 観戦者がそろわなくてもセッションは開けるので、主催者は観戦者を待たずに日程を決められる。要件の文は観戦者も含めて数えていて実際の動きと違ったので、2026-12-28 にユーザーが、動きではなく要件の文を直すと決めた
+  rejected:
+    - 観戦者の提出も待つ: 観戦者が1人出さないだけで主催者に知らせが届かず、日程を決めるのが遅れる
 - id: sessions.decision.schedule-time-blocks
   status: accepted
   decision: スケジュールと日程は、日をまたいでよい開始と終了の時間帯で表し、30分単位で選ぶ
