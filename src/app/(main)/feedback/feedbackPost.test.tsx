@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from './__mocks__/feedbackMocks';
 
+import { arrayBufferOf } from '@/__tests__/helpers/arrayBufferOf';
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { expireSession } from '@/__tests__/helpers/feedbackDb';
 import {
@@ -21,7 +22,6 @@ import {
   setupFeedback,
 } from '@/__tests__/helpers/feedbackPages';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
-import { readBlob } from '@/__tests__/helpers/readBlob';
 import { GET as getScreenshotApi } from '@/app/api/feedback/screenshots/[...key]/route';
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
 
@@ -92,7 +92,7 @@ const png = () => createFile(PNG_BYTES, 'image/png', '画面.png');
 URL.createObjectURL = () => 'blob:screenshot';
 URL.revokeObjectURL = () => undefined;
 Blob.prototype.arrayBuffer = function (this: Blob) {
-  return readBlob(this);
+  return arrayBufferOf(this);
 };
 
 const setUp = () => {

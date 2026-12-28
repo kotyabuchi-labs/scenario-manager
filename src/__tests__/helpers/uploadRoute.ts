@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { onTestFinished, vi } from 'vitest';
 
-import { readBlob } from './readBlob';
+import { arrayBufferOf } from './arrayBufferOf';
 
 import { POST } from '@/app/api/upload/route';
 
@@ -18,7 +18,7 @@ export const serveUploadRoute = () => {
         throw new Error('画像のアップロード以外の通信です');
       for (const value of body.values())
         if (value instanceof File)
-          Object.assign(value, { arrayBuffer: () => readBlob(value) });
+          Object.assign(value, { arrayBuffer: () => arrayBufferOf(value) });
       const request = new NextRequest('http://localhost/api/upload', {
         method: 'POST',
       });
