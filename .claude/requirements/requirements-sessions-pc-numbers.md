@@ -75,10 +75,20 @@
   kind: behavior
   status: active
   statement: 進行役が誰とも重ならない番号を選ぶと、保存のボタンを押さなくても、サーバーの応答を待たずにその番号が表示され、再読み込みしても残っている
+  conditions:
+    - id: shown-at-once
+      expectation: 選ぶと、保存のボタンを押さなくても、サーバーの応答を待たずにその番号が表示される
+    - id: persists
+      expectation: 選んだ番号が、再読み込みしたセッション詳細でも進行役に表示される
 - id: sessions.pc-numbers.assign.clear
   kind: behavior
   status: active
   statement: 進行役が「未割り当て」を選ぶと、その人の番号が外れ、再読み込みしても「未割り当て」のまま表示される
+  conditions:
+    - id: shown-at-once
+      expectation: 「未割り当て」を選ぶと、サーバーの応答を待たずに「未割り当て」と表示される
+    - id: persists
+      expectation: 外した番号が、再読み込みしたセッション詳細でも「未割り当て」のまま表示される
 - id: sessions.pc-numbers.assign.overlap
   kind: behavior
   status: active

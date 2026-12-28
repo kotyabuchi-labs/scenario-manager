@@ -1,0 +1,340 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#savePlayerSlotsAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "進行役（GM。GM がいなければプレイヤーとして参加している作成者）が選んだ番号と、外した番号が、開き直したセッション詳細に残る。保存すると一覧と詳細を読み直させる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookie から解決した進行役だけが保存できる。匿名はログイン要求、プレイヤーと、GM がいるセッションにプレイヤーとして参加している作成者は権限なしで拒否し、番号は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "1〜8の整数でない番号、確定したプレイヤーでない人への割り当て、完了・中止のセッションの保存は理由を示して拒否する。先にほかの画面で変えられていたら、そのことを知らせて保存しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:save_session_player_slots",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "進行役の JWT で全員分の番号が置き換わる。番号を持つプレイヤーが辞退する・外される・GM になると番号が空き、参加し直しても戻らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "進行役の JWT だけが実行できる。匿名・プレイヤー・GM がいるセッションにプレイヤーとして参加している作成者は権限エラーになる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "番号の表は、進行役には全員分、本人には自分の分だけが返り、ほかの人と匿名には1行も返らない。表への直接の追加・更新・削除は、進行役でも権限エラーになる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "完了・中止のセッションと、確定したプレイヤーでない人への割り当ては 22023、範囲の外の番号と重なった番号は制約違反、画面で見ていた番号が保存済みの番号と違えば PT409 になり、番号は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "2人の番号を付け替える保存が途中で失敗すると、2人とも元の番号のまま残る。作成者と GM が同時に同じ番号を付けると、先の1人だけが成功し、番号は重ならない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-pc-numbers.md",
+          "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+          "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

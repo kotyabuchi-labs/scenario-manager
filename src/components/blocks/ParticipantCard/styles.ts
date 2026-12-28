@@ -21,6 +21,8 @@ export const participantCard = cva({
     gap: '2.5',
     minW: '0',
     borderRadius: '2xl-plus',
+    containerType: 'inline-size',
+    containerName: 'participant-card',
   },
   variants: {
     variant: {
@@ -46,7 +48,8 @@ export const participantCard = cva({
 });
 
 export const participantCard_header = cva({
-  base: { display: 'flex', alignItems: 'center' },
+  // 折り返すのは、狭いカードで幅いっぱいにする欄（assignment）だけ
+  base: { display: 'flex', flexWrap: 'wrap', alignItems: 'center' },
   variants: {
     variant: {
       member: { gap: '3' },

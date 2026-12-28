@@ -38,6 +38,7 @@ export const createMember = (
   approvedAt: '2026-02-02T14:00:00Z',
   characterSheetUrl: null,
   hasCharacterSheet: false,
+  playerSlot: null,
   createdAt: '2026-02-02T12:00:00Z',
   updatedAt: '2026-02-02T14:00:00Z',
   ...overrides,

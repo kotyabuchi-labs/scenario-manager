@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
 import { ADD_PARTICIPANT_USER_REQUIRED_MESSAGE } from './messages';
 
+import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 import { isValidUlid } from '@/lib/validateUlid';
 
 /** セッションメモのバリデーションスキーマ */
@@ -143,6 +144,35 @@ export const rescheduleSchema = z.object({
 
 /** 日程の再調整を始めるフォームの値型 */
 export type RescheduleValues = z.infer<typeof rescheduleSchema>;
+
+const playerSlotAssignmentSchema = z.object({
+  userId: z.string().refine(isValidUlid, '無効な利用者IDです'),
+  slot: z
+    .number()
+    .int('PC番号は整数で指定してください')
+    .min(1, 'PC番号は1以上で指定してください')
+    .max(MAX_PLAYER_SLOTS, `PC番号は${MAX_PLAYER_SLOTS}以下で指定してください`),
+});
+
+/** 番号を割り当てたプレイヤーと、その番号 */
+export type PlayerSlotAssignment = z.infer<typeof playerSlotAssignmentSchema>;
+
+const playerSlotAssignmentsSchema = z
+  .array(playerSlotAssignmentSchema)
+  .max(MAX_PLAYER_SLOTS, `PC番号は${MAX_PLAYER_SLOTS}人まで割り当てられます`);
+
+/** PC番号の保存のバリデーションスキーマ。未割り当ての人は含めない */
+export const playerSlotsSchema = z.object({
+  /** 画面で見ていた番号。先に変えられていないかを確かめるのに使う */
+  base: playerSlotAssignmentsSchema,
+  slots: playerSlotAssignmentsSchema.refine(
+    (slots) => new Set(slots.map(({ slot }) => slot)).size === slots.length,
+    '同じPC番号を2人に割り当てることはできません',
+  ),
+});
+
+/** PC番号の保存で送る値 */
+export type PlayerSlotsValues = z.infer<typeof playerSlotsSchema>;
 
 /** 申請取り消しのバリデーションスキーマ */
 export const cancelApplicationSchema = z.object({});

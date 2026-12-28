@@ -10495,6 +10495,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-player-slots.spec.ts",
+      "titlePath": [
+        "GMはPC番号をキーボードで選べ、重なった番号は両方の欄のエラーで分かる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-player-slots.spec.ts\",[\"GMはPC番号をキーボードで選べ、重なった番号は両方の欄のエラーで分かる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4b33238e7e0a14d72d4216f7e638dd63b31f4d42ebe2e9eba3028ba49f3b0965",
+      "serialGroup": null,
+      "caseId": "storybook-session-player-slots",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-reschedule.spec.ts",
       "titlePath": [
         "主催者はセッションの操作のメニューから、遊んだ日を選んで日程の再調整を始められる"

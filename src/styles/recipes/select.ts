@@ -116,6 +116,12 @@ export const select = defineSlotRecipe({
           bg: 'transparent',
         },
       },
+      '& [data-note]': {
+        ml: 'auto',
+        fontSize: 'xs',
+        fontWeight: 'normal',
+        color: 'text.secondary',
+      },
       // マルチセレクト: チェックアイコン表示切替
       '& [data-icon=unchecked]': {
         display: 'inline-flex',

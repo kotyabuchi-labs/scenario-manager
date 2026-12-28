@@ -241,6 +241,22 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     outsider: 'outsider',
     applicant: 'confirmed-player',
   },
+  'session-player-slots-save': {
+    'keeper-only': 'keeper-only',
+    'creator-only': 'creator-only',
+  },
+  'session-player-slots-read': { 'keeper-only': 'keeper-only' },
+  'session-player-slots-denied': {
+    anonymous: 'anonymous',
+    'confirmed-player': 'confirmed-player',
+    'creator-only': 'creator-only',
+  },
+  'session-player-slots-unique': { 'keeper-only': 'keeper-only' },
+  'session-player-slots-other-role': { 'keeper-only': 'keeper-only' },
+  'session-player-slots-leave': { 'keeper-only': 'keeper-only' },
+  'session-player-slots-becomes-keeper': { 'creator-only': 'creator-only' },
+  'session-player-slots-ended': { 'keeper-only': 'keeper-only' },
+  'session-player-slots-range': { 'keeper-only': 'keeper-only' },
   'session-remove-participant': {
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',

@@ -5,6 +5,7 @@ import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 import { ParticipantStatuses } from '@/db/enum';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { canViewSessionLinks } from '@/lib/sessionLinks';
+import { resolveSessionMasterIds } from '@/lib/sessionMasters';
 import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { err, ok } from '@/types/result';
 
@@ -76,6 +77,7 @@ export const toSessionDetailView = (
           ? participant.characterSheetUrl
           : null,
       hasCharacterSheet: participant.hasCharacterSheet,
+      playerSlot: participant.playerSlot,
       user: {
         userId: participant.user.userId,
         userName: participant.user.userName,
@@ -128,7 +130,18 @@ export const resolveSessionViewer = (
     : participant
       ? 'participant'
       : 'guest';
-  return { userRole, participant };
+  // GM がいる卓に PL として参加している作成者は、主催者でも番号を選べない
+  const canAssignPlayerSlots =
+    currentUserId !== null &&
+    resolveSessionMasterIds(
+      session.managerIds,
+      session.creator.userId,
+      session.participants.filter(
+        ({ participantStatus }) =>
+          participantStatus === ParticipantStatuses.CONFIRMED.value,
+      ),
+    ).includes(currentUserId);
+  return { userRole, participant, canAssignPlayerSlots };
 };
 
 export const loadSessionDetailView = async (id: string) => {
@@ -140,7 +153,7 @@ export const loadSessionDetailView = async (id: string) => {
   if (!detail.success) return err(detail.error);
   if (!systems.success) return err(systems.error);
   const session = detail.data;
-  const { userRole, participant } = resolveSessionViewer(
+  const { userRole, participant, canAssignPlayerSlots } = resolveSessionViewer(
     session,
     currentUserId,
   );
@@ -159,6 +172,7 @@ export const loadSessionDetailView = async (id: string) => {
     systems: systems.data,
     currentUserId,
     userRole,
+    canAssignPlayerSlots,
     participantStatus:
       userRole === 'participant' ? participant?.participantStatus : undefined,
     hasAvailabilitySubmission: availability.data,

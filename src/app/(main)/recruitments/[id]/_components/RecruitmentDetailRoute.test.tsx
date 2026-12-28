@@ -82,6 +82,7 @@ const mockDetail = (viewer: Viewer) => {
       timeline: [],
       systems: [],
       hasAvailabilitySubmission: false,
+      canAssignPlayerSlots: false,
     }),
   );
 };

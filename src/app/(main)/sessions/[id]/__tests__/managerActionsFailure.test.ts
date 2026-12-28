@@ -6,6 +6,7 @@ import {
   addParticipantAction,
   removeParticipantAction,
   rescheduleSessionAction,
+  savePlayerSlotsAction,
 } from '../actions';
 import {
   getInviteCandidatesAction,
@@ -107,7 +108,26 @@ const invite = {
   unreadable: '招待した人数を読めませんでした',
 };
 
-type Operation = typeof add | typeof remove | typeof reschedule | typeof invite;
+// 進行役かどうかも DB の関数が確かめるので、先に主催者を読まない
+const slots = {
+  run: () =>
+    savePlayerSlotsAction(SESSION_ID, {
+      base: [],
+      slots: [{ userId: PARTICIPANT_ID, slot: 2 }],
+    }),
+  rpc: '/rpc/save_session_player_slots',
+  done: null,
+  failed: err({ message: 'PC番号を保存できませんでした' }),
+  log: 'PC番号の保存のエラー',
+  unreadable: null,
+};
+
+type Operation =
+  | typeof add
+  | typeof remove
+  | typeof reschedule
+  | typeof invite
+  | typeof slots;
 
 const expectViewerReason = async ({ run, done }: Operation) => {
   for (const reason of [
@@ -155,7 +175,9 @@ const expectWriteFailure = async ({
     const paths = connect({ session: () => Response.json(MANAGED), rpc });
 
     expect(await run()).toEqual(failed);
-    expect(paths).toEqual(['/game_sessions', path]);
+    expect(paths.filter((called) => called !== '/game_sessions')).toEqual([
+      path,
+    ]);
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledExactlyOnceWith(`${log}: Error: ${cause}`);
   }
@@ -245,6 +267,49 @@ describe('日程の再調整を始められないとき', () => {
       },
     },
     () => expectWriteFailure(reschedule),
+  );
+});
+
+describe('PC 番号を保存できないとき', () => {
+  it(
+    '利用者を確認できない理由をそのまま返し、DB の関数を呼ばない',
+    { meta: { commonEvidence: ['session-player-slots-viewer'] } },
+    () => expectViewerReason(slots),
+  );
+
+  it(
+    'DB の関数の失敗を成功にせず、内部の文言を出さずに原因を記録する',
+    {
+      meta: {
+        commonEvidence: [
+          'session-player-slots-write-failure',
+          'save-session-player-slots-rpc-failure',
+        ],
+      },
+    },
+    () => expectWriteFailure(slots),
+  );
+
+  it(
+    '開いているあいだに変わっていた理由ごとに案内を分け、いまの番号を画面に届ける',
+    { meta: { commonEvidence: ['session-player-slots-reason'] } },
+    async () => {
+      const messages: string[] = [];
+      for (const code of ['42501', 'PT409', '22023']) {
+        vi.mocked(revalidatePath).mockClear();
+        connect({
+          session: failure,
+          rpc: () => Response.json({ code, message: CAUSE }, { status: 400 }),
+        });
+        const result = await slots.run();
+        if (result.success) throw new Error('保存できたことになっています');
+        messages.push(result.error.message);
+        expect(revalidatePath).toHaveBeenCalled();
+      }
+      expect(new Set(messages).size).toBe(3);
+      expect(messages.join()).not.toContain(CAUSE);
+      expect(messages).not.toContain('PC番号を保存できませんでした');
+    },
   );
 });
 

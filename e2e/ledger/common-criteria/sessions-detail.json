@@ -4163,6 +4163,328 @@
     ]
   },
   {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#savePlayerSlotsAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "changed",
+            "expectation": "権限が無い・ほかの画面で先に変えられた・セッションの状態か参加者が変わったことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "session-player-slots-reason"
+              },
+              {
+                "unit": "session-player-slots-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "swap-failed",
+            "expectation": "2人の番号を付け替える保存が途中で失敗すると、2人とも元の番号のまま残る",
+            "evidence": [
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-player-slots-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ保存の関数を呼ばず、進行役でない人の番号は変わらない",
+            "evidence": [
+              {
+                "unit": "session-player-slots-viewer"
+              },
+              {
+                "case": "session-player-slots-denied",
+                "variants": ["anonymous", "confirmed-player", "creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "番号の入れ替えを1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存の関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-player-slots-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "進行役か・セッションの状態・画面で見ていた番号との食い違いを、変更と同じ DB の関数の中で確かめ、受け付けられなければ番号を変えない",
+            "evidence": [
+              {
+                "case": "session-player-slots-denied",
+                "variants": ["anonymous", "confirmed-player", "creator-only"]
+              },
+              {
+                "case": "session-player-slots-ended",
+                "variants": ["keeper-only"]
+              },
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "保存した番号と画面で見ていた番号が違えば受け付けず、同じ人に2つ目の番号の行はできない",
+            "evidence": [
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-player-slots-write-failure"
+              },
+              {
+                "unit": "session-player-slots-reason"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DB の関数が失敗したときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-player-slots-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-player",
+            "expectation": "番号を割り当てる相手が確定したプレイヤーでなければ、成功ではなく変わったことを返す",
+            "evidence": [
+              {
+                "case": "session-player-slots-other-role",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:save_session_player_slots",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由は Action が決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "swap-failed",
+            "expectation": "2人の番号を付け替える保存が途中で失敗すると、2人とも元の番号のまま残る",
+            "evidence": [
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、Action が分ける",
+          "reference": "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、進行役でない人の呼び出しは関数の中の確認で、42501 で拒否し、番号を変えない",
+            "evidence": [
+              {
+                "case": "session-player-slots-denied",
+                "variants": ["anonymous", "confirmed-player", "creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "番号の入れ替えを1つの関数の中で行い、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261228110000_add_session_player_slots.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "save-session-player-slots-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "セッションの状態と、画面で見ていた番号との食い違いを関数の中で確かめ、受け付けられなければ番号を変えない",
+            "evidence": [
+              {
+                "case": "session-player-slots-ended",
+                "variants": ["keeper-only"]
+              },
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "保存した番号と画面で見ていた番号が違えば受け付けず、同じ人に2つ目の番号の行はできない",
+            "evidence": [
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Action の応答に含めない",
+            "evidence": [
+              {
+                "unit": "save-session-player-slots-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "途中で失敗すると、成功ではなくエラーを返し、番号は変わらない",
+            "evidence": [
+              {
+                "case": "session-player-slots-unique",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-player",
+            "expectation": "番号を割り当てる相手が確定したプレイヤーでなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-player-slots-other-role",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "surface:6e358a4ff9b3e61978cc194ef5ae8de3d67f9af0497d3cce99fffe51b4135514",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -6388,6 +6710,140 @@
           "reason": "主催者と確かめられた利用者にだけ出すダイアログ。ログインと登録の案内はページの入口で検証する",
           "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/InviteCard.tsx"
         }
+      }
+    ]
+  },
+  {
+    "target": "surface:8c75fd00563d2c56783c537bcf3e3dd53c526a74c6ef5b9805cd190022a5e902",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "番号の保存に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-player-slots-save-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "選ぶとすぐ保存する欄で、失敗したら最後に保存した番号の表示に戻し、もう一度選べるようにすると決めている",
+          "reference": ".claude/requirements/requirements-sessions-pc-numbers.md"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-player-slots-screen-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "番号の保存に失敗すると、最後に保存した番号の表示に戻る",
+            "evidence": [
+              {
+                "unit": "session-player-slots-save-failed"
+              },
+              {
+                "unit": "session-player-slots-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "serial",
+            "expectation": "応答を待つ間に続けて選んでも、前の保存が終わるまで次の保存を送らない",
+            "evidence": [
+              {
+                "unit": "session-player-slots-serial-save"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページの入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/usePlayerSlots.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページの入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/usePlayerSlots.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存の操作で一覧の取得を独自に行わない。成功後のページの読み直しの失敗は、ページの入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/usePlayerSlots.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-player-slots-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-player-slots-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-player-slots-screen-viewer"
+              }
+            ]
+          }
+        ]
       }
     ]
   }

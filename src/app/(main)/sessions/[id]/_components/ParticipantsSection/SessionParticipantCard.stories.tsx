@@ -14,6 +14,7 @@ const baseParticipant: ParticipantWithUser = {
   approvedAt: '2026-02-01T10:00:00Z',
   characterSheetUrl: null,
   hasCharacterSheet: false,
+  playerSlot: null,
   createdAt: '2026-02-01T10:00:00Z',
   updatedAt: '2026-02-01T10:00:00Z',
   user: {

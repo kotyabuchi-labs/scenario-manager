@@ -118,6 +118,10 @@
     "actors": []
   },
   {
+    "id": "session-player-slots-stories",
+    "actors": []
+  },
+  {
     "id": "session-detail-operation-stories",
     "actors": []
   },
