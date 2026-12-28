@@ -21,6 +21,7 @@ import {
   setupFeedback,
 } from '@/__tests__/helpers/feedbackPages';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { readBlob } from '@/__tests__/helpers/readBlob';
 import { GET as getScreenshotApi } from '@/app/api/feedback/screenshots/[...key]/route';
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
 
@@ -91,12 +92,7 @@ const png = () => createFile(PNG_BYTES, 'image/png', '画面.png');
 URL.createObjectURL = () => 'blob:screenshot';
 URL.revokeObjectURL = () => undefined;
 Blob.prototype.arrayBuffer = function (this: Blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as ArrayBuffer);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsArrayBuffer(this);
-  });
+  return readBlob(this);
 };
 
 const setUp = () => {

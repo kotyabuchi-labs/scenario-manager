@@ -1,21 +1,9 @@
 import { NextRequest } from 'next/server';
 import { onTestFinished, vi } from 'vitest';
 
-import { POST } from '@/app/api/upload/route';
+import { readBlob } from './readBlob';
 
-/** jsdom の File には arrayBuffer が無いので足す。 */
-const withArrayBuffer = (file: File) =>
-  Object.assign(file, {
-    arrayBuffer: () => {
-      const { promise, resolve, reject } =
-        Promise.withResolvers<FileReader['result']>();
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsArrayBuffer(file);
-      return promise;
-    },
-  });
+import { POST } from '@/app/api/upload/route';
 
 /**
  * 画面から /api/upload に送った画像を、実際のルートに処理させる。
@@ -29,7 +17,8 @@ export const serveUploadRoute = () => {
       if (input !== '/api/upload' || !(body instanceof FormData))
         throw new Error('画像のアップロード以外の通信です');
       for (const value of body.values())
-        if (value instanceof File) withArrayBuffer(value);
+        if (value instanceof File)
+          Object.assign(value, { arrayBuffer: () => readBlob(value) });
       const request = new NextRequest('http://localhost/api/upload', {
         method: 'POST',
       });
