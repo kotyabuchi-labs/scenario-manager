@@ -34,6 +34,11 @@ export const FIXTURE_PARENT_REFERENCES = [
   { parent: 'users', table: 'game_sessions', column: 'created_by_id' },
   { parent: 'users', table: 'game_sessions', column: 'keeper_id' },
   { parent: 'users', table: 'game_sessions', column: 'organizer_id' },
+  {
+    parent: 'users',
+    table: 'discord_channel_templates',
+    column: 'owner_user_id',
+  },
   { parent: 'users', table: 'user_follows', column: 'follower_id' },
   { parent: 'users', table: 'user_follows', column: 'followee_id' },
   { parent: 'users', table: 'notifications', column: 'recipient_id' },
