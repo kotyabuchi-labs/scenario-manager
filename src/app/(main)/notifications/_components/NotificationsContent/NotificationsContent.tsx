@@ -118,7 +118,10 @@ export const NotificationsContent = ({
                 onShowAll={handleShowAll}
               />
             )}
-            <p className={styles.main_note}>通知は届いてから半年で消えます</p>
+            {/* 空の表示の下に離れて出ないよう、一覧があるときだけ添える */}
+            {rows.length > 0 && (
+              <p className={styles.main_note}>通知は届いてから半年で消えます</p>
+            )}
           </div>
         </BrowsePanel>
       </div>
