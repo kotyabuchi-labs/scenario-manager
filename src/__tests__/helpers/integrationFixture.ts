@@ -178,11 +178,7 @@ export const expectIntegrationSchedule = (
   createdBy: string,
 ) => {
   const rawDate = state.session.schedule_date;
-  const scheduleDate = isNil(rawDate)
-    ? null
-    : new Date(
-        /(?:Z|[+-]\d{2}:\d{2})$/.test(rawDate) ? rawDate : `${rawDate}Z`,
-      ).toISOString();
+  const scheduleDate = isNil(rawDate) ? null : new Date(rawDate).toISOString();
   expect(state.session).toMatchObject({
     session_phase: 'PREPARATION',
     schedule_phase: 'CONFIRMED',

@@ -1,5 +1,3 @@
-import { withUtcOffsetFallback } from '@/lib/dateTime';
-
 import type { FeedbackDetail } from '../interface';
 
 export const PROGRESS_STATUSES = [
@@ -60,9 +58,7 @@ export const buildStatusProgress = ({
         status,
         state: index === currentIndex ? 'current' : 'reached',
         changedAt:
-          status === 'NEW'
-            ? withUtcOffsetFallback(createdAt)
-            : (lastDates.get(status) ?? null),
+          status === 'NEW' ? createdAt : (lastDates.get(status) ?? null),
       };
     }),
   };

@@ -131,9 +131,8 @@ const rowOf = async (scenarioId: string) => {
 
 const toKey = ({ key }: { key: string }) => key;
 
-/** DB の日時は UTC で、時差の表記が無い。 */
 const minutesSince = (timestamp: string) =>
-  Math.abs(Date.now() - Date.parse(`${timestamp}Z`)) / 60_000;
+  Math.abs(Date.now() - Date.parse(timestamp)) / 60_000;
 
 const DENIED = [
   {
@@ -163,7 +162,7 @@ describe.sequential('シナリオの編集', () => {
         async (fixture, evidence) => {
           const id = idOf(fixture, TARGET.name);
           const otherId = idOf(fixture, OTHER.name);
-          await prepare(id, { updated_at: '2026-01-01T00:00:00' });
+          await prepare(id, { updated_at: '2026-01-01T00:00:00+00:00' });
           const before = await rowOf(id);
           const other = await rowOf(otherId);
           const tagIds = ['推理', 'ホラー'].map(
@@ -268,7 +267,7 @@ describe.sequential('シナリオの編集', () => {
         [TARGET],
         async (fixture, evidence) => {
           const id = idOf(fixture, TARGET.name);
-          await prepare(id, { updated_at: '2026-01-01T00:00:00' });
+          await prepare(id, { updated_at: '2026-01-01T00:00:00+00:00' });
           const before = await rowOf(id);
           expect(before.created_by_id).toBe(
             fixture.actors['creator-only'].identity.appUserId,

@@ -20,7 +20,7 @@ vi.mock('./adapter', () => ({
       nickname: 'テストユーザー',
       bio: null,
       image: null,
-      createdAt: '2026-10-31T15:00:00',
+      createdAt: '2026-10-31T15:00:00+00:00',
       lastloginAt: null,
     }),
   getUserPlayRecords: async () => ok({ records: [], isLimited: false }),

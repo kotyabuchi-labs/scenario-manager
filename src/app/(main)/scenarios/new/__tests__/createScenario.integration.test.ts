@@ -333,7 +333,7 @@ describe.sequential('シナリオの登録', () => {
               name: '直接足すシナリオ',
               scenario_system_id: SEARCH_SYSTEMS.a.systemId,
               created_by_id: fixture.actors['creator-only'].identity.appUserId,
-              created_at: '2020-01-01T00:00:00',
+              created_at: '2020-01-01T00:00:00+00:00',
             });
           expect(direct.error?.code).toBe('PT429');
           completeIntegrationCheck(evidence, CREATE, 'rls');

@@ -1,6 +1,6 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { isNil } from 'ramda';
-import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from '../__mocks__/feedbackMocks';
 import {
@@ -223,13 +223,8 @@ describe('詳細の表示', () => {
     },
   );
 
-  it('新規の段階の日は、DB の時差の無い日時を UTC として、日本時間の日付で出す', async () => {
-    vi.stubEnv('TZ', 'Asia/Tokyo');
-    onTestFinished(() => {
-      vi.unstubAllEnvs();
-    });
-
-    await openDetail({ status: 'NEW', createdAt: '2024-05-01T16:11:00' });
+  it('新規の段階の日は、DB の日時を日本時間の日付で出す', async () => {
+    await openDetail({ status: 'NEW', createdAt: '2024-05-01T16:11:00+00:00' });
 
     expect(region('対応の状況').getByText('2024年5月2日')).toBeVisible();
   });
