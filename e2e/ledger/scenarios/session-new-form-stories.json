@@ -265,11 +265,12 @@
       },
       {
         "caseId": "storybook-session-new-submit",
-        "title": "入力済みのセッション作成フォームを送信すると作成中になり、押せなくなる",
+        "title": "入力済みのセッション作成フォームを送信すると作成中になって押せず、ログイン切れの案内を閉じると送信のボタンに戻る",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "session-new-form-stories",
         "roles": [],
+        "satisfies": ["common.login-expired.focus#session-new"],
         "checks": [
           {
             "target": "surface:ca125756d16a19f56a7516b39d1792d2c320a94045dd860612aeb696d165d65b",

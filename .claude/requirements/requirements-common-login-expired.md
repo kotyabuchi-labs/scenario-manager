@@ -188,13 +188,10 @@
   conditions:
     - id: session-new
       expectation: セッションの作成で、もう一度送信するボタンに移る
-      reason: 送信のボタンが保存中に押せなくなってフォーカスが外れ、案内を閉じてもこのボタンに戻らない
     - id: scenario-new
       expectation: シナリオの登録で、もう一度送信するボタンに移る
-      reason: 送信のボタンが保存中に押せなくなってフォーカスが外れ、案内を閉じてもこのボタンに戻らない
     - id: scenario-edit
       expectation: シナリオの編集で、もう一度送信するボタンに移る
-      reason: 送信のボタンが保存中に押せなくなってフォーカスが外れ、案内を閉じてもこのボタンに戻らない
     - id: review-post
       expectation: シナリオのレビューの投稿で、もう一度送信するボタンに移る
     - id: review-edit
@@ -205,7 +202,6 @@
       expectation: セッションの詳細から開く、リンクの追加と編集を除くどのフォームでも、もう一度送信するボタンに移る
     - id: session-link
       expectation: セッションのリンクの追加と編集で、もう一度送信するボタンに移る
-      reason: 送信のボタンが保存中に押せなくなってフォーカスが外れ、案内を閉じてもこのボタンに戻らない
     - id: bulk-reject
       expectation: 参加申請の一括拒否で、フォームを開くボタンに移る
     - id: schedule-submit

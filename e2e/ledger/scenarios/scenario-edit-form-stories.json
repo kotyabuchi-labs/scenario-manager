@@ -115,11 +115,12 @@
       },
       {
         "caseId": "storybook-scenario-edit-submit",
-        "title": "シナリオの編集を保存すると保存中になって押せず、重複すると登録済みのシナリオへのリンクが出る",
+        "title": "シナリオの編集を保存すると保存中になって押せず、ログイン切れの案内を閉じると保存のボタンに戻り、重複すると登録済みのシナリオへのリンクが出る",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "scenario-new-form-stories",
         "roles": [],
+        "satisfies": ["common.login-expired.focus#scenario-edit"],
         "checks": [
           {
             "target": "surface:5ea9d2aab53eea40a69e05f4b3e826f026264bf941aa047d0941348a06386605",
