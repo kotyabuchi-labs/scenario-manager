@@ -1,6 +1,6 @@
 # チャンネル構成テンプレート 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplates）
 - 関連する計画: なし
 
@@ -341,6 +341,13 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   status: accepted
   decision: テキストチャンネルを1つ以上必須にする
   reason: セッションが終わったあとの削除のお知らせはテキストチャンネルに書く。1つも無いと知らせられず、チャンネルがずっと消えない
+- id: profile.decision.channel-templates-drag
+  status: accepted
+  decision: 並べ替えはドラッグでもできるようにし、ドラッグには dnd-kit を使う。「上へ」「下へ」のボタンも残す
+  reason: 画面モックのとおりの操作にする。タッチとキーボードの両方で動き、保守されているライブラリを使う（ユーザー確認 2026-12-28）
+  rejected:
+    - ボタンだけにする: 離れた位置へ動かすときに何度も押すことになる
+    - ブラウザ標準のドラッグで作る: スマホの指の操作で動かない
 - id: profile.decision.channel-templates-conflict
   status: accepted
   decision: 別の画面で先に変わっていたら、後の保存を止めて知らせる
@@ -351,6 +358,4 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 
 ## 10. 未決定事項
 
-| 項目 | 選択肢 | 決める時期 |
-|------|-------|-----------|
-| 並べ替えのドラッグ | ドラッグ用のライブラリ（dnd-kit）を足して作る（推奨） / 「上へ・下へ」だけにして `profile.channel-templates.edit.reorder-drag` をやめる | この文書を確定する前 |
+なし。

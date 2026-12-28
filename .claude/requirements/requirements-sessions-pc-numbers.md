@@ -1,6 +1,6 @@
 # PC 番号の割り当て 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionsDetail の参加者の節）
 - 関連する計画: なし
 
@@ -156,6 +156,12 @@
 ## 9. 決定事項
 
 ```decisions
+- id: sessions.decision.pc-numbers-playing-creator
+  status: accepted
+  decision: GM がいるセッションにプレイヤーか観戦者として参加している作成者は、PC 番号と Discord のチャンネルでは主催者ではなく参加者として扱う。番号を選ぶ・全員の番号を見る・すべてのチャンネルを見ることはできない
+  reason: "権限の強さは GM が作成者以上（ユーザー確認 2026-12-28）。作成者に GM より強い権限は持たせない。sessions.decision.participation-managers-equal がそろえたのは、申請の承認や日程の変更など卓を管理する権限で、それは変えない。ここで分けるのは、遊ぶ人に見せるとネタバレになる秘匿の中身だけ"
+  rejected:
+    - 主催者としてすべてを見せる: 自分が遊ぶシナリオの、ほかの PC の秘匿が見えてしまう
 - id: sessions.decision.pc-numbers-not-handouts
   status: accepted
   decision: ハンドアウトの名前ではなく、PC1〜PC8 の番号で扱う
@@ -182,6 +188,4 @@
 
 ## 10. 未決定事項
 
-| 項目 | 選択肢 | 決める時期 |
-|------|-------|-----------|
-| GM が別にいて、作成者がプレイヤーとして遊ぶ卓での作成者の扱い | プレイヤーとして扱い、自分の番号と自分のチャンネルだけ見せる（推奨。この文書はこの案で書いた） / 主催者のまま、全員の番号とすべてのチャンネルを見せる | この文書を確定する前 |
+なし。
