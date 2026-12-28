@@ -214,7 +214,7 @@ const confirmedSession = (id: string, overrides: Row = {}): Row => ({
   session_name: id,
   session_phase: 'PREPARATION',
   schedule_phase: 'CONFIRMED',
-  schedule_date: `${today}T19:00:00`,
+  schedule_date: `${today}T10:00:00`,
   ...overrides,
 });
 
@@ -230,7 +230,8 @@ describe('getNextUpcomingSession', () => {
       user_id: userId,
       participant_status: status,
     }));
-    const midnight = `${today}T00:00:00`;
+    // DB の時差の無い日時は UTC。日本時間では今日の0時
+    const midnight = '2026-11-30T15:00:00';
     sessions = [
       confirmedSession('pending', { schedule_date: midnight }),
       confirmedSession('withdrawn', { schedule_date: midnight }),
@@ -278,7 +279,8 @@ describe('getNextUpcomingSession', () => {
   });
 
   it.each([
-    [`${today}T19:00:00`, '2026-12-01T19:00:00+09:00'],
+    [`${today}T10:00:00`, '2026-12-01T19:00:00+09:00'],
+    ['2026-11-30T15:00:00', '2026-12-01T00:00:00+09:00'],
     [today, today],
   ])('確定枠がない主催セッションの保存済み日程 %s を使う', async (date, startsAt) => {
     sessions = [

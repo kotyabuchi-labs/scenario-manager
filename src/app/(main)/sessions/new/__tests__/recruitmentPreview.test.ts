@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { filledSessionValues } from '../__mocks__/sessionFormMocks';
 import { scenarioFixture } from '../_components/ScenarioSelectSection/fixtures';
 import { toRecruitmentPreview } from '../recruitmentPreview';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('toRecruitmentPreview', () => {
   it('作成者がGMのときはGM決定済みの募集カードの値を作る', () => {
@@ -119,6 +123,38 @@ describe('toRecruitmentPreview', () => {
       remainingSeatCount: null,
       isBeginnerFriendly: false,
     });
+  });
+
+  // UTC の端末で時差の無い値をそのまま読むと、夜の開始が翌日の日付になる。
+  it.each([
+    'UTC',
+    'Asia/Tokyo',
+  ])('入力した開始日を、端末のタイムゾーン（%s）によらず日本時間の日付で出す', (timeZone) => {
+    vi.stubEnv('TZ', timeZone);
+    const previewDate = (
+      schedule: Pick<
+        Parameters<typeof toRecruitmentPreview>[0],
+        'scheduledAt' | 'scheduleCandidates'
+      >,
+    ) =>
+      toRecruitmentPreview(
+        { ...filledSessionValues, scheduleType: 'specify', ...schedule },
+        null,
+        'あおい',
+      ).scheduleDate;
+
+    expect(
+      previewDate({
+        scheduleCandidates: [
+          { from: '2026-12-' },
+          { from: '2026-12-20T13:00' },
+          { from: '2026-12-13T20:00' },
+        ],
+      }),
+    ).toBe('2026-12-13');
+    expect(
+      previewDate({ scheduledAt: '2026-12-06T20:00', scheduleCandidates: [] }),
+    ).toBe('2026-12-06');
   });
 
   it('開始時刻の入力途中は日程未定として表示し、空き枠は0人のままにする', () => {

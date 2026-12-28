@@ -40,6 +40,10 @@ const getTokyoDateTime = (instant: Date) => {
 /** 日本時間の日付を YYYY-MM-DD で返す。 */
 export const getTokyoDate = (now = new Date()) => getTokyoDateTime(now).date;
 
+/** 日本時間の日付（YYYY-MM-DD）が始まる瞬間を、DB の日時と比べられる ISO 形式で返す。 */
+export const getTokyoDayStart = (date: string) =>
+  new Date(`${date}T00:00:00+09:00`).toISOString();
+
 const parseDate = (date: string): Date | null => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const parsed = new Date(`${date}T00:00:00Z`);
@@ -100,7 +104,21 @@ export const getNewlyConfirmedTimeBlocks = <T extends Pick<Block, 'startAt'>>(
   return newlyConfirmed.length > 0 ? newlyConfirmed : blocks;
 };
 
-/** RLSで読める確定ブロックを優先し、読めない場合は既存summaryを使う。 */
+/**
+ * 日時の文字列の末尾に、UTC との時差（Z や +09:00）が付いているかを返す。
+ * E2E の台帳の抽出器が追える書き方にするため、正規表現の test ではなく match を使う。
+ */
+export const hasUtcOffset = (timestamp: string) =>
+  !isNil(timestamp.match(/(?:Z|[+-]\d{2}:?\d{2})$/i));
+
+/** 時差の無い DB の日時は UTC として扱う。 */
+export const withUtcOffsetFallback = (timestamp: string) =>
+  hasUtcOffset(timestamp) ? timestamp : `${timestamp}Z`;
+
+/**
+ * RLSで読める確定ブロックを優先し、読めない場合は日程の要約を使う。
+ * 要約の時差の無い日時は UTC として日本時間に直す。日付だけの要約は、時刻未定としてその日付のまま返す。
+ */
 export const toSessionSchedule = (
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
   summary: SummaryDate,
@@ -120,7 +138,7 @@ export const toSessionSchedule = (
   });
   if (rows.length > 0) return rows;
   if (isNil(summary)) return [];
-  const start = parseInstant(summary) ?? parseWallClock(summary);
+  const start = parseInstant(withUtcOffsetFallback(summary));
   if (isNil(start) && !isNil(parseDate(summary))) {
     return [{ date: summary, startTime: null, endTime: null, endDate: null }];
   }
@@ -136,10 +154,6 @@ export const toSessionSchedule = (
     : [];
 };
 
-/** タイムゾーンなしで保存された旧タイムスタンプは UTC として扱う。 */
-export const withUtcOffsetFallback = (timestamp: string) =>
-  /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp) ? timestamp : `${timestamp}Z`;
-
 /** 同じJST日付では開始時刻順に並べ、時刻未定を最後に置く。 */
 export const compareSessionSchedules = (
   left: SessionScheduleRow,
@@ -152,19 +166,12 @@ export const compareSessionSchedules = (
   return left.startTime.localeCompare(right.startTime);
 };
 
-/**
- * 確定枠（なければ日程の要約）から、いちばん早い日程を選ぶ。
- * 要約の日時はタイムゾーンなしの UTC で保存される。日付だけの要約は UTC の印を付けずにそのまま使う。
- */
+/** 確定枠（なければ日程の要約）から、いちばん早い日程を選ぶ。 */
 export const getFirstSessionSchedule = (
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
   scheduleDate: SummaryDate,
 ): SessionScheduleRow | null => {
-  const summary =
-    !isNil(scheduleDate) && scheduleDate.includes(':')
-      ? withUtcOffsetFallback(scheduleDate)
-      : scheduleDate;
-  const [schedule] = toSessionSchedule(blocks, summary).sort(
+  const [schedule] = toSessionSchedule(blocks, scheduleDate).sort(
     compareSessionSchedules,
   );
   return schedule ?? null;

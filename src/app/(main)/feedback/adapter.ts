@@ -12,7 +12,7 @@ import { VOTE_CLOSED_MESSAGE } from './messages';
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
-import { getTokyoDate } from '@/lib/sessionSchedule';
+import { getTokyoDate, getTokyoDayStart } from '@/lib/sessionSchedule';
 import { elementImageKey } from '@/lib/storage/feedbackElementImages';
 import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
 import { isScreenshotKey } from '@/lib/storage/feedbackScreenshots';
@@ -739,9 +739,7 @@ export const checkFeedbackRateLimit = async (
 ): Promise<Result<{ isLimited: boolean; remaining: number }>> => {
   try {
     const supabase = await createDbClient();
-    const startOfToday = new Date(
-      `${getTokyoDate()}T00:00:00+09:00`,
-    ).toISOString();
+    const startOfToday = getTokyoDayStart(getTokyoDate());
 
     const { count, error, status } = await supabase
       .from('feedbacks')

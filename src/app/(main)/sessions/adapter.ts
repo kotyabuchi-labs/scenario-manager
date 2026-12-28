@@ -19,6 +19,7 @@ import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,
   getConfirmedTimeBlocks,
+  getTokyoDayStart,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
@@ -165,13 +166,16 @@ export const searchPublicSessions = async (
     if (params.dateFrom) {
       query = query.gte(
         'schedule_date',
-        params.dateFrom.toISOString().slice(0, 10),
+        getTokyoDayStart(params.dateFrom.toISOString().slice(0, 10)),
       );
     }
     if (params.dateTo) {
       const nextDay = new Date(params.dateTo);
       nextDay.setUTCDate(nextDay.getUTCDate() + 1);
-      query = query.lt('schedule_date', nextDay.toISOString().slice(0, 10));
+      query = query.lt(
+        'schedule_date',
+        getTokyoDayStart(nextDay.toISOString().slice(0, 10)),
+      );
     }
 
     // ソート
@@ -984,10 +988,7 @@ export const getCalendarSessions = async (
     const { participants, managedRoles, sessionIds } = scope.data;
     if (sessionIds.length === 0) return ok({ sessions: [] });
 
-    const { wallStart, wallEnd, instantStart, instantEnd } = getCalendarRange(
-      year,
-      month,
-    );
+    const { instantStart, instantEnd } = getCalendarRange(year, month);
     const candidateIds = new Set<string>();
 
     for (const chunk of chunkIds(sessionIds)) {
@@ -1009,8 +1010,8 @@ export const getCalendarSessions = async (
           .from('game_sessions')
           .select('game_session_id')
           .in('game_session_id', chunk)
-          .gte('schedule_date', wallStart)
-          .lt('schedule_date', wallEnd)
+          .gte('schedule_date', instantStart)
+          .lt('schedule_date', instantEnd)
           .order('game_session_id', { ascending: true })
           .range(offset, offset + SCOPE_PAGE_SIZE - 1);
         if (error) return err(new Error(error.message));

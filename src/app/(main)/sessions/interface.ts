@@ -239,6 +239,7 @@ type PublicSearchParams = {
   followerId?: string;
   systemIds?: string[];
   phases?: PublicSearchPhase[];
+  /** 開催日の範囲。日本時間の日付を、その日の UTC 0時の Date で持つ */
   dateFrom?: Date;
   dateTo?: Date;
   scenarioName?: string;
