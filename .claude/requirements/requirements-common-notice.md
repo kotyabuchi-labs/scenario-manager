@@ -60,6 +60,11 @@
   kind: behavior
   status: active
   statement: 「再試行」で取り直している間は、ボタンに「再取得中...」と表示される
+  conditions:
+    - id: page
+      expectation: 画面を開けなかった知らせの「再試行」で取り直している間は、ボタンに「再取得中...」と表示される
+    - id: home-section
+      expectation: ホームの区画や利用者情報を取得できなかった知らせの「再試行」で取り直している間は、ボタンに「再取得中...」と表示される
 ```
 
 ## 6. 業務ルールと不変条件
