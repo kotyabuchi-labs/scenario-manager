@@ -14,7 +14,7 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { withUtcOffsetFallback } from '@/lib/dateTime';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
