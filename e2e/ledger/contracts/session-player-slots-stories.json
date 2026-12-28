@@ -1,0 +1,28 @@
+[
+  {
+    "target": "surface:8c75fd00563d2c56783c537bcf3e3dd53c526a74c6ef5b9805cd190022a5e902",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加者の欄のStoryで、GMはPC番号の欄をキーボードで開いて選べる。ほかの人が担当している番号には名前が添えられ、同じ番号を選ぶと両方の欄がエラーになり、選び直すとエラーが消える。フォーカスは選んだ欄に残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.stories.tsx",
+          ".storybook/tests/session-player-slots.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipantsSection/PlayerSlotSelect.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

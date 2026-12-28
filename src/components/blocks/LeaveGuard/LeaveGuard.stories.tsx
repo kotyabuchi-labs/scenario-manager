@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { expect, screen, userEvent, within } from 'storybook/test';
 
-import { MoveTracker } from '../../../../../../../../../.storybook/components/MoveTracker';
+import { MoveTracker } from '../../../../.storybook/components/MoveTracker';
 import { LeaveGuard } from './LeaveGuard';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/共通/Components/LeaveGuard',
+  title: 'Blocks/LeaveGuard',
   component: LeaveGuard,
   parameters: { nextjs: { appDirectory: true } },
   args: { isDirty: true },

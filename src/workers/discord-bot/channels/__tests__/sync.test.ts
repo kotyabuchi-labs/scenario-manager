@@ -1,177 +1,117 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeMembers, planChannelSync } from '../sync';
+import { planChannelSync } from '../sync';
+import { grantsOf, slotsOf, storedChannel } from './storedChannel';
 
-import type { MemberSets, StoredChannel } from '../types';
-
-const CATEGORY = 'cat';
-const GM = 'gm';
-const PL1 = 'pl1';
-const PL2 = 'pl2';
-const PL3 = 'pl3';
-const WATCHER = 'watcher';
-
-const channel = (
-  overrides: Partial<StoredChannel> & Pick<StoredChannel, 'channel_id'>,
-): StoredChannel => ({
-  name: overrides.channel_id,
-  kind: 'text',
-  audience: 'players',
-  slot: null,
-  assigned_discord_user_id: null,
-  ...overrides,
-});
+import type { SessionViewers } from '../access';
+import type { ChannelState, StoredChannel } from '../types';
 
 const CHANNELS: StoredChannel[] = [
-  channel({ channel_id: 'general', audience: 'players' }),
-  channel({ channel_id: 'watch', audience: 'members' }),
-  channel({
-    channel_id: 'pc1',
+  storedChannel('general', {
+    granted: grantsOf({ gm: 'write', pl1: 'write' }),
+  }),
+  storedChannel('pc1', {
     audience: 'per_player',
     slot: 1,
-    assigned_discord_user_id: PL1,
+    granted: grantsOf({ gm: 'write', pl1: 'write' }),
   }),
-  channel({
-    channel_id: 'pc2',
-    audience: 'per_player',
-    slot: 2,
-    assigned_discord_user_id: null,
+  storedChannel('handout', {
+    audience: 'slots',
+    slots: [2],
+    read_only: true,
+    granted: grantsOf({ gm: 'write' }),
   }),
 ];
-
-const members = (overrides: Partial<MemberSets> = {}): MemberSets => ({
-  keepers: [GM],
-  players: [PL1],
+const VIEWERS = {
+  keepers: ['gm'],
+  players: ['pl1'],
   spectators: [],
-  ...overrides,
-});
+  slots: slotsOf({ 1: 'pl1' }),
+};
 
 const plan = (input: {
-  synced?: MemberSets;
-  current?: MemberSets;
-  channels?: StoredChannel[];
+  viewers?: Partial<SessionViewers>;
+  state?: ChannelState;
   categoryName?: string | null;
   scheduleStarts?: Date[];
-}) =>
-  planChannelSync({
-    categoryId: CATEGORY,
-    categoryName:
-      input.categoryName === undefined ? '[日程調整中]卓A' : input.categoryName,
-    channels: input.channels ?? CHANNELS,
-    synced: input.synced ?? members(),
-    current: input.current ?? members(),
+}) => {
+  const { actions, categoryName } = planChannelSync({
+    categoryName: input.categoryName ?? '[日程調整中]卓A',
+    state: input.state ?? {
+      channels: CHANNELS,
+      synced: { keepers: ['gm'], slots: slotsOf({}) },
+    },
+    viewers: { ...VIEWERS, ...input.viewers },
     sessionName: '卓A',
     scheduleStarts: input.scheduleStarts ?? [],
   });
-
-describe('normalizeMembers', () => {
-  it('GM を優先し、同じ人を複数の役割に入れない', () => {
-    expect(
-      normalizeMembers({
-        keepers: [GM, GM],
-        players: [GM, PL1, PL1],
-        spectators: [PL1, WATCHER],
-      }),
-    ).toEqual({ keepers: [GM], players: [PL1], spectators: [WATCHER] });
-  });
-});
+  return {
+    categoryName,
+    actions: actions.map((action) => [
+      action.kind,
+      action.channel?.channel_id ?? 'category',
+      action.discordUserId,
+      ...(action.kind === 'grant' ? [action.access] : []),
+    ]),
+  };
+};
 
 describe('planChannelSync', () => {
   it('変化が無ければ操作は無い', () => {
-    const result = plan({});
-    expect(result.actions).toEqual([]);
-    expect(result.channels).toEqual(CHANNELS);
+    expect(plan({})).toEqual({ actions: [], categoryName: null });
   });
 
-  it('新しく確定した PL に PL 向けチャンネルと空いている PC チャンネルの権限を付ける', () => {
-    const result = plan({ current: members({ players: [PL1, PL2] }) });
-    expect(result.actions).toEqual([
-      { kind: 'grant', channelId: 'general', discordUserId: PL2 },
-      { kind: 'grant', channelId: 'watch', discordUserId: PL2 },
-      { kind: 'grant', channelId: 'pc2', discordUserId: PL2 },
-    ]);
-    expect(result.channels.find((c) => c.channel_id === 'pc2')).toMatchObject({
-      assigned_discord_user_id: PL2,
-    });
-    expect(result.syncedMembers.players).toEqual([PL1, PL2]);
-  });
-
-  it('PC チャンネルが足りなければ割り当てずに共通チャンネルだけ付ける', () => {
-    const full = CHANNELS.map((c) =>
-      c.channel_id === 'pc2' ? { ...c, assigned_discord_user_id: PL2 } : c,
-    );
-    const result = plan({
-      channels: full,
-      synced: members({ players: [PL1, PL2] }),
-      current: members({ players: [PL1, PL2, PL3] }),
-    });
-    expect(result.actions).toEqual([
-      { kind: 'grant', channelId: 'general', discordUserId: PL3 },
-      { kind: 'grant', channelId: 'watch', discordUserId: PL3 },
+  it('新しく確定した PL に、対象のチャンネルの権限を付ける', () => {
+    expect(
+      plan({
+        viewers: {
+          players: ['pl1', 'pl2'],
+          slots: slotsOf({ 1: 'pl1', 2: 'pl2' }),
+        },
+      }).actions,
+    ).toEqual([
+      ['grant', 'general', 'pl2', 'write'],
+      ['grant', 'handout', 'pl2', 'read'],
     ]);
   });
 
-  it('参加を外れた PL の権限を外し、その PC チャンネルを次の PL に回す', () => {
-    const result = plan({
-      synced: members({ players: [PL1] }),
-      current: members({ players: [PL3] }),
-    });
-    expect(result.actions).toEqual(
-      expect.arrayContaining([
-        { kind: 'grant', channelId: 'general', discordUserId: PL3 },
-        { kind: 'revoke', channelId: 'general', discordUserId: PL1 },
-        { kind: 'grant', channelId: 'pc1', discordUserId: PL3 },
-        { kind: 'revoke', channelId: 'pc1', discordUserId: PL1 },
-      ]),
-    );
-    expect(result.channels.find((c) => c.channel_id === 'pc1')).toMatchObject({
-      assigned_discord_user_id: PL3,
-    });
-    expect(result.channels.find((c) => c.channel_id === 'pc2')).toMatchObject({
-      assigned_discord_user_id: null,
-    });
-  });
-
-  it('観戦者は観戦者も見られるチャンネルにだけ付ける', () => {
-    const result = plan({ current: members({ spectators: [WATCHER] }) });
-    expect(result.actions).toEqual([
-      { kind: 'grant', channelId: 'watch', discordUserId: WATCHER },
+  it('担当が入れ替わったら、外す操作をすべて先に行う', () => {
+    expect(
+      plan({ viewers: { slots: slotsOf({ 1: 'pl2', 2: 'pl1' }) } }).actions,
+    ).toEqual([
+      ['revoke', 'pc1', 'pl1'],
+      ['grant', 'pc1', 'pl2', 'write'],
+      ['grant', 'handout', 'pl1', 'read'],
     ]);
   });
 
-  it('GM が替わったらカテゴリと全チャンネルの権限を付け替える', () => {
-    const result = plan({ current: members({ keepers: ['gm2'] }) });
-    const grants = result.actions.filter((a) => a.kind === 'grant');
-    const revokes = result.actions.filter((a) => a.kind === 'revoke');
-    expect(grants.map((a) => a.channelId)).toEqual([
-      CATEGORY,
-      'general',
-      'watch',
-      'pc1',
-      'pc2',
+  it('進行役が替わったら、カテゴリとすべてのチャンネルの権限を付け替える', () => {
+    const { actions } = plan({ viewers: { keepers: ['gm2'] } });
+    const targets = ['category', 'general', 'pc1', 'handout'];
+    expect(actions).toEqual([
+      ...targets.map((target) => ['revoke', target, 'gm']),
+      ...targets.map((target) => ['grant', target, 'gm2', 'write']),
     ]);
-    expect(revokes).toHaveLength(5);
+  });
+
+  it('できることが変わった人には、付け直す', () => {
+    const channels = [
+      storedChannel('handout', {
+        read_only: true,
+        granted: grantsOf({ pl1: 'write' }),
+      }),
+    ];
+    expect(
+      plan({
+        viewers: { keepers: [] },
+        state: { channels, synced: { keepers: [], slots: slotsOf({}) } },
+      }).actions,
+    ).toEqual([['grant', 'handout', 'pl1', 'read']]);
   });
 
   it('日程が確定したらカテゴリ名を変える', () => {
-    const result = plan({
-      scheduleStarts: [new Date('2026-12-19T11:00:00Z')],
-    });
-    expect(result.actions).toEqual([
-      { kind: 'rename', channelId: CATEGORY, name: '[12/19]卓A' },
-    ]);
-    expect(result.categoryName).toBe('[12/19]卓A');
-  });
-
-  it('付与できず記録から外した PL には、割り当て済みの PC チャンネルにも付け直す', () => {
-    const result = plan({
-      synced: members({ players: [] }),
-      current: members({ players: [PL1] }),
-    });
-    expect(result.actions).toEqual([
-      { kind: 'grant', channelId: 'general', discordUserId: PL1 },
-      { kind: 'grant', channelId: 'watch', discordUserId: PL1 },
-      { kind: 'grant', channelId: 'pc1', discordUserId: PL1 },
-    ]);
+    expect(
+      plan({ scheduleStarts: [new Date('2026-12-19T11:00:00Z')] }),
+    ).toEqual({ actions: [], categoryName: '[12/19]卓A' });
   });
 });

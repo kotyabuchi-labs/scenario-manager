@@ -27,6 +27,7 @@ const mockParticipants: ParticipantWithUser[] = [
     approvedAt: '2026-02-01T10:00:00Z',
     characterSheetUrl: null,
     hasCharacterSheet: false,
+    playerSlot: null,
     createdAt: '2026-02-01T10:00:00Z',
     updatedAt: '2026-02-01T10:00:00Z',
     user: {
@@ -45,6 +46,7 @@ const mockParticipants: ParticipantWithUser[] = [
     approvedAt: '2026-02-02T14:00:00Z',
     characterSheetUrl: 'https://example.com/sheet/1',
     hasCharacterSheet: true,
+    playerSlot: null,
     createdAt: '2026-02-02T12:00:00Z',
     updatedAt: '2026-02-02T14:00:00Z',
     user: {
@@ -63,6 +65,7 @@ const mockParticipants: ParticipantWithUser[] = [
     approvedAt: null,
     characterSheetUrl: null,
     hasCharacterSheet: false,
+    playerSlot: null,
     createdAt: '2026-02-03T09:00:00Z',
     updatedAt: '2026-02-03T09:00:00Z',
     user: {

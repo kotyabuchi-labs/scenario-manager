@@ -9,6 +9,13 @@ export const ADD_PARTICIPANT_FAILED_MESSAGE = '参加者を追加できません
 export const ADD_PARTICIPANT_USER_REQUIRED_MESSAGE =
   '追加する利用者を選んでください';
 export const REMOVE_PARTICIPANT_FAILED_MESSAGE = '参加者を外せませんでした';
+export const PLAYER_SLOTS_FAILED_MESSAGE = 'PC番号を保存できませんでした';
+/** 開いているあいだに、別の進行役が番号を変えていたとき */
+export const PLAYER_SLOTS_CONFLICT_MESSAGE =
+  'ほかの画面で先に番号が変更されました。いまの番号を確かめて、もう一度選んでください';
+/** 開いているあいだに、セッションが終わったか、プレイヤーが参加をやめたとき */
+export const PLAYER_SLOTS_DENIED_MESSAGE =
+  'セッションの状態か参加者が変わったため、PC番号を保存できませんでした';
 export const RESCHEDULE_FAILED_MESSAGE = '日程の再調整を始められませんでした';
 export const APPLICATION_FAILED_MESSAGE = '参加申請に失敗しました';
 

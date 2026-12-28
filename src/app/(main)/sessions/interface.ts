@@ -36,6 +36,8 @@ type ParticipantWithUser = Omit<
   SessionParticipant,
   'applicationMessage' | 'withdrawalReason'
 > & {
+  /** 担当する PC 番号。進行役と本人以外には、割り当てがあっても null */
+  playerSlot: number | null;
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
@@ -108,6 +110,7 @@ type SessionParticipantView = Pick<
   | 'characterSheetUrl'
   | 'hasCharacterSheet'
 > & {
+  playerSlot: number | null;
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 

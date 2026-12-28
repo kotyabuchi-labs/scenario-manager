@@ -2,30 +2,38 @@ import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 
+import type { ReactNode } from 'react';
+
 type ProfileFormFooterProps = {
-  /** 「更新する」で送信するフォームの id。フッターはフォームの外に置かれる。 */
+  /** 保存のボタンで送信するフォームの id。フッターはフォームの外に置かれる。 */
   formId: string;
   status: {
     tone: 'neutral' | 'error' | 'dirty' | 'success';
     message: string;
   };
+  saveLabel?: '更新する' | '保存する';
   isSaveBlocked: boolean;
   isResetBlocked: boolean;
   onReset: () => void;
+  /** 状態を知らせたあとに取れる操作（最新の内容の読み込みなど）。 */
+  statusAction?: ReactNode;
 };
 
-/** 更新の状態を通知し、更新と変更の取り消しを行う。 */
+/** 設定のフォームの状態を通知し、保存と変更の取り消しを行う。 */
 export const ProfileFormFooter = ({
   formId,
   status,
+  saveLabel = '更新する',
   isSaveBlocked,
   isResetBlocked,
   onReset,
+  statusAction,
 }: ProfileFormFooterProps) => (
   <div className={styles.footer}>
     <output className={styles.footer_status({ tone: status.tone })}>
       {status.message}
     </output>
+    {statusAction}
     <div className={styles.footer_actions}>
       <Button
         type="button"
@@ -47,7 +55,7 @@ export const ProfileFormFooter = ({
         className={styles.footer_button}
         aria-disabled={isSaveBlocked}
       >
-        更新する
+        {saveLabel}
       </Button>
     </div>
   </div>

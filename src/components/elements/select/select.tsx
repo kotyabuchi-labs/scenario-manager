@@ -62,6 +62,8 @@ type SelectItem = {
   label: string;
   value: string;
   disabled?: boolean;
+  /** 選択肢の右端に添える補足 */
+  note?: string;
 };
 
 type SelectVariant = 'form' | 'minimal' | 'subtle';
@@ -179,6 +181,7 @@ export const Select = ({
                   </span>
                 )}
                 <ItemText>{item.label}</ItemText>
+                {item.note && <span data-note>{item.note}</span>}
               </Item>
             ))}
           </Content>

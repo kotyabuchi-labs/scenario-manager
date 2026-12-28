@@ -17,6 +17,10 @@ type ParticipantCardProps =
       participantType: Exclude<ParticipantRole, 'host'>;
       isHost?: boolean;
       detail?: ReactNode;
+      /** 名前と役割のチップの間に置く欄や値（担当する PC など） */
+      assignment?: ReactNode;
+      /** assignment の欄のエラー。名前の下に出す */
+      error?: ReactNode;
       /** 役割のチップの右に置く操作（メニューなど） */
       action?: ReactNode;
       children?: ReactNode;
@@ -63,7 +67,9 @@ export const ParticipantCard = (props: ParticipantCardProps) => {
           {detail ? (
             <div className={styles.participantCard_detail}>{detail}</div>
           ) : null}
+          {props.variant === 'withdrawn' ? null : props.error}
         </div>
+        {props.variant === 'withdrawn' ? null : props.assignment}
         <div className={styles.participantCard_roles}>
           {props.variant === 'withdrawn' ? (
             <Badge size="xs" variant="subtle">

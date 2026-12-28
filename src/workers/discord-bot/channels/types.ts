@@ -9,13 +9,20 @@ type ChannelSessionRow = Pick<
   | 'session_phase'
   | 'schedule_phase'
   | 'manager_ids'
-  | 'recruited_player_count'
+  | 'created_by_id'
   | 'max_participant_count'
+  | 'remaining_seat_count'
 >;
 type ChannelParticipantRow = Pick<
   Tables['session_participants']['Row'],
   'user_id' | 'participant_type' | 'approved_at' | 'created_at'
->;
+> & {
+  /** 進行役が割り当てた PC 番号。未割り当てなら null */
+  session_player_slots: Pick<
+    Tables['session_player_slots']['Row'],
+    'slot'
+  > | null;
+};
 type ChannelUserRow = Pick<
   Tables['users']['Row'],
   'user_id' | 'discord_account_id'
@@ -49,6 +56,8 @@ type ChannelErrorCode =
   | 'FORBIDDEN'
   | 'DISCORD_NOT_LINKED'
   | 'GUILD_NOT_SETUP'
+  | 'TEMPLATE_NOT_FOUND'
+  | 'TEMPLATE_INVALID'
   | 'ALREADY_EXISTS'
   | 'IN_PROGRESS'
   | 'BOT_MISSING_PERMISSIONS'
@@ -75,9 +84,12 @@ type CreatedSessionChannels = {
 };
 
 export type {
+  ChannelAccess,
+  ChannelState,
   CreateSessionChannelsInput,
-  MemberSets,
+  Grant,
   StoredChannel,
+  SyncState,
 } from './schema';
 export type {
   ChannelError,

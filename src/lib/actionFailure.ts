@@ -7,6 +7,10 @@ export const userFacingError = (message: string): Error => {
   return error;
 };
 
+/** 文言を利用者にそのまま見せてよい失敗か */
+export const isUserFacingError = (error: unknown): error is Error =>
+  error instanceof Error && error.name === USER_FACING_ERROR;
+
 /**
  * Server Action が返す失敗。
  * Error を返すと本番では文言が画面に届かないので、素のオブジェクトだけを受け付ける。
@@ -18,10 +22,7 @@ export const toActionFailure = (
   error: unknown,
   fallback: string,
 ): ActionFailure => ({
-  message:
-    error instanceof Error && error.name === USER_FACING_ERROR
-      ? error.message
-      : fallback,
+  message: isUserFacingError(error) ? error.message : fallback,
 });
 
 export type { ActionFailure };

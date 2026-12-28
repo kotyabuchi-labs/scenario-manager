@@ -148,7 +148,7 @@
 - 日程の調整・確定とスケジュールの提出（[requirements-sessions-schedule.md](requirements-sessions-schedule.md)）。この画面では、そこへ移る導線だけを扱う
 - セッション一覧と2ペインの切り替え（セッション一覧の要件定義書）
 - 終わったセッションの履歴の詳細（セッション履歴の要件定義書）
-- PC（HO）番号の割り当て（Issue #40 で扱う）
+- PC（HO）番号の割り当て（[requirements-sessions-pc-numbers.md](requirements-sessions-pc-numbers.md)）
 
 ## 4. 利用者の流れ
 

@@ -88,6 +88,7 @@ export const Default: Story = {
     session: storySession,
     timeline: mockTimeline,
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };
@@ -146,6 +147,7 @@ export const Empty: Story = {
     session: emptySession,
     timeline: [],
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };
@@ -179,6 +181,7 @@ export const Preparation: Story = {
       ...mockTimeline,
     ],
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };
@@ -211,6 +214,7 @@ export const MultipleDates: Story = {
       ...mockTimeline,
     ],
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };
@@ -232,6 +236,7 @@ export const InProgress: Story = {
       ...mockTimeline,
     ],
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };
@@ -258,6 +263,7 @@ export const Completed: Story = {
       ...mockTimeline,
     ],
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };
@@ -276,6 +282,7 @@ export const Cancelled: Story = {
     },
     timeline: mockTimeline,
     userRole: 'manager',
+    canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
   },
 };

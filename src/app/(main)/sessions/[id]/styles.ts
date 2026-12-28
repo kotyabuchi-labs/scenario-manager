@@ -249,6 +249,32 @@ export const participants_csEditError = css({
   color: 'error.text',
 });
 
+export const participants_slotHint = css({
+  fontSize: 'xs',
+  lineHeight: 'relaxed',
+  color: 'text.secondary',
+});
+
+export const participants_slotSelect = css({
+  w: '32',
+  flexShrink: '0',
+  // 名前が読めなくなる幅では、名前の下の段に幅いっぱいで置く
+  '@container participant-card (max-width: 400px)': { order: '1', w: 'full' },
+});
+
+export const participants_slotText = css({
+  flexShrink: '0',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+export const participants_slotError = css({
+  mt: '1',
+  fontSize: 'xs',
+  color: 'error.text',
+});
+
 // ========================================
 // GMメモ
 // ========================================

@@ -90,7 +90,7 @@ export const fetchGuildAccess = async (
  * 権限を付ける前に、サーバーに参加しているかを確かめる人数の上限。
  * 1人あたり Discord API を1回使うため、サブリクエスト上限（50/回）から逆算して抑える
  */
-export const MAX_MEMBER_CHECKS = 10;
+export const MAX_MEMBER_CHECKS = 9;
 
 /**
  * 指定した Discord ID のうち、サーバーに参加している人を返す。

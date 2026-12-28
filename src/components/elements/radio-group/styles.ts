@@ -9,6 +9,8 @@ import { css, cva } from '@/styled-system/css';
  *   選択中はカードの面だけで示し（境界線なし）、ホバーは白を重ねて名前に下線を出す（モック scenario-list.mock.html の .cat を元にした）
  * - card: 選択肢の名前と説明を縦に並べる選択カード
  * - segment: 1つの帯の中に並べる切り替え（丸の印なし）
+ * - option: 1つずつ離れたボタン形の選択肢（丸の印なし）。選択中は地の明るさと線で示す。
+ *   横並びは同じ幅に分け、縦並びは名前と説明を左にそろえる
  */
 
 export const radioGroup_root = css({
@@ -32,10 +34,15 @@ export const radioGroup_items = cva({
         borderRadius: 'segment.sm',
         bg: 'bg.muted',
       },
+      option: { gap: '2' },
     },
     orientation: {
       horizontal: {},
       vertical: {},
+    },
+    itemWidth: {
+      equal: {},
+      hug: {},
     },
   },
   compoundVariants: [
@@ -52,8 +59,25 @@ export const radioGroup_items = cva({
         },
       },
     },
+    {
+      variant: 'option',
+      orientation: 'horizontal',
+      itemWidth: 'equal',
+      css: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'fr' },
+    },
+    {
+      variant: 'option',
+      orientation: 'horizontal',
+      itemWidth: 'hug',
+      css: { flexWrap: 'wrap' },
+    },
+    {
+      variant: 'option',
+      orientation: 'vertical',
+      css: { flexDirection: 'column' },
+    },
   ],
-  defaultVariants: { variant: 'chip' },
+  defaultVariants: { variant: 'chip', itemWidth: 'equal' },
 });
 
 export const radioGroup_item = cva({
@@ -162,8 +186,47 @@ export const radioGroup_item = cva({
           _hover: { bg: 'white' },
         },
       },
+      option: {
+        minH: 'control.md',
+        px: '3.5',
+        borderRadius: 'control.md',
+        borderWidth: 'hairline',
+        borderStyle: 'solid',
+        borderColor: 'transparent',
+        bg: 'bg.sunken',
+        color: 'text.title',
+        fontWeight: 'semibold',
+        _hover: { bg: 'bg.muted' },
+        _checked: {
+          bg: 'bg.cardHover',
+          borderColor: 'primary.text',
+          _hover: { bg: 'bg.cardHover' },
+        },
+      },
+    },
+    orientation: {
+      horizontal: {},
+      vertical: {},
     },
   },
+  compoundVariants: [
+    {
+      variant: 'option',
+      orientation: 'horizontal',
+      css: { justifyContent: 'center' },
+    },
+    {
+      variant: 'option',
+      orientation: 'vertical',
+      css: {
+        flexDirection: 'column',
+        alignItems: 'start',
+        justifyContent: 'center',
+        gap: '0.5',
+        py: '2.5',
+      },
+    },
+  ],
   defaultVariants: { variant: 'chip' },
 });
 
@@ -208,6 +271,7 @@ export const radioGroup_itemControl = cva({
       list: { display: 'none' },
       card: { gridRow: 'span 2', w: '4.5', h: '4.5' },
       segment: { display: 'none' },
+      option: { display: 'none' },
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -223,6 +287,7 @@ export const radioGroup_itemText = cva({
       list: { flexGrow: '1' },
       card: { gridColumn: '2', fontSize: 'md', fontWeight: 'semibold' },
       segment: {},
+      option: {},
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -230,6 +295,7 @@ export const radioGroup_itemText = cva({
 
 export const radioGroup_description = css({
   gridColumn: '2',
+  fontWeight: 'normal',
   color: 'text.secondary',
   fontSize: 'xs',
   lineHeight: 'normal',

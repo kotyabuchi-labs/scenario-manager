@@ -78,6 +78,9 @@ const nextLinkEvents: readonly EventProp[] = [
   { name: 'onClick', event: 'click', supplementary: true },
   { name: 'onNavigate', event: 'before-navigate', supplementary: true },
 ];
+const dragEvents: readonly EventProp[] = [
+  { name: 'onDragEnd', event: 'drag-end' },
+];
 const arkEvents = new Map<string, readonly EventProp[]>([
   [
     'Dialog.Root',
@@ -1375,6 +1378,15 @@ export const createSurfaceAdapters = (
       return {
         id: `package:${imported.moduleName}#${imported.name}`,
         events: [],
+        rendersChildren: true,
+      };
+    if (
+      imported?.moduleName === '@dnd-kit/react' &&
+      imported.name === 'DragDropProvider'
+    )
+      return {
+        id: 'package:@dnd-kit/react#DragDropProvider',
+        events: dragEvents,
         rendersChildren: true,
       };
     const ark = arkTag(imported);

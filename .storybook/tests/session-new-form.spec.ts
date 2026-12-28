@@ -10,9 +10,12 @@ const openStory = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(desktop);
   await page.goto(`/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`);
-  const form = page.getByRole('form', { name: 'セッションを作成' });
-  await expect(form).toBeVisible({ timeout: 30_000 });
-  return form;
+  const name = 'セッションを作成';
+  // Story の play がログインの案内を先に開くと、フォームは読み上げの対象から外れるので、外れていても見つける
+  await expect(
+    page.getByRole('form', { name, includeHidden: true }),
+  ).toBeVisible({ timeout: 30_000 });
+  return page.getByRole('form', { name });
 };
 
 /** 見えない input の上に見た目の部品が重なるので、キーボードで切り替える。 */

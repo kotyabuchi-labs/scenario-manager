@@ -1,0 +1,409 @@
+[
+  {
+    "scenarioId": "channel-templates-stories",
+    "title": "チャンネル構成の画面の操作",
+    "cases": [
+      {
+        "caseId": "storybook-channel-templates-list",
+        "title": "チャンネル構成の一覧から、編集・新しく作る・複製・設定へ移れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f0991bf01e31e343a13beb156c898733225700e2623ed4a2a6e28bfa4cdfae17",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d376f0982520895f1347e479f704bc100f814da6136eb265e79fee6d9cbe0065",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fbb2ae77a5e2606c9a0c5d3e4fed781686024a8d0033a36747d5128632f2d733",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:be6af514495678134b48542e2e93ab379ddc4c30061300eeed9cf728087e69aa",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-edit",
+        "title": "PCでは一覧・並びと見本・設定が横に並び、ドラッグと設定の変更が並びと見本に反映される",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:239839993d57a2a29c01b184d026298eba9569cb415ae88d5e4c1c4b80aa7913",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3f815158ddaaaa439394fd5f104a50084c504450a22576dc8ff455007d0fe26b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4f361d5df95358e2e7fee41c02edbcc58df8f03012a484b285d19ab54ef0ae4f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4c8d66ed4cb8fb4f85892f9991d07e48498cf7036c779847c2871f3cfb0546e4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b8e8bc5fa5ef540e34c4d85f4ea5e1b453b7503a541f907ec6632a03144e1c42",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:73e2853c725fa01c9679011baeae55b873b2126664b04ef2e73f3e256f0bec4b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c8f6881b0a3e6ae339791d526f78e499c66a39328e5e4cbfdb0109c926cf4f99",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4271010ea2e330f5a95e2bdb71bc6746762004567f18bc0b08cf4d7d0b66cc2a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bc1d101f0a09748a7b492aac281941373d900c8e66e4851ccf0db76eb670718d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8548d861ede48f98463edc36c5059049edbd13c51ac968aeb51cb2c29105ca0a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3f3c7d83ab49258ef3a697f8325216d3a32780d23e0b5d957e95abad2ef93388",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:af652a1692b233c3f7df9d024993dcd890be76bb9576906741735df80a8b9405",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ca1344ebd1b225d460ddb915d9348274fa3b345cb8055b59286ccbe4ec24861c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7d34e89e451066d61518e71059f4ba590395e0e526a2f436ef4442f46ab8eff3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a5b172ecdbec89b5ffb757c096e690d1312758bb044e2ce4ec7ba532eb30bfd9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:5184549cf2a472f68fac828ae0520ece43a4f2f28cd169db641f637a58075af5",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates.edit.reorder-drag",
+          "profile.channel-templates.layout.pc"
+        ]
+      },
+      {
+        "caseId": "storybook-channel-templates-keyboard",
+        "title": "チャンネルを選ぶ・足す・消す・並べ替える・設定を変える・保存する操作を、キーボードだけで行える",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:601453242ae7d7fa541308da745b5f1d368bc508ef1084b45b463f86f201329a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "keyboard-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates.a11y.keyboard"]
+      },
+      {
+        "caseId": "storybook-channel-templates-sheet",
+        "title": "スマホでは一覧と編集を別々の画面にし、チャンネルの設定をシートで開き、保存の段を画面の下に固定する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:55e01a871e3cd307e1beb7dc8064a94ac64698eef8aad137122d51eb1ba2a407",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:80a921f997db819c5c3315c46ddb668fbce592e61f4347f48df1622af9a2722d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:29c6c3a82dd177fd051f4e3f0e1f3e2e94dd816af0b0546ad2b7e3aaf64a5989",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8d75580aea08e870e2722ba70be11126ca0e5bf6a331b855eb54e6cfd4fceaa7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f800112391c6b8875d8ba5f64f764bcf0840e8c63f81fd2735813745109ce50b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7d0493ccd7b9f807f1eb03b32a28bcc4456e035b8ef02130fc32eff44f7886a3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:731fcec76ba801d039ed5e9d3db0efef8378bdde23f1825f97c18338a65c5632",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6c9af45c8e1ee849dc0968112971663bd8c696884a984b5b086d3ab4ec4eb791",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3ed963d5ba201c1e5936768fab41a4f4c6d564058bebb7db0683ce8c4734c25d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:09ae59fd87b7658d2491ea4cb5dd971de5fda94c1ffe2667d7260f1b9b5e6dfb",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates.layout.mobile"]
+      },
+      {
+        "caseId": "storybook-channel-templates-delete",
+        "title": "テンプレートの削除は確認してから行い、消すと一覧に戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:dfcc2d0f0a1863564e704468a7a582979b2992c9a3f1f13d87aca5face4dd913",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:874563f8cd57291deb7178236f9d9d7365f3b15d11afba5afe759eb030a65be1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:664a7b7c07eff5347bd67f5e01195012a322c66e357edcb3f0c1946075ce3e64",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3d662610cbf2562fe6d171fc77b687f850ea6ead1fa612c7cac816ac36756312",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cf3b8cccbff54eaffc3fa0c41fcf62e20041cfa409969a9aaa0913458718ea4a",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-leave",
+        "title": "変更を残したまま別のテンプレートへ移ろうとすると確認が出て、取りやめると変更が残る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:2e2dd6a932a7fa1a33ef37e83669f48c7c2073b2188a8f78fbe5e6bd256b2a97",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:167edffdd451b850ba34fd4c1b012f859e25116efdd31ee03b085d93e2d4cb1f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:02d9f04cc725f79f2d041f71eec2c912bab0228135d0fd921b5f874532b3a3c0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:44203e0e67ead3ac56f45a7c2033de76cbaec4e3a2311141ad4c7a16f4da3c17",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-conflict",
+        "title": "別の画面で先に変えられていたら保存せず、最新の内容を読み込める",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:a1e47382ac72aba204357a360f94e88500e01ad45807cc9bed2374b74913429d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "conflict-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-not-found",
+        "title": "テンプレートが見つからないとき、スマホでは一覧に戻るリンクが出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:8fa26443cb8ce6635dacb64ac68d715eac57206d87a7f5a4d79296ad00e7f669",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "not-found-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-entry",
+        "title": "プロフィール設定から、チャンネル構成の編集へ移れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:879aa7d6f464537b6c5c1c5932971e3a9f4181abcc2d22edefde8de593f55fcd",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "entry-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

@@ -1,12 +1,10 @@
 import { ChannelType, PermissionFlagsBits } from 'discord-api-types/v10';
 import { describe, expect, it } from 'vitest';
 
-import {
-  buildChannelLayout,
-  formatCategoryName,
-  MAX_PLAYER_CHANNELS,
-} from '../layout';
-import { SESSION_CHANNEL_TEMPLATES } from '../templates';
+import { buildChannelLayout, formatCategoryName } from '../layout';
+import { grantsOf, slotsOf } from './storedChannel';
+
+import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 
 import type { ChannelLayoutInput } from '../layout';
 
@@ -20,15 +18,18 @@ const SPECTATOR = '300000000000000004';
 const input = (
   overrides: Partial<ChannelLayoutInput> = {},
 ): ChannelLayoutInput => ({
-  template: SESSION_CHANNEL_TEMPLATES.standard,
+  templateChannels: CHANNEL_TEMPLATE_PRESETS.standard.channels,
   sessionName: '狂気山脈',
   scheduleStarts: [],
   playerSlotCount: 3,
   guildId: GUILD,
   botUserId: BOT,
-  keeperDiscordUserIds: [GM],
-  playerDiscordUserIds: [PL1, PL2],
-  spectatorDiscordUserIds: [SPECTATOR],
+  viewers: {
+    keepers: [GM],
+    players: [PL1, PL2],
+    spectators: [SPECTATOR],
+    slots: slotsOf({ 1: PL1, 2: PL2 }),
+  },
   ...overrides,
 });
 
@@ -75,9 +76,9 @@ describe('formatCategoryName', () => {
 });
 
 describe('buildChannelLayout', () => {
-  it('標準テンプレートを PC 数に合わせて展開する', () => {
+  it('標準のテンプレートを PC の数に合わせて展開する', () => {
     const layout = buildChannelLayout(input());
-    expect(layout.channels.map((c) => [c.name, c.type])).toEqual([
+    expect(layout.channels.map((c) => [c.stored.name, c.type])).toEqual([
       ['一般', ChannelType.GuildText],
       ['共通情報', ChannelType.GuildText],
       ['PC1', ChannelType.GuildText],
@@ -90,7 +91,7 @@ describe('buildChannelLayout', () => {
     ]);
   });
 
-  it('@everyone からは見えず、カテゴリは Bot と GM だけが見られる', () => {
+  it('@everyone からは見えず、カテゴリは Bot と進行役だけが見られる', () => {
     const layout = buildChannelLayout(input());
     expect(layout.categoryOverwrites).toContainEqual(
       expect.objectContaining({
@@ -101,45 +102,58 @@ describe('buildChannelLayout', () => {
     expect(viewersOf(layout.categoryOverwrites)).toEqual([BOT, GM]);
   });
 
-  it('PL 向けは観戦者に見せず、全員向けは観戦者にも見せる', () => {
-    const layout = buildChannelLayout(input());
+  it('チャンネルを見られる人に権限を付け、付けた権限を記録に残す', () => {
+    const { channels } = buildChannelLayout(input());
     const byName = (name: string) =>
-      viewersOf(
-        layout.channels.find((c) => c.name === name)?.permissionOverwrites ??
-          [],
-      );
-    expect(byName('一般')).toEqual([BOT, GM, PL1, PL2]);
-    expect(byName('観戦')).toEqual([BOT, GM, PL1, PL2, SPECTATOR]);
+      channels.find((c) => c.stored.name === name);
+    const summary = (name: string) => {
+      const channel = byName(name);
+      return {
+        viewers: viewersOf(channel?.permissionOverwrites ?? []).sort(),
+        granted: (channel?.stored.granted ?? [])
+          .map((grant) => grant.discord_user_id)
+          .sort(),
+      };
+    };
+    expect(summary('一般')).toEqual({
+      viewers: [BOT, GM, PL1, PL2],
+      granted: [GM, PL1, PL2],
+    });
+    expect(summary('観戦')).toEqual({
+      viewers: [BOT, GM, PL1, PL2, SPECTATOR],
+      granted: [GM, PL1, PL2, SPECTATOR],
+    });
+    expect(summary('PC2')).toEqual({
+      viewers: [BOT, GM, PL2],
+      granted: [GM, PL2],
+    });
+    expect(summary('PC3')).toEqual({ viewers: [BOT, GM], granted: [GM] });
   });
 
-  it('PC 別チャンネルは確定順に PL を1人ずつ割り当て、空きは GM だけが見られる', () => {
-    const layout = buildChannelLayout(input());
-    const pcs = layout.channels.filter((c) => c.audience === 'per_player');
-    expect(pcs.map((c) => [c.slot, c.assignedDiscordUserId])).toEqual([
-      [1, PL1],
-      [2, PL2],
-      [3, null],
-    ]);
-    expect(pcs.map((c) => viewersOf(c.permissionOverwrites))).toEqual([
-      [BOT, GM, PL1],
-      [BOT, GM, PL2],
-      [BOT, GM],
-    ]);
-  });
-
-  it('PC 数は上限で打ち切る', () => {
-    const layout = buildChannelLayout(input({ playerSlotCount: 30 }));
-    expect(
-      layout.channels.filter((c) => c.audience === 'per_player'),
-    ).toHaveLength(MAX_PLAYER_CHANNELS);
-  });
-
-  it('GM が PL を兼ねていても PC を割り当てない', () => {
-    const layout = buildChannelLayout(
-      input({ playerDiscordUserIds: [GM, PL1], spectatorDiscordUserIds: [] }),
+  it('特定のPCと閲覧だけの設定を、記録に残す', () => {
+    const { channels } = buildChannelLayout(
+      input({
+        templateChannels: [
+          {
+            name: '秘匿',
+            kind: 'text',
+            audience: 'slots',
+            readOnly: true,
+            slots: [2, 4],
+          },
+        ],
+      }),
     );
-    expect(
-      layout.channels.find((c) => c.slot === 1)?.assignedDiscordUserId,
-    ).toBe(PL1);
+    expect(channels.map((c) => c.stored)).toEqual([
+      {
+        name: '秘匿',
+        kind: 'text',
+        audience: 'slots',
+        read_only: true,
+        slot: null,
+        slots: [2, 4],
+        granted: grantsOf({ [GM]: 'write', [PL2]: 'read' }),
+      },
+    ]);
   });
 });

@@ -7,11 +7,6 @@ import {
   type RESTPutAPIApplicationCommandsJSONBody,
 } from 'discord-api-types/v10';
 
-import {
-  SESSION_CHANNEL_TEMPLATE_IDS,
-  SESSION_CHANNEL_TEMPLATES,
-} from '../channels/templates';
-
 export const SETUP_COMMAND_NAME = 'setup';
 export const SETUP_OPTION_NOTIFY_CHANNEL = 'notify_channel';
 export const SETUP_OPTION_REMINDER = 'reminder';
@@ -65,13 +60,11 @@ export const COMMAND_DEFINITIONS: RESTPutAPIApplicationCommandsJSONBody = [
       },
       {
         name: CHANNELS_OPTION_TEMPLATE,
-        description: 'チャンネル構成（既定: 標準）',
+        description: 'チャンネル構成（名前で検索。既定: 標準）',
         type: ApplicationCommandOptionType.String,
+        // 自分のテンプレートも候補に出すため、選択肢は実行時に返す
+        autocomplete: true,
         required: false,
-        choices: SESSION_CHANNEL_TEMPLATE_IDS.map((id) => ({
-          name: SESSION_CHANNEL_TEMPLATES[id].label,
-          value: id,
-        })),
       },
     ],
   },

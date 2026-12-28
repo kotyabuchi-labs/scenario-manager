@@ -52,6 +52,11 @@ export declare function useForm(): {
   register(name: string): unknown;
   reset(values?: unknown): void;
   setError(name: string, error: { message: string }): void;
+};
+export declare function useFieldArray(): {
+  append(value: unknown): void;
+  move(from: number, to: number): void;
+  remove(index: number): void;
 };`,
   'node_modules/next/navigation.d.ts':
     'export declare function useRouter(): { refresh(): void }; export declare function unstable_rethrow(error: unknown): void;',
@@ -502,6 +507,31 @@ const handler = async (content: string, items: string[]) => {
 };
 const observed = [handler];`);
     expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('useFieldArrayの並びの変更を、到達先のない処理として通す', () => {
+    const resolution = resolutionOf(`
+import { useFieldArray } from 'react-hook-form';
+import { save } from './actions';
+const { append, move, remove } = useFieldArray();
+const handler = async () => {
+  append('general');
+  move(0, 1);
+  remove(0);
+  await save();
+};
+const observed = [handler];`);
+    expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('自作のmoveは、useFieldArrayのmoveとして扱わない', () => {
+    const resolution = resolutionOf(`
+import { save } from './actions';
+declare function useFieldArray(): { move(from: number, to: number): void };
+const { move } = useFieldArray();
+const handler = () => { move(0, 1); void save(); };
+const observed = [handler];`);
+    expect(resolution).toMatchObject({ kind: 'unresolved' });
   });
 
   it('標準の数値の計算とURLの組み立てを、到達先のない処理として通す', () => {

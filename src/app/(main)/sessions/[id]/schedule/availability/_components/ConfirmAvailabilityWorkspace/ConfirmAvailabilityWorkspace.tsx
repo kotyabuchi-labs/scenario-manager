@@ -20,13 +20,13 @@ import { ConfirmWorkspaceLayout } from '../ConfirmWorkspaceLayout';
 import { ConfirmWorkspaceStickyBar } from '../ConfirmWorkspaceStickyBar';
 import { buildConfirmCalendarDays, calendarLegendItems } from '../calendarDays';
 import { DayTimeline } from '../DayTimeline';
-import { LeaveGuard } from '../LeaveGuard';
 import { sectionStack } from '../styles';
 import { useTimeBlocksDraft } from '../useTimeBlocksDraft';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { LeaveGuard } from '@/components/blocks/LeaveGuard';
 import {
   getUpcomingTimeBlocks,
   hasNewPastTimeBlock,

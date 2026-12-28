@@ -1,0 +1,55 @@
+import { fn } from 'storybook/test';
+
+import { cocTemplate } from '../__mocks__/templates';
+import { ChannelList } from './ChannelList';
+import { findTemplateIssues } from './templateIssues';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const { channels } = cocTemplate;
+
+const meta = {
+  title: 'Pages/Profile/チャンネル構成/Components/ChannelList',
+  component: ChannelList,
+  args: {
+    ids: channels.map((_, index) => `channel-${index}`),
+    channels,
+    selectedIndex: 0,
+    announcement: '',
+    issues: findTemplateIssues(cocTemplate),
+    addChannel: fn(),
+    removeChannel: fn(),
+    moveChannel: fn(),
+    onSelect: fn(),
+  },
+} satisfies Meta<typeof ChannelList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
+
+export const Default: Story = { name: '既定' };
+export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
+
+const single = channels.slice(0, 1);
+export const Single: Story = {
+  name: '1つだけ',
+  args: { ids: ['channel-0'], channels: single },
+};
+
+const tooMany = Array.from({ length: 4 }, (_, index) => ({
+  name: `個別${index + 1}`,
+  kind: 'text' as const,
+  audience: 'per_player' as const,
+  readOnly: false,
+  slots: [],
+}));
+export const TooMany: Story = {
+  name: '作られる数が多すぎる',
+  args: {
+    ids: tooMany.map(({ name }) => name),
+    channels: tooMany,
+    issues: findTemplateIssues({ name: '多い構成', channels: tooMany }),
+  },
+};

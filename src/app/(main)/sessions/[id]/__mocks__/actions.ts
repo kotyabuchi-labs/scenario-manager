@@ -51,6 +51,13 @@ export const updateCharacterSheetAction = fn<
   return ok(undefined);
 });
 
+export const savePlayerSlotsAction = fn<typeof Actions.savePlayerSlotsAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(
   async () => {
     await waitForMockAction();

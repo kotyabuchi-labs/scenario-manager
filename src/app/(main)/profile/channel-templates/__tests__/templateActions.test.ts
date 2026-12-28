@@ -1,0 +1,262 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { cocTemplate } from '../__mocks__/templates';
+import {
+  deleteChannelTemplateAction,
+  saveChannelTemplateAction,
+} from '../actions';
+
+import { getCurrentUserId } from '@/lib/currentUser';
+import { createDbClient } from '@/lib/supabase/server';
+import { err, ok } from '@/types/result';
+
+import type { Database } from '@/db/types';
+
+// クエリは実SDKで組み立て、すべてのリクエストを各テストのfetchで受ける。
+const { createClient } = await vi.importActual<
+  typeof import('@supabase/supabase-js')
+>('@supabase/supabase-js');
+
+const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
+
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
+vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
+vi.mock('@/lib/logger', () => ({
+  getAppLogger: () => ({
+    error: (text: readonly string[], ...values: unknown[]) =>
+      logError(String.raw({ raw: text }, ...values)),
+  }),
+}));
+
+const USER_ID = '01J00000000000000000000009';
+const TEMPLATE_ID = '01K00000000000000000000001';
+const CAUSE = 'connection to 10.0.0.5 failed';
+const UPDATED_AT = '2026-12-28T03:00:00.123456+00:00';
+const SAVE_FAILED =
+  '保存できませんでした。編集の内容はそのままです。時間をおいて、もう一度お試しください。';
+const DELETE_FAILED =
+  '削除できませんでした。時間をおいて、もう一度お試しください。';
+const CONFLICT =
+  '別の画面で変更されたため、保存できません。読み込むと、ここでの変更は失われます。';
+
+const { name, channels } = cocTemplate;
+const values = { name, channels };
+const created = { templateId: TEMPLATE_ID, updatedAt: null };
+const existing = { templateId: TEMPLATE_ID, updatedAt: UPDATED_AT };
+
+const failure = () => Response.json({ message: CAUSE }, { status: 500 });
+const dbError = (code: string, status: number) => () =>
+  Response.json({ code, message: CAUSE }, { status });
+const row = (overrides: Record<string, unknown> = {}) => ({
+  template_id: TEMPLATE_ID,
+  name,
+  channels,
+  updated_at: UPDATED_AT,
+  ...overrides,
+});
+
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+/** 要求の種類ごとに決まった応答を返す DB につなぐ。届いた要求を返す。 */
+const connect = (respond: Partial<Record<Method, () => Response>>) => {
+  const requests: { method: Method; query: string }[] = [];
+  vi.mocked(createDbClient).mockResolvedValue(
+    createClient<Database>('https://db.test', 'key', {
+      global: {
+        fetch: async (input, init) => {
+          const method = (init?.method ?? 'GET') as Method;
+          requests.push({
+            method,
+            query: decodeURIComponent(new URL(String(input)).search),
+          });
+          const response = respond[method]?.();
+          if (!response) throw new Error(`想定していない要求です: ${method}`);
+          return response;
+        },
+      },
+    }),
+  );
+  return requests;
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getCurrentUserId).mockResolvedValue(ok(USER_ID));
+});
+
+const operations = {
+  create: {
+    run: () => saveChannelTemplateAction(created, values),
+    method: 'POST',
+    failed: SAVE_FAILED,
+    log: `チャンネル構成のテンプレートの作成に失敗しました（userId: ${USER_ID}）`,
+  },
+  update: {
+    run: () => saveChannelTemplateAction(existing, values),
+    method: 'PATCH',
+    failed: SAVE_FAILED,
+    log: `チャンネル構成のテンプレートの更新に失敗しました（templateId: ${TEMPLATE_ID}）`,
+  },
+  delete: {
+    run: () => deleteChannelTemplateAction(TEMPLATE_ID),
+    method: 'DELETE',
+    failed: DELETE_FAILED,
+    log: `チャンネル構成のテンプレートの削除に失敗しました（templateId: ${TEMPLATE_ID}）`,
+  },
+} as const;
+
+type Operation = (typeof operations)[keyof typeof operations];
+
+const expectViewerReason = async ({ run }: Operation) => {
+  for (const reason of [
+    'unauthenticated',
+    'unregistered',
+    'unavailable',
+  ] as const) {
+    const requests = connect({});
+    const viewer = err({ reason, message: `理由 ${reason}` });
+    vi.mocked(getCurrentUserId).mockResolvedValue(viewer);
+    expect(await run()).toEqual(viewer);
+    expect(requests).toEqual([]);
+  }
+};
+
+const expectWriteFailure = async ({ run, method, failed, log }: Operation) => {
+  logError.mockClear();
+  connect({ [method]: failure });
+  const result = await run();
+  expect(result).toEqual(err({ message: failed }));
+  expect(JSON.stringify(result)).not.toContain(CAUSE);
+  expect(logError).toHaveBeenCalledTimes(1);
+  expect(logError.mock.calls[0]?.[0]).toContain(log);
+};
+
+describe('テンプレートの保存', () => {
+  it(
+    '利用者を確認できなければ、理由のまま返して DB に書かない',
+    { meta: { commonEvidence: ['channel-templates-save-viewer'] } },
+    async () => {
+      await expectViewerReason(operations.create);
+      await expectViewerReason(operations.update);
+    },
+  );
+
+  it(
+    '書き込みに失敗すると、原因はログにだけ残し、決まった文言の失敗を返す',
+    { meta: { commonEvidence: ['channel-templates-save-write-failure'] } },
+    async () => {
+      await expectWriteFailure(operations.create);
+      await expectWriteFailure(operations.update);
+    },
+  );
+
+  it(
+    '上限に達したことと、別の画面で変わったことを、内部の失敗と別の理由で返す',
+    { meta: { commonEvidence: ['channel-templates-save-reason'] } },
+    async () => {
+      connect({
+        POST: dbError('PT429', 429),
+        GET: () => Response.json([]),
+      });
+      expect(await operations.create.run()).toEqual(
+        err({
+          message:
+            'テンプレートは20件までです。使わないものを削除すると、新しく作れます。',
+        }),
+      );
+      expect(logError).not.toHaveBeenCalled();
+
+      const latest = row({
+        name: 'スマホで直した卓',
+        updated_at: '2026-12-28T04:00:00+00:00',
+      });
+      const requests = connect({
+        PATCH: () => Response.json([]),
+        GET: () => Response.json([latest]),
+      });
+      expect(await operations.update.run()).toEqual(
+        err({
+          message: CONFLICT,
+          latest: {
+            templateId: TEMPLATE_ID,
+            name: 'スマホで直した卓',
+            channels,
+            updatedAt: '2026-12-28T04:00:00+00:00',
+          },
+        }),
+      );
+      // 読み込んだときの版のままの、本人のテンプレートだけを書き換える
+      expect(requests[0]?.query).toContain(`updated_at=eq.${UPDATED_AT}`);
+      expect(requests[0]?.query).toContain(`owner_user_id=eq.${USER_ID}`);
+
+      connect({
+        PATCH: () => Response.json([]),
+        GET: () => Response.json([]),
+      });
+      expect(await operations.update.run()).toEqual(
+        err({ message: CONFLICT, latest: null }),
+      );
+    },
+  );
+
+  it(
+    '応答が届かずに送り直しても2つ作らず、同じ内容が保存されていれば成功を返す',
+    { meta: { commonEvidence: ['channel-templates-save-retry'] } },
+    async () => {
+      // 上限ちょうどの1件を送り直すと、DB は重複ではなく上限として断る
+      for (const refused of [dbError('23505', 409), dbError('PT429', 429)]) {
+        connect({ POST: refused, GET: () => Response.json([row()]) });
+        expect(await operations.create.run()).toEqual(
+          ok({ updatedAt: UPDATED_AT }),
+        );
+      }
+      connect({
+        PATCH: () => Response.json([]),
+        GET: () =>
+          Response.json([row({ updated_at: '2026-12-28T05:00:00+00:00' })]),
+      });
+      expect(await operations.update.run()).toEqual(
+        ok({ updatedAt: '2026-12-28T05:00:00+00:00' }),
+      );
+    },
+  );
+
+  it(
+    '先に変わったかを確かめられなければ、成功にも競合にもせず、保存の失敗を返す',
+    { meta: { commonEvidence: ['channel-templates-save-check-failed'] } },
+    async () => {
+      connect({ PATCH: () => Response.json([]), GET: failure });
+      expect(await operations.update.run()).toEqual(
+        err({ message: SAVE_FAILED }),
+      );
+    },
+  );
+
+  it('保存先の指定が壊れていれば、DB に書かない', async () => {
+    const requests = connect({});
+    for (const target of [
+      { templateId: 'template', updatedAt: null },
+      { templateId: TEMPLATE_ID, updatedAt: 'きのう' },
+    ]) {
+      expect(await saveChannelTemplateAction(target, values)).toEqual(
+        err({ message: SAVE_FAILED }),
+      );
+    }
+    expect(requests).toEqual([]);
+  });
+});
+
+describe('テンプレートの削除', () => {
+  it(
+    '利用者を確認できなければ、理由のまま返して DB に書かない',
+    { meta: { commonEvidence: ['channel-templates-delete-viewer'] } },
+    () => expectViewerReason(operations.delete),
+  );
+
+  it(
+    '書き込みに失敗すると、原因はログにだけ残し、決まった文言の失敗を返す',
+    { meta: { commonEvidence: ['channel-templates-delete-write-failure'] } },
+    () => expectWriteFailure(operations.delete),
+  );
+});

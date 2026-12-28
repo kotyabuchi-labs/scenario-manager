@@ -53,6 +53,8 @@ type SessionDetailContentProps = {
     | Database['public']['Enums']['participant_status']
     | undefined;
   hasAvailabilitySubmission?: boolean;
+  /** プレイヤーの PC 番号を選べる人（進行役）か */
+  canAssignPlayerSlots?: boolean;
   /** システム一覧（シナリオ検索モーダル用） */
   systems?: ScenarioSystem[];
 };
@@ -65,6 +67,7 @@ export const SessionDetailContent = ({
   today,
   participantStatus,
   hasAvailabilitySubmission = false,
+  canAssignPlayerSlots = false,
   systems = [],
 }: SessionDetailContentProps) => {
   const [shownSession, showBasicInfo] = useOptimistic(
@@ -189,6 +192,8 @@ export const SessionDetailContent = ({
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}
           isFull={isSessionFull(session)}
+          remainingSeatCount={session.remainingSeatCount}
+          canAssignPlayerSlots={canAssignPlayerSlots}
         />
       </div>
       <div id={`${prefix}-tools`}>

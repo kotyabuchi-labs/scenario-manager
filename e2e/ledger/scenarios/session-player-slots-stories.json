@@ -1,0 +1,33 @@
+[
+  {
+    "scenarioId": "session-player-slots-stories",
+    "title": "PC番号の欄の操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-player-slots",
+        "title": "GMはPC番号をキーボードで選べ、重なった番号は両方の欄のエラーで分かる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-player-slots-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:8c75fd00563d2c56783c537bcf3e3dd53c526a74c6ef5b9805cd190022a5e902",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

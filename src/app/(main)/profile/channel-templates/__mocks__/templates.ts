@@ -1,0 +1,63 @@
+import { MAX_TEMPLATES_PER_USER } from '@/lib/channelTemplates/schema';
+
+import type { TemplateChannel } from '@/lib/channelTemplates/schema';
+import type { SavedChannelTemplate, TemplateSelection } from '../interface';
+
+const channel = (
+  name: string,
+  overrides: Partial<TemplateChannel> = {},
+): TemplateChannel => ({
+  name,
+  kind: 'text',
+  audience: 'players',
+  readOnly: false,
+  slots: [],
+  ...overrides,
+});
+
+export const cocTemplate: SavedChannelTemplate = {
+  templateId: '01KDHCOCTEMPLATE0000000000',
+  name: 'いつもの CoC 卓',
+  updatedAt: '2026-12-20T12:00:00+00:00',
+  channels: [
+    channel('一般'),
+    channel('共通情報', { readOnly: true }),
+    channel('PC', { audience: 'per_player' }),
+    channel('HO', { audience: 'per_player', readOnly: true }),
+    channel('観戦', { audience: 'members' }),
+    channel('全体会議', { kind: 'voice', audience: 'members' }),
+    channel('密談 PC1・PC2', {
+      kind: 'voice',
+      audience: 'slots',
+      slots: [1, 2],
+    }),
+    channel('密談場所1', { kind: 'voice' }),
+  ],
+};
+
+export const mysteryTemplate: SavedChannelTemplate = {
+  templateId: '01KDHMADAMYSTEMPLATE000000',
+  name: 'マダミス 6人用',
+  updatedAt: '2026-12-10T12:00:00+00:00',
+  channels: [
+    channel('一般'),
+    channel('全体会議', { kind: 'voice', audience: 'members' }),
+  ],
+};
+
+export const templates = [cocTemplate, mysteryTemplate];
+
+/** 上限の件数まで保存したとき */
+export const fullTemplates: SavedChannelTemplate[] = Array.from(
+  { length: MAX_TEMPLATES_PER_USER },
+  (_, index) => ({
+    ...mysteryTemplate,
+    templateId: `01KDHTEMPLATE${`${index}`.padStart(13, '0')}`,
+    name: `テンプレート${index + 1}`,
+  }),
+);
+
+export const editingCoc: TemplateSelection = {
+  status: 'saved',
+  template: cocTemplate,
+};
