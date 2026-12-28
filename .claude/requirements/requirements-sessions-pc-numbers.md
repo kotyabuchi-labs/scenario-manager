@@ -70,7 +70,7 @@
 - id: sessions.pc-numbers.assign.options
   kind: behavior
   status: active
-  statement: 進行役がプレイヤーの番号の欄を開くと、「未割り当て」と、PC1 からそのセッションの募集するプレイヤーの数（8を超えるか制限なしなら8）までの番号が並び、ほかのプレイヤーが担当している番号には「〇〇が担当」と添えられる
+  statement: 進行役がプレイヤーの番号の欄を開くと、「未割り当て」と、PC1 から、確定したプレイヤーと空いている席の合計（8を超えるか制限なしなら8）までの番号が並び、ほかのプレイヤーが担当している番号には「〇〇が担当」と添えられる
 - id: sessions.pc-numbers.assign.save
   kind: behavior
   status: active

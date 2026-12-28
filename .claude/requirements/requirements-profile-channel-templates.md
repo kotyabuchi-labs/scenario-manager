@@ -165,7 +165,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.edit.preview
   kind: behavior
   status: active
-  statement: 「作られるチャンネルの見本」で PL の人数を2〜6人から選ぶと、その人数で作られるチャンネルの名前（テキストは英字を小文字、空白を「-」にした形）と、見られる人・投稿できるかが、作られる順に並ぶ
+  statement: 「作られるチャンネルの見本」の PL の人数の欄（最初は2。1〜8の数）に入力すると、その人数で作られるチャンネルの名前（テキストは英字を小文字、空白を「-」にした形）と、見られる人・投稿できるかが、作られる順に並ぶ。欄が空か範囲の外の間は、直前の人数の見本のまま変わらない
 - id: profile.channel-templates.edit.count
   kind: behavior
   status: active
@@ -348,6 +348,10 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   rejected:
     - ボタンだけにする: 離れた位置へ動かすときに何度も押すことになる
     - ブラウザ標準のドラッグで作る: スマホの指の操作で動かない
+- id: profile.decision.channel-templates-preview-count
+  status: accepted
+  decision: 見本の PL の人数は、ボタンで選ぶのではなく数の入力欄にし、最初は2にする
+  reason: ユーザーの指定（2026-12-28）。範囲は、番号ごとのチャンネルを作る上限に合わせて1〜8にする
 - id: profile.decision.channel-templates-conflict
   status: accepted
   decision: 別の画面で先に変わっていたら、後の保存を止めて知らせる

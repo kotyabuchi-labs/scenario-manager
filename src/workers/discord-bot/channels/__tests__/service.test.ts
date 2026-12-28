@@ -1,3 +1,5 @@
+import { ChannelType } from 'discord-api-types/v10';
+import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,10 +12,10 @@ import { fetchGuildAccess, fetchGuildMemberIds } from '../guildAccess';
 import {
   acquireCreationLock,
   completeCreation,
-  fetchChannelSession,
   fetchConfirmedMembers,
+  fetchCreationSession,
   fetchDiscordIds,
-  fetchScheduleStarts,
+  fetchRequester,
   fetchSetupGuildIds,
   fetchUserDiscordId,
   recordCategory,
@@ -21,19 +23,22 @@ import {
   releaseCreationLock,
 } from '../repository';
 import { createSessionChannels, listManageableGuilds } from '../service';
+import { grantsOf, slotsOf } from './storedChannel';
 
 import { err, ok } from '@/types/result';
 
+import type { Json } from '@/db/types';
 import type { DiscordBotEnv } from '../../env';
+import type { CreationSessionRow } from '../repository';
 import type { CreateSessionChannelsInput } from '../types';
 
 vi.mock('../repository', () => ({
   acquireCreationLock: vi.fn(),
   completeCreation: vi.fn(),
-  fetchChannelSession: vi.fn(),
+  fetchCreationSession: vi.fn(),
   fetchConfirmedMembers: vi.fn(),
   fetchDiscordIds: vi.fn(),
-  fetchScheduleStarts: vi.fn(),
+  fetchRequester: vi.fn(),
   fetchSetupGuildIds: vi.fn(),
   fetchUserDiscordId: vi.fn(),
   recordCategory: vi.fn(),
@@ -69,6 +74,21 @@ const request = (
   ...overrides,
 });
 
+const session = (
+  overrides: Partial<CreationSessionRow> = {},
+): CreationSessionRow => ({
+  game_session_id: SESSION,
+  session_name: '卓A',
+  session_phase: 'RECRUITING',
+  schedule_phase: 'ADJUSTING',
+  manager_ids: [GM],
+  created_by_id: GM,
+  max_participant_count: 5,
+  remaining_seat_count: 1,
+  game_schedule_time_blocks: [],
+  ...overrides,
+});
+
 let channelSeq = 0;
 /** Discord に残っているチャンネル（ID → 親カテゴリの ID） */
 let guildChannels: Map<string, string | null>;
@@ -83,17 +103,7 @@ const resetMocks = () => {
   vi.resetAllMocks();
   channelSeq = 0;
   guildChannels = new Map([['someone-elses-channel', null]]);
-  vi.mocked(fetchChannelSession).mockResolvedValue(
-    ok({
-      game_session_id: SESSION,
-      session_name: '卓A',
-      session_phase: 'RECRUITING',
-      schedule_phase: 'ADJUSTING',
-      manager_ids: [GM],
-      recruited_player_count: 2,
-      max_participant_count: 5,
-    }),
-  );
+  vi.mocked(fetchCreationSession).mockResolvedValue(ok(session()));
   vi.mocked(fetchConfirmedMembers).mockResolvedValue(
     ok([
       {
@@ -101,17 +111,22 @@ const resetMocks = () => {
         participant_type: 'PLAYER',
         approved_at: '2026-12-01T00:00:00Z',
         created_at: '2026-12-01T00:00:00Z',
+        session_player_slots: null,
       },
     ]),
   );
-  vi.mocked(fetchUserDiscordId).mockResolvedValue(ok('300000000000000002'));
+  vi.mocked(fetchRequester).mockResolvedValue(
+    ok({
+      discord_account_id: '300000000000000002',
+      discord_channel_templates: [],
+    }),
+  );
   vi.mocked(fetchDiscordIds).mockResolvedValue(
     ok([
       { user_id: GM, discord_account_id: '300000000000000002' },
       { user_id: PL, discord_account_id: '300000000000000003' },
     ]),
   );
-  vi.mocked(fetchScheduleStarts).mockResolvedValue(ok([]));
   vi.mocked(fetchGuildAccess).mockResolvedValue(
     ok({ guildName: 'TRPG 鯖', canManageChannels: true }),
   );
@@ -184,13 +199,23 @@ describe('createSessionChannels', () => {
       SESSION,
       expect.objectContaining({
         categoryId: '500000000000000001',
-        channels: expect.arrayContaining([
-          expect.objectContaining({
-            name: 'PC1',
-            slot: 1,
-            assigned_discord_user_id: '300000000000000003',
-          }),
-        ]),
+        state: {
+          channels: expect.arrayContaining([
+            expect.objectContaining({
+              channel_id: '500000000000000003',
+              name: 'PC1',
+              slot: 1,
+              granted: grantsOf({
+                '300000000000000002': 'write',
+                '300000000000000003': 'write',
+              }),
+            }),
+          ]),
+          synced: {
+            keepers: ['300000000000000002'],
+            slots: slotsOf({ 1: PL }),
+          },
+        },
       }),
       now,
     );
@@ -286,7 +311,109 @@ describe('createSessionChannels', () => {
     expect(result).toEqual(
       err(expect.objectContaining({ code: 'INVALID_INPUT' })),
     );
-    expect(fetchChannelSession).not.toHaveBeenCalled();
+    expect(fetchCreationSession).not.toHaveBeenCalled();
+  });
+
+  const createWithOwnTemplate = (channels: unknown) => {
+    vi.mocked(fetchRequester).mockResolvedValue(
+      ok({
+        discord_account_id: '300000000000000002',
+        discord_channel_templates: isNil(channels)
+          ? []
+          : [{ channels: channels as Json }],
+      }),
+    );
+    return createSessionChannels(
+      env,
+      request({ templateId: '01J00000000000000000000010' }),
+      now,
+    );
+  };
+
+  it(
+    '自分のテンプレートの並び順どおりに、その名前と種類のチャンネルを作る',
+    {
+      meta: {
+        criteria: [
+          'discord.channels.create.as-template',
+          'discord.channels.create.per-player',
+        ],
+      },
+    },
+    async () => {
+      const result = await createWithOwnTemplate([
+        {
+          name: '雑談',
+          kind: 'voice',
+          audience: 'members',
+          readOnly: false,
+          slots: [],
+        },
+        {
+          name: 'HO',
+          kind: 'text',
+          audience: 'per_player',
+          readOnly: true,
+          slots: [],
+        },
+        {
+          name: '一般',
+          kind: 'text',
+          audience: 'players',
+          readOnly: false,
+          slots: [],
+        },
+      ]);
+      expect(result.success).toBe(true);
+      const created = vi
+        .mocked(createGuildChannel)
+        .mock.calls.map(([, , body]) => [body.name, body.type]);
+      // 確定した PL 1人と空席1つで、2人分を作る
+      expect(created).toEqual([
+        ['[日程調整中]卓A', ChannelType.GuildCategory],
+        ['雑談', ChannelType.GuildVoice],
+        ['HO1', ChannelType.GuildText],
+        ['HO2', ChannelType.GuildText],
+        ['一般', ChannelType.GuildText],
+      ]);
+    },
+  );
+
+  it('見つからないテンプレートでは作らず、選び直しを促す', async () => {
+    const result = await createWithOwnTemplate(null);
+    expect(result).toMatchObject({
+      success: false,
+      error: {
+        code: 'TEMPLATE_NOT_FOUND',
+        message: expect.stringContaining('選び直してください'),
+      },
+    });
+    expect(acquireCreationLock).not.toHaveBeenCalled();
+  });
+
+  it('いまの規則に合わないテンプレートでは作らず、保存し直しを促す', async () => {
+    const result = await createWithOwnTemplate([]);
+    expect(result).toMatchObject({
+      success: false,
+      error: {
+        code: 'TEMPLATE_INVALID',
+        message: expect.stringContaining('保存し直して'),
+      },
+    });
+    expect(acquireCreationLock).not.toHaveBeenCalled();
+  });
+
+  it('確定した日程があれば、カテゴリの名前に入れる', async () => {
+    vi.mocked(fetchCreationSession).mockResolvedValue(
+      ok(
+        session({
+          schedule_phase: 'CONFIRMED',
+          game_schedule_time_blocks: [{ start_at: '2026-12-19T11:00:00Z' }],
+        }),
+      ),
+    );
+    await createSessionChannels(env, request(), now);
+    expect(creationRecord?.categoryName).toBe('[12/19]卓A');
   });
 
   /** 3つ目のチャンネルの作成だけ失敗させる */
@@ -417,16 +544,9 @@ describe('createSessionChannels', () => {
       [6, false],
     ] as const) {
       resetMocks();
-      vi.mocked(fetchChannelSession).mockResolvedValue(
-        ok({
-          game_session_id: SESSION,
-          session_name: '卓A',
-          session_phase: 'RECRUITING',
-          schedule_phase: 'ADJUSTING',
-          manager_ids: [GM],
-          recruited_player_count: playerCount,
-          max_participant_count: 9,
-        }),
+      // 確定した PL が1人いる
+      vi.mocked(fetchCreationSession).mockResolvedValue(
+        ok(session({ remaining_seat_count: playerCount - 1 })),
       );
       vi.mocked(completeCreation).mockResolvedValue(err(new Error('db down')));
       await createSessionChannels(env, request(), now);
@@ -466,6 +586,7 @@ describe('createSessionChannels', () => {
 
 describe('listManageableGuilds', () => {
   it('チャンネル管理権限のあるサーバーだけを返し、確認に失敗したサーバーは除く', async () => {
+    vi.mocked(fetchUserDiscordId).mockResolvedValue(ok('300000000000000002'));
     vi.mocked(fetchSetupGuildIds).mockResolvedValue(
       ok(['100000000000000001', '100000000000000002', '100000000000000003']),
     );

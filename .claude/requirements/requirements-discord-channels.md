@@ -92,7 +92,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 - id: discord.channels.create.per-player
   kind: behavior
   status: active
-  statement: PLの数だけ作るチャンネルは、セッションの募集するプレイヤーの数（8を超えるか制限なしなら8）だけ、名前の後ろに1からの番号を付けて作られる
+  statement: PLの数だけ作るチャンネルは、確定したプレイヤーと空いている席の合計（8を超えるか制限なしなら8）だけ、名前の後ろに1からの番号を付けて作られる
 ```
 
 ## 6. 業務ルールと不変条件

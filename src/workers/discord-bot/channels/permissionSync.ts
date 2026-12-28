@@ -8,13 +8,9 @@ import {
   revokeMemberPermission,
   sendChannelMessage,
 } from '../discordApi';
-import {
-  FIXED_DB_REQUESTS,
-  MAX_SUBREQUESTS,
-  noteFailure,
-  spend,
-} from './budget';
-import { MEMBER_ALLOW } from './layout';
+import { memberOverwrite } from './access';
+import { noteFailure, spend } from './budget';
+import { findNoticeChannel } from './deletion';
 import { updateRecord } from './maintenanceRepository';
 import { planChannelSync } from './sync';
 
@@ -23,47 +19,119 @@ import { ok, type Result } from '@/types/result';
 
 import type { DiscordBotEnv } from '../env';
 import type { Budget, RecordOutcome } from './budget';
-import type { SyncAction } from './sync';
-import type { ChannelRecordRow, MemberSets, StoredChannel } from './types';
+import type { SessionMembership } from './members';
+import type { PermissionAction, SyncPlan } from './sync';
+import type { ChannelRecordRow, ChannelState } from './types';
 
 const logger = getAppLogger(['app', 'discord-bot']);
 
 /** 同期の材料（記録から読んだ内容と、アプリ側の現在の状態） */
 type SyncContext = {
   record: ChannelRecordRow;
-  channels: StoredChannel[];
-  synced: MemberSets;
-  current: MemberSets;
+  state: ChannelState;
+  membership: Pick<SessionMembership, 'slots' | 'viewers'>;
   sessionName: string;
   scheduleStarts: Date[];
 };
 
-/** 1件の操作を実行する。権限を付けられなかったメンバーを返す（チャンネルが既に無いのは成功扱い） */
+/** 1件の操作の結果。unreachable は、サーバーにいないため付けられなかった */
+type ActionOutcome = 'applied' | 'unreachable';
+
 const applyAction = async (
   env: DiscordBotEnv,
-  action: Exclude<SyncAction, { kind: 'rename' }>,
-): Promise<Result<{ unreachable: string | null }>> => {
+  action: PermissionAction,
+  categoryId: string,
+): Promise<Result<ActionOutcome>> => {
+  const channelId = action.channel?.channel_id ?? categoryId;
   const result =
     action.kind === 'grant'
       ? await grantMemberPermission(
           env,
-          action.channelId,
+          channelId,
           action.discordUserId,
-          MEMBER_ALLOW,
+          memberOverwrite(action.channel?.kind ?? 'text', action.access),
         )
-      : await revokeMemberPermission(
-          env,
-          action.channelId,
-          action.discordUserId,
-        );
-  if (result.success || isUnknownChannel(result.error)) {
-    return ok({ unreachable: null });
+      : await revokeMemberPermission(env, channelId, action.discordUserId);
+  // チャンネルが既に無いなら、付け外しする権限も無い
+  if (result.success || isUnknownChannel(result.error)) return ok('applied');
+  return action.kind === 'grant' && isNotFound(result.error)
+    ? ok('unreachable')
+    : result;
+};
+
+/** 済んだ操作を、いま付いている権限の記録に反映する */
+const recordAction = (
+  state: ChannelState,
+  action: PermissionAction,
+): ChannelState => {
+  const { channel, discordUserId } = action;
+  if (isNil(channel)) {
+    const others = state.synced.keepers.filter((id) => id !== discordUserId);
+    return {
+      ...state,
+      synced: {
+        ...state.synced,
+        keepers: action.kind === 'grant' ? [...others, discordUserId] : others,
+      },
+    };
   }
-  // サーバーにいない人には付与できない。記録から外し、サーバー参加後の同期で付け直す
-  if (action.kind === 'grant' && isNotFound(result.error)) {
-    return ok({ unreachable: action.discordUserId });
+  return {
+    ...state,
+    channels: state.channels.map((stored) =>
+      stored.channel_id === channel.channel_id
+        ? {
+            ...stored,
+            granted: [
+              ...stored.granted.filter(
+                (grant) => grant.discord_user_id !== discordUserId,
+              ),
+              ...(action.kind === 'grant'
+                ? [{ discord_user_id: discordUserId, access: action.access }]
+                : []),
+            ],
+          }
+        : stored,
+    ),
+  };
+};
+
+type Progress = {
+  state: ChannelState;
+  outcome: 'synced' | 'deferred' | 'failed';
+};
+
+/** 権限の操作を順に行う。予算が尽きるか失敗したら、そこまでの状態を返す */
+const applyActions = async (
+  env: DiscordBotEnv,
+  { record, state: before }: SyncContext,
+  categoryId: string,
+  actions: PermissionAction[],
+  budget: Budget,
+): Promise<Progress> => {
+  let state = before;
+  const unreachable = new Set<string>();
+  for (const action of actions) {
+    // サーバーにいない人は、どのチャンネルでも付与に失敗する。1回確かめたら残りは呼ばない
+    if (action.kind === 'grant' && unreachable.has(action.discordUserId)) {
+      continue;
+    }
+    if (!spend(budget, 1)) {
+      return { state, outcome: budget.isRateLimited ? 'failed' : 'deferred' };
+    }
+    const applied = await applyAction(env, action, categoryId);
+    if (!applied.success) {
+      noteFailure(budget, applied.error);
+      logger.warn`チャンネルの同期に失敗: ${record.session_id} ${applied.error}`;
+      return { state, outcome: 'failed' };
+    }
+    if (applied.data === 'unreachable') {
+      // 記録に入れず、サーバー参加後の同期で付け直す
+      unreachable.add(action.discordUserId);
+      continue;
+    }
+    state = recordAction(state, action);
   }
-  return result;
+  return { state, outcome: 'synced' };
 };
 
 /**
@@ -72,21 +140,15 @@ const applyAction = async (
  */
 const applyRename = async (
   env: DiscordBotEnv,
-  action: Extract<SyncAction, { kind: 'rename' }>,
+  categoryId: string,
+  name: string,
   sessionId: string,
 ): Promise<boolean> => {
-  const renamed = await renameChannel(env, action.channelId, action.name);
+  const renamed = await renameChannel(env, categoryId, name);
   if (renamed.success || isUnknownChannel(renamed.error)) return true;
   logger.warn`カテゴリ名の変更に失敗（次回再試行）: ${sessionId} ${renamed.error}`;
   return false;
 };
-
-/** 付与できなかった人を、権限を付けた人の記録から外す */
-const withoutMembers = (members: MemberSets, ids: string[]): MemberSets => ({
-  keepers: members.keepers.filter((id) => !ids.includes(id)),
-  players: members.players.filter((id) => !ids.includes(id)),
-  spectators: members.spectators.filter((id) => !ids.includes(id)),
-});
 
 /** 終了後に再開されたセッションへ、削除予定の取り消しを知らせる（失敗してもログのみ） */
 const announceDeletionCancelled = async (
@@ -103,89 +165,101 @@ const announceDeletionCancelled = async (
   }
 };
 
-/** 参加者・日程の変化に合わせて権限とカテゴリ名をそろえる */
+/** 権限の操作のあとに、残りの予算でカテゴリ名を変える。変えた名前か、変えていなければ null を返す */
+const renameWithinBudget = async (
+  env: DiscordBotEnv,
+  { record }: SyncContext,
+  categoryId: string,
+  { categoryName }: SyncPlan,
+  budget: Budget,
+): Promise<{ renamedTo: string | null; isDeferred: boolean }> => {
+  if (isNil(categoryName)) return { renamedTo: null, isDeferred: false };
+  if (!spend(budget, 1)) return { renamedTo: null, isDeferred: true };
+  const isRenamed = await applyRename(
+    env,
+    categoryId,
+    categoryName,
+    record.session_id,
+  );
+  return { renamedTo: isRenamed ? categoryName : null, isDeferred: false };
+};
+
+/**
+ * 参加者・PC 番号・日程の変化に合わせて、権限とカテゴリ名をそろえる。
+ * 予算に収まらない分は、済んだところまでを記録して次回に続きを行う
+ */
 export const syncSessionChannels = async (
   env: DiscordBotEnv,
   context: SyncContext,
   budget: Budget,
   now: Date,
 ): Promise<RecordOutcome> => {
-  const { record } = context;
-  if (isNil(record.category_id)) return 'unchanged';
+  const { record, state, membership } = context;
+  const categoryId = record.category_id;
+  if (isNil(categoryId)) return 'unchanged';
   const plan = planChannelSync({
-    categoryId: record.category_id,
     categoryName: record.category_name,
-    channels: context.channels,
-    synced: context.synced,
-    current: context.current,
+    state,
+    viewers: membership.viewers,
     sessionName: context.sessionName,
     scheduleStarts: context.scheduleStarts,
   });
   const wasDeletionScheduled = !isNil(record.delete_after);
+  const hasDiscordChange = !isEmpty(plan.actions) || !isNil(plan.categoryName);
   const isChanged =
-    !isEmpty(plan.actions) ||
-    !equals(plan.channels, context.channels) ||
-    wasDeletionScheduled;
+    hasDiscordChange ||
+    wasDeletionScheduled ||
+    !equals(membership.slots, state.synced.slots);
   if (!isChanged) return 'unchanged';
 
   const noticeChannel = wasDeletionScheduled
-    ? context.channels.find((c) => c.kind === 'text')
+    ? findNoticeChannel(state.channels)
     : undefined;
-  const cost = plan.actions.length + (isNil(noticeChannel) ? 0 : 1) + 1;
-  if (!spend(budget, cost)) {
-    if (cost > MAX_SUBREQUESTS - FIXED_DB_REQUESTS) {
-      logger.warn`同期の操作が多すぎて1回の実行に収まりません: ${record.session_id} ${plan.actions.length}件`;
-    }
+  // 最後の記録の更新と、告知の分を先に取っておく
+  const fixedCost = 1 + (isNil(noticeChannel) ? 0 : 1);
+  // 1つも進められないなら、記録の更新だけに予算を使わない
+  if (
+    fixedCost + (hasDiscordChange ? 1 : 0) > budget.remaining ||
+    !spend(budget, fixedCost)
+  ) {
     return 'deferred';
-  }
-
-  const unreachable: string[] = [];
-  // 名前を変えられたときだけ記録する（変えられなければ次回やり直す）
-  let renamedTo: string | undefined;
-  for (const action of plan.actions) {
-    if (budget.isRateLimited) return 'failed';
-    if (action.kind === 'rename') {
-      if (await applyRename(env, action, record.session_id)) {
-        renamedTo = action.name;
-      }
-      continue;
-    }
-    // サーバーにいない人は、どのチャンネルでも付与に失敗する。1回確かめたら残りは呼ばない
-    if (action.kind === 'grant' && unreachable.includes(action.discordUserId)) {
-      continue;
-    }
-    const applied = await applyAction(env, action);
-    if (!applied.success) {
-      // 記録を更新しないことで、次回は同じ差分を最初からやり直す（どの操作も繰り返して問題ない）
-      noteFailure(budget, applied.error);
-      logger.warn`チャンネルの同期に失敗: ${record.session_id} ${applied.error}`;
-      return 'failed';
-    }
-    if (!isNil(applied.data.unreachable)) {
-      unreachable.push(applied.data.unreachable);
-    }
   }
   if (!isNil(noticeChannel)) {
     await announceDeletionCancelled(env, context, noticeChannel.channel_id);
   }
 
+  const progress = await applyActions(
+    env,
+    context,
+    categoryId,
+    plan.actions,
+    budget,
+  );
+  const rename =
+    progress.outcome === 'synced'
+      ? await renameWithinBudget(env, context, categoryId, plan, budget)
+      : { renamedTo: null, isDeferred: false };
   const saved = await updateRecord(
     env,
     record.session_id,
     {
-      channels: plan.channels,
-      syncedMembers: withoutMembers(plan.syncedMembers, unreachable),
-      ...(isNil(renamedTo) ? {} : { categoryName: renamedTo }),
+      state: {
+        ...progress.state,
+        synced: { ...progress.state.synced, slots: membership.slots },
+      },
+      // 名前を変えられたときだけ記録する（変えられなければ次回やり直す）
+      ...(isNil(rename.renamedTo) ? {} : { categoryName: rename.renamedTo }),
       // 終了後に再開されたセッションは削除予定を取り消す
       deleteAfter: null,
     },
     now,
   );
   if (!saved.success) {
+    // 記録できなければ、次回は同じ差分をやり直す（どの操作も繰り返して問題ない）
     logger.error`同期結果の記録に失敗: ${record.session_id} ${saved.error}`;
     return 'failed';
   }
-  return 'synced';
+  return rename.isDeferred ? 'deferred' : progress.outcome;
 };
 
 export type { SyncContext };

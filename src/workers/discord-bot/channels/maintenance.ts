@@ -1,5 +1,4 @@
 import { isEmpty, isNil, uniq } from 'ramda';
-import { z } from 'zod';
 
 import { MINUTE_MS } from '../notifications/constants';
 import { createBudget } from './budget';
@@ -17,10 +16,10 @@ import {
   fetchStaleCreations,
   touchRecords,
 } from './maintenanceRepository';
-import { resolveMemberSets } from './members';
+import { resolveMembership } from './members';
 import { syncSessionChannels } from './permissionSync';
 import { fetchDiscordIds } from './repository';
-import { memberSetsSchema, storedChannelSchema } from './schema';
+import { parseChannelState } from './schema';
 
 import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
@@ -46,8 +45,6 @@ const MAX_STALE_PER_RUN = 3;
  * 作成ロックの取り直し（10分）と合わせ、カテゴリまで作った記録はここで片付けてから作り直せるようにする
  */
 const STALE_CREATION_MS = 10 * MINUTE_MS;
-
-const storedChannelsSchema = z.array(storedChannelSchema);
 
 /** 実行結果の集計（ログ・テスト用） */
 type MaintenanceSummary = {
@@ -103,9 +100,8 @@ const processRecord = async (
   budget: Budget,
   now: Date,
 ): Promise<RecordOutcome> => {
-  const channels = storedChannelsSchema.safeParse(record.channels);
-  const synced = memberSetsSchema.safeParse(record.synced_members);
-  if (!channels.success || !synced.success) {
+  const state = parseChannelState(record, data.users);
+  if (isNil(state)) {
     logger.error`チャンネル記録の形が不正です: ${record.session_id}`;
     return 'failed';
   }
@@ -123,9 +119,13 @@ const processRecord = async (
       env,
       {
         record,
-        channels: channels.data,
-        synced: synced.data,
-        current: resolveMemberSets(session, members, data.users),
+        state,
+        membership: resolveMembership(
+          session,
+          members,
+          data.users,
+          state.synced.slots,
+        ),
         sessionName: session.session_name,
         scheduleStarts:
           session.schedule_phase === 'CONFIRMED'
@@ -137,17 +137,10 @@ const processRecord = async (
     );
   }
   if (isNil(record.delete_after)) {
-    return scheduleDeletion(env, record, session, channels.data, budget, now);
+    return scheduleDeletion(env, record, session, state.channels, budget, now);
   }
   return parseTimestamp(record.delete_after) <= now
-    ? deleteSessionChannels(
-        env,
-        record,
-        channels.data,
-        synced.data,
-        budget,
-        now,
-      )
+    ? deleteSessionChannels(env, record, state, budget, now)
     : 'unchanged';
 };
 

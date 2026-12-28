@@ -11,14 +11,14 @@ import {
 import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
 import { err, ok, type Result } from '@/types/result';
 
+import type { Database } from '@/db/types';
 import type { DiscordBotEnv } from '../env';
 import type {
   ChannelParticipantRow,
   ChannelSessionRow,
+  ChannelState,
   ChannelUserRow,
-  MemberSets,
   SessionChannelsRow,
-  StoredChannel,
 } from './types';
 
 /** 作成先候補として権限を確認するサーバー数の上限（1サーバーあたり Discord API 1〜2回） */
@@ -68,15 +68,53 @@ export const fetchSetupGuildIds = async (
   return guilds.success ? ok(guilds.data.map((g) => g.guild_id)) : guilds;
 };
 
-/** チャンネル作成に必要なセッション情報 */
-export const fetchChannelSession = (env: DiscordBotEnv, sessionId: string) =>
+/** チャンネルの作成と同期で使うセッションの列 */
+export const SESSION_COLUMNS =
+  'game_session_id, session_name, session_phase, schedule_phase, manager_ids, created_by_id, max_participant_count, remaining_seat_count';
+/** チャンネルの作成と同期で使う参加者の列 */
+export const MEMBER_COLUMNS =
+  'user_id, participant_type, approved_at, created_at, session_player_slots(slot)';
+
+type RequesterRow = Pick<ChannelUserRow, 'discord_account_id'> & {
+  /** 指定したテンプレート。自分のものでなければ空 */
+  discord_channel_templates: Pick<
+    Database['public']['Tables']['discord_channel_templates']['Row'],
+    'channels'
+  >[];
+};
+
+/**
+ * 作成を依頼した人と、その人が作ったテンプレート。
+ * 外部への呼び出しを減らすため、1回でまとめて取得する
+ */
+export const fetchRequester = (
+  env: DiscordBotEnv,
+  userId: string,
+  templateId: string,
+) =>
   toSingle(
-    toResult<ChannelSessionRow>(
+    toResult<RequesterRow>(
+      createBotDbClient(env)
+        .from('users')
+        .select('discord_account_id, discord_channel_templates(channels)')
+        .eq('user_id', userId)
+        .eq('discord_channel_templates.template_id', templateId)
+        .limit(1),
+    ),
+  );
+
+/** 作成するセッションと、確定した日程（日程の調整中なら前回の日程が残ることがある） */
+type CreationSessionRow = ChannelSessionRow & {
+  game_schedule_time_blocks: { start_at: string }[];
+};
+
+/** チャンネル作成に必要なセッション情報 */
+export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
+  toSingle(
+    toResult<CreationSessionRow>(
       createBotDbClient(env)
         .from('game_sessions')
-        .select(
-          'game_session_id, session_name, session_phase, schedule_phase, manager_ids, recruited_player_count, max_participant_count',
-        )
+        .select(`${SESSION_COLUMNS}, game_schedule_time_blocks(start_at)`)
         .eq('game_session_id', sessionId)
         .limit(1),
     ),
@@ -87,7 +125,7 @@ export const fetchConfirmedMembers = (env: DiscordBotEnv, sessionId: string) =>
   toCompleteResult<ChannelParticipantRow>(
     createBotDbClient(env)
       .from('session_participants')
-      .select('user_id, participant_type, approved_at, created_at')
+      .select(MEMBER_COLUMNS)
       .eq('session_id', sessionId)
       .eq('participant_status', 'CONFIRMED')
       .order('approved_at', { ascending: true, nullsFirst: false })
@@ -104,24 +142,6 @@ export const fetchDiscordIds = (env: DiscordBotEnv, userIds: string[]) =>
       .in('user_id', userIds)
       .limit(MAX_DETAIL_ROWS),
   );
-
-/** 確定した日程の開始日時 */
-export const fetchScheduleStarts = async (
-  env: DiscordBotEnv,
-  sessionId: string,
-): Promise<Result<Date[]>> => {
-  const blocks = await toResult<{ start_at: string }>(
-    createBotDbClient(env)
-      .from('game_schedule_time_blocks')
-      .select('start_at')
-      .eq('session_id', sessionId)
-      .order('start_at', { ascending: true })
-      .limit(MAX_DETAIL_ROWS),
-  );
-  return blocks.success
-    ? ok(blocks.data.map((b) => parseTimestamp(b.start_at)))
-    : blocks;
-};
 
 type LockOutcome = 'ACQUIRED' | 'ALREADY_EXISTS' | 'IN_PROGRESS' | 'NO_GUILD';
 
@@ -248,8 +268,7 @@ export const completeCreation = async (
   created: {
     categoryId: string;
     categoryName: string;
-    channels: StoredChannel[];
-    syncedMembers: MemberSets;
+    state: ChannelState;
   },
   now: Date,
 ): Promise<Result<void>> => {
@@ -259,8 +278,8 @@ export const completeCreation = async (
       .update({
         category_id: created.categoryId,
         category_name: created.categoryName,
-        channels: created.channels,
-        synced_members: created.syncedMembers,
+        channels: created.state.channels,
+        synced_members: created.state.synced,
         last_synced_at: now.toISOString(),
         is_ready: true,
         updated_at: now.toISOString(),
@@ -285,4 +304,4 @@ export const releaseCreationLock = (env: DiscordBotEnv, sessionId: string) =>
       .eq('is_ready', false),
   );
 
-export type { LockOutcome };
+export type { CreationSessionRow, LockOutcome };

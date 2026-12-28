@@ -9,14 +9,15 @@ import {
 } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
+import { templateIdSchema } from '../channels/schema';
 import { createSessionChannels } from '../channels/service';
-import { SESSION_CHANNEL_TEMPLATE_IDS } from '../channels/templates';
 import { editOriginalResponse } from '../discordApi';
 import { truncate } from '../notifications/format';
 import { ephemeral } from '../responses';
 import {
   fetchAppUserIdByDiscordId,
   fetchManagedSessions,
+  fetchOwnTemplates,
 } from './channelsRepository';
 import {
   CHANNELS_OPTION_SESSION,
@@ -24,16 +25,20 @@ import {
 } from './definitions';
 
 import { waitUntil } from 'cloudflare:workers';
+import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 import { getAppLogger } from '@/lib/logger';
 
-import type { SessionChannelTemplateId } from '../channels/templates';
-import type { CreatedSessionChannels } from '../channels/types';
+import type { ChannelTemplatePresetId } from '@/lib/channelTemplates/presets';
+import type {
+  CreatedSessionChannels,
+  CreateSessionChannelsInput,
+} from '../channels/types';
 import type { DiscordBotEnv } from '../env';
 
 const logger = getAppLogger(['app', 'discord-bot']);
 /** オートコンプリートの候補名の上限（Discord の仕様） */
 const CHOICE_NAME_MAX_LENGTH = 100;
-const DEFAULT_TEMPLATE_ID: SessionChannelTemplateId = 'standard';
+const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
 const UNAVAILABLE_MESSAGE =
   '通信に失敗しました。時間をおいてもう一度お試しください。';
 const NOT_LINKED_CHOICE_NAME =
@@ -52,17 +57,6 @@ const stringOption = (
     : null;
 };
 
-const isTemplateId = (value: string): value is SessionChannelTemplateId =>
-  SESSION_CHANNEL_TEMPLATE_IDS.some((id) => id === value);
-
-/** 省略時は既定のテンプレート。不明な値なら null */
-const resolveTemplateId = (
-  value: string | null,
-): SessionChannelTemplateId | null => {
-  if (isNil(value)) return DEFAULT_TEMPLATE_ID;
-  return isTemplateId(value) ? value : null;
-};
-
 /** 実行者の Discord ユーザー ID（サーバー内ならメンバー、それ以外はユーザー） */
 const invokerIdOf = (
   interaction:
@@ -70,48 +64,93 @@ const invokerIdOf = (
     | APIChatInputApplicationCommandInteraction,
 ): string | null => interaction.member?.user.id ?? interaction.user?.id ?? null;
 
-/**
- * /channels のセッション候補: 実行者が GM・作成者で、まだ終わっていないセッション
- */
+type Choice = { name: string; value: string };
+
+const toChoices = (choices: Choice[]): APIInteractionResponse => ({
+  type: InteractionResponseType.ApplicationCommandAutocompleteResult,
+  data: {
+    choices: choices.map(({ name, value }) => ({
+      name: truncate(name, CHOICE_NAME_MAX_LENGTH),
+      value,
+    })),
+  },
+});
+
+/** セッションの候補: 実行者が GM・作成者で、まだ終わっていないもの */
+const findSessionChoices = async (
+  env: DiscordBotEnv,
+  discordUserId: string,
+  query: string,
+): Promise<Choice[]> => {
+  const appUserId = await fetchAppUserIdByDiscordId(env, discordUserId);
+  if (!appUserId.success) return [];
+  // 未連携だと候補が出ない理由が分からないため、案内を候補として出す（選ぶと未連携の案内を返す）
+  if (isNil(appUserId.data)) {
+    return [{ name: NOT_LINKED_CHOICE_NAME, value: NOT_LINKED_CHOICE_VALUE }];
+  }
+  const sessions = await fetchManagedSessions(env, appUserId.data, query);
+  if (!sessions.success) {
+    logger.warn`セッション候補の取得に失敗: ${sessions.error}`;
+    return [];
+  }
+  return sessions.data.map((s) => ({
+    name: s.session_name,
+    value: s.game_session_id,
+  }));
+};
+
+/** テンプレートの候補: 既定のものと、実行者が作ったもの */
+const findTemplateChoices = async (
+  env: DiscordBotEnv,
+  discordUserId: string,
+  query: string,
+): Promise<Choice[]> => {
+  const own = await fetchOwnTemplates(env, discordUserId);
+  if (!own.success) {
+    logger.warn`テンプレート候補の取得に失敗: ${own.error}`;
+  }
+  const keyword = query.toLowerCase();
+  return [
+    ...Object.entries(CHANNEL_TEMPLATE_PRESETS).map(
+      ([value, { name, summary }]) => ({
+        name: `${name}（${summary}）`,
+        value,
+      }),
+    ),
+    ...(own.success ? own.data : []).map((template) => ({
+      name: template.name,
+      value: template.template_id,
+    })),
+  ].filter(({ name }) => name.toLowerCase().includes(keyword));
+};
+
+/** /channels で入力中の欄の候補を返す */
 export const handleChannelsAutocomplete = async (
   interaction: APIApplicationCommandAutocompleteInteraction,
   env: DiscordBotEnv,
 ): Promise<APIInteractionResponse> => {
-  const empty: APIInteractionResponse = {
-    type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-    data: { choices: [] },
-  };
   const discordUserId = invokerIdOf(interaction);
-  if (isNil(discordUserId)) return empty;
-  const appUserId = await fetchAppUserIdByDiscordId(env, discordUserId);
-  if (!appUserId.success) return empty;
-  // 未連携だと候補が出ない理由が分からないため、案内を候補として出す（選ぶと未連携の案内を返す）
-  if (isNil(appUserId.data)) {
-    return {
-      type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-      data: {
-        choices: [
-          { name: NOT_LINKED_CHOICE_NAME, value: NOT_LINKED_CHOICE_VALUE },
-        ],
-      },
-    };
-  }
-
-  const query = stringOption(interaction.data.options, CHANNELS_OPTION_SESSION);
-  const sessions = await fetchManagedSessions(env, appUserId.data, query ?? '');
-  if (!sessions.success) {
-    logger.warn`セッション候補の取得に失敗: ${sessions.error}`;
-    return empty;
-  }
-  return {
-    type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-    data: {
-      choices: sessions.data.map((s) => ({
-        name: truncate(s.session_name, CHOICE_NAME_MAX_LENGTH),
-        value: s.game_session_id,
-      })),
-    },
-  };
+  if (isNil(discordUserId)) return toChoices([]);
+  const { options } = interaction.data;
+  const isTemplateFocused = options.some(
+    (option) =>
+      option.name === CHANNELS_OPTION_TEMPLATE &&
+      'focused' in option &&
+      option.focused,
+  );
+  return toChoices(
+    isTemplateFocused
+      ? await findTemplateChoices(
+          env,
+          discordUserId,
+          stringOption(options, CHANNELS_OPTION_TEMPLATE) ?? '',
+        )
+      : await findSessionChoices(
+          env,
+          discordUserId,
+          stringOption(options, CHANNELS_OPTION_SESSION) ?? '',
+        ),
+  );
 };
 
 /** 作成結果を利用者向けの文面にする */
@@ -130,7 +169,7 @@ const formatCreated = (created: CreatedSessionChannels): string =>
 type CreateRequest = {
   sessionId: string;
   guildId: string;
-  templateId: SessionChannelTemplateId;
+  templateId: CreateSessionChannelsInput['templateId'];
   discordUserId: string;
 };
 
@@ -191,15 +230,19 @@ export const handleChannelsCommand = (
     interaction.data.options,
     CHANNELS_OPTION_TEMPLATE,
   );
-  const templateId = resolveTemplateId(templateOption);
-  if (isNil(templateId)) return ephemeral('テンプレートを選び直してください。');
+  const templateId = templateIdSchema.safeParse(
+    templateOption ?? DEFAULT_TEMPLATE_ID,
+  );
+  if (!templateId.success) {
+    return ephemeral('テンプレートを選び直してください。');
+  }
 
   // 応答を返した後も作成を続けられるよう、Workers に完了まで待たせる
   waitUntil(
     createAndReply(env, interaction.token, {
       sessionId,
       guildId,
-      templateId,
+      templateId: templateId.data,
       discordUserId,
     }),
   );

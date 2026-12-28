@@ -53,3 +53,19 @@ export const fetchManagedSessions = (
       .order('updated_at', { ascending: false })
       .limit(MAX_AUTOCOMPLETE_CHOICES),
   );
+
+type TemplateChoiceRow = Pick<
+  Tables['discord_channel_templates']['Row'],
+  'template_id' | 'name'
+>;
+
+/** Discord ユーザーが作ったテンプレート（更新が新しい順。1人20個まで） */
+export const fetchOwnTemplates = (env: DiscordBotEnv, discordUserId: string) =>
+  toResult<TemplateChoiceRow>(
+    createBotDbClient(env)
+      .from('discord_channel_templates')
+      .select('template_id, name, users!inner(user_id)')
+      .eq('users.discord_account_id', discordUserId)
+      .order('updated_at', { ascending: false })
+      .limit(MAX_AUTOCOMPLETE_CHOICES),
+  );
