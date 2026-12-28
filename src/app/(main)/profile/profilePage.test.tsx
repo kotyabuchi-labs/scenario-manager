@@ -14,6 +14,7 @@ import ProfilePage, { metadata } from './page';
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import { submitFromField } from '@/__tests__/helpers/submitFromField';
 import { logout } from '@/app/(auth)/logout/actions';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -618,7 +619,7 @@ describe('更新', () => {
 
       // もう一度切れても、同じ画面のままログインし直して更新できれば、残した入力は消える
       vi.mocked(updateProfile).mockResolvedValueOnce(expired);
-      await user.click(save());
+      submitFromField(nickname());
       await user.click(await screen.findByRole('button', { name: 'あとで' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(save()).toHaveFocus());

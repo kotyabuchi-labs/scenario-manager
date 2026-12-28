@@ -57,7 +57,6 @@ export const ScenarioSubmitBar = ({
         status="primary"
         aria-disabled={hasMissingFields || undefined}
         aria-describedby={`${noteId} ${termsNoteId}`}
-        disabled={isSubmitting}
         loading={isSubmitting}
         loadingText={texts.submitting}
         prefix={<Check size={18} aria-hidden="true" />}

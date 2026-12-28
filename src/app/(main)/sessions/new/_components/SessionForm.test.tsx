@@ -218,7 +218,7 @@ describe('SessionForm', () => {
 
       // 送信中は loadingText が表示される
       const submitButton = screen.getByRole('button', { name: /作成中/i });
-      expect(submitButton).toBeDisabled();
+      expect(submitButton).toHaveAttribute('aria-disabled', 'true');
     });
   });
 

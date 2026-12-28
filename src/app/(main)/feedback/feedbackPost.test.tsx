@@ -21,6 +21,7 @@ import {
   setupFeedback,
 } from '@/__tests__/helpers/feedbackPages';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { submitFromField } from '@/__tests__/helpers/submitFromField';
 import { GET as getScreenshotApi } from '@/app/api/feedback/screenshots/[...key]/route';
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
 
@@ -210,7 +211,7 @@ it(
 
     // もう一度切れても、同じ画面のままログインし直して送れれば、残した入力は消える
     const logInOnSamePage = expireSession();
-    await user.click(restored.submit());
+    submitFromField(restored.title());
     await user.click(await screen.findByRole('button', { name: 'あとで' }));
     expect(window.localStorage.length).toBeGreaterThan(0);
     logInOnSamePage();
