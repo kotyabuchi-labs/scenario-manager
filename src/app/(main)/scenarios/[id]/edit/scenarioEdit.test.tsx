@@ -464,7 +464,7 @@ describe('保存', () => {
       const pending = await screen.findByRole('button', {
         name: /保存中\.\.\./,
       });
-      expect(pending).toBeDisabled();
+      expect(pending).toHaveAttribute('aria-disabled', 'true');
       await user.click(pending);
       await act(async () => response.resolve(ok({ previousImageUrl: null })));
       await waitFor(() => expect(push).toHaveBeenCalled());

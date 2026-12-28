@@ -509,7 +509,7 @@ describe('登録', () => {
       const pending = await screen.findByRole('button', {
         name: /登録中\.\.\./,
       });
-      expect(pending).toBeDisabled();
+      expect(pending).toHaveAttribute('aria-disabled', 'true');
       await user.click(pending);
       await user.type(textbox('シナリオ名'), '{Enter}');
       await act(async () => response.resolve(ok({ scenarioId: SCENARIO_ID })));
