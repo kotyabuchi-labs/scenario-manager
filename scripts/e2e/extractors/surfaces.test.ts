@@ -79,6 +79,45 @@ describe('パッケージの描画部品', () => {
     ]);
   });
 
+  it('DragDropProviderのonDragEndと、子にある操作を読む', () => {
+    const result = inspect(
+      `
+        import { DragDropProvider } from '@dnd-kit/react';
+        import { isSortable } from '@dnd-kit/react/sortable';
+        export default function Page() {
+          return <DragDropProvider onDragEnd={({ operation: { source } }) => {
+            if (isSortable(source)) confirm();
+          }}>
+            <button onClick={cancel} />
+          </DragDropProvider>;
+        }
+      `,
+      {
+        'node_modules/@dnd-kit/react/index.d.ts':
+          'export declare function DragDropProvider(props: { children: unknown; onDragEnd: (event: { operation: { source: unknown } }) => void }): unknown;',
+        'node_modules/@dnd-kit/react/sortable/index.d.ts':
+          'export declare function isSortable(value: unknown): boolean;',
+      },
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.sites.flatMap((site) =>
+        site.kind === 'interaction' ? [site.event] : [],
+      ),
+    ).toEqual(expect.arrayContaining(['drag-end', 'click']));
+    expect(
+      result.bindings
+        .flatMap(({ branches }) => branches)
+        .flatMap(({ resolution }) =>
+          resolution.kind === 'resolved' ? resolution.targetIds : [],
+        )
+        .sort(),
+    ).toEqual([
+      'action:src/app/actions.ts#cancel',
+      'action:src/app/actions.ts#confirm',
+    ]);
+  });
+
   it('next/linkのonClickとonNavigateを、遷移とは別の操作として読む', () => {
     const result = inspect(
       `

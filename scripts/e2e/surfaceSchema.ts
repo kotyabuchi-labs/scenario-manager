@@ -32,6 +32,7 @@ export const surfaceEventSchema = z.enum([
   'error',
   'exit-complete',
   'before-navigate',
+  'drag-end',
 ]);
 
 const siteFields = {
