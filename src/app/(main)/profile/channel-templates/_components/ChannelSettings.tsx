@@ -19,34 +19,45 @@ import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 import type { TemplateChannel } from '@/lib/channelTemplates/schema';
 import type { ChannelIssues } from './templateIssues';
 
+/** 並びの横に出す欄か、狭い幅で開くシートか */
+type SettingsLayout = 'column' | 'sheet';
+
 const KIND_ITEMS = [
   { value: 'text', label: 'テキスト' },
   { value: 'voice', label: 'ボイス' },
 ] as const satisfies { value: TemplateChannel['kind']; label: string }[];
 
-const READ_ITEM = {
-  value: 'read',
-  label: '特定のPLだけ閲覧できる（投稿はできない）',
-  description: 'GMが書いて対象のPLが読む（共通情報・HOなど）。ボイスは聞くだけ',
-};
-const WRITE_ITEM = {
-  value: 'write',
-  label: '特定のPLだけ閲覧・投稿できる',
-  description: '対象のPLとGMだけのやりとり（PC別・密談など）',
-};
+// シートは1画面に収めるので、説明を短くする
 const ACCESS_ITEMS = [
   {
     value: 'everyone',
     label: '全員が閲覧・投稿できる',
-    description: 'GM・PL全員・観戦者。観戦者が投稿できるのはここだけ',
+    description: {
+      column: 'GM・PL全員・観戦者。観戦者が投稿できるのはここだけ',
+      sheet: 'GM・PL全員・観戦者',
+    },
   },
-  READ_ITEM,
-  WRITE_ITEM,
-];
-const PER_PLAYER_ACCESS_ITEMS = [
-  { ...READ_ITEM, label: '閲覧できる（投稿はできない）' },
-  { ...WRITE_ITEM, label: '閲覧・投稿できる' },
-];
+  {
+    value: 'read',
+    label: '特定のPLだけ閲覧できる（投稿はできない）',
+    description: {
+      column: 'GMが書いて対象のPLが読む（共通情報・HOなど）。ボイスは聞くだけ',
+      sheet: 'GMが書いて対象のPLが読む。ボイスは聞くだけ',
+    },
+  },
+  {
+    value: 'write',
+    label: '特定のPLだけ閲覧・投稿できる',
+    description: {
+      column: '対象のPLとGMだけのやりとり（PC別・密談など）',
+      sheet: '対象のPLとGMだけのやりとり',
+    },
+  },
+] satisfies {
+  value: string;
+  label: string;
+  description: Record<SettingsLayout, string>;
+}[];
 
 const TARGET_ITEMS = [
   { value: 'players', label: 'PL全員' },
@@ -60,6 +71,10 @@ const SLOT_ITEMS = PLAYER_SLOTS.map((slot) => ({
   label: `PC${slot}`,
 }));
 
+/** 出ている説明とエラーだけを aria-describedby に並べる */
+const describedBy = (...ids: (string | false | undefined)[]) =>
+  ids.filter(Boolean).join(' ') || undefined;
+
 type ChannelSettingsProps = {
   channel: TemplateChannel;
   issues: ChannelIssues;
@@ -68,6 +83,8 @@ type ChannelSettingsProps = {
   count: number;
   onChange: (patch: Partial<TemplateChannel>) => void;
   onMove: (from: number, to: number) => void;
+  /** @default 'column' */
+  layout?: SettingsLayout;
 };
 
 /** 並びで選んだチャンネルの、名前・種類・権限・対象の PL・位置を変える。 */
@@ -78,12 +95,15 @@ export const ChannelSettings = ({
   count,
   onChange,
   onMove,
+  layout = 'column',
 }: ChannelSettingsProps) => {
   const id = useId();
   const nameHintId = `${id}-name-hint`;
+  const accessHintId = `${id}-access-hint`;
   const nameErrorId = `${id}-name-error`;
   const slotsHintId = `${id}-slots-hint`;
   const slotsErrorId = `${id}-slots-error`;
+  const isSheet = layout === 'sheet';
   const isPerPlayer = channel.audience === 'per_player';
   const isFirst = index === 0;
   const isLast = index === count - 1;
@@ -128,14 +148,13 @@ export const ChannelSettings = ({
     });
 
   return (
-    <div className={styles.settings}>
+    <div className={styles.settings({ layout })}>
       <FormField
         id={`${id}-name`}
         label={isPerPlayer ? '名前（番号の前）' : '名前'}
         required
         requiredText="必須"
-        hint={getNameHint()}
-        hintId={nameHintId}
+        {...(isSheet ? {} : { hint: getNameHint(), hintId: nameHintId })}
         error={issues.name ? { message: issues.name } : undefined}
         errorId={nameErrorId}
       >
@@ -145,9 +164,11 @@ export const ChannelSettings = ({
           value={channel.name}
           onChange={(event) => onChange({ name: event.target.value })}
           aria-invalid={!isNil(issues.name)}
-          aria-describedby={
-            issues.name ? `${nameErrorId} ${nameHintId}` : nameHintId
-          }
+          aria-describedby={describedBy(
+            issues.name && nameErrorId,
+            !isSheet && nameHintId,
+          )}
+          size="form"
           focusStyle="field"
         />
       </FormField>
@@ -157,7 +178,7 @@ export const ChannelSettings = ({
           種類
         </span>
         <RadioGroup
-          variant="segment"
+          variant="option"
           aria-labelledby={`${id}-kind`}
           items={KIND_ITEMS}
           value={channel.kind}
@@ -169,25 +190,35 @@ export const ChannelSettings = ({
 
       <LabeledSwitch
         label="PLの数だけ作る"
-        description={`PL 1人に1つずつ作り、番号を付ける。最大${MAX_PLAYER_SLOTS}つ。対象は番号ごとの担当のPLだけ`}
+        description={
+          isSheet
+            ? '対象は、その番号を担当するPLだけになる'
+            : `PL 1人に1つずつ作り、番号を付ける。最大${MAX_PLAYER_SLOTS}つ。対象は番号ごとの担当のPLだけ`
+        }
         checked={isPerPlayer}
         onCheckedChange={({ checked }) => changePerPlayer(checked)}
       />
+
+      {isSheet ? null : <hr className={styles.divider} />}
 
       <div className={styles.settings_group}>
         <span id={`${id}-access`} className={styles.settings_label}>
           権限
         </span>
-        <p id={`${id}-access-hint`} className={styles.hint}>
-          GMはどのチャンネルでも閲覧・投稿できる。対象はセッションの参加者だけ（サーバーの管理者は
-          Discord 側の権限のまま）
-        </p>
+        {isSheet ? null : (
+          <p id={accessHintId} className={styles.hint}>
+            GMはどのチャンネルでも閲覧・投稿できる。対象はセッションの参加者だけ（サーバーの管理者は
+            Discord 側の権限のまま）
+          </p>
+        )}
         <RadioGroup
-          variant="card"
+          variant="option"
           orientation="vertical"
           aria-labelledby={`${id}-access`}
-          aria-describedby={`${id}-access-hint`}
-          items={isPerPlayer ? PER_PLAYER_ACCESS_ITEMS : ACCESS_ITEMS}
+          aria-describedby={isSheet ? undefined : accessHintId}
+          items={ACCESS_ITEMS.filter(
+            ({ value }) => !(isPerPlayer && value === 'everyone'),
+          ).map((item) => ({ ...item, description: item.description[layout] }))}
           value={access}
           onValueChange={({ value }) => changeAccess(value)}
         />
@@ -199,27 +230,35 @@ export const ChannelSettings = ({
             対象のPL
           </span>
           <RadioGroup
-            variant="segment"
+            variant="option"
+            itemWidth={isSheet ? 'equal' : 'hug'}
             aria-labelledby={`${id}-target`}
             items={TARGET_ITEMS}
             value={channel.audience}
             onValueChange={({ value }) => changeTarget(value)}
           />
+          {isSheet ? null : (
+            <p id={slotsHintId} className={styles.hint}>
+              特定のPC:
+              選んだ番号のPCのPLだけが対象。PLがその人数に届かない番号は無視する
+            </p>
+          )}
           {channel.audience === 'slots' ? (
             <FormField
               label="対象のPC"
               hideLegend
-              hint="選んだ番号のPCのPLだけが対象。PLがその人数に届かない番号は無視する"
-              hintId={slotsHintId}
               error={issues.slots ? { message: issues.slots } : undefined}
               errorId={slotsErrorId}
-              aria-describedby={
-                issues.slots ? `${slotsErrorId} ${slotsHintId}` : slotsHintId
-              }
+              aria-describedby={describedBy(
+                issues.slots && slotsErrorId,
+                !isSheet && slotsHintId,
+              )}
             >
               <ToggleGroup
                 multiple
-                variant="wrapped"
+                variant="option"
+                size={isSheet ? 'md' : 'xs'}
+                itemWidth={isSheet ? 'equal' : 'hug'}
                 items={SLOT_ITEMS}
                 value={channel.slots.map((slot) => `${slot}`)}
                 onValueChange={({ value }) => changeSlots(value)}
@@ -229,13 +268,15 @@ export const ChannelSettings = ({
         </div>
       ) : null}
 
+      {isSheet ? null : <hr className={styles.divider} />}
+
       <div className={styles.position}>
         <span className={styles.position_text}>
           並び {index + 1} / {count}
         </span>
         <Button
           type="button"
-          size="sm"
+          size={isSheet ? 'md' : 'sm'}
           variant="subtle"
           status="secondary"
           prefix={<CaretUp aria-hidden="true" />}
@@ -246,7 +287,7 @@ export const ChannelSettings = ({
         </Button>
         <Button
           type="button"
-          size="sm"
+          size={isSheet ? 'md' : 'sm'}
           variant="subtle"
           status="secondary"
           prefix={<CaretDown aria-hidden="true" />}

@@ -166,7 +166,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.edit.per-player
   kind: behavior
   status: active
-  statement: 「PLの数だけ作る」をオンにすると、対象は番号ごとの担当の PL に決まり、権限は「閲覧できる（投稿はできない）」と「閲覧・投稿できる」だけから選べる
+  statement: 「PLの数だけ作る」をオンにすると、対象は番号ごとの担当の PL に決まり、権限は「特定のPLだけ閲覧できる（投稿はできない）」と「特定のPLだけ閲覧・投稿できる」だけから選べる
 - id: profile.channel-templates.edit.preview
   kind: behavior
   status: active

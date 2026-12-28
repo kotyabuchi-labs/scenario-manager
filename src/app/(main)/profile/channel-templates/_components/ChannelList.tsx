@@ -72,16 +72,16 @@ export const ChannelList = ({
   };
 
   return (
-    <section className={styles.section} aria-labelledby="template-channels">
+    <section className={styles.channels} aria-labelledby="template-channels">
       <div className={styles.section_header}>
         <h3 id="template-channels" className={styles.section_title}>
           チャンネルの並び
         </h3>
-        <p className={styles.hint}>
-          つまみをドラッグ、または設定の「上へ・下へ」で並べ替え
+        <p className={`${styles.hint} ${styles.wideOnly}`}>
+          つまみをドラッグ、または右の「上へ・下へ」で並べ替え
         </p>
       </div>
-      <p className={styles.category}>
+      <p className={`${styles.category} ${styles.wideOnly}`}>
         <CaretDown size={14} weight="bold" aria-hidden="true" />
         カテゴリ: [12/19,20]セッション名
         <span className={styles.category_note}>
@@ -130,22 +130,30 @@ export const ChannelList = ({
         <Button
           type="button"
           size="sm"
+          className={styles.touchButton}
           variant="subtle"
           status="secondary"
           prefix={<Plus aria-hidden="true" />}
+          aria-label="テキストチャンネルを足す"
           onClick={() => addChannel('text')}
         >
-          テキストチャンネルを足す
+          <span>
+            テキスト<span className={styles.wideOnly}>チャンネル</span>を足す
+          </span>
         </Button>
         <Button
           type="button"
           size="sm"
+          className={styles.touchButton}
           variant="subtle"
           status="secondary"
           prefix={<Plus aria-hidden="true" />}
+          aria-label="ボイスチャンネルを足す"
           onClick={() => addChannel('voice')}
         >
-          ボイスチャンネルを足す
+          <span>
+            ボイス<span className={styles.wideOnly}>チャンネル</span>を足す
+          </span>
         </Button>
         <p
           className={styles.count}

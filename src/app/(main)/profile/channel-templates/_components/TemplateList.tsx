@@ -47,7 +47,7 @@ export const TemplateList = ({
           <span className={styles.srOnly}>件</span>
         </Badge>
       </div>
-      <p className={styles.hint}>
+      <p className={`${styles.hint} ${styles.list_note}`}>
         Discord
         でセッション用のチャンネルを作るときに選ぶ構成。自分で作ったものは自分だけが使える。
       </p>
@@ -93,10 +93,13 @@ export const TemplateList = ({
       )}
 
       {isLimitReached ? (
-        <p className={styles.list_limit}>{TEMPLATE_LIMIT_MESSAGE}</p>
+        <p className={`${styles.list_limit} ${styles.list_new}`}>
+          {TEMPLATE_LIMIT_MESSAGE}
+        </p>
       ) : (
         <LinkButton
           href={newTemplateHref('blank')}
+          className={`${styles.list_new} ${styles.touchButton}`}
           size="sm"
           variant="subtle"
           status="secondary"
@@ -122,6 +125,7 @@ export const TemplateList = ({
                 <LinkButton
                   href={newTemplateHref(presetId)}
                   size="xs"
+                  className={styles.touchButton}
                   variant="subtle"
                   status="secondary"
                   aria-label={`${name}を複製`}
@@ -133,7 +137,7 @@ export const TemplateList = ({
           );
         })}
       </ul>
-      <p className={styles.hint}>
+      <p className={`${styles.hint} ${styles.list_note}`}>
         既定のテンプレートは直せない。複製すると自分のテンプレートになる。
       </p>
     </div>

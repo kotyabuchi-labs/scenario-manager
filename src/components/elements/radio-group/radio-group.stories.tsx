@@ -154,3 +154,46 @@ export const DifficultySelection: Story = {
     name: 'difficulty',
   },
 };
+
+/** 1つずつ離れたボタン形の選択肢。横並びは同じ幅に分ける。 */
+export const Option: Story = {
+  name: 'ボタン形',
+  args: {
+    items: [
+      { label: 'テキスト', value: 'text' },
+      { label: 'ボイス', value: 'voice' },
+    ],
+    defaultValue: 'text',
+    variant: 'option',
+    name: 'option',
+  },
+};
+
+/** 文字の幅に合わせて並べる。 */
+export const OptionHug: Story = {
+  name: 'ボタン形・文字の幅',
+  args: { ...Option.args, itemWidth: 'hug', name: 'option-hug' },
+};
+
+/** 名前と説明を左にそろえて縦に並べる。 */
+export const OptionVertical: Story = {
+  name: 'ボタン形・説明つき',
+  args: {
+    items: [
+      {
+        label: '全員が閲覧・投稿できる',
+        value: 'everyone',
+        description: 'GM・PL全員・観戦者',
+      },
+      {
+        label: '特定のPLだけ閲覧・投稿できる',
+        value: 'write',
+        description: '対象のPLとGMだけのやりとり',
+      },
+    ],
+    defaultValue: 'write',
+    variant: 'option',
+    orientation: 'vertical',
+    name: 'option-vertical',
+  },
+};

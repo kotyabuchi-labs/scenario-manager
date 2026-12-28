@@ -39,6 +39,25 @@ export const narrowOnly = css({
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
+/** 設定を横に並べない幅（スマホ）では出さない */
+export const wideOnly = css({
+  '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
+});
+
+/** スマホでは指で押しやすい高さにする */
+export const touchButton = css({
+  '@container two-pane-shell (max-width: 767.98px)': {
+    h: 'control.md',
+    borderRadius: 'control.md',
+  },
+});
+
+export const divider = css({
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.divider',
+});
+
 const backLinkBase = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -53,16 +72,23 @@ const backLinkBase = {
   _focusVisible: { outline: 'focusRing' },
 } as const;
 
-export const backLink = css(backLinkBase);
+export const backLink = css({
+  ...backLinkBase,
+  '@container two-pane-shell (min-width: 1072px)': { px: '1.5' },
+});
 
 // ------------------------------------------------------------
 // 一覧
 // ------------------------------------------------------------
 
 export const list = css({
-  display: 'grid',
-  alignContent: 'start',
+  display: 'flex',
+  flexDirection: 'column',
   gap: '3.5',
+  // 新しく作るボタンを下端に置けるよう、面の高さから上下の余白（12px × 4）を引いた高さまで伸ばす
+  '@container two-pane-shell (min-width: 1072px)': {
+    minH: '[calc(token(sizes.desktopContentHeight) - token(spacing.12))]',
+  },
 });
 
 export const list_header = css({
@@ -70,6 +96,7 @@ export const list_header = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '2.5',
+  '@container two-pane-shell (min-width: 1072px)': { px: '1.5' },
 });
 
 export const list_title = css({
@@ -86,29 +113,38 @@ export const list_groupTitle = css({
   color: 'text.secondary',
   fontSize: 'sm',
   fontWeight: 'semibold',
+  '@container two-pane-shell (min-width: 1072px)': { px: '1.5' },
 });
 
 export const list_items = css({
   display: 'grid',
-  gap: '1',
+  gap: '2',
+  '@container two-pane-shell (min-width: 1072px)': { gap: '1' },
 });
 
-export const list_item = css({
+// 一覧だけを出す幅では1件ずつカードにし、編集と並べる幅では面に直接並べる
+const listCard = {
   display: 'flex',
   alignItems: 'center',
   gap: '2.5',
-  px: '3',
-  py: '3',
-  borderRadius: '2xl',
+  px: '4',
+  borderRadius: '2xl-plus',
   bg: 'bg.card',
   color: 'text.title',
-  textDecoration: 'none',
+} as const;
+
+const listRow = { px: '3', borderRadius: '2xl', bg: 'transparent' } as const;
+
+export const list_item = css({
+  ...listCard,
+  py: '3.5',
   transitionProperty: 'background',
   transitionDuration: 'fast',
   _hover: { bg: 'bg.cardHover' },
   _focusVisible: { outline: 'focusRing' },
   '@container two-pane-shell (min-width: 1072px)': {
-    bg: 'transparent',
+    ...listRow,
+    py: '3',
     _hover: { bg: 'bg.hover' },
     _currentPage: { bg: 'bg.card' },
   },
@@ -124,8 +160,9 @@ export const list_itemText = css({
 
 export const list_itemName = css({
   color: 'text.title',
-  fontSize: 'sm',
+  fontSize: 'sm-plus',
   fontWeight: 'semibold',
+  '@container two-pane-shell (min-width: 1072px)': { fontSize: 'sm' },
 });
 
 /** 押すと別の画面へ移る狭い幅だけ、行の右端に出す */
@@ -136,23 +173,43 @@ export const list_itemArrow = css({
 });
 
 export const list_preset = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
-  ps: '3',
-  pe: '2',
-  py: '2',
+  ...listCard,
+  pe: '3',
+  py: '3',
+  '@container two-pane-shell (min-width: 1072px)': {
+    ...listRow,
+    pe: '2',
+    py: '2.5',
+  },
 });
 
 export const list_empty = css({
   display: 'grid',
   gap: '1',
-  px: '3.5',
-  py: '3.5',
+  px: '4',
+  py: '4',
+  borderWidth: 'hairline',
+  borderStyle: 'dashed',
+  borderColor: 'border.control',
   borderRadius: '2xl',
-  bg: 'bg.card',
-  color: 'text.body',
+  color: 'text.title',
   fontSize: 'sm',
+  fontWeight: 'semibold',
+  '& > p + p': { fontWeight: 'normal' },
+});
+
+/** 編集と並べる幅では、面のいちばん下に置く */
+export const list_new = css({
+  '@container two-pane-shell (min-width: 1072px)': { order: '1', mt: 'auto' },
+});
+
+/** 一覧だけを出す幅では、カードがすぐ見えるように省く */
+export const list_note = css({
+  display: 'none',
+  '@container two-pane-shell (min-width: 1072px)': {
+    display: 'block',
+    px: '1.5',
+  },
 });
 
 export const list_limit = css({
@@ -176,29 +233,41 @@ export const form = css({
 
 export const editor_backLink = css({
   ...backLinkBase,
+  '@container two-pane-shell (min-width: 768px)': { gridColumn: '1 / -1' },
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
+// 戻るリンク・見出し・名前・削除を並べる。スマホでは見出しを読み上げだけにして、戻ると削除を1段目に置く
 export const editor_header = css({
-  display: 'flex',
+  position: 'relative',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  flexWrap: 'wrap',
-  gap: '3',
+  columnGap: '4',
+  rowGap: '3.5',
+  '@container two-pane-shell (min-width: 768px)': { rowGap: '2' },
 });
 
 export const editor_title = css({
+  gridColumn: '1 / -1',
   color: 'text.title',
   fontSize: '2xl-plus',
   fontWeight: 'semibold',
   letterSpacing: 'slightlyTight',
+  '@container two-pane-shell (max-width: 767.98px)': { srOnly: true },
 });
 
-/** スマホでは戻るリンクと見出しだけで伝わるので、削除のボタンの文言を短くする */
-export const editor_deleteTarget = css({ mdDown: { display: 'none' } });
+export const editor_delete = css({
+  gridColumn: '2',
+  // 名前の欄の下端にそろえる
+  alignSelf: 'end',
+  '@container two-pane-shell (max-width: 767.98px)': { gridRow: '1' },
+});
 
 export const editor_name = css({
-  maxW: 'contentWidth.form',
+  gridColumn: '1',
+  '@container two-pane-shell (max-width: 767.98px)': { gridColumn: '1 / -1' },
+  '@container two-pane-shell (min-width: 768px)': { maxW: 'lg' },
 });
 
 export const columns = css({
@@ -213,27 +282,34 @@ export const columns = css({
   },
 });
 
-export const columns_main = css({
-  display: 'grid',
-  gap: '5',
-  minW: '0',
-});
-
 const surface = {
-  minW: '0',
-  display: 'grid',
-  gap: '3.5',
-  p: { base: '4', md: '5' },
+  p: '4',
   borderRadius: '3xl',
   bg: 'bg.card',
 } as const;
 
+const wideSurface = { ...surface, p: '6' } as const;
+
+/** 並びと見本。スマホでは面で囲まず、行と見本をそれぞれのカードにする */
+export const columns_main = css({
+  display: 'grid',
+  gap: '3.5',
+  minW: '0',
+  '@container two-pane-shell (min-width: 768px)': {
+    ...wideSurface,
+    gap: '4.5',
+  },
+});
+
 export const columns_settings = css({
-  ...surface,
+  ...wideSurface,
+  display: 'grid',
+  gap: '4.5',
+  minW: '0',
   '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
 });
 
-export const section = css(surface);
+export const channels = css({ display: 'grid', gap: '3.5', minW: '0' });
 
 export const section_header = css({
   display: 'flex',
@@ -249,32 +325,38 @@ export const section_title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
   overflowWrap: 'anywhere',
+  '@container two-pane-shell (max-width: 767.98px)': {
+    mt: '1',
+    fontSize: 'lg',
+  },
 });
 
 export const category = css({
   display: 'flex',
   alignItems: 'center',
   flexWrap: 'wrap',
-  gap: '1.5',
+  gap: '2',
+  px: '1',
+  py: '1.5',
   color: 'text.body',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
+  fontSize: 'xs-plus',
+  fontWeight: 'bold',
 });
 
 export const category_note = css({
   color: 'text.secondary',
-  fontWeight: 'normal',
+  fontWeight: 'medium',
 });
 
 export const rows = css({
   display: 'grid',
   gap: '1.5',
-  md: {
+  '@container two-pane-shell (min-width: 768px)': {
     ms: '2.5',
     ps: '4',
     borderInlineStartWidth: 'thin',
     borderInlineStartStyle: 'solid',
-    borderInlineStartColor: 'border.subtle',
+    borderInlineStartColor: 'border.divider',
   },
 });
 
@@ -282,15 +364,26 @@ export const row = css({
   display: 'flex',
   alignItems: 'center',
   minW: '0',
-  pe: '1',
-  borderRadius: 'xl-plus',
+  p: '1',
+  borderRadius: '2xl',
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'transparent',
-  bg: 'bg.subtle',
-  '&[data-selected]': { borderColor: 'primary.text', bg: 'bg.cardHover' },
-  // 動かしている行は、手前に浮く面として影で示す
-  '&[data-dragging]': { bg: 'bg.raised', boxShadow: 'card.default' },
+  bg: 'bg.card',
+  // 動かしている行は、手前に浮く面として影と線で示す
+  '&[data-dragging]': {
+    borderColor: 'primary.text',
+    bg: 'bg.raised',
+    boxShadow: 'card.default',
+  },
+  '@container two-pane-shell (min-width: 768px)': {
+    gap: '1',
+    pe: '1.5',
+    borderRadius: 'xl-plus',
+    bg: 'bg.sunken',
+    // 右に設定を並べているときだけ、どの行の設定かを示す
+    '&[data-selected]': { borderColor: 'primary.text', bg: 'bg.cardHover' },
+  },
 });
 
 export const row_handle = css({
@@ -299,7 +392,8 @@ export const row_handle = css({
   alignSelf: 'stretch',
   flexShrink: '0',
   w: '9',
-  color: 'icon.muted',
+  '@container two-pane-shell (min-width: 768px)': { w: '7' },
+  color: 'icon.default',
   cursor: 'grab',
   // 指でつまんだときに、画面のスクロールと取り合わない
   touchAction: 'none',
@@ -307,21 +401,28 @@ export const row_handle = css({
 });
 
 export const row_select = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  flexWrap: 'wrap',
+  display: 'grid',
+  alignContent: 'center',
   flex: '1',
   minW: '0',
-  minH: '12',
-  columnGap: '2.5',
-  rowGap: '1',
-  px: '1.5',
-  py: '1.5',
-  borderRadius: 'xl',
+  minH: '10',
+  gap: '1.5',
+  px: '1',
+  py: '2',
+  borderRadius: 'lg-plus',
   textAlign: 'start',
   cursor: 'pointer',
   _focusVisible: { outline: 'focusRing' },
+  '@container two-pane-shell (min-width: 768px)': {
+    display: 'flex',
+    alignItems: 'center',
+    // 名前と札が1行に入らない幅では、札をまとめて次の行に送る
+    flexWrap: 'wrap',
+    columnGap: '2.5',
+    rowGap: '1',
+    px: '2',
+    py: '1',
+  },
 });
 
 export const row_name = css({
@@ -333,72 +434,163 @@ export const row_name = css({
 
 export const row_nameText = css({
   color: 'text.title',
-  fontSize: 'sm',
+  fontSize: 'sm-plus',
   fontWeight: 'semibold',
   overflowWrap: 'anywhere',
 });
 
 export const row_kind = css({
   flexShrink: '0',
-  color: 'icon.default',
+  color: 'text.secondary',
 });
 
 export const row_labels = css({
   display: 'flex',
+  alignItems: 'center',
   flexWrap: 'wrap',
   gap: '1',
+  '@container two-pane-shell (min-width: 768px)': { flex: 'auto', gap: '2.5' },
+});
+
+/** 対象の人と投稿できるかの札。広い幅では行の右端に寄せる */
+export const row_access = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1',
+  '@container two-pane-shell (min-width: 768px)': { order: '1', ms: 'auto' },
+});
+
+export const row_issue = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  px: '0.5',
+  color: 'error.text',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
 });
 
 export const addRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   gap: '2',
+  '@container two-pane-shell (min-width: 768px)': {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '2.5',
+    ps: '7',
+  },
 });
 
 export const count = css({
-  ms: 'auto',
+  gridColumn: '1 / -1',
+  mt: '1.5',
   color: 'text.secondary',
   fontSize: 'xs',
   '&[data-invalid]': { color: 'error.text', fontWeight: 'semibold' },
+  '@container two-pane-shell (min-width: 768px)': { ms: 'auto', mt: '0' },
+});
+
+export const preview = css({
+  ...surface,
+  display: 'grid',
+  gap: '2.5',
+  minW: '0',
+  '@container two-pane-shell (min-width: 768px)': {
+    gap: '3.5',
+    p: '0',
+    borderRadius: 'square',
+    bg: 'transparent',
+  },
+});
+
+export const preview_header = css({
+  display: 'grid',
+  gap: '2.5',
+  '@container two-pane-shell (min-width: 768px)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+  },
+});
+
+export const preview_title = css({
+  color: 'text.title',
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  '@container two-pane-shell (min-width: 768px)': { fontSize: 'sm-plus' },
 });
 
 export const preview_count = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2.5',
+  gap: '2',
   color: 'text.body',
-  fontSize: 'sm',
+  fontSize: 'xs-plus',
+});
+
+export const preview_countLabel = css({
+  '@container two-pane-shell (max-width: 767.98px)': { flex: '1' },
 });
 
 export const preview_countInput = css({ w: '20' });
 
-export const preview_list = css({ display: 'grid' });
+/** Discord のチャンネル一覧に似せた見本。スマホではカードに直接並べる */
+export const preview_box = css({
+  '@container two-pane-shell (min-width: 768px)': {
+    px: '3.5',
+    py: '3',
+    borderRadius: '2xl',
+    bg: 'bg.sunken',
+  },
+});
+
+export const preview_category = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  px: '1',
+  pt: '1',
+  pb: '1.5',
+  color: 'text.body',
+  fontSize: 'xs',
+  fontWeight: 'bold',
+});
+
+export const preview_list = css({
+  display: 'grid',
+  '@container two-pane-shell (min-width: 768px)': { gap: '0.5', ps: '3' },
+});
 
 export const preview_item = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
   minW: '0',
-  py: '2',
-  '&:not(:last-child)': {
-    borderBottomWidth: 'hairline',
-    borderBottomStyle: 'solid',
-    borderBottomColor: 'border.subtle',
-  },
+  minH: '8',
+  '@container two-pane-shell (min-width: 768px)': { px: '2.5' },
+});
+
+export const preview_name = css({
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  overflowWrap: 'anywhere',
 });
 
 export const preview_access = css({
   ms: 'auto',
   ps: '2',
-  color: 'text.secondary',
+  color: 'text.body',
   fontSize: 'xs',
   textAlign: 'end',
 });
 
-export const settings = css({
-  display: 'grid',
-  gap: '5',
+export const settings = cva({
+  base: { display: 'grid' },
+  variants: { layout: { column: { gap: '4.5' }, sheet: { gap: '3' } } },
 });
 
 export const settings_group = css({

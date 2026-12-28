@@ -30,7 +30,10 @@ type ToggleGroupBaseProps = {
   disabled?: boolean;
   items: ToggleItem[];
   className?: string;
-  variant?: 'default' | 'wrapped';
+  /** default: 1つの帯 / wrapped: 折り返す帯 / option: 1つずつ離れたボタン（選択中は線で示す） */
+  variant?: 'default' | 'wrapped' | 'option';
+  /** 項目の幅。equal: 同じ幅（option は4列）/ hug: 文字の幅に合わせる。既定は equal。 */
+  itemWidth?: 'equal' | 'hug';
   /** 各項目の高さと角丸の段。既定は通常 sm、折り返し時 xs。 */
   size?: ControlSize;
 };
@@ -72,10 +75,13 @@ export const ToggleGroup = ({
   items,
   className,
   variant = 'default',
+  itemWidth,
   size = variant === 'wrapped' ? 'xs' : 'sm',
   'aria-label': ariaLabel,
 }: ToggleGroupProps | MultipleToggleGroupProps) => {
-  const classes = toggleGroup({ variant, size });
+  const classes = toggleGroup({ variant, size, itemWidth });
+  // 項目が離れて並ぶ option では、選択中の面を滑らせない
+  const hasIndicator = !multiple && variant !== 'option';
   return (
     <ArkToggleGroup.Root
       aria-label={ariaLabel}
@@ -94,9 +100,9 @@ export const ToggleGroup = ({
       }}
       multiple={multiple}
       disabled={disabled}
-      className={`${classes.root} ${multiple ? '' : host} ${className ?? ''}`}
+      className={`${classes.root} ${hasIndicator ? host : ''} ${className ?? ''}`}
     >
-      {!multiple && (
+      {hasIndicator && (
         <SelectionIndicator tone={variant === 'wrapped' ? 'raised' : 'white'} />
       )}
       {items.map((item) => (

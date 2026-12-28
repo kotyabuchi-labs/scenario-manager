@@ -128,6 +128,7 @@ export const TemplateForm = ({
   const channel = channels[selectedIndex];
   const settings = isNil(channel) ? null : (
     <ChannelSettings
+      layout={isWide === false ? 'sheet' : 'column'}
       channel={channel}
       issues={issues.channels[selectedIndex] ?? {}}
       index={selectedIndex}
@@ -181,14 +182,14 @@ export const TemplateForm = ({
           aria-labelledby={`${id}-title`}
           onSubmit={handleSave}
         >
-          <Link
-            href="/profile/channel-templates"
-            className={styles.editor_backLink}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            チャンネル構成
-          </Link>
           <div className={styles.editor_header}>
+            <Link
+              href="/profile/channel-templates"
+              className={styles.editor_backLink}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              チャンネル構成
+            </Link>
             <h2
               ref={titleRef}
               id={`${id}-title`}
@@ -197,10 +198,31 @@ export const TemplateForm = ({
             >
               {isSaved ? 'テンプレートを編集' : '新しいテンプレート'}
             </h2>
+            <div className={styles.editor_name}>
+              <FormField
+                id={nameId}
+                label="テンプレートの名前"
+                required
+                requiredText="必須"
+                error={nameError ? { message: nameError } : undefined}
+                errorId={nameErrorId}
+              >
+                <Input
+                  id={nameId}
+                  required
+                  aria-invalid={!isNil(nameError)}
+                  aria-describedby={nameError ? nameErrorId : undefined}
+                  size="form"
+                  focusStyle="field"
+                  {...register('name')}
+                />
+              </FormField>
+            </div>
             {isSaved ? (
               <Button
                 type="button"
-                size="sm"
+                size="md"
+                className={styles.editor_delete}
                 variant="subtle"
                 status="secondary"
                 prefix={<Trash aria-hidden="true" />}
@@ -208,32 +230,11 @@ export const TemplateForm = ({
                 onClick={() => setIsDeleteOpen(true)}
               >
                 <span>
-                  <span className={styles.editor_deleteTarget}>
-                    このテンプレートを
-                  </span>
+                  <span className={styles.wideOnly}>このテンプレートを</span>
                   削除
                 </span>
               </Button>
             ) : null}
-          </div>
-          <div className={styles.editor_name}>
-            <FormField
-              id={nameId}
-              label="テンプレートの名前"
-              required
-              requiredText="必須"
-              error={nameError ? { message: nameError } : undefined}
-              errorId={nameErrorId}
-            >
-              <Input
-                id={nameId}
-                required
-                aria-invalid={!isNil(nameError)}
-                aria-describedby={nameError ? nameErrorId : undefined}
-                focusStyle="field"
-                {...register('name')}
-              />
-            </FormField>
           </div>
           <div className={styles.columns}>
             <div className={styles.columns_main}>
@@ -248,6 +249,7 @@ export const TemplateForm = ({
                 removeChannel={(index) => removeChannel(index)}
                 moveChannel={(from, to) => moveChannel(from, to)}
               />
+              <hr className={`${styles.divider} ${styles.wideOnly}`} />
               <ChannelPreview channels={channels} />
             </div>
             {/* 測る前と、シートで開いている間に並べて出さないよう、狭い幅では CSS でも隠す */}

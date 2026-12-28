@@ -810,8 +810,13 @@ describe('チャンネルの編集', () => {
         within(general.getByRole('radiogroup', { name: '権限' }))
           .getAllByRole('radio')
           .map((radio) => radio.getAttribute('aria-label')),
-      ).toEqual(['閲覧できる（投稿はできない）', '閲覧・投稿できる']);
-      await user.click(general.getByText('閲覧できる（投稿はできない）'));
+      ).toEqual([
+        '特定のPLだけ閲覧できる（投稿はできない）',
+        '特定のPLだけ閲覧・投稿できる',
+      ]);
+      await user.click(
+        general.getByText('特定のPLだけ閲覧できる（投稿はできない）'),
+      );
       expect(rows()[0]).toHaveTextContent('担当のPL閲覧のみ');
 
       // 外すと、対象は PL 全員に戻る
@@ -1208,7 +1213,7 @@ describe('入力の検証と保存の失敗', () => {
       );
       await expectBlocked(FIX);
       await user.click(selectRow('全体会議'));
-      expect(rows()[0]).toHaveTextContent('名前なし要修正');
+      expect(rows()[0]).toHaveTextContent('名前なしPL全員閲覧・投稿要修正');
       expect(rows()[1]).not.toHaveTextContent('要修正');
       await expectBlocked(FIX);
 
@@ -1218,7 +1223,7 @@ describe('入力の検証と保存の失敗', () => {
       expect(
         settings('一般').getByText('対象のPCを1つ以上選んでください'),
       ).toBeInTheDocument();
-      expect(rows()[0]).toHaveTextContent('要修正PC未選択');
+      expect(rows()[0]).toHaveTextContent('PC未選択閲覧・投稿要修正');
       await expectBlocked(FIX);
       await user.click(settings('一般').getByText('PL全員'));
 

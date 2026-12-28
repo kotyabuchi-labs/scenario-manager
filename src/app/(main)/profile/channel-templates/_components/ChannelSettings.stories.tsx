@@ -29,7 +29,11 @@ type Story = StoryObj<typeof meta>;
 const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
 export const Default: Story = { name: '既定' };
-export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
+export const DefaultMobile: Story = {
+  name: 'スマホ',
+  args: { layout: 'sheet' },
+  globals: mobile,
+};
 export const PerPlayer: Story = {
   name: 'PLの数だけ作る',
   args: {
@@ -42,7 +46,7 @@ export const PerPlayer: Story = {
     },
   },
 };
-export const Slots: Story = {
+export const Slots = {
   name: '特定のPC',
   args: {
     channel: {
@@ -53,6 +57,11 @@ export const Slots: Story = {
       slots: [1, 2],
     },
   },
+} satisfies Story;
+export const SlotsMobile: Story = {
+  name: '特定のPC（スマホ）',
+  args: { ...Slots.args, layout: 'sheet' },
+  globals: mobile,
 };
 export const HasIssue: Story = {
   name: '要修正',
