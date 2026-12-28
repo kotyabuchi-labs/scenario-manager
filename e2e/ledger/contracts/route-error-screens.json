@@ -636,5 +636,72 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/profile/channel-templates/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでチャンネル構成の実エラー画面を表示すると、アラートに「チャンネル構成の取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/profile/channel-templates/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b942a3b5e7fff05ac8c6194c9aeb54218c6e510649bd918222c729f8bf229082",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでチャンネル構成のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/profile/channel-templates/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

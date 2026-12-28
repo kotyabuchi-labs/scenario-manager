@@ -51,6 +51,58 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "guest-channel-templates-login-prompt",
+        "title": "未ログインで /profile/channel-templates を開くとログインを案内する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:7d8cfcef9a2080939d4ca3e8ceee53f94e57ec6ee7f59a1cc2cf95c2d0f042b4",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:11c9c45390268b82aa33fff247f916a9f0037e52bb14a83125116c2b36925d47",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/profile/channel-templates/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
         "caseId": "guest-scenario-new-login-prompt",
         "title": "未ログインで /scenarios/new を開くとログインを案内する",
         "status": "implemented",

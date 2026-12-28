@@ -979,45 +979,45 @@
     ]
   },
   {
-    "target": "surface:d4590378e5d7185f60a5ab1ccd4f18a15af4bfdaf687aaa695d0405c71a140f9",
+    "target": "surface:8b9ecdec62ee8d1c7296cffaee73ee90b8c9bc32b63e021f3c2e438fdbb1d796",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
     }
   },
   {
-    "target": "surface:576b28de9e4099b9616949b6ba12eca2d70309defaf4bca7fe82642234bfa99a",
+    "target": "surface:2fd4fde878392e68339084866b91accb27fb761e81839be972df31e3f22db7fb",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/ModalDismissButton.tsx"
     }
   },
   {
-    "target": "surface:c6c5152edee9bcd4f695d97d295c180f9df9e2eb63b1c9b81f486f356b7b77f3",
+    "target": "surface:0468e59e6428307fc7f56eaab86abbe104f65098ecb0a8343b41f935823c7b34",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/LeaveGuard/LeaveGuard.tsx"
+      "reference": "src/components/blocks/LeaveGuard/LeaveGuard.tsx"
     }
   },
   {
-    "target": "surface:9f8a9eb421c48826dd868273547271ceb5380b812f3d22263f051dd2da0a63e7",
+    "target": "surface:cb44c1e13554c9ee7dabce8afb5483675bae1adb20757342e91304654ac8cc9c",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
     }
   },
   {
-    "target": "surface:5a50f3990a6f0e11aba58828f24283b738eee4c16895f2a53c3cb4541eff7333",
+    "target": "surface:3e18cbe57aefca6ac3855c1977c4dc949299b1b672dc0693c15bf2c92d93f3a0",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/ModalDismissButton.tsx"
     }
   },
   {
-    "target": "surface:0c5a07d2f2bfb1ddea93a1f9fc76afd8ec26d1a87c2e2f4a936dc7cb144b0b34",
+    "target": "surface:507ff58c6840fd2bbb58e810170aa62c8e145f718872846c7ff3f968ec80ca02",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/LeaveGuard/LeaveGuard.tsx"
+      "reference": "src/components/blocks/LeaveGuard/LeaveGuard.tsx"
     }
   },
   {

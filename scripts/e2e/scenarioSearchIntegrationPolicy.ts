@@ -241,6 +241,16 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     outsider: 'outsider',
     applicant: 'confirmed-player',
   },
+  // チャンネル構成のテンプレート。セッションは、作成済みのチャンネルを確かめる case だけが使う
+  'channel-template-save': { 'creator-only': 'creator-only' },
+  'channel-template-guest-deny': { anonymous: 'anonymous' },
+  'channel-template-own-only': { outsider: 'outsider' },
+  'channel-template-input': { 'creator-only': 'creator-only' },
+  'channel-template-limit': { 'creator-only': 'creator-only' },
+  'channel-template-concurrent': { 'creator-only': 'creator-only' },
+  'channel-template-delete': { 'creator-only': 'creator-only' },
+  'channel-template-user-deleted': { outsider: 'outsider' },
+  'channel-template-created-unaffected': { 'creator-only': 'creator-only' },
   'session-player-slots-save': {
     'keeper-only': 'keeper-only',
     'creator-only': 'creator-only',

@@ -2760,6 +2760,66 @@
           "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:48de5d47b611641efc1c084aba811ec26b8b1275bab9f677c3ce1469dd748e16"
         }
       ]
+    },
+    {
+      "base": "d7ca4952ca97e96cda652d8f31302e50833cb5f1",
+      "policy": [
+        {
+          "deltaId": "33f878224c4d42bb9af15d581720cbe9e1e63b5d3c1150d7cf2fac25f435c5d3",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "3545440aa12d31b4acded9fda68483e5a81d7a56d730f3805b353c4b6d6198d0",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "78b416e8e27631e8e2bfb396adddf4fc50a52d21f85a1bb06bb6e122c212c41f",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "8ddaa635e3b4c4aa48cbf49712d59e728197e98a91492ca6a8291b24e5f9f0ab",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。case が指す操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/session-schedule-stories.json#storybook-schedule-submit-leave"
+        },
+        {
+          "deltaId": "a42a8fa48d0e391032adb1cd4dfab110df1a44bab9ba0a15c9423cb47726f336",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "b26c1a0573309977dd03c4ca95a3c5c88f396d60862c18e0504b50849ec1984e",
+          "reason": "新しい削除の操作の、入力の検証。受け取るのはIDだけで、本人の行に一致しなければ何も消えないので、確かめる検証が無い",
+          "reference": "src/app/(main)/profile/channel-templates/adapter.ts"
+        },
+        {
+          "deltaId": "d53544f49ef85dc658025f73dfb7466e23d18d0cb89d9745bb548e1e43439e58",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "e8e31f70be422d07722940755df691fa47684da537944d79056f9f52ca16b94a",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。case が指す操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/session-schedule-stories.json#storybook-schedule-confirm-leave"
+        },
+        {
+          "deltaId": "ec04c4a1f04712e093e75896de97e4fdb098e99ceae9040709020e468a091fe0",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "ed8826b333e64c3a39e72ddb5931b365100c3c660f2479b77ac944dd1678870b",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "fa2277a23a48c033a43392a3cf5d91467c6d647627e0ae2b94461faf2041f84b",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        }
+      ]
     }
   ]
 }

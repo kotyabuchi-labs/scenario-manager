@@ -11,6 +11,12 @@ const groups = [
         desktop: 'default',
       },
       {
+        label: 'チャンネル構成を読み込み中',
+        story:
+          'pages-profile-チャンネル構成-components-channeltemplatesloading',
+        desktop: 'default',
+      },
+      {
         label: 'シナリオ登録を読み込み中',
         story: 'pages-scenarios-作成-components-scenarionewloading',
         desktop: 'default',

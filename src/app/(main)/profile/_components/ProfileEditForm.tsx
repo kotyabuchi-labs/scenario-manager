@@ -5,6 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { updateProfile } from '../actions';
+import { ChannelTemplatesEntry } from './ChannelTemplatesEntry';
 import { PolicyLinks } from './PolicyLinks';
 import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
@@ -160,6 +161,7 @@ export const ProfileEditForm = ({
             <ProfileBasicSection isPending={isBusy} />
           </form>
           <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
+          <ChannelTemplatesEntry />
           <ProfileAccountSection {...account} isSaving={isBusy} />
           <PolicyLinks />
         </div>

@@ -176,5 +176,9 @@
   {
     "id": "user-follow-stories",
     "actors": []
+  },
+  {
+    "id": "channel-templates-stories",
+    "actors": []
   }
 ]

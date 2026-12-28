@@ -17,6 +17,11 @@
             "layer": "storybook"
           },
           {
+            "target": "loading:src/app/(main)/profile/channel-templates/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "loading:src/app/(main)/scenarios/new/loading.tsx",
             "aspect": "render",
             "layer": "storybook"

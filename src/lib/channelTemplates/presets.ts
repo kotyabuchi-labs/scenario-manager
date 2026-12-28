@@ -45,6 +45,9 @@ const MEETING: PresetChannel = {
   audience: 'members',
 };
 
+/** 新しいテンプレートに最初から入れておくチャンネル */
+export const BLANK_CHANNELS = writable([GENERAL]);
+
 export const CHANNEL_TEMPLATE_PRESETS: Record<
   ChannelTemplatePresetId,
   ChannelTemplatePreset

@@ -110,6 +110,388 @@
     ]
   },
   {
+    "target": "action:src/app/(main)/profile/channel-templates/actions.ts#deleteChannelTemplateAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer-and-internal",
+            "expectation": "ログイン・登録・確認の失敗は理由を付けて返し、内部の失敗は理由を付けずに決まった文言で返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-viewer"
+              },
+              {
+                "unit": "channel-templates-delete-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1つのテンプレートの1行だけを削除し、途中まで済んだ状態にならない",
+          "reference": "src/app/(main)/profile/channel-templates/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、DBに書き込まない",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-viewer"
+              },
+              {
+                "case": "channel-template-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/profile/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "削除に失敗すると、操作の名前・対象・原因をログに残す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "持ち主の条件は削除の1文に含まれ、先に読み取って判断しない",
+          "reference": "src/app/(main)/profile/channel-templates/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "削除は送り直しても消えた状態のまま変わらず、作成・加算・通知をしない",
+          "reference": "src/app/(main)/profile/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "削除に失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "削除に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "もう消えているテンプレートの削除は、目的の状態に達しているので成功にする（profile.channel-templates.delete.already-gone）",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "limit-and-conflict",
+            "expectation": "件数の上限に達したことと、別の画面で変わったことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-reason"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1つのテンプレートの1行だけを保存し、途中まで済んだ状態にならない",
+          "reference": "src/app/(main)/profile/channel-templates/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、DBに書き込まない",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-viewer"
+              },
+              {
+                "case": "channel-template-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/profile/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、操作の名前・対象・原因をログに残す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "上限・版・持ち主は書き込みの1文とDBのトリガーが確かめ、先に読み取って判断しない",
+          "reference": "src/app/(main)/profile/channel-templates/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "応答が届かずに送り直しても同じIDの1件のままで、同じ内容なら成功を返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-retry"
+              },
+              {
+                "case": "channel-template-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "changed-elsewhere",
+            "expectation": "版が変わっていて1行も書き換わらないとき、競合の失敗を返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-reason"
+              }
+            ]
+          },
+          {
+            "id": "check-failed",
+            "expectation": "書き換わらなかった理由を確かめられないとき、保存の失敗を返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-check-failed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/profile/channel-templates/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "利用者の確認か一覧の取得に失敗すると、失敗したことが role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-page-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、ログインの案内ではなく、取得の失敗と再試行を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-page-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "利用者の確認と一覧の取得だけで、独立して表示できる区画に分かれていない",
+          "reference": "src/app/(main)/profile/channel-templates/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "一覧の取得に失敗したとき、「自分のテンプレートはまだありません」を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-page-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得できなかったことと「再試行」を出し、押すと取り直す",
+            "evidence": [
+              {
+                "unit": "channel-templates-page-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "ページを開くときの取得だけで、一覧の再取得や続きの読み込みが無い",
+          "reference": "src/app/(main)/profile/channel-templates/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得の失敗の原因の文言を画面に出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-page-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "登録を終えていない人への案内は、全ページ共通の外枠が登録のダイアログで出す。この画面は見出しだけを出す",
+          "reference": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx"
+        }
+      }
+    ]
+  },
+  {
     "target": "page:src/app/(main)/profile/page.tsx",
     "criteria": [
       {
@@ -211,6 +593,27 @@
     ]
   },
   {
+    "target": "surface:02d9f04cc725f79f2d041f71eec2c912bab0228135d0fd921b5f874532b3a3c0",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:09ae59fd87b7658d2491ea4cb5dd971de5fda94c1ffe2667d7260f1b9b5e6dfb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettings.tsx"
+    }
+  },
+  {
+    "target": "surface:11c9c45390268b82aa33fff247f916a9f0037e52bb14a83125116c2b36925d47",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
     "target": "surface:126cc1b1c594bb702ba9244e65063717d7f0a97ac8173d5615540a277848513f",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -222,6 +625,27 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:239839993d57a2a29c01b184d026298eba9569cb415ae88d5e4c1c4b80aa7913",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelList.tsx"
+    }
+  },
+  {
+    "target": "surface:29c6c3a82dd177fd051f4e3f0e1f3e2e94dd816af0b0546ad2b7e3aaf64a5989",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:2e2dd6a932a7fa1a33ef37e83669f48c7c2073b2188a8f78fbe5e6bd256b2a97",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
     }
   },
   {
@@ -300,6 +724,27 @@
     }
   },
   {
+    "target": "surface:3d662610cbf2562fe6d171fc77b687f850ea6ead1fa612c7cac816ac36756312",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:3ed963d5ba201c1e5936768fab41a4f4c6d564058bebb7db0683ce8c4734c25d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettings.tsx"
+    }
+  },
+  {
+    "target": "surface:3f815158ddaaaa439394fd5f104a50084c504450a22576dc8ff455007d0fe26b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettings.tsx"
+    }
+  },
+  {
     "target": "surface:414f4536b6376846d6c710b9422c2ad4596f2931da7c5a10ef2de0804652c862",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -307,10 +752,246 @@
     }
   },
   {
+    "target": "surface:4271010ea2e330f5a95e2bdb71bc6746762004567f18bc0b08cf4d7d0b66cc2a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/toggle-group/toggle-group.tsx"
+    }
+  },
+  {
+    "target": "surface:44203e0e67ead3ac56f45a7c2033de76cbaec4e3a2311141ad4c7a16f4da3c17",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:4c8d66ed4cb8fb4f85892f9991d07e48498cf7036c779847c2871f3cfb0546e4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:4cf04a83a74393657da1c34dbddcb00cddf1ea4afd7e188df83fd57c66e53976",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelList.tsx"
+    }
+  },
+  {
+    "target": "surface:4f361d5df95358e2e7fee41c02edbcc58df8f03012a484b285d19ab54ef0ae4f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettings.tsx"
+    }
+  },
+  {
+    "target": "surface:5184549cf2a472f68fac828ae0520ece43a4f2f28cd169db641f637a58075af5",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/_components/ProfileFormFooter.tsx"
+    }
+  },
+  {
+    "target": "surface:601453242ae7d7fa541308da745b5f1d368bc508ef1084b45b463f86f201329a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗しても、直した内容が欄に残る",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存が終わるまで、終わったあとの表示を先に出さない",
+          "reference": "src/app/(main)/profile/channel-templates/_components/useSaveTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/_components/useSaveTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/_components/useSaveTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/_components/useSaveTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では、時間をおいて試す案内だけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:664a7b7c07eff5347bd67f5e01195012a322c66e357edcb3f0c1946075ce3e64",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
     "target": "surface:68b0e4640f77eec1d8735e45ca09cf3fc53f6ffa57a7d0fbe8c9b798240b332b",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:6c9af45c8e1ee849dc0968112971663bd8c696884a984b5b086d3ab4ec4eb791",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/switch/switch.tsx"
+    }
+  },
+  {
+    "target": "surface:6fbd4561aac01b3e0e95c9c2f2d0eacd7d633f1551b59155b175789cc35eb4fa",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateForm.tsx"
+    }
+  },
+  {
+    "target": "surface:731fcec76ba801d039ed5e9d3db0efef8378bdde23f1825f97c18338a65c5632",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/toggle-group/toggle-group.tsx"
+    }
+  },
+  {
+    "target": "surface:7d0493ccd7b9f807f1eb03b32a28bcc4456e035b8ef02130fc32eff44f7886a3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:7d34e89e451066d61518e71059f4ba590395e0e526a2f436ef4442f46ab8eff3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelRow.tsx"
+    }
+  },
+  {
+    "target": "surface:7d36225c42ddc4c03d7c4f9c088a83382b36a05b42d1db4cfb8816570c715bcb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:7d8cfcef9a2080939d4ca3e8ceee53f94e57ec6ee7f59a1cc2cf95c2d0f042b4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/LoginRequired.tsx"
+    }
+  },
+  {
+    "target": "surface:80a921f997db819c5c3315c46ddb668fbce592e61f4347f48df1622af9a2722d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
     }
   },
   {
@@ -378,6 +1059,55 @@
     ]
   },
   {
+    "target": "surface:8548d861ede48f98463edc36c5059049edbd13c51ac968aeb51cb2c29105ca0a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/number-input/number-input.tsx"
+    }
+  },
+  {
+    "target": "surface:874563f8cd57291deb7178236f9d9d7365f3b15d11afba5afe759eb030a65be1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:879aa7d6f464537b6c5c1c5932971e3a9f4181abcc2d22edefde8de593f55fcd",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/_components/ChannelTemplatesEntry.tsx"
+    }
+  },
+  {
+    "target": "surface:8d75580aea08e870e2722ba70be11126ca0e5bf6a331b855eb54e6cfd4fceaa7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:8fa26443cb8ce6635dacb64ac68d715eac57206d87a7f5a4d79296ad00e7f669",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelTemplates.tsx"
+    }
+  },
+  {
+    "target": "surface:a11e97e4654b4dc595a66954eb3f6a294718a8b9beab3f2d7ac8470a043cc445",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:a1e47382ac72aba204357a360f94e88500e01ad45807cc9bed2374b74913429d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateForm.tsx"
+    }
+  },
+  {
     "target": "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48",
     "criteria": [
       {
@@ -439,10 +1169,314 @@
     ]
   },
   {
+    "target": "surface:b8e8bc5fa5ef540e34c4d85f4ea5e1b453b7503a541f907ec6632a03144e1c42",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:b942a3b5e7fff05ac8c6194c9aeb54218c6e510649bd918222c729f8bf229082",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、取り直した先のページと共通の外枠が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件の表示を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "「再試行」を押すと、サーバーから取り直す",
+            "evidence": [
+              {
+                "unit": "channel-templates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "ページを開くときの取得の失敗で、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/profile/channel-templates/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "原因の文言を出さず、失敗したことと再試行だけを出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、取り直した先のページと共通の外枠が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/error.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:bc1d101f0a09748a7b492aac281941373d900c8e66e4851ccf0db76eb670718d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/switch/switch.tsx"
+    }
+  },
+  {
+    "target": "surface:be6af514495678134b48542e2e93ab379ddc4c30061300eeed9cf728087e69aa",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateList.tsx"
+    }
+  },
+  {
+    "target": "surface:c8f6881b0a3e6ae339791d526f78e499c66a39328e5e4cbfdb0109c926cf4f99",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:ca1344ebd1b225d460ddb915d9348274fa3b345cb8055b59286ccbe4ec24861c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/icon-button/icon-button.tsx"
+    }
+  },
+  {
+    "target": "surface:cf3b8cccbff54eaffc3fa0c41fcf62e20041cfa409969a9aaa0913458718ea4a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗した理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "削除の確認で押すだけで、入力を送信しない",
+          "reference": "src/app/(main)/profile/channel-templates/_components/DeleteTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "削除が終わるまで、終わったあとの表示を先に出さない",
+          "reference": "src/app/(main)/profile/channel-templates/_components/DeleteTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "削除の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/_components/DeleteTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/_components/DeleteTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/profile/channel-templates/_components/DeleteTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では、時間をおいて試す案内だけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:d16a824b8e454ee28cb3de9ee993ddec467f426d97d7859d6e5dc93d12f428d9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelList.tsx"
+    }
+  },
+  {
+    "target": "surface:d376f0982520895f1347e479f704bc100f814da6136eb265e79fee6d9cbe0065",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateList.tsx"
+    }
+  },
+  {
     "target": "surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/_components/ProfileFormFooter.tsx"
+    }
+  },
+  {
+    "target": "surface:dfcc2d0f0a1863564e704468a7a582979b2992c9a3f1f13d87aca5face4dd913",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateForm.tsx"
+    }
+  },
+  {
+    "target": "surface:ebb657509c70abd3d699812bfba107f0c03fe9a561da738dc105341925e90822",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:f0991bf01e31e343a13beb156c898733225700e2623ed4a2a6e28bfa4cdfae17",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateList.tsx"
     }
   },
   {
@@ -457,6 +1491,13 @@
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/profile/_components/ProfilePreview.tsx"
+    }
+  },
+  {
+    "target": "surface:fbb2ae77a5e2606c9a0c5d3e4fed781686024a8d0033a36747d5128632f2d733",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/profile/channel-templates/_components/TemplateList.tsx"
     }
   }
 ]

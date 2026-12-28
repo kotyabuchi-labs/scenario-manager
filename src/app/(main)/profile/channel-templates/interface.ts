@@ -1,0 +1,21 @@
+import type { ChannelTemplatePresetId } from '@/lib/channelTemplates/presets';
+import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
+
+/** 保存済みのテンプレート */
+type SavedChannelTemplate = ChannelTemplate & {
+  templateId: string;
+  /** 別の画面で先に変わったかを、保存するときに確かめるための版 */
+  updatedAt: string;
+};
+
+/** 新しく作るテンプレートの元 */
+type TemplateSource = 'blank' | ChannelTemplatePresetId;
+
+/** 編集の欄に出すもの */
+type TemplateSelection =
+  | { status: 'none' }
+  | { status: 'not-found' }
+  | { status: 'saved'; template: SavedChannelTemplate }
+  | { status: 'new'; source: TemplateSource; draft: ChannelTemplate };
+
+export type { SavedChannelTemplate, TemplateSelection, TemplateSource };

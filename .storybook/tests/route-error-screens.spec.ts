@@ -13,6 +13,10 @@ const routes = [
     name: 'プロフィール設定',
     message: 'プロフィールの取得に失敗しました',
   },
+  {
+    name: 'チャンネル構成',
+    message: 'チャンネル構成の取得に失敗しました',
+  },
   { name: 'シナリオの詳細', message: 'シナリオを読み込めませんでした' },
   {
     name: 'シナリオの登録',
@@ -38,7 +42,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `10画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `11画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

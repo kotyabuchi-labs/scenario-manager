@@ -5,6 +5,8 @@ import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 /** Discord のチャンネル名の上限 */
 export const CHANNEL_NAME_MAX_LENGTH = 100;
 export const TEMPLATE_NAME_MAX_LENGTH = 50;
+/** 1人が保存できるテンプレートの数。DB のトリガーも同じ数で止める */
+export const MAX_TEMPLATES_PER_USER = 20;
 /** テンプレートに入れられるチャンネルの種類の数 */
 export const MAX_TEMPLATE_CHANNELS = 20;
 /** 1回で作れるチャンネルの数。Bot が1回の処理で外部を呼べる回数（50回）から、作成のほかに使う分を引いた値 */

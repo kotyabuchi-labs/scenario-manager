@@ -120,7 +120,12 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.create.save
   kind: behavior
   status: active
-  statement: まだ保存していないテンプレートを保存すると、「自分のテンプレート」の先頭に加わり、再読み込みしても残っている
+  statement: まだ保存していないテンプレートは、何も変えていなくても保存でき、保存すると「自分のテンプレート」に加わる
+  conditions:
+    - id: shown-at-once
+      expectation: 編集の欄はそのまま残って保存したことが表示され、URL が保存したテンプレートを指すものに変わる
+    - id: persists
+      expectation: 再読み込みしても、「自分のテンプレート」の先頭に、保存した名前とチャンネルで残っている
 ```
 
 ### 5.3 チャンネルの編集
@@ -178,7 +183,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.save.no-change
   kind: behavior
   status: active
-  statement: 開いてから何も変えていない間は、状態に「変更はありません」と表示され、「保存する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
+  statement: 保存済みのテンプレートを開いてから何も変えていない間は、状態に「変更はありません」と表示され、「保存する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
 - id: profile.channel-templates.save.dirty
   kind: behavior
   status: active
@@ -190,7 +195,12 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.save.success
   kind: behavior
   status: active
-  statement: 「保存する」を押して成功すると、状態に「保存しました。次に作るチャンネルから使われます」と表示され、再読み込みしても保存した内容が表示される
+  statement: 「保存する」を押して成功すると、保存した内容がテンプレートに残る
+  conditions:
+    - id: shown-at-once
+      expectation: 状態に「保存しました。次に作るチャンネルから使われます」と表示され、「変更を取り消す」は押せなくなる
+    - id: persists
+      expectation: 再読み込みしても保存した内容が表示される
 - id: profile.channel-templates.save.leave-confirm
   kind: behavior
   status: active
@@ -207,7 +217,16 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.delete.done
   kind: behavior
   status: active
-  statement: 確認で「削除する」を押すと、テンプレートが一覧から消え、再読み込みしても戻らず、フォーカスが一覧の見出しに移る
+  statement: 確認で「削除する」を押すと、テンプレートが一覧から消える
+  conditions:
+    - id: shown-at-once
+      expectation: 一覧の画面に移り、フォーカスが一覧の見出しに移る
+    - id: persists
+      expectation: 再読み込みしても戻らない
+- id: profile.channel-templates.delete.already-gone
+  kind: behavior
+  status: active
+  statement: 別の画面で既に消えているテンプレートを削除すると、失敗ではなく、消したときと同じ結果になる
 ```
 
 ## 6. 業務ルールと不変条件
@@ -354,7 +373,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   reason: ユーザーの指定（2026-12-28）。範囲は、番号ごとのチャンネルを作る上限に合わせて1〜8にする
 - id: profile.decision.channel-templates-conflict
   status: accepted
-  decision: 別の画面で先に変わっていたら、後の保存を止めて知らせる
+  decision: 別の画面で先に変わっていたら、後の保存を止めて知らせる。ログインし直したあとに戻した入力も、元にした版と比べる
   reason: 1回の保存でテンプレート全体を書き換えるので、黙って上書きすると先の変更がすべて消える
   rejected:
     - 後の保存で上書きする: PC とスマホの両方で開いていたときに、気づかないまま変更が消える

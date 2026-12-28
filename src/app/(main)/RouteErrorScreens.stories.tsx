@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
 import FeedbackError from './feedback/[id]/error';
+import ChannelTemplatesError from './profile/channel-templates/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import { ScenarioMasterError } from './scenarios/_components/ScenarioMasterError';
@@ -21,6 +22,7 @@ const routeError = new Error('Storybookでエラー画面を表示するため�
 const noop = () => {};
 
 const RouteErrorScreens = () => {
+  const [channelTemplatesRetries, setChannelTemplatesRetries] = useState(0);
   const [createPageRetries, setCreatePageRetries] = useState(0);
   const [feedbackRetries, setFeedbackRetries] = useState(0);
   const [profileRetries, setProfileRetries] = useState(0);
@@ -67,6 +69,15 @@ const RouteErrorScreens = () => {
         <ProfileError
           error={routeError}
           retry={() => setProfileRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="チャンネル構成"
+        data-retry-count={channelTemplatesRetries}
+      >
+        <ChannelTemplatesError
+          error={routeError}
+          retry={() => setChannelTemplatesRetries((count) => count + 1)}
         />
       </section>
       <section aria-label="シナリオの詳細" data-retry-count={scenarioRetries}>
