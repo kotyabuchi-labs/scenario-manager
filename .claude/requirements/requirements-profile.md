@@ -59,6 +59,7 @@
 - 利用者のページ（`/users/[id]`）の表示（[requirements-users.md](requirements-users.md)）
 - 初回ログインのあとに登録のダイアログを出すこと、登録を終えたあとにどのページに留まるか（ログインの流れ。[requirements-auth.md](requirements-auth.md)）。登録を終えたあとのヘッダーとマイページの表示は、この文書の 5.4（profile.signup.after-complete）
 - プロフィール画像の取得と差し替え（Discord のアイコンをログインのたびに写す。[requirements-auth.md](requirements-auth.md)）
+- チャンネル構成テンプレートの一覧と編集（[requirements-profile-channel-templates.md](requirements-profile-channel-templates.md)）
 - DM確認の表示内容・回答の記録・既存利用者への確認・Botの送信対象（[requirements-auth.md](requirements-auth.md) の 5.4・6）
 
 ## 4. 利用者の流れ

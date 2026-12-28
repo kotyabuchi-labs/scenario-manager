@@ -142,7 +142,7 @@
 - 募集の一覧と募集詳細からの申請（募集の要件定義書。担当は別）
 - セッション作成時に参加者を指定する操作（セッション作成の要件定義書）
 - 日程調整とスケジュールの提出（[requirements-sessions-schedule.md](requirements-sessions-schedule.md)）。辞退した人と交代で外れた前の GM のスケジュールの扱いも、[requirements-sessions-schedule.md](requirements-sessions-schedule.md)の `sessions.schedule.withdrawn-kept`
-- PC（HO）番号の割り当て（Issue #40 で扱う）
+- PC（HO）番号の割り当て（[requirements-sessions-pc-numbers.md](requirements-sessions-pc-numbers.md)）
 
 参加の枠は GM・プレイヤー・観戦者、参加の状態は申請中・確定・辞退済みの3つ。拒否された申請は記録に残らない（`sessions.participation.rule.reject-allows-reapply`）。
 
