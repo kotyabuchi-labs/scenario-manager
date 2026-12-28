@@ -226,18 +226,26 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
               );
           };
 
-          const postedAt = await readUpdatedAt();
-          const edited = await fixture.actors['creator-only'].client
-            .from('feedbacks')
-            .update({ title: '書き直した題名' })
-            .eq('feedback_id', feedbackId)
-            .select('title')
-            .single();
-          expect(edited.data).toEqual({ title: '書き直した題名' });
+          // 題名・種類・詳細は、どれか1つを変えるだけでも更新日時が変わる
+          let editedAt = await readUpdatedAt();
+          for (const change of [
+            { title: '書き直した題名' },
+            { category: 'UI_UX' },
+            { description: '書き直した詳細' },
+          ] as const) {
+            const edited = await fixture.actors['creator-only'].client
+              .from('feedbacks')
+              .update(change)
+              .eq('feedback_id', feedbackId)
+              .select('title, category, description')
+              .single();
+            expect(edited.data).toMatchObject(change);
+            const previous = editedAt;
+            editedAt = await readUpdatedAt();
+            expect(editedAt, JSON.stringify(change)).not.toBe(previous);
+            expectJustNow(editedAt);
+          }
           expect((await readFeedbackRows(feedbackId)).history).toEqual([]);
-          const editedAt = await readUpdatedAt();
-          expect(editedAt).not.toBe(postedAt);
-          expectJustNow(editedAt);
 
           await save('NEW', 'HIGH', '確認しました');
           expect(await readUpdatedAt()).toBe(editedAt);

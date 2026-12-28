@@ -15,3 +15,14 @@ CREATE TRIGGER trg_touch_feedback_updated_at
     (NEW.category, NEW.title, NEW.description, NEW.status)
   )
   EXECUTE FUNCTION public.touch_updated_at();
+
+-- 既存の投稿は、状態の履歴があれば最後に変わった日時を補う。編集した日時は残っていないので補わない
+UPDATE public.feedbacks AS feedback
+SET updated_at = history.changed_at
+FROM (
+  SELECT feedback_id, max(changed_at) AT TIME ZONE 'UTC' AS changed_at
+  FROM public.feedback_status_history
+  GROUP BY feedback_id
+) AS history
+WHERE history.feedback_id = feedback.feedback_id
+  AND history.changed_at > feedback.updated_at;
