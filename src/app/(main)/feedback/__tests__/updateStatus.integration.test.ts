@@ -14,11 +14,12 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { parseTimestamp } from '@/lib/dateTime';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
 const TARGET = 'action:src/app/(main)/feedback/actions.ts#updateStatusAction';
-/** 履歴の日時が保存した時刻とみなせる差。 */
+/** 履歴と更新の日時が、保存した時刻とみなせる差。 */
 const SAVED_WITHIN_MS = 60_000;
 const FEEDBACK = { feedback: { status: 'NEW' } } as const;
 const denied = [
@@ -174,7 +175,7 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
   );
 
   test(
-    '状態が変わるたびに履歴が1件増え、状態の変わらない更新では増えない',
+    '状態が変わるたびに履歴が1件増えて更新日時も変わり、優先度と運営メモだけの更新ではどちらも変わらない',
     {
       meta: {
         ledger: {
@@ -191,13 +192,26 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           const changed: string[] = [];
-          const save = async (status: string, note?: string) => {
+          const readUpdatedAt = async () => {
+            const [feedback] = (await readFeedbackRows(feedbackId)).feedbacks;
+            if (isNil(feedback)) throw new Error('投稿がありません');
+            return feedback.updated_at;
+          };
+          const expectJustNow = (updatedAt: string) =>
+            expect(
+              Math.abs(parseTimestamp(updatedAt).getTime() - Date.now()),
+            ).toBeLessThan(SAVED_WITHIN_MS);
+          const save = async (
+            status: string,
+            priority: string | null = null,
+            note?: string,
+          ) => {
             const startedAt = Date.now();
             const before = (await readFeedbackRows(feedbackId)).history;
             const result = await withIntegrationRequest(
               fixture.actors.moderator,
               fixture.journal.ownerTag,
-              () => updateStatusAction(feedbackId, status, null, note),
+              () => updateStatusAction(feedbackId, status, priority, note),
             );
             expect(result.success).toBe(true);
             const { history } = await readFeedbackRows(feedbackId);
@@ -210,19 +224,36 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
               );
           };
 
-          const edited = await fixture.actors['creator-only'].client
-            .from('feedbacks')
-            .update({ title: '書き直した題名' })
-            .eq('feedback_id', feedbackId)
-            .select('title')
-            .single();
-          expect(edited.data).toEqual({ title: '書き直した題名' });
+          // 題名・種類・詳細は、どれか1つを変えるだけでも更新日時が変わる
+          let editedAt = await readUpdatedAt();
+          for (const change of [
+            { title: '書き直した題名' },
+            { category: 'UI_UX' },
+            { description: '書き直した詳細' },
+          ] as const) {
+            const edited = await fixture.actors['creator-only'].client
+              .from('feedbacks')
+              .update(change)
+              .eq('feedback_id', feedbackId)
+              .select('title, category, description')
+              .single();
+            expect(edited.data).toMatchObject(change);
+            const previous = editedAt;
+            editedAt = await readUpdatedAt();
+            expect(editedAt, JSON.stringify(change)).not.toBe(previous);
+            expectJustNow(editedAt);
+          }
           expect((await readFeedbackRows(feedbackId)).history).toEqual([]);
 
-          await save('NEW', '確認しました');
+          await save('NEW', 'HIGH', '確認しました');
+          expect(await readUpdatedAt()).toBe(editedAt);
           changed.push('IN_PROGRESS');
-          await save('IN_PROGRESS');
-          await save('IN_PROGRESS', '担当を決めました');
+          await save('IN_PROGRESS', 'HIGH');
+          const startedAt = await readUpdatedAt();
+          expect(startedAt).not.toBe(editedAt);
+          expectJustNow(startedAt);
+          await save('IN_PROGRESS', 'LOW', '担当を決めました');
+          expect(await readUpdatedAt()).toBe(startedAt);
           changed.push('DONE');
           await save('DONE');
           changed.push('IN_PROGRESS');

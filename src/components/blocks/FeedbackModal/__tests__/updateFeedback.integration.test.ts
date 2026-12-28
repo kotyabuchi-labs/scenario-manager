@@ -88,7 +88,12 @@ describe.sequential('フィードバックの編集Actionの利用者JWT境界',
 
           const after = await readFeedbackRows(feedbackId);
           expect(after.feedbacks).toEqual([
-            { ...before.feedbacks[0], ...EDIT, status: 'NEW' },
+            {
+              ...before.feedbacks[0],
+              ...EDIT,
+              status: 'NEW',
+              updated_at: expect.any(String),
+            },
           ]);
           expect(after.history.map(({ status }) => status)).toEqual(['NEW']);
           expect(vi.mocked(revalidatePath).mock.calls).toEqual([
