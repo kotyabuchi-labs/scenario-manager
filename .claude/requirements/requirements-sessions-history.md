@@ -38,11 +38,15 @@
 - id: sessions.history.detail.review-form
   kind: behavior
   status: active
-  statement: 完了したセッションの詳細を、そのセッションの主催者・確定した参加者のどれかで、そのシナリオのレビューをまだ投稿していない利用者が開くと、「シナリオのレビュー」の節に、評価・公開コメント・ネタバレを含む感想の入力欄と「投稿する」が表示される
+  statement: 「シナリオのレビュー」の節には、そのシナリオのレビューをまだ投稿していない利用者には、評価・公開コメント・ネタバレを含む感想の入力欄と「投稿する」が表示される
+- id: sessions.history.detail.review-viewers
+  kind: behavior
+  status: active
+  statement: シナリオの決まっている、完了したセッションの詳細には、主催者・GM・確定した参加者（PL・観戦）のどの立場で開いても、「シナリオのレビュー」の節が表示される
 - id: sessions.history.detail.review-own
   kind: behavior
   status: active
-  statement: 完了したセッションの詳細を、そのセッションの主催者・確定した参加者のどれかで、そのシナリオのレビューを投稿済みの利用者が開くと、「シナリオのレビュー」の節に、入力欄の代わりに自分のレビューと、シナリオの詳細に公開していること、編集と削除のボタンが表示される
+  statement: 「シナリオのレビュー」の節には、そのシナリオのレビューを投稿済みの利用者には、入力欄の代わりに自分のレビューと、シナリオの詳細に公開していること、編集と削除のボタンが表示される
 - id: sessions.history.detail.review-audience
   kind: behavior
   status: active

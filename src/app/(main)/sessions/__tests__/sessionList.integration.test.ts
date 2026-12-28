@@ -25,6 +25,7 @@ import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
 import type { RelatedSessionSeed } from '../../../../../e2e/fixtures/scenarioSearch';
 import type {
   CalendarAvailabilityData,
+  CalendarData,
   UpcomingSessionPage,
   UpcomingSortOption,
 } from '../interface';
@@ -65,6 +66,22 @@ const readList = async (
 
 const namesOf = ({ sessions }: UpcomingSessionPage) =>
   sessions.map(({ sessionName }) => sessionName);
+
+/** 閲覧者のカレンダーに出るセッションの名前を、画面と同じ URL で取る。 */
+const readCalendarNames = async (
+  fixture: ScenarioSearchIntegrationFixture,
+  actor: Actor,
+) => {
+  const response = await requestAs(
+    fixture,
+    actor,
+    getCalendar,
+    buildCalendarUrl(2030, 6),
+  );
+  expect(response.status).toBe(200);
+  const { sessions }: CalendarData = await response.json();
+  return sessions.map(({ sessionName }) => sessionName).sort();
+};
 
 describe.sequential('セッション一覧の DB の結果', () => {
   test(
@@ -155,6 +172,32 @@ describe.sequential('セッション一覧の DB の結果', () => {
       ],
     },
   ];
+  const juneDate = confirmedOn('2030-06-15', '20:00', '23:00');
+  /** 日程が確定した公開セッション。カレンダーにも出る。 */
+  const DATED_SESSIONS: readonly RelatedSessionSeed[] = [
+    { session_name: '日程確定・参加者がいない', participants: [], ...juneDate },
+    {
+      session_name: '日程確定・参加が確定',
+      participants: [KEEPER, PLAYER],
+      ...juneDate,
+    },
+    {
+      session_name: '日程確定・承認待ち',
+      participants: [participant('confirmed-player', 'PLAYER', 'PENDING')],
+      ...juneDate,
+    },
+    {
+      session_name: '日程確定・辞退',
+      participants: [participant('confirmed-player', 'PLAYER', 'WITHDRAWN')],
+      ...juneDate,
+    },
+  ];
+  const VISIBLE_DATED_SESSIONS = {
+    'creator-only': DATED_SESSIONS.map(({ session_name }) => session_name),
+    'keeper-only': ['日程確定・参加が確定'],
+    'confirmed-player': ['日程確定・参加が確定', '日程確定・承認待ち'],
+    outsider: [],
+  } as const;
   const VISIBLE_SESSIONS = {
     'creator-only': SCOPE_SESSIONS.map(({ session_name }) => session_name),
     'keeper-only': ['GMがいる', 'GMの参加の行だけ辞退', '参加が確定'],
@@ -169,7 +212,7 @@ describe.sequential('セッション一覧の DB の結果', () => {
     'outsider',
   ] as const)
     test(
-      `一覧には、自分が主催者か、辞退していない参加者のセッションだけが並ぶ（${variant}）`,
+      `一覧とカレンダーには、自分が主催者か、辞退していない参加者のセッションだけが並ぶ（${variant}）`,
       {
         meta: {
           ledger: { caseId: 'session-list-scope', variant, binding: 'main' },
@@ -179,14 +222,21 @@ describe.sequential('セッション一覧の DB の結果', () => {
         await withSessions(
           context,
           variant,
-          SCOPE_SESSIONS,
+          [...SCOPE_SESSIONS, ...DATED_SESSIONS],
           async (fixture, evidence) => {
-            const expected = [...VISIBLE_SESSIONS[variant]].sort();
-            for (const group of ['all', 'unscheduled'] as const) {
+            const unscheduled = VISIBLE_SESSIONS[variant];
+            const scheduled = VISIBLE_DATED_SESSIONS[variant];
+            for (const [group, names] of [
+              ['all', [...unscheduled, ...scheduled]],
+              ['unscheduled', unscheduled],
+            ] as const) {
               const page = await readList(fixture, variant, group);
-              expect(namesOf(page).sort()).toEqual(expected);
-              expect(page.totalCount).toBe(expected.length);
+              expect(namesOf(page).sort()).toEqual([...names].sort());
+              expect(page.totalCount).toBe(names.length);
             }
+            expect(await readCalendarNames(fixture, variant)).toEqual(
+              [...scheduled].sort(),
+            );
             completeIntegrationCheck(evidence, UPCOMING, 'authorization');
           },
         );
@@ -194,7 +244,7 @@ describe.sequential('セッション一覧の DB の結果', () => {
     );
 
   test(
-    '開催日の有無と状態で区画に分け、完了・取り消したセッションは出さない',
+    '開催日の有無と状態で区画に分け、完了・取り消したセッションは一覧にもカレンダーにも出さない',
     {
       meta: {
         ledger: {
@@ -291,6 +341,9 @@ describe.sequential('セッション一覧の DB の結果', () => {
           await expectGroup('adjusting', adjusting);
           await expectGroup('recruiting', recruiting);
           await expectGroup('all', [...scheduled, ...adjusting, ...recruiting]);
+          expect(await readCalendarNames(fixture, 'confirmed-player')).toEqual(
+            ['日あり・募集中', '日あり・準備中', '日あり・進行中'].sort(),
+          );
           completeIntegrationCheck(evidence, UPCOMING, 'response');
         },
       );

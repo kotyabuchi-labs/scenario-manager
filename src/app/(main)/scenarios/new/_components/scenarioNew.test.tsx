@@ -589,8 +589,8 @@ describe('登録の失敗', () => {
   );
 
   it(
-    '登録し直すと前の失敗が消え、登録できたら成功だけを知らせる',
-    { meta: { criteria: ['common.notice.retry-replaces'] } },
+    '登録し直すと前の失敗が消え、また失敗しても1つだけ出て、登録できたら成功だけを知らせる',
+    { meta: { criteria: ['common.notice.retry-replaces#scenario-create'] } },
     async () => {
       const user = await openForm();
       await fillRequired(user);
@@ -609,7 +609,10 @@ describe('登録の失敗', () => {
       );
       expect(screen.queryByText(failure)).toBeNull();
 
-      await act(async () => retry.resolve(ok({ scenarioId: SCENARIO_ID })));
+      await act(async () => retry.resolve(err(new Error('statement timeout'))));
+      expect(await screen.findAllByText(failure)).toHaveLength(1);
+
+      await user.click(await screen.findByRole('button', { name: '登録する' }));
       expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
       expect(screen.queryByText(failure)).toBeNull();
     },

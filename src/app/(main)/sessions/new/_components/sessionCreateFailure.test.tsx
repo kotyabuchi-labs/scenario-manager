@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -87,8 +87,15 @@ const failures = [
 ] as const;
 
 it(
-  '作成に失敗すると、入力と選んだ参加者・シナリオを保ったまま知らせて、もう一度作成できる',
-  { meta: { criteria: ['sessions.new.error.save'] } },
+  '作成に失敗すると、入力と選んだ参加者・シナリオを保ったまま知らせて、もう一度作成できる。やり直すと前の知らせは消え、また失敗しても1つだけ出る',
+  {
+    meta: {
+      criteria: [
+        'sessions.new.error.save',
+        'common.notice.retry-replaces#session-create',
+      ],
+    },
+  },
   () =>
     forEachCase(failures, async ([failOnce, message]) => {
       const user = userEvent.setup();
@@ -142,6 +149,22 @@ it(
         ),
       ).toBeVisible();
       expect(invited()).toBeVisible();
+
+      const retry =
+        Promise.withResolvers<Awaited<ReturnType<typeof createSession>>>();
+      vi.mocked(createSession).mockReturnValueOnce(retry.promise);
+      await user.click(
+        await screen.findByRole('button', { name: 'セッションを作成' }),
+      );
+      // 作り直している間から、前の知らせは消えている
+      await waitFor(() => expect(screen.queryByText(message)).toBeNull());
+      expect(push).not.toHaveBeenCalled();
+
+      await act(async () =>
+        retry.resolve(err(new Error('violates check constraint'))),
+      );
+      expect(await screen.findAllByText(FAILED)).toHaveLength(1);
+      expect(push).not.toHaveBeenCalled();
 
       await user.click(
         await screen.findByRole('button', { name: 'セッションを作成' }),

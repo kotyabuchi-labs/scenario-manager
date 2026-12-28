@@ -46,6 +46,27 @@ it(
   },
 );
 
+it(
+  'ログインしている人の利用者情報を取得できないとき、ログインの案内ではなく、取得できなかったことと再試行を出す',
+  { meta: { criteria: ['home.error.profile-load'] } },
+  async () => {
+    getUser.mockResolvedValue({
+      data: { user: { id: 'auth-1' } },
+      error: null,
+    });
+    maybeSingle.mockResolvedValue({
+      data: null,
+      error: { message: 'statement timeout' },
+    });
+
+    await openHome();
+
+    expect(screen.getByText(FAILURE)).toBeVisible();
+    expect(screen.queryByText(/ログイン後に利用できます/)).toBeNull();
+    expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
+  },
+);
+
 it('初回の登録を終えていない人には、取得できなかったとは出さない', async () => {
   getUser.mockResolvedValue({ data: { user: { id: 'auth-1' } }, error: null });
   maybeSingle.mockResolvedValue({ data: null, error: null });

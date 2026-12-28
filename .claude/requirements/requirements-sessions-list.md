@@ -114,7 +114,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.scope.involved-only
   kind: behavior
   status: active
-  statement: ログインした利用者のセッション一覧には、自分が参加者（辞退した人を除く）か主催者であるセッションだけが表示され、ほかの人の公開セッションは表示されない
+  statement: ログインした利用者のセッション一覧（リスト表示とカレンダー表示）には、自分が参加者（辞退した人を除く）か主催者であるセッションだけが表示され、ほかの人の公開セッションは表示されない
 - id: sessions.list.scope.pending-applicant
   kind: behavior
   status: active
@@ -130,7 +130,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.scope.active-phases-only
   kind: behavior
   status: active
-  statement: セッション一覧には、状態が募集中・準備中・進行中のセッションだけが表示され、完了・取り消したセッションは表示されない
+  statement: セッション一覧（リスト表示とカレンダー表示）には、状態が募集中・準備中・進行中のセッションだけが表示され、完了・取り消したセッションは表示されない
 - id: sessions.list.scope.past-date-kept
   kind: behavior
   status: active
@@ -243,10 +243,18 @@ PL（申請した卓の承認を待っている）:
   kind: behavior
   status: active
   statement: 自分が作成したセッションのカードには「主催」が、自分の参加の種類に応じて「GM」「PL」「観戦」のどれかが表示される
+- id: sessions.list.card.roles-data
+  kind: behavior
+  status: active
+  statement: ログインした利用者がセッション一覧のデータを取得すると、自分が作成したセッションには作成者であることが、自分が GM のセッションには GM が、PL・観戦として参加しているセッションにはその種類が返る
 - id: sessions.list.card.action-review-applications
   kind: behavior
   status: active
   statement: 主催者である利用者のカードで、承認を待っている参加申請があるセッションには「申請を確認」と表示される
+- id: sessions.list.card.pending-applications-data
+  kind: behavior
+  status: active
+  statement: ログインした利用者がセッション一覧のデータを取得すると、自分が主催者であるセッションには、承認を待っている参加申請の数が返る
 - id: sessions.list.card.action-submit-availability
   kind: behavior
   status: active
@@ -342,7 +350,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.calendar.confirmed-schedules
   kind: behavior
   status: active
-  statement: カレンダー表示のマスには、自分のセッションの確定した日程が、開始日のマスに「13:00 セッション名」の形で表示される
+  statement: カレンダー表示のマスには、確定した日程が、開始日のマスに「13:00 セッション名」の形で表示される
 - id: sessions.list.calendar.overnight
   kind: behavior
   status: active
@@ -398,7 +406,11 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.calendar.availability-overlay
   kind: behavior
   status: active
-  statement: 「出したスケジュールを重ねる」を入れると、日程を調整中のセッションに自分が出したスケジュールが、その日のマスに「13:00〜17:00 セッション名」の形で表示される
+  statement: 「出したスケジュールを重ねる」を入れると、自分が出したスケジュールが、その日のマスに「13:00〜17:00 セッション名」の形で表示される
+- id: sessions.list.calendar.availability-adjusting-only
+  kind: behavior
+  status: active
+  statement: ログインした利用者がカレンダーに重ねるスケジュールを取得すると、日程を調整中のセッションに出したものだけが返り、日程が確定したセッション・完了したセッションに出したものは返らない
 - id: sessions.list.calendar.availability-not-link
   kind: behavior
   status: active

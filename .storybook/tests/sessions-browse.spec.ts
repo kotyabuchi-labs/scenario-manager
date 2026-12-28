@@ -295,6 +295,26 @@ test(
         monthSessions.getByRole('region', { name: '日程調整・募集中' }),
       ).toBeVisible();
     });
+
+    await test.step('幅 767px まではスマホの形で、768px からは7列のマスと「参加予定」の組が出る', async () => {
+      const calendar = monthCalendar(page);
+      const days = calendar.getByRole('list', { name: '日ごとの予定' });
+      const table = calendar.getByRole('table');
+      const scheduled = page
+        .getByRole('complementary', { name: 'この月のセッション' })
+        .getByRole('region', { name: '参加予定' });
+
+      await page.setViewportSize({ width: 767, height: 844 });
+      await expect(days).toBeVisible();
+      await expect(table).toHaveCount(0);
+      await expect(scheduled).toHaveCount(0);
+
+      await page.setViewportSize({ width: 768, height: 844 });
+      await expect(table).toBeVisible();
+      await expect(table.getByRole('columnheader')).toHaveCount(7);
+      await expect(days).toHaveCount(0);
+      await expect(scheduled).toBeVisible();
+    });
   },
 );
 

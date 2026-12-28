@@ -231,6 +231,10 @@ describe('過去のセッションの詳細', () => {
     'レビューの節は、完了してシナリオのあるセッションに関わった人にだけ出す',
     { meta: { criteria: ['sessions.history.detail.review-audience'] } },
     async () => {
+      const applicant = completedSession.participants.find(
+        ({ participantStatus }) => participantStatus === 'PENDING',
+      );
+      if (isNil(applicant)) throw new Error('承認待ちの参加者が要ります');
       for (const { viewerId, session } of [
         { viewerId: mockCreator.userId, session: cancelledSession },
         {
@@ -238,6 +242,7 @@ describe('過去のセッションの詳細', () => {
           session: { ...completedSession, scenarioId: null, scenario: null },
         },
         { viewerId: 'stranger', session: completedSession },
+        { viewerId: applicant.userId, session: completedSession },
         { viewerId: null, session: completedSession },
       ]) {
         vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
@@ -248,34 +253,40 @@ describe('過去のセッションの詳細', () => {
     },
   );
 
-  it('GM と PL のレビューだけをセッションに結び付け、作成しただけの人と観戦した人のレビューは結び付けない', async () => {
-    const participants = completedSession.participants.filter(
-      ({ participantStatus }) => participantStatus === 'CONFIRMED',
-    );
-    const player = participants.find(
-      ({ participantType }) => participantType === 'PLAYER',
-    );
-    if (isNil(player)) throw new Error('確定した PL が要ります');
-    const spectator = {
-      ...player,
-      userId: 'spectator',
-      participantType: 'SPECTATOR' as const,
-    };
-    vi.mocked(getSessionDetail).mockResolvedValue(
-      ok({ ...completedSession, participants: [...participants, spectator] }),
-    );
-    for (const [viewerId, sessionId] of [
-      [mockKeeper.userId, id],
-      [player.userId, id],
-      [mockCreator.userId, undefined],
-      [spectator.userId, undefined],
-    ] as const) {
-      vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
-      const own = await loadOwn();
-      expect(own).toMatchObject({ review: null });
-      expect(own).toHaveProperty('sessionId', sessionId);
-    }
-  });
+  it(
+    'GM と PL のレビューだけをセッションに結び付け、作成しただけの人と観戦した人のレビューは結び付けない',
+    {
+      meta: { criteria: ['sessions.history.detail.review-viewers'] },
+    },
+    async () => {
+      const participants = completedSession.participants.filter(
+        ({ participantStatus }) => participantStatus === 'CONFIRMED',
+      );
+      const player = participants.find(
+        ({ participantType }) => participantType === 'PLAYER',
+      );
+      if (isNil(player)) throw new Error('確定した PL が要ります');
+      const spectator = {
+        ...player,
+        userId: 'spectator',
+        participantType: 'SPECTATOR' as const,
+      };
+      vi.mocked(getSessionDetail).mockResolvedValue(
+        ok({ ...completedSession, participants: [...participants, spectator] }),
+      );
+      for (const [viewerId, sessionId] of [
+        [mockKeeper.userId, id],
+        [player.userId, id],
+        [mockCreator.userId, undefined],
+        [spectator.userId, undefined],
+      ] as const) {
+        vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
+        const own = await loadOwn();
+        expect(own).toMatchObject({ review: null });
+        expect(own).toHaveProperty('sessionId', sessionId);
+      }
+    },
+  );
 
   it('シナリオのレビュー集計に失敗した場合は取得元のエラーを返す', async () => {
     const error = new Error('レビューの取得に失敗しました');

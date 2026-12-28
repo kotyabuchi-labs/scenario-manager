@@ -641,10 +641,13 @@ describe('過去のセッションからのレビュー', () => {
   );
 
   it(
-    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる',
+    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる。やり直すと前の知らせは消え、また失敗しても1つだけ出る',
     {
       meta: {
-        criteria: ['sessions.history.error.review-delete'],
+        criteria: [
+          'sessions.history.error.review-delete',
+          'common.notice.retry-replaces#review-delete',
+        ],
         commonEvidence: ['session-review-delete-failed'],
       },
     },
@@ -660,6 +663,7 @@ describe('過去のセッションからのレビュー', () => {
         const response = hold(deleteReviewAction);
         await confirmDelete(user);
         expect(section().queryByRole('article')).toBeNull();
+        expect(screen.queryByText(/^レビューを削除でき/)).toBeNull();
         await response[outcome]();
         await waitFor(() => expect(ownReview()).toBeVisible());
         expect(
@@ -668,6 +672,7 @@ describe('過去のセッションからのレビュー', () => {
         const notice = await screen.findByText(message);
         expect(notice).toBeVisible();
         expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
+        expect(screen.getAllByText(/^レビューを削除でき/)).toHaveLength(1);
       }
     },
   );
