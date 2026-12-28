@@ -753,10 +753,12 @@ describe('登録のときのログイン切れ', () => {
 
       // もう一度切れても、同じ画面のままログインし直して登録できれば、残した入力は消える
       expireOnce();
-      await user.click(submit());
+      await user.type(textbox('シナリオ名'), '{Enter}');
       await user.click(await screen.findByRole('button', { name: 'あとで' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await waitFor(() => expect(submit()).toHaveFocus());
       await user.click(submit());
       await waitFor(() => expect(push).toHaveBeenCalled());
       expect(adapter.createScenario).toHaveBeenCalledTimes(1);

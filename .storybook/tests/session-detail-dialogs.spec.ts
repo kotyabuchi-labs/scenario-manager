@@ -223,11 +223,11 @@ test(
         name: 'リンクを追加',
         exact: true,
       });
-      await dialog
-        .getByRole('textbox', { name: /URL/ })
-        .fill('https://discord.gg/storybook');
+      const url = dialog.getByRole('textbox', { name: /URL/ });
+      await url.fill('https://discord.gg/storybook');
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await url.press('Enter');
       const submit = dialog.getByRole('button', { name: '追加', exact: true });
-      await submit.click();
       await closeLoginPrompt(page);
       await expect(submit).toBeFocused();
     });

@@ -685,10 +685,12 @@ describe('保存できないとき', () => {
 
       // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
       failViewerOnce('unauthenticated');
-      await user.click(save());
+      await user.type(textbox('シナリオ名'), '{Enter}');
       await user.click(await screen.findByRole('button', { name: 'あとで' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await waitFor(() => expect(save()).toHaveFocus());
       await user.click(save());
       await waitFor(() => expect(push).toHaveBeenCalled());
       expect(window.localStorage).toHaveLength(0);

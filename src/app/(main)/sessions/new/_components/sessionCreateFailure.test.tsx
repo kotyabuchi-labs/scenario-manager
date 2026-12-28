@@ -45,6 +45,11 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const [member] = mockUserSummaries;
 if (isNil(member)) throw new Error('招待する人がいません');
+const INPUT = {
+  ...filledSessionValues,
+  scheduleType: undefined,
+  scheduleCandidates: undefined,
+};
 const FAILED = 'セッションの作成に失敗しました';
 const created = ok({ gameSessionId: '01KD0000000000000000000001' });
 
@@ -86,6 +91,31 @@ const failures = [
   ],
 ] as const;
 
+it('応答が返るまで、ボタンを押しても入力欄で Enter を押しても、もう一度送らせない', async () => {
+  const response = Promise.withResolvers<typeof created>();
+  vi.mocked(createSession).mockReturnValue(response.promise as never);
+  const user = userEvent.setup();
+  render(
+    <JotaiProvider>
+      <SessionFormContainer
+        systems={mockSystems}
+        currentUserId="viewer"
+        creatorName="あかね"
+        defaultValues={INPUT}
+      />
+    </JotaiProvider>,
+  );
+  const title = screen.getByRole('textbox', { name: 'セッション名' });
+  await user.click(screen.getByRole('button', { name: 'セッションを作成' }));
+  const pending = await screen.findByRole('button', { name: /作成中\.\.\./ });
+  await user.click(pending);
+  await user.type(title, '{Enter}');
+  await act(async () => response.resolve(created));
+
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
+  expect(createSession).toHaveBeenCalledOnce();
+});
+
 it(
   '作成に失敗すると、入力と選んだ参加者・シナリオを保ったまま知らせて、もう一度作成できる。やり直すと前の知らせは消え、また失敗しても1つだけ出る',
   {
@@ -106,11 +136,7 @@ it(
             systems={mockSystems}
             currentUserId="viewer"
             creatorName="あかね"
-            defaultValues={{
-              ...filledSessionValues,
-              scheduleType: undefined,
-              scheduleCandidates: undefined,
-            }}
+            defaultValues={INPUT}
             initialScenario={scenarioFixture}
           />
         </JotaiProvider>,
