@@ -1,7 +1,7 @@
 # チャンネル構成テンプレート 要件定義書
 
 - 状態: 確定
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplates）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplates・ChannelTemplatesMobile・DialogsChannelTemplates、入口は Profile）
 - 関連する計画: なし
 
 ## 1. 目的
