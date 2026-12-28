@@ -41,6 +41,9 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/lib/supabase/client.ts'));
 }
 
+// アプリのルートレイアウトと同じ言語にする。文節での折り返し（globals.css）は日本語の文書でだけ働く
+if (typeof document !== 'undefined') document.documentElement.lang = 'ja';
+
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
   beforeEach: holdNotificationSummary,

@@ -2820,6 +2820,21 @@
           "reference": "e2e/ledger/contracts/session-schedule-stories.json"
         }
       ]
+    },
+    {
+      "base": "d556e4015695bd668081c362b278ed6c3ea6d4bc",
+      "policy": [
+        {
+          "deltaId": "a60bee3ce63b031bde35507c22d7981d3315afa97bc3efa2379dbdedc80c6d78",
+          "reason": "サービスについてのページの本文末尾の「シナリオを探す」は、上の「できること」の同じリンクと重なるため利用者の指摘で削除した。シナリオ一覧への入口は「できること」のカードに残る。",
+          "reference": "src/app/(main)/about/_components/AboutContent.test.tsx"
+        },
+        {
+          "deltaId": "b2101c92b6aa529dc8b1a364d35ecc19f32313727b5834b31a6048f9ee8881de",
+          "reason": "本文末尾の「シナリオを探す」を削除したので、その確認だけを外した。フィードバックへの移動は引き続き確かめる。",
+          "reference": "e2e/landing-guest.spec.ts"
+        }
+      ]
     }
   ]
 }

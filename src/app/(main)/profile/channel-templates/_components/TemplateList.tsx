@@ -47,10 +47,6 @@ export const TemplateList = ({
           <span className={styles.srOnly}>件</span>
         </Badge>
       </div>
-      <p className={`${styles.hint} ${styles.list_note}`}>
-        Discord
-        でセッション用のチャンネルを作るときに選ぶ構成。自分で作ったものは自分だけが使える。
-      </p>
 
       <h2 id="own-templates" className={styles.list_groupTitle}>
         自分のテンプレート
@@ -137,9 +133,6 @@ export const TemplateList = ({
           );
         })}
       </ul>
-      <p className={`${styles.hint} ${styles.list_note}`}>
-        既定のテンプレートは直せない。複製すると自分のテンプレートになる。
-      </p>
     </div>
   );
 };

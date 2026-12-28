@@ -47,7 +47,8 @@ export const toggleGroup = defineSlotRecipe({
           flexGrow: '1',
           flexShrink: '0',
           flexBasis: '0',
-          minW: '10',
+          // 等幅に割っても、文字の長い項目の左右の余白を px より狭くしない
+          minW: 'max',
           color: 'text.secondary',
           '&[data-state=on]': {
             bg: 'white',

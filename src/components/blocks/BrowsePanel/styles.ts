@@ -7,7 +7,7 @@ const desktopList = '@container (min-width: 1072px)';
 // 画像の sizes に使う定数は、下記のコンテナクエリと同じ 920px にそろえる。
 export const DETAIL_PANEL_MIN_WIDTH = '920px';
 
-// スマホでページ全体を占める面（一覧・詳細）は、地・線・角丸を外して余白を重ねない。
+// スマホでページ全体を占める面（一覧・詳細と、一覧に並べる列）は、地・線・角丸を外して余白を重ねない。
 // 同じファイル内の定数なので PandaCSS の静的抽出で追える。
 const phoneFlatSurface = {
   bg: 'transparent',
@@ -91,6 +91,21 @@ export const viewport = cva({
       },
       compact: { px: '0.5', pb: '3' },
     },
+  },
+});
+
+// 一覧と並べる列（layout="filter"）も、スマホでは一覧と同じく面を外して地に並べる。
+// 列と一覧を並べる格子の側に付ける。列をカードのまま重ねる画面（日程調整）では付けない
+export const flatColumnsOnPhone = css({
+  mdDown: {
+    '& > [data-browse-panel=filter]': {
+      ...phoneFlatSurface,
+      // 中でスクロールさせないと、重ねて出るスクロールバーの分の余白も付かない
+      '--scroll-area-overflow-y': 'visible',
+    },
+    // ScrollArea の外枠と、その中のスクロールする領域の余白
+    '& > [data-browse-panel=filter] > div, & > [data-browse-panel=filter] > div > div':
+      { px: '0', py: '0' },
   },
 });
 

@@ -24,7 +24,14 @@ export const SessionCardSkeleton = ({
       <DateBlock isLoading />
       <div className={styles.sessionCard_body}>
         <div className={styles.sessionCard_header}>
-          <Skeleton variant="circle" width="70%" height={22} withA11y={false} />
+          <div className={styles.sessionCard_chips}>
+            <Skeleton
+              variant="circle"
+              width={116}
+              height={22}
+              withA11y={false}
+            />
+          </div>
           <Skeleton variant="circle" width={52} height={22} withA11y={false} />
         </div>
         <Skeleton width="82%" height={20} withA11y={false} />

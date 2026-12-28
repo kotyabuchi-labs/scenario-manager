@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen } from '@phosphor-icons/react/ssr';
+import { BookOpen } from '@phosphor-icons/react/ssr';
 
 import { AboutFeatureCard } from './AboutFeatureCard';
 import {
@@ -66,7 +66,7 @@ export const AboutContent = ({ years }: AboutContentProps) => {
             >
               {contact.label}
             </h2>
-            <div className={styles.about_contact}>
+            <div className={styles.about_card}>
               <p>{ABOUT_FEEDBACK}</p>
               <LinkButton
                 href="/feedback"
@@ -90,7 +90,7 @@ export const AboutContent = ({ years }: AboutContentProps) => {
             >
               {policies.label}
             </h2>
-            <div className={styles.about_contact}>
+            <div className={styles.about_card}>
               <p>{ABOUT_POLICIES}</p>
               <div className={styles.about_policyLinks}>
                 <LinkButton
@@ -129,13 +129,6 @@ export const AboutContent = ({ years }: AboutContentProps) => {
               <p className={styles.about_rightsNote}>{ABOUT_RIGHTS_NOTE}</p>
             </div>
           </section>
-
-          <div>
-            <LinkButton href="/scenarios" size="lg">
-              シナリオを探す
-              <ArrowRight aria-hidden="true" />
-            </LinkButton>
-          </div>
         </article>
 
         <aside className={styles.about_toc}>

@@ -203,15 +203,6 @@ export const list_new = css({
   '@container two-pane-shell (min-width: 1072px)': { order: '1', mt: 'auto' },
 });
 
-/** 一覧だけを出す幅では、カードがすぐ見えるように省く */
-export const list_note = css({
-  display: 'none',
-  '@container two-pane-shell (min-width: 1072px)': {
-    display: 'block',
-    px: '1.5',
-  },
-});
-
 export const list_limit = css({
   px: '3.5',
   py: '3',

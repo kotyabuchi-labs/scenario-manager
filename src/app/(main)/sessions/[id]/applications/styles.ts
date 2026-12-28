@@ -1,20 +1,27 @@
-import { css } from '@/styled-system/css';
+import { flatColumnsOnPhone } from '@/components/blocks/BrowsePanel/styles';
+import { css, cx } from '@/styled-system/css';
 
 export const layoutContainer = css({
   containerType: 'inline-size',
   containerName: 'applications',
 });
 
-export const pageGrid = css({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gap: '5',
-  '@container applications (min-width: 1072px)': {
-    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
-    gridTemplateRows: 'minmax(0, 1fr)',
-    h: 'desktopContentHeight',
-  },
-});
+export const pageGrid = cx(
+  flatColumnsOnPhone,
+  css({
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: '5',
+    // 一覧と詳細の外枠（TwoPaneShell）を使わない画面なので、アプリ外枠に余白がない lg 未満だけ、面の周りに余白を取る。
+    p: '6',
+    lg: { p: '0' },
+    '@container applications (min-width: 1072px)': {
+      gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+      gridTemplateRows: 'minmax(0, 1fr)',
+      h: 'desktopContentHeight',
+    },
+  }),
+);
 
 export const sidePanel_stack = css({
   display: 'flex',

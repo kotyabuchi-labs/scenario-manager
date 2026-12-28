@@ -14,8 +14,10 @@ import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 const todoCards = [1, 2];
 const sessionCards = [1, 2, 3, 4];
 const scenarioCards = [1, 2, 3, 4];
-const calendarWeeks = [1, 2, 3, 4, 5, 6];
-const calendarDays = [1, 2, 3, 4, 5, 6, 7];
+// 曜日の行と6週分の日付に、カードの上下の余白を足した高さ
+const CALENDAR_HEIGHT = 262;
+// 見出しと、その横に並ぶ件数や補足は、同じ高さの角丸の帯にそろえる
+const HEADING_HEIGHT = 20;
 const activityRows = [1, 2, 3, 4];
 const activityFilters = [56, 92, 80];
 
@@ -39,7 +41,12 @@ export default function HomeLoading() {
             </div>
             <section className={calendarStyles.calendar_section}>
               <div className={calendarStyles.calendar_header}>
-                <Skeleton width={96} height={18} withA11y={false} />
+                <Skeleton
+                  width={96}
+                  height={HEADING_HEIGHT}
+                  variant="rectangle"
+                  withA11y={false}
+                />
                 <div className={panelStyles.actionSpacer} />
                 <Skeleton
                   width="var(--sizes-control-xs)"
@@ -54,45 +61,11 @@ export default function HomeLoading() {
                   withA11y={false}
                 />
               </div>
-              <Card padding="sm">
-                <table className={calendarStyles.calendar_table}>
-                  <thead>
-                    <tr>
-                      {calendarDays.map((day) => (
-                        <th
-                          key={day}
-                          scope="col"
-                          className={calendarStyles.calendar_weekday}
-                        >
-                          <Skeleton
-                            width="55%"
-                            height={12}
-                            className={styles.calendarSkeleton_weekday}
-                            withA11y={false}
-                          />
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {calendarWeeks.map((week) => (
-                      <tr key={week}>
-                        {calendarDays.map((day) => (
-                          <td key={day}>
-                            <div className={calendarStyles.calendar_day()}>
-                              <Skeleton
-                                width="45%"
-                                height={12}
-                                withA11y={false}
-                              />
-                            </div>
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Card>
+              <Skeleton
+                variant="rectangle"
+                height={CALENDAR_HEIGHT}
+                withA11y={false}
+              />
             </section>
             <section className={styles.sidebarSection}>
               <Skeleton width={64} height={18} withA11y={false} />
@@ -109,14 +82,24 @@ export default function HomeLoading() {
           <>
             <section className={styles.mainSection}>
               <header className={panelStyles.headingRow({ layout: 'filter' })}>
-                <Skeleton width={112} height={20} withA11y={false} />
                 <Skeleton
-                  width={36}
-                  height={18}
+                  width={112}
+                  height={HEADING_HEIGHT}
                   variant="rectangle"
                   withA11y={false}
                 />
-                <Skeleton width={144} height={14} withA11y={false} />
+                <Skeleton
+                  width={36}
+                  height={HEADING_HEIGHT}
+                  variant="rectangle"
+                  withA11y={false}
+                />
+                <Skeleton
+                  width={144}
+                  height={HEADING_HEIGHT}
+                  variant="rectangle"
+                  withA11y={false}
+                />
               </header>
               <ul className={todoGrid}>
                 {todoCards.map((card) => (
@@ -126,10 +109,15 @@ export default function HomeLoading() {
             </section>
             <section className={styles.mainSection}>
               <header className={panelStyles.headingRow({ layout: 'filter' })}>
-                <Skeleton width={192} height={20} withA11y={false} />
+                <Skeleton
+                  width={192}
+                  height={HEADING_HEIGHT}
+                  variant="rectangle"
+                  withA11y={false}
+                />
                 <Skeleton
                   width={36}
-                  height={18}
+                  height={HEADING_HEIGHT}
                   variant="rectangle"
                   withA11y={false}
                 />
@@ -143,7 +131,7 @@ export default function HomeLoading() {
                   />
                   <Skeleton
                     width={140}
-                    height="var(--sizes-control-md)"
+                    height="var(--sizes-control-sm)"
                     variant="rectangle"
                     withA11y={false}
                   />
@@ -159,7 +147,12 @@ export default function HomeLoading() {
             </section>
             <section className={styles.mainSection}>
               <header className={panelStyles.headingRow({ layout: 'filter' })}>
-                <Skeleton width={176} height={20} withA11y={false} />
+                <Skeleton
+                  width={176}
+                  height={HEADING_HEIGHT}
+                  variant="rectangle"
+                  withA11y={false}
+                />
                 <div className={panelStyles.actionSpacer} />
                 <Skeleton
                   width={120}
@@ -180,7 +173,12 @@ export default function HomeLoading() {
           <BrowsePanel>
             <div className={styles.activity_content}>
               <header className={panelStyles.headingRow({ layout: 'filter' })}>
-                <Skeleton width={176} height={20} withA11y={false} />
+                <Skeleton
+                  width={176}
+                  height={HEADING_HEIGHT}
+                  variant="rectangle"
+                  withA11y={false}
+                />
               </header>
               <div className={styles.activitySkeleton_filters}>
                 {activityFilters.map((width) => (

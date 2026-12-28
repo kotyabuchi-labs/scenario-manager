@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { CaretRight } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import * as styles from './styles';
@@ -31,6 +32,9 @@ export const AboutFeatureCard = ({
         <span id={`${id}-description`} className={styles.featureCard_text}>
           {text}
         </span>
+      </span>
+      <span className={styles.featureCard_arrow} aria-hidden="true">
+        <CaretRight />
       </span>
     </Link>
   );

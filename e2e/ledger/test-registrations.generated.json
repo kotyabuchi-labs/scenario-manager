@@ -56,15 +56,15 @@
     {
       "file": "e2e/landing-guest.spec.ts",
       "titlePath": [
-        "サービスについてのページから、フィードバックとシナリオ一覧へ移動できる"
+        "サービスについてのページから、フィードバックへ移動できる"
       ],
       "project": "chromium",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/landing-guest.spec.ts\",[\"サービスについてのページから、フィードバックとシナリオ一覧へ移動できる\"],0]",
+      "key": "[\"app\",\"chromium\",\"e2e/landing-guest.spec.ts\",[\"サービスについてのページから、フィードバックへ移動できる\"],0]",
       "profile": "app",
-      "fingerprint": "24c6d58b7e6b7d76158522705ed76947b14d641da1eeb59abb8f8201da2b329a",
+      "fingerprint": "1fc48cf96e5b27ac1d3196b9803a44990cfc05094039e4a8e2330f7576f53767",
       "serialGroup": null,
       "caseId": "about-page-links",
       "variant": "guest",
@@ -2958,15 +2958,15 @@
     {
       "file": "e2e/landing-guest.spec.ts",
       "titlePath": [
-        "サービスについてのページから、フィードバックとシナリオ一覧へ移動できる"
+        "サービスについてのページから、フィードバックへ移動できる"
       ],
       "project": "mobile-chrome",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/landing-guest.spec.ts\",[\"サービスについてのページから、フィードバックとシナリオ一覧へ移動できる\"],0]",
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/landing-guest.spec.ts\",[\"サービスについてのページから、フィードバックへ移動できる\"],0]",
       "profile": "app",
-      "fingerprint": "24c6d58b7e6b7d76158522705ed76947b14d641da1eeb59abb8f8201da2b329a",
+      "fingerprint": "1fc48cf96e5b27ac1d3196b9803a44990cfc05094039e4a8e2330f7576f53767",
       "serialGroup": null,
       "caseId": "about-page-links",
       "variant": "guest",

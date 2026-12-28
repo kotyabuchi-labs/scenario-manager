@@ -27,6 +27,20 @@ html {
 /* ルートレイアウトと Storybook preview から読み込み、全画面のスクロール領域に適用する。 */
 @layer base {
   /*
+   * 日本語を文節の途中で折り返さない。Chromium 系だけが対応し、ほかのブラウザーでは従来の折り返しのまま。
+   * 1つの文節が枠より長いときは、はみ出させずに途中で折り返す。
+   */
+  body {
+    word-break: auto-phrase;
+    overflow-wrap: break-word;
+  }
+
+  /* 入力中に行の切れ目が動かないようにする */
+  :is(input, textarea, [contenteditable]) {
+    word-break: normal;
+  }
+
+  /*
    * つまみは、スクロールする領域にマウスが乗っているか、中にフォーカスがあるときだけ見せる。
    * :hover・:focus-within は祖先にも付くので、内側の領域に乗るとページ全体のつまみも出る。
    */
