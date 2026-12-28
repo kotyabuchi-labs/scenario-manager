@@ -1,6 +1,10 @@
 /** シナリオの画像を置くキーの先頭 */
 export const SCENARIO_IMAGE_PREFIX = 'scenarios/';
 
+/** シナリオの画像を保存できなかったときの文言。サーバーの応答と、応答を読めなかった画面の両方で使う。 */
+export const SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE =
+  '画像のアップロードに失敗しました';
+
 /**
  * シナリオの画像を配信する URL の先頭（末尾の / は無し）。next.config.ts の許可リストでも使う。
  * 許可リストはビルド時に決まるので、R2_PUBLIC_URL を変えるときはビルドと実行の両方に同じ値を渡す。
