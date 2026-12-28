@@ -41,7 +41,7 @@ const CHECK_VIOLATION = '23514';
 const INVALID_INTEGER = '22P02';
 
 const minute = (value: number) =>
-  `2026-06-01T00:${String(value).padStart(2, '0')}:00`;
+  `2026-06-01T00:${String(value).padStart(2, '0')}:00+00:00`;
 
 /** 2件のシナリオに、レビューと動画がある状態。 */
 const SEEDS: ScenarioSeed[] = [
