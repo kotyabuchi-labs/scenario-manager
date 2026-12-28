@@ -2735,6 +2735,31 @@
           "reference": "e2e/ledger/contracts/home-load-errors.json#surface:d614dadc9207947b7e3a0b89813688d4d39eb447635749daf22eb347bb146b74"
         }
       ]
+    },
+    {
+      "base": "521dd1ad451307a05a8f128e91da433af570140f",
+      "policy": [
+        {
+          "deltaId": "752338d062f271efe8f4bcc08a2b13d30c6b53b814f203c1a28959cd0c9c8462",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "9b274542ad7aa81bbcbe743a99d57a1beed884e730dc193965820f271ca4fe7c",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:c79c1785e8d922a50464ad1fb5099eedda0497c2b09c42df2663a1fb7e666ad0"
+        },
+        {
+          "deltaId": "db6d7738618a87201083f9e6d9a63ef367f23664c55cd9e18f759c4a1af63bb7",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:d985b9cbc8a08f2b94f027f933c1aec3acd92c8c24ffdf8961b4aef3b9650bd3"
+        },
+        {
+          "deltaId": "e4c8e6b06c225f204a40523035e6073f2b17fd633898caccd2b3214937fd6e51",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:48de5d47b611641efc1c084aba811ec26b8b1275bab9f677c3ce1469dd748e16"
+        }
+      ]
     }
   ]
 }

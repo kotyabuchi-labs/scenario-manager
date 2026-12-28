@@ -304,25 +304,32 @@ describe('通知を確認できないとき', () => {
     },
   );
 
-  it('再試行の結果を待つ間も、通知が無いとは表示せず、ボタンをもう一度押せない', async () => {
-    const { user, panel } = await failInitialLoadAndOpen();
-    const pending = Promise.withResolvers<Response>();
-    fetchSummary.mockReturnValueOnce(pending.promise);
+  it(
+    '再試行の結果を待つ間は「再取得中...」と出し、通知が無いとは表示せず、ボタンをもう一度押せない',
+    { meta: { criteria: ['common.notice.retry-label#notification-bell'] } },
+    async () => {
+      const { user, panel } = await failInitialLoadAndOpen();
+      const pending = Promise.withResolvers<Response>();
+      fetchSummary.mockReturnValueOnce(pending.promise);
 
-    await user.click(within(panel).getByRole('button', { name: '再試行' }));
+      await user.click(within(panel).getByRole('button', { name: '再試行' }));
 
-    // 待つ間は、共通のボタンが読み込み中の印の名前を前に足す
-    const retry = await within(panel).findByRole('button', { name: /再試行$/ });
-    expect(retry).toHaveAttribute('aria-disabled', 'true');
-    expect(retry).toHaveFocus();
-    expect(within(panel).queryByText('新しい通知はありません')).toBeNull();
-    await user.click(retry);
-    expect(fetchSummary).toHaveBeenCalledTimes(2);
+      const retry = await within(panel).findByRole('button', {
+        name: /再取得中\.\.\.$/,
+      });
+      expect(retry).toHaveTextContent('再取得中...');
+      expect(retry).toHaveAttribute('aria-disabled', 'true');
+      expect(retry).toHaveFocus();
+      expect(within(panel).queryByText('新しい通知はありません')).toBeNull();
+      await user.click(retry);
+      expect(fetchSummary).toHaveBeenCalledTimes(2);
 
-    await act(async () => pending.resolve(await failed()));
-    expect(
-      await within(panel).findByText('通知を確認できませんでした'),
-    ).toBeInTheDocument();
-    expect(retry).toHaveFocus();
-  });
+      await act(async () => pending.resolve(await failed()));
+      expect(
+        await within(panel).findByText('通知を確認できませんでした'),
+      ).toBeInTheDocument();
+      expect(retry).toHaveFocus();
+      expect(retry).toHaveAccessibleName('再試行');
+    },
+  );
 });
