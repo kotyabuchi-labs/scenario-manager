@@ -1,6 +1,7 @@
 import { OverwriteType } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
+import { fromEpochMs } from '@/lib/dateTime';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
@@ -319,7 +320,7 @@ const SNOWFLAKE_TIMESTAMP_SHIFT = BigInt(22);
 const SNOWFLAKE_PATTERN = /^\d{1,20}$/;
 /** Discord の ID（Snowflake）から作成日時を取り出す（数字のみの ID を渡す） */
 export const snowflakeToDate = (id: string): Date =>
-  new Date(
+  fromEpochMs(
     Number((BigInt(id) >> SNOWFLAKE_TIMESTAMP_SHIFT) + DISCORD_EPOCH_MS),
   );
 

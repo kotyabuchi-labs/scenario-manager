@@ -9,7 +9,7 @@ import {
   splitFixtureUsers,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { withUtcOffsetFallback } from '@/lib/dateTime';
 
 const RPC = 'rpc:record_current_user_login';
 const OLD_LOGIN = '2026-01-01T00:00:00';

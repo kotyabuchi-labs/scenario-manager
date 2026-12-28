@@ -7,6 +7,7 @@ import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { parseCalendarDate } from '@/lib/dateTime';
 
 type MiniCalendarProps = {
   /** 表示する月（YYYY-MM） */
@@ -42,7 +43,7 @@ export const MiniCalendar = ({
   const monthHeadingId = useId();
 
   // 渡された年月を UTC 上の暦として扱い、閲覧者のタイムゾーンに依存させない。
-  const monthStart = new Date(`${month}-01T00:00:00Z`);
+  const monthStart = parseCalendarDate(`${month}-01`);
   const year = monthStart.getUTCFullYear();
   const monthIndex = monthStart.getUTCMonth();
   const leadingDays =
@@ -50,11 +51,9 @@ export const MiniCalendar = ({
   const markedDateSet = new Set(markedDates);
   const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, week) => {
     const firstDateInWeek = 1 - leadingDays + week * DAYS_PER_WEEK;
-    return DAY_LABELS.map((_, day) => {
-      const date = new Date(monthStart);
-      date.setUTCDate(firstDateInWeek + day);
-      return date;
-    });
+    return DAY_LABELS.map(
+      (_, day) => new Date(Date.UTC(year, monthIndex, firstDateInWeek + day)),
+    );
   });
 
   return (

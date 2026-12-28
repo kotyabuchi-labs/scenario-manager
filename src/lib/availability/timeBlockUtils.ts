@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
+
 const THIRTY_MINUTES_MS = 30 * 60 * 1000;
 
 type TimeBlockLike = {
@@ -9,7 +11,7 @@ type TimeBlockLike = {
 
 type NormalizeMode = 'floor' | 'ceil' | 'round';
 
-const parseTime = (value: string): number => new Date(value).getTime();
+const parseTime = (value: string): number => parseTimestamp(value).getTime();
 
 export const THIRTY_MINUTES_MINUTES = 30;
 
@@ -35,7 +37,7 @@ export const normalizeToThirtyMinutes = (
         ? Math.ceil(divided)
         : Math.round(divided);
 
-  return new Date(rounded * THIRTY_MINUTES_MS).toISOString();
+  return fromEpochMs(rounded * THIRTY_MINUTES_MS).toISOString();
 };
 
 export const isSameTimeBlock = (a: TimeBlockLike, b: TimeBlockLike): boolean =>

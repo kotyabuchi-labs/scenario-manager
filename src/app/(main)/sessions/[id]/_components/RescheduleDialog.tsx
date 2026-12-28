@@ -25,6 +25,7 @@ import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { parseTimestamp } from '@/lib/dateTime';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 import {
   formatSessionSchedule,
@@ -98,7 +99,7 @@ export const RescheduleDialog = ({
 
   const now = Date.now();
   const [startedBlocks, upcomingBlocks] = partition(
-    ({ startAt }) => Date.parse(startAt) <= now,
+    ({ startAt }) => parseTimestamp(startAt).getTime() <= now,
     timeBlocks,
   );
   const hasStarted = startedBlocks.length > 0;

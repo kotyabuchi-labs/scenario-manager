@@ -1,0 +1,33 @@
+language js
+
+// 日時を new Date(値)・Date.parse・z.coerce.date()・date-fns の parse 系で直接読むのを検出する。
+// 時差の無い文字列は実行した環境の時刻として読まれ、UTC で動く本番でだけ 9 時間ずれる。
+// Grit は値の型を見分けられないので、数値や Date を渡す書き方も同じく止める（ミリ秒は fromEpochMs で日時にする）。
+// 必ず数値を渡す new Date(Date.UTC(…)) だけは許す。
+// 読み取りの関数を置く src/lib/dateTime.ts と、テスト・Story・モックは対象外（biome.json の overrides）。
+or {
+  `new Date($a)` where {
+    $a <: not or {
+      .,
+      `Date.UTC($...)`
+    }
+  },
+  `new Date($a, $b, $...)`,
+  `new $_.Date($...)`,
+  `Date.parse`,
+  `$_.Date.parse`,
+  `$_.coerce.date`,
+  `$_.parseISO`,
+  `$_.parseJSON`,
+  or {
+    JsShorthandNamedImportSpecifier(),
+    JsNamedImportSpecifier()
+  } as $name where {
+    $name <: r"^(?:parseISO|parseJSON|parse|TZDate|TZDateMini)(?:\s+as\s.*)?$",
+    $name <: within JsImportNamedClause() as $clause where {
+      $clause <: r"(?s).*['\"]@?date-fns(?:/[^'\"]*)?['\"]$"
+    }
+  }
+} as $match where {
+  register_diagnostic(span=$match, message="日時をここで直接読まないでください。時差の無い日時の文字列は実行した環境の時刻として読まれ、手元（日本時間）では正しく見えても、UTC で動く本番で9時間ずれます。src/lib/dateTime.ts の関数に置き換えてください: DB・API の日時は parseTimestamp、入力欄の日時（日本時間）は parseJstInput、日付だけ（YYYY-MM-DD）は parseCalendarDate、ミリ秒の計算結果は fromEpochMs", severity="error")
+}

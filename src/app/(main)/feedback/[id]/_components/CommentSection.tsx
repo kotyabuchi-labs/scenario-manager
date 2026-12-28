@@ -21,9 +21,9 @@ import { Textarea } from '@/components/elements/textarea';
 import { useAuth } from '@/context';
 import { Roles } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { parseTimestamp } from '@/lib/dateTime';
 import { formatCompactDateJst } from '@/lib/formatters';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 
 import type { CommentWithUser } from '../../interface';
 
@@ -51,7 +51,8 @@ export const CommentSection = ({
   const hasLoadError = isNil(comments);
   const sortedComments = (comments ?? []).toSorted(
     (first, second) =>
-      Date.parse(first.createdAt) - Date.parse(second.createdAt),
+      parseTimestamp(first.createdAt).getTime() -
+      parseTimestamp(second.createdAt).getTime(),
   );
   // 端末の時計がずれていても送ったコメントが最後に出るよう、並べたあとに足す
   const [displayedComments, addOptimisticComment] = useOptimistic(
@@ -168,9 +169,7 @@ export const CommentSection = ({
                         className={styles.commentCard_date}
                         dateTime={comment.createdAt}
                       >
-                        {formatCompactDateJst(
-                          withUtcOffsetFallback(comment.createdAt),
-                        )}
+                        {formatCompactDateJst(comment.createdAt)}
                       </time>
                     </div>
                     <p className={styles.commentCard_content}>

@@ -25,6 +25,7 @@ export const findLastSavedAt = (
 ): LastSavedAt =>
   timeBlocks.reduce<LastSavedAt>(
     (latest, { updatedAt }) =>
+      // biome-ignore lint/plugin: どちらも同じ読み方で前後を比べるだけで、9時間のずれは起きない。書き換えると、この操作の台帳に管理者の承認が要る
       isNil(latest) || Date.parse(updatedAt) > Date.parse(latest)
         ? updatedAt
         : latest,

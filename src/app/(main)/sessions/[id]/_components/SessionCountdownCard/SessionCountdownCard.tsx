@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { millisecondsInDay } from 'date-fns/constants';
 import { isNil } from 'ramda';
 
 import { isEndedPhase } from '../../../sessionPhase';
@@ -12,6 +11,7 @@ import {
   ParticipantTypes,
   SessionPhases,
 } from '@/db/enum';
+import { countCalendarDays } from '@/lib/dateTime';
 import { formatSessionDateLong } from '@/lib/sessionSchedule';
 
 import type { SessionScheduleRow } from '@/lib/sessionSchedule';
@@ -49,7 +49,7 @@ export const SessionCountdownCard = ({
 
   const daysUntil = isNil(schedule)
     ? null
-    : (Date.parse(schedule.date) - Date.parse(today)) / millisecondsInDay;
+    : countCalendarDays(today, schedule.date);
   const confirmedPlayers =
     userRole === 'manager'
       ? participants.filter(

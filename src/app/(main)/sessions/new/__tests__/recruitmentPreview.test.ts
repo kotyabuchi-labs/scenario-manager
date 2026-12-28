@@ -1,12 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { filledSessionValues } from '../__mocks__/sessionFormMocks';
 import { scenarioFixture } from '../_components/ScenarioSelectSection/fixtures';
 import { toRecruitmentPreview } from '../recruitmentPreview';
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 describe('toRecruitmentPreview', () => {
   it('作成者がGMのときはGM決定済みの募集カードの値を作る', () => {
@@ -126,11 +122,7 @@ describe('toRecruitmentPreview', () => {
   });
 
   // UTC の端末で時差の無い値をそのまま読むと、夜の開始が翌日の日付になる。
-  it.each([
-    'UTC',
-    'Asia/Tokyo',
-  ])('入力した開始日を、端末のタイムゾーン（%s）によらず日本時間の日付で出す', (timeZone) => {
-    vi.stubEnv('TZ', timeZone);
+  it('入力した開始日を、端末のタイムゾーンによらず日本時間の日付で出す', () => {
     const previewDate = (
       schedule: Pick<
         Parameters<typeof toRecruitmentPreview>[0],

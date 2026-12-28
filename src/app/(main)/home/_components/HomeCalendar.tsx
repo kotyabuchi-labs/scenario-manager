@@ -7,6 +7,7 @@ import * as styles from '../styles';
 import { SectionLoadError } from './SectionLoadError';
 
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
+import { parseCalendarDate } from '@/lib/dateTime';
 
 type HomeCalendarProps = {
   today: string;
@@ -29,7 +30,7 @@ export const HomeCalendar = ({ today, markedDates }: HomeCalendarProps) => {
     );
   }
 
-  const month = new Date(`${today}T00:00:00Z`);
+  const month = parseCalendarDate(today);
   month.setUTCMonth(month.getUTCMonth() + monthOffset, 1);
 
   return (

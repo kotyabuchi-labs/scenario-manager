@@ -17,12 +17,12 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
+import { parseTimestamp, withUtcOffsetFallback } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import {
   formatSessionDateLong,
   getFirstSessionSchedule,
   getNewlyConfirmedTimeBlocks,
-  withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import {
@@ -327,7 +327,8 @@ export const buildSessionTimeline = (
   return events
     .map((event) => ({ ...event, date: withUtcOffsetFallback(event.date) }))
     .sort((a, b) => {
-      const byDate = Date.parse(b.date) - Date.parse(a.date);
+      const byDate =
+        parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime();
       if (byDate !== 0) return byDate;
 
       // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。

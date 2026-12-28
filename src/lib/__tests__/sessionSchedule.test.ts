@@ -5,7 +5,6 @@ import {
   formatSessionDateLong,
   formatSessionTime,
   getConfirmedTimeBlocks,
-  getTokyoDayStart,
   toSessionSchedule,
 } from '../sessionSchedule';
 
@@ -53,9 +52,6 @@ describe('セッション日程表示', () => {
       { date: '2024-12-07', startTime: null, endTime: null, endDate: null },
     ]);
     expect(toSessionSchedule([], '2024-02-30')).toEqual([]);
-  });
-  it('日本時間の日付が始まる瞬間を UTC で返す', () => {
-    expect(getTokyoDayStart('2027-01-01')).toBe('2026-12-31T15:00:00.000Z');
   });
   it('JSTに変換した日付を月日と曜日で表示する', () => {
     const [row] = toSessionSchedule([], '2024-12-06T16:00:00Z');

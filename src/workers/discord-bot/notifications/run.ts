@@ -30,6 +30,7 @@ import {
   releaseNotifications,
 } from './repository';
 
+import { fromEpochMs } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { ok } from '@/types/result';
 
@@ -80,8 +81,11 @@ const collectJobs = async (
 ): Promise<NotificationJob[]> => {
   const [guilds, scenarios, blocks, adjusting] = await Promise.all([
     fetchNotifyGuilds(env),
-    fetchRecentScenarios(env, new Date(now.getTime() - NEW_SCENARIO_WINDOW_MS)),
-    fetchUpcomingScheduleBlocks(env, now, new Date(now.getTime() + DAY_MS)),
+    fetchRecentScenarios(
+      env,
+      fromEpochMs(now.getTime() - NEW_SCENARIO_WINDOW_MS),
+    ),
+    fetchUpcomingScheduleBlocks(env, now, fromEpochMs(now.getTime() + DAY_MS)),
     // リマインドにしか使わないので、送る時間帯だけ取得する
     isReminderTime(now) ? fetchAdjustingSessions(env) : ok<SessionRow[]>([]),
   ]);
