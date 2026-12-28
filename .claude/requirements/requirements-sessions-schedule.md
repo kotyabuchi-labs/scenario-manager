@@ -220,7 +220,7 @@
 - id: sessions.schedule.confirm.start-notice
   kind: behavior
   status: active
-  statement: 日程が確定済みのセッションでは、確定した参加者（観戦者を含む）に、日程の開始まで24時間以内になったときと1時間以内になったときの1回ずつ、開始の日時とセッションへのリンクが入った Discord の DM が届く
+  statement: 日程が確定済みのセッションでは、確定した参加者（観戦者を含む）に、確定した日程ごとに、開始の24時間前から1時間前までのあいだと、最後の1時間のあいだに1通ずつ（日程を確定し直すと数え直す）、開始の日時とセッションへのリンクが入った Discord の DM が届く
 - id: sessions.schedule.confirm.calendar-count
   kind: behavior
   status: active
