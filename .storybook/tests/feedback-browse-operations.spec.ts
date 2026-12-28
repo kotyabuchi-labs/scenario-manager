@@ -41,11 +41,11 @@ const turnOnMineOnly = async (scope: Locator) => {
   ).toBeChecked();
 };
 
-/** 一覧の検索欄の右に出る件数（aria-live）。 */
+/** 一覧の見出しの右に出る件数の読み上げ（aria-live）。 */
 const listCount = (page: Page) =>
   page
-    .getByRole('searchbox', { name: 'フィードバックを検索', exact: true })
-    .locator('xpath=..')
+    .getByRole('main')
+    .locator('[aria-live="polite"]')
     .getByText(/^\d+件$/);
 
 test(
@@ -94,7 +94,7 @@ test(
       );
     });
 
-    await test.step('検索欄の虫眼鏡を押すと入力欄へフォーカスが移り、入力で一覧が絞られる', async () => {
+    await test.step('検索欄の虫眼鏡を押すと入力欄へフォーカスが移り、Enter で一覧が絞られる', async () => {
       const search = page.getByRole('searchbox', {
         name: 'フィードバックを検索',
         exact: true,
@@ -102,9 +102,17 @@ test(
       await search.locator('xpath=..').click({ position: { x: 8, y: 8 } });
       await expect(search).toBeFocused();
       await search.fill('ダークモード');
+      await search.press('Enter');
       await expect(listCount(page)).toHaveText('1件');
       await expect(cards).toHaveCount(1);
-      await search.fill('');
+      // 「×」は文字を消すだけで、Enter を押すまで一覧は変わらない
+      await page
+        .getByRole('button', { name: '検索欄をクリア', exact: true })
+        .click();
+      await expect(search).toHaveValue('');
+      await expect(search).toBeFocused();
+      await expect(listCount(page)).toHaveText('1件');
+      await search.press('Enter');
       await expect(listCount(page)).toHaveText('5件');
     });
 

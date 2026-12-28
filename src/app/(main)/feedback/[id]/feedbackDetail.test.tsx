@@ -338,7 +338,7 @@ describe('詳細の表示', () => {
       await user.click(panel.getByRole('checkbox', { name: /^完了/ }));
       await user.click(panel.getByRole('checkbox', { name: /^新規/ }));
       await user.click(panel.getByRole('switch', { name: '自分の投稿だけ' }));
-      await user.type(search(), 'タグ');
+      await user.type(search(), 'タグ{Enter}');
       await user.click(screen.getByRole('radio', { name: '新着順' }));
       await waitForNarrowed();
       await openWrittenUrl();

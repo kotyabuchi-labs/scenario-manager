@@ -7,10 +7,12 @@ import { filterByCategory } from '../../filterByCategory';
 import { searchParamsParsers } from '../../searchParams';
 import { notificationsGrid, notificationsShell } from '../../styles';
 import { NotificationCategories } from '../NotificationCategories';
+import { NotificationCategoryChecks } from '../NotificationCategoryChecks';
 import { NotificationList } from '../NotificationList';
 import { NotificationsEmpty } from '../NotificationsEmpty';
 import { NotificationViewFilter } from '../NotificationViewFilter';
 import * as styles from './styles';
+import { useLeavingRows } from './useLeavingRows';
 import { useNotificationRead } from './useNotificationRead';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
@@ -25,7 +27,7 @@ type NotificationsContentProps = {
 };
 
 /**
- * 通知の画面の本体。左に種類ごとの件数、右に日ごとの一覧を出す。
+ * 通知の画面の本体。左に種類ごとの件数、右に日ごとの一覧を出す。左の列を並べない幅では、種類を一覧の上のチェックボックスで選ぶ。
  * 種類と「未読だけ / すべて」は URL に持ち（list.filter-in-url）、読み込んだ通知をこの場で絞り込む。
  */
 export const NotificationsContent = ({
@@ -47,7 +49,13 @@ export const NotificationsContent = ({
 
   const inCategory = filterByCategory(current, category);
   const unread = inCategory.filter(({ is_read }) => !is_read);
-  const shown = view === 'unread' ? unread : inCategory;
+  // 種類を1つも選んでいないときは unread が空なので、押しても何も既読にならない
+  const markReadCategory = category === 'none' ? 'all' : category;
+  const filterKey = `${category}-${view}`;
+  const { rows, leavingIds } = useLeavingRows(
+    view === 'unread' ? unread : inCategory,
+    filterKey,
+  );
 
   const handleShowAll = () => {
     setParams({ view: 'all' });
@@ -82,24 +90,35 @@ export const NotificationsContent = ({
               </div>
               <MarkAllReadButton
                 hasUnread={unread.length > 0}
-                onClick={() => markAllRead(category, unread)}
+                onClick={() => markAllRead(markReadCategory, unread)}
               />
               <NotificationViewFilter
                 value={view}
                 onChange={(next) => setParams({ view: next })}
               />
             </div>
-            {shown.length > 0 ? (
+            <NotificationCategoryChecks
+              notifications={current}
+              selected={category}
+              onSelect={(next) => setParams({ category: next })}
+            />
+            {rows.length > 0 ? (
               // 絞り込みを変えたら、「もっと見る」で広げた件数を最初に戻す
               <NotificationList
-                key={`${category}-${view}`}
-                notifications={shown}
+                key={filterKey}
+                notifications={rows}
+                leavingIds={leavingIds}
                 now={now}
                 onOpen={markOneRead}
               />
             ) : (
-              <NotificationsEmpty view={view} onShowAll={handleShowAll} />
+              <NotificationsEmpty
+                view={view}
+                isCategorySelected={category !== 'none'}
+                onShowAll={handleShowAll}
+              />
             )}
+            <p className={styles.main_note}>通知は届いてから半年で消えます</p>
           </div>
         </BrowsePanel>
       </div>

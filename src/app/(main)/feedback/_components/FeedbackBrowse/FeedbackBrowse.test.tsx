@@ -150,7 +150,7 @@ describe('FeedbackBrowse', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('検索の待機中と再取得中は表示済みのカードを保持する', async () => {
+  it('検索を確定するまで一覧を変えず、再取得中は表示済みのカードを保持する', async () => {
     vi.mocked(usePathname).mockReturnValue('/feedback');
     const request = Promise.withResolvers<Response>();
     const fetcher = vi
@@ -178,10 +178,12 @@ describe('FeedbackBrowse', () => {
     );
 
     const card = await screen.findByRole('article');
-    fireEvent.change(
-      screen.getByRole('searchbox', { name: 'フィードバックを検索' }),
-      { target: { value: 'タグ検索' } },
-    );
+    const searchBox = screen.getByRole('searchbox', {
+      name: 'フィードバックを検索',
+    });
+    fireEvent.change(searchBox, { target: { value: 'タグ検索' } });
+    expect(card.parentElement).toHaveAttribute('aria-busy', 'false');
+    fireEvent.submit(searchBox);
     expect(card.parentElement).toHaveAttribute('aria-busy', 'true');
 
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));

@@ -88,7 +88,7 @@ GM（募集したセッションの作成者）:
 1. 申請が承認されると、ベルに未読の件数が出る
    - 日程が調整中の卓なら、承認とスケジュールの提出の依頼を兼ねた通知が1件だけ届く
 2. 通知を押すと、セッション詳細（調整中ならスケジュールの提出の画面）に移る
-3. 通知の画面は、最初は未読の通知だけを出す。種類（すべて / セッション / フィードバック）と「未読だけ / すべて」で絞り込み、「すべて既読にする」でまとめて既読にする
+3. 通知の画面は、最初は未読の通知だけを出す。種類（すべて / セッション / フィードバック。スマホではセッションとフィードバックのチェックボックス）と「未読だけ / すべて」で絞り込み、「すべて既読にする」でまとめて既読にする
 
 フィードバックの投稿者:
 
@@ -163,6 +163,14 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 種類で「セッション」を選ぶと、セッションの通知だけが表示され、フィードバックの通知は表示されない
+- id: notifications.list.filter-category-checks
+  kind: behavior
+  status: active
+  statement: 種類の列を並べられない狭い画面では、「セッション」と「フィードバック」のチェックボックスが両方チェックされた状態で表示され、「フィードバック」のチェックを外すと、セッションの通知だけが表示される
+- id: notifications.list.filter-category-none
+  kind: behavior
+  status: active
+  statement: 種類のチェックをすべて外すと、通知は1件も表示されず、「通知の種類が選ばれていません」と表示される
 - id: notifications.list.default-unread
   kind: behavior
   status: active
@@ -203,6 +211,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 移る先のある未読の通知の行を押すと、その通知は既読として表示される
+- id: notifications.list.leave-by-closing
+  kind: behavior
+  status: active
+  statement: 「未読だけ」を選んだ一覧で通知が既読になると、その行は上へ閉じながら消え、下の行が続いて上がる。動きを減らす設定の端末では、動きを付けずに消える
 - id: notifications.list.open-marks-read-persists
   kind: behavior
   status: active
@@ -308,8 +320,12 @@ GM（募集したセッションの作成者）:
   statement: 参加を申請した人が退会したあとの、参加申請が届いた通知は、1行目に「退会したユーザーが「夜明けのない図書館」に参加を申請しました」と表示される
 - id: notifications.display.unread-label
   kind: behavior
-  status: active
+  status: retired
   statement: 未読の通知の行には「未読」の文字が表示され、既読の行には表示されない
+- id: notifications.display.unread-dot
+  kind: behavior
+  status: active
+  statement: 未読の通知の行の右上には、時刻の右に未読の印（点）が表示され、「未読」と読み上げられる。既読の行には印が無く、読み上げられない
 - id: notifications.link.application-received
   kind: behavior
   status: active
@@ -768,6 +784,18 @@ GM（募集したセッションの作成者）:
   status: accepted
   decision: 通知の画面は、最初は「未読だけ」を選んだ状態で開く。読み終えた通知は「すべて」で見る
   reason: 2026-12-12 に利用者が決めた。通知の画面は新しい動きを確かめに来る場所なので、読み終えた通知を最初から並べない
+- id: notifications.decision.category-checks-on-narrow
+  status: accepted
+  decision: 種類の列を並べられない狭い画面では、列の代わりに、一覧の上にチェックボックスを1行で出す。最初はすべてにチェックを入れる
+  reason: 2026-12-29 に利用者が決めた。列をそのまま上に積むと、一覧が画面の下へ押し出される
+- id: notifications.decision.page-note-retention-only
+  status: accepted
+  decision: 通知の画面の説明は、半年で消えることだけを一覧の下に書く。既読になる・画面へ移る・最初は未読だけ、は書かない
+  reason: 2026-12-29 に利用者が決めた。操作すれば分かることは説明しない。消えることだけは、画面を見ても分からない
+- id: notifications.decision.unread-dot
+  status: accepted
+  decision: 未読は、行の右上の時刻の右に点だけで示す。「未読」の文字は画面に出さず、読み上げにだけ残す
+  reason: 2026-12-29 に利用者が決めた。題名の太さでも見分けられるので、行ごとに文字を繰り返さない
 - id: notifications.decision.mobile-bell-to-list
   status: accepted
   decision: スマホではベルを押してもパネルを出さず、通知の画面に移る

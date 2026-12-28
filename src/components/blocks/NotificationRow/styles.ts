@@ -55,7 +55,9 @@ export const notificationRow_icon = cva({
 // 中の行を親の grid に直接並べる（アイコンを上2行の中央に置くため）
 export const notificationRow_body = css({
   display: 'contents',
-  '& > *': { gridColumn: '2', minW: '0' },
+  '& > *': { gridColumn: '[2 / -1]', minW: '0' },
+  // 種類の行だけは、右の列に時刻が入る
+  '& > :first-child': { gridColumn: '2' },
 });
 
 export const notificationRow_kind = cva({
@@ -92,12 +94,12 @@ export const notificationRow_detail = cva({
   },
 });
 
+// 右上に、時刻と未読の点を横に並べる。1行目からは右端まで使う
 export const notificationRow_meta = css({
   gridColumn: '3',
-  gridRow: '1 / span 2',
+  gridRow: '1',
   display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-end',
+  alignItems: 'center',
   gap: '1.5',
 });
 
@@ -108,22 +110,28 @@ export const notificationRow_time = cva({
   },
 });
 
-export const notificationRow_unread = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '1.5',
-    fontWeight: 'semibold',
-    color: 'text.title',
-  },
-  variants: {
-    density: { regular: { fontSize: 'xs' }, compact: { fontSize: 'xs-minus' } },
-  },
-});
-
-export const notificationRow_unreadDot = css({
+export const notificationRow_unread = css({
   w: '2',
   h: '2',
   rounded: 'full',
   bg: 'primary.default',
+});
+
+export const notificationRow_srOnly = css({ srOnly: true });
+
+// 消えるときは、下から上へ高さを縮めて閉じる。時間は useLeavingRows の LEAVE_DURATION_MS とそろえる
+export const notificationRow_item = cva({
+  variants: {
+    isLeaving: {
+      true: {
+        display: 'grid',
+        overflow: 'hidden',
+        animationName: 'collapseUp',
+        animationDuration: 'slow',
+        animationTimingFunction: 'ease-out',
+        animationFillMode: 'forwards',
+        _motionReduce: { display: 'none' },
+      },
+    },
+  },
 });

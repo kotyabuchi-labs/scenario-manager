@@ -277,17 +277,17 @@ describe('通知の行の文言', () => {
 
 describe('通知の行の未読', () => {
   it(
-    '未読の行には「未読」を出す',
-    { meta: { criteria: ['notifications.display.unread-label'] } },
+    '未読の行は、時刻のあとに「未読」と読み上げられる',
+    { meta: { criteria: ['notifications.display.unread-dot'] } },
     () => {
       render(<ApplicationReceived />);
-      expect(screen.getByRole('link')).toHaveTextContent('未読');
+      expect(screen.getByRole('link')).toHaveTextContent(/未読$/);
     },
   );
 
   it(
-    '既読の行には「未読」を出さない',
-    { meta: { criteria: ['notifications.display.unread-label'] } },
+    '既読の行は、「未読」と読み上げられない',
+    { meta: { criteria: ['notifications.display.unread-dot'] } },
     () => {
       render(<Read />);
       expect(screen.getByRole('link')).not.toHaveTextContent('未読');

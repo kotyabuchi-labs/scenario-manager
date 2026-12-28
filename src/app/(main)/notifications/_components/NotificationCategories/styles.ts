@@ -42,10 +42,3 @@ export const categories_item = css({
   },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
-
-export const categories_note = css({
-  px: '1.5',
-  color: 'text.secondary',
-  fontSize: 'xs-plus',
-  lineHeight: 'relaxed',
-});

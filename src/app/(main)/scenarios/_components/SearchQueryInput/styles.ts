@@ -1,5 +1,12 @@
 import { css, cva } from '@/styled-system/css';
 
+// 右端の「×」と「Enterで検索」は、ほかの一覧の検索欄と同じ見た目にする
+export {
+  clearButton,
+  keycap,
+  submitHint,
+} from '@/components/blocks/SearchField/styles';
+
 export const field = css({ position: 'relative' });
 
 export const textArea = cva({
@@ -79,44 +86,6 @@ export const highlightValue = cva({
       },
     },
   },
-});
-
-const keycapStyle = {
-  px: '1.5',
-  py: '0.5',
-  borderRadius: 'md',
-  fontFamily: 'body',
-  fontWeight: 'medium',
-  bg: 'bg.tint',
-  color: 'text.body',
-} as const;
-
-export const keycap = css({ ...keycapStyle, fontSize: 'xs' });
-
-// 入力欄の右端の「×」。押すと入力中の文字を消す
-export const clearButton = css({
-  display: 'grid',
-  placeItems: 'center',
-  flexShrink: '0',
-  boxSize: '7',
-  borderRadius: 'full',
-  color: 'text.secondary',
-  cursor: 'pointer',
-  transitionProperty: '[background-color, color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'bg.hover', color: 'text.body' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const submitHint = css({
-  display: 'none',
-  flexShrink: '0',
-  alignItems: 'center',
-  gap: '1.5',
-  fontSize: 'xs',
-  color: 'text.secondary',
-  md: { display: 'inline-flex' },
 });
 
 export const popup = css({
@@ -220,5 +189,13 @@ export const help = css({
   px: '2.5',
   fontSize: 'labelSmall',
   color: 'text.secondary',
-  '& kbd': { ...keycapStyle, px: '1', py: '0.5' },
+  '& kbd': {
+    px: '1',
+    py: '0.5',
+    borderRadius: 'md',
+    fontFamily: 'body',
+    fontWeight: 'medium',
+    bg: 'bg.tint',
+    color: 'text.body',
+  },
 });

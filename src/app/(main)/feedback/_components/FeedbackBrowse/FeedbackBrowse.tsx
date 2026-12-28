@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
@@ -32,11 +31,11 @@ import {
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
+import { SearchField } from '@/components/blocks/SearchField';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
-import { Input } from '@/components/elements/input/input';
+import { Badge } from '@/components/elements/badge';
 import { RetryButton } from '@/components/elements/retry-button';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { getRetryState } from '@/lib/queryRetry';
 
 import type { FeedbackCounts } from '../../interface';
@@ -48,8 +47,6 @@ const SORT_OPTIONS = (['votes', 'newest', 'comments'] as const).map(
     label: FEEDBACK_SORT_LABELS[value],
   }),
 );
-
-const SEARCH_DEBOUNCE_MS = 400;
 
 type FeedbackBrowseProps = {
   viewerId: string | null;
@@ -74,7 +71,13 @@ export const FeedbackBrowse = ({
     shallow: true,
     scroll: false,
   });
-  const q = useDebouncedValue(params.q, SEARCH_DEBOUNCE_MS);
+  // 検索欄の入力中の語。Enter で URL に反映し、URL が変わったら（戻る・条件のクリア）そろえる
+  const [keyword, setKeyword] = useState(params.q);
+  const [committedKeyword, setCommittedKeyword] = useState(params.q);
+  if (committedKeyword !== params.q) {
+    setCommittedKeyword(params.q);
+    setKeyword(params.q);
+  }
   const {
     data,
     isFetching,
@@ -88,7 +91,7 @@ export const FeedbackBrowse = ({
     isPlaceholderData,
     errorUpdateCount,
   } = useInfiniteQuery({
-    ...feedbackListQueryOptions(viewerId, { ...params, q }, fetcher),
+    ...feedbackListQueryOptions(viewerId, params, fetcher),
     enabled: isListVisible,
   });
 
@@ -107,7 +110,7 @@ export const FeedbackBrowse = ({
 
   const listQuery = serializeFeedbackSearchParams(params);
   const feedbacks = data?.pages.flatMap((page) => page.feedbacks) ?? [];
-  const isLoading = isFetching || isPending || q !== params.q;
+  const isLoading = isFetching || isPending;
   const hasData = !isNil(data);
   const { hasError, isRetrying } = getRetryState({
     data,
@@ -126,7 +129,10 @@ export const FeedbackBrowse = ({
     counts,
     values: params,
     onChange: setParams,
-    onClear: () => void setParams(DEFAULT_FEEDBACK_FILTERS),
+    onClear: () => {
+      setKeyword(DEFAULT_FEEDBACK_FILTERS.q);
+      void setParams(DEFAULT_FEEDBACK_FILTERS);
+    },
   };
   const lastPage = data?.pages.at(-1);
   const totalCount = lastPage?.totalCount;
@@ -168,6 +174,18 @@ export const FeedbackBrowse = ({
             level="h1"
             layout="list"
             {...FEEDBACK_PAGE_HEADING}
+            titleAddon={
+              <>
+                {isNil(totalCount) ? null : (
+                  <Badge size="sm" variant="muted" aria-hidden="true">
+                    {totalCount}
+                  </Badge>
+                )}
+                <span className={styles.count} aria-live="polite">
+                  {isNil(totalCount) ? null : `${totalCount}件`}
+                </span>
+              </>
+            }
           />
           <div className={styles.controls}>
             {canUseSheet ? (
@@ -195,22 +213,12 @@ export const FeedbackBrowse = ({
               }}
             />
           </div>
-          <Input
-            type="search"
-            focusStyle="field"
-            size="lg"
-            aria-label="フィードバックを検索"
+          <SearchField
+            label="フィードバックを検索"
             placeholder="同じ要望がないか探す"
-            value={params.q}
-            onChange={(event) =>
-              void setParams({ q: event.target.value }, { history: 'replace' })
-            }
-            prefix={<MagnifyingGlass size={16} aria-hidden="true" />}
-            suffix={
-              <span className={styles.count} aria-live="polite">
-                {isNil(totalCount) ? null : `${totalCount}件`}
-              </span>
-            }
+            value={keyword}
+            onChange={setKeyword}
+            onSubmit={() => void setParams({ q: keyword.trim() })}
           />
           {hasError ? (
             <div role="alert" className={styles.notice}>

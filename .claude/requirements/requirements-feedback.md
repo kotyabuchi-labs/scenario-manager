@@ -243,8 +243,12 @@
   statement: 既定と違う条件を選んでいるときだけ「条件をクリア」が表示され、押すと種類・状態・自分の投稿だけ・検索語が既定に戻る
 - id: feedback.list.search
   kind: behavior
-  status: active
+  status: retired
   statement: 一覧の検索欄に語を入れると、題名か詳細にその語を含む投稿だけが表示される
+- id: feedback.list.search-on-enter
+  kind: behavior
+  status: active
+  statement: 一覧の検索欄に語を入れて Enter を押すと、題名か詳細にその語を含む投稿だけが表示される。Enter を押すまで一覧は変わらない
 - id: feedback.list.sort-newest
   kind: behavior
   status: active
@@ -255,8 +259,12 @@
   statement: 一覧を「コメント数順」にすると、コメントの多い投稿から順に並ぶ。コメント数が同じ投稿は、新しく送られたものが先に並ぶ
 - id: feedback.list.result-count
   kind: behavior
-  status: active
+  status: retired
   statement: 一覧の検索欄の右に、条件に合う投稿の件数が「N件」と表示される
+- id: feedback.list.result-count-in-heading
+  kind: behavior
+  status: active
+  statement: 一覧の見出し「みんなのフィードバック」の右に、条件に合う投稿の件数が表示される
 - id: feedback.list.load-more
   kind: behavior
   status: active
@@ -739,6 +747,12 @@
   rejected:
     - 対応予定・対応中・完了だけを既定にし、検討中をトグルで足す（旧要件）: 新しい声と検討中の声が既定で見えず、同じ要望を探す役に立たない
     - 「見送り・統合済みも表示」のトグル1つ: 状態ごとの件数を見せられない
+- id: feedback.decision.search-on-enter
+  status: accepted
+  decision: 一覧の検索は、シナリオ一覧と同じく Enter で確定する。入力欄の右端には「検索欄をクリア」と「Enterで検索」を置き、件数は見出しの右に移す
+  reason: 2026-12-29 に利用者が決めた。画面ごとに検索の始まり方が違うと迷う
+  rejected:
+    - 入力のたびに検索する: シナリオ一覧と操作がそろわない
 - id: feedback.decision.empty-message-unified
   status: accepted
   decision: 空の状態の文言は「1件も無い」と「条件に合わない」の2つにし、検索で0件のときの専用の文言は設けない

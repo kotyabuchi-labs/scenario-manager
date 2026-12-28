@@ -1,4 +1,5 @@
 import * as categoryStyles from './_components/NotificationCategories/styles';
+import { categoryChecks } from './_components/NotificationCategoryChecks/styles';
 import * as contentStyles from './_components/NotificationsContent/styles';
 import {
   loading_row,
@@ -28,12 +29,19 @@ export default function NotificationsLoading() {
                 withA11y={false}
               />
             ))}
-            <Skeleton lines={2} withA11y={false} />
           </div>
         </BrowsePanel>
         <BrowsePanel layout="list">
           <div className={contentStyles.main_body}>
             <Skeleton width={160} height={32} withA11y={false} />
+            <div className={categoryChecks}>
+              <Skeleton
+                variant="rectangle"
+                width={240}
+                height={40}
+                withA11y={false}
+              />
+            </div>
             <Skeleton width={56} withA11y={false} />
             <PlayHistoryList>
               {SKELETON_ROWS.map((row) => (

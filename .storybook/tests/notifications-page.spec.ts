@@ -41,9 +41,21 @@ for (const { variant, viewport } of devices) {
         await expect(
           main.getByText('未読 21件', { exact: true }),
         ).toBeVisible();
-        await expect(
-          main.getByRole('heading', { level: 2, name: '通知の種類' }),
-        ).toBeVisible();
+        // 種類は、PC では左の列、スマホでは一覧の上のチェックボックスで選ぶ
+        const categoryPanel = main.getByRole('heading', {
+          level: 2,
+          name: '通知の種類',
+        });
+        const categoryChecks = main.getByRole('group', {
+          name: '表示する種類',
+        });
+        if (variant === 'desktop') {
+          await expect(categoryPanel).toBeVisible();
+          await expect(categoryChecks).toBeHidden();
+        } else {
+          await expect(categoryPanel).toBeHidden();
+          await expect(categoryChecks).toBeVisible();
+        }
         // 最初は未読だけを出す（未読はどれも今日の通知）
         const views = main.getByRole('group', { name: '表示する通知' });
         await expect(
@@ -196,29 +208,34 @@ for (const { variant, viewport } of devices) {
       const unreadRows = main
         .getByRole('listitem')
         .filter({ hasText: /未読$/ });
+      const toggleCheck = (name: string) =>
+        main
+          .getByRole('group', { name: '表示する種類' })
+          .getByText(name)
+          .click();
 
       await test.step('種類の中ですべて既読にする', async () => {
         await openStory(page, `${PAGE_STORY}--default${suffix}`);
-        await categories
-          .getByRole('button', { name: /^フィードバック/ })
-          .click();
+        if (variant === 'desktop') {
+          await categories
+            .getByRole('button', { name: /^フィードバック/ })
+            .click();
+        } else {
+          await toggleCheck('セッション');
+        }
         await expect(unreadRows.first()).toBeVisible();
         await markAll.click();
         await expect(main.getByText('未読の通知はありません')).toBeVisible();
         await expect(markAll).toBeDisabled();
         // ほかの種類の未読は残る
-        await categories.getByRole('button', { name: /^セッション/ }).click();
+        if (variant === 'desktop') {
+          await categories.getByRole('button', { name: /^セッション/ }).click();
+        } else {
+          await toggleCheck('セッション');
+          await toggleCheck('フィードバック');
+        }
         await expect(unreadRows.first()).toBeVisible();
         await expect(markAll).toBeEnabled();
-        // 「すべて」に戻すと、種類の絞り込みが外れる
-        const allCategories = categories.getByRole('button', {
-          name: /^すべて/,
-        });
-        await allCategories.click();
-        await expect(allCategories).toHaveAttribute('aria-pressed', 'true');
-        await expect(
-          categories.getByRole('button', { name: /^セッション/ }),
-        ).toHaveAttribute('aria-pressed', 'false');
       });
 
       await test.step('未読が無いと押せない', async () => {
@@ -282,3 +299,95 @@ for (const { variant, viewport } of devices) {
     },
   );
 }
+
+test(
+  '通知の画面の左の列で、種類を選んで一覧を絞り込む',
+  {
+    tag: [
+      '@case:storybook-notifications-category',
+      '@variant:desktop',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(devices[0].viewport);
+    await openStory(page, `${PAGE_STORY}--default`);
+    const main = page.getByRole('main');
+    const categories = main.getByRole('list', { name: '通知の種類' });
+    const feedbackRow = main
+      .getByRole('listitem')
+      .filter({ hasText: '運営がコメントしました' })
+      .first();
+    const sessionRow = main
+      .getByRole('listitem')
+      .filter({ hasText: '参加を申請しました' })
+      .first();
+
+    for (const { name, shown } of [
+      { name: /^フィードバック/, shown: [feedbackRow] },
+      { name: /^セッション/, shown: [sessionRow] },
+      { name: /^すべて/, shown: [feedbackRow, sessionRow] },
+    ]) {
+      const button = categories.getByRole('button', { name });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(
+        categories.getByRole('button', { pressed: true }),
+      ).toHaveCount(1);
+      for (const row of [feedbackRow, sessionRow]) {
+        await expect(row).toBeVisible({ visible: shown.includes(row) });
+      }
+    }
+  },
+);
+
+test(
+  'スマホの通知の画面で、種類のチェックボックスで一覧を絞り込む',
+  {
+    tag: [
+      '@case:storybook-notifications-category-checks',
+      '@variant:mobile',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(devices[1].viewport);
+    await openStory(page, `${PAGE_STORY}--default-mobile`);
+    const main = page.getByRole('main');
+    const checks = main.getByRole('group', { name: '表示する種類' });
+    const feedback = checks.getByRole('checkbox', { name: /^フィードバック/ });
+    const session = checks.getByRole('checkbox', { name: /^セッション/ });
+    const feedbackRow = main
+      .getByRole('listitem')
+      .filter({ hasText: '運営がコメントしました' })
+      .first();
+    const sessionRow = main
+      .getByRole('listitem')
+      .filter({ hasText: '参加を申請しました' })
+      .first();
+
+    // 最初はどちらも選ばれている
+    await expect(feedback).toBeChecked();
+    await expect(session).toBeChecked();
+    await expect(feedbackRow).toBeVisible();
+    await expect(sessionRow).toBeVisible();
+
+    await checks.getByText('フィードバック').click();
+    await expect(feedback).not.toBeChecked();
+    await expect(feedbackRow).toBeHidden();
+    await expect(sessionRow).toBeVisible();
+
+    // 1つも選んでいないと、1件も出さない
+    await checks.getByText('セッション').click();
+    await expect(session).not.toBeChecked();
+    await expect(main.getByText('通知の種類が選ばれていません')).toBeVisible();
+    await expect(sessionRow).toBeHidden();
+    await expect(
+      main.getByRole('button', { name: 'すべて既読にする', exact: true }),
+    ).toBeDisabled();
+
+    await checks.getByText('フィードバック').click();
+    await expect(feedbackRow).toBeVisible();
+    await expect(sessionRow).toBeHidden();
+  },
+);

@@ -85,7 +85,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:2bef8af1d3dc4bd0b8fe1699e8d989a6eec0572c967479784af491fd20619a6c",
+    "target": "surface:e3f8ba280f96c8bbd29ee4b3c2d1eeb15cd44fca993b76de505a591e39d68b69",
     "classification": "support",
     "requirements": [
       {
@@ -111,17 +111,69 @@
     "notApplicable": []
   },
   {
-    "target": "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee",
+    "target": "surface:87d7b0fa0052151fc8d63c2d2edc32ea3efefaf520ddb681f94f4116d6f13fbc",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのフィードバック一覧Storyで、検索欄に「ダークモード」と入力すると件数が1件になり、消すと5件に戻る。",
+        "expectation": "1920pxのフィードバック一覧Storyで、検索欄に「ダークモード」と入力しても、Enterを押すまで件数は5件のまま変わらない。",
         "basis": [
           "src/app/(main)/feedback/FeedbackPage.stories.tsx",
           ".storybook/tests/feedback-browse-operations.spec.ts",
-          "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+          "src/components/blocks/SearchField/SearchField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1684624fd8f73d6e9f418653373b9243596bddffb977cfcd4c2b19ffe6829047",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、検索欄に「ダークモード」と入力してEnterを押すと件数が1件になり、空にしてEnterを押すと5件に戻る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/components/blocks/SearchField/SearchField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9319a5f839271583b78e80a62052028c78ebcc991f67c871492766e91df98ef1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧Storyで、語を入れた検索欄の「検索欄をクリア」を押すと、検索欄が空になってフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/components/blocks/SearchField/SearchField.tsx"
         ],
         "executions": [
           {
