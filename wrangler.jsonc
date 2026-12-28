@@ -36,6 +36,7 @@
       "/notifications",
       "/privacy",
       "/profile",
+      "/profile/channel-templates",
       "/recruitments",
       "/recruitments/*",
       "/scenarios",
