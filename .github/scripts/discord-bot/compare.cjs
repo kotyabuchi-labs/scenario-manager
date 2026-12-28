@@ -20,11 +20,16 @@ const sha256 = (content) => createHash('sha256').update(content).digest('hex');
 const isDeployed = (file) => file !== 'README.md' && !file.endsWith('.map');
 
 const wrangler = async (exec, args, config) => {
-  const { stdout } = await exec.getExecOutput(
+  const { exitCode, stdout, stderr } = await exec.getExecOutput(
     'pnpm',
     ['exec', 'wrangler', ...args, '--config', config],
-    { silent: true },
+    { silent: true, ignoreReturnCode: true },
   );
+  // 既定のままだと、終了コードしか分からず、原因がログに残らない
+  if (exitCode !== 0)
+    throw new Error(
+      `wrangler ${args[0]} が失敗しました。\n${stdout}\n${stderr}`,
+    );
   return stdout;
 };
 

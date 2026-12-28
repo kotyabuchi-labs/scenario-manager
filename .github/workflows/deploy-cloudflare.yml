@@ -8,9 +8,10 @@ on:
       - main
   workflow_dispatch:
 
-# 続けて main に入ったとき、前のコミットのアプリや Bot があとから出て、新しいものを上書きしないようにする
+# 続けて main に入ったとき、前のコミットのアプリや Bot があとから出て、新しいものを上書きしないようにする。
+# 待てるのは1つだけなので、ref で分け、develop で誤って起動した run が main の待ちを取り消さないようにする
 concurrency:
-  group: deploy-cloudflare
+  group: deploy-cloudflare-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -95,8 +96,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/deploy-discord-bot.yml
     with:
-      # 流し直しでは必ず出す。版を上げたあとに Cron の登録で失敗すると、中身は本番と同じに見えるため
-      only_if_changed: ${{ github.run_attempt == 1 }}
+      only_if_changed: true
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

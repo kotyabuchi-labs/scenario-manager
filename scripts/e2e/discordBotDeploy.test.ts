@@ -20,15 +20,16 @@ const execFileAsync = promisify(execFile);
 /** GitHub Actions の exec と同じ形で、実際のコマンドを動かす */
 const realExec = {
   getExecOutput: async (command: string, args: string[]) => {
-    const { stdout } = await execFileAsync(command, args, {
+    const { stdout, stderr } = await execFileAsync(command, args, {
       env: {
         ...process.env,
         NODE_ENV: 'production',
         WRANGLER_SEND_METRICS: 'false',
       },
-      maxBuffer: 64 * 1024 * 1024,
+      // Windows の pnpm は .cmd なので、シェルを通さないと起動できない
+      shell: process.platform === 'win32',
     });
-    return { stdout };
+    return { exitCode: 0, stdout, stderr };
   },
 };
 
@@ -96,10 +97,16 @@ export default { fetch: () => new Response(String(value)) };`,
 });
 
 describe('本番のDiscord Botとの比較', () => {
+  type Output = { exitCode: number; stdout: string; stderr: string };
+  const succeed = (stdout: string): Output => ({
+    exitCode: 0,
+    stdout,
+    stderr: '',
+  });
   const BUNDLE = 'export default {};';
 
   /** 束ねる処理は決まったファイルを書くだけにし、Cloudflare の返事を差し替える */
-  const run = async (status: () => string, tag?: string) => {
+  const run = async (status: Output, tag?: string) => {
     const outputs = new Map<string, string>();
     const core = {
       setOutput: (name: string, value: string) => outputs.set(name, value),
@@ -111,12 +118,10 @@ describe('本番のDiscord Botとの比較', () => {
         const outdir = args[args.indexOf('--outdir') + 1];
         if (args.includes('--dry-run') && !isNil(outdir)) {
           await writeFile(join(outdir, 'index.js'), BUNDLE);
-          return { stdout: '' };
+          return succeed('');
         }
-        if (args.includes('status')) return { stdout: status() };
-        return {
-          stdout: JSON.stringify({ annotations: { 'workers/tag': tag } }),
-        };
+        if (args.includes('status')) return status;
+        return succeed(JSON.stringify({ annotations: { 'workers/tag': tag } }));
       },
     };
     await compareBot({ core, exec });
@@ -127,11 +132,13 @@ describe('本番のDiscord Botとの比較', () => {
     };
   };
   const running = (...ids: string[]) =>
-    JSON.stringify({ versions: ids.map((id) => ({ version_id: id })) });
+    succeed(
+      JSON.stringify({ versions: ids.map((id) => ({ version_id: id })) }),
+    );
 
   it('前に出したときの印が本番の版に残っていれば、変更なしにする', async () => {
-    const { fingerprint } = await run(() => running('v1'));
-    expect(await run(() => running('v1'), fingerprint)).toEqual({
+    const { fingerprint } = await run(running('v1'));
+    expect(await run(running('v1'), fingerprint)).toEqual({
       fingerprint,
       changed: 'false',
       warned: false,
@@ -142,23 +149,18 @@ describe('本番のDiscord Botとの比較', () => {
     ['違う', 'other'],
     ['無い（手元から出した版など）', undefined],
   ])('本番の版の印が%sなら、変更ありにする', async (_name, tag) => {
-    expect(await run(() => running('v1'), tag)).toMatchObject({
+    expect(await run(running('v1'), tag)).toMatchObject({
       changed: 'true',
       warned: false,
     });
   });
 
   it.each([
-    [
-      '版を読めない',
-      () => {
-        throw new Error('wrangler が失敗しました');
-      },
-    ],
-    ['返事が JSON でない', () => 'error'],
-    ['2つの版が同時に動いている', () => running('v1', 'v2')],
+    ['版を読めない', { exitCode: 1, stdout: '', stderr: 'Unauthorized' }],
+    ['返事が JSON でない', succeed('error')],
+    ['2つの版が同時に動いている', running('v1', 'v2')],
   ])('%sときは、警告して変更ありにする', async (_name, status) => {
-    const { fingerprint } = await run(() => running('v1'));
+    const { fingerprint } = await run(running('v1'));
     expect(await run(status, fingerprint)).toMatchObject({
       changed: 'true',
       warned: true,

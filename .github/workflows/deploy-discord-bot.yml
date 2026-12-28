@@ -2,7 +2,7 @@ name: Deploy Discord Bot
 
 # main に出すと、アプリのデプロイと画面の確認が成功したあとに deploy-cloudflare.yml から呼ばれ、
 # Bot の中身が本番と違うときだけデプロイする。
-# 手動の起動（Actions の画面の「Run workflow」）は、やり直しと戻しのためのもので、同じ中身でも必ずデプロイする。
+# 手動の起動（Actions の画面の「Run workflow」）は、Bot だけを出し直すためのもので、同じ中身でも必ずデプロイする。
 on:
   workflow_dispatch:
   workflow_call:
@@ -20,9 +20,9 @@ on:
 permissions:
   contents: read
 
-# 続けて起動しても、同時に1つだけデプロイする
+# 続けて起動しても、同時に1つだけデプロイする（ref で分ける理由は deploy-cloudflare.yml と同じ）
 concurrency:
-  group: deploy-discord-bot
+  group: deploy-discord-bot-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -45,6 +45,15 @@ jobs:
           script: |
             const { compareBot } = require('./.github/scripts/discord-bot/compare.cjs')
             await compareBot({ core, exec })
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # wrangler は、版を上げたあとに Cron を登録する。前回がそこで失敗していると、
+      # 中身は本番と同じでも Cron だけ古いまま残るので、毎回そろえる
+      - name: Cron の登録だけをそろえる
+        if: ${{ inputs.only_if_changed && steps.compare.outputs.changed == 'false' }}
+        run: pnpm exec wrangler triggers deploy --config src/workers/discord-bot/wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

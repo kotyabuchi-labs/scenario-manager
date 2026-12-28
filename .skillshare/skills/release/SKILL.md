@@ -32,7 +32,7 @@ gh run list --workflow test.yml --event workflow_dispatch --branch develop --sta
 | マイグレーション | `git diff --name-status origin/main <SHA> -- supabase/migrations`。本番に適用済みかは `npx supabase@2.75.0 migration list` で確かめる（つながらない環境では MCP の `list_migrations` と比べる） |
 | Discord Bot | `git diff --stat origin/main <SHA> -- src/workers/discord-bot` と、Bot が import する `src/`・依存パッケージの変更を読み、利用者への影響を PR に書く。出すかどうかはデプロイのときに中身を比べて決まるので、ここでは決めない |
 | CI の変更 | `git diff --stat origin/main <SHA> -- .github`。`Release gate` は PR 側の内容で動くので、検査を弱める変更が無いかを読む |
-| 環境変数・secrets | `git diff origin/main <SHA> -- wrangler.jsonc .github/workflows/deploy-cloudflare.yml` と、`git diff origin/main <SHA> -- src` で増えた `process.env.` |
+| 環境変数・secrets | `git diff origin/main <SHA> -- wrangler.jsonc .github/workflows/deploy-cloudflare.yml` と、`git diff origin/main <SHA> -- src` で増えた `process.env.`。Bot は `src/workers/discord-bot` の `env.ts` と `wrangler.jsonc` を見て、増えた secrets をマージの前に Worker へ登録する |
 
 マイグレーションは、**今の本番のコードが、適用したあとの DB でも動くか**を1件ずつ読んで判断する。
 
@@ -69,7 +69,7 @@ job `Release gate` が通るのを待つ。リリースのブランチにはコ�
 1. マイグレーションの適用。`supabase link` 済みで変更の無い作業ツリーを `git switch --detach <SHA>` で出すコミットに合わせる（develop のまま適用すると、まだ出さないものまで入る）。適用の仕方は、下の「マイグレーションを適用する」に従う。`/supabase-migrate` は型の作り直しまで行うので使わない
 2. main へのマージ（Merge commit）。Bot もこのあと自動で出るので、Bot が使う DB の変更は必ず1で適用しておく。**直前に必ず `Release gate` を流し直し、通ってからマージする。** main が進んでも検査は自動では流れず、前の成功が残る
 3. `Deploy to Cloudflare Pages` の run が終わるのを待つ。job `deploy` の最後に主な画面が開くことを確かめ、そのあとの job `Discord Bot` が、本番と中身が違うときだけ Bot を出す。Bot を出したか、同じなので出さなかったかを、run の表示で確かめる
-4. job `Discord Bot` が失敗していたら、原因を直してから、その run の失敗した job を流し直す（`gh run rerun <run ID> --failed`。流し直しでは中身を比べずに必ず出す）。Bot だけを出し直すときは、main で Deploy Discord Bot を手動で起動する（`gh workflow run deploy-discord-bot.yml --ref main`）
+4. job `Discord Bot` が失敗していたら、原因がコードの外（Cloudflare の障害・鍵・Cron の上限など）なら、取り除いてから main で Deploy Discord Bot を手動で起動する（`gh workflow run deploy-discord-bot.yml --ref main`。いまの main の Bot を必ず出す）。コードが原因なら、直したものを main に入れれば、そのデプロイで出る。古い run は流し直さない（その run のコミットのアプリと Bot が出て、新しいものを上書きする）
 5. main のマージコミットに、リリース Issue の番号で `vX.Y.Z` のタグを付けて push する。バージョンはタグで持ち、`package.json` の `version` は変えない（リリースのブランチにコミットを足さないため）
 
 ### マイグレーションを適用する
