@@ -31,7 +31,7 @@ const INACTIVE_SESSION_PHASES: ReadonlyArray<SessionRow['session_phase']> = [
   'COMPLETED',
   'CANCELLED',
 ];
-/** スケジュール提出・開催通知の対象（観戦者は除く） */
+/** 日程を決めるときに、スケジュールが揃うのを待つ人（観戦者は除く） */
 const MEMBER_TYPES: ReadonlyArray<ParticipantRow['participant_type']> = [
   'KEEPER',
   'PLAYER',
@@ -52,14 +52,17 @@ const linkLine = (url: string) => `<${url}>`;
 const isActiveSession = (session: SessionRow) =>
   !INACTIVE_SESSION_PHASES.includes(session.session_phase);
 
-/** 確定済みの参加メンバー（GM・PL）を返す */
-const confirmedMembers = (participants: ParticipantRow[], sessionId: string) =>
+/** 確定した参加者を、観戦者も含めて返す */
+const confirmedParticipants = (
+  participants: ParticipantRow[],
+  sessionId: string,
+) =>
   participants.filter(
-    (p) =>
-      p.session_id === sessionId &&
-      p.participant_status === 'CONFIRMED' &&
-      MEMBER_TYPES.includes(p.participant_type),
+    (p) => p.session_id === sessionId && p.participant_status === 'CONFIRMED',
   );
+
+const isMember = ({ participant_type }: ParticipantRow) =>
+  MEMBER_TYPES.includes(participant_type);
 
 /**
  * DM の宛先。DM 通知に同意している（設定がオンの）人だけを返す。
@@ -123,7 +126,7 @@ export const planNewScenarioNotifications = ({
   });
 
 /**
- * 確定した日程の開始が近いことを参加メンバーへ DM で知らせる。
+ * 確定した日程の開始が近いことを、確定した参加者（観戦者を含む）へ DM で知らせる。
  * 開始1時間以内なら「まもなく」、24時間以内なら「前日」の通知を1回ずつ送る。
  */
 export const planUpcomingSessionNotifications = ({
@@ -165,7 +168,7 @@ export const planUpcomingSessionNotifications = ({
       linkLine(`${appBaseUrl}/sessions/${session.game_session_id}`),
     ].join('\n');
 
-    return confirmedMembers(participants, session.game_session_id).flatMap(
+    return confirmedParticipants(participants, session.game_session_id).flatMap(
       (member) => {
         const discordUserId = dmRecipientOf(users, member.user_id);
         if (isNil(discordUserId)) return [];
@@ -182,8 +185,8 @@ export const planUpcomingSessionNotifications = ({
 
 /**
  * 日程調整中のセッションについて、1日1回（20時台）リマインドする。
- * - スケジュール未提出の参加メンバー → 提出のリマインド
- * - 全員提出済み → GM と作成者に日程確定のリマインド
+ * - スケジュール未提出の確定した参加者（観戦者を含む） → 提出のリマインド
+ * - 観戦者を除く全員が提出済み → GM と作成者に日程確定のリマインド。観戦者は待たない
  * 再調整では前に提出したスケジュールが残るので、これからの時間帯を出している人だけを提出済みと数える。
  */
 export const planScheduleReminders = ({
@@ -208,8 +211,7 @@ export const planScheduleReminders = ({
     if (session.schedule_phase !== 'ADJUSTING' || !isActiveSession(session))
       return [];
     const sessionId = session.game_session_id;
-    const members = confirmedMembers(participants, sessionId);
-    if (members.length === 0) return [];
+    const confirmed = confirmedParticipants(participants, sessionId);
     const submitted = new Set(
       availabilities
         .filter(
@@ -219,42 +221,47 @@ export const planScheduleReminders = ({
         )
         .map((a) => a.user_id),
     );
-    const missing = members.filter((m) => !submitted.has(m.user_id));
+    const missing = confirmed.filter((p) => !submitted.has(p.user_id));
 
-    if (missing.length > 0) {
-      const content = [
-        `セッション「${session.session_name}」のスケジュールがまだ提出されていません。`,
-        '参加できる時間を提出してください。',
-        linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/availability`),
-      ].join('\n');
-      return missing.flatMap((member) => {
-        const discordUserId = dmRecipientOf(users, member.user_id);
+    const submitContent = [
+      `セッション「${session.session_name}」のスケジュールがまだ提出されていません。`,
+      '参加できる時間を提出してください。',
+      linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/availability`),
+    ].join('\n');
+    const submitReminders = missing.flatMap(
+      ({ user_id }): NotificationJob[] => {
+        const discordUserId = dmRecipientOf(users, user_id);
         if (isNil(discordUserId)) return [];
         return [
           {
-            key: `availability_reminder:${sessionId}:${member.user_id}:${dateKey}`,
+            key: `availability_reminder:${sessionId}:${user_id}:${dateKey}`,
             target: { kind: 'dm', discordUserId },
-            message: textMessage(content),
+            message: textMessage(submitContent),
           },
         ];
-      });
-    }
+      },
+    );
+    if (!confirmed.some(isMember) || missing.some(isMember))
+      return submitReminders;
 
-    const content = [
+    const confirmContent = [
       `セッション「${session.session_name}」は全員のスケジュールが揃いました。`,
       '日程を確定してください。',
       linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/confirm`),
     ].join('\n');
-    return session.manager_ids.flatMap((managerId) => {
-      const discordUserId = dmRecipientOf(users, managerId);
-      if (isNil(discordUserId)) return [];
-      return [
-        {
-          key: `confirm_reminder:${sessionId}:${managerId}:${dateKey}`,
-          target: { kind: 'dm', discordUserId },
-          message: textMessage(content),
-        },
-      ];
-    });
+    const confirmReminders = session.manager_ids.flatMap(
+      (managerId): NotificationJob[] => {
+        const discordUserId = dmRecipientOf(users, managerId);
+        if (isNil(discordUserId)) return [];
+        return [
+          {
+            key: `confirm_reminder:${sessionId}:${managerId}:${dateKey}`,
+            target: { kind: 'dm', discordUserId },
+            message: textMessage(confirmContent),
+          },
+        ];
+      },
+    );
+    return [...submitReminders, ...confirmReminders];
   });
 };
