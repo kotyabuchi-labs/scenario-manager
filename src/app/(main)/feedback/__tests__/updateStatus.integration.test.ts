@@ -14,7 +14,7 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
-import { withUtcOffsetFallback } from '@/lib/dateTime';
+import { parseTimestamp } from '@/lib/dateTime';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
@@ -199,9 +199,7 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
           };
           const expectJustNow = (updatedAt: string) =>
             expect(
-              Math.abs(
-                Date.parse(withUtcOffsetFallback(updatedAt)) - Date.now(),
-              ),
+              Math.abs(parseTimestamp(updatedAt).getTime() - Date.now()),
             ).toBeLessThan(SAVED_WITHIN_MS);
           const save = async (
             status: string,
