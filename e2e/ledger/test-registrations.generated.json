@@ -9893,7 +9893,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-dialogs.spec.ts\",[\"主催者はリンクの追加と削除、基本情報の編集、募集の締め切り、セッションの取り消しを確定できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "4c96ba0131fdcfd8336bc09ab4ed0b153f22dd0405565d94b6ac7552318b5cb2",
+      "fingerprint": "ca79ab257680f6d9f922b81403b5f63f0bc7a4d98ec1f768ada446f64a9a46f1",
       "serialGroup": null,
       "caseId": "storybook-session-detail-manager-dialogs",
       "variant": "manager-1920",
