@@ -57,8 +57,8 @@ const userRow: UserRow = {
   image: '/api/avatars/akane.webp',
   role: 'MODERATOR',
   lastloginAt: null,
-  createdAt: '2026-04-11T15:00:00',
-  updatedAt: '2026-04-11T15:00:00',
+  createdAt: '2026-04-11T15:00:00+00:00',
+  updatedAt: '2026-04-11T15:00:00+00:00',
 };
 
 type OpenOptions = {

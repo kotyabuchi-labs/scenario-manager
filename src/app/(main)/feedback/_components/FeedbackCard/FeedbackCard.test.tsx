@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
 import { FeedbackCard } from './FeedbackCard';
@@ -93,15 +93,13 @@ describe('フィードバックカード', () => {
     expect(screen.getByText('2025年11月18日')).toBeVisible();
   });
 
-  it('投稿日は、DB の時差の無い日時を UTC として、日本時間の日付で出す', () => {
-    vi.stubEnv('TZ', 'Asia/Tokyo');
-    onTestFinished(() => {
-      vi.unstubAllEnvs();
-    });
-
+  it('投稿日は、DB の日時を日本時間の日付で出す', () => {
     render(
       <FeedbackCard
-        feedback={{ ...exampleFeedback, createdAt: '2025-11-17T16:11:00' }}
+        feedback={{
+          ...exampleFeedback,
+          createdAt: '2025-11-17T16:11:00+00:00',
+        }}
         href={href}
         viewerId={null}
       />,

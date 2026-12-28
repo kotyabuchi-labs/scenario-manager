@@ -12,11 +12,7 @@ export const reviewListRequestSchema = z
     scenarioId: ulidSchema,
     sort: z.enum(REVIEW_SORT_OPTIONS).default('newest'),
     afterId: ulidSchema.optional(),
-    // DB の created_at は時差を持たない。列を timestamptz に変えると時差が付くので、両方を受け取る
-    afterCreatedAt: z
-      .string()
-      .datetime({ local: true, offset: true })
-      .optional(),
+    afterCreatedAt: z.string().datetime({ offset: true }).optional(),
     /** 評価の無いレビューの続きを読むときは送らない */
     afterRating: z.coerce.number().int().min(1).max(5).optional(),
   })

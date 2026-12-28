@@ -13,12 +13,6 @@ const BLOCK_DURATION_MS = 2 * 60 * 60_000;
 const TOKYO_OFFSET_MS = 9 * 60 * 60_000;
 const TIMEZONE = 'Asia/Tokyo';
 
-// local DBのschedule_dateはUTCのtimestamp without time zoneとして返される
-const databaseTimestampIso = (value: string) =>
-  new Date(
-    /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}Z`,
-  ).toISOString();
-
 /** fixtureの30分境界を維持し、日ごとに重ならない2時間枠を作る。 */
 export const buildScheduleBlocks = (
   anchorIso: string,
@@ -98,7 +92,7 @@ export const readScheduleSnapshot = async (
       ...session.data,
       schedule_date: isNil(session.data.schedule_date)
         ? null
-        : databaseTimestampIso(session.data.schedule_date),
+        : new Date(session.data.schedule_date).toISOString(),
     },
     blocks: blocks.data.map((block) => ({
       ...block,

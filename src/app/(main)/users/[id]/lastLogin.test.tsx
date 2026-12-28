@@ -38,14 +38,13 @@ const buildClient = () => {
     nickname: 'テストユーザー',
     bio: null,
     image: null,
-    created_at: '2026-10-31T15:00:00',
-    lastlogin_at: '2026-11-09T15:00:00',
+    created_at: '2026-10-31T15:00:00+00:00',
+    lastlogin_at: '2026-11-09T15:00:00+00:00',
   };
   const fetch: typeof globalThis.fetch = async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : input);
     if (pathname === `${RPC_PATH}record_current_user_login`) {
-      // DB の列は時差の無い UTC の時刻で返る
-      row.lastlogin_at = new Date().toISOString().replace('Z', '');
+      row.lastlogin_at = new Date().toISOString();
       return new Response(null, { status: 204 });
     }
     if (pathname.startsWith(RPC_PATH)) return Response.json(row);

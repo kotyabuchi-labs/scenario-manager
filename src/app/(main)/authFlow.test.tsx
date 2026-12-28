@@ -70,7 +70,7 @@ const ANSWERED_AT = '2026-12-24T00:00:00Z';
 const REGISTERED_FIELDS = {
   bio: null,
   discord_dm_enabled: false,
-  created_at: '2026-10-31T15:00:00',
+  created_at: '2026-10-31T15:00:00+00:00',
 } as const satisfies Partial<UserRow>;
 const PC_WIDTH = 1280;
 const PHONE_WIDTH = 390;
@@ -198,7 +198,7 @@ vi.mock('./users/[id]/adapter', () => ({
             nickname: row.nickname,
             bio: null,
             image: row.image,
-            createdAt: '2026-10-31T15:00:00',
+            createdAt: '2026-10-31T15:00:00+00:00',
             lastloginAt: null,
           },
     );

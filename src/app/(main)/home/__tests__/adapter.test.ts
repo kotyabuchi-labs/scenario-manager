@@ -415,8 +415,8 @@ describe('getUpcomingSessions', () => {
       },
       { ...sessionRow('tomorrow'), schedule_blocks: [tomorrow] },
       sessionRow('time-undecided'),
-      { ...sessionRow('evening'), schedule_date: '2026-11-30T09:00:00' },
-      { ...sessionRow('morning'), schedule_date: '2026-11-30T01:00:00' },
+      { ...sessionRow('evening'), schedule_date: '2026-11-30T09:00:00+00:00' },
+      { ...sessionRow('morning'), schedule_date: '2026-11-30T01:00:00+00:00' },
       {
         ...sessionRow('midnight'),
         scenario: {
@@ -514,7 +514,7 @@ describe('getSessionDatesForRange', () => {
     const session = (id: string) => ({
       game_session_id: id,
       session_name: id,
-      schedule_date: '2027-01-14T15:30:00',
+      schedule_date: '2027-01-14T15:30:00+00:00',
     });
     const fetch = mockDbFetch().mockImplementation(async (request) => {
       const { pathname } = new URL(String(request));
@@ -609,7 +609,7 @@ describe('getRecentActivity', () => {
               user: { nickname: 'みなと' },
               session_id: 'session',
               session: { session_name: '深海卓' },
-              applied_at: timestamp(20 - index).slice(0, -1),
+              applied_at: timestamp(20 - index),
               participant_status: index === 1 ? 'PENDING' : 'CONFIRMED',
             })),
           );

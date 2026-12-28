@@ -9,13 +9,13 @@ import {
   splitFixtureUsers,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
-import { withUtcOffsetFallback } from '@/lib/dateTime';
+import { parseTimestamp } from '@/lib/dateTime';
 
 const RPC = 'rpc:record_current_user_login';
-const OLD_LOGIN = '2026-01-01T00:00:00';
+const OLD_LOGIN = '2026-01-01T00:00:00Z';
 
 const toTime = (value: string | null | undefined) =>
-  isNil(value) ? null : Date.parse(withUtcOffsetFallback(value));
+  isNil(value) ? null : parseTimestamp(value).getTime();
 
 describe.sequential('最終ログインの記録の利用者JWT境界', () => {
   test(
@@ -53,7 +53,7 @@ describe.sequential('最終ログインの記録の利用者JWT境界', () => {
           // 記録する時刻を自分で決めることはできない
           const direct = await client
             .from('users')
-            .update({ lastlogin_at: '2030-01-01T00:00:00' })
+            .update({ lastlogin_at: '2030-01-01T00:00:00+00:00' })
             .eq('user_id', userId);
           expect(direct.error?.code).toBe('42501');
           expect(await readFixtureUsers(fixture)).toEqual(before);

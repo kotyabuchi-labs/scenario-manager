@@ -36,6 +36,31 @@ describe('固定catalogとのschema再現性', () => {
     expect(report.fingerprint).toMatch(/^[a-f0-9]{64}$/);
   });
 
+  it('日時の列と関数の引数・戻り値・本文は、時差を持つ timestamptz にする', () => {
+    const { columns, functions } = fixture();
+    // timestamptz・CURRENT_TIMESTAMP と、日本時間の日付を求める AT TIME ZONE 'Asia/Tokyo' は当たらない
+    const zoneless =
+      /\btimestamp\b(?!(\(\d\))?\s+with\s+time\s+zone)|\blocaltimestamp\b|\bat\s+time\s+zone\s+'utc'/i;
+    const found = [
+      ...columns
+        .filter((column) => zoneless.test(`${column.type} ${column.default}`))
+        .map(({ table, name }) => `${table}.${name}`),
+      ...functions
+        .filter(({ arguments: args, result, body }) =>
+          zoneless.test(`${args} ${result} ${body}`),
+        )
+        .map(({ name }) => `${name}()`),
+    ];
+    expect(
+      found,
+      [
+        '時差の無い日時（timestamp / timestamp without time zone）が増えています。',
+        '時差の無い列は「+00:00」の付かない文字列で返るので、読む環境の時刻として解釈され、本番と手元で 9 時間ずれます。',
+        'マイグレーションの型を timestamptz、時刻の計算を now() に直してください。',
+      ].join('\n'),
+    ).toEqual([]);
+  });
+
   it('履歴の読み取りを認証済みロールだけに保ち、匿名の読み取りや書き込み等の権限が復活すれば拒否する', () => {
     const catalog = fixture();
     const history = catalog.tables.find(

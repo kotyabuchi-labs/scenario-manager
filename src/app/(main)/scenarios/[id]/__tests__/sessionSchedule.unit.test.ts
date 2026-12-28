@@ -17,7 +17,7 @@ afterEach(() => {
   vi.mocked(createDbClient).mockReset();
 });
 
-it('関連セッションの日程は、DB の時差の無い UTC の日時を日本時間に直して返す', async () => {
+it('関連セッションの日程は、DB の日時を日本時間に直して返す', async () => {
   const row = (id: string, dates: Record<string, string | null>) => ({
     game_session_id: id,
     session_name: id,
@@ -35,12 +35,12 @@ it('関連セッションの日程は、DB の時差の無い UTC の日時を�
         fetch: async () =>
           Response.json([
             row('確定', {
-              schedule_date: '2027-01-10T11:00:00',
-              scheduled_at: '2027-01-01T11:00:00',
+              schedule_date: '2027-01-10T11:00:00+00:00',
+              scheduled_at: '2027-01-01T11:00:00+00:00',
             }),
             row('作成時の日時だけ', {
               schedule_date: null,
-              scheduled_at: '2027-01-10T15:30:00',
+              scheduled_at: '2027-01-10T15:30:00+00:00',
             }),
             row('未定', { schedule_date: null, scheduled_at: null }),
           ]),

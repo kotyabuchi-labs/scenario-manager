@@ -8,11 +8,7 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
-import {
-  getTokyoDayStart,
-  parseTimestamp,
-  withUtcOffsetFallback,
-} from '@/lib/dateTime';
+import { getTokyoDayStart, parseTimestamp } from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
   compareSessionSchedules,
@@ -325,7 +321,7 @@ export const getRecentActivity = async (
         description: `${actorName}さんが「${targetName}」に${action}`,
         actorName,
         targetName,
-        timestamp: withUtcOffsetFallback(p.applied_at),
+        timestamp: p.applied_at,
       });
     }
 
@@ -337,7 +333,7 @@ export const getRecentActivity = async (
         description: `あなたの「${s.name}」が更新されました`,
         actorName: '',
         targetName: s.name,
-        timestamp: withUtcOffsetFallback(s.updated_at),
+        timestamp: s.updated_at,
       });
     }
 
@@ -349,7 +345,7 @@ export const getRecentActivity = async (
         description: `「${s.session_name}」が完了しました。感想を書きませんか`,
         actorName: '',
         targetName: s.session_name,
-        timestamp: withUtcOffsetFallback(s.completed_at ?? s.updated_at),
+        timestamp: s.completed_at ?? s.updated_at,
       });
     }
 
@@ -362,7 +358,7 @@ export const getRecentActivity = async (
         description: `あなたの「${targetName}」に新しいレビューが付きました`,
         actorName: '',
         targetName,
-        timestamp: withUtcOffsetFallback(r.created_at),
+        timestamp: r.created_at,
       });
     }
 
