@@ -12,6 +12,7 @@ import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidenc
 import {
   createIntegrationAdminClient,
   withScenarioSearchIntegrationFixture,
+  withUserRowRemoved,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import { KEEPER, withSessions } from '@/__tests__/helpers/sessionsIntegration';
@@ -116,6 +117,7 @@ const templateTools = ({
   };
 };
 
+/** fixture の後始末は、記録に無い行が残る利用者を消さないので、作ったテンプレートを先に消す。 */
 const withTemplates = (
   context: Parameters<typeof withScenarioSearchIntegrationFixture>[0],
   actor: Actor,
@@ -125,7 +127,18 @@ const withTemplates = (
     context,
     [{ role: 'operator', actor }],
     [{ name: 'シナリオ' }],
-    operation,
+    async (fixture, evidence) => {
+      try {
+        await operation(fixture, evidence);
+      } finally {
+        const { admin, idOf } = templateTools(fixture);
+        const { error } = await admin
+          .from('discord_channel_templates')
+          .delete()
+          .in('owner_user_id', [idOf('creator-only'), idOf('outsider')]);
+        expect(error).toBeNull();
+      }
+    },
   );
 
 describe.sequential('チャンネル構成のテンプレートの保存', () => {
@@ -582,17 +595,14 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
     },
     async (context) => {
       await withTemplates(context, 'outsider', async (fixture, evidence) => {
-        const { admin, idOf, mustCreate, rowsOf } = templateTools(fixture);
+        const { idOf, mustCreate, rowsOf } = templateTools(fixture);
         await mustCreate('outsider', FULL);
         await mustCreate('creator-only', FULL);
         const others = await rowsOf('creator-only');
-        const { error } = await admin
-          .from('users')
-          .delete()
-          .eq('user_id', idOf('outsider'));
-        expect(error).toBeNull();
-        expect(await rowsOf('outsider')).toEqual([]);
-        expect(await rowsOf('creator-only')).toEqual(others);
+        await withUserRowRemoved(idOf('outsider'), async () => {
+          expect(await rowsOf('outsider')).toEqual([]);
+          expect(await rowsOf('creator-only')).toEqual(others);
+        });
         completeIntegrationCheck(evidence, SAVE, 'persist');
       });
     },
