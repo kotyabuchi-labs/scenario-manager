@@ -8603,7 +8603,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる\"],0]",
       "profile": "storybook",
-      "fingerprint": "df6c7c78a6e7fd98e4821d719025c0ec8f28eb683415fe0d69335f243d64a369",
+      "fingerprint": "183b160fa05f214adb5a7fdd0b98376e1b512623eeebb1e3c05810ab8074da74",
       "serialGroup": null,
       "caseId": "storybook-feedback-list-controls",
       "variant": "list-controls-1920",
