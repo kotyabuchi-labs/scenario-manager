@@ -203,11 +203,9 @@ export const footer = css({
     mt: '4',
     p: '3',
     borderRadius: '2xl',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'border.subtle',
     bg: 'bg.card',
-    boxShadow: 'card.default',
+    // 下のナビと同じく、本文の上に浮かぶ面の影で見分ける
+    boxShadow: 'glass.default',
   },
   md: {
     px: '6',
@@ -254,9 +252,16 @@ export const footer_actions = css({
   justifyContent: 'flex-end',
   gap: '2',
   ms: 'auto',
+  // 横幅いっぱいに、2つのボタンを同じ幅で並べる
+  mdDown: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    w: 'full',
+  },
 });
 
 export const footer_button = css({
+  mdDown: { px: '2' },
   '&[aria-disabled="true"]': {
     opacity: 'disabled',
     cursor: 'not-allowed',
