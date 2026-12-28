@@ -33,7 +33,7 @@ describe('募集カードの表示用ラベル', () => {
     const date = '2026-12-13';
     expect(getRecruitmentDate(undefined, '2026-12-13')).toBe(date);
     expect(getRecruitmentDate([], '2026-12-13T00:00:00+09:00')).toBe(date);
-    expect(getRecruitmentDate([], '2026-12-13T00:00:00')).toBe(date);
+    expect(getRecruitmentDate([], '2026-12-12T15:30:00')).toBe(date);
     expect(getRecruitmentDate([], null)).toBeNull();
   });
 });

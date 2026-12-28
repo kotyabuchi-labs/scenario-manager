@@ -22,7 +22,6 @@ import {
 } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatDateJst } from '@/lib/formatters';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ReactNode } from 'react';
@@ -128,7 +127,7 @@ export const BasicInfoSection = ({
       ParticipantTypes.KEEPER.shortLabel,
       keeperParticipant?.user.nickname ?? keeper?.userName ?? '未設定',
     ],
-    ['作成日', formatDateJst(withUtcOffsetFallback(session.createdAt))],
+    ['作成日', formatDateJst(session.createdAt)],
   ];
 
   return (

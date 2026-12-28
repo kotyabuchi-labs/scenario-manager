@@ -17,6 +17,7 @@ import {
   updateRecord,
 } from './maintenanceRepository';
 
+import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 
 import type { DiscordBotEnv } from '../env';
@@ -65,7 +66,7 @@ export const scheduleDeletion = async (
     return 'unchanged';
   }
   if (!spend(budget, 2)) return 'deferred';
-  const deleteAfter = new Date(now.getTime() + DELETE_GRACE_MS);
+  const deleteAfter = fromEpochMs(now.getTime() + DELETE_GRACE_MS);
   const ended = session.session_phase === 'CANCELLED' ? '中止' : '終了';
   const sent = await sendChannelMessage(env, firstText.channel_id, {
     content: `このセッションは${ended}しました。このカテゴリのチャンネルは ${toJstDisplay(deleteAfter)} 以降の早朝（4〜6時）に自動で削除されます。直前1時間に投稿があるときやボイスチャンネルに人がいるときは延期します。残したいログや画像は早めに保存してください。`,
@@ -249,7 +250,7 @@ const findUnconfirmedCategory = (
   record: ChannelRecordRow,
   guildChannels: { id: string; name: string; parentId: string | null }[],
 ): string | null => {
-  const startedAt = Date.parse(record.created_at);
+  const startedAt = parseTimestamp(record.created_at).getTime();
   const found = guildChannels.find(
     ({ id, name }) =>
       name === record.category_name &&

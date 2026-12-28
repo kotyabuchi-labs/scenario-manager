@@ -7,7 +7,7 @@ import {
   browseDetailTitle,
   DETAIL_PANEL_MIN_WIDTH,
 } from '@/components/blocks/BrowsePanel';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { parseTimestamp } from '@/lib/dateTime';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { ReactNode, Ref } from 'react';
@@ -73,9 +73,7 @@ export const ScenarioDetailHero = ({
         <p className={styles.hero_meta}>
           {author && `作者: ${author} ・ `}
           <time dateTime={createdAt}>
-            {registrationMonthFormat.format(
-              new Date(withUtcOffsetFallback(createdAt)),
-            )}
+            {registrationMonthFormat.format(parseTimestamp(createdAt))}
           </time>
           {' 登録'}
         </p>

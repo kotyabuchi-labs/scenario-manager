@@ -11,6 +11,7 @@ import { VOTE_CLOSED_MESSAGE } from './messages';
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
+import { fromEpochMs, getTokyoDayStart } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { getTokyoDate } from '@/lib/sessionSchedule';
 import { elementImageKey } from '@/lib/storage/feedbackElementImages';
@@ -739,9 +740,7 @@ export const checkFeedbackRateLimit = async (
 ): Promise<Result<{ isLimited: boolean; remaining: number }>> => {
   try {
     const supabase = await createDbClient();
-    const startOfToday = new Date(
-      `${getTokyoDate()}T00:00:00+09:00`,
-    ).toISOString();
+    const startOfToday = getTokyoDayStart(getTokyoDate());
 
     const { count, error, status } = await supabase
       .from('feedbacks')
@@ -773,7 +772,7 @@ export const checkCommentRateLimit = async (
 ): Promise<Result<{ isLimited: boolean; remaining: number }>> => {
   try {
     const supabase = await createDbClient();
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const oneHourAgo = fromEpochMs(Date.now() - 60 * 60 * 1000).toISOString();
 
     const { count, error, status } = await supabase
       .from('feedback_comments')

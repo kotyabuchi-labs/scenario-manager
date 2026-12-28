@@ -11,6 +11,7 @@ import { getScenarioImageBucket } from '@/lib/storage/scenarioImageBucket';
 import {
   getScenarioImageBaseUrl,
   SCENARIO_IMAGE_PREFIX,
+  SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE,
 } from '@/lib/storage/scenarioImages';
 
 /**
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     getAppLogger(['app', 'upload']).error`Upload error: ${error}`;
     return NextResponse.json(
-      { error: 'アップロードに失敗しました' },
+      { error: SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE },
       { status: 500 },
     );
   }

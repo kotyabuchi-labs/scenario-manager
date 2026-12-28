@@ -1,5 +1,7 @@
 import { tokyoDaysAgo } from './tokyoDaysAgo';
 
+import { parseTimestamp } from '@/lib/dateTime';
+
 import type { NotificationItem } from './interface';
 
 const GROUP_LABELS = ['今日', '昨日', '今週', 'それより前'] as const;
@@ -33,7 +35,8 @@ export const groupNotifications = (
   const sorted = [...notifications]
     .sort(
       (left, right) =>
-        Date.parse(right.created_at) - Date.parse(left.created_at),
+        parseTimestamp(right.created_at).getTime() -
+        parseTimestamp(left.created_at).getTime(),
     )
     .slice(0, limit);
   return GROUP_LABELS.flatMap((label) => {

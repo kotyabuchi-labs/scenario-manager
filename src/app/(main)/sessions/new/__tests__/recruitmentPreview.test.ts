@@ -121,6 +121,34 @@ describe('toRecruitmentPreview', () => {
     });
   });
 
+  // UTC の端末で時差の無い値をそのまま読むと、夜の開始が翌日の日付になる。
+  it('入力した開始日を、端末のタイムゾーンによらず日本時間の日付で出す', () => {
+    const previewDate = (
+      schedule: Pick<
+        Parameters<typeof toRecruitmentPreview>[0],
+        'scheduledAt' | 'scheduleCandidates'
+      >,
+    ) =>
+      toRecruitmentPreview(
+        { ...filledSessionValues, scheduleType: 'specify', ...schedule },
+        null,
+        'あおい',
+      ).scheduleDate;
+
+    expect(
+      previewDate({
+        scheduleCandidates: [
+          { from: '2026-12-' },
+          { from: '2026-12-20T13:00' },
+          { from: '2026-12-13T20:00' },
+        ],
+      }),
+    ).toBe('2026-12-13');
+    expect(
+      previewDate({ scheduledAt: '2026-12-06T20:00', scheduleCandidates: [] }),
+    ).toBe('2026-12-06');
+  });
+
   it('開始時刻の入力途中は日程未定として表示し、空き枠は0人のままにする', () => {
     const session = toRecruitmentPreview(
       {

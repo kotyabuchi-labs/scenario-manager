@@ -1,6 +1,6 @@
-import { millisecondsInDay } from 'date-fns/constants';
 import { isNil } from 'ramda';
 
+import { countCalendarDays } from '@/lib/dateTime';
 import { formatSessionTime } from '@/lib/sessionSchedule';
 
 import type { SessionScheduleRow } from '@/lib/sessionSchedule';
@@ -11,7 +11,7 @@ export const formatSessionDetailTime = (schedule: SessionScheduleRow) => {
   if (
     endTime === '00:00' &&
     !isNil(endDate) &&
-    Date.parse(endDate) - Date.parse(date) === millisecondsInDay
+    countCalendarDays(date, endDate) === 1
   ) {
     return formatSessionTime({ ...schedule, endTime: '24:00', endDate: null });
   }

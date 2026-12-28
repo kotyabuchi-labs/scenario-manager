@@ -53,6 +53,8 @@ const signIn = (userId: string) =>
   });
 beforeEach(() => {
   vi.resetAllMocks();
+  // __mocks__ の関数は resetAllMocks の対象に入らず、前の test の呼び出しが残る
+  vi.mocked(createSessionAction).mockClear();
   window.localStorage.clear();
   signIn('viewer');
   vi.mocked(searchUsersAction).mockResolvedValue(ok([member]));
@@ -81,20 +83,22 @@ const openPage = (
 const title = () => screen.getByRole('textbox', { name: 'セッション名' });
 const submit = () => screen.getByRole('button', { name: 'セッションを作成' });
 
+const FILLED = {
+  defaultValues: {
+    ...filledSessionValues,
+    scheduleType: 'later',
+    scheduleCandidates: [],
+  },
+  initialScenario: scenarioFixture,
+} as const satisfies Parameters<typeof openPage>[0];
+
 /** 入力して送信し、ログインが切れていて失敗する */
 const failByLoginExpired = async (beforeSubmit?: () => void) => {
   vi.mocked(createSessionAction).mockResolvedValueOnce(
     err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
   );
   const user = userEvent.setup();
-  const page = openPage({
-    defaultValues: {
-      ...filledSessionValues,
-      scheduleType: 'later',
-      scheduleCandidates: [],
-    },
-    initialScenario: scenarioFixture,
-  });
+  const page = openPage(FILLED);
   await user.type(
     screen.getByRole('combobox', { name: '参加者を追加' }),
     member.user_name,
@@ -125,6 +129,19 @@ it(
     expect(title()).toHaveValue(filledSessionValues.sessionName);
   },
 );
+
+it('セッション名の欄で Enter を押して送信しても、案内を閉じると送信のボタンに戻る', async () => {
+  vi.mocked(createSessionAction).mockResolvedValueOnce(
+    err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+  );
+  const user = userEvent.setup();
+  openPage(FILLED);
+  await user.type(title(), '{Enter}');
+
+  await user.click(await screen.findByRole('button', { name: 'あとで' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(submit()).toHaveFocus());
+});
 
 it(
   'ログインし直して画面を開くと、選んだシナリオと招待した人も含めて入力が戻り、作成できる',

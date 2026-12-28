@@ -8,9 +8,12 @@ import {
   parseAsString,
   parseAsStringLiteral,
 } from 'nuqs/server';
+import { isNil } from 'ramda';
 
 import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
 import { UPCOMING_GROUPS } from './upcomingGroups';
+
+import { isCalendarDate, parseCalendarDate } from '@/lib/dateTime';
 
 import type {
   HistorySortOption,
@@ -112,14 +115,10 @@ export const toPublicSearchParams = (
     params.systemIds = parsed.systems;
   }
 
-  const parseDate = (value: string | null): Date | undefined => {
-    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-    const date = new Date(`${value}T00:00:00.000Z`);
-    return !Number.isNaN(date.getTime()) &&
-      date.toISOString().slice(0, 10) === value
-      ? date
+  const parseDate = (value: string | null): Date | undefined =>
+    !isNil(value) && isCalendarDate(value)
+      ? parseCalendarDate(value)
       : undefined;
-  };
   const dateFrom = parseDate(parsed.dateFrom);
   const dateTo = parseDate(parsed.dateTo);
   if (dateFrom) params.dateFrom = dateFrom;

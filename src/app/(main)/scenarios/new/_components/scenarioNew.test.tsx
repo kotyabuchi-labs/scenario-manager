@@ -26,8 +26,10 @@ import ScenarioNewError from '../error';
 import ScenarioNewPage from '../page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { imageFile } from '@/__tests__/helpers/imageFile';
 import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import { serveUploadRoute } from '@/__tests__/helpers/uploadRoute';
 import { AuthPopupListener } from '@/app/(main)/_components/MainLayoutContent/AuthPopupListener';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -38,9 +40,10 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
 
-const { push, refresh, useAuth, getUser, maybeSingle, signInWithOAuth } =
+const { push, put, refresh, useAuth, getUser, maybeSingle, signInWithOAuth } =
   vi.hoisted(() => ({
     push: vi.fn(),
+    put: vi.fn(),
     refresh: vi.fn(),
     useAuth: vi.fn(),
     getUser: vi.fn(),
@@ -62,6 +65,9 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { signInWithOAuth } }),
+}));
+vi.mock('@/lib/storage/scenarioImageBucket', () => ({
+  getScenarioImageBucket: () => ({ put }),
 }));
 // jsdom は画像を読み込めないので、縮小だけを素通しにする。
 vi.mock('@/lib/image', () => ({ resizeImage: async (file: File) => file }));
@@ -509,7 +515,7 @@ describe('登録', () => {
       const pending = await screen.findByRole('button', {
         name: /登録中\.\.\./,
       });
-      expect(pending).toBeDisabled();
+      expect(pending).toHaveAttribute('aria-disabled', 'true');
       await user.click(pending);
       await user.type(textbox('シナリオ名'), '{Enter}');
       await act(async () => response.resolve(ok({ scenarioId: SCENARIO_ID })));
@@ -584,6 +590,32 @@ describe('登録の失敗', () => {
       expect(message).toBeVisible();
       expect(message.textContent).toBe(LIMIT_MESSAGE);
       expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+      expect(push).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '画像のアップロードに失敗すると、入力を保ったまま知らせ、登録しない',
+    { meta: { criteria: ['scenarios.new.error.upload-failed'] } },
+    async () => {
+      serveUploadRoute();
+      put.mockRejectedValue(new Error('R2 is unavailable'));
+      const user = await openForm();
+      await fillRequired(user);
+      await chooseImage(user, imageFile('image/png'));
+      await user.click(submit());
+
+      expect(
+        await screen.findByText('画像のアップロードに失敗しました'),
+      ).toBeVisible();
+      expect(put).toHaveBeenCalledOnce();
+      expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+      expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+      expect(
+        within(handout()).getByRole('radio', { name: '秘匿' }),
+      ).toBeChecked();
+      expect(imagePreview()).toBeVisible();
+      expect(adapter.createScenario).not.toHaveBeenCalled();
       expect(push).not.toHaveBeenCalled();
     },
   );
@@ -753,10 +785,12 @@ describe('登録のときのログイン切れ', () => {
 
       // もう一度切れても、同じ画面のままログインし直して登録できれば、残した入力は消える
       expireOnce();
-      await user.click(submit());
+      await user.type(textbox('シナリオ名'), '{Enter}');
       await user.click(await screen.findByRole('button', { name: 'あとで' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await waitFor(() => expect(submit()).toHaveFocus());
       await user.click(submit());
       await waitFor(() => expect(push).toHaveBeenCalled());
       expect(adapter.createScenario).toHaveBeenCalledTimes(1);

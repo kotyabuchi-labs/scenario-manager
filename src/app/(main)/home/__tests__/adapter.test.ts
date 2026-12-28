@@ -415,8 +415,8 @@ describe('getUpcomingSessions', () => {
       },
       { ...sessionRow('tomorrow'), schedule_blocks: [tomorrow] },
       sessionRow('time-undecided'),
-      { ...sessionRow('evening'), schedule_date: '2026-11-30T18:00:00' },
-      { ...sessionRow('morning'), schedule_date: '2026-11-30T10:00:00' },
+      { ...sessionRow('evening'), schedule_date: '2026-11-30T09:00:00' },
+      { ...sessionRow('morning'), schedule_date: '2026-11-30T01:00:00' },
       {
         ...sessionRow('midnight'),
         scenario: {
@@ -510,11 +510,11 @@ describe('getSessionDatesForRange', () => {
   const start = '2026-12-01';
   const end = '2027-03-01';
 
-  it('参加と主催の日程を指定範囲で取得し、同じセッションは1件にまとめる', async () => {
+  it('参加と主催の日程を日本時間の指定範囲で取得し、同じセッションは1件にまとめる', async () => {
     const session = (id: string) => ({
       game_session_id: id,
       session_name: id,
-      schedule_date: '2027-01-15',
+      schedule_date: '2027-01-14T15:30:00',
     });
     const fetch = mockDbFetch().mockImplementation(async (request) => {
       const { pathname } = new URL(String(request));
@@ -534,8 +534,8 @@ describe('getSessionDatesForRange', () => {
       const participant = pathname.endsWith('/session_participants');
       const dateKey = participant ? 'session.schedule_date' : 'schedule_date';
       expect(searchParams.getAll(dateKey)).toEqual([
-        `gte.${start}`,
-        `lt.${end}`,
+        'gte.2026-11-30T15:00:00.000Z',
+        'lt.2027-02-28T15:00:00.000Z',
       ]);
       if (participant) {
         expect(searchParams.get('select')).toContain(

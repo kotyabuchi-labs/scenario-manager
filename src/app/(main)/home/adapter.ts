@@ -8,6 +8,11 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
+import {
+  getTokyoDayStart,
+  parseTimestamp,
+  withUtcOffsetFallback,
+} from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
   compareSessionSchedules,
@@ -15,7 +20,6 @@ import {
   getTokyoDate,
   getUpcomingSessionSchedule,
   toSessionSchedule,
-  withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -364,7 +368,9 @@ export const getRecentActivity = async (
 
     return ok(
       activities.sort(
-        (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
+        (a, b) =>
+          parseTimestamp(b.timestamp).getTime() -
+          parseTimestamp(a.timestamp).getTime(),
       ),
     );
   } catch (e) {
@@ -373,7 +379,7 @@ export const getRecentActivity = async (
 };
 
 /**
- * 指定期間（終了日を含まない）のセッション日程を取得（カレンダー用）
+ * 日本時間の指定期間（終了日を含まない）のセッション日程を取得（カレンダー用）
  * ユーザーが参加または主催しているセッションの日程を返す
  */
 export const getSessionDatesForRange = async (
@@ -384,6 +390,8 @@ export const getSessionDatesForRange = async (
   try {
     const supabase = await createDbClient();
 
+    const rangeStart = getTokyoDayStart(startDate);
+    const rangeEnd = getTokyoDayStart(endDateExclusive);
     const columns = 'game_session_id, session_name, schedule_date';
     const [participantResult, keeperResult] = await Promise.all([
       supabase
@@ -391,14 +399,14 @@ export const getSessionDatesForRange = async (
         .select(`session:game_sessions!inner(${columns})`)
         .eq('user_id', userId)
         .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
-        .gte('session.schedule_date', startDate)
-        .lt('session.schedule_date', endDateExclusive),
+        .gte('session.schedule_date', rangeStart)
+        .lt('session.schedule_date', rangeEnd),
       supabase
         .from('game_sessions')
         .select(columns)
         .contains('manager_ids', [userId])
-        .gte('schedule_date', startDate)
-        .lt('schedule_date', endDateExclusive),
+        .gte('schedule_date', rangeStart)
+        .lt('schedule_date', rangeEnd),
     ]);
 
     if (participantResult.error) {

@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { parseTimestamp } from './dateTime';
+
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { err, ok } from '@/types/result';
 
@@ -77,7 +79,9 @@ export const getSessionActionData = async (
     // 再調整中は、前に提出した時間帯がすべて過ぎていれば、出し直しが要るので未提出と同じに扱う
     const hasUsableSubmission =
       isNil(session.rescheduled_at) ||
-      session.submission.some(({ end_at }) => Date.parse(end_at) > now);
+      session.submission.some(
+        ({ end_at }) => parseTimestamp(end_at).getTime() > now,
+      );
     if (hasUsableSubmission) submittedSessionIds.add(session.game_session_id);
   }
   const pendingApplications = applications.data.map((session) => ({

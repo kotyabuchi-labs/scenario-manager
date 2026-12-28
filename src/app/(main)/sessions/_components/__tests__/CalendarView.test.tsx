@@ -239,7 +239,7 @@ describe('CalendarView', () => {
         });
       }
       return calendarResponse(
-        makeSession({ scheduleDate: '2026-12-05T13:00:00' }),
+        makeSession({ scheduleDate: '2026-12-05T04:00:00' }),
         makeSession({
           gameSessionId: 'previous',
           sessionName: '前月の日程',

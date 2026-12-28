@@ -36,7 +36,7 @@ const TODAY = '2026-11-01';
 const scheduledSession = createMySession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
   sessionName: '開催日が決まった卓',
-  scheduleDate: '2026-11-01T20:00:00',
+  scheduleDate: '2026-11-01T20:00:00+09:00',
 });
 const unscheduledSession = createMySession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',

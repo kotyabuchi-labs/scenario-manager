@@ -1,6 +1,9 @@
+import { addMinutes, min } from 'date-fns';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
+import { parseJstInput } from '@/lib/dateTime';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -99,18 +102,18 @@ export const createSession = async (
     );
     const representativeScheduledAt =
       confirmedCandidates.length > 0
-        ? confirmedCandidates
-            .map((candidate) => candidate.from)
-            .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0]
-        : (input.scheduledAt ?? null);
+        ? min(confirmedCandidates.map(({ from }) => parseJstInput(from)))
+        : input.scheduledAt
+          ? parseJstInput(input.scheduledAt)
+          : null;
 
     const initialAvailabilityTimeBlockPayload = confirmedCandidates.map(
       (candidate) => {
-        const startAt = new Date(candidate.from);
+        const startAt = parseJstInput(candidate.from);
         const endAt =
           candidate.to && candidate.to.trim() !== ''
-            ? new Date(candidate.to)
-            : new Date(startAt.getTime() + 30 * 60 * 1000);
+            ? parseJstInput(candidate.to)
+            : addMinutes(startAt, THIRTY_MINUTES_MINUTES);
 
         return {
           availabilityTimeBlockId: ulid(),
@@ -126,9 +129,7 @@ export const createSession = async (
       p_session_name: input.sessionName,
       p_session_description: input.sessionDescription,
       p_scenario_id: input.scenarioId ?? null,
-      p_scheduled_at: representativeScheduledAt
-        ? new Date(representativeScheduledAt).toISOString()
-        : null,
+      p_scheduled_at: representativeScheduledAt?.toISOString() ?? null,
       p_recruited_player_count: input.recruitedPlayerCount ?? null,
       p_tools: input.tools ?? null,
       p_is_beginner_friendly: input.isBeginnerFriendly,

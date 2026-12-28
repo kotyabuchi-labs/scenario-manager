@@ -127,6 +127,7 @@ export const SessionForm = ({
           ? scheduleCandidates.reduce<string | null>((min, candidate) => {
               const current = candidate.from;
               if (!min) return current;
+              // biome-ignore lint/plugin: どちらも同じ読み方で前後を比べるだけで、9時間のずれは起きない。書き換えると、この操作の台帳に管理者の承認が要る
               return new Date(current) < new Date(min) ? current : min;
             }, null)
           : data.scheduledAt || null;

@@ -269,11 +269,11 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 実行記録は明示した回だけを読む。手元の記録を付ける例（該当するオプションだけを指定できる）。
 
 ```bash
-pnpm test:unit --reporter=json --outputFile=test-results/req-unit.json
+pnpm test:unit --project unit --project unit-dom --project component --reporter=json --outputFile=test-results/req-unit.json
 pnpm req-viewer --base HEAD --unit-report test-results/req-unit.json --verification <検証ID>
 ```
 
-- `--unit-report` は Vitest の JSON。ファイルとテスト名、記録されていれば行番号を照合する。重複して絞り込めない結果は「判定不能」。
+- `--unit-report` は Vitest の JSON。ファイルとテスト名、記録されていれば行番号を照合する。unit と unit-dom は UTC と日本時間の2回流れるので、上の例のように `--project` で1回分に絞る。重複して絞り込めない結果は「判定不能」。
 - `--verification` はテスト台帳の検証実行 ID。指定した実行の計画・記録を読み、成功時は保存済み成果物を再照合する。共通要件は指定された実行条件に絞る。一部の実行条件しか結果がない場合、全体を成功としない。
 - 失敗があれば「失敗」、全件が成功なら「成功」、全件スキップなら「未実行」。記録を指定していない・一致するものがない場合は「記録なし」。一部だけの実行などは「判定不能」。指定した記録が対象にしたコードの版を確認してから読む。新しいデータを記録の指定なしで作ると、前回の実行結果は引き継がない。
 

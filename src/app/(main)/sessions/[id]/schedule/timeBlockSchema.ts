@@ -6,6 +6,7 @@ import {
   isOverlappingTimeBlock,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { parseTimestamp } from '@/lib/dateTime';
 
 const timeBlockObjectSchema = z.object({
   startAt: z.string().datetime({ offset: true, message: '開始日時が不正です' }),
@@ -17,7 +18,7 @@ type TimeBlock = z.infer<typeof timeBlockObjectSchema>;
 /** スケジュールの提出と日程の確定で送る、1つの時間帯。 */
 export const timeBlockSchema = timeBlockObjectSchema.check(
   z.refine<TimeBlock>(
-    ({ startAt, endAt }) => Date.parse(startAt) < Date.parse(endAt),
+    ({ startAt, endAt }) => parseTimestamp(startAt) < parseTimestamp(endAt),
     {
       message: '開始日時は終了日時より前である必要があります',
       path: ['endAt'],

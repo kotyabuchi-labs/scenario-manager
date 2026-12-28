@@ -8,6 +8,7 @@ import {
   currentUserFailureResponse,
   getCurrentUserId,
 } from '@/lib/currentUser';
+import { parseCalendarDate } from '@/lib/dateTime';
 import { ok } from '@/types/result';
 
 export const dynamic = 'force-dynamic';
@@ -51,8 +52,8 @@ export async function GET(request: NextRequest) {
     {
       ...(systems && systems.length > 0 ? { systemIds: systems } : {}),
       phases,
-      ...(dateFrom ? { dateFrom: new Date(`${dateFrom}T00:00:00.000Z`) } : {}),
-      ...(dateTo ? { dateTo: new Date(`${dateTo}T00:00:00.000Z`) } : {}),
+      ...(dateFrom ? { dateFrom: parseCalendarDate(dateFrom) } : {}),
+      ...(dateTo ? { dateTo: parseCalendarDate(dateTo) } : {}),
       ...(q ? { scenarioName: q } : {}),
       ...(isNil(viewer.data) ? {} : { followerId: viewer.data }),
     },

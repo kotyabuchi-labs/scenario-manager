@@ -29,6 +29,7 @@ import {
   PAST_TIME_BLOCK_MESSAGE,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
 import { isLoginExpired, type SaveFailure } from '@/lib/saveFailureMessage';
 import { err, ok, type Result } from '@/types/result';
@@ -80,8 +81,8 @@ const validateNonOverlappingInsert = (
 const toTimeBlockInput = (
   block: AvailabilityTimeBlockInput,
 ): AvailabilityTimeBlockInput => ({
-  startAt: new Date(block.startAt).toISOString(),
-  endAt: new Date(block.endAt).toISOString(),
+  startAt: parseTimestamp(block.startAt).toISOString(),
+  endAt: parseTimestamp(block.endAt).toISOString(),
 });
 
 export const SubmitAvailabilityWorkspace = ({
@@ -105,7 +106,7 @@ export const SubmitAvailabilityWorkspace = ({
   );
   const [selectedDate, setSelectedDate] = useState(() => {
     const [upcoming] = getUpcomingTimeBlocks(savedSchedule.timeBlocks);
-    return isNil(upcoming) ? new Date() : new Date(upcoming.startAt);
+    return isNil(upcoming) ? new Date() : parseTimestamp(upcoming.startAt);
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
@@ -124,7 +125,7 @@ export const SubmitAvailabilityWorkspace = ({
       onRestore: (timeBlocks) => {
         setDraftTimeBlocks(timeBlocks);
         const [upcoming] = getUpcomingTimeBlocks(timeBlocks);
-        if (!isNil(upcoming)) setSelectedDate(new Date(upcoming.startAt));
+        if (!isNil(upcoming)) setSelectedDate(parseTimestamp(upcoming.startAt));
       },
     });
   // 保存に失敗すると変更が残るので、応答を待つ間も離れる前に確かめる
@@ -163,7 +164,7 @@ export const SubmitAvailabilityWorkspace = ({
     }
 
     setDraftTimeBlocks(result.data);
-    setSelectedDate(new Date(block.startAt));
+    setSelectedDate(parseTimestamp(block.startAt));
     setSaveFeedback(undefined);
     return { ok: true as const };
   };

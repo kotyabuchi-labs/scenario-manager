@@ -21,7 +21,7 @@ const scheduled = [
   createUpcomingSession({
     gameSessionId: selectedId,
     sessionName: DetailContent.args.session.sessionName,
-    scheduleDate: '2026-11-01T20:00:00',
+    scheduleDate: '2026-11-01T20:00:00+09:00',
     schedulePhase: 'CONFIRMED',
     scheduleTimeBlocks: [
       {
@@ -38,14 +38,14 @@ const scheduled = [
   createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
     sessionName: '星降る夜の約束',
-    scheduleDate: '2026-11-03T21:00:00',
+    scheduleDate: '2026-11-03T21:00:00+09:00',
     schedulePhase: 'CONFIRMED',
     sessionPhase: 'PREPARATION',
   }),
   createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
     sessionName: '霧の港町',
-    scheduleDate: '2026-11-08T13:00:00',
+    scheduleDate: '2026-11-08T13:00:00+09:00',
     schedulePhase: 'CONFIRMED',
     sessionPhase: 'PREPARATION',
   }),
@@ -168,7 +168,7 @@ const meta = {
             session={{
               ...DetailContent.args.session,
               gameSessionId: selectedId,
-              scheduleDate: '2026-11-01T20:00:00',
+              scheduleDate: '2026-11-01T20:00:00+09:00',
             }}
           />
         ) : null}
@@ -205,7 +205,7 @@ export const DetailOpen: Story = {
             gameSessionId: `01ARZ3NDEKTSV4RRFFQ69G5F${index.toString().padStart(3, '0')}`,
             sessionName: `港の定期セッション 第${index + 1}回`,
             sessionPhase: 'PREPARATION',
-            scheduleDate: '2026-11-12T20:00:00',
+            scheduleDate: '2026-11-12T20:00:00+09:00',
             schedulePhase: 'CONFIRMED',
           }),
         ),

@@ -3,6 +3,8 @@ import { isNil } from 'ramda';
 import { DAY_MS, EMBED_TITLE_MAX_LENGTH, HOUR_MS } from './constants';
 import { toJstDateKey, toJstDisplay, toJstHour, truncate } from './format';
 
+import { parseTimestamp } from '@/lib/dateTime';
+
 import type { RESTPostAPIChannelMessageJSONBody } from 'discord-api-types/v10';
 import type {
   AvailabilityRow,
@@ -86,7 +88,9 @@ export const planNewScenarioNotifications = ({
     const channelId = guild.notify_channel_id;
     if (isNil(channelId)) return [];
     return scenarios
-      .filter((s) => Date.parse(s.created_at) >= Date.parse(guild.created_at))
+      .filter(
+        (s) => parseTimestamp(s.created_at) >= parseTimestamp(guild.created_at),
+      )
       .map((scenario) => ({
         key: `scenario_new:${scenario.scenario_id}:${guild.guild_id}`,
         target: { kind: 'channel', channelId },
@@ -147,7 +151,7 @@ export const planUpcomingSessionNotifications = ({
       !isActiveSession(session)
     )
       return [];
-    const startAt = new Date(block.start_at);
+    const startAt = parseTimestamp(block.start_at);
     const remaining = startAt.getTime() - now.getTime();
     if (remaining <= 0 || remaining > DAY_MS) return [];
     const kind = remaining <= HOUR_MS ? 'hour' : 'day';
@@ -211,7 +215,7 @@ export const planScheduleReminders = ({
         .filter(
           (a) =>
             a.session_id === sessionId &&
-            (isNil(session.rescheduled_at) || new Date(a.end_at) > now),
+            (isNil(session.rescheduled_at) || parseTimestamp(a.end_at) > now),
         )
         .map((a) => a.user_id),
     );

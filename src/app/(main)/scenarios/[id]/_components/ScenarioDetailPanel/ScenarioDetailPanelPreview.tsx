@@ -17,10 +17,11 @@ import {
 } from './ScenarioDetailPanel';
 
 import { useAuth } from '@/context';
+import { parseTimestamp } from '@/lib/dateTime';
 import { ok } from '@/types/result';
 
 const now = '2026-12-01T00:00:00.000Z';
-const storyDate = new Date(now);
+const storyDate = parseTimestamp(now);
 const scenario = {
   ...scenarioFixture,
   scenarioId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',

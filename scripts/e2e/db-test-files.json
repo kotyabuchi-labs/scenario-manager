@@ -304,6 +304,14 @@
   ],
   "mockedFiles": [
     {
+      "path": "src/app/(main)/sessions/new/__tests__/adapter.unit.test.ts",
+      "reason": "Supabaseのクライアントを作成の関数の引数を記録するmockに差し替え、入力した日時を日本時間として保存することを検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/sessionSchedule.unit.test.ts",
+      "reason": "実クライアントのfetchを固定応答に差し替え、関連セッションの日程を日本時間に直すことを検証する。実DBには接続しない。"
+    },
+    {
       "path": "src/app/(main)/recruitments/recruitmentCardOrganizer.test.tsx",
       "reason": "Supabaseのクライアントを固定の行を返すmockに差し替え、募集の検索の結果からカードに出す主催の名前を検証する。"
     },

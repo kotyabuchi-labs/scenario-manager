@@ -36,6 +36,7 @@ import {
   PAST_TIME_BLOCK_MESSAGE,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { err, ok, type Result } from '@/types/result';
@@ -76,8 +77,8 @@ const normalizeTimeBlocks = (
 ): AvailabilityTimeBlockInput[] =>
   sortTimeBlocksByStart(
     timeBlocks.map((block) => ({
-      startAt: new Date(block.startAt).toISOString(),
-      endAt: new Date(block.endAt).toISOString(),
+      startAt: parseTimestamp(block.startAt).toISOString(),
+      endAt: parseTimestamp(block.endAt).toISOString(),
     })),
   );
 
@@ -146,7 +147,7 @@ export const ConfirmAvailabilityWorkspace = ({
         ?.timeBlocks[0] ??
       // 再調整中に残っている過ぎた日は遊んだ日なので、これから決める日として開かない
       (workspaceData.isRescheduling ? undefined : selectedTimeBlocks[0]);
-    return isNil(firstBlock) ? new Date() : new Date(firstBlock.startAt);
+    return isNil(firstBlock) ? new Date() : parseTimestamp(firstBlock.startAt);
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [confirmFeedback, setConfirmFeedback] =
@@ -169,7 +170,7 @@ export const ConfirmAvailabilityWorkspace = ({
       onRestore: (timeBlocks) => {
         setSelectedTimeBlocks(normalizeTimeBlocks(timeBlocks));
         const [first] = timeBlocks;
-        if (!isNil(first)) setSelectedDate(new Date(first.startAt));
+        if (!isNil(first)) setSelectedDate(parseTimestamp(first.startAt));
       },
     });
 
@@ -202,7 +203,7 @@ export const ConfirmAvailabilityWorkspace = ({
     }
 
     updateSelection(sortTimeBlocksByStart([...selectedTimeBlocks, block]));
-    setSelectedDate(new Date(block.startAt));
+    setSelectedDate(parseTimestamp(block.startAt));
     return { ok: true };
   };
 
@@ -230,7 +231,7 @@ export const ConfirmAvailabilityWorkspace = ({
     updateSelection(result.data);
     const firstTimeBlock = item.timeBlocks[0];
     if (!isNil(firstTimeBlock)) {
-      setSelectedDate(new Date(firstTimeBlock.startAt));
+      setSelectedDate(parseTimestamp(firstTimeBlock.startAt));
     }
   };
 

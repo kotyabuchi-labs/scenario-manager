@@ -218,8 +218,10 @@ describe('planScheduleReminders', () => {
   });
 
   it(
-    '全員提出済みなら、GM と作成者のそれぞれに、GM が未定なら作成者に、日程確定のリマインドを送る',
-    { meta: { criteria: ['sessions.schedule.confirm.ready-reminder'] } },
+    '観戦者を除く全員が提出済みなら、GM と作成者のそれぞれに、GM が未定なら作成者に、日程確定のリマインドを送る',
+    {
+      meta: { criteria: ['sessions.schedule.confirm.ready-reminder-required'] },
+    },
     () => {
       const recipientsOf = (
         managerIds: SessionRow['manager_ids'],
@@ -254,13 +256,17 @@ describe('planScheduleReminders', () => {
         recipientsOf(keeperAndCreator, { submissions: [submitted('u-gm')] }),
       ).toEqual([]);
 
-      // 確定していない人の未提出は、揃ったかどうかに数えない
-      for (const status of ['PENDING', 'WITHDRAWN'] as const) {
+      // 確定していない人と観戦者の未提出は、揃ったかどうかに数えない
+      for (const overrides of [
+        { participant_status: 'PENDING' },
+        { participant_status: 'WITHDRAWN' },
+        { participant_type: 'SPECTATOR' },
+      ] as const) {
         expect(
           recipientsOf(keeperAndCreator, {
-            others: [member('u-other', { participant_status: status })],
+            others: [member('u-other', overrides)],
           }),
-          status,
+          JSON.stringify(overrides),
         ).toEqual([dm('d-gm'), dm('d-pl1')]);
       }
       expect(
@@ -294,11 +300,14 @@ describe('planScheduleReminders', () => {
     // 催促の時点の直前に終わった時間帯と、まだ終わっていない時間帯
     const JUST_ENDED = at20Jst.toISOString();
     const UPCOMING = '2026-12-09T11:30:00Z';
-    const keysOf = (availabilities: AvailabilityRow[]) =>
+    const keysOf = (
+      availabilities: AvailabilityRow[],
+      others: ParticipantRow[] = [],
+    ) =>
       planScheduleReminders({
         now: at20Jst,
         sessions: [rescheduled],
-        participants,
+        participants: [...participants, ...others],
         availabilities,
         users,
         appBaseUrl: APP,
@@ -321,11 +330,22 @@ describe('planScheduleReminders', () => {
     );
 
     it(
-      '全員がこれからの時間帯を提出しているときだけ、GM に揃ったことを知らせる',
-      { meta: { criteria: ['sessions.schedule.reschedule.reminder-ready'] } },
+      '観戦者を除く全員がこれからの時間帯を提出しているときだけ、GM に揃ったことを知らせる',
+      {
+        meta: {
+          criteria: ['sessions.schedule.reschedule.reminder-ready-required'],
+        },
+      },
       () => {
         const ready = participants.map((p) => submitted(p.user_id, UPCOMING));
         expect(keysOf(ready)).toEqual(['confirm_reminder:gs1:u-gm:2026-12-09']);
+        // 観戦者は、出した時間帯が過ぎていても待たない
+        expect(
+          keysOf(
+            [...ready, submitted('u-other')],
+            [member('u-other', { participant_type: 'SPECTATOR' })],
+          ),
+        ).toEqual(['confirm_reminder:gs1:u-gm:2026-12-09']);
         expect(keysOf([...ready.slice(1), submitted('u-gm')])).toEqual([
           'availability_reminder:gs1:u-gm:2026-12-09',
         ]);

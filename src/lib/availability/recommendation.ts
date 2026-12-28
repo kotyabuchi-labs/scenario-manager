@@ -9,6 +9,8 @@ import {
   sortTimeBlocksByStart,
 } from './timeBlockUtils';
 
+import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
+
 import type {
   CoverageSummary,
   RecommendationGroup,
@@ -135,8 +137,8 @@ const normalizeSourceTimeBlocks = (
   timeBlocks
     .map((timeBlock) => ({
       ...timeBlock,
-      startMs: new Date(timeBlock.startAt).getTime(),
-      endMs: new Date(timeBlock.endAt).getTime(),
+      startMs: parseTimestamp(timeBlock.startAt).getTime(),
+      endMs: parseTimestamp(timeBlock.endAt).getTime(),
     }))
     .filter(
       (timeBlock) =>
@@ -249,8 +251,8 @@ const extractGroupSegments = (
     if (!prev) {
       results.push({
         timeBlock: {
-          startAt: new Date(segment.startMs).toISOString(),
-          endAt: new Date(segment.endMs).toISOString(),
+          startAt: fromEpochMs(segment.startMs).toISOString(),
+          endAt: fromEpochMs(segment.endMs).toISOString(),
         },
         coverage: buildCoverageSummary(
           coverageContext,
@@ -261,9 +263,9 @@ const extractGroupSegments = (
       continue;
     }
 
-    const prevEndMs = new Date(prev.timeBlock.endAt).getTime();
+    const prevEndMs = parseTimestamp(prev.timeBlock.endAt).getTime();
     if (prevEndMs === segment.startMs) {
-      prev.timeBlock.endAt = new Date(segment.endMs).toISOString();
+      prev.timeBlock.endAt = fromEpochMs(segment.endMs).toISOString();
       prev.coverage = buildCoverageSummary(
         coverageContext,
         Math.min(
@@ -277,8 +279,8 @@ const extractGroupSegments = (
 
     results.push({
       timeBlock: {
-        startAt: new Date(segment.startMs).toISOString(),
-        endAt: new Date(segment.endMs).toISOString(),
+        startAt: fromEpochMs(segment.startMs).toISOString(),
+        endAt: fromEpochMs(segment.endMs).toISOString(),
       },
       coverage: buildCoverageSummary(
         coverageContext,

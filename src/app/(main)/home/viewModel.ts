@@ -12,6 +12,7 @@ import {
 import { getHomeCalendarRange } from './date';
 
 import { isAuthUnavailable } from '@/lib/authError';
+import { countCalendarDays } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { formatSessionDateLong, getTokyoDate } from '@/lib/sessionSchedule';
 import { createClient } from '@/lib/supabase/server';
@@ -20,7 +21,6 @@ import { ok } from '@/types/result';
 import type { UserRow } from '@/db/helpers';
 import type { UpcomingSession } from './interface';
 
-const millisecondsPerDay = 24 * 60 * 60 * 1000;
 const logger = getAppLogger(['app', 'home']);
 
 const getNewScenariosWithFavorites = async (userId: UserRow['userId']) => {
@@ -43,7 +43,7 @@ export const getNextSessionView = (
   return {
     gameSessionId: session.gameSessionId,
     sessionName: session.sessionName,
-    daysUntil: (Date.parse(date) - Date.parse(today)) / millisecondsPerDay,
+    daysUntil: countCalendarDays(today, date),
     dateTime: startTime ? `${date}T${startTime}+09:00` : date,
     dateLabel: startTime ? `${dateLabel} ${startTime}〜` : dateLabel,
   };
