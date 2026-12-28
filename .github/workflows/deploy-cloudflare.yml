@@ -8,6 +8,11 @@ on:
       - main
   workflow_dispatch:
 
+# 続けて main に入ったとき、前のコミットのアプリや Bot があとから出て、新しいものを上書きしないようにする
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
 jobs:
   deploy:
     # 手動の起動は既定のブランチ（develop）が選ばれているので、本番に出してよい main だけに絞る
@@ -81,3 +86,17 @@ jobs:
           done
         env:
           PRODUCTION_URL: https://scenario-manager.kotyabuchi.workers.dev
+
+  # アプリのデプロイか画面の確認が失敗したら、Bot は出さない
+  discord-bot:
+    name: Discord Bot
+    needs: deploy
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-discord-bot.yml
+    with:
+      # 流し直しでは必ず出す。版を上げたあとに Cron の登録で失敗すると、中身は本番と同じに見えるため
+      only_if_changed: ${{ github.run_attempt == 1 }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
