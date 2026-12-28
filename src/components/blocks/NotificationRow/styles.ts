@@ -111,6 +111,8 @@ export const notificationRow_time = cva({
 });
 
 export const notificationRow_unread = css({
+  // 中の読み上げの文字の基準。無いと、スクロールする面の外に出て画面が縦に伸びる
+  position: 'relative',
   w: '2',
   h: '2',
   rounded: 'full',
