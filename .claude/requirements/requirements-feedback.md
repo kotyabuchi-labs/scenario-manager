@@ -467,6 +467,19 @@
   kind: invariant
   status: active
   statement: 投稿の状態が変わるたびに、変わったあとの状態と変わった日時が状態の履歴に1件残る。状態が変わらない更新では残らない
+- id: feedback.rule.updated-at
+  kind: invariant
+  status: active
+  statement: 詳細に「最終更新」として出す日時は、投稿の種類・題名・詳細か状態が変わったときに、その時刻になる。ほかの変更では変わらない
+  conditions:
+    - id: edit-and-status
+      expectation: 投稿者が内容を編集するか、運営が状態を変えると、その時刻になる
+    - id: moderation-only
+      expectation: 運営が優先度か運営メモだけを変えても、変わらない
+    - id: comment
+      expectation: コメントが付いても、変わらない
+    - id: vote
+      expectation: 投票と投票の取り消しでは、変わらない
 - id: feedback.rule.comment-count-matches
   kind: invariant
   status: active
@@ -820,6 +833,12 @@
   reason: 優先度は運営が作業の順番を決めるための値で、「低」を見た投稿者が後回しにされたと受け取りやすいため
   rejected:
     - 全員に見せる（画面モックの詳細の見出し）: 上の理由。モックの優先度は運営から見た表示として扱う
+- id: feedback.decision.updated-at-visible-changes
+  status: accepted
+  decision: 「最終更新」は、投稿の内容か状態が変わったときだけ変える。優先度と運営メモの変更では変えない
+  reason: 投稿者が、書いた内容と対応の進み具合がいつのものかを知るための日付だから。運営だけが見る値で動くと、何も変わっていないのに日付だけが新しくなり、運営の作業も伝わってしまう
+  rejected:
+    - 投稿の行が変わるたびに変える: 投票やコメントが付くたびに日付が新しくなり、内容と対応の新しさが分からなくなる
 - id: feedback.decision.blank-text-rejected
   status: accepted
   decision: 空白（スペースや改行）だけの題名・詳細は、空として受け付けない

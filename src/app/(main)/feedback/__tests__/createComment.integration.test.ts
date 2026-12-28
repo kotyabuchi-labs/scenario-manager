@@ -92,7 +92,6 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
               feedback: {
                 ...initial.feedback,
                 comment_count: initial.feedback.comment_count + 1,
-                updated_at: expect.any(String),
               },
               comments: [
                 {

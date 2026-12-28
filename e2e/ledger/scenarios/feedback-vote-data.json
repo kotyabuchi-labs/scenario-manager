@@ -37,7 +37,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["feedback.vote.count-matches-votes"]
+        "satisfies": [
+          "feedback.vote.count-matches-votes",
+          "feedback.rule.updated-at#vote"
+        ]
       },
       {
         "caseId": "feedback-vote-deny",

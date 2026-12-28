@@ -10,6 +10,7 @@
         "layer": "integration",
         "fixture": "notification",
         "roles": ["operator"],
+        "satisfies": ["feedback.rule.updated-at#comment"],
         "checks": [
           {
             "target": "action:src/app/(main)/feedback/actions.ts#createCommentAction",

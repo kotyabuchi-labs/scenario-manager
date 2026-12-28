@@ -67,6 +67,10 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
             count: 1,
             voters: [outsiderId],
           });
+          const readUpdatedAt = async () =>
+            (await readFeedbackRows(feedbackId)).feedbacks[0]?.updated_at;
+          const updatedAt = await readUpdatedAt();
+          expect(updatedAt).toEqual(expect.any(String));
 
           expect(await toggle(fixture, 'applicant', feedbackId)).toEqual({
             success: true,
@@ -89,6 +93,8 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
             count: 1,
             voters: [outsiderId],
           });
+
+          expect(await readUpdatedAt()).toBe(updatedAt);
 
           // 票数が実際より少なく記録されていても、票を消して0未満にならない
           const lowered = await createIntegrationAdminClient()
