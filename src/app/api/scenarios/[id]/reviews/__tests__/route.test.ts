@@ -55,6 +55,20 @@ describe('シナリオのレビューの API', () => {
     );
   });
 
+  it('レビューの日時に時差が付いていても、その値のまま続きを読む', async () => {
+    const createdAt = `${CREATED_AT}+00:00`;
+    const response = await load(
+      `?afterId=${REVIEW_ID}&afterCreatedAt=${encodeURIComponent(createdAt)}`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(getScenarioReviews).toHaveBeenLastCalledWith(SCENARIO_ID, 'newest', {
+      userReviewId: REVIEW_ID,
+      createdAt,
+      rating: null,
+    });
+  });
+
   it(
     '並び順や位置の値が正しくなければ、読み取らずに 400 を返す',
     { meta: { commonEvidence: ['scenario-reviews-invalid-input'] } },
