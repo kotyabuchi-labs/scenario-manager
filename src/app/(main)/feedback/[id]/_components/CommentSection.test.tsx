@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mockComments } from '../../__mocks__/feedbackDetailMocks';
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
@@ -133,16 +133,12 @@ describe('コメント欄', () => {
     },
   );
 
-  it('コメントの日付は、DB の時差の無い日時を UTC として、日本時間の日付で出す', () => {
-    vi.stubEnv('TZ', 'Asia/Tokyo');
-    onTestFinished(() => {
-      vi.unstubAllEnvs();
-    });
-
+  it('コメントの日付は、DB の日時を日本時間の日付で出す', () => {
     renderComments({
-      comments: mockComments
-        .slice(0, 1)
-        .map((comment) => ({ ...comment, createdAt: '2025-11-17T16:11:00' })),
+      comments: mockComments.slice(0, 1).map((comment) => ({
+        ...comment,
+        createdAt: '2025-11-17T16:11:00+00:00',
+      })),
     });
 
     expect(screen.getByText('2025年11月18日')).toBeVisible();

@@ -39,7 +39,7 @@ const scheduled = createUpcomingSession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
   sessionName: '開催日が決まった卓',
   schedulePhase: 'CONFIRMED',
-  scheduleDate: '2026-11-08T04:00:00',
+  scheduleDate: '2026-11-08T04:00:00+00:00',
   myRole: 'PLAYER',
 });
 const recruiting = createUpcomingSession({

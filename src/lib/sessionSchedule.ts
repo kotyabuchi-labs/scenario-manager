@@ -1,11 +1,6 @@
 import { isNil } from 'ramda';
 
-import {
-  isCalendarDate,
-  parseCalendarDate,
-  parseTimestamp,
-  withUtcOffsetFallback,
-} from './dateTime';
+import { isCalendarDate, parseCalendarDate, parseTimestamp } from './dateTime';
 
 import { SchedulePhases } from '@/db/enum';
 
@@ -97,7 +92,7 @@ export const getNewlyConfirmedTimeBlocks = <T extends Pick<Block, 'startAt'>>(
 
 /**
  * RLSで読める確定ブロックを優先し、読めない場合は日程の要約を使う。
- * 要約の時差の無い日時は UTC として日本時間に直す。日付だけの要約は、時刻未定としてその日付のまま返す。
+ * 日付だけの要約は、時刻未定としてその日付のまま返す。
  */
 export const toSessionSchedule = (
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
@@ -118,7 +113,7 @@ export const toSessionSchedule = (
   });
   if (rows.length > 0) return rows;
   if (isNil(summary)) return [];
-  const start = parseInstant(withUtcOffsetFallback(summary));
+  const start = parseInstant(summary);
   if (isNil(start) && isCalendarDate(summary)) {
     return [{ date: summary, startTime: null, endTime: null, endDate: null }];
   }

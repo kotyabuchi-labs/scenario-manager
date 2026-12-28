@@ -9,7 +9,6 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
-import { withUtcOffsetFallback } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
 import { quoteFilterValue } from '@/lib/supabase/filterValue';
@@ -37,10 +36,8 @@ type SessionDate = Pick<
   'schedule_date' | 'scheduled_at'
 >;
 
-const getSessionStart = ({ schedule_date, scheduled_at }: SessionDate) => {
-  const startsAt = schedule_date ?? scheduled_at;
-  return isNil(startsAt) ? null : withUtcOffsetFallback(startsAt);
-};
+const getSessionStart = ({ schedule_date, scheduled_at }: SessionDate) =>
+  schedule_date ?? scheduled_at;
 
 /** セッションの GM か、確定した参加の役割から、本人の役割を決める。 */
 const getPlayRole = (

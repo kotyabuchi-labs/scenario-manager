@@ -89,23 +89,22 @@ describe('セッションの作成で保存する日時', () => {
     ]);
   });
 
-  it('保存した日時は、枠でも時差の無い要約でも、入力した時刻で表示される', async () => {
+  it('保存した日時は、枠でも要約でも、入力した時刻で表示される', async () => {
     const args = await createAndGetArgs({
       scheduleCandidates: [
         { from: '2027-01-10T20:00', to: '2027-01-10T23:00' },
       ],
     });
-    // game_sessions の日時の列は時差を持たず、UTC の日時だけが返る
-    const stored = args.p_scheduled_at?.replace(/\.000Z$/, '') ?? null;
-
     expect(
       toSessionSchedule(args.p_initial_availability_time_blocks, null).map(
         formatSessionSchedule,
       ),
     ).toEqual(['1月10日（日）20:00〜23:00']);
-    expect(toSessionSchedule([], stored).map(formatSessionSchedule)).toEqual([
-      '1月10日（日）20:00〜',
-    ]);
+    expect(
+      toSessionSchedule([], args.p_scheduled_at ?? null).map(
+        formatSessionSchedule,
+      ),
+    ).toEqual(['1月10日（日）20:00〜']);
   });
 
   it('候補が無ければ代表の日時を使い、日程を決めなければ保存しない', async () => {

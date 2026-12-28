@@ -243,21 +243,19 @@ const setup = async () => {
 };
 
 describe('local専用UI session cleanup', () => {
-  it('実DBのnaive/offset付きcreated_atをUTCで照合しraw値でexact削除する', async () => {
+  it('実DBのマイクロ秒付きcreated_atを照合しraw値でexact削除する', async () => {
     vi.stubEnv('TZ', 'Asia/Tokyo');
     const value = await setup();
-    const naive = '2026-11-05T00:01:00.123456';
-    value.session.created_at = naive;
+    const raw = '2026-11-05T00:01:00.123456+00:00';
+    value.session.created_at = raw;
     for (const table of tables) {
       const child = value.rows.get(table)?.[0];
       if (isNil(child)) throw new Error('fixture不足');
-      child.created_at = table.endsWith('time_blocks')
-        ? `${naive}+00:00`
-        : naive;
+      child.created_at = raw;
     }
     await cleanupSharedSeedSession(value.connection, value.context, ID);
     expect(value.deleted).toHaveLength(10);
-    expect(value.deleted.at(-1)?.filters.created_at).toBe(naive);
+    expect(value.deleted.at(-1)?.filters.created_at).toBe(raw);
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
       status: 'passed',
       remaining: [],

@@ -98,13 +98,13 @@ describe.sequential('利用者のページの DB の結果', () => {
             {
               name: '公開で遊んだシナリオ',
               system: 'a',
-              sessions: [played('公開の卓', '2026-06-01T03:00:00')],
+              sessions: [played('公開の卓', '2026-06-01T03:00:00+00:00')],
             },
             {
               name: '限定で遊んだシナリオ',
               system: 'b',
               sessions: [
-                played('限定の卓', '2026-06-02T03:00:00', {
+                played('限定の卓', '2026-06-02T03:00:00+00:00', {
                   visibility: 'FOLLOWERS_ONLY',
                 }),
               ],
@@ -141,19 +141,31 @@ describe.sequential('利用者のページの DB の結果', () => {
           {
             name: '遊んだシナリオ',
             sessions: [
-              played('GMの卓', '2026-06-07T03:00:00', subjectAs('KEEPER')),
+              played(
+                'GMの卓',
+                '2026-06-07T03:00:00+00:00',
+                subjectAs('KEEPER'),
+              ),
               // GM がセッションの列か参加者の片方にしか無い卓も、GM だった卓に入る
-              played('列だけのGMの卓', '2026-06-06T09:00:00', {
+              played('列だけのGMの卓', '2026-06-06T09:00:00+00:00', {
                 keeper: SUBJECT,
                 participants: [participant('outsider', 'PLAYER')],
               }),
-              played('参加者だけのGMの卓', '2026-06-06T06:00:00', {
+              played('参加者だけのGMの卓', '2026-06-06T06:00:00+00:00', {
                 ...subjectAs('KEEPER'),
                 keeper: null,
               }),
-              played('PLの卓', '2026-06-06T03:00:00', subjectAs('PLAYER')),
-              played('観戦の卓', '2026-06-05T03:00:00', subjectAs('SPECTATOR')),
-              played('中止の卓', '2026-06-04T03:00:00', {
+              played(
+                'PLの卓',
+                '2026-06-06T03:00:00+00:00',
+                subjectAs('PLAYER'),
+              ),
+              played(
+                '観戦の卓',
+                '2026-06-05T03:00:00+00:00',
+                subjectAs('SPECTATOR'),
+              ),
+              played('中止の卓', '2026-06-04T03:00:00+00:00', {
                 session_phase: 'CANCELLED',
               }),
             ],
@@ -164,21 +176,21 @@ describe.sequential('利用者のページの DB の結果', () => {
             sessions: [
               played(
                 '辞退した卓',
-                '2026-06-03T03:00:00',
+                '2026-06-03T03:00:00+00:00',
                 subjectAs('PLAYER', 'WITHDRAWN'),
               ),
               played(
                 '申請だけの卓',
-                '2026-06-02T03:00:00',
+                '2026-06-02T03:00:00+00:00',
                 subjectAs('PLAYER', 'PENDING'),
               ),
-              played('ほかの人の卓', '2026-06-01T03:00:00', {
+              played('ほかの人の卓', '2026-06-01T03:00:00+00:00', {
                 participants: [OTHER_KEEPER, participant('outsider', 'PLAYER')],
               }),
-              played('準備中の卓', '2026-06-08T03:00:00', {
+              played('準備中の卓', '2026-06-08T03:00:00+00:00', {
                 session_phase: 'PREPARATION',
               }),
-              played('進行中の卓', '2026-06-09T03:00:00', {
+              played('進行中の卓', '2026-06-09T03:00:00+00:00', {
                 session_phase: 'IN_PROGRESS',
               }),
             ],
@@ -212,7 +224,7 @@ describe.sequential('利用者のページの DB の結果', () => {
     { meta: { ledger: { caseId: 'user-detail-history-limit', ...RESPONSE } } },
     async (context) => {
       const day = (index: number) =>
-        new Date(Date.UTC(2026, 0, 1 + index)).toISOString().slice(0, 19);
+        new Date(Date.UTC(2026, 0, 1 + index)).toISOString();
       // 書いた順（ID の順）は古い順。最後の2件は、初期の開催日時だけがある
       const sessions = Array.from({ length: 103 }, (_, index) => {
         const name = `卓${index}`;
@@ -280,29 +292,31 @@ describe.sequential('利用者のページの DB の結果', () => {
             name: '募集のシナリオ',
             sessions: [
               hosted('日程が未定', null),
-              hosted('遅い日程', '2027-02-02T03:00:00'),
-              hosted('早い日程で準備中', '2027-02-01T03:00:00', {
+              hosted('遅い日程', '2027-02-02T03:00:00+00:00'),
+              hosted('早い日程で準備中', '2027-02-01T03:00:00+00:00', {
                 session_phase: 'PREPARATION',
               }),
               // セッションの列が空で、参加者としてだけ GM の募集
-              hosted('あとからGM', '2027-02-01T06:00:00', { keeper: null }),
-              hosted('GMの参加が未確定', '2027-01-06T03:00:00', {
+              hosted('あとからGM', '2027-02-01T06:00:00+00:00', {
+                keeper: null,
+              }),
+              hosted('GMの参加が未確定', '2027-01-06T03:00:00+00:00', {
                 keeper: null,
                 participants: [participant(SUBJECT, 'KEEPER', 'PENDING')],
               }),
-              hosted('限定', '2027-01-01T03:00:00', {
+              hosted('限定', '2027-01-01T03:00:00+00:00', {
                 visibility: 'FOLLOWERS_ONLY',
               }),
-              hosted('進行中', '2027-01-02T03:00:00', {
+              hosted('進行中', '2027-01-02T03:00:00+00:00', {
                 session_phase: 'IN_PROGRESS',
               }),
-              hosted('完了', '2027-01-03T03:00:00', {
+              hosted('完了', '2027-01-03T03:00:00+00:00', {
                 session_phase: 'COMPLETED',
               }),
-              hosted('中止', '2027-01-04T03:00:00', {
+              hosted('中止', '2027-01-04T03:00:00+00:00', {
                 session_phase: 'CANCELLED',
               }),
-              hosted('PLで参加', '2027-01-05T03:00:00', {
+              hosted('PLで参加', '2027-01-05T03:00:00+00:00', {
                 participants: [OTHER_KEEPER, participant(SUBJECT, 'PLAYER')],
               }),
             ],
@@ -350,7 +364,7 @@ describe.sequential('利用者のページの DB の結果', () => {
               {
                 user: 'outsider',
                 rating: 5,
-                created_at: '2026-06-01T00:04:00',
+                created_at: '2026-06-01T00:04:00+00:00',
               },
             ],
           },

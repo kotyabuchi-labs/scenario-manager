@@ -17,7 +17,7 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
-import { parseTimestamp, withUtcOffsetFallback } from '@/lib/dateTime';
+import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import {
   formatSessionDateLong,
@@ -323,17 +323,14 @@ export const buildSessionTimeline = (
     });
   }
 
-  // タイムゾーンのない既存の日時も UTC として扱う。
-  return events
-    .map((event) => ({ ...event, date: withUtcOffsetFallback(event.date) }))
-    .sort((a, b) => {
-      const byDate =
-        parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime();
-      if (byDate !== 0) return byDate;
+  return events.sort((a, b) => {
+    const byDate =
+      parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime();
+    if (byDate !== 0) return byDate;
 
-      // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。
-      return Number(a.type === 'created') - Number(b.type === 'created');
-    });
+    // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。
+    return Number(a.type === 'created') - Number(b.type === 'created');
+  });
 };
 
 /**

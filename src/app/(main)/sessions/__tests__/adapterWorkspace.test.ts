@@ -1268,10 +1268,10 @@ describe('セッション一覧の取得契約', () => {
         scenario: { name: 'Scenario', system: { name: 'System' } },
       },
       {
-        ...session('fallback', 'RECRUITING', '2026-12-01T20:00:00', true),
+        ...session('fallback', 'RECRUITING', '2026-12-01T20:00:00+00:00', true),
         scenario: null,
       },
-      session('outside', 'RECRUITING', '2026-12-06T16:00:00', true),
+      session('outside', 'RECRUITING', '2026-12-06T16:00:00+00:00', true),
     ];
     data.session_participants = [participant('both'), participant('later')];
     data.game_schedule_time_blocks = [
@@ -1325,7 +1325,7 @@ describe('セッション一覧の取得契約', () => {
       },
       {
         gameSessionId: 'fallback',
-        scheduleDate: '2026-12-01T20:00:00',
+        scheduleDate: '2026-12-01T20:00:00+00:00',
         scenario: null,
         scheduleTimeBlocks: [],
         myRole: null,

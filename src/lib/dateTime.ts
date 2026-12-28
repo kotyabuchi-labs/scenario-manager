@@ -17,19 +17,15 @@ import { jst } from './jst';
 const hasUtcOffset = (timestamp: string) =>
   !isNil(timestamp.match(/(?:Z|[+-]\d{2}:?\d{2})$/i));
 
-/** 時差の無い DB の日時は UTC として扱う。 */
-export const withUtcOffsetFallback = (timestamp: string) =>
-  hasUtcOffset(timestamp) ? timestamp : `${timestamp}Z`;
-
 /**
  * DB や API の日時を読む。時差の付いた日時はその時差のとおりに、時差の無い日時と日付だけの値は UTC として読む。
  * 読めない値は Invalid Date になる。
  */
 export const parseTimestamp = (value: string): Date =>
   new Date(
-    isNil(value.match(/^\d{4}-\d{2}-\d{2}$/))
-      ? withUtcOffsetFallback(value)
-      : value,
+    hasUtcOffset(value) || !isNil(value.match(/^\d{4}-\d{2}-\d{2}$/))
+      ? value
+      : `${value}Z`,
   );
 
 /**

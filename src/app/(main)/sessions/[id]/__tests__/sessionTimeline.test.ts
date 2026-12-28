@@ -13,7 +13,7 @@ const session = {
   ...mockSession,
   sessionPhase: 'COMPLETED' as const,
   schedulePhase: 'CONFIRMED' as const,
-  scheduleDate: '2026-12-05T23:00:00',
+  scheduleDate: '2026-12-05T23:00:00+00:00',
   scheduleConfirmedAt: confirmedAt,
   completedAt: '2026-12-06T03:00:00Z',
 };

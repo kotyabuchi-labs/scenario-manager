@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockSession } from '../__mocks__/detailMocks';
 import {
@@ -243,15 +243,10 @@ describe('セッションの進行の操作', () => {
     },
   );
 
-  it('完了のダイアログの開催日は、DB の時差の無い日時を UTC として、日本時間の日付で出す', async () => {
-    vi.stubEnv('TZ', 'Asia/Tokyo');
-    onTestFinished(() => {
-      vi.unstubAllEnvs();
-    });
-
+  it('完了のダイアログの開催日は、DB の日時を日本時間の日付で出す', async () => {
     await openAsManager({
       sessionPhase: 'IN_PROGRESS',
-      scheduleDate: '2026-03-14T16:00:00',
+      scheduleDate: '2026-03-14T16:00:00+00:00',
     });
     const dialog = await openComplete(userEvent.setup());
 

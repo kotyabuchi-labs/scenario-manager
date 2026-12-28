@@ -152,10 +152,7 @@ describe('Session Management Adapter', () => {
         expect(result.data.sessionName).toBe('週末CoC7版卓');
         expect(result.data.sessionPhase).toBe('RECRUITING');
         const scheduledAt = result.data.scheduledAt ?? '';
-        const normalizedScheduledAt = /Z$|[+-]\d{2}:\d{2}$/.test(scheduledAt)
-          ? new Date(scheduledAt).toISOString()
-          : new Date(`${scheduledAt}Z`).toISOString();
-        expect(normalizedScheduledAt).toBe(
+        expect(new Date(scheduledAt).toISOString()).toBe(
           new Date('2026-01-18T20:00:00+09:00').toISOString(),
         );
 
