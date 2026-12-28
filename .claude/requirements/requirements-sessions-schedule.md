@@ -156,6 +156,10 @@
   kind: behavior
   status: active
   statement: 提出画面のカレンダーでは、今日より前の日を選べない
+- id: sessions.schedule.submit.reminder
+  kind: behavior
+  status: active
+  statement: 日程を調整中のセッションの確定した参加者（観戦者を含む）のうち、スケジュールが未提出の人には、毎日、日本時間20時台に、提出を促す Discord の DM が届く
 - id: sessions.schedule.submit.others-visible
   kind: behavior
   status: active
@@ -213,6 +217,10 @@
   kind: behavior
   status: active
   statement: 日程を調整中のセッションで、確定した参加者のうち観戦者を除く全員がスケジュールを提出しているとき、観戦者が未提出でも、スケジュールが揃ったことを知らせる Discord の DM が主催者のそれぞれに届き、GM が決まっていないセッションでは作成者に届く
+- id: sessions.schedule.confirm.start-notice
+  kind: behavior
+  status: active
+  statement: 日程が確定済みのセッションでは、確定した参加者（観戦者を含む）に、日程の開始まで24時間以内になったときと1時間以内になったときの1回ずつ、開始の日時とセッションへのリンクが入った Discord の DM が届く
 - id: sessions.schedule.confirm.calendar-count
   kind: behavior
   status: active
@@ -630,6 +638,10 @@
   reason: 観戦者がそろわなくてもセッションは開けるので、主催者は観戦者を待たずに日程を決められる。要件の文は観戦者も含めて数えていて実際の動きと違ったので、2026-12-28 にユーザーが、動きではなく要件の文を直すと決めた
   rejected:
     - 観戦者の提出も待つ: 観戦者が1人出さないだけで主催者に知らせが届かず、日程を決めるのが遅れる
+- id: sessions.decision.schedule-dm-spectators
+  status: accepted
+  decision: スケジュールの提出を促す Discord の DM（初回の調整と再調整）と、開始を知らせる DM（前日と1時間前）は、観戦者にも送る
+  reason: 観戦者もスケジュールを出し、当日に見に来るので、届かないのはおかしい（2026-12-28 にユーザーが決めた）。それまでは Bot が観戦者を外していた
 - id: sessions.decision.schedule-time-blocks
   status: accepted
   decision: スケジュールと日程は、日をまたいでよい開始と終了の時間帯で表し、30分単位で選ぶ
