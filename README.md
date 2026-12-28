@@ -142,11 +142,11 @@ pnpm storybook      # http://localhost:6006
 | [Test](.github/workflows/test.yml) | PR・マージキュー | Biome・型検査・unit・検査ツールのテスト、台帳の検査と E2E の計画、必要な E2E |
 | [Visual Diff](.github/workflows/pr-visual-diff.yml) | PR | 見た目が変わりうる Story を取り込み先と撮り比べ、PR の Artifacts に出す（マージの条件にはしない） |
 | [Code Duplication Check](.github/workflows/duplicates.yml) | PR | 似たコードを検出して PR にコメントする（失敗にはしない） |
-| [Deploy to Cloudflare Pages](.github/workflows/deploy-cloudflare.yml) | main への push | OpenNext でビルドして Cloudflare にデプロイし、主な画面が開くか確かめる |
+| [Deploy to Cloudflare Pages](.github/workflows/deploy-cloudflare.yml) | main への push | OpenNext でビルドして Cloudflare にデプロイし、主な画面が開くか確かめる。そのあと、Discord Bot の中身が本番と違えば Bot もデプロイする |
 | [Full Test Kick](.github/workflows/full-test-kick.yml) | develop への push・1時間おき | 変更があれば、6時間に1回 develop の全件テストを起動する（結果は Test の最後の job が Issue に知らせる） |
 | [Release Gate](.github/workflows/release-gate.yml) | `release/`・`hotfix/` から main への PR | 全件テストの証拠、main とのマージ結果、本番用のビルドを確かめる |
 
-Discord Bot は自動ではデプロイしません。[Deploy Discord Bot](.github/workflows/deploy-discord-bot.yml) を Actions の画面から main で実行します（手元の `pnpm bot:deploy` と同じ）。
+Discord Bot だけをやり直す・出し直すときは、[Deploy Discord Bot](.github/workflows/deploy-discord-bot.yml) を Actions の画面から main で実行します。
 
 このほか、メンテナが確認した issue は、GitHub Actions 上の Claude Code が調査と実装を進め、PR を作ります。PR のマージは人が判断します。
 
