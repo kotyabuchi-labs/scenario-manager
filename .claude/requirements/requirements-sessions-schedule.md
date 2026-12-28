@@ -8,7 +8,7 @@
 
 参加者が自分の空いている時間（スケジュール）を出し、主催者がそれを見比べて開催の日時（日程）を決めるまでを、Discord での聞き取りや表計算に頼らずアプリの中で終わらせる。主催者は、全員がそろう時間や観戦者を除けばそろう時間を、おすすめ候補から選べる。
 
-用語は [terminology.md](../rules/terminology.md) に従う。「スケジュール」は参加者1人の空いている時間、「日程」はセッションの開催日時。「主催者」はセッションの作成者と GM、「確定した参加者」は参加の承認を受け、辞退していない参加者（観戦者を含む）を指す。セッションの「日程の調整中」は日程がまだ確定していない状態、「日程が確定済み」は主催者が日程を確定した状態を指す。
+用語は [terminology.md](../rules/terminology.md) に従う。「スケジュール」は参加者1人の空いている時間、「日程」はセッションの開催日時。「主催者」はセッションの作成者と GM を指す（定義は [requirements-sessions-participation.md](requirements-sessions-participation.md) の ## 2）。「確定した参加者」は参加の承認を受け、辞退していない参加者（観戦者を含む）を指す。セッションの「日程の調整中」は日程がまだ確定していない状態、「日程が確定済み」は主催者が日程を確定した状態を指す。
 
 ## 2. 利用者と権限
 
@@ -156,6 +156,10 @@
   kind: behavior
   status: active
   statement: 提出画面のカレンダーでは、今日より前の日を選べない
+- id: sessions.schedule.submit.reminder
+  kind: behavior
+  status: active
+  statement: 日程を調整中のセッションの確定した参加者（観戦者を含む）のうち、スケジュールが未提出の人には、毎日、日本時間20時台に、提出を促す Discord の DM が届く
 - id: sessions.schedule.submit.others-visible
   kind: behavior
   status: active
@@ -205,6 +209,18 @@
   kind: behavior
   status: active
   statement: 確定画面には、主催者と確定した参加者のうちスケジュールを提出した人数と全体の人数が「スケジュールの提出 {提出した人数} / {全体の人数}人」と表示され、未提出の人がいるときはその名前が添えられる
+- id: sessions.schedule.confirm.ready-reminder
+  kind: behavior
+  status: retired
+  statement: 日程を調整中のセッションで、確定した参加者の全員がスケジュールを提出しているとき、全員のスケジュールが揃ったことを知らせる Discord の DM が主催者のそれぞれに届き、GM が決まっていないセッションでは作成者に届く
+- id: sessions.schedule.confirm.ready-reminder-required
+  kind: behavior
+  status: active
+  statement: 日程を調整中のセッションで、確定した参加者のうち観戦者を除く全員がスケジュールを提出しているとき、観戦者が未提出でも、スケジュールが揃ったことを知らせる Discord の DM が主催者のそれぞれに届き、GM が決まっていないセッションでは作成者に届く
+- id: sessions.schedule.confirm.start-notice
+  kind: behavior
+  status: active
+  statement: 日程が確定済みのセッションでは、確定した参加者（観戦者を含む）に、確定した日程ごとに、開始の24時間前から1時間前までのあいだと、最後の1時間のあいだに1通ずつ（日程を確定し直すと数え直す）、開始の日時とセッションへのリンクが入った Discord の DM が届く
 - id: sessions.schedule.confirm.calendar-count
   kind: behavior
   status: active
@@ -375,8 +391,12 @@
   statement: 再調整中のセッションに提出した時間帯がすべて過ぎている参加者・主催者のセッション一覧のカードには、スケジュールが未提出の人と同じ「スケジュールを提出」が表示される
 - id: sessions.schedule.reschedule.reminder-ready
   kind: behavior
+  status: retired
+  statement: 再調整中のセッションで、全員のスケジュールが揃ったことを知らせる Discord の DM（受け取る人は `sessions.schedule.confirm.ready-reminder`）が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
+- id: sessions.schedule.reschedule.reminder-ready-required
+  kind: behavior
   status: active
-  statement: 再調整中のセッションの GM に、全員のスケジュールが揃ったことを知らせる Discord の DM が届くのは、確定した参加者の全員がこれからの時間帯を提出しているときだけになる
+  statement: 再調整中のセッションで、スケジュールが揃ったことを知らせる Discord の DM（受け取る人は `sessions.schedule.confirm.ready-reminder-required`）が届くのは、確定した参加者のうち観戦者を除く全員がこれからの時間帯を提出しているときだけになる
 - id: sessions.schedule.reschedule.entry
   kind: behavior
   status: active
@@ -608,6 +628,20 @@
 ## 9. 決定事項
 
 ```decisions
+- id: sessions.decision.schedule-ready-reminder-managers
+  status: accepted
+  decision: 全員のスケジュールが揃ったことを知らせる Discord の DM は、日程を確定できる GM と作成者の両方に送る
+  reason: 2026-12-26 にユーザーが、作成者と GM をそろえると決めた。GM だけに送っていたので、GM が決まっていないセッションでは誰にも届かなかった
+- id: sessions.decision.schedule-ready-reminder-without-spectators
+  status: accepted
+  decision: 全員のスケジュールが揃ったことを知らせる Discord の DM は、観戦者を待たずに送る。観戦者が未提出でも、ほかの確定した参加者がそろえば届く
+  reason: 観戦者がそろわなくてもセッションは開けるので、主催者は観戦者を待たずに日程を決められる。要件の文は観戦者も含めて数えていて実際の動きと違ったので、2026-12-28 にユーザーが、動きではなく要件の文を直すと決めた
+  rejected:
+    - 観戦者の提出も待つ: 観戦者が1人出さないだけで主催者に知らせが届かず、日程を決めるのが遅れる
+- id: sessions.decision.schedule-dm-spectators
+  status: accepted
+  decision: スケジュールの提出を促す Discord の DM（初回の調整と再調整）と、開始を知らせる DM（前日と1時間前）は、観戦者にも送る
+  reason: 観戦者もスケジュールを出し、当日に見に来るので、届かないのはおかしい（2026-12-28 にユーザーが決めた）。それまでは Bot が観戦者を外していた
 - id: sessions.decision.schedule-time-blocks
   status: accepted
   decision: スケジュールと日程は、日をまたいでよい開始と終了の時間帯で表し、30分単位で選ぶ

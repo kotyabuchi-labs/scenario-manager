@@ -12,6 +12,9 @@ type Query = Promise<{ data: QueryRow[] | null; error: QueryError }> & {
   order: () => Query;
 };
 
+/** 読み取りに失敗させる表。`表.列` なら、その列を読む問い合わせだけが失敗する */
+type FailingRead = TableName | `${TableName}.${string}`;
+
 type ScheduleRows = Partial<Record<TableName, QueryRow[]>>;
 
 const queryFor = (rows: QueryRow[], error: QueryError): Query =>
@@ -33,20 +36,23 @@ const queryFor = (rows: QueryRow[], error: QueryError): Query =>
     order: () => queryFor(rows, error),
   });
 
-/** 日程調整の取得が読む表だけを持つ、`createDbClient` の戻り値の代わり。failing の表は読み取りに失敗する。 */
+/** 日程調整の取得が読む表だけを持つ、`createDbClient` の戻り値の代わり。 */
 export const createScheduleDb = (
   rows: ScheduleRows,
-  failing: readonly TableName[] = [],
+  failing: readonly FailingRead[] = [],
 ) => ({
   from: (table: TableName) => ({
-    select: () =>
+    select: (columns: string) =>
       queryFor(
         rows[table] ?? [],
-        failing.includes(table)
+        failing.includes(table) ||
+          columns
+            .split(', ')
+            .some((column) => failing.includes(`${table}.${column}`))
           ? { message: `connection refused: ${table}` }
           : null,
       ),
   }),
 });
 
-export type { ScheduleRows, TableName };
+export type { FailingRead, ScheduleRows, TableName };

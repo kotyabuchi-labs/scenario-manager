@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { searchUsersAction } from '../../memberSearch/actions';
 import { mockSession } from '../__mocks__/detailMocks';
@@ -17,7 +17,13 @@ import {
   upsertLinkAction,
   withdrawFromSessionAction,
 } from '../actions';
+import {
+  getInviteCandidatesAction,
+  inviteToSessionAction,
+} from '../invite/actions';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
   CREATOR_ID,
@@ -41,6 +47,10 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('../actions', () => import('@/__tests__/helpers/sessionDetailActions'));
+vi.mock('../invite/actions', () => ({
+  getInviteCandidatesAction: vi.fn(),
+  inviteToSessionAction: vi.fn(),
+}));
 vi.mock('../../memberSearch/actions', () => ({ searchUsersAction: vi.fn() }));
 vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
@@ -55,8 +65,8 @@ vi.mock('../schedule/availability/adapter', () => ({
 }));
 vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 
-// ダイアログを何度も開いて入力するため、並列実行の負荷で既定の 5 秒を超えることがある。
-vi.setConfig({ testTimeout: 20_000 });
+// 1つの test で全部のフォームを順に開いて入力するため、並列実行の負荷で長くかかる。
+vi.setConfig({ testTimeout: 60_000 });
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -83,14 +93,17 @@ const startedBlock = {
   updatedAt: '2026-03-01T00:00:00Z',
 };
 
-beforeEach(() => {
+const setUp = () => {
   mockVisibleClientRects();
   window.localStorage.clear();
-  return () => {
-    vi.restoreAllMocks();
-    vi.resetAllMocks();
-  };
-});
+};
+const tearDown = () => {
+  vi.restoreAllMocks();
+  vi.resetAllMocks();
+};
+beforeEach(setUp);
+afterEach(tearDown);
+const forEachCase = createForEachCase({ setUp, tearDown });
 
 const openAs = (viewerId: string, overrides: Partial<SessionDetail> = {}) => {
   useAuth.mockReturnValue({
@@ -134,9 +147,7 @@ const forms: Form[] = [
     fill: async (user) => {
       await user.click(button('基本情報を編集'));
       await rewrite(user, /セッション名/, '雪の館');
-      await user.click(
-        screen.getByRole('switch', { name: 'フォロワー限定公開' }),
-      );
+      await user.click(screen.getByRole('radio', { name: 'フォロワーのみ' }));
       await user.click(button('シナリオを解除'));
     },
     submit: '保存',
@@ -144,7 +155,7 @@ const forms: Form[] = [
     expectInput: () => {
       expect(field(/セッション名/)).toHaveValue('雪の館');
       expect(
-        screen.getByRole('switch', { name: 'フォロワー限定公開' }),
+        screen.getByRole('radio', { name: 'フォロワーのみ' }),
       ).toBeChecked();
       expect(region('基本情報').getByText('シナリオ未設定')).toBeVisible();
     },
@@ -278,6 +289,37 @@ const forms: Form[] = [
     },
   },
   {
+    form: '招待',
+    viewerId: CREATOR_ID,
+    session: { visibility: 'LINK_ONLY' },
+    action: inviteToSessionAction,
+    fill: async (user) => {
+      vi.mocked(getInviteCandidatesAction).mockResolvedValue(
+        ok({
+          following: [
+            {
+              user_id: '01HNEWC0MER000000000000001',
+              user_name: 'daiyaku',
+              nickname: '代役の人',
+              image: null,
+            },
+          ],
+          invitedUserIds: [],
+        }),
+      );
+      await user.click(button('招待を送る'));
+      await user.click(
+        await screen.findByRole('checkbox', { name: /代役の人/ }),
+      );
+    },
+    submit: '1人に送る',
+    summary: '招待を送れませんでした',
+    expectInput: () => {
+      expect(screen.getByRole('checkbox', { name: /代役の人/ })).toBeChecked();
+      expect(button('1人に送る')).toBeVisible();
+    },
+  },
+  {
     form: '参加者を外す',
     viewerId: CREATOR_ID,
     action: removeParticipantAction,
@@ -366,10 +408,8 @@ const forms: Form[] = [
   },
 ];
 
-// 約束（common.login-expired.prompt・restore）との結び付けは、it.each には付けられないので、ほかの画面のテストにある
-it.each(
-  forms,
-)('$form: ログインが切れていたら案内を開いて入力を残し、ログインし直すと戻って送信できる', async ({
+/** 入力して送信し、ログインが切れていて失敗したところで、開いた案内を閉じる */
+const failByLoginExpired = async ({
   viewerId,
   session,
   action,
@@ -377,8 +417,7 @@ it.each(
   confirm,
   submit,
   summary,
-  expectInput,
-}) => {
+}: Form) => {
   const save = vi.mocked(action);
   save.mockResolvedValueOnce(
     err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
@@ -395,20 +434,59 @@ it.each(
   expect(prompt).toBeVisible();
   await user.click(button('あとで'));
   await waitFor(() => expect(prompt).not.toBeInTheDocument());
-  expectInput();
-  await waitFor(() => expect(button(submit)).toHaveFocus());
-  expect(screen.queryByText('ログインが必要です')).toBeNull();
+  return { user, save };
+};
 
-  await openAs(viewerId, session);
-  expect(await screen.findByText(RESTORED)).toBeInTheDocument();
-  await waitFor(expectInput);
-  save.mockResolvedValueOnce(ok(undefined));
-  await confirm?.(user);
-  await user.click(button(submit));
-  await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
-  const [first, second] = save.mock.calls;
-  expect(second).toEqual(first);
-});
+it(
+  'どのフォームも、ログインが切れていたら案内を開いて入力を残し、ログインし直すと戻って送信できる',
+  {
+    meta: {
+      criteria: [
+        'common.login-expired.prompt#session-detail',
+        'common.login-expired.restore#session-detail',
+        'common.login-expired.focus#session-detail',
+      ],
+    },
+  },
+  async () => {
+    blurDisabledElements();
+    await forEachCase(forms, async (form) => {
+      const { viewerId, session, confirm, submit, expectInput } = form;
+      const { user, save } = await failByLoginExpired(form);
+      expectInput();
+      await waitFor(() => expect(button(submit)).toHaveFocus());
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+
+      await openAs(viewerId, session);
+      expect(await screen.findByText(RESTORED)).toBeInTheDocument();
+      await waitFor(expectInput);
+      save.mockResolvedValueOnce(ok(undefined));
+      await confirm?.(user);
+      await user.click(button(submit));
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+      const [first, second] = save.mock.calls;
+      expect(second).toEqual(first);
+    });
+  },
+);
+
+it(
+  'どのフォームも、同じ画面のままログインし直して送信できたら、次に開いた画面に入力を戻さない',
+  { meta: { criteria: ['common.login-expired.discard#session-detail'] } },
+  () =>
+    forEachCase(forms, async (form) => {
+      const { user, save } = await failByLoginExpired(form);
+      expect(window.localStorage.length).toBeGreaterThan(0);
+
+      save.mockResolvedValueOnce(ok(undefined));
+      await user.click(button(form.submit));
+      await waitFor(() => expect(window.localStorage).toHaveLength(0));
+      expect(save).toHaveBeenCalledTimes(2);
+
+      await openAs(form.viewerId, form.session);
+      expect(screen.queryByText(RESTORED)).toBeNull();
+    }),
+);
 
 it(
   'その間に基本情報が変わっていたら、入力を戻すときに確かめるよう伝える',

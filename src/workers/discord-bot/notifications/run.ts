@@ -1,4 +1,4 @@
-import { isEmpty, isNil, splitEvery, takeWhile, uniq } from 'ramda';
+import { isEmpty, splitEvery, takeWhile, uniq } from 'ramda';
 
 import {
   CHANNEL_MESSAGE_REQUEST_COST,
@@ -10,6 +10,7 @@ import {
 } from '../discordApi';
 import { DAY_MS, NEW_SCENARIO_WINDOW_MS } from './constants';
 import {
+  isReminderTime,
   planNewScenarioNotifications,
   planScheduleReminders,
   planUpcomingSessionNotifications,
@@ -29,6 +30,7 @@ import {
   releaseNotifications,
 } from './repository';
 
+import { fromEpochMs } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { ok } from '@/types/result';
 
@@ -79,9 +81,13 @@ const collectJobs = async (
 ): Promise<NotificationJob[]> => {
   const [guilds, scenarios, blocks, adjusting] = await Promise.all([
     fetchNotifyGuilds(env),
-    fetchRecentScenarios(env, new Date(now.getTime() - NEW_SCENARIO_WINDOW_MS)),
-    fetchUpcomingScheduleBlocks(env, now, new Date(now.getTime() + DAY_MS)),
-    fetchAdjustingSessions(env),
+    fetchRecentScenarios(
+      env,
+      fromEpochMs(now.getTime() - NEW_SCENARIO_WINDOW_MS),
+    ),
+    fetchUpcomingScheduleBlocks(env, now, fromEpochMs(now.getTime() + DAY_MS)),
+    // リマインドにしか使わないので、送る時間帯だけ取得する
+    isReminderTime(now) ? fetchAdjustingSessions(env) : ok<SessionRow[]>([]),
   ]);
   for (const result of [guilds, scenarios, blocks, adjusting]) {
     if (!result.success) logger.error`通知対象の取得に失敗: ${result.error}`;
@@ -111,7 +117,7 @@ const collectJobs = async (
   const participantRows = participants.success ? participants.data : [];
   const userIds = uniq([
     ...participantRows.map((p) => p.user_id),
-    ...sessions.flatMap((s) => (isNil(s.keeper_id) ? [] : [s.keeper_id])),
+    ...sessions.flatMap(({ manager_ids }) => manager_ids),
   ]);
   const users = isEmpty(userIds)
     ? ok<UserRow[]>([])

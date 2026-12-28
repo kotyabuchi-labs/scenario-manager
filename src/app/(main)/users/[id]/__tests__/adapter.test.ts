@@ -58,7 +58,7 @@ const makeSession = (id: string) => ({
   session_name: '港町の調査',
   session_phase: 'COMPLETED',
   keeper_id: 'another-user',
-  schedule_date: '2026-11-01T12:00:00',
+  schedule_date: '2026-11-01T12:00:00+00:00',
   scheduled_at: null,
   scenario: {
     scenario_id: 'scenario-1',
@@ -83,7 +83,7 @@ describe('getUserPlayRecords', () => {
               {
                 ...makeSession('spectator'),
                 schedule_date: null,
-                scheduled_at: '2026-11-03T12:00:00',
+                scheduled_at: '2026-11-03T12:00:00+00:00',
                 scenario: null,
                 participants: [
                   { user_id: userId, participant_type: 'SPECTATOR', user },
@@ -94,7 +94,7 @@ describe('getUserPlayRecords', () => {
               {
                 ...makeSession('cancelled'),
                 session_phase: 'CANCELLED',
-                schedule_date: '2026-11-02T12:00:00',
+                schedule_date: '2026-11-02T12:00:00+00:00',
                 participants: [
                   { user_id: userId, participant_type: 'PLAYER', user },
                 ],
@@ -110,7 +110,7 @@ describe('getUserPlayRecords', () => {
               },
               {
                 ...makeSession('keeper-participant'),
-                schedule_date: '2026-10-31T12:00:00',
+                schedule_date: '2026-10-31T12:00:00+00:00',
                 participants: [
                   { user_id: userId, participant_type: 'KEEPER', user },
                 ],
@@ -126,7 +126,7 @@ describe('getUserPlayRecords', () => {
         records: [
           {
             gameSessionId: 'spectator',
-            startsAt: '2026-11-03T12:00:00Z',
+            startsAt: '2026-11-03T12:00:00+00:00',
             scenario: null,
             role: '観戦',
             durationMinutes: null,
@@ -192,7 +192,7 @@ describe('getUserPlayRecords', () => {
               {
                 ...makeSession('newest'),
                 schedule_date: null,
-                scheduled_at: '2026-11-02T12:00:00',
+                scheduled_at: '2026-11-02T12:00:00+00:00',
               },
             ]
           : Array.from({ length: 100 }, (_, index) =>
@@ -274,7 +274,7 @@ describe('getHostedRecruitments', () => {
       return Response.json([]);
     });
 
-  it('本人が GM の公開募集を、シナリオ未登録も含めて取得する', async () => {
+  it('本人が GM の募集を、シナリオ未登録とフォロワーのみも含めて取得する', async () => {
     const requests = mockPublicSearch();
 
     expect(await getHostedRecruitments(userId)).toMatchObject({
@@ -283,7 +283,7 @@ describe('getHostedRecruitments', () => {
         {
           gameSessionId: 'recruiting',
           sessionDescription: '参加者募集中',
-          creatorName: 'テストユーザー',
+          organizerName: 'テストユーザー',
           isKeeperUndecided: true,
           sessionPhase: 'RECRUITING',
           participantCount: 1,
@@ -296,7 +296,7 @@ describe('getHostedRecruitments', () => {
     );
     expect(query?.get('keeper_participant.user_id')).toBe('eq.user-1');
     expect(query?.get('created_by_id')).toBeNull();
-    expect(query?.get('visibility')).toBe('eq.PUBLIC');
+    expect(query?.get('visibility')).toBe('in.(PUBLIC,FOLLOWERS_ONLY)');
     expect(query?.get('session_phase')).toBe('in.(RECRUITING,PREPARATION)');
     expect(query?.get('select')).toContain('scenario:scenarios(');
   });
@@ -309,7 +309,7 @@ describe('getHostedRecruitments', () => {
     const query = requests[0]?.searchParams;
     expect(query?.has('or')).toBe(false);
     expect(query?.has('keeper_participant.user_id')).toBe(false);
-    expect(query?.get('visibility')).toBe('eq.PUBLIC');
+    expect(query?.get('visibility')).toBe('in.(PUBLIC)');
     expect(query?.get('select')).toContain('scenario:scenarios!inner(');
   });
 });
@@ -331,7 +331,7 @@ describe('getUserReviews', () => {
           user_review_id: 'newer',
           session: {
             keeper_id: userId,
-            schedule_date: '2026-11-09T12:00:00',
+            schedule_date: '2026-11-09T12:00:00+00:00',
             scheduled_at: null,
           },
         },
@@ -345,7 +345,7 @@ describe('getUserReviews', () => {
         {
           userReviewId: 'newer',
           scenario: { scenarioId: 'scenario-1', name: '霧に沈む街' },
-          session: { keeperId: userId, startsAt: '2026-11-09T12:00:00Z' },
+          session: { keeperId: userId, startsAt: '2026-11-09T12:00:00+00:00' },
           rating: 4,
           openComment: '感想',
           spoilerComment: 'ネタバレ',

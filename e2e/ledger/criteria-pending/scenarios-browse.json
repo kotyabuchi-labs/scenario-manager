@@ -1,5 +1,3 @@
 [
-  "scenarios.browse.a11y.result-count",
-  "scenarios.browse.access.login-returns-to-list",
-  "scenarios.browse.error.master-retry"
+  "scenarios.browse.url.return-restores-position#page-scroll"
 ]

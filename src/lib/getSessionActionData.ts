@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { parseTimestamp } from './dateTime';
+
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { err, ok } from '@/types/result';
 
@@ -30,7 +32,7 @@ export const getSessionActionData = async (
     .select(
       'game_session_id, session_name, created_by_id, keeper_id, pending_applications:session_participants!inner(user_id)',
     )
-    .or(`created_by_id.eq.${userId},keeper_id.eq.${userId}`)
+    .contains('manager_ids', [userId])
     .neq('session_phase', SessionPhases.COMPLETED.value)
     .neq('session_phase', SessionPhases.CANCELLED.value)
     .eq(
@@ -77,7 +79,9 @@ export const getSessionActionData = async (
     // 再調整中は、前に提出した時間帯がすべて過ぎていれば、出し直しが要るので未提出と同じに扱う
     const hasUsableSubmission =
       isNil(session.rescheduled_at) ||
-      session.submission.some(({ end_at }) => Date.parse(end_at) > now);
+      session.submission.some(
+        ({ end_at }) => parseTimestamp(end_at).getTime() > now,
+      );
     if (hasUsableSubmission) submittedSessionIds.add(session.game_session_id);
   }
   const pendingApplications = applications.data.map((session) => ({
@@ -85,7 +89,8 @@ export const getSessionActionData = async (
     sessionName: session.session_name,
     pendingCount: session.pending_applications.length,
     isHost: session.created_by_id === userId,
-    isKeeper: session.keeper_id === userId,
+    // 作成者でない主催者は、2人目以降も GM。作成者が2人目以降の GM のときは主催の印だけにする
+    isKeeper: session.keeper_id === userId || session.created_by_id !== userId,
   }));
   return ok({ pendingApplications, submittedSessionIds });
 };

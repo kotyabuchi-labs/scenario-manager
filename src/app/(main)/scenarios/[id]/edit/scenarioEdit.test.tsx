@@ -29,21 +29,24 @@ import ScenarioEditError from './error';
 import ScenarioEditPage from './page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { imageFile } from '@/__tests__/helpers/imageFile';
 import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import { serveUploadRoute } from '@/__tests__/helpers/uploadRoute';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
-import { getCurrentViewer } from '@/lib/currentUser';
+import { getCurrentUserId, getCurrentViewer } from '@/lib/currentUser';
 import { err, ok } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
 import type { CurrentUserFailure } from '@/lib/currentUser';
 import type { ScenarioDetail } from '../interface';
 
-const { push, refresh, useAuth } = vi.hoisted(() => ({
+const { push, put, refresh, useAuth } = vi.hoisted(() => ({
   push: vi.fn(),
+  put: vi.fn(),
   refresh: vi.fn(),
   useAuth: vi.fn(),
 }));
@@ -59,6 +62,9 @@ vi.mock('next/navigation', async (importActual) => ({
   useRouter: () => ({ push, refresh }),
 }));
 vi.mock('@/lib/currentUser');
+vi.mock('@/lib/storage/scenarioImageBucket', () => ({
+  getScenarioImageBucket: () => ({ put }),
+}));
 // jsdom は画像を読み込めないので、縮小だけを素通しにする。
 vi.mock('@/lib/image', () => ({ resizeImage: async (file: File) => file }));
 
@@ -177,7 +183,7 @@ const expectUnchangedInput = () => {
 const chooseImage = async (user: ReturnType<typeof userEvent.setup>) => {
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (isNil(input)) throw new Error('画像を選ぶ欄がありません');
-  await user.upload(input, new File(['png'], 'new.png', { type: 'image/png' }));
+  await user.upload(input, imageFile('image/png'));
 };
 const mockUpload = (response: Response) => {
   const fetchSpy = vi
@@ -464,7 +470,7 @@ describe('保存', () => {
       const pending = await screen.findByRole('button', {
         name: /保存中\.\.\./,
       });
-      expect(pending).toBeDisabled();
+      expect(pending).toHaveAttribute('aria-disabled', 'true');
       await user.click(pending);
       await act(async () => response.resolve(ok({ previousImageUrl: null })));
       await waitFor(() => expect(push).toHaveBeenCalled());
@@ -630,41 +636,120 @@ describe('保存できないとき', () => {
   it(
     '画像のアップロードに失敗すると、入力を保ったまま知らせ、保存しない',
     { meta: { criteria: ['scenarios.edit.error.upload-failed'] } },
+    () =>
+      forEachCase(
+        [
+          {
+            // 保存先が受け付けなかったとき
+            failUpload: () => {
+              serveUploadRoute();
+              vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
+              put.mockRejectedValue(new Error('R2 is unavailable'));
+            },
+            putCount: 1,
+          },
+          {
+            // サーバーの応答を読めなかったとき
+            failUpload: () =>
+              mockUpload(new Response('gateway', { status: 502 })),
+            putCount: 0,
+          },
+        ],
+        async ({ failUpload, putCount }) => {
+          failUpload();
+          const { user } = await openPage();
+          await chooseImage(user);
+          await user.click(save());
+          expect(
+            await screen.findByText('画像のアップロードに失敗しました'),
+          ).toBeVisible();
+          expect(put).toHaveBeenCalledTimes(putCount);
+          expectUnchangedInput();
+          expect(adapter.updateScenario).not.toHaveBeenCalled();
+        },
+      ),
+  );
+
+  it(
+    'ログインが切れると案内を開いて入力を残し、ログインし直して同じ画面を開くと入力が戻って保存できる。画像は今のものを出す',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt#scenario-edit',
+          'common.login-expired.restore#scenario-edit',
+          'common.login-expired.discard#scenario-edit',
+        ],
+      },
+    },
     async () => {
-      mockUpload(new Response('gateway', { status: 502 }));
+      serve({ scenarioImageUrl: IMAGE_URL });
       const { user } = await openPage();
-      await chooseImage(user);
+      await user.type(textbox('シナリオ名'), 'の直し');
+      failViewerOnce('unauthenticated');
       await user.click(save());
+      const dialog = await screen.findByRole('dialog');
       expect(
-        await screen.findByText('画像のアップロードに失敗しました'),
+        within(dialog).getByText(
+          'ログインが切れたため、シナリオを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
+        ),
       ).toBeVisible();
-      expectUnchangedInput();
-      expect(adapter.updateScenario).not.toHaveBeenCalled();
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+      await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
+
+      cleanup();
+      const replaced = 'https://example.com/replaced.png';
+      serve({ scenarioImageUrl: replaced });
+      await openPage();
+      expect(
+        await screen.findByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeVisible();
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
+      expect(
+        screen.getByRole('img', { name: 'サムネイル画像のプレビュー' }),
+      ).toHaveAttribute('src', replaced);
+
+      // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
+      failViewerOnce('unauthenticated');
+      await user.type(textbox('シナリオ名'), '{Enter}');
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await waitFor(() => expect(save()).toHaveFocus());
+      await user.click(save());
+      await waitFor(() => expect(push).toHaveBeenCalled());
+      expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openPage();
+      expect(textbox('シナリオ名')).toHaveValue('間違えた名前');
     },
   );
 
-  it('ログインが切れると案内を開き、ログインし直して同じ画面を開くと入力が戻る。画像は今のものを出す', async () => {
-    serve({ scenarioImageUrl: IMAGE_URL });
-    const { user } = await openPage();
-    await user.type(textbox('シナリオ名'), 'の直し');
-    failViewerOnce('unauthenticated');
-    await user.click(save());
-    expect(
-      within(await screen.findByRole('dialog')).getByText(
-        /^ログインが切れたため、シナリオを更新できませんでした。/,
-      ),
-    ).toBeVisible();
+  it(
+    '新しい画像を選んでいてログインが切れたら、入力を戻したときに、画像をもう一度選ぶよう知らせる',
+    {
+      meta: {
+        criteria: ['common.login-expired.image-note#scenario-edit-image'],
+      },
+    },
+    async () => {
+      mockUpload(
+        Response.json({ error: 'ログインが必要です' }, { status: 401 }),
+      );
+      const { user } = await openPage();
+      await chooseImage(user);
+      await user.click(save());
+      await screen.findByText(/^ログインが切れたため/);
 
-    cleanup();
-    const replaced = 'https://example.com/replaced.png';
-    serve({ scenarioImageUrl: replaced });
-    await openPage();
-    expect(
-      await screen.findByText('ログインの前に入力していた内容を戻しました'),
-    ).toBeVisible();
-    expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
-    expect(
-      screen.getByRole('img', { name: 'サムネイル画像のプレビュー' }),
-    ).toHaveAttribute('src', replaced);
-  });
+      cleanup();
+      await openPage();
+      expect(
+        await screen.findByText(
+          'ログインの前に入力していた内容を戻しました。画像は、もう一度選んでください',
+        ),
+      ).toBeVisible();
+    },
+  );
 });

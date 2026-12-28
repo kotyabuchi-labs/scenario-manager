@@ -69,6 +69,7 @@ export const createDetail = (
   ...mockSession,
   keeperId: gm.userId,
   keeper: { userId: gm.userId, userName: gm.user.userName },
+  managerIds: [gm.userId, CREATOR_ID],
   participants: [player, applicant, gm],
   ...overrides,
 });

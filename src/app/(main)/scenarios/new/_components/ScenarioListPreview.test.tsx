@@ -74,13 +74,23 @@ it('未入力の表示からフォームの値を反映し、blob URL の画像�
   expect(preview.queryByText('ホラー')).not.toBeInTheDocument();
 });
 
-it('フィードバックに添える要素の文言に、入力中のシナリオ名を入れない', async () => {
-  const user = userEvent.setup();
-  const { container } = render(<TestForm />);
-  await user.type(
-    screen.getByRole('textbox', { name: '入力するシナリオ名' }),
-    '深海より還る声',
-  );
-  expect(screen.getByRole('heading', { name: '深海より還る声' })).toBeVisible();
-  expect(describeElement(container).label).not.toContain('深海より還る声');
-});
+it(
+  'フィードバックに添える要素の文言に、入力中のシナリオ名を入れない',
+  {
+    meta: {
+      criteria: ['feedback.element.privacy.no-input-values#scenario-preview'],
+    },
+  },
+  async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TestForm />);
+    await user.type(
+      screen.getByRole('textbox', { name: '入力するシナリオ名' }),
+      '深海より還る声',
+    );
+    expect(
+      screen.getByRole('heading', { name: '深海より還る声' }),
+    ).toBeVisible();
+    expect(describeElement(container).label).not.toContain('深海より還る声');
+  },
+);

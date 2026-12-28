@@ -1,0 +1,1 @@
+export { FollowPeople } from './FollowPeople';

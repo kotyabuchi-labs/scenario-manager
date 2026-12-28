@@ -5,3 +5,5 @@ export const stack = css({
   flexDirection: 'column',
   gap: '5',
 });
+
+export const srOnly = css({ srOnly: true });

@@ -14,7 +14,8 @@ vi.mock('@/app/(main)/scenarios/[id]/adapter');
 
 const SCENARIO_ID = '01KFVSER000000000000000001';
 const REVIEW_ID = '01KFVSER000000000000000002';
-const CREATED_AT = '2026-06-01T00:02:00.123456';
+const CREATED_AT = '2026-06-01T00:02:00.123456+00:00';
+const AFTER_CREATED_AT = `afterCreatedAt=${encodeURIComponent(CREATED_AT)}`;
 const page = { reviews: [], totalCount: 0, hasMore: false };
 
 const load = (query = '', id = SCENARIO_ID) =>
@@ -39,7 +40,7 @@ describe('シナリオのレビューの API', () => {
       null,
     );
 
-    const after = `afterId=${REVIEW_ID}&afterCreatedAt=${CREATED_AT}`;
+    const after = `afterId=${REVIEW_ID}&${AFTER_CREATED_AT}`;
     await load(`?sort=rating_high&${after}&afterRating=4`);
     expect(getScenarioReviews).toHaveBeenLastCalledWith(
       SCENARIO_ID,
@@ -62,11 +63,12 @@ describe('シナリオのレビューの API', () => {
       for (const query of [
         '?sort=oldest',
         `?afterId=${REVIEW_ID}`,
-        `?afterCreatedAt=${CREATED_AT}`,
+        `?${AFTER_CREATED_AT}`,
+        `?afterId=${REVIEW_ID}&afterCreatedAt=2026-06-01T00:02:00`,
         '?afterRating=3',
-        `?afterId=x&afterCreatedAt=${CREATED_AT}`,
-        `?afterId=${REVIEW_ID}&afterCreatedAt=${CREATED_AT}",rating.gt.0`,
-        `?afterId=${REVIEW_ID}&afterCreatedAt=${CREATED_AT}&afterRating=6`,
+        `?afterId=x&${AFTER_CREATED_AT}`,
+        `?afterId=${REVIEW_ID}&${AFTER_CREATED_AT}",rating.gt.0`,
+        `?afterId=${REVIEW_ID}&${AFTER_CREATED_AT}&afterRating=6`,
       ]) {
         expect((await load(query)).status, query).toBe(400);
       }

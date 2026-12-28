@@ -22,6 +22,7 @@ import { syncSessionChannels } from './permissionSync';
 import { fetchDiscordIds } from './repository';
 import { memberSetsSchema, storedChannelSchema } from './schema';
 
+import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { ok, type Result } from '@/types/result';
 
@@ -80,9 +81,7 @@ const loadData = async (
   if (!scheduleStarts.success) return scheduleStarts;
   const userIds = uniq([
     ...members.data.map((m) => m.user_id),
-    ...sessions.data.flatMap((s) =>
-      isNil(s.keeper_id) ? [s.created_by_id] : [s.keeper_id, s.created_by_id],
-    ),
+    ...sessions.data.flatMap(({ manager_ids }) => manager_ids),
   ]);
   const users = isEmpty(userIds)
     ? ok<ChannelUserRow[]>([])
@@ -140,7 +139,7 @@ const processRecord = async (
   if (isNil(record.delete_after)) {
     return scheduleDeletion(env, record, session, channels.data, budget, now);
   }
-  return new Date(record.delete_after) <= now
+  return parseTimestamp(record.delete_after) <= now
     ? deleteSessionChannels(
         env,
         record,
@@ -203,7 +202,7 @@ export const runChannelMaintenance = async (
     failed: 0,
   };
   const budget = createBudget();
-  const staleBefore = new Date(now.getTime() - STALE_CREATION_MS);
+  const staleBefore = fromEpochMs(now.getTime() - STALE_CREATION_MS);
   const [records, stale] = await Promise.all([
     fetchReadyRecords(env, MAX_RECORDS_PER_RUN),
     fetchStaleCreations(env, staleBefore, MAX_STALE_PER_RUN),

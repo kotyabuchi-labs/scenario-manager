@@ -117,6 +117,7 @@ Batch の締め（`plan-mode.md`）と⑤ 最終確認では、その間に決�
 | `src/db/types.ts`（生成物の形のまま） | 必ず |
 | `src/db/enum.ts`・`src/db/helpers.ts` | enum・行の型を使っているとき |
 | `scripts/e2e/environmentCatalogExpected.ts`（catalog の期待値） | 必ず。値の取り方は下 |
+| 列ごとの SELECT の権限（`GRANT SELECT (列) …`。無いと `permission denied` で読めない）。見てよい人が限られる列は権限を付けず、RPC で返す | `game_sessions`・`session_participants` に列を足すとき（この2表は `select('*')`・空の埋め込み `rel()`・引数の無い `.select()` も使えない） |
 | `e2e/fixtures/fixtureCleanupRelations.ts` と、その件数を見る `scripts/e2e/fixtureCleanupRelations.test.ts` | `users`・`scenarios`・`game_sessions`・`feedbacks`・`tags` を参照する外部キーが変わるとき |
 | `e2e/fixtures/sharedSeedSessionResources.ts` と `scripts/e2e/sharedSeedSessionCleanup.test.ts` | `session_id` と `created_at` を持つテーブルが増える・減るとき（型が登録を求める。テストは件数とモックの主キーの形を前提にしている） |
 

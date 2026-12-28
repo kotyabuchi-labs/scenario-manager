@@ -35,7 +35,7 @@ export const fetchAppUserIdByDiscordId = async (
 };
 
 /**
- * ユーザーが GM または作成者で、まだ終わっていないセッション（更新が新しい順）。
+ * ユーザーが主催者で、まだ終わっていないセッション（更新が新しい順）。
  * 名前の部分一致で絞り込む
  */
 export const fetchManagedSessions = (
@@ -47,8 +47,7 @@ export const fetchManagedSessions = (
     createBotDbClient(env)
       .from('game_sessions')
       .select('game_session_id, session_name')
-      // appUserId は DB から取った ULID のみ（利用者の入力は入らない）
-      .or(`keeper_id.eq.${appUserId},created_by_id.eq.${appUserId}`)
+      .contains('manager_ids', [appUserId])
       .not('session_phase', 'in', `(${CLOSED_PHASES.join(',')})`)
       .ilike('session_name', `%${escapeLike(query)}%`)
       .order('updated_at', { ascending: false })

@@ -15,7 +15,7 @@ import type { Enums } from '@/db/types';
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * セッションの管理者（KeeperまたはCreator）かどうかを確認する。
+ * セッションの主催者かどうかを確認する。
  * 確認できなかったときは、権限が無い（false）と区別できるように例外を投げる
  */
 export const isSessionManager = async (
@@ -25,7 +25,7 @@ export const isSessionManager = async (
   const supabase = await createDbClient();
   const { data: session, error } = await supabase
     .from('game_sessions')
-    .select('keeper_id, created_by_id')
+    .select('manager_ids')
     .eq('game_session_id', sessionId)
     .maybeSingle();
 
@@ -34,7 +34,7 @@ export const isSessionManager = async (
     throw new Error('セッションの管理者かどうかを確認できませんでした');
   }
 
-  return session?.keeper_id === userId || session?.created_by_id === userId;
+  return session?.manager_ids.includes(userId) ?? false;
 };
 
 /**
@@ -98,7 +98,7 @@ export const applyToSession = async (
   input: ApplyToSessionInput,
 ): Promise<Result<ParticipantResult>> => {
   try {
-    const supabase = await createDbClient();
+    const supabase = await createDbClient({ sessionId });
 
     // セッションの存在確認
     const { data: session } = await supabase
@@ -593,16 +593,22 @@ export const cancelApplication = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.USE_WITHDRAW));
     }
 
-    // 申請を削除
-    const { error: deleteError } = await supabase
+    // 申請中の行だけを削除する（確認のあとに承認された参加は残す）
+    const { data: cancelled, error: deleteError } = await supabase
       .from('session_participants')
       .delete()
       .eq('session_id', sessionId)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .eq('participant_status', ParticipantStatuses.PENDING.value)
+      .select('user_id')
+      .maybeSingle();
 
     if (deleteError) {
       logger.error`申請取り消しエラー: ${deleteError.message}`;
       return err(new Error(deleteError.message));
+    }
+    if (isNil(cancelled)) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.ALREADY_PROCESSED));
     }
 
     return ok(undefined);

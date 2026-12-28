@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { isCalendarDate, parseCalendarDate, parseTimestamp } from './dateTime';
+
 import { SchedulePhases } from '@/db/enum';
 
 import type { GameScheduleTimeBlockRow } from '@/db/helpers';
@@ -40,18 +42,6 @@ const getTokyoDateTime = (instant: Date) => {
 /** 日本時間の日付を YYYY-MM-DD で返す。 */
 export const getTokyoDate = (now = new Date()) => getTokyoDateTime(now).date;
 
-const parseDate = (date: string): Date | null => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (
-    Number.isNaN(parsed.getTime()) ||
-    parsed.toISOString().slice(0, 10) !== date
-  ) {
-    return null;
-  }
-  return parsed;
-};
-
 const parseWallClock = (
   value: string,
 ): { date: string; time: string } | null => {
@@ -62,7 +52,7 @@ const parseWallClock = (
   if (!match) return null;
   const [, year, month, day, hour, minute] = match;
   const date = `${year}-${month}-${day}`;
-  if (isNil(parseDate(date)) || Number(hour) > 23 || Number(minute) > 59) {
+  if (!isCalendarDate(date) || Number(hour) > 23 || Number(minute) > 59) {
     return null;
   }
   return { date, time: `${hour}:${minute}` };
@@ -71,7 +61,7 @@ const parseWallClock = (
 const parseInstant = (value: string): { date: string; time: string } | null => {
   const match = /^(.*?)(Z|[+-]\d{2}:?\d{2})$/i.exec(value);
   if (!match || !parseWallClock(match[1] ?? '')) return null;
-  const instant = new Date(value);
+  const instant = parseTimestamp(value);
   if (Number.isNaN(instant.getTime())) return null;
   return getTokyoDateTime(instant);
 };
@@ -93,14 +83,17 @@ export const getNewlyConfirmedTimeBlocks = <T extends Pick<Block, 'startAt'>>(
   blocks: T[],
   confirmedAt: string,
 ): T[] => {
-  const confirmedTime = Date.parse(withUtcOffsetFallback(confirmedAt));
+  const confirmedTime = parseTimestamp(confirmedAt);
   const newlyConfirmed = blocks.filter(
-    ({ startAt }) => Date.parse(startAt) > confirmedTime,
+    ({ startAt }) => parseTimestamp(startAt) > confirmedTime,
   );
   return newlyConfirmed.length > 0 ? newlyConfirmed : blocks;
 };
 
-/** RLSで読める確定ブロックを優先し、読めない場合は既存summaryを使う。 */
+/**
+ * RLSで読める確定ブロックを優先し、読めない場合は日程の要約を使う。
+ * 日付だけの要約は、時刻未定としてその日付のまま返す。
+ */
 export const toSessionSchedule = (
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
   summary: SummaryDate,
@@ -120,8 +113,8 @@ export const toSessionSchedule = (
   });
   if (rows.length > 0) return rows;
   if (isNil(summary)) return [];
-  const start = parseInstant(summary) ?? parseWallClock(summary);
-  if (isNil(start) && !isNil(parseDate(summary))) {
+  const start = parseInstant(summary);
+  if (isNil(start) && isCalendarDate(summary)) {
     return [{ date: summary, startTime: null, endTime: null, endDate: null }];
   }
   return start
@@ -136,10 +129,6 @@ export const toSessionSchedule = (
     : [];
 };
 
-/** タイムゾーンなしで保存された旧タイムスタンプは UTC として扱う。 */
-export const withUtcOffsetFallback = (timestamp: string) =>
-  /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp) ? timestamp : `${timestamp}Z`;
-
 /** 同じJST日付では開始時刻順に並べ、時刻未定を最後に置く。 */
 export const compareSessionSchedules = (
   left: SessionScheduleRow,
@@ -152,19 +141,12 @@ export const compareSessionSchedules = (
   return left.startTime.localeCompare(right.startTime);
 };
 
-/**
- * 確定枠（なければ日程の要約）から、いちばん早い日程を選ぶ。
- * 要約の日時はタイムゾーンなしの UTC で保存される。日付だけの要約は UTC の印を付けずにそのまま使う。
- */
+/** 確定枠（なければ日程の要約）から、いちばん早い日程を選ぶ。 */
 export const getFirstSessionSchedule = (
   blocks: Pick<Block, 'startAt' | 'endAt'>[],
   scheduleDate: SummaryDate,
 ): SessionScheduleRow | null => {
-  const summary =
-    !isNil(scheduleDate) && scheduleDate.includes(':')
-      ? withUtcOffsetFallback(scheduleDate)
-      : scheduleDate;
-  const [schedule] = toSessionSchedule(blocks, summary).sort(
+  const [schedule] = toSessionSchedule(blocks, scheduleDate).sort(
     compareSessionSchedules,
   );
   return schedule ?? null;
@@ -192,8 +174,8 @@ const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
 /** JSTの日付を表示用の月・日・曜日に分ける。 */
 export const getSessionDateParts = (date: string) => {
-  const parsed = parseDate(date);
-  if (isNil(parsed)) return null;
+  if (!isCalendarDate(date)) return null;
+  const parsed = parseCalendarDate(date);
   return {
     month: parsed.getUTCMonth() + 1,
     day: parsed.getUTCDate(),

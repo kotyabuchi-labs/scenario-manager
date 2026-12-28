@@ -99,7 +99,7 @@ describe('buildConfirmCalendarDays', () => {
       { user_id: 'player-3', participant_type: 'PLAYER' },
       { user_id: 'spectator', participant_type: 'SPECTATOR' },
     ],
-    hostUserId: 'host',
+    session: { created_by_id: 'host', manager_ids: ['host'] },
     userNames: new Map(),
     submittedUserIds: new Set([
       'host',
@@ -111,50 +111,54 @@ describe('buildConfirmCalendarDays', () => {
     currentUserId: 'host',
   });
 
-  it('必須参加者を日ごとに重複なく数え、全員・半数以上・1人以上の濃さを付ける', () => {
-    const days = buildConfirmCalendarDays(
-      {
-        members,
-        myAvailabilityTimeBlocks: [
-          userTimeBlock('host', 8),
-          userTimeBlock('host', 9),
-          userTimeBlock('host', 10),
-          userTimeBlock('host', 10, 17),
-        ],
-        otherUserAvailabilityTimeBlocks: [
-          userTimeBlock('player-1', 8),
-          userTimeBlock('player-2', 8),
-          userTimeBlock('player-3', 8),
-          userTimeBlock('player-1', 9),
-          userTimeBlock('spectator', 10),
-          userTimeBlock('spectator', 11),
-          userTimeBlock('former-member', 11),
-        ],
-      },
-      [timeBlock(8, 20), timeBlock(11, 20)],
-    );
+  it(
+    '必須参加者を日ごとに重複なく数え、全員・半数以上・1人以上の濃さを付ける',
+    { meta: { criteria: ['sessions.schedule.confirm.calendar-count'] } },
+    () => {
+      const days = buildConfirmCalendarDays(
+        {
+          members,
+          myAvailabilityTimeBlocks: [
+            userTimeBlock('host', 8),
+            userTimeBlock('host', 9),
+            userTimeBlock('host', 10),
+            userTimeBlock('host', 10, 17),
+          ],
+          otherUserAvailabilityTimeBlocks: [
+            userTimeBlock('player-1', 8),
+            userTimeBlock('player-2', 8),
+            userTimeBlock('player-3', 8),
+            userTimeBlock('player-1', 9),
+            userTimeBlock('spectator', 10),
+            userTimeBlock('spectator', 11),
+            userTimeBlock('former-member', 11),
+          ],
+        },
+        [timeBlock(8, 20), timeBlock(11, 20)],
+      );
 
-    expect(days['2026-12-08']).toEqual({
-      level: 3,
-      caption: '4/4',
-      lines: ['20:00〜22:00'],
-      label: '全員 必須参加者4/4人が参加可能 選択中の日程 20:00〜22:00',
-    });
-    expect(days['2026-12-09']).toMatchObject({
-      level: 2,
-      caption: '2/4',
-      label: '半数以上 必須参加者2/4人が参加可能',
-    });
-    expect(days['2026-12-10']).toMatchObject({
-      level: 1,
-      caption: '1/4',
-      label: '1人以上 必須参加者1/4人が参加可能',
-    });
-    expect(days['2026-12-11']).toMatchObject({
-      level: 0,
-      lines: ['20:00〜22:00'],
-    });
-  });
+      expect(days['2026-12-08']).toEqual({
+        level: 3,
+        caption: '4/4',
+        lines: ['20:00〜22:00'],
+        label: '全員 必須参加者4/4人が参加可能 選択中の日程 20:00〜22:00',
+      });
+      expect(days['2026-12-09']).toMatchObject({
+        level: 2,
+        caption: '2/4',
+        label: '半数以上 必須参加者2/4人が参加可能',
+      });
+      expect(days['2026-12-10']).toMatchObject({
+        level: 1,
+        caption: '1/4',
+        label: '1人以上 必須参加者1/4人が参加可能',
+      });
+      expect(days['2026-12-11']).toMatchObject({
+        level: 0,
+        lines: ['20:00〜22:00'],
+      });
+    },
+  );
 
   it('未提出の必須参加者も分母に含める', () => {
     const unsubmittedMembers = members.map((member) =>

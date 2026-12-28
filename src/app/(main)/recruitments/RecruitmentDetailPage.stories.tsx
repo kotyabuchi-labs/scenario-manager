@@ -70,7 +70,7 @@ export const MultipleDates: Story = {
   args: {
     session: {
       ...detailStories.args.session,
-      scheduleDate: '2026-11-08T20:00:00',
+      scheduleDate: '2026-11-08T20:00:00+09:00',
       scheduleTimeBlocks: [
         {
           gameScheduleTimeBlockId: 'date-1',

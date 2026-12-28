@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import * as styles from '../styles';
 
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 
 type SectionLoadErrorProps = {
   /** 取得できなかったもの。「〜を取得できませんでした」の前に置く。 */
@@ -32,17 +32,13 @@ export const SectionLoadError = ({
             : `${subject}を取得できませんでした。時間をおいて再度お試しください`}
         </span>
       </output>
-      <Button
-        type="button"
+      <RetryButton
         variant="outline"
         status="secondary"
-        size="sm"
         aria-describedby={messageId}
         loading={isRetrying}
         onClick={() => startTransition(() => router.refresh())}
-      >
-        再試行
-      </Button>
+      />
     </div>
   );
 };

@@ -32,6 +32,99 @@ export const profile_handle = css({
   fontSize: 'sm',
 });
 
+export const follow_button = css({ mt: '1.5', w: 'full' });
+
+export const follow_counts = css({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: '2',
+});
+
+export const follow_count = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '0.5',
+  bg: 'bg.card',
+  borderRadius: '2xl',
+  px: '1',
+  py: '3',
+  cursor: 'pointer',
+  _hover: { bg: 'bg.cardHover' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const follow_countValue = css({
+  fontSize: 'xl',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const follow_countLabel = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const follow_list = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+});
+
+export const follow_person = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '3',
+  px: '3',
+  py: '2.5',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+});
+
+export const follow_personText = css({
+  display: 'grid',
+  flex: '1',
+  minWidth: '0',
+  gap: '0.5',
+  overflowWrap: 'anywhere',
+});
+
+export const follow_personName = css({
+  justifySelf: 'start',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  borderRadius: 'sm',
+  _hover: { textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const follow_personHandle = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const follow_removedNotice = css({ srOnly: true });
+
+export const follow_removeItem = css({ color: 'text.error' });
+
+export const follow_notice = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '3.5',
+  px: '3',
+  py: '7',
+  color: 'text.body',
+  textAlign: 'center',
+});
+
+export const follow_errorIcon = css({
+  color: 'text.error',
+  fontSize: '2xl',
+});
+
 export const profile_bio = css({
   color: 'text.body',
   fontSize: 'sm',

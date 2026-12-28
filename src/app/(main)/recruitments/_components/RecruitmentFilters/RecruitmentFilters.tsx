@@ -24,6 +24,7 @@ import type { ScenarioSystem } from '@/app/(main)/sessions/interface';
 
 export type RecruitmentFiltersProps = {
   systems: readonly Pick<ScenarioSystem, 'systemId' | 'name'>[];
+  isLoggedIn: boolean;
   values: SearchFormValues;
   onChange: (next: SearchFormValues) => boolean;
   onClear: () => void;
@@ -33,6 +34,7 @@ export type RecruitmentFiltersProps = {
 /** 募集の条件を編集し、検証に通った操作をその場で反映する。 */
 export const RecruitmentFilters = ({
   systems,
+  isLoggedIn,
   values,
   onChange,
   onClear,
@@ -129,11 +131,12 @@ export const RecruitmentFilters = ({
       <FormProvider {...methods}>
         <RecruitmentFilterFields
           systems={systems}
+          isLoggedIn={isLoggedIn}
           keywordError={errors.q?.message}
           dateError={errors.dateFrom?.message}
           datePickerKey={datePickerKey}
           portalled={!isSheet}
-          phaseSurface="card"
+          optionSurface="card"
           onSelect={() => void handleApply()}
           onKeywordEnter={() => void handleApply(true)}
         />

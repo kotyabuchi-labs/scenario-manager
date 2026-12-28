@@ -14,6 +14,7 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getAppLogger } from '@/lib/logger';
+import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { ok, type Result } from '@/types/result';
 
 import type { InfiniteData } from '@tanstack/react-query';
@@ -192,29 +193,33 @@ describe('ScenarioFavoriteButton', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('保存に失敗すると押下状態を戻して失敗を伝える', async () => {
-    const request = Promise.withResolvers<Result<void, SaveFailure>>();
-    vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
-      request.promise,
-    );
-    const { user } = setup(true);
-    const button = screen.getByRole('button', {
-      name: buttonName,
-      pressed: true,
-    });
+  it(
+    '応答を受け取れないと、押下状態を戻し、読み込み直して確かめる案内を出す',
+    { meta: { criteria: ['scenarios.browse.favorite.card-toggle#remove'] } },
+    async () => {
+      const request = Promise.withResolvers<Result<void, SaveFailure>>();
+      vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
+        request.promise,
+      );
+      const { user } = setup(true);
+      const button = screen.getByRole('button', {
+        name: buttonName,
+        pressed: true,
+      });
 
-    await user.click(button);
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-    await act(async () => request.reject(new Error('保存に失敗')));
+      await user.click(button);
+      expect(button).toHaveAttribute('aria-pressed', 'false');
+      await act(async () => request.reject(new Error('fetch failed')));
 
-    expect(await screen.findByText(saveErrorMessage)).toBeVisible();
-    expect(setFavoriteForCurrentUserAction).toHaveBeenCalledExactlyOnceWith(
-      scenarioId,
-      false,
-    );
-    expect(button).toHaveAccessibleName(buttonName);
-    expect(button).toHaveAttribute('aria-pressed', 'true');
-  });
+      expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeVisible();
+      expect(setFavoriteForCurrentUserAction).toHaveBeenCalledExactlyOnceWith(
+        scenarioId,
+        false,
+      );
+      expect(button).toHaveAccessibleName(buttonName);
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
   it('一覧の再取得に失敗しても、保存した表示とキャッシュを保持する', async () => {
     vi.mocked(setFavoriteForCurrentUserAction).mockResolvedValueOnce(

@@ -24,10 +24,20 @@
   kind: authorization
   status: active
   statement: 未ログインの呼び出しでDM通知の設定を変更しようとしても拒否され、どの利用者の設定も回答日時も変わらない
+  conditions:
+    - id: settings
+      expectation: 設定の「通知」の変更を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
+    - id: answer
+      expectation: ログイン時の確認への回答を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
 - id: auth.access.dm-own-only
   kind: authorization
   status: active
   statement: ログイン中の利用者が他人のDM通知の設定や回答日時を画面を通さずに変更しようとしても拒否され、他人の設定も回答日時も変わらない
+  conditions:
+    - id: settings
+      expectation: 設定の「通知」の変更に他人を指定しても、他人の設定も回答日時も変わらない
+    - id: answer
+      expectation: ログイン時の確認への回答に他人を指定しても、他人の設定も回答日時も変わらない
 - id: auth.access.guest-no-onboarding
   kind: behavior
   status: active
@@ -94,6 +104,18 @@
   kind: behavior
   status: active
   statement: ログインの案内で「あとで」を押すと、ダイアログが閉じて元の画面を利用できる
+- id: auth.login.progress-block
+  kind: behavior
+  status: active
+  statement: PCで認証の別ウィンドウを開いてから、認証が終わって戻り先の画面に切り替わるまで、元のウィンドウにはログイン中であることが表示され、後ろの画面を操作できない
+- id: auth.login.progress-cancel
+  kind: behavior
+  status: active
+  statement: 元のウィンドウのログイン中の表示で「キャンセル」かEscapeを押すと、認証の別ウィンドウと表示が閉じ、未ログインのまま元の画面を操作できる
+- id: auth.login.popup-closed
+  kind: behavior
+  status: active
+  statement: 認証の途中で別ウィンドウを閉じると、ログイン中の表示が消え、エラーを出さずに未ログインのまま元の画面を操作でき、もう一度ログインを始められる
 - id: auth.login.home-guest
   kind: behavior
   status: active
@@ -107,6 +129,13 @@
   kind: behavior
   status: active
   statement: ログイン前に開いていたアプリ内のページからDiscord認証を始めて成功すると、検索条件とフラグメントを含めて元のURLに戻る
+  conditions:
+    - id: header
+      expectation: ヘッダーかクイック操作のログインから始めると、検索条件とフラグメントを含めて元のURLに戻る
+    - id: scenarios-prompt
+      expectation: シナリオの一覧で出たログインの案内から始めると、検索条件と並び順を含めて元の一覧に戻る
+    - id: sessions-prompt
+      expectation: セッションの一覧で出たログインの案内から始めると、表示の種類や絞り込みを含めて元の一覧に戻る
 - id: auth.return.default-home
   kind: behavior
   status: active
@@ -134,6 +163,13 @@
   kind: behavior
   status: active
   statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーと利用規約のページを除く。[requirements-privacy.md](requirements-privacy.md) と [requirements-terms.md](requirements-terms.md) の 5.2）
+  conditions:
+    - id: return
+      expectation: 認証から元の画面に戻ると、プロフィール設定のダイアログが開く
+    - id: privacy
+      expectation: プライバシーポリシーのページでは、ダイアログを開かずに本文を読める
+    - id: terms
+      expectation: 利用規約のページでは、ダイアログを開かずに本文を読める
 - id: auth.signup.finish
   kind: behavior
   status: active
@@ -350,6 +386,13 @@
   reason: 結果は開いているすべてのタブに届くので、ほかのタブで見ていた画面まで移ると、見ていた場所を失う
   rejected:
     - どのタブも同じように移る: 以前の動き。ログインを始めていないタブまでホームへ移っていた
+- id: auth.decision.login-progress
+  status: accepted
+  decision: 元の画面を止めるのは、別ウィンドウで認証するPCだけにする。別ウィンドウが閉じたら自動で元に戻し、「キャンセル」とEscapeでもやめられるようにする
+  reason: 認証の途中で元の画面を操作すると、ログインを二重に始めたり、戻る前に別の画面へ移ったりする（ユーザーの依頼 2026-12-26）
+  rejected:
+    - スマホでも止める: 同じタブで認証先へ移るので、操作できる元の画面が残らない
+    - キャンセルを置かない: 別ウィンドウがほかのウィンドウの後ろに隠れると、元の画面からやめられない
 - id: auth.decision.unavailable-header
   status: accepted
   decision: 利用者を確認できないときは、ヘッダーのログインのボタンの場所に知らせと再試行を出し、再試行では画面ごと読み直す。PC より狭い幅では、その間だけ配色の切り替えを出さない

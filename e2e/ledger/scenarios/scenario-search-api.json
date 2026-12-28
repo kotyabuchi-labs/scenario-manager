@@ -268,7 +268,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["scenarios.browse.filter.category-counts"]
+        "satisfies": ["scenarios.browse.category-counts-own"]
       },
       {
         "caseId": "scenario-search-category-guest",

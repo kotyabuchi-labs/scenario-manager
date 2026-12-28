@@ -24,6 +24,11 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
         '実リポジトリのテスト分類と criteria のリンクを照合するために src/ のテストを読む。',
     },
     {
+      file: 'scripts/e2e/discordBotDeploy.test.ts',
+      reason:
+        'wrangler を子プロセスで起動し、src/workers/discord-bot とその依存を束ねる。',
+    },
+    {
       file: 'scripts/e2e/extractors/surfaceLinkButton.test.ts',
       reason:
         'src/ のリンクボタンの実装を読み、抽出器が props を解決できることを確かめる。',
@@ -108,6 +113,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
   {
     file: 'scripts/e2e/qualityChanged.test.ts',
     reason: '固定コマンドを照合するためにルート直下の package.json を読む。',
+  },
+  {
+    file: 'scripts/e2e/reqViewerAudit.test.ts',
+    reason:
+      'Vitest の実行記録に使う架空の絶対パスを組み立てるために作業ディレクトリを参照する。ソースは読まない。',
   },
   {
     file: 'scripts/e2e/runChangedVerification.test.ts',

@@ -122,10 +122,9 @@ describe('getHomeTodos', () => {
         },
       ];
       const rows = sessions.flatMap(({ id, createdBy, keeper, statuses }) => {
-        const owners = query.get('or') ?? '';
-        const isHosted =
-          owners.includes(`created_by_id.eq.${createdBy}`) ||
-          owners.includes(`keeper_id.eq.${keeper}`);
+        const isHosted = [createdBy, keeper].some(
+          (userId) => query.get('manager_ids') === `cs.{${userId}}`,
+        );
         if (!isHosted) return [];
 
         const applications = statuses
@@ -197,9 +196,7 @@ describe('getHomeTodos', () => {
           return Response.json([]);
         case 'hosted':
           // created と kept には本人の参加者行がない。
-          expect(query.get('or')).toBe(
-            '(created_by_id.eq.viewer,keeper_id.eq.viewer)',
-          );
+          expect(query.get('manager_ids')).toBe('cs.{viewer}');
           return Response.json(
             ['created', 'kept', 'both', 'submitted-host'].map(session),
           );
@@ -366,7 +363,7 @@ describe('getUpcomingSessions', () => {
     expect(membership?.get('participant_status')).toBe('neq.WITHDRAWN');
     const sessions = requests[1]?.searchParams;
     expect(sessions?.get('or')).toBe(
-      '(created_by_id.eq.viewer,keeper_id.eq.viewer,game_session_id.in.(player,guest,keeper))',
+      '(manager_ids.cs.{viewer},game_session_id.in.(player,guest,keeper))',
     );
     expect(sessions?.getAll('session_phase')).toEqual([
       'neq.COMPLETED',
@@ -418,8 +415,8 @@ describe('getUpcomingSessions', () => {
       },
       { ...sessionRow('tomorrow'), schedule_blocks: [tomorrow] },
       sessionRow('time-undecided'),
-      { ...sessionRow('evening'), schedule_date: '2026-11-30T18:00:00' },
-      { ...sessionRow('morning'), schedule_date: '2026-11-30T10:00:00' },
+      { ...sessionRow('evening'), schedule_date: '2026-11-30T09:00:00+00:00' },
+      { ...sessionRow('morning'), schedule_date: '2026-11-30T01:00:00+00:00' },
       {
         ...sessionRow('midnight'),
         scenario: {
@@ -438,9 +435,7 @@ describe('getUpcomingSessions', () => {
     const result = await getUpcomingSessions('viewer');
 
     const query = new URL(String(fetch.mock.calls[1]?.[0])).searchParams;
-    expect(query.get('or')).toBe(
-      '(created_by_id.eq.viewer,keeper_id.eq.viewer)',
-    );
+    expect(query.get('or')).toBe('(manager_ids.cs.{viewer})');
     expect(result).toMatchObject({
       success: true,
       data: {
@@ -515,11 +510,11 @@ describe('getSessionDatesForRange', () => {
   const start = '2026-12-01';
   const end = '2027-03-01';
 
-  it('参加と主催の日程を指定範囲で取得し、同じセッションは1件にまとめる', async () => {
+  it('参加と主催の日程を日本時間の指定範囲で取得し、同じセッションは1件にまとめる', async () => {
     const session = (id: string) => ({
       game_session_id: id,
       session_name: id,
-      schedule_date: '2027-01-15',
+      schedule_date: '2027-01-14T15:30:00+00:00',
     });
     const fetch = mockDbFetch().mockImplementation(async (request) => {
       const { pathname } = new URL(String(request));
@@ -539,8 +534,8 @@ describe('getSessionDatesForRange', () => {
       const participant = pathname.endsWith('/session_participants');
       const dateKey = participant ? 'session.schedule_date' : 'schedule_date';
       expect(searchParams.getAll(dateKey)).toEqual([
-        `gte.${start}`,
-        `lt.${end}`,
+        'gte.2026-11-30T15:00:00.000Z',
+        'lt.2027-02-28T15:00:00.000Z',
       ]);
       if (participant) {
         expect(searchParams.get('select')).toContain(
@@ -549,9 +544,7 @@ describe('getSessionDatesForRange', () => {
         expect(searchParams.get('user_id')).toBe('eq.viewer');
         expect(searchParams.get('participant_status')).toBe('neq.WITHDRAWN');
       } else {
-        expect(searchParams.get('or')).toBe(
-          '(keeper_id.eq.viewer,created_by_id.eq.viewer)',
-        );
+        expect(searchParams.get('manager_ids')).toBe('cs.{viewer}');
       }
     }
     if (!result.success) throw result.error;
@@ -616,7 +609,7 @@ describe('getRecentActivity', () => {
               user: { nickname: 'みなと' },
               session_id: 'session',
               session: { session_name: '深海卓' },
-              applied_at: timestamp(20 - index).slice(0, -1),
+              applied_at: timestamp(20 - index),
               participant_status: index === 1 ? 'PENDING' : 'CONFIRMED',
             })),
           );
@@ -659,9 +652,7 @@ describe('getRecentActivity', () => {
     expect(participants?.get('select')).toContain(
       'session:game_sessions!inner(session_name)',
     );
-    expect(participants?.get('session.or')).toBe(
-      '(keeper_id.eq.viewer,created_by_id.eq.viewer)',
-    );
+    expect(participants?.get('session.manager_ids')).toBe('cs.{viewer}');
     const reviews = limitQueries.find(({ pathname }) =>
       pathname.endsWith('/user_reviews'),
     )?.searchParams;

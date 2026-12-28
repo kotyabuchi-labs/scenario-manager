@@ -124,7 +124,7 @@
       },
       {
         "caseId": "feedback-status-history",
-        "title": "状態が変わるたびに履歴が1件増え、変わらない更新では増えない",
+        "title": "状態が変わるたびに履歴が1件増えて更新日時も変わり、優先度と運営メモだけの更新ではどちらも変わらない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -151,7 +151,11 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["feedback.rule.status-history"]
+        "satisfies": [
+          "feedback.rule.status-history",
+          "feedback.rule.updated-at#edit-and-status",
+          "feedback.rule.updated-at#moderation-only"
+        ]
       },
       {
         "caseId": "feedback-status-direct-deny",
@@ -189,6 +193,18 @@
               {
                 "role": "operator",
                 "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "triaged",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }

@@ -19,8 +19,10 @@ import {
 } from '@/__tests__/helpers/sessionsIntegration';
 
 const NAME = '卓';
+const FOLLOWERS_ONLY = 'フォロワーのみの卓';
 const MALFORMED_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAI';
 const INSUFFICIENT_PRIVILEGE = '42501';
+const PHASE_DENIED = 'PT409';
 const RAISED = 'P0001';
 const NO_PERMISSION = 'この操作を行う権限がありません';
 const NO_SEATS = '残りのプレイヤー募集席がありません';
@@ -52,14 +54,24 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
         await withSessions(
           context,
           variant,
-          phases.map((session_phase) => ({
-            session_name: session_phase,
-            session_phase,
-            participants: [
-              participant('keeper-only', 'KEEPER'),
-              ...PENDING_PLAYERS,
-            ],
-          })),
+          [
+            ...phases.map((session_phase) => ({
+              session_name: session_phase,
+              session_phase,
+              participants: [
+                participant('keeper-only', 'KEEPER'),
+                ...PENDING_PLAYERS,
+              ],
+            })),
+            {
+              session_name: FOLLOWERS_ONLY,
+              visibility: 'FOLLOWERS_ONLY',
+              participants: [
+                participant('keeper-only', 'KEEPER'),
+                ...PENDING_PLAYERS,
+              ],
+            },
+          ],
           async (fixture, evidence) => {
             const { actors, journal } = fixture;
             const rejectedId = actors.outsider.identity.appUserId;
@@ -128,6 +140,45 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
                 });
               }
             }
+
+            // 拒否されて読めなくなったセッションには、募集中でも申請できない。
+            const { sessionId, read, as } = sessionReader(
+              fixture,
+              FOLLOWERS_ONLY,
+            );
+            expect(
+              await as(variant, () =>
+                rejectApplicationAction(sessionId, rejectedId),
+              ),
+            ).toMatchObject({ success: true });
+            await journal.removed({
+              kind: 'session_participants',
+              sessionId,
+              userId: rejectedId,
+            });
+            const rejected = await read();
+            expect(
+              await as('outsider', () =>
+                applyToSessionAction(sessionId, APPLICATION),
+              ),
+            ).toMatchObject({ success: false });
+            const direct = await actors.outsider.client
+              .from('session_participants')
+              .insert({
+                session_id: sessionId,
+                user_id: rejectedId,
+                participant_type: 'PLAYER',
+                participant_status: 'PENDING',
+              });
+            expect(direct.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+            expect(await read()).toEqual(rejected);
+            expect(
+              await actors.outsider.client
+                .from('game_sessions')
+                .select('game_session_id')
+                .eq('game_session_id', sessionId),
+            ).toMatchObject({ data: [], error: null });
+
             for (const target of ['approve', 'reject'] as const) {
               completeIntegrationCheck(
                 evidence,
@@ -181,6 +232,24 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
               });
               expect(await read()).toEqual(initial);
             }
+
+            // Action を通さずに書いても、承認も拒否もできない。
+            const { client } = fixture.actors['creator-only'];
+            const approved = await client
+              .from('session_participants')
+              .update({ participant_status: 'CONFIRMED' })
+              .eq('session_id', sessionId)
+              .eq('user_id', applicantId);
+            expect(approved.error?.code, phase).toBe(PHASE_DENIED);
+            // 削除は規則に合う行だけが対象になるので、エラーにはならず0件になる。
+            const rejected = await client
+              .from('session_participants')
+              .delete()
+              .eq('session_id', sessionId)
+              .eq('user_id', applicantId)
+              .select('user_id');
+            expect(rejected, phase).toMatchObject({ error: null, data: [] });
+            expect(await read()).toEqual(initial);
           }
           expect(revalidatePath).not.toHaveBeenCalled();
           for (const target of ['approve', 'reject'] as const)
@@ -313,7 +382,7 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
   );
 
   test(
-    '申請者は、自分の申請を直接書き換えても、確定にも別の枠にもできない',
+    '申請者は、自分の参加を直接書き込んでも、確定にも別の枠にもできない',
     {
       meta: {
         ledger: {
@@ -327,7 +396,14 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
       await withSessions(
         context,
         'outsider',
-        [{ session_name: NAME, participants: PENDING_PLAYERS }],
+        [
+          { session_name: NAME, participants: PENDING_PLAYERS },
+          {
+            session_name: '辞退した卓',
+            participants: [participant('outsider', 'PLAYER', 'WITHDRAWN')],
+          },
+          { session_name: '申請していない卓', participants: [] },
+        ],
         async (fixture, evidence) => {
           const { sessionId, read } = sessionReader(fixture, NAME);
           const { client, identity } = fixture.actors.outsider;
@@ -344,6 +420,26 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
             expect(updated.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
           }
           expect(await read()).toEqual(initial);
+
+          const withdrawn = sessionReader(fixture, '辞退した卓');
+          const beforeReturn = await withdrawn.read();
+          const returned = await client
+            .from('session_participants')
+            .update({ participant_status: 'CONFIRMED' })
+            .eq('session_id', withdrawn.sessionId)
+            .eq('user_id', identity.appUserId);
+          expect(returned.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+          expect(await withdrawn.read()).toEqual(beforeReturn);
+
+          const unapplied = sessionReader(fixture, '申請していない卓');
+          const inserted = await client.from('session_participants').insert({
+            session_id: unapplied.sessionId,
+            user_id: identity.appUserId,
+            participant_type: 'PLAYER',
+            participant_status: 'CONFIRMED',
+          });
+          expect(inserted.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+          expect((await unapplied.read()).participants).toEqual([]);
           completeIntegrationCheck(
             evidence,
             PARTICIPATION_ACTIONS.approve,

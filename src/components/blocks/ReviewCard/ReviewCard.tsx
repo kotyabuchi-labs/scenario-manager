@@ -18,7 +18,6 @@ import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { Rating } from '@/components/elements/rating';
 import { formatCompactDateJst } from '@/lib/formatters';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioRow, UserReviewRow, UserRow } from '@/db/helpers';
@@ -79,9 +78,7 @@ export const ReviewCard = ({
   }, [isRevealed]);
 
   const postedDate = (
-    <time dateTime={createdAt}>
-      {formatCompactDateJst(withUtcOffsetFallback(createdAt))}
-    </time>
+    <time dateTime={createdAt}>{formatCompactDateJst(createdAt)}</time>
   );
 
   return (

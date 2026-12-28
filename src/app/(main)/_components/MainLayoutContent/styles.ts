@@ -30,3 +30,17 @@ export const mainLayout_content = css({
   flexDirection: 'column',
   pb: { base: '[var(--mobile-bottom-nav-height)]', md: '0' },
 });
+
+export const loginProgress_status = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '3',
+  lineHeight: 'relaxed',
+});
+
+export const loginProgress_icon = css({
+  animation: 'spin',
+  color: 'primary.default',
+  fontSize: 'xl',
+  flexShrink: '0',
+});

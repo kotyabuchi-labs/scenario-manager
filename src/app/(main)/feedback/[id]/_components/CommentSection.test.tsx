@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { mockComments } from '../../__mocks__/feedbackDetailMocks';
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
+import { createCommentAction } from '../../actions';
 import { CommentSection } from './CommentSection';
 
 import { AuthProvider } from '@/context';
@@ -97,5 +99,48 @@ describe('コメント欄', () => {
     expect(
       screen.getByText('運営として投稿すると「運営チーム」が付きます'),
     ).toBeVisible();
+  });
+
+  it(
+    '通信が途切れて応答が返らなくても、加えたコメントを消し、書いた内容を戻して知らせる',
+    { meta: { criteria: ['feedback.error.comment-failed#no-response'] } },
+    async () => {
+      const user = userEvent.setup();
+      const response =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof createCommentAction>>
+        >();
+      vi.mocked(createCommentAction).mockReturnValueOnce(response.promise);
+      renderComments({ comments: [] });
+      const textbox = screen.getByRole('textbox', { name: 'コメント' });
+
+      await user.type(textbox, '届かないコメント');
+      await user.click(screen.getByRole('button', { name: 'コメントする' }));
+      expect(await screen.findByRole('listitem')).toHaveTextContent(
+        '届かないコメント',
+      );
+      expect(textbox).toHaveValue('');
+
+      await act(async () => response.reject(new Error('network')));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole('listitem')).not.toBeInTheDocument(),
+      );
+      expect(textbox).toHaveValue('届かないコメント');
+    },
+  );
+
+  it('コメントの日付は、DB の日時を日本時間の日付で出す', () => {
+    renderComments({
+      comments: mockComments.slice(0, 1).map((comment) => ({
+        ...comment,
+        createdAt: '2025-11-17T16:11:00+00:00',
+      })),
+    });
+
+    expect(screen.getByText('2025年11月18日')).toBeVisible();
   });
 });

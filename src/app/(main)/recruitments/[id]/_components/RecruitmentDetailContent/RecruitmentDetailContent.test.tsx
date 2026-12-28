@@ -282,4 +282,14 @@ describe('募集詳細の本文', () => {
     expect(screen.getByText('日程未定')).toBeVisible();
     expect(screen.queryByText('14:00〜18:00')).not.toBeInTheDocument();
   });
+
+  it('募集開始は、DB の日時を日本時間の日付で出す', () => {
+    render(
+      <Default
+        session={{ ...mockSession, createdAt: '2026-01-31T16:11:00+00:00' }}
+      />,
+    );
+
+    expect(screen.getByText('2月1日')).toBeVisible();
+  });
 });

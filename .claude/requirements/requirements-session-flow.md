@@ -134,7 +134,7 @@
 | 追加募集人数 | 数値入力（0〜10人） | 0 |
 | 使用ツール | テキスト（Discord、ココフォリア等） | 未入力可 |
 | 初心者歓迎 | スイッチ | false |
-| フォロワー限定公開 | スイッチ | OFF（全体公開） |
+| 公開範囲 | [requirements-sessions.md](requirements-sessions.md) の `sessions.visibility.*` | 同左 |
 | 参加者 | @メンション入力で事前指定 | なし |
 
 #### 参加者の事前指定
@@ -237,8 +237,8 @@
 │                                                     │
 │ [✓] 初心者歓迎                                     │
 │                                                     │
-│ フォロワー限定公開                                 │
-│ [スイッチ]                                          │
+│ 公開範囲                                           │
+│ [3つから選ぶ]                                       │
 │                                                     │
 │ [募集を投稿する]  [下書き保存]                     │
 └─────────────────────────────────────────────────────┘
@@ -479,7 +479,7 @@ US-S407: ユーザーとして、シナリオ詳細ページから関連セッ�
 | recruitedPlayerCount | integer | - | 追加募集人数（事前指定以外に追加で募集する人数。未定の場合はnull） |
 | tools | string | - | 使用ツール（「Discord + ココフォリア」等） |
 | isBeginnerFriendly | boolean | ○ | 初心者歓迎フラグ（デフォルト: false） |
-| visibility | enum | ○ | 公開範囲（PUBLIC / FOLLOWERS_ONLY） |
+| visibility | enum | ○ | 公開範囲（[requirements-sessions.md](requirements-sessions.md) の `sessions.visibility.*`） |
 | sessionMemo | text | - | 進行メモ（GM専用、2000文字以内） |
 | completionNote | text | - | 完了時のメモ（500文字以内） |
 
@@ -646,7 +646,6 @@ Phase 3（将来機能）:
 
 | 項目 | 検討内容 | 期限 |
 |------|----------|------|
-| 募集の公開範囲 | 「全体公開」「フォロワーのみ」以外に「身内のみ」も必要? | Phase 1実装前 |
 | ~~日程調整の締切~~ | 決定済み: 提出の期限とリマインダーを作る（planned。`requirements-sessions-schedule.md` の 5.5） | - |
 | キャラシ登録の強制 | 未登録のままセッション開始を許可する? | Phase 1実装前 |
 | プロフィール必須項目 | Discord ID必須 vs 推奨のみ？ Twitter IDは推奨でよいか？ | Phase 1実装前 |

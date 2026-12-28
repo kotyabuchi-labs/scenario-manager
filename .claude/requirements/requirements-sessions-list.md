@@ -49,7 +49,7 @@ GM も PL も、複数の卓に同時に関わっていると「次はいつ遊�
 - id: sessions.list.access.list-involved-only
   kind: authorization
   status: active
-  statement: ログインした利用者がセッション一覧のデータを取得しても、自分が参加者（辞退した人を除く）・作成者・GM のどれでもないセッションは返らない
+  statement: ログインした利用者がセッション一覧のデータを取得しても、自分が参加者（辞退した人を除く）でも主催者でもないセッションは返らない
 - id: sessions.list.access.availability-own-only
   kind: authorization
   status: active
@@ -114,7 +114,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.scope.involved-only
   kind: behavior
   status: active
-  statement: ログインした利用者のセッション一覧には、自分が参加者（辞退した人を除く）・作成者・GM のどれかであるセッションだけが表示され、ほかの人の公開セッションは表示されない
+  statement: ログインした利用者のセッション一覧（リスト表示とカレンダー表示）には、自分が参加者（辞退した人を除く）か主催者であるセッションだけが表示され、ほかの人の公開セッションは表示されない
 - id: sessions.list.scope.pending-applicant
   kind: behavior
   status: active
@@ -126,11 +126,11 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.scope.withdrawn-excluded
   kind: behavior
   status: active
-  statement: 参加を辞退した利用者（そのセッションの作成者・GM ではない人）のセッション一覧には、辞退したセッションが表示されない
+  statement: 参加を辞退した利用者（そのセッションの主催者ではない人）のセッション一覧には、辞退したセッションが表示されない
 - id: sessions.list.scope.active-phases-only
   kind: behavior
   status: active
-  statement: セッション一覧には、状態が募集中・準備中・進行中のセッションだけが表示され、完了・取り消したセッションは表示されない
+  statement: セッション一覧（リスト表示とカレンダー表示）には、状態が募集中・準備中・進行中のセッションだけが表示され、完了・取り消したセッションは表示されない
 - id: sessions.list.scope.past-date-kept
   kind: behavior
   status: active
@@ -243,14 +243,22 @@ PL（申請した卓の承認を待っている）:
   kind: behavior
   status: active
   statement: 自分が作成したセッションのカードには「主催」が、自分の参加の種類に応じて「GM」「PL」「観戦」のどれかが表示される
+- id: sessions.list.card.roles-data
+  kind: behavior
+  status: active
+  statement: ログインした利用者がセッション一覧のデータを取得すると、自分が作成したセッションには作成者であることが、自分が GM のセッションには GM が、PL・観戦として参加しているセッションにはその種類が返る
 - id: sessions.list.card.action-review-applications
   kind: behavior
   status: active
-  statement: 作成者か GM である利用者のカードで、承認を待っている参加申請があるセッションには「申請を確認」と表示される
+  statement: 主催者である利用者のカードで、承認を待っている参加申請があるセッションには「申請を確認」と表示される
+- id: sessions.list.card.pending-applications-data
+  kind: behavior
+  status: active
+  statement: ログインした利用者がセッション一覧のデータを取得すると、自分が主催者であるセッションには、承認を待っている参加申請の数が返る
 - id: sessions.list.card.action-submit-availability
   kind: behavior
   status: active
-  statement: 日程を調整中で状態が募集中・準備中のセッションで、参加が確定した人か作成者・GM がまだスケジュールを出していなければ、その人のカードに「スケジュールを提出」と表示される
+  statement: 日程を調整中で状態が募集中・準備中のセッションで、参加が確定した人か主催者がまだスケジュールを出していなければ、その人のカードに「スケジュールを提出」と表示される
 - id: sessions.list.card.action-awaiting-approval
   kind: behavior
   status: active
@@ -262,7 +270,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.card.action-priority
   kind: behavior
   status: active
-  statement: 作成者か GM である利用者のカードで、承認を待っている参加申請があり、まだスケジュールも出していないセッションには、「申請を確認」だけが表示され、「スケジュールを提出」は表示されない
+  statement: 主催者である利用者のカードで、承認を待っている参加申請があり、まだスケジュールも出していないセッションには、「申請を確認」だけが表示され、「スケジュールを提出」は表示されない
 - id: sessions.list.card.open-detail
   kind: behavior
   status: active
@@ -285,7 +293,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.side.next-upcoming
   kind: behavior
   status: active
-  statement: 左の列の「次の開催まで」には、自分が作成者・GM か参加が確定したセッションのうち、状態が完了・取り消し以外で、日本時間の今日以降に確定した日程があるもののうち最も早いものの、あと何日か・開催日時・セッション名が表示される
+  statement: 左の列の「次の開催まで」には、自分が主催者か、参加が確定したセッションのうち、状態が完了・取り消し以外で、日本時間の今日以降に確定した日程があるもののうち最も早いものの、あと何日か・開催日時・セッション名が表示される
 - id: sessions.list.side.next-upcoming-excludes-pending
   kind: behavior
   status: active
@@ -342,7 +350,7 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.calendar.confirmed-schedules
   kind: behavior
   status: active
-  statement: カレンダー表示のマスには、自分のセッションの確定した日程が、開始日のマスに「13:00 セッション名」の形で表示される
+  statement: カレンダー表示のマスには、確定した日程が、開始日のマスに「13:00 セッション名」の形で表示される
 - id: sessions.list.calendar.overnight
   kind: behavior
   status: active
@@ -398,7 +406,11 @@ PL（申請した卓の承認を待っている）:
 - id: sessions.list.calendar.availability-overlay
   kind: behavior
   status: active
-  statement: 「出したスケジュールを重ねる」を入れると、日程を調整中のセッションに自分が出したスケジュールが、その日のマスに「13:00〜17:00 セッション名」の形で表示される
+  statement: 「出したスケジュールを重ねる」を入れると、自分が出したスケジュールが、その日のマスに「13:00〜17:00 セッション名」の形で表示される
+- id: sessions.list.calendar.availability-adjusting-only
+  kind: behavior
+  status: active
+  statement: ログインした利用者がカレンダーに重ねるスケジュールを取得すると、日程を調整中のセッションに出したものだけが返り、日程が確定したセッション・完了したセッションに出したものは返らない
 - id: sessions.list.calendar.availability-not-link
   kind: behavior
   status: active
@@ -643,7 +655,7 @@ PL（申請した卓の承認を待っている）:
   reason: 完了・取り消しを押し忘れた卓が一覧から消えると、履歴にも入らず、どこからも開けなくなる
 - id: sessions.decision.list-include-pending
   status: accepted
-  decision: 一覧には、申請中・観戦の参加も出す。左の列の「次の開催まで」は、参加が確定した卓と、作成者・GM の卓だけで決める
+  decision: 一覧には、申請中・観戦の参加も出す。左の列の「次の開催まで」は、参加が確定した卓と、主催者の卓だけで決める
   reason: 申請中の卓が一覧に無いと、承認されたかを確かめる場所が無い。次の開催は「遊ぶことが決まった卓」を知らせるものなので、申請中は含めない
 - id: sessions.decision.list-sort-options
   status: accepted

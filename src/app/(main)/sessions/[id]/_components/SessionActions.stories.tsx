@@ -59,7 +59,7 @@ export const ParticipationRequest: Story = {
     session: {
       ...mockSession,
       keeper: null,
-      scheduleDate: '2025-12-06T11:00:00',
+      scheduleDate: '2025-12-06T11:00:00+00:00',
       schedulePhase: 'CONFIRMED',
     },
   },

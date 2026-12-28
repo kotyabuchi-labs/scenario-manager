@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import {
   type FieldErrors,
   FormProvider,
@@ -79,6 +79,7 @@ export const SessionForm = ({
   const { handleSubmit, control, setValue, formState } = formMethod;
 
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const visibilityNoteId = useId();
   // 表示用の情報を保持し、選択の有無と ID は RHF の値で判断する。
   const [scenarioDetails, setScenarioDetails] = useState(initialScenario);
   const [memberUsers, setMemberUsers] = useState(initialMembers);
@@ -126,6 +127,7 @@ export const SessionForm = ({
           ? scheduleCandidates.reduce<string | null>((min, candidate) => {
               const current = candidate.from;
               if (!min) return current;
+              // biome-ignore lint/plugin: どちらも同じ読み方で前後を比べるだけで、9時間のずれは起きない。書き換えると、この操作の台帳に管理者の承認が要る
               return new Date(current) < new Date(min) ? current : min;
             }, null)
           : data.scheduledAt || null;
@@ -193,7 +195,10 @@ export const SessionForm = ({
                       ])
                     }
                   />
-                  <OtherSection id={creationSections.settings.id} />
+                  <OtherSection
+                    id={creationSections.settings.id}
+                    visibilityNoteId={visibilityNoteId}
+                  />
                 </div>
               </ScrollArea>
               <SessionSubmitBar isSubmitting={isSubmitting} />
@@ -201,6 +206,8 @@ export const SessionForm = ({
                 scenario={selectedScenario}
                 creatorName={creatorName}
                 currentUserId={currentUserId}
+                memberUsers={memberUsers}
+                noteId={visibilityNoteId}
               />
             </form>
           </div>

@@ -1,4 +1,5 @@
-import { isNil } from 'ramda';
+import { millisecondsInDay } from 'date-fns/constants';
+import { groupBy, isNil } from 'ramda';
 
 import { getCalendarRange, isCalendarMonthInRange } from './calendarRange';
 import { aggregateHistoryOverview } from './historyOverview';
@@ -14,6 +15,7 @@ import {
   SessionVisibilities,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { fromEpochMs, getTokyoDayStart, parseTimestamp } from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
@@ -55,7 +57,9 @@ import type { UpcomingListGroup } from './upcomingGroups';
 const logger = getAppLogger(['app', 'sessions']);
 
 /**
- * 公開セッションを検索
+ * 募集中・準備中のセッションを検索する。
+ *
+ * 主催者で絞ったとき（keeperId・followerId）だけ、閲覧者が読めるフォロワーのみのセッションも含める。
  */
 export const searchPublicSessions = async (
   params: PublicSearchParams,
@@ -71,10 +75,15 @@ export const searchPublicSessions = async (
     const supabase = await createDbClient();
     const keyword = params.scenarioName;
     const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
-    const { keeperId, systemIds } = params;
-    // 主催中の募集には、シナリオ未登録のセッションも含める。
+    const { keeperId, followerId, systemIds } = params;
+    // フォローの表は未ログインでは読めないので、絞るときだけ結ぶ。
+    const organizerRelation = isNil(followerId)
+      ? 'users!game_sessions_organizer_id_fkey(user_id)'
+      : 'users!game_sessions_organizer_id_fkey!inner(user_id, user_follows!user_follows_followee_id_fkey!inner(follower_id))';
+    const isOrganizerSpecified = !isNil(keeperId) || !isNil(followerId);
+    // 主催者で絞ったときは、シナリオ未登録のセッションも含める。
     const scenarioRelation =
-      isNil(keeperId) || (systemIds?.length ?? 0) > 0
+      !isOrganizerSpecified || (systemIds?.length ?? 0) > 0
         ? 'scenarios!inner'
         : 'scenarios';
 
@@ -84,22 +93,38 @@ export const searchPublicSessions = async (
         `
         game_session_id, session_name, session_phase, scenario_id, created_at,
         session_description, is_beginner_friendly,
-        max_participant_count, remaining_seat_count,
-        schedule_date, schedule_phase, created_by_id,
+        max_participant_count, remaining_seat_count, visibility,
+        schedule_date, schedule_phase, created_by_id, keeper_id,
         creator:users!game_sessions_created_by_id_fkey(nickname),
         scenario:${scenarioRelation}(
           scenario_id, name, min_playtime, max_playtime,
           scenario_system_id,
           system:scenario_systems!inner(name, color)
         ),
+        followed_organizer:${organizerRelation},
         keyword_scenario:scenarios(),
         keeper_participant:session_participants(user_id)
       ` as const,
         { count: 'exact' },
       )
       .in('session_phase', targetPhases)
-      // 公開検索には、閲覧者が誰でも全体公開のセッションだけを出す。
-      .eq('visibility', SessionVisibilities.PUBLIC.value);
+      // 主催者で絞らない検索には、閲覧者が誰でも全体公開のセッションだけを出す。
+      .in(
+        'visibility',
+        isOrganizerSpecified
+          ? [
+              SessionVisibilities.PUBLIC.value,
+              SessionVisibilities.FOLLOWERS_ONLY.value,
+            ]
+          : [SessionVisibilities.PUBLIC.value],
+      );
+
+    if (!isNil(followerId)) {
+      query = query.eq(
+        'followed_organizer.user_follows.follower_id' as string,
+        followerId,
+      );
+    }
 
     if (!isNil(keeperId)) {
       // 作成後に決まった GM は keeper_id に入らないので、確定した GM の参加者も見る。
@@ -142,13 +167,15 @@ export const searchPublicSessions = async (
     if (params.dateFrom) {
       query = query.gte(
         'schedule_date',
-        params.dateFrom.toISOString().slice(0, 10),
+        getTokyoDayStart(params.dateFrom.toISOString().slice(0, 10)),
       );
     }
     if (params.dateTo) {
-      const nextDay = new Date(params.dateTo);
-      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
-      query = query.lt('schedule_date', nextDay.toISOString().slice(0, 10));
+      const nextDay = fromEpochMs(params.dateTo.getTime() + millisecondsInDay);
+      query = query.lt(
+        'schedule_date',
+        getTokyoDayStart(nextDay.toISOString().slice(0, 10)),
+      );
     }
 
     // ソート
@@ -196,10 +223,11 @@ export const searchPublicSessions = async (
       // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
       supabase
         .from('session_participants')
-        .select('session_id')
+        .select('session_id, user_id, user:users(nickname)')
         .in('session_id', sessionIds)
         .eq('participant_type', ParticipantTypes.KEEPER.value)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value),
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+        .order('user_id', { ascending: true }),
       // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
       supabase
         .from('session_participants')
@@ -215,8 +243,9 @@ export const searchPublicSessions = async (
     if (participantsResult.error)
       return err(new Error(participantsResult.error.message));
 
-    const keeperSessionIds = new Set(
-      keepersResult.data.map((keeper) => keeper.session_id),
+    const keepersBySession = groupBy(
+      ({ session_id }) => session_id,
+      keepersResult.data,
     );
     const countMap = new Map<string, number>();
     for (const p of participantsResult.data) {
@@ -225,12 +254,17 @@ export const searchPublicSessions = async (
 
     const sessions: PublicSession[] = (result ?? []).map((session) => {
       const scenario = session.scenario;
+      const keepers = keepersBySession[session.game_session_id] ?? [];
+      const keeper =
+        keepers.find(({ user_id }) => user_id === session.keeper_id) ??
+        keepers[0];
 
       return {
         gameSessionId: session.game_session_id,
         sessionName: session.session_name,
         sessionDescription: session.session_description,
         isBeginnerFriendly: session.is_beginner_friendly,
+        visibility: session.visibility,
         sessionPhase: session.session_phase,
         scenarioId: session.scenario_id ?? '',
         scenarioName: scenario?.name ?? '',
@@ -242,8 +276,9 @@ export const searchPublicSessions = async (
           blocksResult.data.get(session.game_session_id) ?? [],
         ),
         schedulePhase: session.schedule_phase ?? null,
-        creatorName: session.creator?.nickname ?? null,
-        isKeeperUndecided: !keeperSessionIds.has(session.game_session_id),
+        organizerName:
+          (isNil(keeper) ? session.creator : keeper.user)?.nickname ?? null,
+        isKeeperUndecided: isNil(keeper),
         participantCount:
           session.max_participant_count === 0
             ? (countMap.get(session.game_session_id) ?? 0)
@@ -305,7 +340,7 @@ const getSessionScope = async (
     const { data, error } = await supabase
       .from('game_sessions')
       .select('game_session_id, created_by_id, keeper_id')
-      .or(`created_by_id.eq.${userId},keeper_id.eq.${userId}`)
+      .contains('manager_ids', [userId])
       .order('game_session_id', { ascending: true })
       .range(offset, offset + SCOPE_PAGE_SIZE - 1);
     if (error) return err(new Error(error.message));
@@ -953,10 +988,7 @@ export const getCalendarSessions = async (
     const { participants, managedRoles, sessionIds } = scope.data;
     if (sessionIds.length === 0) return ok({ sessions: [] });
 
-    const { wallStart, wallEnd, instantStart, instantEnd } = getCalendarRange(
-      year,
-      month,
-    );
+    const { instantStart, instantEnd } = getCalendarRange(year, month);
     const candidateIds = new Set<string>();
 
     for (const chunk of chunkIds(sessionIds)) {
@@ -978,8 +1010,8 @@ export const getCalendarSessions = async (
           .from('game_sessions')
           .select('game_session_id')
           .in('game_session_id', chunk)
-          .gte('schedule_date', wallStart)
-          .lt('schedule_date', wallEnd)
+          .gte('schedule_date', instantStart)
+          .lt('schedule_date', instantEnd)
           .order('game_session_id', { ascending: true })
           .range(offset, offset + SCOPE_PAGE_SIZE - 1);
         if (error) return err(new Error(error.message));
@@ -1015,15 +1047,16 @@ export const getCalendarSessions = async (
     const roleMap = new Map(
       participants.map((p) => [p.session_id, p.participant_type]),
     );
-    const rangeStart = Date.parse(instantStart);
-    const rangeEnd = Date.parse(instantEnd);
+    const rangeStart = parseTimestamp(instantStart);
+    const rangeEnd = parseTimestamp(instantEnd);
     const sessions: CalendarData['sessions'] = rows.flatMap((row) => {
       const gameSessionId = row.game_session_id;
       const management = managedRoles.get(gameSessionId);
       const blocks = blockResult.data.get(gameSessionId) ?? [];
       const scheduleTimeBlocks = blocks.filter(
         ({ startAt, endAt }) =>
-          Date.parse(startAt) < rangeEnd && Date.parse(endAt) > rangeStart,
+          parseTimestamp(startAt) < rangeEnd &&
+          parseTimestamp(endAt) > rangeStart,
       );
       // 確定枠がすべて範囲外なら、日程の要約で補わない。
       if (blocks.length > 0 && scheduleTimeBlocks.length === 0) return [];
@@ -1096,7 +1129,8 @@ export const getCalendarAvailability = async (
 
     rows.sort(
       (a, b) =>
-        Date.parse(a.start_at) - Date.parse(b.start_at) ||
+        parseTimestamp(a.start_at).getTime() -
+          parseTimestamp(b.start_at).getTime() ||
         a.availability_time_block_id.localeCompare(
           b.availability_time_block_id,
         ),

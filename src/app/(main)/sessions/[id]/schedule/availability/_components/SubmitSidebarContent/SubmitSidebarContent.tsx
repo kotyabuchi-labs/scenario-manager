@@ -13,6 +13,7 @@ import {
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { Chip } from '@/components/elements/Chip';
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
+import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
 
 import type {
@@ -40,8 +41,8 @@ const formatTimeChipLabel = ({
   startAt,
   endAt,
 }: AvailabilityTimeBlockInput) => {
-  const start = new Date(startAt);
-  const end = new Date(endAt);
+  const start = parseTimestamp(startAt);
+  const end = parseTimestamp(endAt);
   const dayDifference = differenceInCalendarDays(end, start, jst);
   const endTime = format(end, 'HH:mm', jst);
   const endLabel =
@@ -54,7 +55,7 @@ const formatTimeChipLabel = ({
 };
 
 const timeBlockKey = ({ startAt, endAt }: AvailabilityTimeBlockInput) =>
-  `${Date.parse(startAt)}-${Date.parse(endAt)}`;
+  `${parseTimestamp(startAt).getTime()}-${parseTimestamp(endAt).getTime()}`;
 
 /** 選んだ日のスケジュールを参加者ごとに表示する。 */
 export const SubmitSidebarContent = ({

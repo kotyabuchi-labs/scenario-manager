@@ -154,9 +154,13 @@
 ### 5.2 主催中の募集
 
 ```criteria
-- id: users.recruitments.list
+- id: users.recruitments.viewable-list
   kind: behavior
   status: active
+  statement: 「主催中の募集」の節に、本人が GM で、募集中か準備中の、全体公開か見る人が見られるフォロワーのみのセッションが、確定した開催日の早い順（開催日が決まっていないものは最後）に、募集一覧と同じカードで件数と一緒に表示される
+- id: users.recruitments.list
+  kind: behavior
+  status: retired
   statement: 「主催中の募集」の節に、本人が GM で、募集中か準備中の全体公開のセッションが、確定した開催日の早い順（開催日が決まっていないものは最後）に、募集一覧と同じカードで件数と一緒に表示される
 - id: users.recruitments.empty
   kind: behavior
@@ -253,7 +257,14 @@
 
 ## 6. 業務ルールと不変条件
 
-なし（このページは表示だけで、データを変えない。表示する集合の規則は 5 に書いた）
+このページは表示だけで、データを変えない（表示する集合の規則は 5 に書いた）。表示する最終ログインは、ログインのときに保存する。
+
+```criteria
+- id: users.login.last-login-saved
+  kind: invariant
+  status: active
+  statement: 登録済みの利用者がログインすると、保存されているその利用者の最終ログインの日時が、ログインした時刻に変わる
+```
 
 ## 7. 入力の検証とエラー時の振る舞い
 

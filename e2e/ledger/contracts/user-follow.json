@@ -1,0 +1,256 @@
+[
+  {
+    "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "確定プレイヤーがほかの利用者をフォローすると、本人からその人へのフォローが1件だけ増え、やめるとその1件だけが消える。2人の利用者のページを再検証する。同時に2回フォローしても1件だけになり、DB へ直接書いても2件目は 23505 で拒否される。ブラウザーでは、主催者のページでフォローしたあと再読み込みしても「フォロー中」のままで、自分のページのフォロー中の一覧にその人が並ぶ。",
+        "basis": [
+          "e2e/isolated/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと「ログインが必要です」で拒否し、フォローは増えも減りもせず、再検証も呼ばない。DB を直接呼んでも同じように書けない。",
+        "basis": [
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者をフォローした人にした行は、本人の権限で表に直接書いても作れず、変えられず、消せない。",
+        "basis": [
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "自分自身・いない利用者・ID の形でない文字列へのフォローを拒否し、フォローを作らず、再検証も呼ばない。自分自身へのフォローはサービスロールで直接書いても 23514 で拒否される。",
+        "basis": [
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "確定プレイヤーがフォロワーを外すと、その人から本人へのフォローだけが消え、本人からその人へのフォローとほかのフォロワーは残る。ブラウザーでは、主催者がフォロワーから外すと一覧から消え、再読み込みしても戻らず、外された人の画面からフォロワーのみの募集が消える。",
+        "basis": [
+          "e2e/isolated/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと「ログインが必要です」で拒否し、フォローは減らず、再検証も呼ばない。",
+        "basis": [
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "自分に関わらない2人の間のフォローは、本人の権限で表に直接書いても消せない。",
+        "basis": [
+          "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+          "src/app/(main)/users/[id]/follow/actions.ts",
+          "src/app/(main)/users/[id]/follow/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "外す相手の ID だけを受け取り、いない相手や形の違う ID では消える行が無いまま終わる。消す行は本人のフォロワーに限る条件で決まり、ほかの行に及ばないことは rls で確かめる",
+        "reference": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction"
+      }
+    ]
+  }
+]

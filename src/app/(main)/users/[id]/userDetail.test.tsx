@@ -19,6 +19,10 @@ const { createClient: createSupabaseClient } = await vi.importActual<
   typeof import('@supabase/supabase-js')
 >('@supabase/supabase-js');
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/lib/currentUser');
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -33,8 +37,8 @@ const userRow = {
   nickname: 'しおり',
   bio: '月に2〜3卓ほど回しています。',
   image: null as string | null,
-  created_at: '2026-10-31T15:00:00',
-  lastlogin_at: '2026-12-02T15:00:00' as string | null,
+  created_at: '2026-10-31T15:00:00+00:00',
+  lastlogin_at: '2026-12-02T15:00:00+00:00' as string | null,
 };
 type Tables = Database['public']['Tables'];
 type UserRow = Omit<typeof userRow, 'bio'> & { bio: string | null };
@@ -92,10 +96,8 @@ const playRow = (
     ? []
     : [
         {
-          start_at: `${startsAt}Z`,
-          end_at: new Date(
-            Date.parse(`${startsAt}Z`) + 4 * 3_600_000,
-          ).toISOString(),
+          start_at: startsAt,
+          end_at: new Date(Date.parse(startsAt) + 4 * 3_600_000).toISOString(),
         },
       ],
   ...values,
@@ -120,8 +122,8 @@ const reviewRow = (id: string, values: ReviewValues = {}) => ({
   rating: 4,
   open_comment: `${id}の感想`,
   spoiler_comment: null,
-  created_at: '2026-11-08T15:00:00',
-  updated_at: '2026-11-08T15:00:00',
+  created_at: '2026-11-08T15:00:00+00:00',
+  updated_at: '2026-11-08T15:00:00+00:00',
   scenario: { scenario_id: `scenario-${id}`, name: `${id}のシナリオ` },
   session: null,
   ...values,
@@ -133,7 +135,7 @@ const recruitmentRow = (id: string) => ({
   session_phase: 'RECRUITING',
   scenario_id: null,
   scenario: null,
-  created_at: '2026-11-01T00:00:00',
+  created_at: '2026-11-01T00:00:00+00:00',
   session_description: '参加者を募集しています。',
   is_beginner_friendly: false,
   max_participant_count: 4,
@@ -428,14 +430,14 @@ describe('プロフィールの面', () => {
       await openPage({
         history: [
           ...Array.from({ length: 101 }, (_, index) =>
-            playRow(`PL${index}`, '2026-11-02T03:00:00', 'PLAYER'),
+            playRow(`PL${index}`, '2026-11-02T03:00:00+00:00', 'PLAYER'),
           ),
-          playRow('GM', '2026-11-01T03:00:00', 'KEEPER'),
-          playRow('観戦', '2026-11-01T03:00:00', 'SPECTATOR'),
-          playRow('中止のPL', '2026-11-01T03:00:00', 'PLAYER', {
+          playRow('GM', '2026-11-01T03:00:00+00:00', 'KEEPER'),
+          playRow('観戦', '2026-11-01T03:00:00+00:00', 'SPECTATOR'),
+          playRow('中止のPL', '2026-11-01T03:00:00+00:00', 'PLAYER', {
             session_phase: 'CANCELLED',
           }),
-          playRow('中止のGM', '2026-11-01T03:00:00', 'KEEPER', {
+          playRow('中止のGM', '2026-11-01T03:00:00+00:00', 'KEEPER', {
             session_phase: 'CANCELLED',
           }),
         ],
@@ -458,13 +460,18 @@ describe('プロフィールの面', () => {
     { meta: { criteria: ['users.profile.frequent-systems-empty'] } },
     async () => {
       await openPage({
-        history: [playRow('完了した卓', '2026-11-01T03:00:00', 'PLAYER')],
+        history: [playRow('完了した卓', '2026-11-01T03:00:00+00:00', 'PLAYER')],
       });
       expect(profile().getByText('よく遊ぶシステム')).toBeVisible();
 
-      const cancelled = playRow('中止した卓', '2026-11-01T03:00:00', 'PLAYER', {
-        session_phase: 'CANCELLED',
-      });
+      const cancelled = playRow(
+        '中止した卓',
+        '2026-11-01T03:00:00+00:00',
+        'PLAYER',
+        {
+          session_phase: 'CANCELLED',
+        },
+      );
       await forEachCase([[], [cancelled]], async (rows) => {
         await openPage({ history: rows });
         expect(
@@ -487,7 +494,7 @@ describe('プロフィールの面', () => {
       ) =>
         playRow(
           `${systemName}${index}${session_phase}`,
-          '2026-11-01T03:00:00',
+          '2026-11-01T03:00:00+00:00',
           'PLAYER',
           { session_phase, scenario: scenarioOf(systemName) },
         );
@@ -542,8 +549,8 @@ describe('プロフィールの面', () => {
       const now = new Date('2026-12-31T15:30:00Z');
       await forEachCase(
         [
-          ['2026-12-31T14:59:00', '2026年12月31日'],
-          ['2026-12-31T15:00:00', '1月1日'],
+          ['2026-12-31T14:59:00+00:00', '2026年12月31日'],
+          ['2026-12-31T15:00:00+00:00', '1月1日'],
         ] as const,
         async ([lastlogin_at, date]) => {
           vi.useFakeTimers({ now, toFake: ['Date'] });
@@ -583,7 +590,7 @@ describe('主催中の募集', () => {
 
   it(
     '募集のカードを、件数と一緒に表示する',
-    { meta: { criteria: ['users.recruitments.list'] } },
+    { meta: { criteria: ['users.recruitments.viewable-list'] } },
     async () => {
       await openPage({
         recruitments: [recruitmentRow('募集の卓'), recruitmentRow('次の卓')],
@@ -627,12 +634,12 @@ describe('遊んだセッション', () => {
         history: [
           playRow('日時なし', null, 'PLAYER'),
           // 日本時間では12月1日
-          playRow('12月の卓', '2026-11-30T15:00:00', 'PLAYER'),
-          playRow('10月の卓', '2026-10-10T03:00:00', 'PLAYER'),
-          playRow('11月の前半', '2026-11-03T03:00:00', 'PLAYER'),
+          playRow('12月の卓', '2026-11-30T15:00:00+00:00', 'PLAYER'),
+          playRow('10月の卓', '2026-10-10T03:00:00+00:00', 'PLAYER'),
+          playRow('11月の前半', '2026-11-03T03:00:00+00:00', 'PLAYER'),
           // 確定した日程が無く、初期の開催日時だけがある
           playRow('11月の後半', null, 'PLAYER', {
-            scheduled_at: '2026-11-30T14:59:00',
+            scheduled_at: '2026-11-30T14:59:00+00:00',
           }),
         ],
       });
@@ -664,9 +671,9 @@ describe('遊んだセッション', () => {
     async () => {
       await openPage({
         history: [
-          playRow('GMの卓', '2026-11-03T03:00:00', 'KEEPER'),
-          playRow('PLの卓', '2026-11-02T03:00:00', 'PLAYER'),
-          playRow('観戦の卓', '2026-11-01T03:00:00', 'SPECTATOR', {
+          playRow('GMの卓', '2026-11-03T03:00:00+00:00', 'KEEPER'),
+          playRow('PLの卓', '2026-11-02T03:00:00+00:00', 'PLAYER'),
+          playRow('観戦の卓', '2026-11-01T03:00:00+00:00', 'SPECTATOR', {
             session_phase: 'CANCELLED',
           }),
         ],
@@ -700,7 +707,7 @@ describe('遊んだセッション', () => {
     async () => {
       const message = '新しい100件を表示しています';
       const rows = Array.from({ length: 101 }, (_, index) =>
-        playRow(`卓${index}`, '2026-11-01T03:00:00', 'PLAYER'),
+        playRow(`卓${index}`, '2026-11-01T03:00:00+00:00', 'PLAYER'),
       );
       await openPage({ history: rows });
       expect(historyTitles()).toHaveLength(100);
@@ -723,11 +730,13 @@ describe('遊んだセッション', () => {
     async () => {
       await openPage({
         history: [
-          playRow('a', '2026-11-04T03:00:00', 'PLAYER', {
+          playRow('a', '2026-11-04T03:00:00+00:00', 'PLAYER', {
             session_name: '港町の調査',
           }),
-          playRow('b', '2026-11-02T03:00:00', 'PLAYER', { session_name: '' }),
-          playRow('d', '2026-11-01T03:00:00', 'PLAYER', {
+          playRow('b', '2026-11-02T03:00:00+00:00', 'PLAYER', {
+            session_name: '',
+          }),
+          playRow('d', '2026-11-01T03:00:00+00:00', 'PLAYER', {
             session_name: '',
             scenario: null,
           }),
@@ -748,8 +757,8 @@ describe('遊んだセッション', () => {
     async () => {
       await openPage({
         history: [
-          playRow('一つ目', '2026-11-02T03:00:00', 'PLAYER'),
-          playRow('二つ目', '2026-11-01T03:00:00', 'KEEPER'),
+          playRow('一つ目', '2026-11-02T03:00:00+00:00', 'PLAYER'),
+          playRow('二つ目', '2026-11-01T03:00:00+00:00', 'KEEPER'),
         ],
       });
 
@@ -774,9 +783,9 @@ describe('遊んだセッション', () => {
     async () => {
       const user = await openPage({
         history: [
-          playRow('GMの卓', '2026-11-03T03:00:00', 'KEEPER'),
-          playRow('PLの卓', '2026-11-02T03:00:00', 'PLAYER'),
-          playRow('観戦の卓', '2026-10-01T03:00:00', 'SPECTATOR'),
+          playRow('GMの卓', '2026-11-03T03:00:00+00:00', 'KEEPER'),
+          playRow('PLの卓', '2026-11-02T03:00:00+00:00', 'PLAYER'),
+          playRow('観戦の卓', '2026-10-01T03:00:00+00:00', 'SPECTATOR'),
         ],
       });
       const all = ['GMの卓', 'PLの卓', '観戦の卓'];
@@ -808,8 +817,8 @@ describe('遊んだセッション', () => {
     async () => {
       const user = await openPage({
         history: [
-          playRow('GMの卓', '2026-11-03T03:00:00', 'KEEPER'),
-          playRow('PLの卓', '2026-11-02T03:00:00', 'PLAYER'),
+          playRow('GMの卓', '2026-11-03T03:00:00+00:00', 'KEEPER'),
+          playRow('PLの卓', '2026-11-02T03:00:00+00:00', 'PLAYER'),
         ],
       });
 
@@ -838,7 +847,7 @@ describe('遊んだセッション', () => {
     async () => {
       const message = 'この役割で遊んだセッションはまだありません。';
       const user = await openPage({
-        history: [playRow('GMの卓', '2026-11-03T03:00:00', 'KEEPER')],
+        history: [playRow('GMの卓', '2026-11-03T03:00:00+00:00', 'KEEPER')],
       });
       expect(history().queryByText(message)).toBeNull();
       await user.click(role('PL'));
@@ -897,8 +906,8 @@ describe('書いたレビュー', () => {
       });
       await openPage({
         reviews: [
-          reviewRow('今年', { created_at: '2026-12-31T15:00:00' }),
-          reviewRow('去年', { created_at: '2026-12-31T14:59:00' }),
+          reviewRow('今年', { created_at: '2026-12-31T15:00:00+00:00' }),
+          reviewRow('去年', { created_at: '2026-12-31T14:59:00+00:00' }),
         ],
       });
 

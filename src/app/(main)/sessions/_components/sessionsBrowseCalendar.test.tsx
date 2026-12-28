@@ -87,6 +87,15 @@ const body = (month = DECEMBER) =>
   within(screen.getByRole('region', { name: month }));
 const monthSessions = () =>
   within(screen.getByRole('complementary', { name: 'この月のセッション' }));
+/** 指で横に払う */
+const swipe = (
+  cell: HTMLElement,
+  { from, to }: { from: number; to: number },
+) => {
+  const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true };
+  fireEvent.pointerDown(cell, { ...touch, clientX: from, clientY: 100 });
+  fireEvent.pointerUp(cell, { ...touch, clientX: to, clientY: 105 });
+};
 const overlaySwitch = () => screen.getByRole('switch', { name: OVERLAY_LABEL });
 
 const tearDown = () => {
@@ -212,7 +221,7 @@ describe('カレンダー表示への切り替えと表示月', () => {
   );
 
   it(
-    '1900年1月と2100年12月では、その先の月へのボタンが押せない',
+    '1900年1月と2100年12月では、その先の月へのボタンが押せず、払っても移らない',
     { meta: { criteria: ['sessions.list.input.month-range'] } },
     async () => {
       await forEachCase(
@@ -221,6 +230,7 @@ describe('カレンダー表示への切り替えと表示月', () => {
             month: '1900-01',
             heading: '1900年1月',
             edge: '前の月',
+            beyond: { from: 100, to: 200 },
             other: '次の月',
             moved: '1900年2月',
           },
@@ -228,23 +238,26 @@ describe('カレンダー表示への切り替えと表示月', () => {
             month: '2100-12',
             heading: '2100年12月',
             edge: '次の月',
+            beyond: { from: 200, to: 100 },
             other: '前の月',
             moved: '2100年11月',
           },
         ],
-        async ({ month, heading, edge, other, moved }) => {
+        async ({ month, heading, edge, beyond, other, moved }) => {
           const { user, onUrlUpdate } = setupSessionsBrowse({
             url: `${CALENDAR}&month=${month}`,
           });
           const button = body(heading).getByRole('button', { name: edge });
           expect(button).toHaveAttribute('aria-disabled', 'true');
           await user.click(button);
+          swipe(dayCell(heading, `${month}-15`), beyond);
           expect(onUrlUpdate).not.toHaveBeenCalled();
 
           await user.click(body(heading).getByRole('button', { name: other }));
           await waitFor(() =>
             expect(screen.getByRole('region', { name: moved })).toBeVisible(),
           );
+          expect(onUrlUpdate).toHaveBeenCalledTimes(1);
         },
       );
     },
@@ -262,14 +275,7 @@ describe('カレンダー表示への切り替えと表示月', () => {
         async ({ from, to, month }) => {
           setupSessionsBrowse({ url: CALENDAR, sessions });
           await waitForEntries();
-          const cell = dayCell(DECEMBER, '2026-12-12');
-          const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true };
-          fireEvent.pointerDown(cell, {
-            ...touch,
-            clientX: from,
-            clientY: 100,
-          });
-          fireEvent.pointerUp(cell, { ...touch, clientX: to, clientY: 105 });
+          swipe(dayCell(DECEMBER, '2026-12-12'), { from, to });
           await waitFor(() =>
             expect(screen.getByRole('region', { name: month })).toBeVisible(),
           );

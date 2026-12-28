@@ -41,6 +41,7 @@ type RelatedSessionSeed = Pick<
   Partial<
     Pick<
       Tables['game_sessions']['Insert'],
+      | 'scenario_id'
       | 'visibility'
       | 'session_phase'
       | 'schedule_phase'
@@ -166,9 +167,9 @@ export const createScenarioSearchFixture = async (
       admin.from('game_sessions').insert({
         visibility: 'PUBLIC',
         session_phase: 'RECRUITING',
+        scenario_id: scenarioId,
         ...session,
         game_session_id: sessionId,
-        scenario_id: scenarioId,
         created_by_id: createdBy,
         keeper_id: isNil(keeper) ? null : actors[keeper].identity.appUserId,
         max_participant_count: SESSION_CAPACITY,

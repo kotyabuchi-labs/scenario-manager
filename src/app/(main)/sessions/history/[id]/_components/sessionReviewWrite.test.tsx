@@ -12,11 +12,18 @@ import {
 } from 'vitest';
 
 import {
+  completedSession,
+  mockCreator,
+  mockKeeper,
+} from '../../../[id]/__mocks__/detailMocks';
+import { getSessionDetail } from '../../../[id]/adapter';
+import {
   endedSessionViewerId,
   endedSessionViews,
   ownReviewFixture,
   playedScenario,
 } from '../__mocks__/endedSessionView';
+import { loadEndedSessionView } from '../viewModel';
 import { EndedSessionDetailContent } from './EndedSessionDetailContent';
 
 import {
@@ -28,9 +35,15 @@ import {
   deleteReviewAction,
   updateReviewAction,
 } from '@/app/(main)/scenarios/[id]/actions';
+import {
+  getOwnReview,
+  getScenarioReviewStats,
+  getUserScenarioPreference,
+} from '@/app/(main)/scenarios/[id]/adapter';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { getPageViewerId } from '@/lib/pageViewerId';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
@@ -38,6 +51,13 @@ import type { EndedSessionView } from '../interface';
 
 const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock('@/app/(main)/scenarios/[id]/actions');
+vi.mock('@/app/(main)/scenarios/[id]/adapter', () => ({
+  getOwnReview: vi.fn(),
+  getScenarioReviewStats: vi.fn(),
+  getUserScenarioPreference: vi.fn(),
+}));
+vi.mock('../../../[id]/adapter', () => ({ getSessionDetail: vi.fn() }));
+vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -113,7 +133,6 @@ const ownReview = () =>
   section().getByRole('article', { name: 'あなたのレビュー' });
 
 const fill = async (user: User) => {
-  await user.click(star(4));
   for (const [field, text] of [
     [openComment(), WRITTEN.openComment],
     [spoilerComment(), WRITTEN.spoilerComment],
@@ -122,6 +141,8 @@ const fill = async (user: User) => {
     await user.click(field);
     await user.paste(text);
   }
+  // 星は、押した次の描画でもう一度フォーカスを取る。先に押すと、続けて貼り付けた感想が入らないことがある
+  await user.click(star(4));
 };
 const expectFilled = async () => {
   await waitFor(() => expect(openComment()).toHaveValue(WRITTEN.openComment));
@@ -220,7 +241,11 @@ describe('過去のセッションからのレビュー', () => {
 
   it(
     '投稿すると、応答を待たずに自分のレビューへ置き換わってフォーカスが移り、このセッションに結び付く',
-    { meta: { criteria: ['sessions.history.detail.review-post'] } },
+    {
+      meta: {
+        criteria: ['sessions.history.detail.review-post'],
+      },
+    },
     async () => {
       const { user } = open();
       const response = hold(createReviewAction);
@@ -251,6 +276,69 @@ describe('過去のセッションからのレビュー', () => {
           'false',
         ),
       );
+    },
+  );
+
+  it(
+    '履歴の詳細から投稿したレビューは、GM と確定した PL ならセッションに結び付き、作成しただけの人と観戦した人では結び付かない',
+    { meta: { criteria: ['scenarios.review.post.from-session'] } },
+    async () => {
+      const player = completedSession.participants.find(
+        ({ participantType, participantStatus }) =>
+          participantType === 'PLAYER' && participantStatus === 'CONFIRMED',
+      );
+      if (isNil(player)) throw new Error('確定した PL が要ります');
+      const spectator = {
+        ...player,
+        userId: 'spectator',
+        participantType: 'SPECTATOR' as const,
+      };
+      vi.mocked(getSessionDetail).mockResolvedValue(
+        ok({
+          ...completedSession,
+          participants: [...completedSession.participants, spectator],
+        }),
+      );
+      vi.mocked(getScenarioReviewStats).mockResolvedValue(
+        ok({ reviewCount: 0, avgRating: null }),
+      );
+      vi.mocked(getOwnReview).mockResolvedValue(ok(null));
+      vi.mocked(getUserScenarioPreference).mockResolvedValue(
+        ok({
+          isPlayed: true,
+          isLike: false,
+          isWatched: false,
+          canKeeper: false,
+          hadScenario: false,
+        }),
+      );
+
+      for (const [viewerId, sessionId] of [
+        [mockKeeper.userId, completedSession.gameSessionId],
+        [player.userId, completedSession.gameSessionId],
+        [mockCreator.userId, undefined],
+        [spectator.userId, undefined],
+      ] as const) {
+        vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
+        const result = await loadEndedSessionView(
+          completedSession.gameSessionId,
+        );
+        if (!result.success) throw result.error;
+        if (result.data.kind !== 'view')
+          throw new Error('履歴の詳細が開けません');
+
+        const { user, unmount } = open(result.data.view);
+        const response = hold(createReviewAction);
+        await fill(user);
+        await user.click(button('投稿する'));
+        await response.succeed();
+        expect(
+          vi.mocked(createReviewAction).mock.lastCall?.[0].sessionId,
+          viewerId,
+        ).toBe(sessionId);
+        unmount();
+      }
+      expect(createReviewAction).toHaveBeenCalledTimes(4);
     },
   );
 
@@ -553,10 +641,13 @@ describe('過去のセッションからのレビュー', () => {
   );
 
   it(
-    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる',
+    '削除に失敗すると、元のレビューに戻し、画面の上部で知らせる。やり直すと前の知らせは消え、また失敗しても1つだけ出る',
     {
       meta: {
-        criteria: ['sessions.history.error.review-delete'],
+        criteria: [
+          'sessions.history.error.review-delete',
+          'common.notice.retry-replaces#review-delete',
+        ],
         commonEvidence: ['session-review-delete-failed'],
       },
     },
@@ -572,6 +663,7 @@ describe('過去のセッションからのレビュー', () => {
         const response = hold(deleteReviewAction);
         await confirmDelete(user);
         expect(section().queryByRole('article')).toBeNull();
+        expect(screen.queryByText(/^レビューを削除でき/)).toBeNull();
         await response[outcome]();
         await waitFor(() => expect(ownReview()).toBeVisible());
         expect(
@@ -580,6 +672,7 @@ describe('過去のセッションからのレビュー', () => {
         const notice = await screen.findByText(message);
         expect(notice).toBeVisible();
         expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
+        expect(screen.getAllByText(/^レビューを削除でき/)).toHaveLength(1);
       }
     },
   );

@@ -31,7 +31,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["users.login.last-login-saved"]
       },
       {
         "caseId": "users-login-guest-deny",

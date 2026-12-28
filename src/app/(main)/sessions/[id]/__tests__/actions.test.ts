@@ -45,7 +45,7 @@ describe('updateBasicInfoAction', () => {
     const maybeSingle = vi
       .fn()
       .mockResolvedValueOnce({
-        data: { keeper_id: 'gm-1', created_by_id: 'host-1' },
+        data: { manager_ids: ['gm-1', 'host-1'] },
         error: null,
       })
       .mockResolvedValueOnce({ data: { scenario_id: null }, error: null });
@@ -127,7 +127,7 @@ describe('updateBasicInfoAction', () => {
     const maybeSingle = vi
       .fn()
       .mockResolvedValueOnce({
-        data: { keeper_id: 'gm-1', created_by_id: 'host-1' },
+        data: { manager_ids: ['gm-1', 'host-1'] },
         error: null,
       })
       .mockResolvedValueOnce({ data: { scenario_id: null }, error: null })
@@ -161,7 +161,7 @@ describe('updateSessionPhaseAction', () => {
       vi.resetAllMocks();
       getCurrentUserId.mockResolvedValue(ok('host-1'));
       const maybeSingle = vi.fn().mockResolvedValue({
-        data: { created_by_id: 'host-1', session_phase: 'RECRUITING' },
+        data: { manager_ids: ['host-1'], session_phase: 'RECRUITING' },
         error: null,
       });
       from.mockReturnValue({
@@ -220,7 +220,7 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
           limit: () => read,
           maybeSingle: async () => ({
             data: {
-              created_by_id: 'host-1',
+              manager_ids: ['host-1'],
               session_phase: sessionPhase,
               scenario_id: null,
             },

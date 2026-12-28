@@ -18,7 +18,6 @@ const session = (
 ): NotificationItem['session'] => ({
   game_session_id: sessionIds[name],
   session_name: name,
-  visibility: 'PUBLIC',
   schedule_phase: blocks.length > 0 ? 'CONFIRMED' : 'ADJUSTING',
   schedule_blocks: blocks,
 });
@@ -32,6 +31,7 @@ const base: NotificationItem = {
   feedback_status: null,
   organizer_message: null,
   left_session_name: null,
+  left_session_link_id: null,
   actor: null,
   session: null,
   feedback: null,
@@ -45,6 +45,14 @@ export const notificationExamples = {
     type: 'APPLICATION_RECEIVED',
     actor: yuzu,
     session: session('夜明けのない図書館'),
+  },
+  // URLを知っている人だけのセッションは、招待されても行を読めないので、名前と ID だけが返る
+  sessionInvited: {
+    ...base,
+    type: 'SESSION_INVITED',
+    actor: { user_id: 'user-aoi', nickname: 'あおい', image: null },
+    left_session_name: '深海卓',
+    left_session_link_id: 'session-link-only',
   },
   applicationApproved: {
     ...base,
@@ -69,7 +77,7 @@ export const notificationExamples = {
     left_session_name: '深海卓',
   },
   // フォロワーのみのセッションから外れた人は、セッションの行を読めない
-  keeperReplacedFollowersOnly: {
+  keeperReplacedUnviewable: {
     ...base,
     type: 'KEEPER_REPLACED',
     left_session_name: '深海卓',
@@ -81,7 +89,7 @@ export const notificationExamples = {
     left_session_name: '深海卓',
     organizer_message: '席が埋まったため、今回は見送らせてください',
   },
-  applicationRejectedFollowersOnly: {
+  applicationRejectedUnviewable: {
     ...base,
     type: 'APPLICATION_REJECTED',
     left_session_name: '深海卓',
@@ -92,6 +100,18 @@ export const notificationExamples = {
     session: session('深海卓'),
     left_session_name: '深海卓',
     organizer_message: '連絡が取れないため、今回は席を空けさせてください',
+  },
+  participantRemovedUnviewable: {
+    ...base,
+    type: 'PARTICIPANT_REMOVED',
+    left_session_name: '深海卓',
+  },
+  // URLを知っている人だけのセッションは、外れて行を読めなくなっても、URL を開けば見られる
+  participantRemovedLinkOnly: {
+    ...base,
+    type: 'PARTICIPANT_REMOVED',
+    left_session_name: '深海卓',
+    left_session_link_id: 'session-link-only',
   },
   scheduleRequestedOnApproval: {
     ...base,
@@ -172,7 +192,6 @@ export const makeApprovedNotification = (
   session: {
     game_session_id: `session-${index}`,
     session_name: `卓${index}`,
-    visibility: 'PUBLIC',
     schedule_phase: 'ADJUSTING',
     schedule_blocks: [],
   },

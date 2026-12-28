@@ -197,6 +197,11 @@
   kind: invariant
   status: active
   statement: 要素を付けて送った投稿は、投稿と、要素の情報と、要素の画像（作れたとき）のすべてが保存されるか、どれも保存されないかのどちらかになる
+  conditions:
+    - id: image-or-post
+      expectation: 画像か投稿の行を保存できなければ何も残らず、どれも保存できれば投稿・要素の情報・要素の画像がすべて残る
+    - id: element
+      expectation: 要素の情報を保存できなければ、投稿も残らない
 - id: feedback.element.rule.one-per-post
   kind: invariant
   status: active
@@ -251,6 +256,17 @@
   kind: constraint
   status: active
   statement: 入力欄か、入力欄を含む要素を選んで送っても、利用者が入力欄に書いた文字と選択欄で選んだ値は、入力中の内容をその場で映す写しやプレビューの分も、要素の文言にも画像にも含まれない
+  conditions:
+    - id: fields
+      expectation: 入力欄・選択欄と、それらと入力中の内容の写しを含む要素を選んでも、書いた文字と選んだ値が文言にも画像にも含まれない
+    - id: scenario-search
+      expectation: シナリオの検索欄の写しに出た検索語が、要素の文言に含まれない
+    - id: scenario-preview
+      expectation: シナリオの作成画面の「見え方」に出た入力中のシナリオ名が、要素の文言に含まれない
+    - id: session-preview
+      expectation: セッションの作成画面の「見え方」に出た入力中の内容が、要素の文言に含まれない
+    - id: profile-preview
+      expectation: プロフィールの「見え方」に出た入力中の内容が、要素の文言に含まれない
 - id: feedback.element.a11y.keyboard
   kind: constraint
   status: active

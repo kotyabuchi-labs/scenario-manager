@@ -92,4 +92,19 @@ describe('フィードバックカード', () => {
     );
     expect(screen.getByText('2025年11月18日')).toBeVisible();
   });
+
+  it('投稿日は、DB の日時を日本時間の日付で出す', () => {
+    render(
+      <FeedbackCard
+        feedback={{
+          ...exampleFeedback,
+          createdAt: '2025-11-17T16:11:00+00:00',
+        }}
+        href={href}
+        viewerId={null}
+      />,
+    );
+
+    expect(screen.getByText('2025年11月18日')).toBeVisible();
+  });
 });

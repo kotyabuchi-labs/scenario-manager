@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   approveApplication,
+  cancelApplication,
   isSessionManager,
   rejectApplication,
 } from '../participantAdapter';
@@ -33,7 +34,7 @@ const respondInOrder = (...responses: DbResponse[]) => {
 };
 
 const managedSession: DbResponse = {
-  data: { keeper_id: MANAGER_ID, created_by_id: MANAGER_ID },
+  data: { manager_ids: [MANAGER_ID] },
   error: null,
 };
 const reviewableSession: DbResponse = {
@@ -102,6 +103,17 @@ describe('確認のあとに申請の状態が変わったとき', () => {
 
     await expect(
       rejectApplication(SESSION_ID, APPLICANT_ID, MANAGER_ID),
+    ).resolves.toMatchObject({
+      success: false,
+      error: { message: 'この申請は既に処理済みです' },
+    });
+  });
+
+  it('取り消しは、処理済みのエラーになる', async () => {
+    respondInOrder(pendingApplication, nothingChanged);
+
+    await expect(
+      cancelApplication(SESSION_ID, APPLICANT_ID),
     ).resolves.toMatchObject({
       success: false,
       error: { message: 'この申請は既に処理済みです' },

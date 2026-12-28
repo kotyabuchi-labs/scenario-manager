@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
@@ -16,7 +16,10 @@ import { useFocusOnSaveError } from '../useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
-import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
+import {
+  SESSION_VISIBILITY_NOTES,
+  SessionVisibilityField,
+} from '@/components/blocks/SessionVisibilityField';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
@@ -68,6 +71,7 @@ export const BasicInfoEditForm = ({
   scenario,
   systems,
 }: BasicInfoEditFormProps) => {
+  const visibilityNoteId = useId();
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const saveButtonRef = useFocusOnSaveError(isPending, serverError);
@@ -111,6 +115,7 @@ export const BasicInfoEditForm = ({
   };
 
   const watchedDescription = watch('sessionDescription');
+  const watchedVisibility = watch('visibility');
 
   const onSubmit = (data: SessionBasicInfoValues) => {
     setServerError(null);
@@ -257,12 +262,17 @@ export const BasicInfoEditForm = ({
         name="visibility"
         control={control}
         render={({ field }) => (
-          <SessionVisibilitySwitch
+          <SessionVisibilityField
             value={field.value}
-            onChange={field.onChange}
+            onChange={(visibility) => field.onChange(visibility)}
+            describedBy={visibilityNoteId}
           />
         )}
       />
+
+      <p id={visibilityNoteId} className={styles.basicInfoEdit_note}>
+        {SESSION_VISIBILITY_NOTES[watchedVisibility]}
+      </p>
 
       {!isNil(serverError) && (
         <p role="alert" className={styles.basicInfoEdit_error}>

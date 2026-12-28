@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import {
   type CurrentUserFailure,
   getCurrentUserId,
@@ -18,9 +20,10 @@ const viewerOrNull = <T>(viewer: Result<T, CurrentUserFailure>): T | null => {
   return null;
 };
 
-/** 画面を開いた利用者の ID。 */
-export const getPageViewerId = async (): Promise<string | null> =>
-  viewerOrNull(await getCurrentUserId());
+/** 画面を開いた利用者の ID。メタデータと本文の両方で要るので、1つの要求の中で使い回す。 */
+export const getPageViewerId = cache(
+  async (): Promise<string | null> => viewerOrNull(await getCurrentUserId()),
+);
 
 /** 画面を開いた利用者の ID と役割。 */
 export const getPageViewer = async (): Promise<CurrentAppUser | null> =>

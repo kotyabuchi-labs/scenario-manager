@@ -21,7 +21,7 @@ const session: SessionDetailView = {
   maxParticipantCount: 4,
   remainingSeatCount: 2,
   schedulePhase: 'CONFIRMED',
-  scheduleDate: '2026-12-13T14:00:00',
+  scheduleDate: '2026-12-13T14:00:00+09:00',
   scheduleTimeBlocks: [
     {
       gameScheduleTimeBlockId: 'date-1',

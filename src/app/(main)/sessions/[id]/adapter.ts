@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
@@ -16,12 +17,12 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
+import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import {
   formatSessionDateLong,
   getFirstSessionSchedule,
   getNewlyConfirmedTimeBlocks,
-  withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import {
@@ -134,46 +135,45 @@ const getPrivateFields = async (
 // 公開関数
 // ========================================
 
-/**
- * セッション詳細を取得する
- */
 export class SessionNotFoundError extends Error {
   constructor() {
     super('セッションが見つかりません');
   }
 }
 
-export const getSessionDetail = async (
-  sessionId: string,
-  isSignedIn: boolean,
-): Promise<Result<SessionDetail>> => {
-  try {
-    const supabase = await createDbClient();
+/** セッション詳細を取得する。ページの本文とメタデータでは結果を共有する。 */
+export const getSessionDetail = cache(
+  async (
+    sessionId: string,
+    isSignedIn: boolean,
+  ): Promise<Result<SessionDetail>> => {
+    try {
+      const supabase = await createDbClient({ sessionId });
 
-    // 匿名ロールに確定日程テーブルの参照権限はない。公開詳細は
-    // game_sessions.schedule_date を表示する。認証済みの閲覧では
-    // RLSで許可された詳細枠だけを取得する。
-    const scheduleTimeBlocksQuery = isSignedIn
-      ? supabase
-          .from('game_schedule_time_blocks')
-          .select('*')
-          .eq('session_id', sessionId)
-          .order('block_order', { ascending: true })
-      : Promise.resolve({ data: [], error: null });
+      // 匿名ロールに確定日程テーブルの参照権限はない。公開詳細は
+      // game_sessions.schedule_date を表示する。認証済みの閲覧では
+      // RLSで許可された詳細枠だけを取得する。
+      const scheduleTimeBlocksQuery = isSignedIn
+        ? supabase
+            .from('game_schedule_time_blocks')
+            .select('*')
+            .eq('session_id', sessionId)
+            .order('block_order', { ascending: true })
+        : Promise.resolve({ data: [], error: null });
 
-    const [
-      { data, error },
-      { data: scheduleTimeBlocks, error: scheduleTimeBlocksError },
-      privateFields,
-    ] = await Promise.all([
-      supabase
-        .from('game_sessions')
-        .select(`
+      const [
+        { data, error },
+        { data: scheduleTimeBlocks, error: scheduleTimeBlocksError },
+        privateFields,
+      ] = await Promise.all([
+        supabase
+          .from('game_sessions')
+          .select(`
           game_session_id, scenario_id, session_phase, keeper_id, created_at, updated_at,
           session_name, session_description, scheduled_at, recruited_player_count, tools,
           is_beginner_friendly, visibility, completed_at, created_by_id,
           max_participant_count, remaining_seat_count, schedule_date, schedule_phase,
-          schedule_confirmed_at,
+          schedule_confirmed_at, manager_ids,
           keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
           creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
           scenarios(*, scenario_systems(*)),
@@ -184,64 +184,65 @@ export const getSessionDetail = async (
           ),
           session_links(*)
         `)
-        .eq('game_session_id', sessionId)
-        .maybeSingle(),
-      scheduleTimeBlocksQuery,
-      isSignedIn ? getPrivateFields(sessionId) : ok(NO_PRIVATE_FIELDS),
-    ]);
+          .eq('game_session_id', sessionId)
+          .maybeSingle(),
+        scheduleTimeBlocksQuery,
+        isSignedIn ? getPrivateFields(sessionId) : ok(NO_PRIVATE_FIELDS),
+      ]);
 
-    if (error) {
-      logger.error`セッション詳細取得エラー: ${error.message}`;
-      return err(new Error(error.message));
+      if (error) {
+        logger.error`セッション詳細取得エラー: ${error.message}`;
+        return err(new Error(error.message));
+      }
+      if (scheduleTimeBlocksError) {
+        logger.error`セッション詳細取得(確定日程)エラー: ${scheduleTimeBlocksError.message}`;
+        return err(new Error(scheduleTimeBlocksError.message));
+      }
+
+      if (!privateFields.success) return privateFields;
+
+      if (isNil(data)) {
+        return err(new SessionNotFoundError());
+      }
+
+      const creator = transformUserRef(data.creator);
+      if (isNil(creator)) {
+        return err(new Error('作成者情報が見つかりません'));
+      }
+
+      const rawParticipants = toRecordArray(data.session_participants).filter(
+        (p) => p.participant_status !== 'WITHDRAWN',
+      );
+
+      const sessionBase = camelCaseKeys(toRecord(data));
+
+      // camelCaseKeys の戻り型は CamelCaseKeys<Record<string, unknown>> のため
+      // SessionDetail へのアサーションが必要。各リレーションフィールドは
+      // 上記の transform ヘルパーで型安全に変換済み。
+      const sessionDetail = {
+        ...sessionBase,
+        sessionMemo: privateFields.data.sessionMemo,
+        scenario: transformScenario(data.scenarios),
+        scheduleTimeBlocks: toRecordArray(scheduleTimeBlocks).map(
+          (block) =>
+            camelCaseKeys(block) as SessionDetail['scheduleTimeBlocks'][number],
+        ),
+        participants: transformParticipants(
+          rawParticipants,
+          privateFields.data.sheetUrlByUserId,
+        ),
+        links: transformLinks(data.session_links),
+        keeper: transformUserRef(data.keeper),
+        creator,
+      } as SessionDetail;
+
+      return ok(sessionDetail);
+    } catch (e) {
+      logger.error`getSessionDetail 予期しないエラー: ${e}`;
+      return err(e instanceof Error ? e : new Error('Unknown error'));
     }
-    if (scheduleTimeBlocksError) {
-      logger.error`セッション詳細取得(確定日程)エラー: ${scheduleTimeBlocksError.message}`;
-      return err(new Error(scheduleTimeBlocksError.message));
-    }
-
-    if (!privateFields.success) return privateFields;
-
-    if (isNil(data)) {
-      return err(new SessionNotFoundError());
-    }
-
-    const creator = transformUserRef(data.creator);
-    if (isNil(creator)) {
-      return err(new Error('作成者情報が見つかりません'));
-    }
-
-    const rawParticipants = toRecordArray(data.session_participants).filter(
-      (p) => p.participant_status !== 'WITHDRAWN',
-    );
-
-    const sessionBase = camelCaseKeys(toRecord(data));
-
-    // camelCaseKeys の戻り型は CamelCaseKeys<Record<string, unknown>> のため
-    // SessionDetail へのアサーションが必要。各リレーションフィールドは
-    // 上記の transform ヘルパーで型安全に変換済み。
-    const sessionDetail = {
-      ...sessionBase,
-      sessionMemo: privateFields.data.sessionMemo,
-      scenario: transformScenario(data.scenarios),
-      scheduleTimeBlocks: toRecordArray(scheduleTimeBlocks).map(
-        (block) =>
-          camelCaseKeys(block) as SessionDetail['scheduleTimeBlocks'][number],
-      ),
-      participants: transformParticipants(
-        rawParticipants,
-        privateFields.data.sheetUrlByUserId,
-      ),
-      links: transformLinks(data.session_links),
-      keeper: transformUserRef(data.keeper),
-      creator,
-    } as SessionDetail;
-
-    return ok(sessionDetail);
-  } catch (e) {
-    logger.error`getSessionDetail 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
-  }
-};
+  },
+);
 
 /**
  * セッション詳細からタイムラインを生成する（DBクエリなしの純粋変換）
@@ -322,16 +323,14 @@ export const buildSessionTimeline = (
     });
   }
 
-  // タイムゾーンのない既存の日時も UTC として扱う。
-  return events
-    .map((event) => ({ ...event, date: withUtcOffsetFallback(event.date) }))
-    .sort((a, b) => {
-      const byDate = Date.parse(b.date) - Date.parse(a.date);
-      if (byDate !== 0) return byDate;
+  return events.sort((a, b) => {
+    const byDate =
+      parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime();
+    if (byDate !== 0) return byDate;
 
-      // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。
-      return Number(a.type === 'created') - Number(b.type === 'created');
-    });
+    // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。
+    return Number(a.type === 'created') - Number(b.type === 'created');
+  });
 };
 
 /**

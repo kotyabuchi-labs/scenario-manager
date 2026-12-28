@@ -29,7 +29,10 @@ import {
   deleteLinkAction,
   rescheduleSessionAction,
   updateSessionPhaseAction,
+  upsertLinkAction,
 } from './actions';
+import { getInviteCandidatesAction } from './invite/actions';
+import { INVITE_CANDIDATES_FAILED } from './invite/messages';
 import { RESCHEDULE_FAILED_MESSAGE } from './messages';
 
 import { err } from '@/types/result';
@@ -162,6 +165,15 @@ export const CloseRecruitingFailed: Story = {
     );
   },
 };
+/** リンクを保存するときに、ログインが切れている主催者。 */
+export const SaveLinkLoginExpired: Story = {
+  name: 'リンクの保存でログイン切れ',
+  beforeEach: () => {
+    mocked(upsertLinkAction).mockResolvedValueOnce(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+  },
+};
 /** リンクの削除が失敗する主催者。閉じて開き直すとエラーが消える。 */
 export const DeleteLinkFailed: Story = {
   name: 'リンクの削除に失敗',
@@ -193,6 +205,33 @@ export const ScenarioSearchFailed: Story = {
 /** 参加者の追加で、利用者の検索が最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
 export const MemberSearchFailed: Story = {
   name: '利用者の検索に失敗',
+  beforeEach: () => {
+    mocked(searchUsersAction).mockResolvedValueOnce(
+      err({ message: MEMBER_SEARCH_FAILED_MESSAGE }),
+    );
+  },
+};
+/** URL を知っている人だけの募集の主催者。「メンバーを招待」の欄が出る。 */
+export const LinkOnly: Story = {
+  name: 'URLを知っている人だけ',
+  args: {
+    session: { ...DefaultContent.args.session, visibility: 'LINK_ONLY' },
+  },
+};
+/** 招待の候補の読み込みが最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
+export const InviteCandidatesFailed: Story = {
+  ...LinkOnly,
+  name: '招待の候補の読み込みに失敗',
+  beforeEach: () => {
+    mocked(getInviteCandidatesAction).mockResolvedValueOnce(
+      err({ message: INVITE_CANDIDATES_FAILED }),
+    );
+  },
+};
+/** 招待する人の検索が最初の1回だけ失敗する主催者。再試行すると候補が出る。 */
+export const InviteSearchFailed: Story = {
+  ...LinkOnly,
+  name: '招待する人の検索に失敗',
   beforeEach: () => {
     mocked(searchUsersAction).mockResolvedValueOnce(
       err({ message: MEMBER_SEARCH_FAILED_MESSAGE }),

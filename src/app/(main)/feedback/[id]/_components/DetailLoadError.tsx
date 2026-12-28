@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 
 type DetailLoadErrorProps = {
   /** 取得できなかったもの。「〜を取得できませんでした」の前に置く。 */
@@ -32,17 +32,13 @@ export const DetailLoadError = ({ subject }: DetailLoadErrorProps) => {
           ? '読み込んでいます'
           : `${subject}を取得できませんでした。時間をおいてもう一度お試しください。`}
       </output>
-      <Button
-        type="button"
+      <RetryButton
         variant="ghost"
         status="secondary"
-        size="sm"
         aria-describedby={messageId}
         loading={isRetrying}
         onClick={() => startTransition(() => router.refresh())}
-      >
-        再試行
-      </Button>
+      />
     </div>
   );
 };

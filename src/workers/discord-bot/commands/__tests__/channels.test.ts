@@ -152,14 +152,14 @@ describe('/channels', () => {
 
   it('作成に失敗したら理由を返す', async () => {
     vi.mocked(createSessionChannels).mockResolvedValue(
-      err({ code: 'FORBIDDEN', message: 'GM か作成者だけです。' }),
+      err({ code: 'FORBIDDEN', message: '主催者だけです。' }),
     );
     await routeInteraction(command(), env);
     await Promise.all(pending);
     expect(editOriginalResponse).toHaveBeenCalledWith(
       env,
       'token-1',
-      'GM か作成者だけです。',
+      '主催者だけです。',
     );
   });
 

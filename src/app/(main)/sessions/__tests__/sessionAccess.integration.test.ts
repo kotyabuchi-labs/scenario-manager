@@ -6,7 +6,12 @@ import { buildPublicListUrl } from '../listQueries';
 import { withdrawFromSession } from '../participantAdapter';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import { createIntegrationAdminClient } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import {
+  noticesOf,
+  sessionReader,
+} from '@/__tests__/helpers/sessionDetailIntegration';
 import {
   confirmedOn,
   KEEPER,
@@ -15,10 +20,18 @@ import {
   requestAs,
   withSessions,
 } from '@/__tests__/helpers/sessionsIntegration';
+import { buildNotificationView } from '@/app/(main)/notifications/buildNotificationView';
+import {
+  applyToSessionAction,
+  removeParticipantAction,
+} from '@/app/(main)/sessions/[id]/actions';
 import { SessionNotFoundError } from '@/app/(main)/sessions/[id]/adapter';
 import { loadSessionDetailView } from '@/app/(main)/sessions/[id]/viewModel';
+import { setFollowAction } from '@/app/(main)/users/[id]/follow/actions';
+import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
 import { GET as searchSessions } from '@/app/api/sessions/search/route';
 
+import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { RelatedSessionSeed } from '../../../../../e2e/fixtures/scenarioSearch';
 import type { PublicSession, SearchResult } from '../interface';
 
@@ -33,6 +46,11 @@ const INSUFFICIENT_PRIVILEGE = '42501';
 const FOLLOWERS_ONLY = {
   visibility: 'FOLLOWERS_ONLY',
 } as const satisfies Partial<RelatedSessionSeed>;
+const LINK_ONLY = {
+  visibility: 'LINK_ONLY',
+} as const satisfies Partial<RelatedSessionSeed>;
+/** 開くセッションの ID を DB に伝えるヘッダー */
+const SESSION_ID_HEADER = 'x-session-id';
 
 const SESSIONS: readonly RelatedSessionSeed[] = [
   { session_name: '公開', participants: [] },
@@ -74,6 +92,34 @@ const LINKED_SESSIONS = {
   'confirmed-player': ['限定で参加が確定'],
   outsider: [],
 } as const;
+
+/** outsider を参加者から外し、外れたセッションの3種類の通知から移る先を読む関数を返す。 */
+const hrefsAfterRemoval = async (
+  fixture: ScenarioSearchIntegrationFixture,
+  name: string,
+) => {
+  const { sessionId, as } = sessionReader(fixture, name);
+  const outsiderId = fixture.actors.outsider.identity.appUserId;
+  const removed = await as('creator-only', () =>
+    removeParticipantAction(sessionId, outsiderId, { message: '' }),
+  );
+  expect(removed.success).toBe(true);
+  // 通知を作る操作はそれぞれの統合テストが確かめるので、残りの2種類は行だけを足す
+  const { error } = await createIntegrationAdminClient()
+    .from('notifications')
+    .insert(
+      (['APPLICATION_REJECTED', 'KEEPER_REPLACED'] as const).map((type) => ({
+        recipient_id: outsiderId,
+        session_id: sessionId,
+        type,
+      })),
+    );
+  expect(error).toBeNull();
+  return async () =>
+    (await noticesOf(fixture, name, 'outsider')).map(
+      (item) => buildNotificationView(item)?.href,
+    );
+};
 
 describe.sequential('セッションの閲覧の範囲', () => {
   for (const variant of [
@@ -359,9 +405,234 @@ describe.sequential('セッションの閲覧の範囲', () => {
     },
   );
 
+  test(
+    'フォロワーのみのセッションは、GM（決まっていなければ作成者）をフォローしている間だけ読めて申請でき、フォローをやめると読めなくなる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-followers',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'outsider',
+        [
+          {
+            session_name: 'GMがいる限定',
+            participants: [KEEPER],
+            ...FOLLOWERS_ONLY,
+          },
+          {
+            session_name: 'GMがいる限定に申請',
+            participants: [KEEPER],
+            ...FOLLOWERS_ONLY,
+          },
+          {
+            session_name: 'GMが未定の限定',
+            participants: [],
+            ...FOLLOWERS_ONLY,
+          },
+          {
+            session_name: 'GMが未定の限定に申請',
+            participants: [],
+            ...FOLLOWERS_ONLY,
+          },
+        ],
+        async (fixture, evidence) => {
+          const { actors, search, journal } = fixture;
+          const { client, identity } = actors.outsider;
+          const setFollow = async (
+            person: 'keeper-only' | 'creator-only',
+            isFollowing: boolean,
+          ) => {
+            const result = await withIntegrationRequest(
+              actors.outsider,
+              journal.ownerTag,
+              () =>
+                setFollowAction(actors[person].identity.appUserId, isFollowing),
+            );
+            expect(result.success).toBe(true);
+          };
+          /** 表・参加者の表・詳細の画面のどれでも同じ範囲になることを確かめ、読めたセッションの名前を返す。 */
+          const readable = async () => {
+            const names: string[] = [];
+            for (const [name, id] of search.sessionIdByName) {
+              const [session, participants, detail] = await Promise.all([
+                client
+                  .from('game_sessions')
+                  .select('session_name')
+                  .eq('game_session_id', id),
+                client
+                  .from('session_participants')
+                  .select('user_id')
+                  .eq('session_id', id),
+                withIntegrationRequest(actors.outsider, journal.ownerTag, () =>
+                  loadSessionDetailView(id),
+                ),
+              ]);
+              expect(session.error).toBeNull();
+              const isReadable = session.data?.length === 1;
+              expect(detail.success).toBe(isReadable);
+              if (!isReadable) expect(participants.data).toEqual([]);
+              if (isReadable) names.push(name);
+            }
+            return names.sort();
+          };
+
+          /** フォロワーとして申請し、申請中になったことを確かめる。 */
+          const apply = async (name: string) => {
+            const appliedId = search.sessionIdByName.get(name);
+            if (isNil(appliedId))
+              throw new Error('申請するセッションを作っていません。');
+            const application = {
+              kind: 'session_participants',
+              sessionId: appliedId,
+              userId: identity.appUserId,
+            } as const;
+            await journal.reserve(application);
+            const applied = await withIntegrationRequest(
+              actors.outsider,
+              journal.ownerTag,
+              () =>
+                applyToSessionAction(appliedId, {
+                  participantType: 'PLAYER',
+                  applicationMessage: '',
+                }),
+            );
+            expect(applied).toEqual({ success: true, data: undefined });
+            await journal.record(application);
+            const rows = await actors['creator-only'].client
+              .from('session_participants')
+              .select('participant_status')
+              .eq('session_id', appliedId)
+              .eq('user_id', identity.appUserId);
+            expect(rows.data).toEqual([{ participant_status: 'PENDING' }]);
+          };
+
+          expect(await readable()).toEqual([]);
+
+          // GM がいれば、作成者のフォロワーには見せない
+          await setFollow('creator-only', true);
+          expect(await readable()).toEqual([
+            'GMが未定の限定',
+            'GMが未定の限定に申請',
+          ]);
+          await apply('GMが未定の限定に申請');
+          // 申請中の人は関係者なので、フォローをやめても申請したセッションは読める
+          await setFollow('creator-only', false);
+          expect(await readable()).toEqual(['GMが未定の限定に申請']);
+
+          await setFollow('keeper-only', true);
+          expect(await readable()).toEqual([
+            'GMがいる限定',
+            'GMがいる限定に申請',
+            'GMが未定の限定に申請',
+          ]);
+          await apply('GMがいる限定に申請');
+          await setFollow('keeper-only', false);
+          expect(await readable()).toEqual([
+            'GMがいる限定に申請',
+            'GMが未定の限定に申請',
+          ]);
+          completeIntegrationCheck(evidence, DETAIL, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    'フォロワーのみのセッションの一括拒否・GM の交代・参加者から外された通知は、今も見られるフォロワーなら詳細に移れ、フォローをやめると移れない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-follower-notice',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'outsider',
+        [
+          {
+            session_name: '限定',
+            participants: [KEEPER, participant('outsider')],
+            ...FOLLOWERS_ONLY,
+          },
+        ],
+        async (fixture, evidence) => {
+          const { sessionId, as } = sessionReader(fixture, '限定');
+          const keeperId = fixture.actors['keeper-only'].identity.appUserId;
+          await as('outsider', () => setFollowAction(keeperId, true));
+          const hrefs = await hrefsAfterRemoval(fixture, '限定');
+
+          expect(await hrefs()).toEqual(
+            Array(3).fill(`/sessions/${sessionId}`),
+          );
+
+          await as('outsider', () => setFollowAction(keeperId, false));
+          expect(await hrefs()).toEqual([null, null, null]);
+          completeIntegrationCheck(evidence, DETAIL, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    'URL を知っている人だけのセッションの一括拒否・GM の交代・参加者から外された通知は、外れたあとも詳細に移れる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-link-only-notice',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'outsider',
+        [
+          {
+            session_name: 'URL限定',
+            participants: [KEEPER, participant('outsider')],
+            ...LINK_ONLY,
+          },
+        ],
+        async (fixture, evidence) => {
+          const { sessionId, as } = sessionReader(fixture, 'URL限定');
+          const hrefs = await hrefsAfterRemoval(fixture, 'URL限定');
+          expect(await hrefs()).toEqual(
+            Array(3).fill(`/sessions/${sessionId}`),
+          );
+          const detail = await as('outsider', () =>
+            loadSessionDetailView(sessionId),
+          );
+          expect(detail.success).toBe(true);
+
+          // 完了すると詳細を開けなくなるので、移る先も無くなる
+          const { error } = await createIntegrationAdminClient()
+            .from('game_sessions')
+            .update({ session_phase: 'COMPLETED' })
+            .eq('game_session_id', sessionId);
+          expect(error).toBeNull();
+          expect(await hrefs()).toEqual([null, null, null]);
+          completeIntegrationCheck(evidence, DETAIL, 'authorization');
+        },
+      );
+    },
+  );
+
   for (const variant of ['anonymous', 'outsider'] as const)
     test(
-      `関係者でない人がフォロワーのみの詳細を開くと、存在しない ID と同じ「見つからない」になる（${variant}）`,
+      `関係者でもフォロワーでもない人がフォロワーのみの詳細を開くと、存在しない ID と同じ「見つからない」になる（${variant}）`,
       {
         meta: {
           ledger: {
@@ -417,6 +688,386 @@ describe.sequential('セッションの閲覧の範囲', () => {
       },
     );
 
+  for (const variant of ['anonymous', 'outsider'] as const) {
+    /** 参加者とリンクの付いた、URL を知っている人だけのセッション2件と、比べるための全体公開 */
+    const linkOnlySessions = [
+      { session_name: '公開', visibility: 'PUBLIC' as const },
+      { session_name: 'URL限定', ...LINK_ONLY },
+      { session_name: '別のURL限定', ...LINK_ONLY },
+    ].map((session) => ({
+      ...session,
+      participants: [KEEPER, PLAYER],
+      links: [session.session_name],
+    }));
+
+    test(
+      `ID を指定しない読み出しには、URL を知っている人だけのセッション・参加者・リンクが1件も返らない（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-access-link-only-enumerate',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withSessions(
+          context,
+          variant,
+          linkOnlySessions,
+          async ({ actors, search }, evidence) => {
+            const { client } = actors[variant];
+            const publicId = search.sessionIdByName.get('公開');
+            const ids = [...search.sessionIdByName.values()];
+
+            const sessions = await client
+              .from('game_sessions')
+              .select('game_session_id')
+              .in('game_session_id', ids);
+            expect(sessions).toMatchObject({
+              error: null,
+              data: [{ game_session_id: publicId }],
+            });
+            const byVisibility = await client
+              .from('game_sessions')
+              .select('game_session_id')
+              .eq('visibility', 'LINK_ONLY');
+            expect(byVisibility).toMatchObject({ error: null, data: [] });
+
+            const participants = await client
+              .from('session_participants')
+              .select('session_id')
+              .in('session_id', ids);
+            expect(participants.error).toBeNull();
+            expect(
+              new Set(participants.data?.map((row) => row.session_id)),
+            ).toEqual(new Set([publicId]));
+
+            const links = await client
+              .from('session_links')
+              .select('session_id')
+              .in('session_id', ids);
+            // リンクは、公開範囲によらず主催者と参加が確定した人だけが読める
+            expect(links).toMatchObject({ error: null, data: [] });
+            completeIntegrationCheck(evidence, DETAIL, 'authorization');
+          },
+        );
+      },
+    );
+
+    test(
+      `ID を指定すれば、URL を知っている人だけのセッションをその1件だけ読める（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-access-link-only-open',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withSessions(
+          context,
+          variant,
+          [
+            ...linkOnlySessions,
+            ...(['PREPARATION', 'IN_PROGRESS', 'CANCELLED'] as const).map(
+              (session_phase) => ({
+                session_name: session_phase,
+                session_phase,
+                participants: [KEEPER, PLAYER],
+                links: [session_phase],
+                ...LINK_ONLY,
+              }),
+            ),
+          ],
+          async ({ actors, search, journal }, evidence) => {
+            const actor = actors[variant];
+            const publicId = search.sessionIdByName.get('公開');
+            for (const name of [
+              'URL限定',
+              'PREPARATION',
+              'IN_PROGRESS',
+              'CANCELLED',
+            ]) {
+              const sessionId = search.sessionIdByName.get(name);
+              if (isNil(publicId) || isNil(sessionId))
+                throw new Error('開くセッションを作っていません。');
+
+              // 条件を付けずに読んでも、指定した1件のほかは返らない
+              const sessions = await actor.client
+                .from('game_sessions')
+                .select('game_session_id')
+                .eq('visibility', 'LINK_ONLY')
+                .setHeader(SESSION_ID_HEADER, sessionId);
+              expect(sessions, name).toMatchObject({
+                error: null,
+                data: [{ game_session_id: sessionId }],
+              });
+              const participants = await actor.client
+                .from('session_participants')
+                .select('session_id')
+                .in('session_id', [...search.sessionIdByName.values()])
+                .setHeader(SESSION_ID_HEADER, sessionId);
+              expect(participants.error).toBeNull();
+              expect(
+                new Set(participants.data?.map((row) => row.session_id)),
+              ).toEqual(new Set([publicId, sessionId]));
+
+              const detail = await withIntegrationRequest(
+                actor,
+                journal.ownerTag,
+                () => loadSessionDetailView(sessionId),
+              );
+              if (!detail.success) throw detail.error;
+              expect(detail.data.session.sessionName).toBe(name);
+              expect(detail.data.session.participants).toHaveLength(2);
+              expect(detail.data.session.links).toEqual([]);
+            }
+            completeIntegrationCheck(evidence, DETAIL, 'authorization');
+          },
+        );
+      },
+    );
+
+    test(
+      `完了した、URL を知っている人だけのセッションは、ID を指定しても読めない（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-access-link-only-completed',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        const ended = {
+          session_phase: 'COMPLETED',
+          participants: [KEEPER, PLAYER],
+          ...confirmedOn('2026-01-10', '20:00', '23:00'),
+        } as const;
+        await withSessions(
+          context,
+          variant,
+          [
+            { session_name: '公開', ...ended },
+            { session_name: 'URL限定', ...ended, ...LINK_ONLY },
+          ],
+          async ({ actors, search }, evidence) => {
+            const readWithId = async (name: string) => {
+              const sessionId = search.sessionIdByName.get(name) ?? '';
+              const { client } = actors[variant];
+              const session = await client
+                .from('game_sessions')
+                .select('session_name')
+                .eq('game_session_id', sessionId)
+                .setHeader(SESSION_ID_HEADER, sessionId);
+              const participants = await client
+                .from('session_participants')
+                .select('user_id')
+                .eq('session_id', sessionId)
+                .setHeader(SESSION_ID_HEADER, sessionId);
+              expect([session.error, participants.error]).toEqual([null, null]);
+              return [session.data?.length, participants.data?.length];
+            };
+            // 同じ人でも、全体公開なら完了したあとも読める。
+            expect(await readWithId('公開')).toEqual([1, 2]);
+            expect(await readWithId('URL限定')).toEqual([0, 0]);
+            completeIntegrationCheck(evidence, DETAIL, 'authorization');
+          },
+        );
+      },
+    );
+  }
+
+  test(
+    'ログイン済みの利用者は、URL を知っている人だけのセッションに申請でき、辞退したあとも申請し直せる',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-link-only-apply',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'outsider',
+        [
+          { session_name: 'はじめて', participants: [KEEPER], ...LINK_ONLY },
+          {
+            session_name: '辞退したあと',
+            participants: [
+              KEEPER,
+              participant('outsider', 'PLAYER', 'WITHDRAWN'),
+            ],
+            ...LINK_ONLY,
+          },
+        ],
+        async ({ actors, search, journal }, evidence) => {
+          const { outsider } = actors;
+          for (const [name, sessionId] of search.sessionIdByName) {
+            const application = {
+              kind: 'session_participants',
+              sessionId,
+              userId: outsider.identity.appUserId,
+            } as const;
+            if (name === 'はじめて') await journal.reserve(application);
+            const applied = await withIntegrationRequest(
+              outsider,
+              journal.ownerTag,
+              () =>
+                applyToSessionAction(sessionId, {
+                  participantType: 'PLAYER',
+                  applicationMessage: '',
+                }),
+            );
+            expect(applied).toEqual({ success: true, data: undefined });
+            if (name === 'はじめて') await journal.record(application);
+            const rows = await actors['creator-only'].client
+              .from('session_participants')
+              .select('participant_status')
+              .eq('session_id', sessionId)
+              .eq('user_id', outsider.identity.appUserId);
+            expect(rows.data).toEqual([{ participant_status: 'PENDING' }]);
+          }
+          completeIntegrationCheck(evidence, DETAIL, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    'URL を知っている人だけのセッションのページは、検索エンジンに載せないよう指定する',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-access-link-only-noindex',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'anonymous',
+        [
+          { session_name: '公開', participants: [KEEPER] },
+          { session_name: 'URL限定', participants: [KEEPER], ...LINK_ONLY },
+        ],
+        async ({ actors, search, journal }, evidence) => {
+          for (const { target, load } of PAGES) {
+            const { generateMetadata } = await load();
+            const robots: unknown[] = [];
+            for (const id of search.sessionIdByName.values()) {
+              const metadata = await withIntegrationRequest(
+                actors.anonymous,
+                journal.ownerTag,
+                () => generateMetadata({ params: Promise.resolve({ id }) }),
+              );
+              expect(metadata.title).toEqual(expect.any(String));
+              robots.push(metadata.robots);
+            }
+            expect(robots).toEqual([undefined, { index: false }]);
+            completeIntegrationCheck(evidence, target, 'response');
+          }
+        },
+      );
+    },
+  );
+
+  test(
+    '「フォロー中の主催者」での検索と主催者のページには、フォローしている人が主催する全体公開とフォロワーのみの募集が並ぶ',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-search-following',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withSessions(
+        context,
+        'outsider',
+        [
+          { session_name: 'GMの公開', participants: [KEEPER] },
+          {
+            session_name: 'GMのシナリオ未定',
+            participants: [KEEPER],
+            scenario_id: null,
+          },
+          {
+            session_name: 'GMの限定',
+            participants: [KEEPER],
+            ...FOLLOWERS_ONLY,
+          },
+          { session_name: '作成者の公開', participants: [] },
+          {
+            session_name: '作成者の限定',
+            participants: [],
+            ...FOLLOWERS_ONLY,
+          },
+        ],
+        async (fixture, evidence) => {
+          const { actors, journal } = fixture;
+          const keeperId = actors['keeper-only'].identity.appUserId;
+          const searchFollowing = (actor: 'outsider' | 'anonymous') =>
+            requestAs(
+              fixture,
+              actor,
+              searchSessions,
+              buildPublicListUrl('following=true', 0),
+            );
+          const found = async () => {
+            const response = await searchFollowing('outsider');
+            expect(response.status).toBe(200);
+            const { sessions, totalCount }: SearchResult<PublicSession> =
+              await response.json();
+            expect(totalCount).toBe(sessions.length);
+            return sessions
+              .map(({ sessionName, visibility }) => [sessionName, visibility])
+              .sort();
+          };
+          const hostedFor = async (actor: 'outsider' | 'anonymous') => {
+            const view = await withIntegrationRequest(
+              actors[actor],
+              journal.ownerTag,
+              () => getUserViewModel(keeperId),
+            );
+            if (!view.success) throw view.error;
+            return view.data?.hostedRecruitments
+              .map(({ sessionName, visibility }) => [sessionName, visibility])
+              .sort();
+          };
+          const openToAll = [
+            ['GMのシナリオ未定', 'PUBLIC'],
+            ['GMの公開', 'PUBLIC'],
+          ];
+          const both = [...openToAll, ['GMの限定', 'FOLLOWERS_ONLY']];
+
+          expect(await found()).toEqual([]);
+          expect(await hostedFor('outsider')).toEqual(openToAll);
+          await withIntegrationRequest(actors.outsider, journal.ownerTag, () =>
+            setFollowAction(keeperId, true),
+          );
+          expect(await found()).toEqual(both);
+          expect(await hostedFor('outsider')).toEqual(both);
+          expect(await hostedFor('anonymous')).toEqual(openToAll);
+          expect((await searchFollowing('anonymous')).status).toBe(401);
+          completeIntegrationCheck(evidence, SEARCH, 'authorization');
+        },
+      );
+    },
+  );
+
   for (const variant of [
     'creator-only',
     'keeper-only',
@@ -441,6 +1092,7 @@ describe.sequential('セッションの閲覧の範囲', () => {
           [
             { session_name: '検索する公開', participants },
             { session_name: '検索する限定', participants, ...FOLLOWERS_ONLY },
+            { session_name: '検索するURL限定', participants, ...LINK_ONLY },
           ],
           async (fixture, evidence) => {
             const response = await requestAs(

@@ -27,7 +27,7 @@ test(
     await form.getByRole('textbox', { name: /募集文/ }).fill('保存した募集文');
     await form.getByRole('spinbutton', { name: '参加上限数' }).fill('7');
     await form.getByText('初心者歓迎', { exact: true }).click();
-    await form.getByText('フォロワー限定公開', { exact: true }).click();
+    await form.getByText('フォロワーのみ', { exact: true }).click();
     await detail.saveSection(form);
 
     await detail.gmNotesSection
@@ -47,7 +47,7 @@ test(
       detail.basicInfoSection.getByText('7人（PL）', { exact: true }),
     ).toBeVisible();
     await expect(
-      detail.basicInfoSection.getByText('フォロワー限定公開', { exact: true }),
+      detail.basicInfoSection.getByText('フォロワーのみ', { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText('初心者歓迎', { exact: true }).filter({ visible: true }),

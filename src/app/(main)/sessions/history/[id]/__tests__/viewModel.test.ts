@@ -180,18 +180,6 @@ describe('過去のセッションの詳細', () => {
     );
   });
 
-  it('無関係な閲覧者にはフォロワー限定のセッションを見つからないとして返す', async () => {
-    vi.mocked(getPageViewerId).mockResolvedValue('stranger');
-    vi.mocked(getSessionDetail).mockResolvedValue(
-      ok({ ...completedSession, visibility: 'FOLLOWERS_ONLY' }),
-    );
-
-    await expect(loadEndedSessionView(id)).resolves.toEqual(
-      err(expect.any(SessionNotFoundError)),
-    );
-    expect(getScenarioReviewStats).not.toHaveBeenCalled();
-  });
-
   it('未ログインでも公開の詳細を閲覧できる', async () => {
     vi.mocked(getPageViewerId).mockResolvedValue(null);
 
@@ -243,6 +231,10 @@ describe('過去のセッションの詳細', () => {
     'レビューの節は、完了してシナリオのあるセッションに関わった人にだけ出す',
     { meta: { criteria: ['sessions.history.detail.review-audience'] } },
     async () => {
+      const applicant = completedSession.participants.find(
+        ({ participantStatus }) => participantStatus === 'PENDING',
+      );
+      if (isNil(applicant)) throw new Error('承認待ちの参加者が要ります');
       for (const { viewerId, session } of [
         { viewerId: mockCreator.userId, session: cancelledSession },
         {
@@ -250,6 +242,7 @@ describe('過去のセッションの詳細', () => {
           session: { ...completedSession, scenarioId: null, scenario: null },
         },
         { viewerId: 'stranger', session: completedSession },
+        { viewerId: applicant.userId, session: completedSession },
         { viewerId: null, session: completedSession },
       ]) {
         vi.mocked(getPageViewerId).mockResolvedValue(viewerId);
@@ -262,7 +255,9 @@ describe('過去のセッションの詳細', () => {
 
   it(
     'GM と PL のレビューだけをセッションに結び付け、作成しただけの人と観戦した人のレビューは結び付けない',
-    { meta: { criteria: ['scenarios.review.post.from-session'] } },
+    {
+      meta: { criteria: ['sessions.history.detail.review-viewers'] },
+    },
     async () => {
       const participants = completedSession.participants.filter(
         ({ participantStatus }) => participantStatus === 'CONFIRMED',

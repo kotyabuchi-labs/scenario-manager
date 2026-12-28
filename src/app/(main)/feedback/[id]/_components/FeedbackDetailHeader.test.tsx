@@ -77,4 +77,21 @@ describe('フィードバック詳細の見出し', () => {
     );
     expect(screen.getByText('1月1日')).toHaveAttribute('datetime', updatedAt);
   });
+
+  it('投稿日と最終更新は、DB の日時を日本時間の日付で出す', () => {
+    render(
+      <FeedbackDetailHeader
+        feedback={{
+          ...mockFeedbackDetail,
+          createdAt: '2025-11-17T16:11:00+00:00',
+          updatedAt: '2025-11-19T16:11:00+00:00',
+        }}
+        headingId="feedback-title"
+        isModerator={false}
+      />,
+    );
+
+    expect(screen.getByText('2025年11月18日')).toBeVisible();
+    expect(screen.getByText('2025年11月20日')).toBeVisible();
+  });
 });

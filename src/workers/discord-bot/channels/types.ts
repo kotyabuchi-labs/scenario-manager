@@ -8,8 +8,7 @@ type ChannelSessionRow = Pick<
   | 'session_name'
   | 'session_phase'
   | 'schedule_phase'
-  | 'keeper_id'
-  | 'created_by_id'
+  | 'manager_ids'
   | 'recruited_player_count'
   | 'max_participant_count'
 >;

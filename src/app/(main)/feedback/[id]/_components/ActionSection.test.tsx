@@ -6,6 +6,7 @@ import { authorFeedback } from '../../__mocks__/feedbackMocks';
 import { deleteFeedbackAction } from '../../actions';
 import { ActionSection } from './ActionSection';
 
+import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { err } from '@/types/result';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -103,24 +104,37 @@ describe('作者の操作', () => {
     expect(confirm).not.toHaveAttribute('aria-disabled');
   });
 
-  it('削除に失敗すると帯を表示し、ダイアログと確認の入力を保持する', async () => {
-    vi.mocked(deleteFeedbackAction).mockResolvedValueOnce(
-      err(new Error('削除に失敗しました')),
-    );
-    const { user, dialog, content, input, confirm } = await openDeleteDialog();
+  it(
+    '削除に失敗しても応答が返らなくても、帯を表示し、ダイアログと確認の入力を保持する',
+    { meta: { criteria: ['feedback.error.delete-failed-named#no-response'] } },
+    async () => {
+      await createForEachCase({
+        setUp: () => vi.clearAllMocks(),
+        tearDown: () => undefined,
+      })(['server-failed', 'no-response'] as const, async (failure) => {
+        const action = vi.mocked(deleteFeedbackAction);
+        if (failure === 'no-response') {
+          action.mockRejectedValueOnce(new Error('network'));
+        } else {
+          action.mockResolvedValueOnce(err(new Error('削除に失敗しました')));
+        }
+        const { user, dialog, content, input, confirm } =
+          await openDeleteDialog();
 
-    await user.type(input, '削除する');
-    await user.click(confirm);
+        await user.type(input, '削除する');
+        await user.click(confirm);
 
-    const alert = await content.findByRole('alert');
-    expect(alert).toHaveTextContent(
-      '投稿を削除できませんでした。時間をおいて再度お試しください',
-    );
-    expect(alert.nextElementSibling).toContainElement(confirm);
-    expect(dialog).toBeVisible();
-    expect(input).toHaveValue('削除する');
-    expect(deleteFeedbackAction).toHaveBeenCalledExactlyOnceWith(
-      authorFeedback.feedbackId,
-    );
-  });
+        const alert = await content.findByRole('alert');
+        expect(alert).toHaveTextContent(
+          '投稿を削除できませんでした。時間をおいて再度お試しください',
+        );
+        expect(alert.nextElementSibling).toContainElement(confirm);
+        expect(dialog).toBeVisible();
+        expect(input).toHaveValue('削除する');
+        expect(deleteFeedbackAction).toHaveBeenCalledExactlyOnceWith(
+          authorFeedback.feedbackId,
+        );
+      });
+    },
+  );
 });

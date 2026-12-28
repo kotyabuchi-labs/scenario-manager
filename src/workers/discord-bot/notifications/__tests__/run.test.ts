@@ -208,7 +208,7 @@ describe('runNotifications', () => {
           session_name: '卓A',
           session_phase: 'PREPARATION',
           schedule_phase: 'CONFIRMED',
-          keeper_id: 'u-gm',
+          manager_ids: ['u-gm', 'u-creator'],
           rescheduled_at: null,
         },
       ]),
@@ -219,6 +219,55 @@ describe('runNotifications', () => {
     const summary = await runNotifications(env, now);
     expect(sendDirectMessage).not.toHaveBeenCalled();
     expect(summary.planned).toBe(0);
+  });
+
+  it('日程調整中のセッションは、リマインドを送る20時台だけ取得する', async () => {
+    const sessionId = '01J00000000000000000000001';
+    const player = '01J00000000000000000000003';
+    vi.mocked(fetchAdjustingSessions).mockResolvedValue(
+      ok([
+        {
+          game_session_id: sessionId,
+          session_name: '卓A',
+          session_phase: 'RECRUITING',
+          schedule_phase: 'ADJUSTING',
+          manager_ids: ['u-creator'],
+          rescheduled_at: null,
+        },
+      ]),
+    );
+    vi.mocked(fetchConfirmedParticipants).mockResolvedValue(
+      ok([
+        {
+          session_id: sessionId,
+          user_id: player,
+          participant_status: 'CONFIRMED',
+          participant_type: 'PLAYER',
+        },
+      ]),
+    );
+    vi.mocked(fetchUsersByIds).mockResolvedValue(
+      ok([
+        {
+          user_id: player,
+          discord_account_id: '300000000000000002',
+          discord_dm_enabled: true,
+        },
+      ]),
+    );
+
+    // 19:59 JST と 21:00 JST
+    await runNotifications(env, new Date('2026-12-09T10:59:59Z'));
+    await runNotifications(env, new Date('2026-12-09T12:00:00Z'));
+    expect(fetchAdjustingSessions).not.toHaveBeenCalled();
+    expect(fetchAvailabilities).not.toHaveBeenCalled();
+    expect(sendDirectMessage).not.toHaveBeenCalled();
+
+    // 20:00 JST と 20:50 JST
+    await runNotifications(env, new Date('2026-12-09T11:00:00Z'));
+    await runNotifications(env, new Date('2026-12-09T11:50:00Z'));
+    expect(fetchAdjustingSessions).toHaveBeenCalledTimes(2);
+    expect(sendDirectMessage).toHaveBeenCalledTimes(2);
   });
 
   it('対象が無ければ DB の送信済み確認も呼ばない', async () => {

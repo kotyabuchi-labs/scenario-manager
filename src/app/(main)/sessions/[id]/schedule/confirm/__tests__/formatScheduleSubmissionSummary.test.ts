@@ -11,7 +11,7 @@ const makeMembers = (submittedUserIds: readonly string[]) =>
       { user_id: 'player-b', participant_type: 'PLAYER' },
       { user_id: 'spectator', participant_type: 'SPECTATOR' },
     ],
-    hostUserId: 'host',
+    session: { created_by_id: 'host', manager_ids: ['host'] },
     currentUserId: 'host',
     userNames: new Map([
       ['host', 'あき'],

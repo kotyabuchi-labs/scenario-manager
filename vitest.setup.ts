@@ -19,6 +19,14 @@ vi.mock('@supabase/supabase-js', async (importOriginal) => ({
     }
   },
 }));
+vi.mock('@supabase/postgrest-js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@supabase/postgrest-js')>()),
+  PostgrestClient: class {
+    constructor() {
+      rejectDatabaseAccess();
+    }
+  },
+}));
 vi.mock('@supabase/ssr', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@supabase/ssr')>()),
   createBrowserClient: rejectDatabaseAccess,

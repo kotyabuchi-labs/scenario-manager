@@ -25,6 +25,12 @@ export const SESSION_JOURNEY_CASES = [
     operator: 'applicant',
     observer: 'creator-only',
   },
+  {
+    caseId: 'session-journey-link-only',
+    variant: 'link-only',
+    operator: 'creator-only',
+    observer: 'applicant',
+  },
 ];
 
 export const sessionJourneyCase = (caseId: string) =>

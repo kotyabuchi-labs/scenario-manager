@@ -256,7 +256,49 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 
 ## criteria とテストを結ぶ
 
-要件定義書の `status: active` の criteria を、`statement` 全体を確かめる受け入れテストから指す。一部だけを確かめるテストには ID を書かない。結ぶ前に、`statement` を句（誰が・どんな状態で・何をすると・何がどうなるか、条件の境目、除外する対象）に分け、句ごとにどのテストのどの assertion が確かめているかを表にする。欠けた句があれば、テストを足すまで結ばない。`contract.requirements` は入口ごとの観点で、ここで指す ID は `.claude/requirements/` の `criteria` ブロックにある。
+通常の active な criteria には、要件定義書の statement 全体を確かめるテストを結ぶ。条件ごとに確かめる場合は次の手順を使う。
+
+### 一括点検と期待結果の変更レビュー
+
+`pnpm req-viewer` で「一覧」の「一括点検」を更新し、`test-results/req-viewer/audit.json` に同じ一覧を書き出す。出力先を指定するときは `pnpm req-viewer test-results/my-audit` のようにフォルダを渡す。点検のために要件定義書や不足の基準を書き換える必要はない。
+
+- `documents` は全要件定義書。旧形式を「未点検」、新形式で active が0件の文書を「有効な要件なし」として残す。`features` は機能ごとの文書数・要件数・不足数・レビュー数。不足とレビューは点検行ごとに数える。
+- `rows` は通常要件を ID または `親ID#条件ID` ごとに、共通要件を入口（`target`）と ID・条件ごとに出す。`registration` は台帳上の対応、`reason` は不足や非適用の理由、`tests` は対応テストのファイル・行または case と実行条件、`result` は実行記録の判定。入口全体の免除は `exemptions` に出す。共通要件の不足は作業ツリーの不足一覧を使うので、一括点検の前に静的台帳検査を通す。
+- `--base HEAD` で直前のコミットと作業ツリーを比べる。既定は開発ブランチのリモート追跡先との分岐点、取得できない場合は HEAD。比較元は `revision` に記録する。同じ要件 ID の statement または同じ条件 ID の expectation の変更は、テストが成功していても「要レビュー」に出る。共通要件は入口も照合し、比較元に無かった入口（新しい入口や、ID が変わった画面の操作）は、要件の statement が変わったときだけ出す。前後の文章とテストの場所を開き、前提・操作・期待結果を取り違えてもテストが通らないかを確認する。見直しは人が行い、台帳の不足判定には加算しない。
+
+実行記録は明示した回だけを読む。手元の記録を付ける例（該当するオプションだけを指定できる）。
+
+```bash
+pnpm test:unit --project unit --project unit-dom --project component --reporter=json --outputFile=test-results/req-unit.json
+pnpm req-viewer --base HEAD --unit-report test-results/req-unit.json --verification <検証ID>
+```
+
+- `--unit-report` は Vitest の JSON。ファイルとテスト名、記録されていれば行番号を照合する。unit と unit-dom は UTC と日本時間の2回流れるので、上の例のように `--project` で1回分に絞る。重複して絞り込めない結果は「判定不能」。
+- `--verification` はテスト台帳の検証実行 ID。指定した実行の計画・記録を読み、成功時は保存済み成果物を再照合する。共通要件は指定された実行条件に絞る。一部の実行条件しか結果がない場合、全体を成功としない。
+- 失敗があれば「失敗」、全件が成功なら「成功」、全件スキップなら「未実行」。記録を指定していない・一致するものがない場合は「記録なし」。一部だけの実行などは「判定不能」。指定した記録が対象にしたコードの版を確認してから読む。新しいデータを記録の指定なしで作ると、前回の実行結果は引き継がない。
+
+### 通常要件の一部だけを確かめている場合
+
+1. 同じ約束で、片方だけ壊れうる操作や役割があるなら、要件定義書の statement の下に `conditions` を2件以上書く。各条件の `id` と `expectation` は必須。不足の理由は任意の `reason` に書ける。観測する層・時点や状態が違えば criteria 自体を分ける。共通要件は入口別の手順を使う。
+2. 前提をテストの準備、操作を実行箇所、期待結果を assertion と照合する。条件全体を確認した case の `satisfies` またはテストの `meta.criteria` に `親ID#条件ID` を書く。定義のない条件や分割後の親だけの参照はエラーになる。
+
+   要件定義書の例（`sample.notice.sent` は架空の ID）:
+
+   ```yaml
+   - id: sample.notice.sent
+     kind: behavior
+     status: active
+     statement: 作成時も更新時も利用者に通知する
+     conditions:
+       - id: create
+         expectation: 作成時に利用者に通知が1件届く
+       - id: update
+         expectation: 更新時に利用者に通知が1件届く
+   ```
+
+   作成だけを確かめるテストは `meta: { criteria: ['sample.notice.sent#create'] }`、case なら `"satisfies": ["sample.notice.sent#create"]` と書く。`sample.notice.sent#update` は不足に残る。
+3. 親の kind が求める層を満たす結び付きが各条件に1つ以上そろえば、全体を満たす。同じ条件の複数のテストはほかの条件を埋めない。実行結果は別途確認する。ビュワーで「テストあり 2/3」と表示する要件は不足に含む。
+4. `pnpm e2e:ledger:update` で不足を条件別に更新し、比較元を指定して静的検査を流す。比較元で不足だった親を初めて分けるときは、残る不足を条件別に引き継げる。満たしていた親を分けるときと、分けたあとで条件を足すときは、1条件でも確かめていれば、確かめていない新しい条件を不足として記録できる。どの条件も確かめていないときと、既に満たした条件が不足に戻るときは止まる。active の条件を外す場合は手順3の移行記録が要る。条件 ID は使い回さない。
 
 ### 台帳の case に書く（`satisfies`）
 
@@ -293,7 +335,7 @@ it(
 
 `pnpm e2e:ledger:update` は、作業ツリーで満たす結び付きがない active の ID を出し直し、解消した ID を `e2e/ledger/criteria-pending/` から取り除く。要件定義書 `requirements-<名前>.md` の不足は `criteria-pending/<名前>.json` に入る。並行の PR が別の要件定義書を変えても衝突しないように分けている。active の criteria（共通要件を除く）がある文書は、不足が0件でも空の配列のファイルを残す。文書を消した・名前を変えたときや、対象の criteria が無くなったときは、更新がファイルを消す。更新は実行開始時の固定 HEAD と比較し、`pnpm e2e:ledger:check --base <比較元>` は指定した比較元と比較する。
 
-比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。比較元に基準のファイルが1つもないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
+比較元で既に active で、比較元の基準に不足として載っていなかった ID が不足になると `NEW_CRITERIA_PENDING` で止まる。新規の ID や `planned` から `active` にした ID の不足は、同じ変更で基準に記録できる。`conditions` に足した新しい条件の不足も、同じ要件のほかの条件を1つでも確かめていれば記録できる。比較元に基準のファイルが1つもないときは、不足の増加を判定せず、現在の不足をまとめて記録できる。
 
 更新後に静的検査を実行する。`test-results/quality/static-gate.json` の `criteriaCoverage.criteria[]` に active の criteria と結び付きが出る。満たした結び付きは `links[].counts` が `true` になり、不足の ID は `criteriaCoverage.pending` に要件定義書の名前ごとに出る。
 
@@ -382,8 +424,8 @@ it(
 | `INVALID_REQUIREMENTS` | 作業ツリーの要件定義書を読めないか、書式・ID・参照などに問題がある | 報告の場所とメッセージを確かめ、テンプレートに沿って直す。`pnpm requirements:check` で確かめる |
 | `INVALID_BASE_REQUIREMENTS` | 比較元の要件定義書を読めないか、書式・ID・参照などに問題がある | 比較元が意図したコミットか確かめる。そのコミットに問題があれば、要件定義書の検査が通るよう比較元側で直す |
 | `INVALID_CRITERIA_META` | テストの分類・読み込みに失敗したか、`meta.criteria`・`meta.commonEvidence` の書き方に問題がある | 報告の場所とメッセージを確かめ、分類・ファイル、または `meta` の書き方を直す |
-| `INVALID_CRITERIA_REFERENCE` | 結び付きが存在しない ID や `planned`・`retired` の ID、または共通要件の ID を指している | テストが確かめる active の ID に直す。対象外になった ID は外す。共通要件は `common-criteria/` に書く |
-| `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria が不足になった | `statement` 全体を確かめるテストを、層の下限を満たす形で結び直す |
+| `INVALID_CRITERIA_REFERENCE` | 結び付きが存在しない ID や `planned`・`retired` の ID、共通要件の ID、`conditions` に無い条件、または分割した要件の親の ID だけを指している | テストが確かめる active の ID（分割した要件は `親ID#条件ID`）に直す。対象外になった ID は外す。共通要件は `common-criteria/` に書く |
+| `NEW_CRITERIA_PENDING` | 比較元で active かつ不足に載っていなかった criteria や条件が不足になった | `statement` 全体（分けているなら条件ごと）を確かめるテストを、層の下限を満たす形で結び直す |
 | `INVALID_CRITERIA_PENDING` | 作業ツリーの不足基準を JSON またはスキーマとして読めない | `pnpm e2e:ledger:update` で生成し直す |
 | `CRITERIA_PENDING_MISMATCH` | 不足基準がないか、ID が現在の不足と一致しない、または重複している | 結び付きと不足の増加を確認してから `pnpm e2e:ledger:update` で更新する |
 | `INVALID_COMMON_CRITERIA` | 共通要件の判定が、今の入口・`scope`・case・テストと合わない、または免除できない操作を免除している | メッセージに沿って、`common-criteria/` の対象・要件・証拠か、テストの `meta.commonEvidence` を直す |

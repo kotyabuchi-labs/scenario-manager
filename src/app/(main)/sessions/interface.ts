@@ -48,7 +48,10 @@ type TimelineEvent = {
 };
 
 // セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。
-type SessionDetail = Omit<GameSession, 'completionNote' | 'cancelReason'> & {
+type SessionDetail = Omit<
+  GameSession,
+  'completionNote' | 'cancelReason' | 'creatorRemovedAt'
+> & {
   scenario:
     | (Scenario & {
         system: ScenarioSystem;
@@ -76,6 +79,7 @@ type SessionDetailView = Pick<
   | 'maxParticipantCount'
   | 'remainingSeatCount'
   | 'tools'
+  | 'managerIds'
   | 'createdAt'
   | 'updatedAt'
 > & {
@@ -231,8 +235,11 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 // 公開卓検索パラメータ
 type PublicSearchParams = {
   keeperId?: GameSessionRow['keeperId'];
+  /** この利用者がフォローしている人が主催する募集に絞る */
+  followerId?: string;
   systemIds?: string[];
   phases?: PublicSearchPhase[];
+  /** 開催日の範囲。日本時間の日付を、その日の UTC 0時の Date で持つ */
   dateFrom?: Date;
   dateTo?: Date;
   scenarioName?: string;

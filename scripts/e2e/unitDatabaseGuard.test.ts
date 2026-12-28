@@ -20,6 +20,13 @@ describe('unitのDB境界', () => {
     );
   });
 
+  it('DB だけを使う PostgrestClient の生成も拒否する', async () => {
+    const { PostgrestClient } = await import('@supabase/postgrest-js');
+    expect(() => new PostgrestClient('https://unit.invalid')).toThrow(
+      'unit/componentでは実DBを使用できません',
+    );
+  });
+
   it('SSRとbrowserのclient生成も拒否する', async () => {
     const { createServerClient, createBrowserClient } = await import(
       '@supabase/ssr'

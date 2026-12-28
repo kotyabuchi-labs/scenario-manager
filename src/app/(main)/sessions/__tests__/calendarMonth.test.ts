@@ -215,7 +215,7 @@ describe('getCalendarSessionEntries', () => {
       }),
       createCalendarSession('時刻未定', { scheduleDate: '2026-11-10' }),
       createCalendarSession('午前', {
-        scheduleDate: '2026-11-10T10:00:00',
+        scheduleDate: '2026-11-10T01:00:00+00:00',
       }),
       createCalendarSession('朝', {
         scheduleTimeBlocks: [

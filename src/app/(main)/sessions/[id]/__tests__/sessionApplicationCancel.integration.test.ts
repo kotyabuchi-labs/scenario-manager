@@ -13,6 +13,7 @@ import { sessionRevalidationCalls } from '@/__tests__/helpers/sessionRevalidatio
 
 const TARGET =
   'action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction';
+const INSUFFICIENT_PRIVILEGE = '42501';
 const denied = [
   { variant: 'anonymous', message: 'ログインが必要です' },
   { variant: 'outsider', message: 'このセッションに参加していません' },
@@ -127,6 +128,27 @@ describe.sequential('参加申請取消Actionの利用者JWT境界', () => {
             });
             expect(await snapshot()).toEqual(initial);
             expect(revalidatePath).not.toHaveBeenCalled();
+
+            if (variant === 'confirmed-player') {
+              // Action を通さずに書いても、確定した参加は消せない。申請中に戻してから消すこともできない。
+              const { client, identity } = actors[variant];
+              const own = {
+                session_id: sessionId,
+                user_id: identity.appUserId,
+              };
+              const reverted = await client
+                .from('session_participants')
+                .update({ participant_status: 'PENDING' })
+                .match(own);
+              expect(reverted.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+              const deleted = await client
+                .from('session_participants')
+                .delete()
+                .match(own)
+                .select('user_id');
+              expect(deleted).toMatchObject({ error: null, data: [] });
+              expect(await snapshot()).toEqual(initial);
+            }
             completeIntegrationCheck(evidence, TARGET, 'authorization');
           },
           { pendingApplicant: true },

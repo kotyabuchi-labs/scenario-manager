@@ -1,0 +1,234 @@
+[
+  {
+    "scenarioId": "user-follow",
+    "title": "利用者のフォロー",
+    "cases": [
+      {
+        "caseId": "user-follow-persist",
+        "title": "フォローする・やめる・フォロワーを外すと、本人のフォローだけが変わり、一覧は新しい順になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "page:src/app/(main)/users/[id]/page.tsx",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.follow.list.own"]
+      },
+      {
+        "caseId": "user-follow-deny",
+        "title": "未ログインでは、Action からも DB を直接呼んでも、フォローを作れず、消せない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.follow.access.login-required"]
+      },
+      {
+        "caseId": "user-follow-others",
+        "title": "ほかの利用者のフォローは、DB を直接呼んでも作れず、変えられず、消せない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.follow.access.own-only"]
+      },
+      {
+        "caseId": "user-follow-private",
+        "title": "2人のほかの利用者には、フォローしていることがどの経路でも読めない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/users/[id]/page.tsx",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.follow.access.private-relations"]
+      },
+      {
+        "caseId": "user-follow-unique",
+        "title": "同じ利用者を同時に2回フォローしても1件だけになり、もう同じ状態の操作は何も変えずに成功する",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#removeFollowerAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "users.follow.rule.unique",
+          "users.follow.rule.already-done"
+        ]
+      },
+      {
+        "caseId": "user-follow-invalid-target",
+        "title": "自分自身といない利用者へのフォローは、どの経路からも作れない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/users/[id]/follow/actions.ts#setFollowAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["users.follow.rule.no-self"]
+      }
+    ]
+  }
+]

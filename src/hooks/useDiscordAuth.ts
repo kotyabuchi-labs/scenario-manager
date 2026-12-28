@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
+import { useSetAtom } from 'jotai';
 import { isNil } from 'ramda';
 
 import { useSystemMessageActions } from './useSystemMessage';
@@ -13,6 +14,9 @@ import {
 } from '@/lib/authReturnTo';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
+import { setLoginPopupAtom } from '@/store/loginPopup';
+
+import type { LoginPopup } from '@/store/loginPopup';
 
 const logger = getAppLogger(['app', 'auth']);
 
@@ -21,8 +25,10 @@ const POPUP_HEIGHT = 700;
 
 const LANDING_PATH = '/';
 
-/** 認証の画面を開く。始められなければ false を返す。 */
-const startDiscordAuth = async (returnTo: string | undefined) => {
+/** 認証の画面を開く。始められなければ false、別ウィンドウで開いたらそのウィンドウを返す。 */
+const startDiscordAuth = async (
+  returnTo: string | undefined,
+): Promise<boolean | LoginPopup> => {
   const isMobile = window.innerWidth < 768;
   const supabase = createClient();
   const { pathname, search, hash } = window.location;
@@ -68,7 +74,7 @@ const startDiscordAuth = async (returnTo: string | undefined) => {
     `width=${POPUP_WIDTH},height=${POPUP_HEIGHT},left=${left},top=${top}`,
   );
   // ブラウザーが別ウィンドウを止めると null になる
-  return !isNil(popup);
+  return isNil(popup) ? false : { window: popup };
 };
 
 /**
@@ -77,21 +83,23 @@ const startDiscordAuth = async (returnTo: string | undefined) => {
  */
 export const useDiscordAuth = () => {
   const { addMessage, clearOperation } = useSystemMessageActions();
+  const setLoginPopup = useSetAtom(setLoginPopupAtom);
 
   const login = useCallback(
     async (returnTo?: string) => {
       // 前に失敗した知らせを、やり直しの結果と並べない
       clearOperation(LOGIN_OPERATION);
       try {
-        const isStarted = await startDiscordAuth(returnTo);
-        if (!isStarted)
+        const started = await startDiscordAuth(returnTo);
+        if (started === false)
           addMessage('danger', AUTH_FAILED_MESSAGE, LOGIN_OPERATION);
+        else if (started !== true) setLoginPopup(started);
       } catch (error) {
         logger.error`Discord の認証を始められませんでした: ${error}`;
         addMessage('danger', AUTH_FAILED_MESSAGE, LOGIN_OPERATION);
       }
     },
-    [addMessage, clearOperation],
+    [addMessage, clearOperation, setLoginPopup],
   );
 
   return { login };

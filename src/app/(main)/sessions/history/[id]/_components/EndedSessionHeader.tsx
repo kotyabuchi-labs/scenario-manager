@@ -11,7 +11,6 @@ import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { SessionPhases } from '@/db/enum';
 import { formatCompactDateJst } from '@/lib/formatters';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { RefObject } from 'react';
@@ -38,7 +37,7 @@ export const EndedSessionHeader = ({
   const system = scenario?.system;
   const completedOn =
     sessionPhase === SessionPhases.COMPLETED.value && !isNil(completedAt)
-      ? withUtcOffsetFallback(completedAt)
+      ? completedAt
       : null;
 
   return (

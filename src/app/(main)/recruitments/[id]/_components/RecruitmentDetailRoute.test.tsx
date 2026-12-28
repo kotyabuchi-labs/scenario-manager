@@ -69,6 +69,7 @@ const mockDetail = (viewer: Viewer) => {
         maxParticipantCount: 4,
         remainingSeatCount: 3,
         tools: null,
+        managerIds: ['主催者ID'],
         createdAt: '2026-11-25T00:00:00Z',
         updatedAt: '2026-11-25T00:00:00Z',
         scenario: null,

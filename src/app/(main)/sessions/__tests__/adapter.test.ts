@@ -94,7 +94,7 @@ describe('募集一覧の取得クエリ', () => {
             sessionDescription: '初めての方も参加できます。',
             systemColor: 'oklch(0.674 0.103 245)',
             isBeginnerFriendly: true,
-            creatorName: 'しおり',
+            organizerName: 'しおり',
             isKeeperUndecided: true,
           },
         ],

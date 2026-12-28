@@ -243,18 +243,14 @@ describe('ApplicationApprovalContent', () => {
     ).toBeEnabled();
   });
 
-  it(
-    '選んだ状態に申請がない場合は、その状態の空状態を表示する',
-    { meta: { criteria: ['sessions.participation.review.empty-by-status'] } },
-    () => {
-      setup('?status=pending', []);
+  it('選んだ状態に申請がない場合は、その状態の空状態を表示する', () => {
+    setup('?status=pending', []);
 
-      expect(screen.getByText('承認待ちの申請はありません')).toBeVisible();
-      expect(
-        screen.getByText('新しい申請が届くとここに表示されます'),
-      ).toBeVisible();
-    },
-  );
+    expect(screen.getByText('承認待ちの申請はありません')).toBeVisible();
+    expect(
+      screen.getByText('新しい申請が届くとここに表示されます'),
+    ).toBeVisible();
+  });
 
   it('承認済みの申請がない場合は、新着の案内を出さない', () => {
     setup('?status=confirmed', [pendingAlice]);

@@ -249,6 +249,8 @@ describe('提出画面と確定画面の取得の失敗', () => {
           'session_availability_time_blocks',
           'game_schedule_time_blocks',
           'users',
+          // 権限は確かめられて、セッションの状態だけを読めない
+          'game_sessions.session_phase',
         ] as const) {
           await openSchedulePage(page, { failing: [table] });
 

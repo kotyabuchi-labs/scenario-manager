@@ -1,0 +1,124 @@
+[
+  {
+    "scenarioId": "user-follow-stories",
+    "title": "フォローの画面の操作",
+    "cases": [
+      {
+        "caseId": "storybook-user-follow-people",
+        "title": "自分のページで、フォロワーの一覧をキーボードだけで開き、確認してから外せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "user-follow-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:81c2cc5cfc075976b9caba03a7f32d5ade89f9a5db3299e041fc2e2efd58a44b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9d2b21d98faa93366c231f0924a27958feae2043c514f48958506af1e1e7dbc0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:559e579c6b523c171f19de8c15df249b05b4c6110623eb3a6b1253e59f3a7f2d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:be93e8d6a1d0fe68529cc8c65101b9e4fd9778eb1343d0dce0be74352ff56e95",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:5c599920c3c7e229d9df39cb62e6543bda172d8e17ff5a019da6a915dc95f358",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fe6f88bc564eebaf9e4d7d903e95955888e53b80c11488e29af739141cff8b8f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1c94a3131e62085f5d5a9f0dacd4714c0ee86822125e61be0ea845a5e7febc37",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:457db503f386ac8b9ee82aafe544778e9af1935c77502119fb91b008cc80137f",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-user-follow-load-failed",
+        "title": "フォローの一覧を読み込めなくても、人数の代わりの印から開いて読み込み直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "user-follow-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:77ee4f86da159ad79b10814ecafd3387d4d11a3dc884dfaee400fa82ca1b2773",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-user-follow-organizer",
+        "title": "フォロー中の主催者のページには、フォロワーのみの募集が印つきで並び、フォローはキーボードでやめられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "user-follow-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "followed-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:de110c9e8b60fee96db97f54f3634307219365a07a01e8d9ffe66c0a14998723",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:266d06ec3c2f5b8e654357f2fc208577fd34ae65c74b751343f42a516a3e020e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["users.follow.recruitments.profile"]
+      }
+    ]
+  }
+]

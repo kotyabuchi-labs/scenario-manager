@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { closeLoginPrompt } from './closeLoginPrompt';
+
 import type { Locator, Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
@@ -112,15 +114,19 @@ test(
       const beginnerBefore = await beginner.isChecked();
       await switchRoot(detail, '初心者歓迎').click();
       await expect(beginner).toBeChecked({ checked: !beginnerBefore });
-      const followers = detail.getByRole('switch', {
-        name: 'フォロワー限定公開',
-        exact: true,
-      });
-      const followersBefore = await followers.isChecked();
-      // 見えない input の上に見た目の部品が重なるので、キーボードで切り替える
-      await followers.focus();
-      await page.keyboard.press('Space');
-      await expect(followers).toBeChecked({ checked: !followersBefore });
+      const visibility = (name: string) =>
+        detail.getByRole('radio', { name, exact: true });
+      await expect(visibility('全体公開')).toBeChecked();
+      await detail.getByText('フォロワーのみ', { exact: true }).click();
+      await expect(visibility('フォロワーのみ')).toBeChecked();
+      await expect(
+        detail.getByText('GMのフォロワーだけが見られます。'),
+      ).toBeVisible();
+      await page.keyboard.press('ArrowDown');
+      await expect(visibility('URLを知っている人だけ')).toBeChecked();
+      await expect(
+        detail.getByText('募集の一覧や検索には表示されません。'),
+      ).toBeVisible();
 
       await detail
         .getByRole('button', { name: 'シナリオを変更', exact: true })
@@ -203,6 +209,27 @@ test(
         .getByRole('button', { name: 'セッションを取り消す', exact: true })
         .click();
       await expect(dialog).toBeHidden({ timeout: 15_000 });
+    });
+
+    await test.step('リンクの追加でログインが切れ、案内を閉じると「追加」に戻る', async () => {
+      const expired = await openStory(
+        page,
+        'pages-sessions-詳細--save-link-login-expired',
+      );
+      await expired
+        .getByRole('button', { name: 'リンクを追加', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', {
+        name: 'リンクを追加',
+        exact: true,
+      });
+      const url = dialog.getByRole('textbox', { name: /URL/ });
+      await url.fill('https://discord.gg/storybook');
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await url.press('Enter');
+      const submit = dialog.getByRole('button', { name: '追加', exact: true });
+      await closeLoginPrompt(page);
+      await expect(submit).toBeFocused();
     });
   },
 );

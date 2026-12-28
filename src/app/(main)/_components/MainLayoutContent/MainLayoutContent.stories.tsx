@@ -5,6 +5,7 @@ import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
+import { OpenLoginPopup } from '../../../../../.storybook/mocks/loginPopup';
 import { MainLayoutContent } from './MainLayoutContent';
 
 import { Modal } from '@/components/elements/modal';
@@ -99,5 +100,20 @@ export const DialogOpenMobile: Story = {
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
   play: async ({ canvasElement }) => {
     await expectBelowBackdrop(canvasElement, '[data-bottom-nav-collapsed]');
+  },
+};
+
+/** 別ウィンドウでの認証が終わるまで、後ろの画面を操作できない。 */
+export const LoginWaiting: Story = {
+  name: 'ログイン中',
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
+  args: {
+    isAuthenticated: false,
+    children: (
+      <>
+        <h1>セッション</h1>
+        <OpenLoginPopup />
+      </>
+    ),
   },
 };

@@ -38,7 +38,7 @@ const session = (overrides: Partial<SessionRow> = {}): SessionRow => ({
   session_name: '卓A',
   session_phase: 'PREPARATION',
   schedule_phase: 'CONFIRMED',
-  keeper_id: 'u-gm',
+  manager_ids: ['u-gm'],
   rescheduled_at: null,
   ...overrides,
 });
@@ -52,6 +52,12 @@ const member = (
   participant_status: 'CONFIRMED',
   participant_type: 'PLAYER',
   ...overrides,
+});
+
+const dmUser = (userId: string, discordAccountId: string): UserRow => ({
+  user_id: userId,
+  discord_account_id: discordAccountId,
+  discord_dm_enabled: true,
 });
 
 const users: UserRow[] = [
@@ -135,31 +141,49 @@ describe('planUpcomingSessionNotifications', () => {
       member('u-nodiscord'),
       member('u-optout'),
     ],
-    users,
+    users: [
+      ...users,
+      dmUser('u-spectator', 'd-spectator'),
+      dmUser('u-pending', 'd-pending'),
+    ],
     appBaseUrl: APP,
   };
 
-  it('24時間以内なら前日通知を GM・PL に DM する（観戦・未確定・Discord 未連携・DM 未同意は除く）', () => {
-    const jobs = planUpcomingSessionNotifications({
-      ...base,
-      blocks: [block('2026-12-19T11:00:00Z')],
-    });
-    expect(jobs.map((j) => j.key)).toEqual([
-      'session_upcoming:b1:day:u-gm',
-      'session_upcoming:b1:day:u-pl1',
-    ]);
-    expect(jobs[0]?.target).toEqual({ kind: 'dm', discordUserId: 'd-gm' });
-    expect(jobs[0]?.message.content).toContain('12/19(土) 20:00');
-  });
+  it(
+    '開始の24時間以内と1時間以内に、観戦者を含む確定した参加者へ DM で知らせる（未確定・Discord 未連携・DM 未同意は除く）',
+    { meta: { criteria: ['sessions.schedule.confirm.start-notice'] } },
+    () => {
+      const recipients = ['d-gm', 'd-pl1', 'd-spectator'];
+      const notify = (startAt: string) =>
+        planUpcomingSessionNotifications({ ...base, blocks: [block(startAt)] });
 
-  it('1時間以内なら「まもなく」通知にする', () => {
-    const jobs = planUpcomingSessionNotifications({
-      ...base,
-      blocks: [block('2026-12-19T01:30:00Z')],
-    });
-    expect(jobs[0]?.key).toBe('session_upcoming:b1:hour:u-gm');
-    expect(jobs[0]?.message.content).toContain('まもなく');
-  });
+      const day = notify('2026-12-19T11:00:00Z');
+      expect(day.map(({ key }) => key)).toEqual([
+        'session_upcoming:b1:day:u-gm',
+        'session_upcoming:b1:day:u-pl1',
+        'session_upcoming:b1:day:u-spectator',
+      ]);
+      const hour = notify('2026-12-19T01:30:00Z');
+      expect(hour.map(({ key }) => key)).toEqual([
+        'session_upcoming:b1:hour:u-gm',
+        'session_upcoming:b1:hour:u-pl1',
+        'session_upcoming:b1:hour:u-spectator',
+      ]);
+      for (const [jobs, startsAt] of [
+        [day, '12/19(土) 20:00'],
+        [hour, '12/19(土) 10:30'],
+      ] as const) {
+        expect(jobs.map(({ target }) => target)).toEqual(
+          recipients.map((discordUserId) => ({ kind: 'dm', discordUserId })),
+        );
+        for (const { message } of jobs) {
+          expect(message.content).toContain(startsAt);
+          expect(message.content).toContain(`${APP}/sessions/gs1`);
+        }
+      }
+      expect(hour[0]?.message.content).toContain('まもなく');
+    },
+  );
 
   it('開始済み・24時間より先・中止・日程未確定は通知しない', () => {
     expect(
@@ -200,24 +224,136 @@ describe('planScheduleReminders', () => {
     endAt = '2026-12-05T09:00:00Z',
   ): AvailabilityRow => ({ session_id: 'gs1', user_id: userId, end_at: endAt });
 
-  it('スケジュール未提出の参加メンバーにだけ提出リマインドを送る', () => {
+  it(
+    'スケジュールが未提出の確定した参加者に、観戦者も含めて提出の催促を送る',
+    { meta: { criteria: ['sessions.schedule.submit.reminder'] } },
+    () => {
+      const remind = (now: Date) =>
+        planScheduleReminders({
+          now,
+          sessions: [adjusting],
+          participants: [
+            ...participants,
+            member('u-spectator', { participant_type: 'SPECTATOR' }),
+            member('u-pending', { participant_status: 'PENDING' }),
+          ],
+          availabilities: [submitted('u-gm'), submitted('u-pl1')],
+          users: [
+            ...users,
+            dmUser('u-spectator', 'd-spectator'),
+            dmUser('u-pending', 'd-pending'),
+          ],
+          appBaseUrl: APP,
+        });
+      const jobs = remind(at20Jst);
+      expect(jobs.map(({ key, target }) => [key, target])).toEqual([
+        [
+          'availability_reminder:gs1:u-pl2:2026-12-09',
+          { kind: 'dm', discordUserId: 'd-pl2' },
+        ],
+        [
+          'availability_reminder:gs1:u-spectator:2026-12-09',
+          { kind: 'dm', discordUserId: 'd-spectator' },
+        ],
+      ]);
+      for (const { message } of jobs)
+        expect(message.content).toContain(
+          'スケジュールがまだ提出されていません',
+        );
+      // 20時台のほかの時刻には送らない
+      expect(remind(new Date(at20Jst.getTime() - 60 * 60 * 1000))).toEqual([]);
+    },
+  );
+
+  it('観戦者だけが未提出なら、観戦者への催促と、主催者への揃った知らせの両方を送る', () => {
     const jobs = planScheduleReminders({
       now: at20Jst,
       sessions: [adjusting],
-      participants,
-      availabilities: [submitted('u-gm'), submitted('u-pl1')],
+      participants: [
+        ...participants,
+        member('u-spectator', { participant_type: 'SPECTATOR' }),
+      ],
+      availabilities: participants.map((p) => submitted(p.user_id)),
+      users: [...users, dmUser('u-spectator', 'd-spectator')],
+      appBaseUrl: APP,
+    });
+    expect(jobs.map(({ key }) => key)).toEqual([
+      'availability_reminder:gs1:u-spectator:2026-12-09',
+      'confirm_reminder:gs1:u-gm:2026-12-09',
+    ]);
+  });
+
+  it('観戦者のほかに確定した参加者がいなければ、揃った知らせは送らない', () => {
+    const jobs = planScheduleReminders({
+      now: at20Jst,
+      sessions: [adjusting],
+      participants: [member('u-pl1', { participant_type: 'SPECTATOR' })],
+      availabilities: [submitted('u-pl1')],
       users,
       appBaseUrl: APP,
     });
-    expect(jobs).toHaveLength(1);
-    expect(jobs[0]).toMatchObject({
-      key: 'availability_reminder:gs1:u-pl2:2026-12-09',
-      target: { kind: 'dm', discordUserId: 'd-pl2' },
-    });
-    expect(jobs[0]?.message.content).toContain('スケジュール');
+    expect(jobs).toEqual([]);
   });
 
-  it('全員提出済みなら GM に日程確定のリマインドを送る', () => {
+  it(
+    '観戦者を除く全員が提出済みなら、GM と作成者のそれぞれに、GM が未定なら作成者に、日程確定のリマインドを送る',
+    {
+      meta: { criteria: ['sessions.schedule.confirm.ready-reminder-required'] },
+    },
+    () => {
+      const recipientsOf = (
+        managerIds: SessionRow['manager_ids'],
+        {
+          submissions = participants.map((p) => submitted(p.user_id)),
+          others = [],
+          schedulePhase = 'ADJUSTING',
+        }: {
+          submissions?: AvailabilityRow[];
+          others?: ParticipantRow[];
+          schedulePhase?: SessionRow['schedule_phase'];
+        } = {},
+      ) =>
+        planScheduleReminders({
+          now: at20Jst,
+          sessions: [
+            session({ schedule_phase: schedulePhase, manager_ids: managerIds }),
+          ],
+          participants: [...participants, ...others],
+          availabilities: submissions,
+          users,
+          appBaseUrl: APP,
+        })
+          .filter(({ message }) => message.content?.includes('揃いました'))
+          .map(({ target }) => target);
+      const dm = (discordUserId: string) => ({ kind: 'dm', discordUserId });
+
+      const keeperAndCreator = ['u-gm', 'u-pl1'];
+      expect(recipientsOf(keeperAndCreator)).toEqual([dm('d-gm'), dm('d-pl1')]);
+      expect(recipientsOf(['u-pl1'])).toEqual([dm('d-pl1')]);
+      expect(
+        recipientsOf(keeperAndCreator, { submissions: [submitted('u-gm')] }),
+      ).toEqual([]);
+
+      // 確定していない人と観戦者の未提出は、揃ったかどうかに数えない
+      for (const overrides of [
+        { participant_status: 'PENDING' },
+        { participant_status: 'WITHDRAWN' },
+        { participant_type: 'SPECTATOR' },
+      ] as const) {
+        expect(
+          recipientsOf(keeperAndCreator, {
+            others: [member('u-other', overrides)],
+          }),
+          JSON.stringify(overrides),
+        ).toEqual([dm('d-gm'), dm('d-pl1')]);
+      }
+      expect(
+        recipientsOf(keeperAndCreator, { schedulePhase: 'CONFIRMED' }),
+      ).toEqual([]);
+    },
+  );
+
+  it('全員提出済みで GM が作成者なら、日程確定のリマインドを1通だけ送る', () => {
     const jobs = planScheduleReminders({
       now: at20Jst,
       sessions: [adjusting],
@@ -242,13 +378,16 @@ describe('planScheduleReminders', () => {
     // 催促の時点の直前に終わった時間帯と、まだ終わっていない時間帯
     const JUST_ENDED = at20Jst.toISOString();
     const UPCOMING = '2026-12-09T11:30:00Z';
-    const keysOf = (availabilities: AvailabilityRow[]) =>
+    const keysOf = (
+      availabilities: AvailabilityRow[],
+      others: ParticipantRow[] = [],
+    ) =>
       planScheduleReminders({
         now: at20Jst,
         sessions: [rescheduled],
-        participants,
+        participants: [...participants, ...others],
         availabilities,
-        users,
+        users: [...users, dmUser('u-spectator', 'd-spectator')],
         appBaseUrl: APP,
       }).map(({ key }) => key);
 
@@ -265,15 +404,39 @@ describe('planScheduleReminders', () => {
             submitted('u-pl2', JUST_ENDED),
           ]),
         ).toEqual(['availability_reminder:gs1:u-pl2:2026-12-09']);
+        // 観戦者も同じ
+        expect(
+          keysOf(
+            [
+              ...participants.map((p) => submitted(p.user_id, UPCOMING)),
+              submitted('u-spectator'),
+            ],
+            [member('u-spectator', { participant_type: 'SPECTATOR' })],
+          ),
+        ).toEqual([
+          'availability_reminder:gs1:u-spectator:2026-12-09',
+          'confirm_reminder:gs1:u-gm:2026-12-09',
+        ]);
       },
     );
 
     it(
-      '全員がこれからの時間帯を提出しているときだけ、GM に揃ったことを知らせる',
-      { meta: { criteria: ['sessions.schedule.reschedule.reminder-ready'] } },
+      '観戦者を除く全員がこれからの時間帯を提出しているときだけ、GM に揃ったことを知らせる',
+      {
+        meta: {
+          criteria: ['sessions.schedule.reschedule.reminder-ready-required'],
+        },
+      },
       () => {
         const ready = participants.map((p) => submitted(p.user_id, UPCOMING));
         expect(keysOf(ready)).toEqual(['confirm_reminder:gs1:u-gm:2026-12-09']);
+        // 観戦者は、出した時間帯が過ぎていても待たない
+        expect(
+          keysOf(
+            [...ready, submitted('u-other')],
+            [member('u-other', { participant_type: 'SPECTATOR' })],
+          ),
+        ).toEqual(['confirm_reminder:gs1:u-gm:2026-12-09']);
         expect(keysOf([...ready.slice(1), submitted('u-gm')])).toEqual([
           'availability_reminder:gs1:u-gm:2026-12-09',
         ]);
@@ -281,39 +444,50 @@ describe('planScheduleReminders', () => {
     );
   });
 
-  it('DM 通知に同意していない人には提出リマインドを送らない', () => {
-    const jobs = planScheduleReminders({
-      now: at20Jst,
-      sessions: [adjusting],
-      participants: [...participants, member('u-optout')],
-      availabilities: [
-        submitted('u-gm'),
-        submitted('u-pl1'),
-        submitted('u-pl2'),
-      ],
-      users,
-      appBaseUrl: APP,
-    });
-    expect(jobs).toEqual([]);
-  });
+  it(
+    'DM 通知に同意していない人には提出リマインドを送らない',
+    { meta: { criteria: ['auth.dm.delivery-opt-in'] } },
+    () => {
+      const jobs = planScheduleReminders({
+        now: at20Jst,
+        sessions: [adjusting],
+        participants: [...participants, member('u-optout')],
+        availabilities: [
+          submitted('u-gm'),
+          submitted('u-pl1'),
+          submitted('u-pl2'),
+        ],
+        users,
+        appBaseUrl: APP,
+      });
+      expect(jobs).toEqual([]);
+    },
+  );
 
-  it('GM が DM 通知に同意していなければ日程確定のリマインドを送らない', () => {
-    const optoutGm = [
-      member('u-optout', { participant_type: 'KEEPER' }),
-      member('u-pl1'),
-    ];
-    const jobs = planScheduleReminders({
-      now: at20Jst,
-      sessions: [
-        session({ schedule_phase: 'ADJUSTING', keeper_id: 'u-optout' }),
-      ],
-      participants: optoutGm,
-      availabilities: optoutGm.map((p) => submitted(p.user_id)),
-      users,
-      appBaseUrl: APP,
-    });
-    expect(jobs).toEqual([]);
-  });
+  it(
+    'GM が DM 通知に同意していなければ日程確定のリマインドを送らない',
+    { meta: { criteria: ['auth.dm.delivery-opt-in'] } },
+    () => {
+      const optoutGm = [
+        member('u-optout', { participant_type: 'KEEPER' }),
+        member('u-pl1'),
+      ];
+      const jobs = planScheduleReminders({
+        now: at20Jst,
+        sessions: [
+          session({
+            schedule_phase: 'ADJUSTING',
+            manager_ids: ['u-optout'],
+          }),
+        ],
+        participants: optoutGm,
+        availabilities: optoutGm.map((p) => submitted(p.user_id)),
+        users,
+        appBaseUrl: APP,
+      });
+      expect(jobs).toEqual([]);
+    },
+  );
 
   it('20時台以外は送らない', () => {
     expect(

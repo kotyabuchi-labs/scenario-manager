@@ -12,7 +12,8 @@ const DEBOUNCE_MS = 300;
 /** 利用者を名前で探す。入力が止まるのを待って検索し、入力欄・候補・失敗の状態を持つ。 */
 export const useMemberSearch = () => {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<UserSummary[]>([]);
+  // 消してから、まだ検索の結果が出ていなければ null
+  const [results, setResults] = useState<UserSummary[] | null>(null);
   // いまの入力で検索し終えたか。候補が無いのが、一致する人がいないためかを見分ける
   const [isSearched, setIsSearched] = useState(false);
   const [failureMessage, setFailureMessage] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export const useMemberSearch = () => {
   }, []);
 
   const showResults = useCallback(
-    (users: UserSummary[], message: string | null) => {
+    (users: UserSummary[] | null, message: string | null) => {
       setResults(users);
       setFailureMessage(message);
     },
@@ -64,7 +65,7 @@ export const useMemberSearch = () => {
     latestQueryRef.current = '';
     setQuery('');
     setIsSearched(false);
-    showResults([], null);
+    showResults(null, null);
   }, [showResults]);
 
   /** 入力を変え、2文字以上なら検索を予約する。待っている検索は取り消す */
@@ -76,7 +77,7 @@ export const useMemberSearch = () => {
       setIsSearched(false);
 
       if (value.length < MIN_QUERY_LENGTH) {
-        showResults([], null);
+        showResults(null, null);
         return;
       }
       timerRef.current = setTimeout(() => search(value), DEBOUNCE_MS);
@@ -101,7 +102,7 @@ export const useMemberSearch = () => {
     query,
     results,
     /** 検索し終えて、一致する利用者がいなかったか */
-    hasNoMatch: isSearched && results.length === 0,
+    hasNoMatch: isSearched && results?.length === 0,
     failureMessage,
     isPending,
     changeQuery,

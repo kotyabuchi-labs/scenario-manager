@@ -1,7 +1,7 @@
 id: field.game_sessions.visibility
 kind: Field
 name: visibility
-description: "public.game_sessions.visibility。値: PUBLIC, FOLLOWERS_ONLY"
+description: "public.game_sessions.visibility。値: PUBLIC, FOLLOWERS_ONLY, LINK_ONLY"
 parentId: entity.game_sessions
 properties:
   dataType: Database['public']['Enums']['session_visibility']

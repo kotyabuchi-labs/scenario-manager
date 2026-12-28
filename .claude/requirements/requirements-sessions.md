@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: なし
+- 関連する計画: session-visibility（2df36e59）
 
 ## 1. 目的
 
@@ -17,7 +17,7 @@
 
 ## 2. 利用者と権限
 
-「主催者」はセッションの作成者と GM を指す。作成者と GM は別の利用者でありうる。「関係者」は主催者と、参加をやめていない参加者（申請中を含む）を指す。表は概要で、約束の正本は下の criteria。
+「主催者」はセッションの作成者と GM を指す（定義は [requirements-sessions-participation.md](requirements-sessions-participation.md) の ## 2）。作成者と GM は別の利用者でありうる。「関係者」は主催者と、参加をやめていない参加者（申請中を含む）を指す。表は概要で、約束の正本は下の criteria。
 
 | 公開範囲 | 見られる利用者 | 見られない利用者 |
 |---------|---------------|-----------------|
@@ -40,11 +40,11 @@
   statement: ログイン済みの利用者は、自分が作成者・GM・参加をやめていない参加者（申請中を含む）であるフォロワーのみのセッションを読み出せる
 - id: sessions.access.followers-only-others-denied
   kind: authorization
-  status: active
+  status: retired
   statement: ログイン済みの利用者が、自分が作成者でも GM でも、参加をやめていない参加者（申請中を含む）でもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.followers-only-withdrawn-denied
   kind: authorization
-  status: active
+  status: retired
   statement: フォロワーのみのセッションを辞退した参加者が、そのセッションの作成者でも GM でもなければ、そのセッションを読み出そうとすると1件も返らない
 - id: sessions.access.participants-follow-session
   kind: authorization
@@ -60,7 +60,7 @@
   statement: ログイン済みの利用者が、自分が読み出せないフォロワーのみのセッションに参加を申請しても拒否され、そのセッションを読み出せないままになる
 - id: sessions.access.followers-only-not-found
   kind: behavior
-  status: active
+  status: retired
   statement: 関係者でない利用者が、フォロワーのみのセッションの詳細・募集の詳細・履歴の詳細の URL を開くと、存在しない URL と同じ「見つからない」画面が表示され、セッションの名前や内容は表示されない
 - id: sessions.access.search-public-only
   kind: behavior
@@ -68,51 +68,60 @@
   statement: セッションの公開の検索結果には、閲覧者が関係者であっても、全体公開のセッションだけが出て、フォロワーのみのセッションは出ない
 - id: sessions.access.followers-can-view
   kind: authorization
-  status: planned
+  status: active
   statement: GM（GM が決まっていなければ作成者）をフォローしているログイン済みの利用者は、その人のフォロワーのみのセッションを読み出せる
 - id: sessions.access.followers-only-unrelated-denied
   kind: authorization
-  status: planned
+  status: active
   statement: ログイン済みの利用者が、関係者でも、GM（GM が決まっていなければ作成者）のフォロワーでもないフォロワーのみのセッションを読み出そうとすると、1件も返らない
+  conditions:
+    - id: unrelated
+      expectation: 関係者でも、GM や作成者のフォロワーでもない利用者には、1件も返らない
+    - id: creator-follower
+      expectation: GM がいるセッションは、作成者だけをフォローしている利用者にも、1件も返らない
 - id: sessions.access.followers-only-unrelated-not-found
   kind: behavior
-  status: planned
+  status: active
   statement: 関係者でもフォロワーでもない利用者が、フォロワーのみのセッションの詳細・募集の詳細・履歴の詳細の URL を開くと、存在しない URL と同じ「見つからない」画面が表示され、セッションの名前や内容は表示されない
 - id: sessions.access.followers-apply
   kind: authorization
-  status: planned
+  status: active
   statement: フォロワーのみのセッションに、GM（GM が決まっていなければ作成者）のフォロワーは参加を申請できる
 - id: sessions.access.unfollow-denied
   kind: authorization
-  status: planned
+  status: active
   statement: フォローをやめた利用者が、関係者でないフォロワーのみのセッションを読み出そうとすると、1件も返らない
 - id: sessions.access.link-only-open
   kind: authorization
-  status: planned
-  statement: URL を知っている人だけのセッションは、そのセッションの ID を指定すれば、未ログインの利用者も1件だけ読み出せる
+  status: active
+  statement: 完了していない、URL を知っている人だけのセッションは、そのセッションの ID を指定すれば、未ログインの利用者も1件だけ読み出せる
+- id: sessions.access.link-only-completed-denied
+  kind: authorization
+  status: active
+  statement: 関係者でない利用者（未ログインを含む）が、完了した URL を知っている人だけのセッションを、ID を指定して読み出しても1件も返らない
 - id: sessions.access.link-only-enumerate-denied
   kind: authorization
-  status: planned
+  status: active
   statement: 関係者でない利用者（未ログインを含む）が、ID を指定せずにセッション・参加者・リンクを読み出しても、URL を知っている人だけのセッションのものは1件も返らない
 - id: sessions.access.link-only-apply
   kind: authorization
-  status: planned
+  status: active
   statement: ログイン済みの利用者は、URL を知っている人だけのセッションの ID を指定して参加を申請できる
 - id: sessions.invite.not-organizer-denied
   kind: authorization
-  status: planned
+  status: active
   statement: 作成者でも GM でもない利用者が、招待を送る操作を実行すると「この操作を行う権限がありません」のエラーになり、通知は届かない
 - id: sessions.access.link-only-page
   kind: behavior
-  status: planned
-  statement: 未ログインの利用者が、URL を知っている人だけのセッションの募集の詳細の URL を開くと、全体公開の募集と同じ内容が表示される
+  status: active
+  statement: 未ログインの利用者が、URL を知っている人だけの募集中のセッションの募集の詳細の URL を開くと、全体公開の募集と同じ内容が表示される
 - id: sessions.access.link-only-unlisted
   kind: behavior
-  status: planned
+  status: active
   statement: URL を知っている人だけのセッションは、募集の一覧・シナリオの詳細・ほかの利用者のページのどれにも、関係者でない利用者には出ない
 - id: sessions.access.link-only-noindex
   kind: behavior
-  status: planned
+  status: active
   statement: URL を知っている人だけのセッションのページは、検索エンジンに載せないよう指定されている
 ```
 
@@ -143,50 +152,50 @@
 ```criteria
 - id: sessions.visibility.choices
   kind: behavior
-  status: planned
+  status: active
   statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、「フォロワーのみ」を選ぶと GM のフォロワーだけが見られること、「URLを知っている人だけ」を選ぶと募集の一覧や検索に出ないことが、保存や作成のボタンの近くか見え方の欄に表示される
 - id: sessions.visibility.default
   kind: behavior
-  status: planned
+  status: active
   statement: セッションの作成画面を開くと、公開範囲は「全体公開」が選ばれている
 - id: sessions.visibility.created
   kind: behavior
-  status: planned
+  status: active
   statement: 主催者が公開範囲を選んでセッションを作成すると、詳細の基本情報に選んだ公開範囲が表示される
 - id: sessions.visibility.changed
   kind: behavior
-  status: planned
+  status: active
   statement: 主催者が基本情報の編集で公開範囲を変えて保存すると、再読み込みしても変えた公開範囲が表示される
 - id: sessions.visibility.copy-link
   kind: behavior
-  status: planned
+  status: active
   statement: 主催者が URL を知っている人だけの募集中のセッションの詳細を開くと、募集の URL をコピーするボタンが表示され、押すと募集の詳細の URL がクリップボードに入り、コピーしたことが表示される
 ```
 
 ### 5.2 アプリの中で招待を送る
 
-招待は、募集の詳細を開ける通知を届けるだけで、参加は確定しない。受け取った人は、URL を受け取った人と同じく参加を申請する。申請を待たずに確定させるときは「参加者を追加」（`sessions.participation.add.*`）を使う。
+招待は、募集の詳細を開ける通知を届けるだけで、参加は確定しない。受け取った人は、URL を受け取った人と同じく参加を申請する。申請を待たずに確定させるときは「参加者を追加」（`sessions.participation.add.*`）を使う。GM に外された作成者は、GM がいる間は主催者ではないので、ほかの利用者と同じく招待できる。
 
 ```criteria
 - id: sessions.invite.entry
   kind: behavior
-  status: planned
+  status: active
   statement: URL を知っている人だけの募集中のセッションの詳細では、主催者に「招待を送る」が表示される
 - id: sessions.invite.following-first
   kind: behavior
-  status: planned
-  statement: 「招待を送る」のダイアログを開くと、検索する前は自分がフォローしている人が候補に並ぶ
+  status: active
+  statement: 「招待を送る」のダイアログを開くと、検索する前はフォロー中の人（`sessions.invite.candidates-following`）が候補に並ぶ
 - id: sessions.invite.search
   kind: behavior
-  status: planned
-  statement: 「招待を送る」のダイアログで、ユーザーIDか表示名の一部を2文字以上入れると、一致する利用者が候補に並ぶ
+  status: active
+  statement: 「招待を送る」のダイアログで2文字以上入れると、一致する利用者（`sessions.invite.search-match`）が候補に並ぶ
 - id: sessions.invite.status
   kind: behavior
-  status: planned
-  statement: 「招待を送る」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」、招待を送った利用者には「招待済み」が添えられ、どれも選べない
+  status: active
+  statement: 「招待を送る」の候補のうち、確定した参加者には「参加中」、申請中の利用者には「申請中」、招待を送った利用者には「招待済み」、参加者の一覧にいない主催者には「主催者」が添えられ、どれも選べない
 - id: sessions.invite.done
   kind: behavior
-  status: planned
+  status: active
   statement: 候補から1人以上を選んで送り、成功すると、ダイアログが閉じ、招待を送った人数が表示される
 ```
 
@@ -197,25 +206,33 @@
 ```criteria
 - id: sessions.invite.not-participation
   kind: invariant
-  status: planned
+  status: active
   statement: 主催者が招待を送っても、招待された利用者の参加は申請中にも確定にもならない（通知は `notifications.create.session-invited`）
 - id: sessions.invite.once
   kind: invariant
-  status: planned
+  status: active
   statement: 招待された通知が残っている間に同じ利用者をもう一度招待しても、招待の通知は増えない
 - id: sessions.invite.recruiting-link-only
   kind: invariant
-  status: planned
+  status: active
   statement: URL を知っている人だけの募集中のセッションでなければ、招待はサーバーが受け付けず、通知は届かない
+- id: sessions.invite.candidates-following
+  kind: invariant
+  status: active
+  statement: 主催者が招待の候補を読み出すと、その主催者がフォローしている人だけが返り、主催者がフォローしていないフォロワーは入らない
+- id: sessions.invite.search-match
+  kind: invariant
+  status: active
+  statement: 招待する利用者を2文字以上で検索すると、ユーザーIDか表示名の一部が一致する利用者だけが返る
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
 
 エラーの分類と基本の表示・復旧は [共通エラーハンドリング](requirements-common.md) に従う。
 
-限定公開のセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
+フォロワーのみのセッションについて、閲覧権限が無いことを確認できた場合は `sessions.access.followers-only-unrelated-not-found` に従う。権限の問い合わせ自体が失敗した場合は共通要件に従う。
 
-見られないセッションの表示は `sessions.access.followers-only-not-found`。
+見られないセッションの表示は `sessions.access.followers-only-unrelated-not-found`。
 
 ```criteria
 - id: sessions.access.viewer-check-error
@@ -228,8 +245,16 @@
   statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
 - id: sessions.invite.error
   kind: behavior
-  status: planned
+  status: active
   statement: 招待を送る操作に失敗すると、ダイアログは開いたまま、選んだ利用者を保ってエラーが表示される
+- id: sessions.invite.limit
+  kind: constraint
+  status: active
+  statement: 1回に招待できるのは50人までで、51人以上を選んで送ると「1回に招待できるのは50人までです」のエラーになり、招待は送られない
+- id: sessions.invite.limit-server
+  kind: constraint
+  status: active
+  statement: 画面を通さない呼び出しで、1回に51人以上へ招待を送ろうとしても、サーバーが受け付けない
 ```
 
 ## 8. 非機能要件
@@ -240,7 +265,8 @@
 
 ```decisions
 - id: sessions.decision.access-followers-members
-  status: accepted
+  status: superseded
+  supersededBy: sessions.decision.access-follower-of
   decision: フォローの仕組みができるまで、フォロワーのみのセッションは関係者（作成者・GM・参加をやめていない参加者。申請中を含む）だけに見せる
   reason: フォローの仕組みは別の機能として作る。それまでは関係者に限ることで、作成者が限定したつもりの募集を外に出さない。フォローの仕組みを作るときに sessions.access.followers-can-view を active にする
   rejected:
@@ -262,19 +288,29 @@
 - id: sessions.decision.invite-notice-only
   status: accepted
   decision: URL を知っている人だけの募集では、URL のコピーに加えて、アプリの中で利用者を選んで招待を送れる。招待は通知を届けるだけで、受け取った人は参加を申請し、主催者が承認する
-  reason: 2026-12-25 にユーザーが、アプリの中でも招待を送りたいと決めた。URL を受け取った人と同じ流れにすると、席と枠の決め方が1つで済む。承認を挟まずに確定させる手段は「参加者を追加」にある
+  reason: 2026-12-25 にユーザーが、アプリの中でも招待を送りたいと決めた。URL を受け取った人と同じ流れにすると、席と枠の決め方が1つで済む。承認を挟まずに確定させる手段は「参加者を追加」にある。招待したあとに公開範囲を狭めても、届いた通知のセッションの名前は残る。招待した時点で知らせた内容なので、さかのぼって隠さない
   rejected:
     - 招待した人は承認なしで参加できる: 招待が席の数より多いときの扱いと、承諾待ちの状態が増える
 - id: sessions.decision.invite-link-only-scope
   status: accepted
-  decision: 招待を送れるのは、URL を知っている人だけの募集中のセッションだけにする。同じ人には1つのセッションにつき1回だけ送れる
+  decision: 招待を送れるのは、URL を知っている人だけの募集中のセッションだけにする。同じ人には、招待の通知が残っている間はもう一度送れない
   reason: 全体公開とフォロワーのみの募集は一覧から見つけられる。何度も送れると、望まない人に通知が届き続ける
+- id: sessions.decision.invite-limit
+  status: accepted
+  decision: 1回に招待できる人数を50人までにする
+  reason: 1つの卓に誘う人数には十分で、画面を通さない呼び出しで大勢に通知を届けることを抑える。期間あたりの回数は、使われ方を見てから決めるので制限しない
 - id: sessions.decision.access-link-only-by-id
   status: accepted
   decision: URL を知っている人だけのセッションは、ID を指定した読み出しだけを DB で許し、条件での一覧の読み出しには返さない
   reason: 一覧の画面から外すだけでは、API を直接呼べばまとめて読み出せる
   rejected:
     - 画面の一覧から外すだけにする: URL を知らない人にも読める
+- id: sessions.decision.access-link-only-completed
+  status: accepted
+  decision: URL を知っている人だけのセッションは、完了したら、関係者（作成者・GM・参加者）だけが読み出せる
+  reason: 完了したセッションにはレビューを結び付けられ、誰でも読めるレビューの表からセッションの ID が分かる。ID を知っていることを、URL を受け取ったことの証拠にできなくなる
+  rejected:
+    - レビューの表からセッションの ID を読めなくする: レビューの画面が列をまとめて読んでいて、2回のリリースに分けないと本番のレビューが開けなくなる
 - id: sessions.decision.access-db-enforced
   status: accepted
   decision: 公開範囲は DB の読み出しの権限（行の単位）で守り、画面の側でも同じ条件で見つからないとして扱う。セッションに付く参加者とリンクも、セッションを読み出せる人にだけ返す（リンクはさらに、主催者と参加が確定した人に限る。sessions.decision.detail-links-members-only）。参加の申請も、セッションを読み出せる人だけができる

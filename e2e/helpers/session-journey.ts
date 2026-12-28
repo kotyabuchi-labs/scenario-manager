@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { isNil } from 'ramda';
 
 import { AvailabilityPage } from '../pages/availability-page';
 import { NotificationsPage } from '../pages/notifications-page';
@@ -39,13 +40,19 @@ export const publishRecruitment = async (
   {
     sessionName,
     scenario,
-  }: { sessionName: string; scenario: { id: string; name: string } },
+    visibility,
+  }: {
+    sessionName: string;
+    scenario: { id: string; name: string };
+    visibility?: string;
+  },
 ) => {
   const form = new SessionNewPage(gm);
   await form.goto();
   await form.fillMinimum(sessionName, '初心者歓迎の卓です。');
   await form.selectScenario(scenario);
   await form.additionalPlayersInput.fill('1');
+  if (!isNil(visibility)) await form.selectVisibility(visibility);
   await form.submit();
   await expect(new SessionDetailPage(gm).pageTitle).toHaveText(sessionName);
   return new URL(gm.url()).pathname.split('/').at(-1) ?? '';

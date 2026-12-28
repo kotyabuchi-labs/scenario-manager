@@ -46,7 +46,7 @@ const expectNoNotificationsExcept = async (
 /** 申請者の JWT で申請し、成功したことを確かめる。 */
 const requestApplication = async (
   { actors, session, journal }: Fixture,
-  participantType: 'PLAYER' | 'SPECTATOR' = 'PLAYER',
+  participantType: 'KEEPER' | 'PLAYER' | 'SPECTATOR' = 'PLAYER',
 ) => {
   const result = await withIntegrationRequest(
     actors.applicant,
@@ -61,7 +61,10 @@ const requestApplication = async (
 };
 
 /** 初めての申請。申請の行は Action が作るので、fixture の journal に予約してから記録する。 */
-const applyAsApplicant = async (fixture: Fixture) => {
+const applyAsApplicant = async (
+  fixture: Fixture,
+  participantType: 'KEEPER' | 'PLAYER' = 'PLAYER',
+) => {
   const { actors, session, journal } = fixture;
   const resource = {
     kind: 'session_participants',
@@ -69,7 +72,7 @@ const applyAsApplicant = async (fixture: Fixture) => {
     userId: actors.applicant.identity.appUserId,
   } as const;
   await journal.reserve(resource);
-  await requestApplication(fixture);
+  await requestApplication(fixture, participantType);
   await journal.record(resource);
 };
 
@@ -184,9 +187,10 @@ describe.sequential('参加の出来事の通知', () => {
         context,
         [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
-          await applyAsApplicant(fixture);
+          // 通知は枠によらず作る。1回目は GM、2回目は観戦の枠で申請する
+          await applyAsApplicant(fixture, 'KEEPER');
           await withdrawAs(fixture, 'applicant');
-          // 2回目は同じ行を PENDING に戻すだけなので、journal には記録し直さない。通知は枠によらず作る
+          // 2回目は同じ行を PENDING に戻すだけなので、journal には記録し直さない
           await requestApplication(fixture, 'SPECTATOR');
 
           // 申請中の辞退では通知を作らないので、2件とも参加申請の通知になる
@@ -321,7 +325,15 @@ describe.sequential('参加の出来事の通知', () => {
         [{ role: 'operator', actor: 'applicant' }],
         async (fixture, evidence) => {
           const { actors, session } = fixture;
-          const changed = await createIntegrationAdminClient()
+          const admin = createIntegrationAdminClient();
+          // GM の役割は参加者の行で決まるので、元の GM の役割も外して作成者だけを GM にする
+          const demoted = await admin
+            .from('session_participants')
+            .update({ participant_type: 'PLAYER' })
+            .eq('session_id', session.sessionId)
+            .eq('user_id', actors['keeper-only'].identity.appUserId);
+          expect(demoted.error).toBeNull();
+          const changed = await admin
             .from('game_sessions')
             .update({ keeper_id: actors['creator-only'].identity.appUserId })
             .eq('game_session_id', session.sessionId);

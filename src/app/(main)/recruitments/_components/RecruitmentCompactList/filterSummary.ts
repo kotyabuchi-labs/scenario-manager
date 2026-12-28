@@ -1,3 +1,5 @@
+import { FOLLOWING_LABEL } from '../RecruitmentFilters/activeFilters';
+
 import { PUBLIC_SEARCH_PHASES } from '@/app/(main)/sessions/publicSearchPhases';
 import { toPublicSearchParams } from '@/app/(main)/sessions/searchParams';
 import { SessionPhases } from '@/db/enum';
@@ -45,6 +47,7 @@ export const formatFilterSummary = (
   return [
     phases || '状態の選択なし',
     values.q,
+    values.following ? FOLLOWING_LABEL : '',
     systemNames,
     from + to,
     RECRUITMENT_SORT_LABELS[sort],

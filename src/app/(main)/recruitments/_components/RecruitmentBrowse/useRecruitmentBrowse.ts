@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
 import {
   buildApiQueryString,
@@ -39,14 +40,20 @@ export const useRecruitmentBrowse = (
       shallow: true,
     },
   );
+  // ログインした人の一覧の URL を未ログインで開いたときは、欄を出さない条件を外して見せる
+  const following = !isNil(viewerId) && queryParams.following;
   const values = {
     systems: queryParams.systems,
     phases: queryParams.phases,
     dateFrom: queryParams.dateFrom ?? '',
     dateTo: queryParams.dateTo ?? '',
+    following,
     q: queryParams.q,
   };
-  const query = buildApiQueryString(queryParams, queryParams.publicSort);
+  const query = buildApiQueryString(
+    { ...queryParams, following },
+    queryParams.publicSort,
+  );
   const { queryLengthErrorId, reportQueryLengthResult, clearQueryLengthError } =
     useSearchQueryLengthError(query);
   const {
@@ -99,6 +106,7 @@ export const useRecruitmentBrowse = (
       phases: values.phases,
       dateFrom: values.dateFrom || null,
       dateTo: values.dateTo || null,
+      following: values.following,
       q: values.q ?? '',
     };
     if (!prefetchSearch({ ...next, publicSort: queryParams.publicSort })) {
@@ -109,7 +117,7 @@ export const useRecruitmentBrowse = (
   };
 
   const handleSortChange = (publicSort: PublicSortOption) => {
-    if (!prefetchSearch({ ...queryParams, publicSort })) return;
+    if (!prefetchSearch({ ...queryParams, following, publicSort })) return;
     void setQueryParams({ publicSort });
   };
 

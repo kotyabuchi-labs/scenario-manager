@@ -602,5 +602,39 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:c3d28e4259d8536fa828dd19db0e92180a3f8948d87018fb53fe21fb2a935888",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookで、システムかタグの一覧を取得できないときにシナリオの一覧の代わりに出す知らせの「再試行」を押すと、ルーターのrefreshが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/scenarios/_components/ScenarioMasterError/ScenarioMasterError.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

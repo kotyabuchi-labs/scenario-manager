@@ -11,8 +11,10 @@ import { updateProfile } from './actions';
 import ErrorPage from './error';
 import ProfilePage, { metadata } from './page';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import { submitFromField } from '@/__tests__/helpers/submitFromField';
 import { logout } from '@/app/(auth)/logout/actions';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
@@ -56,8 +58,8 @@ const userRow: UserRow = {
   image: '/api/avatars/akane.webp',
   role: 'MODERATOR',
   lastloginAt: null,
-  createdAt: '2026-04-11T15:00:00',
-  updatedAt: '2026-04-11T15:00:00',
+  createdAt: '2026-04-11T15:00:00+00:00',
+  updatedAt: '2026-04-11T15:00:00+00:00',
 };
 
 type OpenOptions = {
@@ -578,15 +580,21 @@ describe('更新', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
+          'common.login-expired.prompt#profile',
+          'common.login-expired.restore#profile',
+          'common.login-expired.focus#profile',
+          'common.login-expired.discard#profile',
         ],
       },
     },
     async () => {
-      vi.mocked(updateProfile).mockResolvedValueOnce(
-        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-      );
+      window.localStorage.clear();
+      blurDisabledElements();
+      const expired = err({
+        reason: 'unauthenticated',
+        message: 'ログインが必要です',
+      } as const);
+      vi.mocked(updateProfile).mockResolvedValueOnce(expired);
       const user = await openPage();
       await user.clear(nickname());
       await user.type(nickname(), 'ゆず');
@@ -595,8 +603,10 @@ describe('更新', () => {
       expect(await screen.findByRole('dialog')).toHaveTextContent(
         'ログインが切れたため、プロフィールを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await waitFor(() => expect(save()).toHaveFocus());
       expect(nickname()).toHaveValue('ゆず');
 
       cleanup();
@@ -606,11 +616,22 @@ describe('更新', () => {
       ).toBeVisible();
       expect(nickname()).toHaveValue('ゆず');
       expect(status()).toHaveTextContent('未保存の変更があります');
+
+      // もう一度切れても、同じ画面のままログインし直して更新できれば、残した入力は消える
+      vi.mocked(updateProfile).mockResolvedValueOnce(expired);
+      submitFromField(nickname());
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(save()).toHaveFocus());
       vi.mocked(updateProfile).mockResolvedValueOnce(ok(undefined));
       await user.click(save());
       await waitFor(() =>
         expect(status()).toHaveTextContent('プロフィールを更新しました'),
       );
+      expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openPage();
+      expect(nickname()).toHaveValue('あかね');
     },
   );
 

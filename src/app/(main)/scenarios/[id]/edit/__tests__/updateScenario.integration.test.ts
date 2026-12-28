@@ -19,6 +19,7 @@ import {
   readScenarios,
   uploadCover,
 } from '@/__tests__/helpers/integrationScenario';
+import { becomeModerator } from '@/__tests__/helpers/scenarioDetailIntegration';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { ScenarioUpdateInput } from '../../../interface';
@@ -120,17 +121,6 @@ const prepare = async (
   if (!isNil(error)) throw new Error('シナリオを準備できませんでした');
 };
 
-const becomeModerator = async (
-  { actors }: ScenarioSearchIntegrationFixture,
-  actor: Exclude<Actor, 'anonymous'>,
-) => {
-  const { error } = await createIntegrationAdminClient()
-    .from('users')
-    .update({ role: 'MODERATOR' })
-    .eq('user_id', actors[actor].identity.appUserId);
-  if (!isNil(error)) throw new Error('運営にできませんでした');
-};
-
 const rowOf = async (scenarioId: string) => {
   const row = (await readScenarios()).find(
     ({ scenario_id }) => scenario_id === scenarioId,
@@ -141,9 +131,8 @@ const rowOf = async (scenarioId: string) => {
 
 const toKey = ({ key }: { key: string }) => key;
 
-/** DB の日時は UTC で、時差の表記が無い。 */
 const minutesSince = (timestamp: string) =>
-  Math.abs(Date.now() - Date.parse(`${timestamp}Z`)) / 60_000;
+  Math.abs(Date.now() - Date.parse(timestamp)) / 60_000;
 
 const DENIED = [
   {
@@ -173,7 +162,7 @@ describe.sequential('シナリオの編集', () => {
         async (fixture, evidence) => {
           const id = idOf(fixture, TARGET.name);
           const otherId = idOf(fixture, OTHER.name);
-          await prepare(id, { updated_at: '2026-01-01T00:00:00' });
+          await prepare(id, { updated_at: '2026-01-01T00:00:00+00:00' });
           const before = await rowOf(id);
           const other = await rowOf(otherId);
           const tagIds = ['推理', 'ホラー'].map(
@@ -278,6 +267,7 @@ describe.sequential('シナリオの編集', () => {
         [TARGET],
         async (fixture, evidence) => {
           const id = idOf(fixture, TARGET.name);
+          await prepare(id, { updated_at: '2026-01-01T00:00:00+00:00' });
           const before = await rowOf(id);
           expect(before.created_by_id).toBe(
             fixture.actors['creator-only'].identity.appUserId,
@@ -285,13 +275,15 @@ describe.sequential('シナリオの編集', () => {
           await becomeModerator(fixture, 'outsider');
 
           expect((await edit(fixture, 'outsider', id)).success).toBe(true);
-          expect(await rowOf(id)).toEqual(
+          const edited = await rowOf(id);
+          expect(edited).toEqual(
             expect.objectContaining({
               name: RENAMED.name,
               created_by_id: before.created_by_id,
               created_at: before.created_at,
             }),
           );
+          expect(minutesSince(edited.updated_at)).toBeLessThan(5);
 
           // 登録者が無いままだと所有を照合できず後始末で残るので、終わったら戻す。
           await prepare(id, { created_by_id: null });
@@ -561,6 +553,19 @@ describe.sequential('シナリオの編集', () => {
                 scenarioImageUrl,
               })
             ).success;
+
+          // ログインを確かめられなければ、誰の画像か分からないので、新しい画像も残す。
+          expect(
+            await edit(fixture, 'anonymous', id, {
+              scenarioImageUrl: failed.url,
+            }),
+          ).toMatchObject({
+            success: false,
+            error: { reason: 'unauthenticated' },
+          });
+          expect(keys()).toEqual(
+            [shared, first, second, failed].map(toKey).sort(),
+          );
 
           // 失敗したら、新しい画像だけを消し、今の画像は残す。
           expect(await save(failed.url, { tagIds: [ulid()] })).toBe(false);

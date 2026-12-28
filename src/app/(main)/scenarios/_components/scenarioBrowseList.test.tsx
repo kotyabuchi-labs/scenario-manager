@@ -1,12 +1,18 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthPopupListener } from '../../_components/MainLayoutContent/AuthPopupListener';
 import { setFavoriteForCurrentUserAction } from '../[id]/actions';
-import { createScenario, scenarios } from './ScenarioListPanel/fixtures';
+import {
+  createScenario,
+  guestCategoryCounts,
+  scenarios,
+} from './ScenarioListPanel/fixtures';
 
 import {
   cardNames,
   chooseSort,
+  filterPanel,
   searchBox,
   setupScenarioBrowse,
 } from '@/__tests__/helpers/scenarioBrowse';
@@ -14,11 +20,19 @@ import { ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 
-const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
+const { useAuth, routerPush, signInWithOAuth } = vi.hoisted(() => ({
+  useAuth: vi.fn(),
+  routerPush: vi.fn(),
+  signInWithOAuth: vi.fn(),
+}));
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
+  useRouter: () => ({ push: routerPush, refresh: vi.fn() }),
+}));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({ auth: { signInWithOAuth } }),
 }));
 vi.mock('../[id]/actions', () => ({
   setFavoriteForCurrentUserAction: vi.fn(),
@@ -38,6 +52,13 @@ const failedResponse = () => new Response(null, { status: 500 });
 
 const loadMoreButton = () =>
   screen.queryByRole('button', { name: 'もっと見る' });
+
+/** status の領域でいま知らせている文 */
+const announced = () =>
+  screen
+    .getAllByRole('status')
+    .map(({ textContent }) => textContent)
+    .filter((text) => text !== '');
 
 beforeEach(() => {
   useAuth.mockReturnValue({
@@ -164,6 +185,123 @@ describe('シナリオ一覧の表示', () => {
       expect(searching()).toHaveLength(0);
     },
   );
+
+  it(
+    '条件を変えて検索が終わると、フォーカスを動かさずに新しい総件数を status で知らせる。最初に開いたときは知らせない',
+    { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
+    async () => {
+      const { user, requests } = setupScenarioBrowse({
+        select: (query) =>
+          query.get('q') === '黄昏' ? manyScenarios : scenarios,
+      });
+      await waitFor(() => expect(cardNames()).toHaveLength(scenarios.length));
+      expect(announced()).toEqual([]);
+      // 領域ごと差し込むと読み上げられないので、条件を変える前からある領域の中身が変わることを確かめる
+      const region = within(
+        screen.getByRole('region', { name: 'シナリオ' }),
+      ).getByRole('status');
+
+      await user.type(searchBox(), '黄昏{Enter}');
+      await waitFor(() => expect(announced()).toEqual(['検索結果：45件']));
+      expect(region).toHaveTextContent('検索結果：45件');
+      expect(searchBox()).toHaveFocus();
+      // 読み進めたときに、同じ件数を2回読ませない
+      expect(screen.getAllByText('検索結果：45件')).toHaveLength(1);
+
+      await user.clear(searchBox());
+      await user.type(searchBox(), '海{Enter}');
+      await waitFor(() => expect(announced()).toEqual(['検索結果：6件']));
+
+      // 取得済みの条件に変えて、件数が同じでも知らせ直す
+      const [before] = region.children;
+      const requestCount = requests().length;
+      await user.clear(searchBox());
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(region.children[0]).not.toBe(before));
+      expect(announced()).toEqual(['検索結果：6件']);
+      expect(requests()).toHaveLength(requestCount);
+    },
+  );
+
+  it(
+    '詳細を開いて左に縮めた一覧でも、条件を変えて検索が終わると新しい総件数を status で知らせる',
+    { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
+    async () => {
+      const { user } = setupScenarioBrowse({
+        isDetailOpen: true,
+        searchParams: '?tags=horror',
+        select: (query) => (query.has('tags') ? scenarios : manyScenarios),
+      });
+      await screen.findByText('検索結果：6件');
+      expect(announced()).toEqual([]);
+
+      await user.click(
+        screen.getByRole('button', { name: /^条件「.*」を外す$/ }),
+      );
+      await waitFor(() => expect(announced()).toEqual(['検索結果：45件']));
+    },
+  );
+
+  it(
+    '絞り込みのシートで条件を変えたときは、シートの中の status で新しい総件数を知らせる',
+    { meta: { criteria: ['scenarios.browse.a11y.result-count'] } },
+    async () => {
+      const { user } = setupScenarioBrowse({
+        select: (query) => (query.has('systems') ? manyScenarios : scenarios),
+      });
+      await screen.findByText('検索結果：6件');
+      await user.click(screen.getByRole('button', { name: '絞り込み' }));
+      const sheet = within(
+        await screen.findByRole('dialog', { name: '絞り込み' }),
+      );
+      const region = sheet.getByRole('status');
+      expect(region).toBeEmptyDOMElement();
+
+      await user.click(
+        sheet.getByRole('checkbox', { name: /^エモクロアTRPG（/ }),
+      );
+      await waitFor(() => expect(region).toHaveTextContent('検索結果：45件'));
+      expect(screen.getAllByText('検索結果：45件')).toHaveLength(1);
+
+      await user.click(sheet.getByRole('button', { name: '45件を表示' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(announced()).toEqual([]);
+      expect(screen.getByText('検索結果：45件')).toBeVisible();
+    },
+  );
+
+  it('「もっと見る」に失敗してやり直しても、条件が同じなら件数を知らせ直さない', async () => {
+    const { user, fetcher } = setupScenarioBrowse({
+      select: () => manyScenarios,
+    });
+    await screen.findByText('検索結果：45件');
+    await user.type(searchBox(), '海{Enter}');
+    await waitFor(() => expect(announced()).toEqual(['検索結果：45件']));
+    const text = screen.getByText('検索結果：45件');
+
+    fetcher.mockResolvedValueOnce(failedResponse());
+    await user.click(screen.getByRole('button', { name: 'もっと見る' }));
+    const alert = within(await screen.findByRole('alert'));
+    expect(text).toBeInTheDocument();
+    await user.click(alert.getByRole('button', { name: '再試行' }));
+    await waitFor(() => expect(cardNames()).toHaveLength(40));
+    expect(screen.getByText('検索結果：45件')).toBe(text);
+  });
+
+  it('条件を変えた検索に失敗したら、前の条件の件数を知らせない', async () => {
+    const { user, fetcher } = setupScenarioBrowse();
+    await screen.findByText('検索結果：6件');
+
+    fetcher.mockResolvedValueOnce(failedResponse());
+    await user.type(searchBox(), '海{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      FETCH_ERROR_MESSAGE,
+    );
+    expect(announced()).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: '再試行' }));
+    await waitFor(() => expect(announced()).toEqual(['検索結果：6件']));
+  });
 
   it(
     '0件だと見つからないことと2つのボタンを出し、「条件をリセット」で条件なしの一覧に戻る',
@@ -445,7 +583,7 @@ describe('シナリオの取得の失敗', () => {
     {
       meta: {
         criteria: [
-          'scenarios.browse.validation.query-too-long',
+          'scenarios.browse.validation.query-too-long#wide-list',
           'scenarios.browse.a11y.query-too-long-alert',
         ],
       },
@@ -478,6 +616,69 @@ describe('シナリオの取得の失敗', () => {
       await waitFor(() =>
         expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
       );
+
+      // 左の絞り込みで条件を足して超えたときも、同じように知らせる
+      await waitFor(() => expect(cardNames()).toHaveLength(scenarios.length));
+      fetcher.mockClear();
+      onUrlUpdate.mockClear();
+      await user.click(
+        filterPanel().getByRole('checkbox', {
+          name: 'エモクロアTRPG（指定なし）',
+        }),
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        '検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。',
+      );
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(onUrlUpdate).not.toHaveBeenCalled();
+      expect(cardNames()).toHaveLength(scenarios.length);
+      expect(searchBox()).toHaveValue(`${'a'.repeat(7998)} `);
+    },
+  );
+
+  it(
+    '縮めた一覧の絞り込みで条件が長すぎると検索せず、ダイアログの中で知らせて、それまでの結果と選んだ条件を残す',
+    {
+      meta: {
+        criteria: ['scenarios.browse.validation.query-too-long#compact-filter'],
+      },
+    },
+    async () => {
+      // 「q=」と合わせてちょうど 8000 文字
+      const { user, fetcher, onUrlUpdate } = setupScenarioBrowse({
+        isDetailOpen: true,
+        searchParams: `?q=${'a'.repeat(7998)}`,
+      });
+      const rowNames = () =>
+        screen
+          .getAllByRole('link')
+          .filter((link) => link.hasAttribute('data-scenario-id'))
+          .map(({ textContent }) => textContent);
+      await waitFor(() => expect(rowNames()).toHaveLength(6));
+      const shownRows = rowNames();
+      fetcher.mockClear();
+
+      await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
+      const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+      await user.click(
+        within(dialog).getByRole('checkbox', {
+          name: 'エモクロアTRPG（指定なし）',
+        }),
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: 'この条件で表示' }),
+      );
+
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(
+        '検索条件が多すぎます。条件をいくつか外してから、もう一度お試しください。',
+      );
+      expect(dialog).toBeVisible();
+      expect(
+        within(dialog).getByRole('checkbox', { name: /^エモクロアTRPG（/ }),
+      ).toBeChecked();
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(onUrlUpdate).not.toHaveBeenCalled();
+      expect(rowNames()).toEqual(shownRows);
     },
   );
 });
@@ -521,7 +722,7 @@ describe('一覧のカードのお気に入り', () => {
     {
       meta: {
         criteria: [
-          'scenarios.browse.favorite.card-toggle',
+          'scenarios.browse.favorite.card-toggle#add',
           'scenarios.browse.favorite.other-lists-follow',
         ],
       },
@@ -556,6 +757,82 @@ describe('一覧のカードのお気に入り', () => {
       await user.type(searchBox(), '{Enter}');
       await waitFor(() => expect(cardNames()[0]).toBe('海辺のあいまいな約束'));
       expect(await favoriteButton()).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
+});
+
+describe('一覧からのログイン', () => {
+  it(
+    '分類やカードのお気に入りの案内からログインすると、押す前の条件と並び順の一覧に戻る',
+    {
+      meta: {
+        criteria: [
+          'auth.return.original-page#scenarios-prompt',
+          'scenarios.browse.access.login-returns-to-list',
+        ],
+      },
+    },
+    async () => {
+      useAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
+        isNewUser: false,
+      });
+      signInWithOAuth.mockResolvedValue({
+        data: { url: 'https://discord.test/login' },
+        error: null,
+      });
+      vi.stubGlobal('open', () => ({ closed: false, close: () => {} }));
+      const entries = [
+        () => filterPanel().getByRole('radio', { name: /^お気に入り/ }),
+        () =>
+          screen.getByRole('button', {
+            name: '「海辺のあいまいな約束」をお気に入り',
+          }),
+      ];
+
+      for (const entry of entries) {
+        routerPush.mockClear();
+        window.history.replaceState(null, '', '/scenarios?q=海');
+        const { user, unmount } = setupScenarioBrowse({
+          useBrowserHistory: true,
+          categoryCounts: guestCategoryCounts,
+          beside: <AuthPopupListener />,
+        });
+        await screen.findByRole('button', {
+          name: '「海辺のあいまいな約束」をお気に入り',
+        });
+        // 開いたあとに変えた並び順も、戻り先に含める
+        await chooseSort(user, '短時間順');
+        await waitFor(() =>
+          expect(window.location.search).toContain('sort=playtime_asc'),
+        );
+
+        await user.click(entry());
+        await user.click(
+          await screen.findByRole('button', { name: 'Discordで続ける' }),
+        );
+        await screen.findByRole('dialog', { name: 'Discordでログイン中' });
+        const channel = new BroadcastChannel('auth');
+        channel.postMessage({
+          type: 'success',
+          redirectTo: '/home',
+          isNewUser: false,
+        });
+        channel.close();
+
+        await waitFor(() => expect(routerPush).toHaveBeenCalledOnce());
+        const returned = new URL(
+          routerPush.mock.lastCall?.[0],
+          window.location.origin,
+        );
+        expect(returned.pathname).toBe('/scenarios');
+        expect(Object.fromEntries(returned.searchParams)).toEqual({
+          q: '海',
+          sort: 'playtime_asc',
+        });
+        unmount();
+      }
     },
   );
 });

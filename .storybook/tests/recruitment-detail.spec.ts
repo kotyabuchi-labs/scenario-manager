@@ -54,11 +54,10 @@ for (const { width, height, opensSheet } of [
           exact: true,
         });
         await expect(card.getByText('募集中', { exact: true })).toBeVisible();
-        // 人の欄は GM ではなく作成者を出す（「作成者」は読み上げ専用の文字）。
+        // 人の欄は GM を出す（「GM」は読み上げ専用の文字）。
         await expect(
-          card.getByText('作成者 しおり', { exact: true }),
+          card.getByText('GM しおり', { exact: true }),
         ).toBeVisible();
-        await expect(card.getByText('GM', { exact: true })).toHaveCount(0);
         await expect(card).toContainText('3〜4時間');
         await expect(card).toContainText('残り1席');
         await expect(detailLink).toHaveAttribute('href', /^\/recruitments\//);

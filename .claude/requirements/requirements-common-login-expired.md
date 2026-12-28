@@ -33,6 +33,7 @@
 | セッションの取り消し | セッションを取り消せませんでした | 理由 |
 | セッションの完了 | セッションを完了にできませんでした | すべての入力 |
 | セッションへの参加者の追加 | 参加者を追加できませんでした | 選んだ利用者・参加の枠 |
+| セッションへの招待 | 招待を送れませんでした | 選んだ利用者 |
 | セッションの参加者を外す | 参加者を外せませんでした | 本人へのメッセージ |
 | 日程の再調整 | 日程の再調整を始められませんでした | 遊んだ日の選択と、参加者へのメッセージ |
 | 参加申請の一括拒否 | 承認待ちの申請を拒否できませんでした | 理由 |
@@ -74,14 +75,87 @@
   kind: behavior
   status: active
   statement: 3章の表のフォームを送信したときにログインが切れていると、画面の上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えたログインの案内が開き、案内を閉じても入力は画面に残っている
+  conditions:
+    - id: session-new
+      expectation: セッションの作成で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: scenario-new
+      expectation: シナリオの登録で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: scenario-edit
+      expectation: シナリオの編集で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: review-post
+      expectation: シナリオのレビューの投稿で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: review-edit
+      expectation: シナリオのレビューの編集で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: recruitment-apply
+      expectation: 募集の詳細の参加申請で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: session-detail
+      expectation: セッションの詳細から開くどのフォームでも、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: bulk-reject
+      expectation: 参加申請の一括拒否で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: schedule-submit
+      expectation: スケジュールの提出で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: schedule-confirm
+      expectation: 日程の確定で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: profile
+      expectation: プロフィールの編集で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: feedback-post
+      expectation: フィードバックの投稿で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: feedback-edit
+      expectation: フィードバックの編集で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: feedback-comment
+      expectation: フィードバックのコメントで、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
+    - id: feedback-admin
+      expectation: フィードバックの管理者設定で、上部の失敗の知らせの代わりに、できなかったことと入力が残っていることを添えた案内が開き、閉じても入力が残っている
 - id: common.login-expired.action-prompt
   kind: behavior
   status: active
   statement: 3章の表のボタンの操作をしたときにログインが切れていると、画面の上部の失敗の知らせの代わりに、できなかったことを添えたログインの案内が開き、ボタンや一覧は押す前の表示に戻る
+  conditions:
+    - id: preference
+      expectation: シナリオのお気に入りとプレイ済みで、上部の失敗の知らせの代わりに、できなかったことを添えた案内が開き、ボタンが押す前の表示に戻る
+    - id: review-delete
+      expectation: シナリオのレビューの削除で、上部の失敗の知らせの代わりに、できなかったことを添えた案内が開き、消したレビューが一覧に戻る
+    - id: vote
+      expectation: フィードバックへの投票で、上部の失敗の知らせの代わりに、できなかったことを添えた案内が開き、ボタンが押す前の表示に戻る
+    - id: notification-read
+      expectation: 通知の画面とベルのパネルで既読にしたとき、上部の失敗の知らせの代わりに、できなかったことを添えた案内が開き、未読の表示と件数が押す前に戻る
+    - id: character-sheet-request
+      expectation: キャラシの登録を促す操作で、上部の失敗の知らせの代わりに、できなかったことを添えた案内が開き、ボタンがもう一度押せる表示に戻る
 - id: common.login-expired.restore
   kind: behavior
   status: active
   statement: 3章の表のフォームをログインが切れていて送信できなかった利用者が、ログインし直して同じフォームを開くと、送信したときの入力が戻り、戻したことが表示される
+  conditions:
+    - id: session-new
+      expectation: セッションの作成で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: scenario-new
+      expectation: シナリオの登録で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: scenario-edit
+      expectation: シナリオの編集で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: review-post
+      expectation: シナリオのレビューの投稿で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: review-edit
+      expectation: シナリオのレビューの編集で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: recruitment-apply
+      expectation: 募集の詳細の参加申請で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: session-detail
+      expectation: セッションの詳細から開くどのフォームでも、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: bulk-reject
+      expectation: 参加申請の一括拒否で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: schedule-submit
+      expectation: スケジュールの提出で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: schedule-confirm
+      expectation: 日程の確定で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: profile
+      expectation: プロフィールの編集で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: feedback-post
+      expectation: フィードバックの投稿で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: feedback-edit
+      expectation: フィードバックの編集で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: feedback-comment
+      expectation: フィードバックのコメントで、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
+    - id: feedback-admin
+      expectation: フィードバックの管理者設定で、ログインし直して開くと、送信したときの入力が戻り、戻したことが表示される
 - id: common.login-expired.return-to-form
   kind: behavior
   status: active
@@ -90,6 +164,15 @@
   kind: behavior
   status: active
   statement: 残した入力で画像やフィードバックの対象の要素を選んでいた場合、入力が戻ったときに、もう一度選ぶよう案内される
+  conditions:
+    - id: feedback-image
+      expectation: フィードバックの投稿で画像を付けていたとき、画像と要素をもう一度付けるよう案内される
+    - id: feedback-element
+      expectation: フィードバックの投稿で画像を付けずに対象の要素だけを選んでいたときも、画像と要素をもう一度付けるよう案内される
+    - id: scenario-image
+      expectation: シナリオの登録で画像を選んでいたとき、画像をもう一度選ぶよう案内される
+    - id: scenario-edit-image
+      expectation: シナリオの編集で新しい画像を選んでいたとき、画像をもう一度選ぶよう案内される
 - id: common.login-expired.changed-note
   kind: behavior
   status: active
@@ -102,6 +185,39 @@
   kind: behavior
   status: active
   statement: 3章の表のフォームで開いたログインの案内を閉じると、フォーカスは、そのフォームをもう一度送信するボタンか、フォームを開くボタンに移る
+  conditions:
+    - id: session-new
+      expectation: セッションの作成で、もう一度送信するボタンに移る
+    - id: scenario-new
+      expectation: シナリオの登録で、もう一度送信するボタンに移る
+    - id: scenario-edit
+      expectation: シナリオの編集で、もう一度送信するボタンに移る
+    - id: review-post
+      expectation: シナリオのレビューの投稿で、もう一度送信するボタンに移る
+    - id: review-edit
+      expectation: シナリオのレビューの編集で、もう一度送信するボタンに移る
+    - id: recruitment-apply
+      expectation: 募集の詳細の参加申請で、もう一度送信するボタンに移る
+    - id: session-detail
+      expectation: セッションの詳細から開く、リンクの追加と編集を除くどのフォームでも、もう一度送信するボタンに移る
+    - id: session-link
+      expectation: セッションのリンクの追加と編集で、もう一度送信するボタンに移る
+    - id: bulk-reject
+      expectation: 参加申請の一括拒否で、フォームを開くボタンに移る
+    - id: schedule-submit
+      expectation: スケジュールの提出で、もう一度送信するボタンに移る
+    - id: schedule-confirm
+      expectation: 日程の確定で、もう一度送信するボタンに移る
+    - id: profile
+      expectation: プロフィールの編集で、もう一度送信するボタンに移る
+    - id: feedback-post
+      expectation: フィードバックの投稿で、もう一度送信するボタンに移る
+    - id: feedback-edit
+      expectation: フィードバックの編集で、もう一度送信するボタンに移る
+    - id: feedback-comment
+      expectation: フィードバックのコメントで、もう一度送信するボタンに移る
+    - id: feedback-admin
+      expectation: フィードバックの管理者設定で、もう一度送信するボタンに移る
 - id: common.login-expired.owner-only
   kind: behavior
   status: active
@@ -114,6 +230,39 @@
   kind: behavior
   status: active
   statement: 送信し直して成功するかログアウトすると、残した入力はブラウザーから消え、次にフォームを開いても戻らない
+  conditions:
+    - id: logout
+      expectation: ログアウトすると、残した入力が消え、次にフォームを開いても戻らない
+    - id: session-new
+      expectation: セッションの作成で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: scenario-new
+      expectation: シナリオの登録で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: scenario-edit
+      expectation: シナリオの編集で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: review-post
+      expectation: シナリオのレビューの投稿で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: review-edit
+      expectation: シナリオのレビューの編集で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: recruitment-apply
+      expectation: 募集の詳細の参加申請で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: session-detail
+      expectation: セッションの詳細から開くどのフォームでも、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: bulk-reject
+      expectation: 参加申請の一括拒否で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: schedule-submit
+      expectation: スケジュールの提出で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: schedule-confirm
+      expectation: 日程の確定で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: profile
+      expectation: プロフィールの編集で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: feedback-post
+      expectation: フィードバックの投稿で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: feedback-edit
+      expectation: フィードバックの編集で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: feedback-comment
+      expectation: フィードバックのコメントで、送信し直して成功すると、残した入力が消え、次に開いても戻らない
+    - id: feedback-admin
+      expectation: フィードバックの管理者設定で、送信し直して成功すると、残した入力が消え、次に開いても戻らない
 ```
 
 ## 6. 業務ルールと不変条件

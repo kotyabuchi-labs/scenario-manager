@@ -8,6 +8,7 @@ import {
   sessionNotice,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { Database } from '@/db/types';
 import type { CreateSessionRpcArgs } from '../new/adapter';
@@ -91,13 +92,17 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
         async (fixture, evidence) => {
           const creator = fixture.actors['creator-only'].identity.appUserId;
           const player = fixture.actors['confirmed-player'].identity.appUserId;
-          const result = await callRpc(
-            fixture.actors['creator-only'],
-            rpcArguments(fixture, [
+          const result = await callRpc(fixture.actors['creator-only'], {
+            ...rpcArguments(fixture, [
               { userId: player, participantType: 'PLAYER' },
             ]),
-          );
+            p_scheduled_at: '2027-01-10T11:00:00.000Z',
+          });
           expect(result.error).toBeNull();
+          // DB に入れて読み直しても、日本時間の同じ時刻になる。
+          expect(
+            toSessionSchedule([], result.data?.[0]?.scheduled_at ?? null),
+          ).toMatchObject([{ date: '2027-01-10', startTime: '20:00' }]);
           expect(result.data).toEqual([
             expect.objectContaining({
               game_session_id: fixture.session.sessionId,
@@ -217,7 +222,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
   );
 
   test(
-    '作成者がプレイヤーのとき、GM として招待した人の並びで最初の人がセッションの GM になり、主催者の操作ができる',
+    '作成者がプレイヤーのとき、GM として招待した人の並びで最初の人がセッションの GM になり、招待した GM の全員が主催者の操作をできる',
     {
       meta: {
         ledger: {
@@ -264,7 +269,7 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
               participant_status: 'CONFIRMED',
             });
 
-          // 主催者だけができる更新は、GM になった人には通り、2人目には通らない
+          // 主催者だけができる更新は、2人目の GM にも通る
           const updateAs = async (kind: 'keeper-only' | 'confirmed-player') =>
             (
               await actors[kind].client
@@ -273,10 +278,10 @@ describe.sequential('セッション作成RPCの利用者JWTと原子性', () =>
                 .eq('game_session_id', session.sessionId)
                 .select('session_description')
             ).data;
-          expect(await updateAs('keeper-only')).toEqual([
-            { session_description: 'keeper-only が更新' },
-          ]);
-          expect(await updateAs('confirmed-player')).toEqual([]);
+          for (const kind of ['keeper-only', 'confirmed-player'] as const)
+            expect(await updateAs(kind)).toEqual([
+              { session_description: `${kind} が更新` },
+            ]);
           completeIntegrationCheck(evidence, TARGET, 'persist');
         },
         { session: 'reserve-for-rpc-with-keeper' },

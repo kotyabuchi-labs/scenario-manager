@@ -1,0 +1,288 @@
+[
+  {
+    "target": "surface:81c2cc5cfc075976b9caba03a7f32d5ade89f9a5db3299e041fc2e2efd58a44b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、「フォロワー」のボタンをキーボードで押すと、フォロワーの一覧が開く。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeople.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9d2b21d98faa93366c231f0924a27958feae2043c514f48958506af1e1e7dbc0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、「フォロー中」のボタンを押すと、フォロー中の一覧が開く。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeople.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:559e579c6b523c171f19de8c15df249b05b4c6110623eb3a6b1253e59f3a7f2d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、フォロワーの一覧を Esc で閉じると、押した「フォロワー」のボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:be93e8d6a1d0fe68529cc8c65101b9e4fd9778eb1343d0dce0be74352ff56e95",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、一覧の名前はその人の利用者のページ（/users/<ID>）へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPersonRow.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5c599920c3c7e229d9df39cb62e6543bda172d8e17ff5a019da6a915dc95f358",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、フォロワーから外す確認を Esc でやめると、確認だけが閉じ、フォロワーの一覧は開いたまま残る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fe6f88bc564eebaf9e4d7d903e95955888e53b80c11488e29af739141cff8b8f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、フォロワーから外す確認の「キャンセル」を押すと、確認だけが閉じ、その人のメニューのボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1c94a3131e62085f5d5a9f0dacd4714c0ee86822125e61be0ea845a5e7febc37",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、確認の「外す」を押すと確認が閉じ、フォロワーの一覧は開いたまま残る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:457db503f386ac8b9ee82aafe544778e9af1935c77502119fb91b008cc80137f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの本人のページStoryで、フォロワーを外して確認が閉じると、フォーカスは一覧の「閉じる」に移る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:77ee4f86da159ad79b10814ecafd3387d4d11a3dc884dfaee400fa82ca1b2773",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフォローの一覧を読み込めない本人のページStoryで、フォロワーの一覧に読み込めなかったことと「再試行」が出て、押したあとも失敗の表示が残る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleList.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "own-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:de110c9e8b60fee96db97f54f3634307219365a07a01e8d9ffe66c0a14998723",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフォロー中の主催者のページStoryで、「フォロー中」のボタンをキーボードで押すと「フォローする」に変わり、フォーカスはボタンに残る。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/app/(main)/users/[id]/_components/FollowButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "followed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:266d06ec3c2f5b8e654357f2fc208577fd34ae65c74b751343f42a516a3e020e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフォロー中の主催者のページStoryで、「フォロワーのみ」の印が付いた募集のカードが募集の詳細（/recruitments/<ID>）へのリンクになっている。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/user-follow.spec.ts",
+          "src/components/blocks/SessionCard/SessionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "followed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

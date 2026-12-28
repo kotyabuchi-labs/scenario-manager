@@ -173,7 +173,7 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "作成者・GM・確定した PL が検索しても、全体公開のセッションだけを返し、自分が関わるフォロワーのみのセッションを返さない。総件数にも含めない。",
+        "expectation": "作成者・GM・確定した PL が検索しても、全体公開のセッションだけを返し、自分が関わるフォロワーのみのセッションを返さない。総件数にも含めない。「フォロー中の主催者」に絞ったときだけ、フォローしている人が主催する募集中のうち、全体公開とフォロワーのみのものを返す。未ログインで絞ると 401 を返す。",
         "basis": [
           ".claude/requirements/requirements-sessions.md",
           "src/app/(main)/sessions/__tests__/sessionAccess.integration.test.ts",
@@ -213,6 +213,18 @@
               {
                 "role": "operator",
                 "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
               }
             ]
           }

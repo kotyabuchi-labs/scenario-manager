@@ -142,6 +142,10 @@
       "reason": "所有fixtureと実利用者JWTで、中止Actionの保存・権限・入力の拒否と、拒否時のセッションと参加行の保持を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWTで、作成者と複数の GM のうち誰が主催者かと、外された作成者・2人目以降の GM ができる操作を検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、参加者を外せる人と状態、席・GM・通知のそろい方、申請し直し、表への直接の書き込みの拒否を検証する。"
     },
@@ -179,7 +183,7 @@
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
-      "reason": "シナリオ検索の専用fixtureと5つの立場のJWT・匿名で、主催者だけの値と、主催者と本人だけの値を返す関数の読み出しの範囲を検証する。"
+      "reason": "シナリオ検索の専用fixtureと5つの立場のJWT・匿名で、主催者だけの値、主催者と本人だけの値、申請中の参加の行の読み出しの範囲を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/updateSessionPhase.integration.test.ts",
@@ -216,6 +220,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/rpc.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで日程確定RPCの認可と原子性を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/invite/__tests__/invite.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、URL を知っている人だけの募集へ招待できる人と状態、招待の通知が1件に保たれること、参加が変わらないことを検証する。"
     },
     {
       "path": "src/app/(main)/sessions/__tests__/calendar.integration.test.ts",
@@ -266,6 +274,10 @@
       "reason": "所有fixtureと実利用者JWTで、投稿・要素・画像をまとめて保存する作成Actionの保存・失敗時の後始末・入力の拒否と、運営だけが使う項目を利用者が決められないことを検証する。"
     },
     {
+      "path": "src/app/(main)/users/[id]/__tests__/follow.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、フォローする・やめる・フォロワーを外すActionの保存と一覧の並び、未ログイン・なり代わり・重複・自分自身へのフォローの拒否、フォローしていることが本人たちのほかに読めないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/users/[id]/__tests__/userDetail.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、利用者のページの遊んだセッション・回数・募集・レビューの範囲と並び順と上限を、見る人ごとに検証する。"
     },
@@ -291,6 +303,18 @@
     }
   ],
   "mockedFiles": [
+    {
+      "path": "src/app/(main)/sessions/new/__tests__/adapter.unit.test.ts",
+      "reason": "Supabaseのクライアントを作成の関数の引数を記録するmockに差し替え、入力した日時を日本時間として保存することを検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/sessionSchedule.unit.test.ts",
+      "reason": "実クライアントのfetchを固定応答に差し替え、関連セッションの日程を日本時間に直すことを検証する。実DBには接続しない。"
+    },
+    {
+      "path": "src/app/(main)/recruitments/recruitmentCardOrganizer.test.tsx",
+      "reason": "Supabaseのクライアントを固定の行を返すmockに差し替え、募集の検索の結果からカードに出す主催の名前を検証する。"
+    },
     {
       "path": "src/app/(main)/sessions/memberSearch/__tests__/actions.test.ts",
       "reason": "利用者の検索のActionの問い合わせの組み立てと、利用者の確認・DBの失敗の返し方を検証し、Supabaseクライアントはmockする。"
@@ -418,6 +442,10 @@
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/reviewActions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにレビューの保存の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/users/[id]/follow/__tests__/actions.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにフォローの保存の失敗を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/managerActionsFailure.test.ts",

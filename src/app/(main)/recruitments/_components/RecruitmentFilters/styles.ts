@@ -35,7 +35,7 @@ export const legend = css({
   fontWeight: 'semibold',
 });
 
-export const phaseOption = cva({
+export const checkOption = cva({
   base: {
     minH: '11',
     px: '3',
@@ -51,8 +51,8 @@ export const phaseOption = cva({
   },
 });
 
-export type PhaseSurface = NonNullable<
-  NonNullable<RecipeVariantProps<typeof phaseOption>>['surface']
+export type OptionSurface = NonNullable<
+  NonNullable<RecipeVariantProps<typeof checkOption>>['surface']
 >;
 
 export const phaseLabel = css({

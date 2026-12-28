@@ -1,0 +1,207 @@
+@@META {"title": "ログイン中の画面（淡い緑・PC・後ろはシナリオ一覧）", "nav": "scenario", "guest": true}
+@@CSS
+.cat{background:transparent;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
+.cat:hover{background:rgba(255,255,255,.45)}
+.cat[aria-pressed="true"]{background:#fafbfa;border-color:transparent}
+.sys{border-radius:12px;transition:background-color 140ms ease}
+.sys:hover{background:rgba(255,255,255,.45)}
+.card-title{color:#151e18}
+.card .cover{transition:filter 140ms ease}
+.card:hover .cover{filter:brightness(1.04)}
+@@BODY
+  <!-- 後ろの画面: ログインを始めた画面をそのまま残す（未ログインのシナリオ一覧） -->
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">シナリオ</p>
+      <div style="flex-grow: 1"></div>
+      <a href="ScenarioNew.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span class="u">シナリオを登録</span>
+      </a>
+      <a href="DialogsAccount.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4"></path></svg><span class="u">ログイン</span></a>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 絞り込みパネル。見出しの下・各区画の間は 20px。「条件」の枠は持たない -->
+      <section aria-labelledby="filter-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 20px">
+        <h2 id="filter-title" style="margin: 0; font-size: 18px; font-weight: 600">絞り込み</h2>
+
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{cats}}" as="ct" hint-placeholder-count="4">
+            <li>
+              <button type="button" class="cat u-host" aria-pressed="{{ct.pressed}}" onClick="{{ct.pick}}" style="width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; font-size: 16px; text-align: left; color: #151e18">
+                <span style="flex-grow: 1"><span class="u">{{ct.name}}</span></span>
+                <span style="min-width: 28px; padding: 3px 8px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600; text-align: center">{{ct.count}}</span>
+              </button>
+            </li>
+          </sc-for>
+        </ul>
+
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 500; color: #303d34">プレイ人数</span><strong style="font-size: 14px; font-weight: 600">2〜4人</strong></div>
+            <div aria-hidden="true" style="position: relative; height: 6px; border-radius: 3px; background: #e5eae7">
+              <div style="position: absolute; left: 14%; right: 43%; top: 0; bottom: 0; border-radius: 3px; background: {{accent}}"></div>
+              <div style="position: absolute; left: 14%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+              <div style="position: absolute; left: 57%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 500; color: #303d34">プレイ時間</span><strong style="font-size: 14px; font-weight: 600">3〜6時間</strong></div>
+            <div aria-hidden="true" style="position: relative; height: 6px; border-radius: 3px; background: #e5eae7">
+              <div style="position: absolute; left: 25%; right: 25%; top: 0; bottom: 0; border-radius: 3px; background: {{accent}}"></div>
+              <div style="position: absolute; left: 25%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+              <div style="position: absolute; left: 75%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+            </div>
+          </div>
+        </div>
+
+        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 2px">
+          <legend style="padding: 0 0 10px; font-size: 16px; font-weight: 500; color: #303d34">システム</legend>
+          <sc-for list="{{systems}}" as="s" hint-placeholder-count="5">
+            <label class="sys u-host" style="display: flex; align-items: center; gap: 14px; padding: 10px 8px; font-size: 15px; color: #303d34; cursor: pointer">
+              <sc-if value="{{s.checked}}" hint-placeholder-val="{{ true }}">
+                <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>
+                </span>
+              </sc-if>
+              <sc-if value="{{s.unchecked}}" hint-placeholder-val="{{ false }}">
+                <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; box-sizing: border-box; background: #fafbfa; border: 1.5px solid #bec6c0"></span>
+              </sc-if>
+              <input type="checkbox" checked="{{s.checked}}" style="position: absolute; opacity: 0; width: 1px; height: 1px">
+              <span style="flex-grow: 1"><span class="u">{{s.name}}</span></span>
+              <span style="padding: 2px 8px; border-radius: 8px; background: #e5eae7; font-size: 13px; font-weight: 600; color: #3f4942">{{s.count}}</span>
+            </label>
+          </sc-for>
+        </fieldset>
+      </section>
+
+      <!-- 一覧パネル -->
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 26px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">シナリオ</h1>
+          <span style="padding: 3px 10px; border-radius: 8px; background: #e5eae7; font-size: 15px; font-weight: 600">128</span>
+          <div style="flex-grow: 1"></div>
+          <button type="button" class="ghost u-host" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; color: #303d34">
+            <span class="u">新着順</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div role="group" aria-label="表示切り替え" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
+            <button type="button" aria-label="グリッド表示" aria-pressed="true" style="width: 44px; height: 40px; border: 0; border-radius: 12px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>
+            </button>
+            <button type="button" aria-label="リスト表示" aria-pressed="false" style="width: 44px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #303d34; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="surface" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 22px; border-radius: 20px; color: #3f4942">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <label for="main-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">シナリオを検索</label>
+            <input id="main-search" type="search" value="深海" placeholder="シナリオ名・作者・タグで検索" style="flex-grow: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; color: #151e18">
+            <!-- 入力があるときだけ出すクリア。押しても検索は実行しない -->
+            <button type="button" aria-label="検索欄をクリア" style="flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: #5f6962; display: flex; align-items: center; justify-content: center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </button>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #5f6962"><kbd style="padding: 2px 8px; border-radius: 7px; background: #e5eae7; font-family: inherit; font-size: 13px; color: #303d34">Enter</kbd>で検索</span>
+          </div>
+          <!-- 検索の書き方は例を並べず、押すとヘルプのモーダルを開く -->
+          <button type="button" class="u-host" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; border: 0; background: transparent; font-size: 12px; color: #5f6962">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"></path></svg>
+            <span class="u">検索の書き方</span>
+          </button>
+        </div>
+
+        <section aria-labelledby="g-new" style="display: flex; flex-direction: column; gap: 16px">
+          <h2 id="g-new" style="margin: 0">
+            <button type="button" class="u-host" aria-expanded="true" style="display: inline-flex; align-items: center; gap: 12px; padding: 4px 0; border: 0; background: transparent; font-size: 18px; font-weight: 500; color: #303d34">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+              <span class="u">新着</span>
+              <span style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600; color: #151e18">8</span>
+            </button>
+          </h2>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+            <sc-for list="{{scenarios}}" as="c" hint-placeholder-count="8">
+              <article class="card u-host" style="border-radius: 26px; overflow: hidden; display: flex; flex-direction: column">
+                <div class="cover" style="position: relative; height: 128px; margin: 8px 8px 0; border-radius: 20px; background-color: {{c.tint}}; display: flex; align-items: flex-start; justify-content: space-between; padding: 12px; box-sizing: border-box">
+                  <span style="padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 600; color: #303d34">{{c.system}}</span>
+                  <button type="button" aria-label="{{c.favLabel}}" aria-pressed="{{c.fav}}" style="width: 36px; height: 36px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.85); color: #303d34; display: flex; align-items: center; justify-content: center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="{{c.favFill}}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"></path></svg>
+                  </button>
+                </div>
+                <div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+                  <h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4"><a href="DetailGreen.dc.html" class="card-title u">{{c.title}}</a></h3>
+                  <p style="margin: 0; font-size: 13px; color: #5f6962">{{c.author}}</p>
+                  <div style="display: flex; gap: 16px; font-size: 13px; color: #3f4942">
+                    <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>{{c.players}}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{c.time}}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>{{c.rating}}</span>
+                  </div>
+                  <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px">
+                    <sc-for list="{{c.tags}}" as="t" hint-placeholder-count="3">
+                      <li style="padding: 4px 10px; border-radius: 9px; background: #edf1ee; font-size: 12px; color: #3f4942">{{t}}</li>
+                    </sc-for>
+                  </ul>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 幕: 画面全体をぼかして操作を止める。別ウィンドウで認証している間と、戻り先の画面に切り替わるまで出す -->
+  <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center">
+    <section role="dialog" aria-modal="true" aria-labelledby="lp-title" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <h2 id="lp-title" style="margin: 0; font-size: 21px; font-weight: 600">Discordでログイン中</h2>
+        <div role="status" style="display: flex; align-items: center; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3a9 9 0 1 1-8.5 6"></path></svg><span style="font-size: 14px; line-height: 1.7; color: #3f4942">開いたウィンドウでログインを続けてください。</span></div>
+        <div style="display: flex; justify-content: flex-end"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button></div>
+      </section>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'all' };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#26593b';
+    const cats = [
+      { id: 'all', name: 'すべて', count: 128 },
+      { id: 'fav', name: 'お気に入り', count: '' },
+      { id: 'played', name: 'プレイ済み', count: '' },
+      { id: 'unplayed', name: '未プレイ', count: '' },
+    ].map((c) => ({
+      ...c,
+      pressed: this.state.cat === c.id ? 'true' : 'false',
+      pick: () => this.setState({ cat: c.id }),
+    }));
+    const systems = [
+      { name: 'クトゥルフ神話TRPG', count: 52, checked: true },
+      { name: 'エモクロアTRPG', count: 31, checked: true },
+      { name: 'マーダーミステリー', count: 18, checked: false },
+      { name: 'シノビガミ', count: 11, checked: false },
+      { name: 'その他', count: 16, checked: false },
+    ].map((s) => ({ ...s, unchecked: !s.checked }));
+    const scenarios = [
+      { title: '深海より還る声', system: 'クトゥルフ神話TRPG', author: '作者: 潮見ルカ', players: '2〜3人', time: '4〜5時間', rating: '4.6', tags: ['現代', 'クローズド', 'シリアス'], tint: '#cddce3', fav: false },
+      { title: '夜明けのない図書館', system: 'エモクロアTRPG', author: '作者: 灯野しおり', players: '1〜2人', time: '3時間', rating: '4.8', tags: ['タイマン', 'ロスト率低'], tint: '#dad7ea', fav: false },
+      { title: '雪月花殺人事件', system: 'マーダーミステリー', author: '作者: 霧島ハル', players: '5人', time: '3.5時間', rating: '4.3', tags: ['和風', '推理'], tint: '#e5ddd4', fav: false },
+      { title: '廃線ラストトレイン', system: 'クトゥルフ神話TRPG', author: '作者: 有馬トオル', players: '2〜4人', time: '5〜6時間', rating: '4.5', tags: ['ホラー', '探索', '継続可'], tint: '#cddce3', fav: false },
+      { title: '星喰みの庭', system: 'シノビガミ', author: '作者: 月岡ナギ', players: '3〜4人', time: '4時間', rating: '4.1', tags: ['対立型', '現代忍術'], tint: '#d4e2d8', fav: false },
+      { title: 'ひだまり喫茶の七不思議', system: 'エモクロアTRPG', author: '作者: 小春ミオ', players: '2人', time: '2〜3時間', rating: '4.7', tags: ['日常', '初心者向け'], tint: '#dad7ea', fav: false },
+      { title: '鏡写しの終電', system: 'クトゥルフ神話TRPG', author: '作者: 宵町レン', players: '1〜2人', time: '2時間', rating: '4.4', tags: ['短編', 'タイマン'], tint: '#cddce3', fav: false },
+      { title: '琥珀色の遺言状', system: 'マーダーミステリー', author: '作者: 鷹野サク', players: '6人', time: '4時間', rating: '4.2', tags: ['洋館', '推理'], tint: '#e5ddd4', fav: false },
+    ].map((c) => ({
+      ...c,
+      favFill: c.fav ? 'currentColor' : 'none',
+      favLabel: c.fav ? 'お気に入りから外す' : 'お気に入りに追加',
+    }));
+    return { accent, cats, systems, scenarios };
+  }
+}

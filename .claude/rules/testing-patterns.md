@@ -16,7 +16,7 @@ E2E（Playwright）と UT（Vitest）を**グリーンに保つ**ための、こ
 | `pnpm quality:changed --base <ref> --no-shadow` | 関連実行のみ。全件比較なしと記録し、全体保証と扱わない |
 | `pnpm e2e:ledger:check --base <ref>` | 抽出・台帳・全登録・不足baseline・criteria とテストの結び付きの静的整合 |
 | `pnpm e2e:verify:all` | runtime単独の全件検証。lint/型/静的M1の代替ではない |
-| `pnpm test:unit` / `pnpm test:e2e-tools` | DB不要のunit / 抽出・台帳・runner基盤の回帰 |
+| `pnpm test:unit` / `pnpm test:e2e-tools` | DB不要のunit（unit と unit-dom は UTC と日本時間の両方で流れるので、日時のテストで `TZ` を差し替えなくてよい。component は UTC だけ） / 抽出・台帳・runner基盤の回帰 |
 | `pnpm test:integration:local` | 専用のローカル Supabase を起動し、統合テストだけを全件流す（数分）。失敗の原因は `test-results/quality/integration-failure.log`、実行ログと fixture の記録は終了時に表示する場所にある。手元の確認用で、品質ゲートの成功証拠にしない。品質ゲートなど別の実行が動いていれば、順番待ちのキューに並んで終わるのを待つ |
 | `pnpm test:e2e:shared-seed:local [--project <名前>] [--spec <e2e/….spec.ts>]` | 専用のローカル Supabase と本番ビルドで共有 seed E2E（`playwright.shared-seed.config.ts`）を流す。`--project` で4構成（`chromium` / `mobile-chrome` / `chromium-auth` / `mobile-chrome-auth`）の1つだけ、`--spec` でその spec ファイルだけを流せる（その spec を持つ構成をすべて流すので、1構成でよければ `--project` も付ける）。spec を直したら、先に `pnpm e2e:ledger:update` を流す（登録と本文が違うと起動前に止まる）。結果と原因のログ（`test-results/environments/run-<ID>/shared-seed-failure.log` など）の場所を終了時に表示する。`e2e/.auth/user.json`（前の実行が残したログイン状態）があると起動前に止まるので、この worktree でほかの E2E が動いていないことを確かめてから消す。手元の確認用で品質ゲートの成功証拠にしない。別の実行が動いていれば、順番待ちのキューに並ぶ |
 | `pnpm gate:queue [status\|pause\|resume]` | 固定ポートと Docker を使う実行の順番待ちを表示する（既定）。`pause` で新しい実行を始めないようにし（実行中は最後まで続ける）、`resume` で再開する |

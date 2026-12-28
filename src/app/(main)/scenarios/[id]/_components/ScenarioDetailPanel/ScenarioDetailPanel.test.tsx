@@ -354,4 +354,19 @@ describe('ScenarioDetailPanel', () => {
       drawer.queryByRole('link', { name: 'タグ' }),
     ).not.toBeInTheDocument();
   });
+
+  it('登録の月と日付は、DB の日時を日本時間の日付で出す', () => {
+    render(
+      <ScenarioDetailPanel
+        {...defaultProps}
+        scenario={{
+          ...scenarioFixture,
+          createdAt: '2025-10-31T16:11:00+00:00',
+        }}
+      />,
+    );
+
+    expect(screen.getByText('2025年11月')).toBeVisible();
+    expect(screen.getByText('2025年11月1日')).toBeVisible();
+  });
 });

@@ -8,6 +8,7 @@ const RECIPIENT = '01J00000000000000000000001';
 const KEEPER = '01J00000000000000000000002';
 const STRANGER = '01J99999999999999999999999';
 const SESSION = '01K00000000000000000000001';
+const FEEDBACK = '01N00000000000000000000001';
 
 const resources = (): FixtureResource[] => [
   { kind: 'auth-user', id: '00000000-0000-4000-8000-000000000001' },
@@ -50,6 +51,15 @@ const codes = (list: FixtureResource[]) => {
 describe('通知の受け手のisolated fixtureのjournalの照合', () => {
   it('キーパーのセッションと、受け手あての通知を通す', () => {
     expect(codes(resources())).toEqual([]);
+  });
+
+  it('フィードバックの通知の対象にする、受け手の投稿1件を通す', () => {
+    expect(
+      codes([
+        ...resources(),
+        { kind: 'feedbacks', id: FEEDBACK, userId: RECIPIENT },
+      ]),
+    ).toEqual([]);
   });
 
   it.each([
@@ -101,6 +111,22 @@ describe('通知の受け手のisolated fixtureのjournalの照合', () => {
       ],
     ],
     ['no-scenario', resources().filter(({ kind }) => kind !== 'scenarios')],
+    [
+      'feedback-by-keeper',
+      [...resources(), { kind: 'feedbacks', id: FEEDBACK, userId: KEEPER }],
+    ],
+    [
+      'second-feedback',
+      [
+        ...resources(),
+        { kind: 'feedbacks', id: FEEDBACK, userId: RECIPIENT },
+        {
+          kind: 'feedbacks',
+          id: '01N00000000000000000000002',
+          userId: RECIPIENT,
+        },
+      ],
+    ],
     [
       'participant',
       [

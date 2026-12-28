@@ -1,9 +1,8 @@
 import { isValid } from 'date-fns';
 import { z } from 'zod';
 
-import { parseInputValue } from './dateTimeInput';
-
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
+import { parseJstInput } from '@/lib/dateTime';
 
 // 日本時間と UTC の差は1時間単位なので、分は端末のタイムゾーンによらず UTC で読む
 const isOnGrid = (date: Date) =>
@@ -13,8 +12,8 @@ export const timeBlockEditorSchema = z
   .object({ startAt: z.string(), endAt: z.string() })
   .superRefine((values, context) => {
     const { startAt, endAt } = values;
-    const start = parseInputValue(startAt);
-    const end = parseInputValue(endAt);
+    const start = parseJstInput(startAt);
+    const end = parseJstInput(endAt);
     let message: string | undefined;
     let field: keyof typeof values = 'endAt';
     if (!startAt || !endAt) {

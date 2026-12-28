@@ -1,6 +1,7 @@
 import { createPublicSession } from '../../../sessions/__mocks__/sessionMocks';
 import { getPlayStats, groupPlayRecordsByMonth } from '../playStats';
 
+import type { FollowPeople } from '../follow/adapter';
 import type { PlayRecord, UserReview } from '../interface';
 import type { UserViewModel } from '../viewModel';
 
@@ -141,9 +142,48 @@ const reviews = [
   },
 ] satisfies UserReview[];
 
+/** フォロー中とフォロワーの一覧の見本 */
+export const followPeople = {
+  following: [
+    {
+      userId: 'follow-aoi',
+      userName: 'aoi_trpg',
+      nickname: 'あおい',
+      image: null,
+    },
+  ],
+  followers: [
+    {
+      userId: 'follow-amamiya',
+      userName: 'amamiya',
+      nickname: '雨宮',
+      image: null,
+    },
+    {
+      userId: 'follow-kuro',
+      userName: 'kuro_pl',
+      nickname: 'kuro',
+      image: null,
+    },
+    {
+      userId: 'follow-yuzu',
+      userName: 'yuzu_trpg',
+      nickname: 'ゆず',
+      image: null,
+    },
+    {
+      userId: 'follow-shiomi',
+      userName: 'shiomi',
+      nickname: '潮見',
+      image: null,
+    },
+  ],
+} satisfies FollowPeople;
+
 export const ownUserViewModel: UserViewModel = {
   user: shiori,
   isOwnProfile: true,
+  follow: { type: 'own', people: followPeople },
   memberSince: '2026年3月',
   lastLoginDate: '12月1日',
   playStats: getPlayStats(
@@ -166,7 +206,7 @@ export const ownUserViewModel: UserViewModel = {
       sessionDescription:
         '初めての方も歓迎です。キャラ作成から一緒にやります。ボイセで、雰囲気重視のゆったり進行です。',
       systemName: cthulhu,
-      creatorName: shiori.nickname,
+      organizerName: shiori.nickname,
       isBeginnerFriendly: true,
       scheduleDate: '2026-12-13',
       schedulePhase: 'CONFIRMED',
@@ -183,7 +223,7 @@ export const ownUserViewModel: UserViewModel = {
       sessionDescription:
         '1名決まったので、もう1名を募集しています。日程は参加が決まってから調整します。',
       systemName: emoklore,
-      creatorName: shiori.nickname,
+      organizerName: shiori.nickname,
       sessionPhase: 'PREPARATION',
       isBeginnerFriendly: true,
       isKeeperUndecided: true,
@@ -201,6 +241,19 @@ export const ownUserViewModel: UserViewModel = {
 export const otherUserViewModel: UserViewModel = {
   ...ownUserViewModel,
   isOwnProfile: false,
+  follow: { type: 'other', isLoggedIn: true, isFollowing: false },
+};
+
+/** フォローしている主催者。フォロワーのみの募集も並ぶ */
+export const followedUserViewModel: UserViewModel = {
+  ...otherUserViewModel,
+  follow: { type: 'other', isLoggedIn: true, isFollowing: true },
+  hostedRecruitments: otherUserViewModel.hostedRecruitments.map(
+    (recruitment, index) =>
+      index === 0
+        ? { ...recruitment, visibility: 'FOLLOWERS_ONLY' as const }
+        : recruitment,
+  ),
 };
 
 export const emptyUserViewModel: UserViewModel = {
@@ -212,6 +265,7 @@ export const emptyUserViewModel: UserViewModel = {
     image: null,
   },
   isOwnProfile: false,
+  follow: { type: 'other', isLoggedIn: true, isFollowing: false },
   memberSince: '2026年12月',
   lastLoginDate: null,
   playStats: getPlayStats([]),

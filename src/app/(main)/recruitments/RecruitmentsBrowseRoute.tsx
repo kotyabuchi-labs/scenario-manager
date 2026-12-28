@@ -22,7 +22,7 @@ export const RecruitmentsBrowseRoute = async () => {
     );
   }
 
-  // 誰が見ても同じ一覧なので、利用者を確認できなくても表示を続ける。ID は取得結果のキャッシュを分けるだけ
+  // 利用者を確認できなくても、誰でも見られる一覧として表示を続ける（「フォロー中の主催者」の欄は出ない）
   const userId = viewer.success ? viewer.data : null;
   return <RecruitmentBrowse viewerId={userId} systems={systems.data} />;
 };

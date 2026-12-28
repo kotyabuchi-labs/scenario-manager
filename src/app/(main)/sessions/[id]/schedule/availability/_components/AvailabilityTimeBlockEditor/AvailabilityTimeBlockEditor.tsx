@@ -15,7 +15,6 @@ import {
 } from 'date-fns';
 
 import { sectionStack } from '../styles';
-import { parseInputValue, toInputValue } from './dateTimeInput';
 import { type TimeBlockEditorValues, timeBlockEditorSchema } from './schema';
 import * as styles from './styles';
 
@@ -27,6 +26,7 @@ import {
   formatMinutesLabel,
   THIRTY_MINUTES_MINUTES,
 } from '@/lib/availability/timeBlockUtils';
+import { parseJstInput, toJstInput } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
 
 import type { ReactNode } from 'react';
@@ -73,11 +73,11 @@ const roundToNearest30 = (value: string): string => {
   if (!value) {
     return value;
   }
-  const date = parseInputValue(value);
+  const date = parseJstInput(value);
   if (Number.isNaN(date.getTime())) {
     return value;
   }
-  return toInputValue(
+  return toJstInput(
     roundToNearestMinutes(date, { ...jst, nearestTo: THIRTY_MINUTES_MINUTES }),
   );
 };
@@ -114,15 +114,15 @@ export const AvailabilityTimeBlockEditor = ({
   });
   const [startAt, endAt] = useWatch({ control, name: ['startAt', 'endAt'] });
   const duration = differenceInMinutes(
-    parseInputValue(endAt),
-    parseInputValue(startAt),
+    parseJstInput(endAt),
+    parseJstInput(startAt),
   );
 
   const resetForDay = useEffectEvent((day: string | null) => {
     const start = startFromSelectedDate(day ? selectedDate : null);
     reset({
-      startAt: toInputValue(start),
-      endAt: toInputValue(addHours(start, 3)),
+      startAt: toJstInput(start),
+      endAt: toJstInput(addHours(start, 3)),
     });
   });
 
@@ -134,20 +134,20 @@ export const AvailabilityTimeBlockEditor = ({
     field: keyof TimeBlockEditorValues,
     direction: -1 | 1,
   ) => {
-    const date = parseInputValue(getValues(field));
+    const date = parseJstInput(getValues(field));
     if (!Number.isFinite(date.getTime())) return;
 
     setValue(
       field,
-      toInputValue(addMinutes(date, direction * THIRTY_MINUTES_MINUTES)),
+      toJstInput(addMinutes(date, direction * THIRTY_MINUTES_MINUTES)),
     );
     clearErrors();
   };
 
   const handleAdd = ({ startAt, endAt }: TimeBlockEditorValues) => {
     const result = onAddTimeBlock({
-      startAt: parseInputValue(startAt).toISOString(),
-      endAt: parseInputValue(endAt).toISOString(),
+      startAt: parseJstInput(startAt).toISOString(),
+      endAt: parseJstInput(endAt).toISOString(),
     });
     if (!result.ok) {
       setError('root', { message: result.message });

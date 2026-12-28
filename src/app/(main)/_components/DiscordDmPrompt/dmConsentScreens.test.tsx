@@ -84,7 +84,9 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
         expect(notices[0]).toHaveTextContent(
           /スケジュール提出のリマインド.*20時/,
         );
-        expect(notices[1]).toHaveTextContent(/日程確定のリマインド.*20時/);
+        expect(notices[1]).toHaveTextContent(
+          /日程確定のリマインド.*GMと作成者に20時/,
+        );
         expect(notices[2]).toHaveTextContent(
           /セッション開始前のお知らせ.*前日と1時間前/,
         );

@@ -1381,6 +1381,116 @@
     ]
   },
   {
+    "target": "surface:c3d28e4259d8536fa828dd19db0e92180a3f8948d87018fb53fe21fb2a935888",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "システムかタグの一覧の取得に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "scenario-browse-master-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "一覧の取得をやり直すだけで、入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はサーバーから取り直すだけで、ログインと登録の判定と案内は、取り直した先の一覧が担当する",
+          "reference": "src/app/(main)/scenarios/_components/ScenarioMasterError/ScenarioMasterError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "システムかタグの一覧の取得に失敗したとき、選択肢の無い絞り込みも空の一覧も出さない",
+            "evidence": [
+              {
+                "unit": "scenario-browse-master-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "「再試行」を押すと取り直し、また失敗したら知らせを残し、成功すると一覧と絞り込みが出る",
+            "evidence": [
+              {
+                "unit": "scenario-browse-master-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "一覧の代わりに出す表示で、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/scenarios/_components/ScenarioMasterError/ScenarioMasterError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得できなかったことと「再試行」だけが出て、内部のエラー文は出ない",
+            "evidence": [
+              {
+                "unit": "scenario-browse-master-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取得をやり直すだけで、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はサーバーから取り直すだけで、ログインと登録の判定と案内は、取り直した先の一覧が担当する",
+          "reference": "src/app/(main)/scenarios/_components/ScenarioMasterError/ScenarioMasterError.tsx"
+        }
+      }
+    ]
+  },
+  {
     "target": "surface:c3e9514736efde60ad66c10bb1c0dd1db9816a8b65ac7a99df2d7968f476039c",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",

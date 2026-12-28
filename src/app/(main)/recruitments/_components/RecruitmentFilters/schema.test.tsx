@@ -17,6 +17,7 @@ describe('searchFormSchema', () => {
   it('状態をすべて外してもバリデーション成功する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: [],
       q: '',
     });
@@ -32,6 +33,7 @@ describe('searchFormSchema', () => {
   ])('募集一覧の対象外の状態 %s を拒否する', (phase) => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: ['RECRUITING', phase],
       q: '',
     });
@@ -43,6 +45,7 @@ describe('searchFormSchema', () => {
   it('dateToのみ指定するとバリデーション失敗する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: [],
       q: '',
       dateTo: '2026-12-31',
@@ -61,6 +64,7 @@ describe('searchFormSchema', () => {
   it('dateFromがdateToより後の場合バリデーション失敗する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: [],
       q: '',
       dateFrom: '2026-12-31',
@@ -77,6 +81,7 @@ describe('searchFormSchema', () => {
   it('dateFromがdateTo以前の場合バリデーション成功する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: [],
       q: '',
       dateFrom: '2026-01-01',
@@ -90,6 +95,7 @@ describe('searchFormSchema', () => {
   it('dateFromとdateToが同じ日付でもバリデーション成功する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: [],
       q: '',
       dateFrom: '2026-06-15',
@@ -103,6 +109,7 @@ describe('searchFormSchema', () => {
   it('全項目が有効な値でバリデーション成功する', () => {
     const result = searchFormSchema.safeParse({
       systems: ['system-1', 'system-2'],
+      following: false,
       phases: ['RECRUITING', 'PREPARATION'],
       q: 'クトゥルフ',
       dateFrom: '2026-01-01',
@@ -123,6 +130,7 @@ describe('searchFormSchema', () => {
   it('dateFromのみ指定してもバリデーション成功する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
+      following: false,
       phases: [],
       q: '',
       dateFrom: '2026-01-01',

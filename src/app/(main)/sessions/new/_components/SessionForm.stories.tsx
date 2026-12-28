@@ -71,16 +71,31 @@ export const MinimalRequired: Story = {
 };
 
 /**
- * フォロワー限定公開
+ * フォロワーのみ
  */
 export const FollowersOnly: Story = {
-  name: 'フォロワー限定',
+  name: 'フォロワーのみ',
   args: {
     systems: mockSystems,
     defaultValues: {
       sessionName: '身内向けセッション',
-      sessionDescription: 'フォロワー限定で募集します',
+      sessionDescription: 'フォロワーだけに募集します',
       visibility: 'FOLLOWERS_ONLY',
+    },
+  },
+};
+
+/**
+ * URLを知っている人だけ
+ */
+export const LinkOnly: Story = {
+  name: 'URLを知っている人だけ',
+  args: {
+    systems: mockSystems,
+    defaultValues: {
+      sessionName: '身内向けセッション',
+      sessionDescription: 'いつもの面子で遊びます',
+      visibility: 'LINK_ONLY',
     },
   },
 };

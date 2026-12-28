@@ -6,6 +6,7 @@ import {
   toVoidResult,
 } from '../dbResult';
 
+import { parseTimestamp } from '@/lib/dateTime';
 import { ok, type Result } from '@/types/result';
 
 import type { DiscordBotEnv } from '../env';
@@ -56,7 +57,7 @@ export const fetchChannelSessions = (
     createBotDbClient(env)
       .from('game_sessions')
       .select(
-        'game_session_id, session_name, session_phase, schedule_phase, keeper_id, created_by_id, recruited_player_count, max_participant_count',
+        'game_session_id, session_name, session_phase, schedule_phase, manager_ids, recruited_player_count, max_participant_count',
       )
       .in('game_session_id', sessionIds)
       .limit(MAX_DETAIL_ROWS),
@@ -99,7 +100,7 @@ export const fetchScheduleStartsOf = async (
   for (const block of blocks.data) {
     starts.set(block.session_id, [
       ...(starts.get(block.session_id) ?? []),
-      new Date(block.start_at),
+      parseTimestamp(block.start_at),
     ]);
   }
   return ok(starts);

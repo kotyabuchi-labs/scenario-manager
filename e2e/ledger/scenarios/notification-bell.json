@@ -30,7 +30,9 @@
         "satisfies": [
           "notifications.a11y.panel-escape",
           "notifications.bell.mark-all-read",
-          "notifications.bell.panel-to-list"
+          "notifications.bell.panel-to-list",
+          "notifications.read.failure-message#bell",
+          "notifications.read.rollback-on-failure#bell"
         ]
       },
       {

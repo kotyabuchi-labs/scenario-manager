@@ -662,6 +662,41 @@
       ]
     },
     {
+      "base": "cbc40b54659e0a165c0bcf20c9d1645fd2ec02c4",
+      "policy": [
+        {
+          "deltaId": "2f67a506a4e16e9ec4cc72b3c43876f8cf621225a7e9ad9b48a6d5badade2f97",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "33f3843fb79848dfb9b244436b0f5f7033065bbfa3bce4aafa7d7bb926a110cb",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "6cd223c82fb9c431bf65a8420a288e0abc167427112327a26240a02d391df538",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "7d5f2184e593879d51b9d19a8a7e2799324745c6764c4ef99f6d2c700ec6355e",
+          "reason": "列の読み取りの権限と申請中の行の範囲を DB で絞ったので、直接の読み出しの拒否と申請中の行の範囲を足した。関数の戻り値の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        }
+      ]
+    },
+    {
+      "base": "e00b9b9db2780b1946e3a96f5c8bd3e7a8aea864",
+      "policy": [
+        {
+          "deltaId": "8cc952175c966378109b5090c9e091ff14cec52507e2dbd1d3a02ed16e792e7b",
+          "reason": "承認される前に取り下げた参加の行も主催者と本人だけに絞ったので、その確かめを足した。元の約束と確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        }
+      ]
+    },
+    {
       "base": "66127f46420a1a2438bbad03b7ba73c69b4b5e77",
       "policy": [
         {
@@ -808,6 +843,16 @@
           "deltaId": "b54ee52f35e52f3c5d4879889f727f9f455d532844041c27901fcae16621e6b9",
           "reason": "同じ形のリンク「プライバシーポリシーを見る」を同じ部品に足したため、「フィードバックを見る」のリンクの surface の ID が変わった。契約の中身と、確かめるテストは変えていない。",
           "reference": "e2e/ledger/scenarios/landing.json#about-page-links"
+        }
+      ]
+    },
+    {
+      "base": "e00b9b9db2780b1946e3a96f5c8bd3e7a8aea864",
+      "policy": [
+        {
+          "deltaId": "8630dea90e2bed38d52e9c560de83f8ab5ce346bc0b5049460466cbc1690ec52",
+          "reason": "募集のカードに出す名前を作成者から GM に変えた（GM が決まっていないときだけ作成者）ので、期待の文章とテストを新しい約束に直した",
+          "reference": ".claude/requirements/requirements-recruitments.md の recruitments.decision.card-organizer-name"
         }
       ]
     },
@@ -2383,6 +2428,336 @@
           "deltaId": "d34533975092da5019f792af83acc313f74a059d2aaeb47b79197485e8ceb21d",
           "reason": "再試行のボタンを共通の RetryButton に替えるなど画面を直して操作の ID が変わったので、契約と case の参照を新しい ID に付け替えた。期待する内容は変えていない",
           "reference": "e2e/ledger/contracts/"
+        }
+      ]
+    },
+    {
+      "base": "19bd6d35cdc61b3c553f7cc90ebed9da2062cf5c",
+      "policy": [
+        {
+          "deltaId": "07d812d9ba9fca1f97c290f7f29594c946ab11b07984c6691859641feced4694",
+          "reason": "GM が2人以上いるときの辞退で、残る GM に入れ替わることと、辞退した作成者が管理を続けられることの確認を足した。これまでの確認は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.rule.next-keeper"
+        },
+        {
+          "deltaId": "09d84de5adc74335c6d905e6e0e0dbf8f2adc775d62160c56f577f2e26cfa41e",
+          "reason": "作成者も「参加者から外す」の対象になったため、自分以外の全員に出る新しい約束 remove.entry-others に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.remove.entry-others"
+        },
+        {
+          "deltaId": "12cedea5bb7af688864c89cb65403aa19e60894e6636517fa88ae1af308a03b1",
+          "reason": "作成者は外せないという約束をやめたので、その拒否のケースを消した。代わりに、自分を外せないことと作成者を外せることのケースを足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-self-denied"
+        },
+        {
+          "deltaId": "1700362fa41ceac4021451296cde1db47da3225389b8dd459b1c9630dd323abb",
+          "reason": "招待した2人目以降の GM も同じ権限にすると決めたため、1人目だけに権限を付ける約束を invited-keepers-manage に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-new.md#sessions.new.rule.invited-keepers-manage"
+        },
+        {
+          "deltaId": "1c121c4aacb85645e976f39d2e70f90b0e7a8229dad63c9a82513aad468fbd33",
+          "reason": "GM が作成者を外せるようにしたため、拒否を確かめるケースは成り立たない。外せることは session-remove-creator で確かめる。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-creator"
+        },
+        {
+          "deltaId": "21da4abf011d825c42a69cd5c43f04e599fcf97a188c0f190c187ccc84b1413b",
+          "reason": "GM が2人以上いるときは GM がいなくならないので、最後の GM を外すときだけ警告する約束 last-keeper-warning に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.remove.last-keeper-warning"
+        },
+        {
+          "deltaId": "26047e931c243feb51a6c22014c5f86a5fff500a0495a3a1a344dd1d53d5623f",
+          "reason": "外せない相手を作成者から自分自身に変え、外された作成者が操作できないことの確認を足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-self-denied"
+        },
+        {
+          "deltaId": "4984b942026ad6b2c7c9cab6114dbe0260ab7789d0bbf218219257994653496a",
+          "reason": "作成者も外せるようにしたため、自分自身を外せない約束 access.remove-self-denied に置き換えた。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.remove-self-denied"
+        },
+        {
+          "deltaId": "517d6222e8fb4ddf7eae2a0ee935ab97c852b6e238dfaed75e2ea4dbfc7818a5",
+          "reason": "招待した GM の全員が主催者として扱われることを確かめるように変えた。",
+          "reference": ".claude/requirements/requirements-sessions-new.md#sessions.new.rule.invited-keepers-manage"
+        },
+        {
+          "deltaId": "79a5adef4a8f72cb6afc8571167bd50cbd5dbcc5ecb48db16a3e1f13d93e9976",
+          "reason": "外せない相手を作成者から自分自身に変え、DB の関数を直接呼んだときも同じことを確かめる。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-self-denied"
+        },
+        {
+          "deltaId": "937e02a0ac27e4122e4ae82e9d72fb1450738cb350d22b5b84eddc8245fd1422",
+          "reason": "作成者を外したときに管理の権限も無くなることの確認を足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-creator"
+        },
+        {
+          "deltaId": "f34b40c0a7c63bde7af4b5acd77f9e7c97b7bb7ae4575a071ef61bfe297971d1",
+          "reason": "作成者を外したとき・GM が互いに外し合うときの DB の結果の確認を足した。",
+          "reference": "e2e/ledger/scenarios/session-member-changes.json#session-remove-creator"
+        },
+        {
+          "deltaId": "0685a9a7bf99b1cc3b84f3ce8ba68c42515b7cbd2dd4222a66ee2303dd70ad32",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "15ce40e6990195c4e84fb0fb248e00ac79bd03889c57948a4493933a26237865",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "4df2ffdaee3dd0f14a018e75cd101623aa83c75d9b8077a5028a7fc1b7a81609",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "60fc9343d989f6ba8821091546935fd080ecfadf3d2696846a2eda055ab51f1a",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "ef49c8303e94c0b92077f049ef2571c050b876242bc729b08b3088ac408e2850",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        },
+        {
+          "deltaId": "feb333d0353c6c7f3241cc4efce0778370a0b969ee5eb3ea95433d9f45ca1a23",
+          "reason": "「GM・作成者」を「主催者」に言い換えた。GM に外された作成者は GM がいる間は主催者に含めない、という新しい決まりに合わせるためで、確かめる内容は減らしていない。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md#sessions.participation.access.removed-creator-denied"
+        }
+      ]
+    },
+    {
+      "base": "1ccde7ed87faff63ef17e6124601c069022049ac",
+      "policy": [
+        {
+          "deltaId": "2667a2dd69c2897811470db878a992b496c60edaafe29b0619f048b06f3a4ea3",
+          "reason": "フォロワーのみのセッションを、参加者でなくても主催者のフォロワーは読めるようにしたため、離れた人の通知のリンク先を決める古い約束を新しい ID の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "2a1ef7646b380f34a9c5922a57b659b0e49a694a7ad52c77e919bb23a79ab39d",
+          "reason": "フォローの人数・一覧・関係と、読めるフォロワーのみの募集を応答に足したので、期待の文章に書き足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        },
+        {
+          "deltaId": "5665475a1578371b76c827d123ab166465e9176ad1e93020ac68290ba9aaddf2",
+          "reason": "フォロワーのみのセッションを読める人に主催者のフォロワーを足したので、期待の文章を新しい範囲に直した。読めない人の確かめは、フォロワーでない人で続けている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "9a93f0dc35df309380c4784f996e77273bb63fc1b667c0e8b40641bf12c6203e",
+          "reason": "主催中の募集に、見ている人が読めるフォロワーのみの募集も並べるため、全体公開だけの古い約束を users.recruitments.viewable-list に置き換えた",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "b67716ecac8228aed64ccff76bd74f3f6d9afdc607a7776d07e294b8761ddd73",
+          "reason": "「フォロー中の主催者」での絞り込みの範囲と、未ログインで絞ったときの 401 を足した。絞らない検索の確かめは残している",
+          "reference": ".claude/requirements/requirements-users-follow.md の users.decision.follow-recruitments-filter"
+        },
+        {
+          "deltaId": "bdfd2e5ad3015f86b879ca5574938e3d515bdf04f0b5debb6b3081fefc4e9262",
+          "reason": "フォロワーのみのセッションを主催者のフォロワーが読めるようにしたため、関わる人だけに限る古い約束を、フォロワーでない人が読めない約束に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "c353c5809ce02bac3132b2e598070fad011af64b54486096e63d392be2737ee4",
+          "reason": "新しく足した操作。外す相手の ID だけを受け取り、いない相手や形の違う ID では消える行が無い。本人のフォロワーだけに及ぶことは rls で確かめる",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        },
+        {
+          "deltaId": "c917c52d4f10aee9549b3c64cf476d6be03f10eb5aec74b77b8426d5e1f26a31",
+          "reason": "フォローの一覧を本人だけに出すことと、主催中の募集を見ている人が読めるものに限ることを足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-users-follow.md"
+        },
+        {
+          "deltaId": "cc1d083f8f99851c0cda7337881b00bbbde96a859eb714f09a86e08b076e86b2",
+          "reason": "フォロワーのみのセッションを読める人に主催者のフォロワーを足したので、期待の文章を新しい範囲に直した。読めない人の確かめは、フォロワーでない人で続けている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "dabe77328bcd7a832dc3b73a7ea4071da16a12b383372ca703eeadacc55781b9",
+          "reason": "フォロワーのみのセッションを主催者のフォロワーが開けるようにしたため、関わる人以外は開けないとした古い約束を、フォロワーでない人の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "f3b2eba0cbedf6813525340798759b66537c2a409903c3e11b1cf72c39eb7878",
+          "reason": "離れた人も主催者のフォロワーなら読めるようにしたため、離れた人は必ず読めないとした古い約束を、フォロワーかどうかで決まる約束に置き換えた",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        },
+        {
+          "deltaId": "ff3e9d4db7c6b46b4d4e9da770efe8338cee92eea6fc6ad9b686623eec8f33c8",
+          "reason": "フォロワーのみのセッションを読める人に主催者のフォロワーを足したので、期待の文章を新しい範囲に直した。読めない人の確かめは、フォロワーでない人で続けている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.decision.access-follower-of"
+        }
+      ]
+    },
+    {
+      "base": "03187ddfba099f87d6066ea122ef2b1480f92263",
+      "policy": [
+        {
+          "deltaId": "19c20f7e0de92144dff5d3faf1f792b3575af88aff6fe64634a1523b5368aae8",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、3択の選び方と説明の変化を確かめている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.choices"
+        },
+        {
+          "deltaId": "3113113d5fb578976667e675953e6d36c337fb78e237ae2a9bbd28ef4ade655e",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、選んだ範囲でプレビューの説明が変わることを確かめている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.choices"
+        },
+        {
+          "deltaId": "311ee768e2a795221f972ab50a8d12100ce92e2a7d8903035cb3edd1bd638316",
+          "reason": "URL を知っている人だけの募集を URL から開いたときの表示を足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.access.link-only-page"
+        },
+        {
+          "deltaId": "73dcd91973db9b80a2442b14ba5e848ad0ea18a9b55a43a61b2ebba2ed23eec6",
+          "reason": "公開範囲を変えたあとに一覧に出ることを足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.changed"
+        },
+        {
+          "deltaId": "ae317700b2c9846089b6cbfa9ea12d1556c489cb75325285526536f09695ed5b",
+          "reason": "URL を知っている人だけのセッションを読める範囲を足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.access.link-only-open"
+        },
+        {
+          "deltaId": "dc0f7575726c109629fb31cdeab9e46aad73244f996fb303bb481f8cf776d4c7",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-detail-dialog-stories.json#surface:05df24ed43254d84192b5120d9b92d50f2a541171251a84ac9d76931a8a3c0fc"
+        },
+        {
+          "deltaId": "e0195d29472ae888dea66069745e0b403e31c90552b3ebb26ed453e64f8405a7",
+          "reason": "URL を知っている人だけの募集への申請を足した。前からの確かめは残している",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.access.link-only-apply"
+        },
+        {
+          "deltaId": "ef88b95b6038262388b999477437a54c5c2f9a4463a398c0cd28d9c52c170a58",
+          "reason": "公開範囲の入力を2択のスイッチから3択のラジオに変えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-new-form-stories.json#surface:095ebf1ae110e0457c562c46af7769abbeed38c24bf8cbbdb09c6c15ec1c3ca1"
+        }
+      ]
+    },
+    {
+      "base": "a6cc1ab63661a91fde7fb2162f68c2d516d98c24",
+      "policy": [
+        {
+          "deltaId": "36b4a2b7d213c5a3bc553a9e8455d7e2ec22198df30b955b583fce02ed0d59e9",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:8476f55e97827c3dcfbeb498526d959c4961024432f9d2e59bbe99c2d4746064"
+        },
+        {
+          "deltaId": "4b208f1e148f72d34f4661704aae3c0e4f90ad991fffca1d44868de132d46dbf",
+          "reason": "「メンバーを招待」の欄に「招待を送る」を足して並べ直したので、「URLをコピー」の操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じテストで確かめている",
+          "reference": "e2e/ledger/contracts/session-detail-actions.json#surface:676e6f83feb5731cbfb9b08c405204b93df0976fba3ce8aa2ecb60306c0ef506"
+        },
+        {
+          "deltaId": "678b423e9d43b6a3b266cefee740639a511d1980adc5fd124809680e04ba27e2",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:d419f75fc9ba11305385491c8fb2d71166820e7d43b6f5f61caea04c3c78a08d"
+        },
+        {
+          "deltaId": "8193e150bf9955864a97d726ae0e2a06436ee36e7010569ad3fcac7a68a34bd7",
+          "reason": "「メンバーを招待」の欄に「招待を送る」を足して並べ直したので、「URLをコピー」の操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じテストで確かめている",
+          "reference": ".claude/requirements/requirements-sessions.md の sessions.visibility.copy-link"
+        },
+        {
+          "deltaId": "86e02e3b8c8faa4ecdd20b1905b3898de7b51ae90c5a399c165a85da82d1278a",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:8cb5c70977a1067fe802a5ed81857f6621d0cc7965fea013c7a4960bb721e949"
+        },
+        {
+          "deltaId": "8ab789fc4d466a0d95de8a564530d9f28867c1c7fa9cd961a18e7baf3f79e844",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/session-member-changes-stories.json#surface:59ca69ea536c7f25a3aed636d61382b10470e92124be2c27ca6df048dba0817f"
+        },
+        {
+          "deltaId": "b483a5ed9b0b18aaf400ff23fdd81d1f300d9c19145cdee2ed521dfedc4c86cd",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.add-search"
+        },
+        {
+          "deltaId": "cffda04096fbd73779d5f6e4ef1ec01df350589973bfc3c7d3b3ef0857dd758a",
+          "reason": "URL を知っている人だけの募集への申請を、受け取った URL からではなく、招待の通知から開いて行うようにした。URL から開けることは、未ログインの人で確かめている",
+          "reference": ".claude/requirements/requirements-notifications.md の notifications.display.session-invited"
+        },
+        {
+          "deltaId": "f5c8ceba0de6c15c6f91ab0b1a5ee8d7e1be652668bab46e1d6c45cf95452fb7",
+          "reason": "「参加者を追加」の検索欄と候補の行を「招待を送る」と共有する部品（MemberPicker）に分けたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.add-search"
+        }
+      ]
+    },
+    {
+      "base": "02129c3535c36c35ffe0b57c14adb796869987ab",
+      "policy": [
+        {
+          "deltaId": "121c881ad8b1209559fff5018696c84571b41760007d58c5348c448bbc177e09",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:5648306d87419b6240f622047ad5527df9e2c46f25582e6029e48bc44cdfd4a2"
+        },
+        {
+          "deltaId": "3ba168b06fb40ed3d2fb1fe2a261f813f770dd4783cd48c086744933ef7c6b39",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json"
+        },
+        {
+          "deltaId": "54d596e7aabed818475fb53713a520eaf1d58becc3ab84ca706fa696ec59bb5d",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:f85f9fea23ce03784009cfdd9f0a38202e9e71bdb7a69664bded9bd80c982e33"
+        },
+        {
+          "deltaId": "58038800fe970be82b6e11bd0f2233510307b3f405c1656a2e98ec7a4710a5e5",
+          "reason": "観戦者も数えると読める文を、観戦者を待たない実際の動きに合わせて直したので、新しい ID（sessions.schedule.confirm.ready-reminder-required）に置き換えた。テストは新しい ID に付け替え、観戦者が未提出でも届くことを足した",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.decision.schedule-ready-reminder-without-spectators"
+        },
+        {
+          "deltaId": "68e1dfb5435ef6a1b2a17b543bb89e54f3d963a15853baac714b4e40b094d72c",
+          "reason": "観戦者も数えると読める文を、観戦者を待たない実際の動きに合わせて直したので、新しい ID（sessions.schedule.reschedule.reminder-ready-required）に置き換えた。テストは新しい ID に付け替え、観戦者が未提出でも届くことを足した",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.decision.schedule-ready-reminder-without-spectators"
+        },
+        {
+          "deltaId": "b0e331b187c66a2407e56a366a895fb48213c53a455b0525c75cae6aeaa2066e",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:3e0c581360c9a7d553b18de2ace3e38fb2cb5a9d8c424c07dda72207fe5f0bd8"
+        },
+        {
+          "deltaId": "d48cda465fa9d3542d9c2d7333e35413efc7aa0ec3efd5dc5b85fc9e96585895",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:5034235623d36e3fd6e5030f5032db6068dafc56f3ca40357aa080232cf1ff10"
+        },
+        {
+          "deltaId": "eeb1c11af9f21eec568c5fd3cd297ed61dcd9370568ea062c1aaf0670908a0cf",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:911a9fe726727d496fc1c006caf3f7cf191d274742d36e5430ced337951b871f"
+        },
+        {
+          "deltaId": "f98c46f20c054c770da359d0dad4da34a65640ba0cb74449bc8b3631d4a83467",
+          "reason": "ホームの「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/home-load-errors.json#surface:d614dadc9207947b7e3a0b89813688d4d39eb447635749daf22eb347bb146b74"
+        }
+      ]
+    },
+    {
+      "base": "521dd1ad451307a05a8f128e91da433af570140f",
+      "policy": [
+        {
+          "deltaId": "752338d062f271efe8f4bcc08a2b13d30c6b53b814f203c1a28959cd0c9c8462",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "9b274542ad7aa81bbcbe743a99d57a1beed884e730dc193965820f271ca4fe7c",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:c79c1785e8d922a50464ad1fb5099eedda0497c2b09c42df2663a1fb7e666ad0"
+        },
+        {
+          "deltaId": "db6d7738618a87201083f9e6d9a63ef367f23664c55cd9e18f759c4a1af63bb7",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:d985b9cbc8a08f2b94f027f933c1aec3acd92c8c24ffdf8961b4aef3b9650bd3"
+        },
+        {
+          "deltaId": "e4c8e6b06c225f204a40523035e6073f2b17fd633898caccd2b3214937fd6e51",
+          "reason": "フィードバックの詳細の「再試行」を共通の RetryButton に替えたので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ Story で確かめている",
+          "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:48de5d47b611641efc1c084aba811ec26b8b1275bab9f677c3ce1469dd748e16"
         }
       ]
     }

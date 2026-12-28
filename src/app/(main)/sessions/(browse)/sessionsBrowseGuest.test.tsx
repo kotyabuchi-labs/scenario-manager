@@ -105,7 +105,14 @@ describe('未ログインで開いたセッション一覧', () => {
 
   it(
     '案内からログインすると、開いていた条件の一覧に戻る',
-    { meta: { criteria: ['sessions.list.access.guest-return-after-login'] } },
+    {
+      meta: {
+        criteria: [
+          'auth.return.original-page#sessions-prompt',
+          'sessions.list.access.guest-return-after-login',
+        ],
+      },
+    },
     async () => {
       const href = '/sessions?view=calendar&month=2027-01&group=adjusting';
       vi.spyOn(window, 'open').mockReturnValue(null);

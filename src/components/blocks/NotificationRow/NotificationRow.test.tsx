@@ -1,25 +1,31 @@
 import { composeStories } from '@storybook/react';
 import { render, screen } from '@testing-library/react';
+import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
 import * as stories from './NotificationRow.stories';
+
+import { notificationExamples } from '@/app/(main)/notifications/__mocks__/notificationMocks';
 
 const {
   ApplicationReceived,
   ApplicationApproved,
   ApplicationRejected,
-  ApplicationRejectedFollowersOnly,
+  ApplicationRejectedUnviewable,
   ParticipantAdded,
   ParticipantRemoved,
+  ParticipantRemovedLinkOnly,
+  ParticipantRemovedUnviewable,
   ParticipantRemovedWithoutMessage,
   ParticipantWithdrawn,
   KeeperReplaced,
-  KeeperReplacedFollowersOnly,
+  KeeperReplacedUnviewable,
   ScheduleRequestedOnApproval,
   ScheduleRequestedOnReschedule,
   ScheduleRequestedOnRescheduleWithoutMessage,
   DateConfirmed,
   SessionCancelled,
+  SessionInvited,
   CharacterSheetRequested,
   ActorDeleted,
   FeedbackStatusChanged,
@@ -37,6 +43,22 @@ const readLines = () => {
 };
 
 describe('通知の行の文言', () => {
+  it(
+    '招待の通知は、1行目に「あおいさんから「深海卓」に招待されました」を出し、押すと募集の詳細に移る',
+    { meta: { criteria: ['notifications.display.session-invited'] } },
+    () => {
+      render(<SessionInvited />);
+      expect(readLines()).toEqual({
+        title: 'あおいさんから「深海卓」に招待されました',
+        detail: null,
+      });
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/recruitments/session-link-only',
+      );
+    },
+  );
+
   it('参加申請が届いた通知は、1行目に「ゆずさんが「夜明けのない図書館」に参加を申請しました」を出す', () => {
     render(<ApplicationReceived />);
     expect(readLines().title).toBe(
@@ -117,7 +139,7 @@ describe('通知の行の文言', () => {
       unmount();
 
       // 理由が無ければ2行目を出さない
-      const { container } = render(<ApplicationRejectedFollowersOnly />);
+      const { container } = render(<ApplicationRejectedUnviewable />);
       expect(container.querySelector('[data-part="title"]')).toHaveTextContent(
         '「深海卓」への参加申請は見送りになりました',
       );
@@ -191,13 +213,39 @@ describe('通知の行の文言', () => {
   });
 
   it(
-    '日程が決まった通知は、2行目に確定している日程の日時を出す',
+    '日程が決まった通知は、2行目に確定している日程の日時を出し、決め直したあとは新しい日時を出す',
     { meta: { criteria: ['notifications.display.date-confirmed'] } },
     () => {
-      render(<DateConfirmed />);
+      const { rerender } = render(<DateConfirmed />);
       expect(readLines()).toEqual({
         title: '「廃線ラストトレイン卓」の日程が決まりました',
         detail: '12月5日（土） 13:00〜18:00',
+      });
+
+      // 遊んだ日を残して決め直した
+      const { session } = notificationExamples.dateConfirmed;
+      if (isNil(session)) throw new Error('例にセッションがありません');
+      rerender(
+        <DateConfirmed
+          notification={{
+            ...notificationExamples.dateConfirmed,
+            created_at: '2026-12-07T01:00:00+00:00',
+            session: {
+              ...session,
+              schedule_blocks: [
+                ...session.schedule_blocks,
+                {
+                  start_at: '2026-12-19T10:00:00+00:00',
+                  end_at: '2026-12-19T13:00:00+00:00',
+                },
+              ],
+            },
+          }}
+        />,
+      );
+      expect(readLines()).toEqual({
+        title: '「廃線ラストトレイン卓」の日程が決まりました',
+        detail: '12月19日（土） 19:00〜22:00',
       });
     },
   );
@@ -314,22 +362,16 @@ describe('通知の行の移る先', () => {
   );
 
   it(
-    'フォロワーのみのセッションの、一括拒否の通知か GM が交代した通知は、文言だけを出してリンクにもボタンにもしない',
-    {
-      meta: {
-        criteria: [
-          'notifications.link.left-session-followers-only',
-          'notifications.a11y.no-link-row',
-        ],
-      },
-    },
+    '見られないセッションの、一括拒否・GM の交代・参加者から外された通知は、文言だけを出してリンクにもボタンにもしない',
+    { meta: { criteria: ['notifications.a11y.no-link-row'] } },
     () => {
       for (const [Story, title] of [
         [
-          ApplicationRejectedFollowersOnly,
+          ApplicationRejectedUnviewable,
           '「深海卓」への参加申請は見送りになりました',
         ],
-        [KeeperReplacedFollowersOnly, '「深海卓」の GM が交代しました'],
+        [KeeperReplacedUnviewable, '「深海卓」の GM が交代しました'],
+        [ParticipantRemovedUnviewable, '「深海卓」の参加者から外れました'],
       ] as const) {
         const { unmount } = render(<Story />);
         expect(screen.getByText(title)).toBeVisible();
@@ -339,6 +381,14 @@ describe('通知の行の移る先', () => {
       }
     },
   );
+
+  it('URL を知っている人だけのセッションから外された通知は、行を読めなくても詳細に移る', () => {
+    render(<ParticipantRemovedLinkOnly />);
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/sessions/session-link-only',
+    );
+  });
 
   it(
     '全体公開のセッションの参加者から外された通知は、そのセッションの詳細に移る',

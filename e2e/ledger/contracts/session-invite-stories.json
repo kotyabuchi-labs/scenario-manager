@@ -1,0 +1,227 @@
+[
+  {
+    "target": "surface:5905a03756f8bde8f7afbce01043bb37e4adb4d1c3a4c50ac62ed2e4aca6693a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログを開くと検索欄にフォーカスが当たってフォロー中の人が並び、Escで閉じると押したボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3d784d3bde61579ef586223feca521038af4d0da75570f66832e8d605b18783c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログで、検索欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fdaddc18b79a59c3b8e0779174fbc912a9de429cf6847c7528702dfc1c1953d0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログで、検索欄に名前の一部を入れると、フォロー中の人の代わりに検索結果が並ぶ。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e932e5d315795f4b546064f9ba64aacbf50a2252ef416be0140c1cab016140e7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログで、候補の利用者をクリックかスペースキーで選ぶと選ばれた状態になって送るボタンに人数が出て、もう一度押すと外れる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b949e6df69dd00189fc29c4eeedda41c2b6844d7d46d52e6e7312c4fd0db14fc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログで、検索し直して一覧から消えた人は「選択中」に残り、押すと外れる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d550dcbf1f4ae79bb1145951380f35aac3f8d8255762125908d074f88591b5d9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログで「キャンセル」を押すと閉じ、開き直すと選択と検索は空に戻っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c6ede4c4ef94485c38037b7d93c84e07f236fbcc4f8a06f0c0f9735498ed6ccf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「URLを知っている人だけ」のセッション詳細Storyの「招待を送る」のダイアログで、選ばずに送ると選ぶよう伝え、2人を選んで送ると、閉じて人数を知らせ、開いたボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "link-only-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ce631a59ae6403cf88d9492af4b528acc1c8c7e1ab823b73cdba8952586845a3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの招待の候補の読み込みに失敗のセッション詳細Storyの「招待を送る」のダイアログで「再試行」を押すと、失敗の表示が消えてフォロー中の人が並び、検索欄にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "invite-load-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e8296ea18e9784e07659092a9bb79e083342394b28982af4705eef71ae0a06ce",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの招待する人の検索に失敗のセッション詳細Storyの「招待を送る」のダイアログで「再試行」を押すと、失敗の表示が消えて候補が出て、検索欄にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-invite.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "invite-search-failed-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

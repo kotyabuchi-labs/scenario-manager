@@ -12,6 +12,7 @@ import {
 import { getApplicationSessionSummary, getApplications } from '../adapter';
 import ApplicationsPage from '../page';
 
+import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import {
@@ -24,6 +25,8 @@ import {
 import SessionsErrorPage from '@/app/(main)/sessions/error';
 import { isSessionManager } from '@/app/(main)/sessions/participantAdapter';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { err, ok } from '@/types/result';
 
@@ -379,6 +382,14 @@ describe('参加申請の一覧', () => {
     },
   );
 
+  it('申請日時は、DB の日時を日本時間で出す', async () => {
+    await open({
+      applications: [{ ...kasumi, appliedAt: '2026-03-01T16:11:00+00:00' }],
+    });
+
+    expect(within(card('かすみ')).getByText('3月2日 01:11')).toBeVisible();
+  });
+
   it(
     '状態で絞り込み、選んだ状態を URL に反映する',
     { meta: { criteria: ['sessions.participation.review.filter-status'] } },
@@ -475,12 +486,16 @@ describe('参加申請の一覧', () => {
   );
 
   it(
-    '申請が無いときと、検索に一致しないときで、違う案内を出す',
+    '申請が無いときは選んだ状態ごとに、検索に一致しないときは検索用の案内を出す',
     { meta: { criteria: ['sessions.participation.review.empty-by-status'] } },
     async () => {
       const user = userEvent.setup();
       await open({ applications: [confirmed] });
       expect(list().getByText('承認待ちの申請はありません')).toBeVisible();
+      await open({ applications: [kasumi], searchParams: '?status=confirmed' });
+      expect(list().getByText('承認済みの申請はありません')).toBeVisible();
+      await open({ applications: [], searchParams: '?status=all' });
+      expect(list().getByText('申請はありません')).toBeVisible();
 
       await open();
       await user.type(
@@ -986,21 +1001,34 @@ describe('承認待ちの申請の一括拒否', () => {
     {
       meta: {
         criteria: [
-          'common.login-expired.prompt',
-          'common.login-expired.restore',
-          'common.login-expired.focus',
+          'common.login-expired.prompt#bulk-reject',
+          'common.login-expired.restore#bulk-reject',
+          'common.login-expired.focus#bulk-reject',
+          'common.login-expired.discard#bulk-reject',
         ],
       },
     },
     async () => {
+      blurDisabledElements();
       window.localStorage.clear();
+      const expired = err({
+        reason: 'unauthenticated',
+        message: 'ログインが必要です',
+      } as const);
       vi.mocked(rejectAllApplicationsAction)
-        .mockResolvedValueOnce(
-          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
-        )
+        .mockResolvedValueOnce(expired)
+        .mockResolvedValueOnce(expired)
         .mockResolvedValueOnce(ok(3));
       const user = userEvent.setup();
-      const options = { overrides: PREPARATION, Wrapper: AuthPromptProvider };
+      const Wrapper = ({ children }: PropsWithChildren) => (
+        <JotaiProvider>
+          <AuthPromptProvider>
+            {children}
+            <SystemMessage />
+          </AuthPromptProvider>
+        </JotaiProvider>
+      );
+      const options = { overrides: PREPARATION, Wrapper };
       await open(options);
       const { reason, press } = await openBulk(user);
       await user.type(reason, '満席のため');
@@ -1011,14 +1039,19 @@ describe('承認待ちの申請の一括拒否', () => {
           'ログインが切れたため、承認待ちの申請を拒否できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
         ),
       ).toBeVisible();
+      expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       await user.click(screen.getByRole('button', { name: 'あとで' }));
       await waitFor(() => expect(bulkButton()).toHaveFocus());
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
       expect(screen.queryByRole('alert')).toBeNull();
+      expect((await openBulk(user)).reason).toHaveValue('満席のため');
 
       await open(options);
       const dialog = within(await screen.findByRole('alertdialog'));
       expect(dialog.getByRole('textbox')).toHaveValue('満席のため');
+      expect(
+        screen.getByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeInTheDocument();
       await user.click(dialog.getByRole('button', { name: 'すべて拒否する' }));
       await waitFor(() =>
         expect(rejectAllApplicationsAction).toHaveBeenCalledTimes(2),
@@ -1026,6 +1059,20 @@ describe('承認待ちの申請の一括拒否', () => {
       expect(rejectAllApplicationsAction).toHaveBeenLastCalledWith(id, {
         reason: '満席のため',
       });
+
+      // もう一度切れても、同じ画面のままログインし直して拒否できれば、残した入力は消える
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(bulkButton()).toHaveFocus());
+      const retry = await openBulk(user);
+      expect(retry.reason).toHaveValue('満席のため');
+      await retry.press('すべて拒否する');
+      await waitFor(() => expect(window.localStorage).toHaveLength(0));
+      expect(rejectAllApplicationsAction).toHaveBeenCalledTimes(3);
+      await open(options);
+      expect(
+        screen.queryByText('ログインの前に入力していた内容を戻しました'),
+      ).toBeNull();
     },
   );
 

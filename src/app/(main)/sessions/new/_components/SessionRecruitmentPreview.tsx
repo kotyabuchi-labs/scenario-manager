@@ -3,12 +3,15 @@
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isNil } from 'ramda';
 
-import { toRecruitmentPreview } from '../recruitmentPreview';
+import {
+  getRecruitmentPreviewNote,
+  toRecruitmentPreview,
+} from '../recruitmentPreview';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
-import { SessionVisibilities } from '@/db/enum';
 
+import type { UserSummary } from '../../memberSearch/actions';
 import type { ScenarioSummary } from '../interface';
 import type { SessionFormInput } from '../schema';
 
@@ -16,12 +19,18 @@ type SessionRecruitmentPreviewProps = {
   scenario: ScenarioSummary | null;
   creatorName: string;
   currentUserId?: string | undefined;
+  /** 招待した人の表示の情報 */
+  memberUsers?: UserSummary[];
+  /** 公開範囲の説明に付ける id */
+  noteId?: string | undefined;
 };
 
 export const SessionRecruitmentPreview = ({
   scenario,
   creatorName,
   currentUserId,
+  memberUsers,
+  noteId,
 }: SessionRecruitmentPreviewProps) => {
   const { control } = useFormContext<SessionFormInput>();
   const [
@@ -65,12 +74,8 @@ export const SessionRecruitmentPreview = ({
     scenario,
     creatorName,
     currentUserId,
+    memberUsers,
   );
-  const visibilityNote =
-    visibility === SessionVisibilities.FOLLOWERS_ONLY.value
-      ? 'フォロワーだけに公開されます。'
-      : '誰でも募集一覧から見られます。';
-
   return (
     <aside
       className={creationLayout.creationPreview}
@@ -84,10 +89,8 @@ export const SessionRecruitmentPreview = ({
         募集での見え方
       </h2>
       <RecruitmentSessionCard session={session} heading="h3" layout="stacked" />
-      <p className={creationLayout.creationPreviewNote}>
-        {isNil(scenario)
-          ? 'シナリオを設定すると募集一覧に表示されます。'
-          : visibilityNote}
+      <p id={noteId} className={creationLayout.creationPreviewNote}>
+        {getRecruitmentPreviewNote(visibility, !isNil(scenario))}
       </p>
     </aside>
   );

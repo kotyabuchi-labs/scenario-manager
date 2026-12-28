@@ -159,6 +159,11 @@ describe('列挙前の副作用guard', () => {
       'module',
     ],
     [
+      'PostgREST constructor',
+      "import { PostgrestClient } from '@supabase/postgrest-js'; new PostgrestClient('http://127.0.0.1')",
+      'module',
+    ],
+    [
       'SSR factory',
       "import { createServerClient } from '@supabase/ssr'; createServerClient('http://127.0.0.1', 'secret', {})",
       'module',

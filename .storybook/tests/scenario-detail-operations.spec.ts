@@ -130,15 +130,21 @@ test(
     ],
   },
   async ({ page }) => {
+    // 失敗する Story の読み込み中は短く、混んでいると見逃すので、読み込みが終わらない Story で確かめる
+    await openStory(
+      page,
+      'pages-scenarios-詳細-components-reviewsection--loading-more',
+    );
+    const cards = page.getByRole('article');
+    const loading = page.getByRole('button', { name: /読み込み中/ });
+    await expect(loading).toBeDisabled();
+    await expect(cards).toHaveCount(10);
+
     // この Story は、開くと「もっと見る」を1回押し、その読み込みだけが失敗する
     await openStory(
       page,
       'pages-scenarios-詳細-components-reviewsection--load-more-failed',
     );
-    const cards = page.getByRole('article');
-    const loading = page.getByRole('button', { name: /読み込み中/ });
-
-    await expect(loading).toBeDisabled();
     await expect(page.getByRole('alert')).toContainText('読み込めませんでした');
     await expect(cards).toHaveCount(10);
 

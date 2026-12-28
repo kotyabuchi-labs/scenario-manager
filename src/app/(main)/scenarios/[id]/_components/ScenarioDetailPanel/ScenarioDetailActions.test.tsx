@@ -12,7 +12,7 @@ import {
 } from '@/__tests__/helpers/queryClient';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
-import { ok, type Result } from '@/types/result';
+import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 
@@ -86,7 +86,7 @@ describe('ScenarioDetailActions', () => {
       screen.getByRole('button', { name, pressed: false }),
     ).toHaveAttribute('aria-disabled', 'true');
     await act(async () => {
-      request.reject(new Error('保存に失敗'));
+      request.resolve(err({ message: '内部の失敗' }));
     });
 
     expect(screen.getByRole('button', { name, pressed: true })).toHaveAttribute(

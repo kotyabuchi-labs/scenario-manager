@@ -1,5 +1,6 @@
 import { tokyoDaysAgo } from './tokyoDaysAgo';
 
+import { parseTimestamp } from '@/lib/dateTime';
 import { formatMonthDayJst } from '@/lib/formatters';
 
 const jstTimeFormatter = new Intl.DateTimeFormat('ja-JP', {
@@ -16,7 +17,7 @@ export const formatNotificationTime = (
   createdAt: string,
   now: Date,
 ): string => {
-  const time = jstTimeFormatter.format(new Date(createdAt));
+  const time = jstTimeFormatter.format(parseTimestamp(createdAt));
   const days = tokyoDaysAgo(createdAt, now);
   if (days === 0) return time;
   if (days === 1) return `昨日 ${time}`;

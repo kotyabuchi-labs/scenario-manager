@@ -12,13 +12,18 @@ import type {
 
 type RecruitmentCardSession = Pick<
   GameSessionRow,
-  'sessionName' | 'sessionDescription' | 'isBeginnerFriendly' | 'scheduleDate'
+  | 'sessionName'
+  | 'sessionDescription'
+  | 'isBeginnerFriendly'
+  | 'scheduleDate'
+  | 'visibility'
 > &
   Pick<ScenarioRow, 'minPlaytime' | 'maxPlaytime'> & {
     scenarioName: ScenarioRow['name'];
     systemName: ScenarioSystemRow['name'];
     systemColor: ScenarioSystemRow['color'] | null;
-    creatorName: UserRow['nickname'] | null;
+    /** 募集の主催として見せる人。GM、決まっていなければ作成者 */
+    organizerName: UserRow['nickname'] | null;
     isKeeperUndecided: boolean;
     sessionPhase: string;
     scheduleTimeBlocks?: Pick<GameScheduleTimeBlockRow, 'startAt' | 'endAt'>[];

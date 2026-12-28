@@ -12,6 +12,7 @@ export class SessionNewPage extends BasePage {
   readonly sessionDescriptionTextarea: Locator;
   readonly additionalPlayersInput: Locator;
   readonly submitButton: Locator;
+  private readonly visibilityGroup: Locator;
   private readonly scenarioSearchButton: Locator;
 
   constructor(page: Page) {
@@ -29,6 +30,10 @@ export class SessionNewPage extends BasePage {
     });
     this.additionalPlayersInput = main.getByRole('spinbutton', {
       name: '追加募集人数',
+      exact: true,
+    });
+    this.visibilityGroup = main.getByRole('radiogroup', {
+      name: '公開範囲',
       exact: true,
     });
     this.scenarioSearchButton = main.getByRole('button', {
@@ -49,6 +54,14 @@ export class SessionNewPage extends BasePage {
   async fillMinimum(name: string, description: string) {
     await this.sessionNameInput.fill(name);
     await this.sessionDescriptionTextarea.fill(description);
+  }
+
+  /** 公開範囲を選ぶ */
+  async selectVisibility(label: string) {
+    await this.visibilityGroup.getByText(label, { exact: true }).click();
+    await expect(
+      this.visibilityGroup.getByRole('radio', { name: label, exact: true }),
+    ).toBeChecked();
   }
 
   /**

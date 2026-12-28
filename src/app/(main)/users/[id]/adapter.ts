@@ -11,7 +11,6 @@ import {
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
@@ -37,10 +36,8 @@ type SessionDate = Pick<
   'schedule_date' | 'scheduled_at'
 >;
 
-const getSessionStart = ({ schedule_date, scheduled_at }: SessionDate) => {
-  const startsAt = schedule_date ?? scheduled_at;
-  return isNil(startsAt) ? null : withUtcOffsetFallback(startsAt);
-};
+const getSessionStart = ({ schedule_date, scheduled_at }: SessionDate) =>
+  schedule_date ?? scheduled_at;
 
 /** セッションの GM か、確定した参加の役割から、本人の役割を決める。 */
 const getPlayRole = (
@@ -212,7 +209,7 @@ export const getCompletedPlays = async (
   }
 };
 
-/** 対象ユーザーが GM の、募集中・準備中の公開セッションを取得する。 */
+/** 対象ユーザーが GM の募集中・準備中のセッションのうち、閲覧者に見えるもの（全体公開とフォロワーのみ）を取得する。 */
 export const getHostedRecruitments = async (
   userId: string,
 ): Promise<Result<PublicSession[]>> => {

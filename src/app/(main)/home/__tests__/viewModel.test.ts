@@ -57,7 +57,7 @@ describe('getNextSessionView', () => {
 
   it('確定枠を読めないときは、日程の要約の開始時刻を使う', () => {
     const schedule = getUpcomingSessionSchedule(
-      '2026-12-01T19:00:00',
+      '2026-12-01T10:00:00+00:00',
       [],
       '2026-12-01',
     );

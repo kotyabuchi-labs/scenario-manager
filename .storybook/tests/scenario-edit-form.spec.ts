@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+import { closeLoginPrompt } from './closeLoginPrompt';
+
 import type { Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
@@ -158,7 +160,7 @@ test(
 );
 
 test(
-  'シナリオの編集を保存すると保存中になって押せず、重複すると登録済みのシナリオへのリンクが出る',
+  'シナリオの編集を保存すると保存中になって押せず、ログイン切れの案内を閉じると保存のボタンに戻り、重複すると登録済みのシナリオへのリンクが出る',
   {
     tag: [
       '@case:storybook-scenario-edit-submit',
@@ -172,6 +174,14 @@ test(
       const submit = editForm(page).getByRole('button', { name: /保存中/ });
       await expect(submit).toBeVisible({ timeout: 15_000 });
       await expect(submit).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    await test.step('ログイン切れ', async () => {
+      await openStory(page, 'login-expired');
+      await closeLoginPrompt(page);
+      await expect(
+        editForm(page).getByRole('button', { name: '保存する', exact: true }),
+      ).toBeFocused();
     });
 
     for (const { story, field } of [

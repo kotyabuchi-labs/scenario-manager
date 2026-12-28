@@ -203,10 +203,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": [
-          "sessions.detail.rule.phase-transitions-reopen",
-          "sessions.detail.rule.auto-start"
-        ]
+        "satisfies": ["sessions.detail.rule.auto-start"]
       }
     ]
   }

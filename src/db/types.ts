@@ -371,10 +371,13 @@ export type Database = {
           completion_note: string | null;
           created_at: string;
           created_by_id: string;
+          creator_removed_at: string | null;
           game_session_id: string;
           is_beginner_friendly: boolean;
           keeper_id: string | null;
+          manager_ids: string[];
           max_participant_count: number;
+          organizer_id: string;
           recruited_player_count: number | null;
           remaining_seat_count: number;
           rescheduled_at: string | null;
@@ -397,10 +400,13 @@ export type Database = {
           completion_note?: string | null;
           created_at?: string;
           created_by_id: string;
+          creator_removed_at?: string | null;
           game_session_id: string;
           is_beginner_friendly?: boolean;
           keeper_id?: string | null;
+          manager_ids?: string[];
           max_participant_count?: number;
+          organizer_id?: never;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -423,10 +429,13 @@ export type Database = {
           completion_note?: string | null;
           created_at?: string;
           created_by_id?: string;
+          creator_removed_at?: string | null;
           game_session_id?: string;
           is_beginner_friendly?: boolean;
           keeper_id?: string | null;
+          manager_ids?: string[];
           max_participant_count?: number;
+          organizer_id?: never;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -459,6 +468,13 @@ export type Database = {
             referencedColumns: ['user_id'];
           },
           {
+            foreignKeyName: 'game_sessions_organizer_id_fkey';
+            columns: ['organizer_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
             foreignKeyName: 'game_sessions_scenario_id_scenarios_scenario_id_fk';
             columns: ['scenario_id'];
             isOneToOne: false;
@@ -477,6 +493,7 @@ export type Database = {
             | Database['public']['Enums']['feedback_status']
             | null;
           is_read: boolean;
+          left_session_link_id: string | null;
           left_session_name: string | null;
           notification_id: string;
           organizer_message: string | null;
@@ -923,6 +940,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_follows: {
+        Row: {
+          created_at: string;
+          followee_id: string;
+          follower_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          followee_id: string;
+          follower_id: string;
+        };
+        Update: {
+          created_at?: string;
+          followee_id?: string;
+          follower_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_follows_followee_id_fkey';
+            columns: ['followee_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'user_follows_follower_id_fkey';
+            columns: ['follower_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       user_reviews: {
         Row: {
           created_at: string;
@@ -1292,6 +1342,10 @@ export type Database = {
           page_url: string;
         }[];
       };
+      get_session_invited_user_ids: {
+        Args: { p_session_id: string };
+        Returns: string[];
+      };
       get_session_manager_notes: {
         Args: { p_session_id: string };
         Returns: {
@@ -1309,8 +1363,18 @@ export type Database = {
           withdrawal_reason: string;
         }[];
       };
+      invite_to_session: {
+        Args: { p_session_id: string; p_user_ids: string[] };
+        Returns: number;
+      };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      left_session_link_id: {
+        Args: { '': Database['public']['Tables']['notifications']['Row'] };
+        Returns: {
+          error: true;
+        } & 'the function public.left_session_link_id with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
+      };
       left_session_name: {
         Args: { '': Database['public']['Tables']['notifications']['Row'] };
         Returns: {
@@ -1390,6 +1454,7 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: string;
       };
+      requested_session_id: { Args: never; Returns: string };
       reschedule_session: {
         Args: {
           p_kept_time_block_ids: string[];
@@ -1483,6 +1548,7 @@ export type Database = {
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
       notification_type:
+        | 'SESSION_INVITED'
         | 'APPLICATION_RECEIVED'
         | 'APPLICATION_APPROVED'
         | 'APPLICATION_REJECTED'
@@ -1509,7 +1575,7 @@ export type Database = {
         | 'IN_PROGRESS'
         | 'COMPLETED'
         | 'CANCELLED';
-      session_visibility: 'PUBLIC' | 'FOLLOWERS_ONLY';
+      session_visibility: 'PUBLIC' | 'FOLLOWERS_ONLY' | 'LINK_ONLY';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1656,6 +1722,7 @@ export const Constants = {
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
       notification_type: [
+        'SESSION_INVITED',
         'APPLICATION_RECEIVED',
         'APPLICATION_APPROVED',
         'APPLICATION_REJECTED',
@@ -1684,7 +1751,7 @@ export const Constants = {
         'COMPLETED',
         'CANCELLED',
       ],
-      session_visibility: ['PUBLIC', 'FOLLOWERS_ONLY'],
+      session_visibility: ['PUBLIC', 'FOLLOWERS_ONLY', 'LINK_ONLY'],
     },
   },
 } as const;

@@ -28,6 +28,7 @@ const RESOURCE_KINDS = new Set<FixtureResource['kind']>([
   'session_availability_time_blocks',
   'user_reviews',
   'video_links',
+  'user_follows',
   // 参加の辞退などの操作でトリガーが作る。件数は数えない。
   'notifications',
 ]);

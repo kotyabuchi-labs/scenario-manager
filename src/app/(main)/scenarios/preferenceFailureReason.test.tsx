@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +13,7 @@ import {
   createQueryTestWrapper,
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { err } from '@/types/result';
@@ -78,6 +79,20 @@ const failures = [
   },
 ];
 
+const renderOperation = (ui: ReactNode) => {
+  const QueryWrapper = createQueryTestWrapper({
+    queryClient: createTestQueryClient(),
+  });
+  render(
+    <QueryWrapper>
+      <JotaiProvider>
+        <SystemMessage />
+        <AuthPromptProvider>{ui}</AuthPromptProvider>
+      </JotaiProvider>
+    </QueryWrapper>,
+  );
+};
+
 describe('お気に入りとプレイ済みを保存できない理由', () => {
   beforeEach(() => vi.resetAllMocks());
 
@@ -85,20 +100,10 @@ describe('お気に入りとプレイ済みを保存できない理由', () => {
     '利用者を確認できずに失敗したら、保存できなかったことに続けて理由を出し、押す前の表示に戻す',
     { meta: { criteria: ['scenarios.detail.error.preference-unconfirmed'] } },
     async () => {
-      const QueryWrapper = createQueryTestWrapper({
-        queryClient: createTestQueryClient(),
-      });
       for (const failure of failures) {
         getCurrentUserId.mockResolvedValue(err(failure));
         for (const { place, button, ui, summary } of operations) {
-          render(
-            <QueryWrapper>
-              <JotaiProvider>
-                <SystemMessage />
-                {ui}
-              </JotaiProvider>
-            </QueryWrapper>,
-          );
+          renderOperation(ui);
           await userEvent.click(screen.getByRole('button', { name: button }));
 
           expect(
@@ -110,6 +115,34 @@ describe('お気に入りとプレイ済みを保存できない理由', () => {
           ).toHaveAttribute('aria-disabled', 'false');
           cleanup();
         }
+      }
+    },
+  );
+
+  it(
+    'ログインが切れていたら、上部の知らせの代わりに、できなかったことを添えたログインの案内を開き、押す前の表示に戻す',
+    { meta: { criteria: ['common.login-expired.action-prompt#preference'] } },
+    async () => {
+      for (const { place, button, ui, summary } of operations) {
+        const response = Promise.withResolvers<unknown>();
+        getCurrentUserId.mockReturnValueOnce(response.promise);
+        renderOperation(ui);
+        const toggle = screen.getByRole('button', { name: button });
+        await userEvent.click(toggle);
+        expect(toggle, place).toHaveAttribute('aria-pressed', 'true');
+        response.resolve(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        );
+
+        expect(await screen.findByRole('dialog'), place).toHaveTextContent(
+          `ログインが切れたため、${summary}。ログインしてから、もう一度お試しください。`,
+        );
+        expect(screen.queryByText(/ログインが必要です/), place).toBeNull();
+        await waitFor(() =>
+          expect(toggle, place).toHaveAttribute('aria-pressed', 'false'),
+        );
+        expect(toggle, place).toHaveAttribute('aria-disabled', 'false');
+        cleanup();
       }
     },
   );

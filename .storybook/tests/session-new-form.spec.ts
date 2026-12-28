@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { closeLoginPrompt } from './closeLoginPrompt';
+
 import type { Locator, Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
@@ -253,12 +255,12 @@ test(
       await expect(
         preview.getByText('誰でも募集一覧から見られます。'),
       ).toBeVisible();
-      await toggle(
-        page,
-        form.getByRole('switch', { name: 'フォロワー限定公開', exact: true }),
-      );
+      await form.getByText('フォロワーのみ', { exact: true }).click();
       await expect(
-        preview.getByText('フォロワーだけに公開されます。'),
+        form.getByRole('radio', { name: 'フォロワーのみ', exact: true }),
+      ).toBeChecked();
+      await expect(
+        preview.getByText('GMのフォロワーだけが見られます。'),
       ).toBeVisible();
     });
 
@@ -315,7 +317,7 @@ test(
 );
 
 test(
-  '入力済みのフォームを送信すると作成中になり、押せなくなる',
+  '入力済みのフォームを送信すると作成中になって押せず、ログイン切れの案内を閉じると送信のボタンに戻る',
   {
     tag: [
       '@case:storybook-session-new-submit',
@@ -329,6 +331,12 @@ test(
     const submit = form.getByRole('button', { name: /作成中/ });
     await expect(submit).toBeVisible();
     await expect(submit).toHaveAttribute('aria-disabled', 'true');
+
+    await openStory(page, 'pages-sessions-作成--login-expired');
+    await closeLoginPrompt(page);
+    await expect(
+      form.getByRole('button', { name: 'セッションを作成', exact: true }),
+    ).toBeFocused();
   },
 );
 

@@ -17,11 +17,12 @@ const meta = {
       { systemId: 'coc', name: 'クトゥルフ神話TRPG' },
       { systemId: 'emoklore', name: 'エモクロアTRPG' },
     ],
+    isLoggedIn: true,
     keywordError: undefined,
     dateError: undefined,
     datePickerKey: 0,
     portalled: true,
-    phaseSurface: 'card',
+    optionSurface: 'card',
     onSelect: fn(),
     onKeywordEnter: fn(),
   },
@@ -51,6 +52,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+
+export const LoggedOut: Story = {
+  name: '未ログイン',
+  args: { isLoggedIn: false },
+};
 
 export const KeywordTooLong: Story = {
   name: 'キーワードが長すぎる',

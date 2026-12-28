@@ -15,7 +15,7 @@ import { createDbClient } from '@/lib/supabase/server';
 
 import type { ComponentType, PropsWithChildren } from 'react';
 import type { Tables } from '@/db/types';
-import type { TableName } from './scheduleDb';
+import type { FailingRead } from './scheduleDb';
 
 // 詳細へ戻る先を組み立てるため、モックの ID ではなく正しい形の ID を使う
 export const sessionId = '01JSXSXN000000000000000001';
@@ -71,7 +71,7 @@ type OpenOptions = {
   schedulePhase?: Tables<'game_sessions'>['schedule_phase'];
   /** 確定した日程を取り消して、調整し直しているか */
   isRescheduling?: boolean;
-  failing?: readonly TableName[];
+  failing?: readonly FailingRead[];
   /** ログインの案内など、アプリの外枠が置く部品で画面を包む */
   Wrapper?: ComponentType<PropsWithChildren>;
 };
@@ -95,6 +95,7 @@ const createDb = ({
           session_name: '深海卓 第2回',
           created_by_id: HOST,
           keeper_id: GM,
+          manager_ids: [GM, HOST],
           session_phase: phase,
           schedule_phase: schedulePhase,
           rescheduled_at: isRescheduling ? SUBMITTED_AT : null,

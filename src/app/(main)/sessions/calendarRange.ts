@@ -1,3 +1,5 @@
+import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
+
 const DAY_MS = 86_400_000;
 const JST_OFFSET_MS = 9 * 3_600_000;
 
@@ -52,10 +54,10 @@ export const getCalendarRange = (year: number, month: number) => {
   const start = first - getCalendarLeadingDays(year, month) * DAY_MS;
   const end = start + CALENDAR_CELL_COUNT * DAY_MS;
   return {
-    wallStart: new Date(start).toISOString().slice(0, 10),
-    wallEnd: new Date(end).toISOString().slice(0, 10),
-    instantStart: new Date(start - JST_OFFSET_MS).toISOString(),
-    instantEnd: new Date(end - JST_OFFSET_MS).toISOString(),
+    wallStart: fromEpochMs(start).toISOString().slice(0, 10),
+    wallEnd: fromEpochMs(end).toISOString().slice(0, 10),
+    instantStart: fromEpochMs(start - JST_OFFSET_MS).toISOString(),
+    instantEnd: fromEpochMs(end - JST_OFFSET_MS).toISOString(),
   };
 };
 
@@ -66,8 +68,14 @@ export const getCalendarBlockDays = (
   rangeStart: string,
   rangeEnd: string,
 ): string[] => {
-  const start = Math.max(Date.parse(startAt), Date.parse(rangeStart));
-  const end = Math.min(Date.parse(endAt), Date.parse(rangeEnd));
+  const start = Math.max(
+    parseTimestamp(startAt).getTime(),
+    parseTimestamp(rangeStart).getTime(),
+  );
+  const end = Math.min(
+    parseTimestamp(endAt).getTime(),
+    parseTimestamp(rangeEnd).getTime(),
+  );
   if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end)
     return [];
   const days: string[] = [];
@@ -76,7 +84,11 @@ export const getCalendarBlockDays = (
     day <= Math.floor((end - 1 + JST_OFFSET_MS) / DAY_MS);
     day++
   ) {
-    days.push(new Date(day * DAY_MS).toISOString().slice(0, 10));
+    days.push(
+      fromEpochMs(day * DAY_MS)
+        .toISOString()
+        .slice(0, 10),
+    );
   }
   return days;
 };

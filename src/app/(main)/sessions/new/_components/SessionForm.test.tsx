@@ -175,19 +175,6 @@ describe('SessionForm', () => {
       expect(checkbox).toBeChecked();
     });
 
-    it('FORM-05: 公開範囲を選択できる', async () => {
-      const user = userEvent.setup();
-      render(<Default />);
-
-      const followersSwitch = screen.getByRole('switch', {
-        name: /フォロワー限定公開/i,
-      });
-      expect(followersSwitch).not.toBeChecked();
-
-      await user.click(followersSwitch);
-      expect(followersSwitch).toBeChecked();
-    });
-
     it('FORM-06: 送信ボタンクリックでフォーム送信', async () => {
       const user = userEvent.setup();
       const handleSubmit = vi.fn();
@@ -231,7 +218,7 @@ describe('SessionForm', () => {
 
       // 送信中は loadingText が表示される
       const submitButton = screen.getByRole('button', { name: /作成中/i });
-      expect(submitButton).toBeDisabled();
+      expect(submitButton).toHaveAttribute('aria-disabled', 'true');
     });
   });
 
@@ -407,6 +394,47 @@ describe('SessionForm', () => {
     expect(preview.getByText('あおい')).toBeInTheDocument();
     expect(preview.queryByRole('link')).not.toBeInTheDocument();
   });
+
+  it(
+    '募集プレビューの名前は、作成者がGMなら自分、招待したGMがいれば最初の人、いなければ自分にする',
+    { meta: { criteria: ['sessions.new.preview.organizer-name'] } },
+    () => {
+      const invited = [
+        { userId: 'player', participantType: 'PLAYER' as const },
+        { userId: 'keeper', participantType: 'KEEPER' as const },
+        { userId: 'second', participantType: 'KEEPER' as const },
+      ];
+      const initialMembers = [
+        { user_id: 'second', user_name: 'c', nickname: 'なつき', image: null },
+        { user_id: 'keeper', user_name: 'b', nickname: 'はるか', image: null },
+        { user_id: 'player', user_name: 'a', nickname: 'みなと', image: null },
+      ];
+      const shownName = (
+        creatorParticipantType: 'KEEPER' | 'PLAYER',
+        invitedMembers: typeof invited,
+      ) => {
+        const { unmount } = render(
+          <Default
+            creatorName="あおい"
+            initialMembers={initialMembers}
+            defaultValues={{ creatorParticipantType, invitedMembers }}
+          />,
+        );
+        const preview = within(
+          screen.getByRole('complementary', { name: '募集での見え方' }),
+        );
+        const names = ['あおい', 'はるか', 'なつき', 'みなと'].filter(
+          (name) => preview.queryByText(name) !== null,
+        );
+        unmount();
+        return names;
+      };
+
+      expect(shownName('KEEPER', invited)).toEqual(['あおい']);
+      expect(shownName('PLAYER', invited)).toEqual(['はるか']);
+      expect(shownName('PLAYER', invited.slice(0, 1))).toEqual(['あおい']);
+    },
+  );
 
   // 全項目入力テスト
   describe('統合テスト', () => {

@@ -52,7 +52,7 @@ const loadOwnReview = async (
   };
 };
 
-/** 公開範囲を確認し、完了・中止のセッションの履歴詳細を組み立てる。 */
+/** 完了・中止のセッションの履歴詳細を組み立てる。 */
 export const loadEndedSessionView = async (
   id: string,
 ): Promise<Result<EndedSessionRoute>> => {
@@ -61,8 +61,6 @@ export const loadEndedSessionView = async (
   if (!result.success) return result;
 
   const session = result.data;
-  const viewer = resolveSessionViewer(session, currentUserId);
-  if (!viewer.success) return viewer;
 
   const { sessionPhase, scheduleDate, scheduleTimeBlocks } = session;
   if (
@@ -109,7 +107,10 @@ export const loadEndedSessionView = async (
   const gm = session.keeper ?? session.creator;
   const gmParticipant = participants.find(({ userId }) => userId === gm.userId);
 
-  const { participant, userRole } = viewer.data;
+  const { participant, userRole } = resolveSessionViewer(
+    session,
+    currentUserId,
+  );
   const confirmedRole =
     participant?.participantStatus === ParticipantStatuses.CONFIRMED.value
       ? participant.participantType

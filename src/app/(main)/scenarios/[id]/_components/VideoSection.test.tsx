@@ -100,7 +100,8 @@ describe('動画の一覧', () => {
     },
     () => {
       const videos = [createVideo('aoi'), createVideo('itsuki')];
-      open(videos);
+      const covered = createVideo('umi', { spoiler: true });
+      open([...videos, covered]);
 
       for (const [index, { videoUrl, user }] of videos.entries()) {
         const context = `（${user.nickname}の投稿、${index + 1}件目）`;
@@ -117,6 +118,14 @@ describe('動画の一覧', () => {
           expect(link).toHaveAttribute('target', '_blank');
         }
       }
+
+      // ネタバレを隠している動画も、タイトルからは開ける
+      expect(revealButton(3)).toBeVisible();
+      const coveredTitle = inRow(3).getByRole('link', {
+        name: 'YouTube動画（umiの投稿、3件目）',
+      });
+      expect(coveredTitle).toHaveAttribute('href', covered.videoUrl);
+      expect(coveredTitle).toHaveAttribute('target', '_blank');
     },
   );
 

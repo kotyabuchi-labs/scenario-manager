@@ -9,6 +9,7 @@ const UNIT_DOM_PATTERN =
   /^src\/components\/blocks\/SpeedDialFAB\/__tests__\/[^/]+\.test\.ts$/;
 const DB_MODULES = new Set([
   '@supabase/supabase-js',
+  '@supabase/postgrest-js',
   '@supabase/ssr',
   '@/lib/supabase/server',
   '@/lib/supabase/client',

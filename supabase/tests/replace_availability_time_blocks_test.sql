@@ -50,7 +50,7 @@ SELECT ok(
   'anon は replace_confirmed_schedule_time_blocks を実行できない'
 );
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.create_session_transaction(text, text, text, text, text, timestamp, integer, text, boolean, session_visibility, participant_type, jsonb, jsonb)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.create_session_transaction(text, text, text, text, text, timestamptz, integer, text, boolean, session_visibility, participant_type, jsonb, jsonb)', 'EXECUTE'),
   'anon は create_session_transaction を実行できない'
 );
 SELECT ok(

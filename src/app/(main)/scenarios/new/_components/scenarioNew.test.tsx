@@ -26,8 +26,11 @@ import ScenarioNewError from '../error';
 import ScenarioNewPage from '../page';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { imageFile } from '@/__tests__/helpers/imageFile';
 import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
+import { serveUploadRoute } from '@/__tests__/helpers/uploadRoute';
+import { AuthPopupListener } from '@/app/(main)/_components/MainLayoutContent/AuthPopupListener';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
@@ -37,21 +40,22 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
 
-const { push, useAuth, getUser, maybeSingle, signInWithOAuth } = vi.hoisted(
-  () => ({
+const { push, put, refresh, useAuth, getUser, maybeSingle, signInWithOAuth } =
+  vi.hoisted(() => ({
     push: vi.fn(),
+    put: vi.fn(),
+    refresh: vi.fn(),
     useAuth: vi.fn(),
     getUser: vi.fn(),
     maybeSingle: vi.fn(),
     signInWithOAuth: vi.fn(),
-  }),
-);
+  }));
 vi.mock('../../adapter');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', async (importActual) => ({
   ...(await importActual<typeof import('next/navigation')>()),
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, refresh }),
 }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -61,6 +65,9 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { signInWithOAuth } }),
+}));
+vi.mock('@/lib/storage/scenarioImageBucket', () => ({
+  getScenarioImageBucket: () => ({ put }),
 }));
 // jsdom は画像を読み込めないので、縮小だけを素通しにする。
 vi.mock('@/lib/image', () => ({ resizeImage: async (file: File) => file }));
@@ -107,6 +114,7 @@ const Providers = ({ children }: PropsWithChildren) => {
     <JotaiProvider>
       <QueryClientProvider client={createTestQueryClient()}>
         <SystemMessage />
+        <AuthPopupListener />
         <AuthPromptProvider>{children}</AuthPromptProvider>
       </QueryClientProvider>
     </JotaiProvider>
@@ -195,19 +203,36 @@ describe('ログインの案内', () => {
     },
   );
 
-  it('未ログインの案内からログインすると、戻り先に登録の画面を渡す', async () => {
-    window.history.replaceState(null, '', '/scenarios/new');
-    const user = await openAsGuest();
-    await user.click(
-      within(await screen.findByRole('dialog')).getByRole('button', {
-        name: 'Discordで続ける',
-      }),
-    );
-    expect(signInWithOAuth).toHaveBeenCalledTimes(1);
-    expect(window.sessionStorage.getItem(AUTH_RETURN_TO_KEY)).toBe(
-      '/scenarios/new',
-    );
-  });
+  it(
+    '未ログインの案内からログインすると、登録の画面に戻る',
+    { meta: { criteria: ['scenarios.new.access.guest-return-after-login'] } },
+    async () => {
+      window.history.replaceState(null, '', '/scenarios/new');
+      onTestFinished(() => window.history.replaceState(null, '', '/'));
+      const user = await openAsGuest();
+      await user.click(
+        within(await screen.findByRole('dialog')).getByRole('button', {
+          name: 'Discordで続ける',
+        }),
+      );
+      expect(signInWithOAuth).toHaveBeenCalledTimes(1);
+      expect(window.sessionStorage.getItem(AUTH_RETURN_TO_KEY)).toBe(
+        '/scenarios/new',
+      );
+
+      // ログインのポップアップから届く、成功の知らせ
+      const channel = new BroadcastChannel('auth');
+      channel.postMessage({
+        type: 'success',
+        redirectTo: '/home',
+        isNewUser: false,
+      });
+      channel.close();
+      await waitFor(() =>
+        expect(push).toHaveBeenCalledExactlyOnceWith('/scenarios/new'),
+      );
+    },
+  );
 });
 
 describe('読み込みの失敗', () => {
@@ -490,7 +515,7 @@ describe('登録', () => {
       const pending = await screen.findByRole('button', {
         name: /登録中\.\.\./,
       });
-      expect(pending).toBeDisabled();
+      expect(pending).toHaveAttribute('aria-disabled', 'true');
       await user.click(pending);
       await user.type(textbox('シナリオ名'), '{Enter}');
       await act(async () => response.resolve(ok({ scenarioId: SCENARIO_ID })));
@@ -570,8 +595,34 @@ describe('登録の失敗', () => {
   );
 
   it(
-    '登録し直すと前の失敗が消え、登録できたら成功だけを知らせる',
-    { meta: { criteria: ['common.notice.retry-replaces'] } },
+    '画像のアップロードに失敗すると、入力を保ったまま知らせ、登録しない',
+    { meta: { criteria: ['scenarios.new.error.upload-failed'] } },
+    async () => {
+      serveUploadRoute();
+      put.mockRejectedValue(new Error('R2 is unavailable'));
+      const user = await openForm();
+      await fillRequired(user);
+      await chooseImage(user, imageFile('image/png'));
+      await user.click(submit());
+
+      expect(
+        await screen.findByText('画像のアップロードに失敗しました'),
+      ).toBeVisible();
+      expect(put).toHaveBeenCalledOnce();
+      expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+      expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+      expect(
+        within(handout()).getByRole('radio', { name: '秘匿' }),
+      ).toBeChecked();
+      expect(imagePreview()).toBeVisible();
+      expect(adapter.createScenario).not.toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '登録し直すと前の失敗が消え、また失敗しても1つだけ出て、登録できたら成功だけを知らせる',
+    { meta: { criteria: ['common.notice.retry-replaces#scenario-create'] } },
     async () => {
       const user = await openForm();
       await fillRequired(user);
@@ -590,7 +641,10 @@ describe('登録の失敗', () => {
       );
       expect(screen.queryByText(failure)).toBeNull();
 
-      await act(async () => retry.resolve(ok({ scenarioId: SCENARIO_ID })));
+      await act(async () => retry.resolve(err(new Error('statement timeout'))));
+      expect(await screen.findAllByText(failure)).toHaveLength(1);
+
+      await user.click(await screen.findByRole('button', { name: '登録する' }));
       expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
       expect(screen.queryByText(failure)).toBeNull();
     },
@@ -685,37 +739,71 @@ describe('登録のときのログイン切れ', () => {
     signIn('viewer');
   });
 
-  it('上部の知らせの代わりにログインの案内を開き、ログインし直して画面を開くと入力が戻って登録できる', async () => {
-    const user = await openForm();
-    await fillRequired(user);
-    await user.type(textbox('作者名'), '灯台文庫');
+  const expireOnce = () =>
     getUser.mockResolvedValueOnce({
       data: { user: null },
       error: new AuthSessionMissingError(),
     });
-    await user.click(submit());
 
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(EXPIRED)).toBeVisible();
-    expect(screen.queryByText('ログインが必要です')).toBeNull();
+  it(
+    '上部の知らせの代わりにログインの案内を開いて入力を残し、ログインし直して画面を開くと入力が戻って登録できる',
+    {
+      meta: {
+        criteria: [
+          'common.login-expired.prompt#scenario-new',
+          'common.login-expired.restore#scenario-new',
+          'common.login-expired.discard#scenario-new',
+        ],
+      },
+    },
+    async () => {
+      const user = await openForm();
+      await fillRequired(user);
+      await user.type(textbox('作者名'), '灯台文庫');
+      const expectInput = () => {
+        expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
+        expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
+        expect(
+          within(handout()).getByRole('radio', { name: '秘匿' }),
+        ).toBeChecked();
+        expect(textbox('作者名')).toHaveValue('灯台文庫');
+      };
+      expireOnce();
+      await user.click(submit());
 
-    cleanup();
-    await openForm();
-    expect(await screen.findByText(RESTORED)).toBeVisible();
-    expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
-    expect(system()).toHaveTextContent('クトゥルフ神話TRPG');
-    expect(
-      within(handout()).getByRole('radio', { name: '秘匿' }),
-    ).toBeChecked();
-    expect(textbox('作者名')).toHaveValue('灯台文庫');
-    await user.click(submit());
-    await waitFor(() => expect(push).toHaveBeenCalled());
-    expect(adapter.createScenario).toHaveBeenCalledTimes(1);
-  });
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(EXPIRED)).toBeVisible();
+      expect(screen.queryByText('ログインが必要です')).toBeNull();
+      await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expectInput();
+
+      cleanup();
+      await openForm();
+      expect(await screen.findByText(RESTORED)).toBeVisible();
+      expectInput();
+
+      // もう一度切れても、同じ画面のままログインし直して登録できれば、残した入力は消える
+      expireOnce();
+      await user.type(textbox('シナリオ名'), '{Enter}');
+      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      expect(window.localStorage.length).toBeGreaterThan(0);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      // 入力欄から送信しても、戻り先は送信のボタンになる
+      await waitFor(() => expect(submit()).toHaveFocus());
+      await user.click(submit());
+      await waitFor(() => expect(push).toHaveBeenCalled());
+      expect(adapter.createScenario).toHaveBeenCalledTimes(1);
+      expect(window.localStorage).toHaveLength(0);
+      cleanup();
+      await openForm();
+      expect(textbox('シナリオ名')).toHaveValue('');
+    },
+  );
 
   it(
     '画像を選んでいたときは、画像をもう一度選ぶよう知らせる',
-    { meta: { criteria: ['common.login-expired.image-note'] } },
+    { meta: { criteria: ['common.login-expired.image-note#scenario-image'] } },
     async () => {
       const fetchSpy = vi
         .spyOn(globalThis, 'fetch')
@@ -742,10 +830,7 @@ describe('登録のときのログイン切れ', () => {
   it('ほかの人がログインしたときは、入力を戻さない', async () => {
     const user = await openForm();
     await fillRequired(user);
-    getUser.mockResolvedValueOnce({
-      data: { user: null },
-      error: new AuthSessionMissingError(),
-    });
+    expireOnce();
     await user.click(submit());
     await screen.findByRole('dialog');
 

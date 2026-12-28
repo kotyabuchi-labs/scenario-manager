@@ -58,6 +58,9 @@ type RegisterParams = Pick<
   'p_user_id' | 'p_user_name' | 'p_nickname' | 'p_image'
 >;
 
+// 画面を何度か開き直すので、並列実行の負荷で既定の 5 秒を超えることがある。
+vi.setConfig({ testTimeout: 60_000 });
+
 const USER_ID = '01JABCDEFGHJKMNPQRSTVWXYZ0';
 const OLD_HASH = '0'.repeat(32);
 const NEW_HASH = 'a'.repeat(32);
@@ -70,7 +73,7 @@ const ANSWERED_AT = '2026-12-24T00:00:00Z';
 const REGISTERED_FIELDS = {
   bio: null,
   discord_dm_enabled: false,
-  created_at: '2026-10-31T15:00:00',
+  created_at: '2026-10-31T15:00:00+00:00',
 } as const satisfies Partial<UserRow>;
 const PC_WIDTH = 1280;
 const PHONE_WIDTH = 390;
@@ -97,7 +100,7 @@ const {
     discordAvatarUrl: null as string | null,
     row: null as UserRow | null,
     /** 問い合わせを失敗させる相手 */
-    failing: null as 'auth' | 'users' | 'exchange' | null,
+    failing: null as 'auth' | 'users' | 'update' | 'exchange' | null,
   },
   /** 画面を開いたあとの、認証状態の変化を受け取る関数 */
   authListeners: new Set<(event: string) => void>(),
@@ -165,6 +168,8 @@ const buildClient = () => ({
   from: () => ({
     update: (values: Partial<UserRow>) => ({
       eq: async () => {
+        if (server.failing === 'update')
+          return { error: { message: 'db', code: '57014' } };
         if (!isNil(server.row)) server.row = { ...server.row, ...values };
         return { error: null };
       },
@@ -196,7 +201,7 @@ vi.mock('./users/[id]/adapter', () => ({
             nickname: row.nickname,
             bio: null,
             image: row.image,
-            createdAt: '2026-10-31T15:00:00',
+            createdAt: '2026-10-31T15:00:00+00:00',
             lastloginAt: null,
           },
     );
@@ -222,6 +227,9 @@ vi.mock('next/navigation', () => ({
   usePathname: () => window.location.pathname,
   useRouter: () => router,
 }));
+
+/** Discord の認証を開いている別ウィンドウ */
+const loginPopup = { closed: false, close: vi.fn() };
 
 const discordCdn = vi.fn<() => Promise<Response>>();
 
@@ -280,7 +288,9 @@ const returnFromDiscord = async (
   if (isNil(script)) throw new Error('コールバックのスクリプトがありません');
   const callbackWindow = {
     name: windowName,
-    close: vi.fn(),
+    close: vi.fn(() => {
+      loginPopup.closed = true;
+    }),
     location: { replace: vi.fn<(url: string) => void>() },
     sessionStorage: window.sessionStorage,
   };
@@ -331,6 +341,8 @@ const signupDialog = () =>
   screen.queryByRole('dialog', { name: 'プロフィール設定' });
 const authPrompt = () =>
   screen.queryByRole('dialog', { name: 'ログイン / 新規登録' });
+const loginProgress = () =>
+  screen.queryByRole('dialog', { name: 'Discordでログイン中' });
 /** PC とスマホのヘッダー（出し分けは CSS なので、jsdom には両方ある） */
 const headers = () => screen.getAllByRole('banner');
 const userMenu = () =>
@@ -379,7 +391,11 @@ beforeEach(() => {
     data: { url: AUTHORIZE_URL },
     error: null,
   });
-  vi.spyOn(window, 'open').mockReturnValue(window);
+  vi.spyOn(window, 'open').mockImplementation(() => {
+    loginPopup.closed = false;
+    // 別ウィンドウのうち、アプリが使うのは閉じたかと閉じる操作だけ
+    return loginPopup as unknown as Window;
+  });
   vi.stubGlobal('innerWidth', PC_WIDTH);
   discordCdn.mockImplementation(
     async () =>
@@ -431,6 +447,10 @@ describe('ログインの入口', () => {
         );
 
         await waitFor(expectDiscordAuthStarted);
+        await user.click(
+          await screen.findByRole('button', { name: 'キャンセル' }),
+        );
+        await waitFor(() => expect(loginProgress()).toBeNull());
       }
     },
   );
@@ -623,7 +643,7 @@ describe('認証のあと', () => {
 
   it(
     'まだ登録していない人が認証から戻ると、プロフィール登録が自動で開く',
-    { meta: { criteria: ['auth.signup.open'] } },
+    { meta: { criteria: ['auth.signup.open#return'] } },
     async () => {
       await openPage('/scenarios');
       expect(signupDialog()).toBeNull();
@@ -638,7 +658,14 @@ describe('認証のあと', () => {
 
   it(
     '登録を終えていない人がプライバシーポリシーを開くと、登録のダイアログを重ねずに読める',
-    { meta: { criteria: ['privacy.entry.unregistered-read'] } },
+    {
+      meta: {
+        criteria: [
+          'auth.signup.open#privacy',
+          'privacy.entry.unregistered-read',
+        ],
+      },
+    },
     async () => {
       signIn();
       await openPage('/privacy');
@@ -650,7 +677,11 @@ describe('認証のあと', () => {
 
   it(
     '登録を終えていない人が利用規約を開くと、登録のダイアログを重ねずに読める',
-    { meta: { criteria: ['terms.entry.unregistered-read'] } },
+    {
+      meta: {
+        criteria: ['auth.signup.open#terms', 'terms.entry.unregistered-read'],
+      },
+    },
     async () => {
       signIn();
       await openPage('/terms');
@@ -787,11 +818,15 @@ describe('認証を始めた画面への戻り', () => {
   /** もう一度ログインを始められる（未ログインのまま、入口が使える） */
   const expectCanLoginAgain = async (
     user: ReturnType<typeof userEvent.setup>,
-  ) => startLoginFromHeader(user, headers()[0]);
+  ) => {
+    // 別ウィンドウが閉じたことは、少し遅れて分かる
+    await waitFor(() => expect(loginProgress()).toBeNull(), { timeout: 3000 });
+    await startLoginFromHeader(user, headers()[0]);
+  };
 
   it(
     'ヘッダーかクイック操作から認証すると、検索条件とフラグメントを含めて元の URL に戻る',
-    { meta: { criteria: ['auth.return.original-page'] } },
+    { meta: { criteria: ['auth.return.original-page#header'] } },
     async () => {
       register();
       const startFromQuickActions = async (
@@ -841,6 +876,79 @@ describe('認証を始めた画面への戻り', () => {
   );
 
   it(
+    'PC で認証している間は、ログイン中と出して後ろの画面を操作させず、終わると操作できる',
+    { meta: { criteria: ['auth.login.progress-block'] } },
+    async () => {
+      register();
+      const user = await openPage(START);
+      await startLoginFromHeader(user, headers()[0]);
+
+      expect(
+        await screen.findByRole('dialog', { name: 'Discordでログイン中' }),
+      ).toBeVisible();
+      // 後ろの画面は、マウスでも支援技術でも触れない
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'ログイン' })).toBeNull(),
+      );
+      expect(document.body).toHaveStyle({ pointerEvents: 'none' });
+
+      await returnFromDiscord('discord-auth');
+
+      await waitFor(() => expect(loginProgress()).toBeNull());
+      await user.click(await userMenu());
+      expect(
+        await screen.findByRole('menuitem', { name: 'プロフィール設定' }),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    'ログイン中の表示の「キャンセル」かEscapeで、別ウィンドウを閉じて元の画面に戻る',
+    { meta: { criteria: ['auth.login.progress-cancel'] } },
+    async () => {
+      for (const way of ['キャンセル', 'Escape']) {
+        loginPopup.close.mockClear();
+        const user = await openPage(START);
+        await startLoginFromHeader(user, headers()[0]);
+        const cancel = await screen.findByRole('button', {
+          name: 'キャンセル',
+        });
+
+        if (way === 'Escape') await user.keyboard('{Escape}');
+        else await user.click(cancel);
+
+        await waitFor(() => expect(loginProgress(), way).toBeNull());
+        expect(loginPopup.close, way).toHaveBeenCalledOnce();
+        expect(currentUrl(), way).toBe(START);
+        expect(screen.queryByText(LOGIN_FAILURE), way).toBeNull();
+        await expectCanLoginAgain(user);
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    '認証の途中で別ウィンドウを閉じると、ログイン中の表示が消え、もう一度始められる',
+    { meta: { criteria: ['auth.login.popup-closed'] } },
+    async () => {
+      const user = await openPage(START);
+      await startLoginFromHeader(user, headers()[0]);
+      await screen.findByRole('dialog', { name: 'Discordでログイン中' });
+
+      loginPopup.closed = true;
+
+      await waitFor(() => expect(loginProgress()).toBeNull(), {
+        timeout: 3000,
+      });
+      expect(currentUrl()).toBe(START);
+      expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
+      // 閉じた認証の行き先を、ほかのタブで終わったログインに使わない
+      expect(window.sessionStorage.getItem(AUTH_STARTED_AT_KEY)).toBeNull();
+      await expectCanLoginAgain(user);
+    },
+  );
+
+  it(
     '認証をキャンセルすると、エラーを出さずに認証を始めた画面へ戻る',
     { meta: { criteria: ['auth.login.cancel'] } },
     async () => {
@@ -849,6 +957,9 @@ describe('認証を始めた画面への戻り', () => {
       await startLoginFromHeader(user, headers()[0]);
       const popup = await returnFromDiscord('discord-auth', CANCELED);
       expect(popup.close).toHaveBeenCalledOnce();
+      await waitFor(() => expect(loginProgress()).toBeNull(), {
+        timeout: 3000,
+      });
       expect(currentUrl()).toBe(START);
       expect(router.push).not.toHaveBeenCalled();
       expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
@@ -882,8 +993,12 @@ describe('認証を始めた画面への戻り', () => {
   );
 
   it(
-    '認証を始められないか認証の処理に失敗すると、元の画面で知らせ、もう一度ログインを始められる',
-    { meta: { criteria: ['auth.login.failure'] } },
+    '認証を始められないか認証の処理に失敗すると、元の画面で1つだけ知らせ、もう一度ログインを始められる',
+    {
+      meta: {
+        criteria: ['auth.login.failure', 'common.notice.retry-replaces#login'],
+      },
+    },
     async () => {
       const expectFailureShown = async (
         user: ReturnType<typeof userEvent.setup>,
@@ -899,12 +1014,36 @@ describe('認証を始めた画面への戻り', () => {
         cleanup();
       };
 
+      const failStart = [
+        () => signInWithOAuth.mockRejectedValueOnce(new Error('storage')),
+        () =>
+          signInWithOAuth.mockResolvedValueOnce({
+            data: { url: null },
+            error: new Error('provider is not enabled'),
+          }),
+      ];
       for (const width of [PC_WIDTH, PHONE_WIDTH]) {
-        vi.stubGlobal('innerWidth', width);
-        signInWithOAuth.mockRejectedValueOnce(new Error('storage'));
-        const user = await openPage(START);
-        await startLoginFromHeader(user, headers()[0]);
-        await expectFailureShown(user, `認証の開始（幅 ${width}）`);
+        for (const [index, fail] of failStart.entries()) {
+          vi.stubGlobal('innerWidth', width);
+          fail();
+          const user = await openPage(START);
+          await startLoginFromHeader(user, headers()[0]);
+          await screen.findByText(LOGIN_FAILURE);
+
+          // もう一度失敗しても、知らせは1つだけ
+          const retry = Promise.withResolvers<never>();
+          signInWithOAuth.mockReturnValueOnce(retry.promise);
+          await expectCanLoginAgain(user);
+          await waitFor(() =>
+            expect(screen.queryByText(LOGIN_FAILURE)).toBeNull(),
+          );
+          await act(async () => retry.reject(new Error('storage')));
+          expect(await screen.findAllByText(LOGIN_FAILURE)).toHaveLength(1);
+          await expectFailureShown(
+            user,
+            `認証の開始（幅 ${width}、${index === 0 ? '例外' : 'エラーの値'}）`,
+          );
+        }
       }
 
       vi.stubGlobal('innerWidth', PC_WIDTH);
@@ -1002,9 +1141,17 @@ describe('認証を始めた画面への戻り', () => {
 describe('利用者を確認できないとき', () => {
   const FAILURE = '利用者を確認できませんでした';
   const expectUnavailableHeaders = async () => {
-    expect(headers()).toHaveLength(2);
-    for (const header of headers()) {
-      expect(await within(header).findByText(FAILURE)).toBeVisible();
+    // 認証の直後は「Discordでログイン中」が閉じる途中のことがあり、その見出しもヘッダーに数えられる
+    const shownHeaders = await waitFor(() => {
+      expect(loginProgress()).toBeNull();
+      const found = headers();
+      expect(found).toHaveLength(2);
+      for (const header of found) {
+        expect(within(header).getByText(FAILURE)).toBeVisible();
+      }
+      return found;
+    });
+    for (const header of shownHeaders) {
       expect(
         within(header).getByRole('button', { name: '再試行' }),
       ).toBeVisible();
@@ -1191,6 +1338,7 @@ describe('Discord のアイコン', () => {
       await completeLogin();
 
       await userMenu();
+      await waitFor(() => expect(loginProgress()).toBeNull());
       const image = avatarPath(USER_ID, NEW_HASH);
       expect(headerImages()).toEqual([image, image]);
       expect(bucket.put).toHaveBeenCalledOnce();
@@ -1205,7 +1353,8 @@ describe('Discord のアイコン', () => {
     { meta: { criteria: ['auth.avatar.refresh-failure'] } },
     async () => {
       const image = avatarPath(USER_ID, OLD_HASH);
-      const failures: [string, () => void][] = [
+      // 写したあとで使えなかった新しい画像だけは消す
+      const failures: [string, () => void, deleted?: string[]][] = [
         [
           'Discord につながらない',
           () => discordCdn.mockRejectedValueOnce(new Error('network')),
@@ -1221,10 +1370,17 @@ describe('Discord のアイコン', () => {
           '保存できない',
           () => bucket.put.mockRejectedValueOnce(new Error('r2')),
         ],
+        [
+          '利用者の画像を書き換えられない',
+          () => {
+            server.failing = 'update';
+          },
+          [`avatars/${USER_ID}/${NEW_HASH}.png`],
+        ],
       ];
       server.discordAvatarUrl = discordAvatarUrl(NEW_HASH);
 
-      for (const [name, fail] of failures) {
+      for (const [name, fail, deleted = []] of failures) {
         register(image);
         server.isSignedIn = false;
         fail();
@@ -1233,8 +1389,9 @@ describe('Discord のアイコン', () => {
         await completeLogin();
 
         await userMenu();
+        await waitFor(() => expect(loginProgress()).toBeNull());
         expect(headerImages(), name).toEqual([image, image]);
-        expect(bucket.delete, name).not.toHaveBeenCalled();
+        expect(bucket.delete.mock.calls.flat(), name).toEqual(deleted);
         cleanup();
       }
     },

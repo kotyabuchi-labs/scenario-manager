@@ -10,7 +10,7 @@
 
 ## 2. 利用者と権限
 
-「主催者」はセッションの作成者と GM を指す（作成者と GM は別の利用者でありうる）。セッション詳細を見られる利用者（閲覧の権限）は [requirements-sessions.md](requirements-sessions.md) の ## 2 に従う。表は概要で、約束の正本は下の criteria。
+「主催者」はセッションの作成者と GM を指す（GM の枠で参加が確定している人は、2人以上いても全員が GM）。GM に外された作成者は、GM がいる間は主催者に含めない（5.5）。作成者と GM は別の利用者でありうる。セッション詳細を見られる利用者（閲覧の権限）は [requirements-sessions.md](requirements-sessions.md) の ## 2 に従う。表は概要で、約束の正本は下の criteria。
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
@@ -18,7 +18,7 @@
 | ログイン済み（参加していない） | 募集中のセッションに申請する | 他人の名義で申請する |
 | 申請中の本人 | 自分の申請を取り消す | 自分の申請を承認する |
 | 確定した参加者 | 辞退する | 他人を辞退させる |
-| 主催者 | 申請を承認・拒否する、参加申請の管理画面を開く、確定した参加者を外す、参加者を直接加える | 作成者を外す |
+| 主催者 | 申請を承認・拒否する、参加申請の管理画面を開く、確定した参加者を外す、参加者を直接加える | 自分を外す（辞退する） |
 
 ```criteria
 - id: sessions.participation.access.guest-apply-prompts-login
@@ -44,11 +44,23 @@
 - id: sessions.participation.access.reject-manager-only
   kind: authorization
   status: active
-  statement: 作成者でも GM でもない利用者が申請の拒否を実行すると拒否され、申請は申請中のまま残る
+  statement: 作成者でも GM でもない利用者が申請の拒否を実行すると、1件ずつでもまとめてでも拒否され、申請は申請中のまま残る
+  conditions:
+    - id: single
+      expectation: 申請を1件ずつ拒否しようとすると断られ、申請は申請中のまま残る
+    - id: bulk
+      expectation: 申請をまとめて拒否しようとすると断られ、申請は申請中のまま残る
 - id: sessions.participation.access.self-confirm-rejected
   kind: authorization
   status: active
-  statement: 申請者本人が DB を直接更新して自分の申請を確定にしようとすると拒否され、申請は申請中のまま残る
+  statement: 利用者が DB を直接呼んで、主催者の承認なしに自分の参加を確定にしようとすると拒否され、参加は変わらない
+  conditions:
+    - id: pending
+      expectation: 自分の申請を確定に変えようとすると拒否され、申請は申請中のまま残る
+    - id: withdrawn
+      expectation: 自分の辞退した参加を確定に戻そうとすると拒否され、参加は辞退済みのまま残る
+    - id: insert
+      expectation: 申請せずに、確定した参加を自分で作ろうとすると拒否され、参加は作られない
 - id: sessions.participation.access.withdraw-own-only
   kind: authorization
   status: active
@@ -59,16 +71,28 @@
   statement: 作成者でも GM でもない利用者が、確定した参加者を外す操作を実行すると「この操作を行う権限がありません」のエラーになり、その人の参加は確定のまま残る
 - id: sessions.participation.access.remove-creator-denied
   kind: authorization
-  status: active
+  status: retired
   statement: 作成者でない GM が、参加しているセッションの作成者を外そうとすると、DB を直接呼んだ場合も拒否され、作成者の参加は確定のまま残る
+- id: sessions.participation.access.remove-self-denied
+  kind: authorization
+  status: active
+  statement: 主催者が自分を参加者から外そうとすると、DB を直接呼んだ場合も拒否され、自分の参加は確定のまま残る
+- id: sessions.participation.access.removed-creator-denied
+  kind: authorization
+  status: active
+  statement: GM のいるセッションで、GM に参加者から外された作成者が、セッションの編集・申請の承認・参加者を外す操作・日程の確定をすると、DB を直接呼んだ場合も拒否され、GMメモ・リンク・申請中の参加も読み出せない
+- id: sessions.participation.access.co-keeper-manages
+  kind: authorization
+  status: active
+  statement: GM の枠で参加が確定している人は、同じセッションの2人目以降の GM でも、最初の GM と同じく、セッションの編集・申請の承認・参加者を外す操作・日程の確定ができ、GMメモを読み出せる
 - id: sessions.participation.access.add-manager-only
   kind: authorization
   status: active
-  statement: 作成者でも GM でもない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
+  statement: 主催者でない利用者が、参加者を直接加える操作を実行すると「この操作を行う権限がありません」のエラーになり、参加者は増えない
 - id: sessions.participation.access.member-controls-manager-only
   kind: behavior
   status: active
-  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、作成者と GM のどちらにも表示され、ほかの利用者には表示されない
+  statement: セッション詳細の参加者の欄にある「参加者を追加」と、参加者のカードの「参加者から外す」は、主催者に表示され、ほかの利用者には表示されない
 - id: sessions.participation.access.private-fields-db
   kind: authorization
   status: active
@@ -77,6 +101,10 @@
   kind: authorization
   status: active
   statement: 申請中の参加は、どの経路で読み出しても主催者とその申請者本人にだけ返り、ほかの利用者と未ログインの利用者には返らない
+- id: sessions.participation.access.unapproved-withdrawal-db
+  kind: authorization
+  status: active
+  statement: 承認される前に申請者が取り下げて辞退済みになった参加は、前に確定していた人が申請し直した分も含めて、どの経路で読み出しても主催者とその申請者本人にだけ返り、ほかの利用者と未ログインの利用者には返らない
 - id: sessions.participation.access.applications-page-login
   kind: behavior
   status: active
@@ -324,11 +352,19 @@
 - id: sessions.participation.withdraw.keeper-warning
   kind: behavior
   status: active
-  statement: セッションの GM が「辞退する」を押すと、辞退のダイアログに「GM がいなくなります」が表示される
+  statement: 1人だけの GM が「辞退する」を押すと、辞退のダイアログに「GM がいなくなります」が表示される
 - id: sessions.participation.withdraw.keeper-entry
   kind: behavior
   status: active
   statement: 確定した参加者として登録されている GM が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示され、参加していない作成者には表示されない
+- id: sessions.participation.withdraw.creator-entry
+  kind: behavior
+  status: active
+  statement: プレイヤーか観戦者の枠で参加が確定している作成者が、募集中・準備中・進行中のセッションの詳細で「セッションの操作」を開くと「辞退する」が表示される
+- id: sessions.participation.withdraw.creator-note
+  kind: behavior
+  status: active
+  statement: 参加が確定している作成者が「辞退する」を押すと、辞退のダイアログに「辞退しても、作成者としてセッションの管理を続けられます。」が表示される
 - id: sessions.participation.withdraw.persists
   kind: behavior
   status: active
@@ -342,8 +378,12 @@
 ```criteria
 - id: sessions.participation.remove.entry
   kind: behavior
-  status: active
+  status: retired
   statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、自分と作成者を除く確定した参加者のカードのメニューに「参加者から外す」が表示される
+- id: sessions.participation.remove.entry-others
+  kind: behavior
+  status: active
+  statement: 募集中・準備中・進行中のセッションの詳細では、主催者に、作成者を含む、自分以外の確定した参加者のカードのメニューに「参加者から外す」が表示される
 - id: sessions.participation.remove.confirm
   kind: behavior
   status: active
@@ -358,8 +398,16 @@
   statement: 参加者を外したあとに再読み込みしても、外した人は参加者の欄に表示されない
 - id: sessions.participation.remove.keeper-warning
   kind: behavior
-  status: active
+  status: retired
   statement: 作成者が GM を外そうとすると、確認に「GMがいなくなります」が表示される
+- id: sessions.participation.remove.last-keeper-warning
+  kind: behavior
+  status: active
+  statement: 1人だけの GM を外そうとすると、確認に「GMがいなくなります」が表示され、ほかにも GM がいるときは表示されない
+- id: sessions.participation.remove.creator-note
+  kind: behavior
+  status: active
+  statement: 作成者を外そうとすると、確認に「{名前}さんは、GMがいる間はセッションの管理もできなくなります」が表示される
 ```
 
 ### 5.6 参加者を直接加える
@@ -411,7 +459,7 @@
 - id: sessions.participation.rule.apply-recruiting-only
   kind: invariant
   status: active
-  statement: 募集中でないセッションへの参加申請は、サーバーが「このセッションは募集を終了しています」のエラーで受け付けず、申請は記録されない
+  statement: 募集中でないセッションへの参加申請は、サーバーが「このセッションは募集を終了しています」のエラーで受け付けない。辞退した人の申請し直しも、DB を直接呼んだ場合も受け付けず、申請は記録されない
 - id: sessions.participation.rule.seat-limit
   kind: invariant
   status: active
@@ -435,7 +483,7 @@
 - id: sessions.participation.rule.cancel-pending-only
   kind: invariant
   status: active
-  statement: 確定した参加は申請の取り消しの操作では消せず、「承認済みの申請は取り消せません。辞退してください」のエラーになる
+  statement: 確定した参加は申請の取り消しの操作では消せず、「承認済みの申請は取り消せません。辞退してください」のエラーになる。DB を直接呼んだ場合も、確定した参加は消えない
 - id: sessions.participation.rule.bulk-reject-phase
   kind: invariant
   status: active
@@ -475,7 +523,7 @@
 - id: sessions.participation.rule.review-phase-ended-rejected
   kind: invariant
   status: active
-  statement: 完了か中止のセッションでの承認と拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けず、申請は申請中のまま残る
+  statement: 完了か中止のセッションでの承認と拒否は、サーバーが「今の状態ではこの操作はできません」のエラーで受け付けない。DB を直接呼んだ場合も受け付けず、申請は申請中のまま残る
 - id: sessions.participation.rule.pending-kept-on-close
   kind: invariant
   status: active
@@ -495,11 +543,11 @@
 - id: sessions.participation.rule.withdraw-ended-rejected
   kind: invariant
   status: active
-  statement: 完了か中止のセッションでの辞退は「このセッションからは辞退できません」のエラーになり、参加は変わらない
+  statement: 完了か中止のセッションでの辞退は「このセッションからは辞退できません」のエラーになる。DB を直接呼んだ場合も受け付けず、参加は変わらない
 - id: sessions.participation.rule.keeper-withdraw-vacates
   kind: invariant
   status: active
-  statement: セッションの GM が辞退すると、そのセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る
+  statement: 1人だけの GM が辞退すると、そのセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る
 - id: sessions.participation.rule.remove-leaves
   kind: invariant
   status: active
@@ -507,7 +555,35 @@
 - id: sessions.participation.rule.remove-keeper-vacates
   kind: invariant
   status: active
-  statement: 作成者が GM を外すと、そのセッションの GM は空になり、作成者でない前の GM は主催者として扱われなくなる
+  statement: 作成者が1人だけの GM を外すと、そのセッションの GM は空になり、作成者でない前の GM は主催者として扱われなくなる
+- id: sessions.participation.rule.next-keeper
+  kind: invariant
+  status: active
+  statement: セッションの GM が辞退するか外されたとき、ほかに GM の枠で参加が確定している人が残っていれば、その中で最も早く確定した人がセッションの GM になる
+- id: sessions.participation.rule.remove-creator-by-keeper
+  kind: invariant
+  status: active
+  statement: GM が、参加が確定している作成者を外すと、作成者の参加は辞退済みになり、作成者は主催者として扱われなくなって、参加申請などの主催者あての通知も届かなくなる
+- id: sessions.participation.rule.remove-each-other
+  kind: invariant
+  status: active
+  statement: GM と作成者が同時に互いを参加者から外すと、先に外した1人の操作だけが成功し、もう1人の操作は権限が無いとして拒否される
+- id: sessions.participation.rule.removed-creator-withdrawal-notice
+  kind: invariant
+  status: active
+  statement: GM に外された作成者がいるセッションで、1人だけの GM が辞退すると、主催者に戻った作成者に、参加者が辞退した通知が1件作られる
+- id: sessions.participation.rule.removed-creator-returns-without-keeper
+  kind: invariant
+  status: active
+  statement: GM に外された作成者は、そのセッションの GM が1人もいなくなると、主催者として扱われる
+- id: sessions.participation.rule.removed-creator-returns-on-confirm
+  kind: invariant
+  status: active
+  statement: GM に外された作成者は、参加が再び確定すると、主催者として扱われる
+- id: sessions.participation.rule.creator-withdraw-keeps-management
+  kind: invariant
+  status: active
+  statement: 参加が確定している作成者が自分で辞退しても、主催者として扱われ続ける
 - id: sessions.participation.rule.remove-ended-rejected
   kind: invariant
   status: active
@@ -687,7 +763,7 @@
 - id: sessions.participation.a11y.keeper-warning-described
   kind: constraint
   status: active
-  statement: GM が開いた辞退のダイアログでは、「GM がいなくなります」がダイアログの説明として読み上げられる
+  statement: 1人だけの GM が開いた辞退のダイアログでは、「GM がいなくなります」がダイアログの説明として読み上げられる
 - id: sessions.participation.a11y.review-error-announced
   kind: constraint
   status: active
@@ -725,6 +801,12 @@
   status: accepted
   decision: 席の増減は DB で、参加の状態が変わったときに同じトランザクションの中で行い、残りの席が足りなければ承認を失敗させる
   reason: 画面やサーバーの確認だけでは、同時の承認で上限を超えうる
+- id: sessions.decision.participation-phase-in-db
+  status: accepted
+  decision: 申請・申請し直し・承認・拒否・辞退を受け付けるセッションの状態と、確定した参加を消せないことは、サーバーの確認に加えて DB でも守る。サーバーの確認は、断る理由を利用者に伝えるために残す
+  reason: 2026-12-28 にユーザーが決めた。サーバーの確認だけでは、DB を直接呼ぶ書き込みと、確認のあとに状態が変わった書き込みを防げない
+  rejected:
+    - サーバーの確認だけにする: 完了したセッションの参加の記録が、あとから変わりうる
 - id: sessions.decision.participation-review-optimistic
   status: accepted
   decision: 承認・拒否・一括拒否は、サーバーの応答を待たずに一覧・件数・席の表示に反映し、失敗したら元に戻す。参加申請・申請の取り消し・辞退は、ダイアログを開いたまま応答を待ち、失敗をダイアログの中に出す
@@ -805,10 +887,14 @@
   reason: 2026-12-19 にユーザーが決めた。交代は前の GM を参加から外すので、誰が外れるかを確認の中で示し、誤って押しても何も起きない側から始める
 - id: sessions.decision.participation-keeper-withdraw
   status: accepted
-  decision: GM も辞退できる。辞退するとセッションの GM は空になり、GM の枠の申請を承認できる状態に戻る。辞退のダイアログで GM がいなくなることを示す
+  decision: GM も辞退できる。辞退したとき、ほかに GM がいればその人が GM を引き継ぎ、いなければ GM は空になって GM の枠の申請を承認できる状態に戻る。1人だけの GM には、辞退のダイアログで GM がいなくなることを示す
   reason: 2026-12-19 にユーザーが決めた。当日でも辞退を認めた（participation-withdraw-anytime）のに GM だけ抜けられないのは不自然。GM が空になれば、交代の申請を受けられる。入口は、GM には参加者の操作カードが無く、普段使わない操作なので「セッションの操作」のメニューに置く。参加者向けの「GM に連絡を送る」という案内は、GM 本人には当てはまらないので出さない
   rejected:
     - GM には辞退を出さない: GM が抜けるには、ほかの人の GM の申請を待つしかなくなる
+- id: sessions.decision.participation-creator-withdraw
+  status: accepted
+  decision: 参加している作成者も、GM と同じく「セッションの操作」から辞退できる。辞退しても作成者としての管理は続けられ、そのことをダイアログに書く。GM でない作成者には、参加者と同じ「GM に連絡を送る」の案内も出す
+  reason: 2026-12-26 にユーザーが、作成者と GM でできることをそろえると決めた。プレイヤーや観戦者として参加している作成者だけ、抜ける入口が無かった
 - id: sessions.decision.participation-bulk-reject-atomic
   status: accepted
   decision: 一括拒否は、申請の拒否と通知の作成を DB の関数1回（1つのトランザクション）で行う
@@ -833,9 +919,18 @@
     - 外した人の申請し直しを止める: 拒否した人と扱いがずれる。望まない申請は主催者が拒否できる
     - 参加の記録ごと消す: 参加に戻したときに、スケジュールとキャラシを出し直すことになる
 - id: sessions.decision.participation-remove-creator
-  status: accepted
+  status: superseded
+  supersededBy: sessions.decision.participation-managers-equal
   decision: 作成者は誰にも外せない。GM は作成者が外せる
   reason: 作成者は GM でなくても主催者で、外すとセッションの持ち主がいなくなる
+- id: sessions.decision.participation-managers-equal
+  status: accepted
+  decision: 作成者と GM は同じ権限を持ち、GM も参加が確定している作成者を外せる。外された作成者は、GM がいる間は管理の操作もできない。GM の枠で参加している人が2人以上いれば、全員が同じ権限を持ち、互いに外せる
+  reason: 2026-12-26 にユーザーが、GM は主催者と同じか、それ以上の権限を持つものとして、差をそろえると決めた。GM が1人もいなくなったら作成者が主催者に戻るので、管理する人のいないセッションはできない
+  rejected:
+    - 外された作成者も管理を続けられる: 外したはずの人が、申請の承認や日程の変更を続けられる
+    - 自分で辞退した作成者からも管理を外す: 参加しない幹事として管理を続ける使い方（sessions.decision.participation-creator-withdraw）ができなくなる
+    - 外された作成者にセッションを見えなくする: GM が抜けて主催者に戻ったときに気づけない
 - id: sessions.decision.participation-add-direct
   status: accepted
   decision: 作ったあとのセッションにも、主催者が参加者を直接加えられる。加えた人は確定になり、本人の承諾は待たない
@@ -853,6 +948,12 @@
   reason: 申請できる人を、セッションを見られる人とそろえる（sessions.decision.access-db-enforced）。声をかけ直すなら、主催者が参加者を直接加えられる
   rejected:
     - 辞退した人を関係者として扱い続ける: 抜けたあとの募集の内容まで見え続ける
+- id: sessions.decision.participation-unapproved-withdrawal-private
+  status: accepted
+  decision: 承認される前に取り下げた申請の記録は、申請中の参加と同じく、主催者（作成者と GM）と本人だけが読める。確定したあとの辞退は、そのセッションを見られる人が読める
+  reason: 2026-12-26 にユーザーが決めた。申請中は主催者と本人だけに見せていたのに、取り下げるとほかの人にも申請したことが分かってしまう。確定したあとの辞退は、提出済みのスケジュールを「参加していない人」として参加者に見せるのに使う（sessions.decision.schedule-withdrawn-kept）
+  rejected:
+    - 辞退済みの参加をすべて主催者と本人だけにする: 辞退した人のスケジュールを、ほかの参加者の画面で見分けられなくなる
 - id: sessions.decision.participation-dropped-old-features
   status: accepted
   decision: 旧要件の申請のダイアログにあった「あなたのプロフィールが主催者に表示されます」の注意書きは作らない。辞退したセッションが参加予定の一覧から消えることは、予定の一覧の要件定義書に任せる

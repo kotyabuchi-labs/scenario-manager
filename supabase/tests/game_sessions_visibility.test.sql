@@ -1,6 +1,6 @@
 -- game_sessions の公開範囲（0034）: 誰がフォロワー限定のセッションを読めるか
 BEGIN;
-SELECT plan(9);
+SELECT plan(12);
 
 INSERT INTO public.users (user_id, user_name, nickname, auth_user_id) VALUES
   ('t_owner', 't_owner', '作成者', '00000000-0000-0000-0000-000000000001'),
@@ -8,7 +8,15 @@ INSERT INTO public.users (user_id, user_name, nickname, auth_user_id) VALUES
   ('t_player', 't_player', '参加者', '00000000-0000-0000-0000-000000000003'),
   ('t_pending', 't_pending', '申請中', '00000000-0000-0000-0000-000000000004'),
   ('t_withdrawn', 't_withdrawn', '辞退', '00000000-0000-0000-0000-000000000005'),
-  ('t_stranger', 't_stranger', '他人', '00000000-0000-0000-0000-000000000006');
+  ('t_stranger', 't_stranger', '他人', '00000000-0000-0000-0000-000000000006'),
+  ('t_keeper_fan', 't_keeper_fan', 'GMのフォロワー', '00000000-0000-0000-0000-000000000007'),
+  ('t_owner_fan', 't_owner_fan', '作成者のフォロワー', '00000000-0000-0000-0000-000000000008');
+
+INSERT INTO public.user_follows (follower_id, followee_id) VALUES
+  ('t_keeper_fan', 't_keeper'),
+  ('t_owner_fan', 't_owner'),
+  -- 主催者がフォローしているだけの人は、フォロワーではない
+  ('t_keeper', 't_stranger');
 
 INSERT INTO public.game_sessions
   (game_session_id, session_name, session_description, created_by_id, keeper_id,
@@ -64,6 +72,13 @@ SELECT is(pg_temp.visible_as('authenticated', '00000000-0000-0000-0000-000000000
   ARRAY['t_followers', 't_public'], '申請中の参加者はフォロワー限定も読める');
 SELECT is(pg_temp.visible_as('authenticated', '00000000-0000-0000-0000-000000000005'),
   ARRAY['t_public'], '参加をやめた人はフォロワー限定を読めない');
+SELECT is(pg_temp.visible_as('authenticated', '00000000-0000-0000-0000-000000000007'),
+  ARRAY['t_followers', 't_public'], 'GMのフォロワーはフォロワー限定も読める');
+SELECT is(pg_temp.visible_as('authenticated', '00000000-0000-0000-0000-000000000008'),
+  ARRAY['t_public'], 'GMがいるセッションでは、作成者のフォロワーは読めない');
+UPDATE public.game_sessions SET keeper_id = NULL WHERE game_session_id = 't_followers';
+SELECT is(pg_temp.visible_as('authenticated', '00000000-0000-0000-0000-000000000008'),
+  ARRAY['t_followers', 't_public'], 'GMが決まっていなければ、作成者のフォロワーが読める');
 
 -- 参加者側から埋め込んでも、読めないセッションは出てこない
 SET LOCAL role authenticated;

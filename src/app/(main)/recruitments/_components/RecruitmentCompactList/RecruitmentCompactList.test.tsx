@@ -22,7 +22,9 @@ const defaultProps = {
   listQuery,
   filters: {
     systems: [],
+    isLoggedIn: false,
     values: {
+      following: false,
       q: '',
       systems: [],
       phases: ['RECRUITING', 'PREPARATION'],

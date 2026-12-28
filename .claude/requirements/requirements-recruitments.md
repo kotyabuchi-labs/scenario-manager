@@ -21,6 +21,7 @@
 - 募集の検索結果の取得に失敗したときの表示
 - 見ている人を確認できないときの、募集の一覧の表示
 - 募集の詳細を開いたときに左に出る縮めた一覧の「絞り込み」（一覧の領域の幅が 1072px 以上のとき）
+- 募集のカードに出す主催の名前
 
 ### 範囲外
 
@@ -76,6 +77,17 @@
   statement: 縮めた一覧の絞り込みのダイアログで「リセット」を押すと、ダイアログの中の条件がすべて既定に戻り、一覧の結果は「この条件で表示」を押すまで変わらない
 ```
 
+### 5.2 募集のカード
+
+作成画面の「募集での見え方」も同じカードを使う（`sessions.new.preview.organizer-name`）。
+
+```criteria
+- id: recruitments.card.organizer-name
+  kind: behavior
+  status: active
+  statement: 募集の検索結果のカードには、GM が決まっている募集では GM の名前が、GM が決まっていない募集では作成者の名前が表示される
+```
+
 ## 6. 業務ルールと不変条件
 
 なし。
@@ -97,6 +109,11 @@
   kind: behavior
   status: active
   statement: 受け付けられない検索条件（201文字以上のキーワード、開始が終了より後の開催日など）の付いた URL で募集の一覧か縮めた一覧を開くと、検索条件の見直しを促す案内が表示され、再試行・募集なし・0件の表示は出ない。絞り込みを開くと、キーワードの長さか開催日の範囲が誤っている欄にエラーが表示される
+  conditions:
+    - id: list
+      expectation: 募集の一覧で、条件の見直しを促す案内と、絞り込みの誤っている欄のエラーが表示され、再試行・募集なし・0件の表示は出ない
+    - id: compact
+      expectation: 縮めた一覧で、条件の見直しを促す案内と、絞り込みの誤っている欄のエラーが表示され、再試行・募集なし・0件の表示は出ない
 - id: recruitments.list.validation.keyword-too-long
   kind: behavior
   status: active
@@ -162,6 +179,12 @@
   reason: 左の列の一覧を絞り込みに置き換えて見せるもので、本質的には手前に浮くダイアログではないため（2026-12-23 ユーザーの判断）
   rejected:
     - 外側を押すと閉じる: 右の詳細を読もうとして押しただけで、選んだ条件が消える
+- id: recruitments.decision.card-organizer-name
+  status: accepted
+  decision: 募集のカードに出す名前は GM にし、GM が決まっていないときだけ作成者にする
+  reason: 2026-12-26 にユーザーが、作成者と GM をそろえると決めた。利用者のページの「主催中の募集」と、フォロワーのみの募集を見られる人（sessions.decision.access-follower-of）は GM を基準にしていて、カードの名前だけが作成者だった
+  rejected:
+    - 作成者と GM の両方を出す: 名前が2つ並ぶと、誰の卓かが分かりにくい
 - id: recruitments.decision.keyword-limit
   status: accepted
   decision: キーワードの上限は200文字とし、超えたまま反映しようとしたら、文字を切り捨てずに欄のエラーで知らせる。条件の誤りで取得できないときは、再試行ではなく条件の見直しを案内する

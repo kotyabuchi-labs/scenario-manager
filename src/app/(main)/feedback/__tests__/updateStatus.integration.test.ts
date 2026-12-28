@@ -14,11 +14,12 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { parseTimestamp } from '@/lib/dateTime';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
 const TARGET = 'action:src/app/(main)/feedback/actions.ts#updateStatusAction';
-/** 履歴の日時が保存した時刻とみなせる差。 */
+/** 履歴と更新の日時が、保存した時刻とみなせる差。 */
 const SAVED_WITHIN_MS = 60_000;
 const FEEDBACK = { feedback: { status: 'NEW' } } as const;
 const denied = [
@@ -174,7 +175,7 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
   );
 
   test(
-    '状態が変わるたびに履歴が1件増え、状態の変わらない更新では増えない',
+    '状態が変わるたびに履歴が1件増えて更新日時も変わり、優先度と運営メモだけの更新ではどちらも変わらない',
     {
       meta: {
         ledger: {
@@ -191,13 +192,26 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           const changed: string[] = [];
-          const save = async (status: string, note?: string) => {
+          const readUpdatedAt = async () => {
+            const [feedback] = (await readFeedbackRows(feedbackId)).feedbacks;
+            if (isNil(feedback)) throw new Error('投稿がありません');
+            return feedback.updated_at;
+          };
+          const expectJustNow = (updatedAt: string) =>
+            expect(
+              Math.abs(parseTimestamp(updatedAt).getTime() - Date.now()),
+            ).toBeLessThan(SAVED_WITHIN_MS);
+          const save = async (
+            status: string,
+            priority: string | null = null,
+            note?: string,
+          ) => {
             const startedAt = Date.now();
             const before = (await readFeedbackRows(feedbackId)).history;
             const result = await withIntegrationRequest(
               fixture.actors.moderator,
               fixture.journal.ownerTag,
-              () => updateStatusAction(feedbackId, status, null, note),
+              () => updateStatusAction(feedbackId, status, priority, note),
             );
             expect(result.success).toBe(true);
             const { history } = await readFeedbackRows(feedbackId);
@@ -210,19 +224,36 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
               );
           };
 
-          const edited = await fixture.actors['creator-only'].client
-            .from('feedbacks')
-            .update({ title: '書き直した題名' })
-            .eq('feedback_id', feedbackId)
-            .select('title')
-            .single();
-          expect(edited.data).toEqual({ title: '書き直した題名' });
+          // 題名・種類・詳細は、どれか1つを変えるだけでも更新日時が変わる
+          let editedAt = await readUpdatedAt();
+          for (const change of [
+            { title: '書き直した題名' },
+            { category: 'UI_UX' },
+            { description: '書き直した詳細' },
+          ] as const) {
+            const edited = await fixture.actors['creator-only'].client
+              .from('feedbacks')
+              .update(change)
+              .eq('feedback_id', feedbackId)
+              .select('title, category, description')
+              .single();
+            expect(edited.data).toMatchObject(change);
+            const previous = editedAt;
+            editedAt = await readUpdatedAt();
+            expect(editedAt, JSON.stringify(change)).not.toBe(previous);
+            expectJustNow(editedAt);
+          }
           expect((await readFeedbackRows(feedbackId)).history).toEqual([]);
 
-          await save('NEW', '確認しました');
+          await save('NEW', 'HIGH', '確認しました');
+          expect(await readUpdatedAt()).toBe(editedAt);
           changed.push('IN_PROGRESS');
-          await save('IN_PROGRESS');
-          await save('IN_PROGRESS', '担当を決めました');
+          await save('IN_PROGRESS', 'HIGH');
+          const startedAt = await readUpdatedAt();
+          expect(startedAt).not.toBe(editedAt);
+          expectJustNow(startedAt);
+          await save('IN_PROGRESS', 'LOW', '担当を決めました');
+          expect(await readUpdatedAt()).toBe(startedAt);
           changed.push('DONE');
           await save('DONE');
           changed.push('IN_PROGRESS');
@@ -234,9 +265,14 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
     },
   );
 
-  for (const variant of ['creator-only', 'outsider'] as const) {
+  for (const { variant, actor, status } of [
+    { variant: 'creator-only', actor: 'creator-only', status: 'NEW' },
+    { variant: 'outsider', actor: 'outsider', status: 'NEW' },
+    // 検討中の投稿を投稿者が戻せるのは新規だけで、ほかの状態にはできない
+    { variant: 'triaged', actor: 'creator-only', status: 'TRIAGED' },
+  ] as const) {
     test(
-      `${variant}は、DB を直接呼んでも状態・優先度・運営メモを変えられない`,
+      `${actor}は、DB を直接呼んでも、${status}の投稿の状態・優先度・運営メモを変えられない`,
       {
         meta: {
           ledger: {
@@ -249,29 +285,33 @@ describe.sequential('フィードバックの状態の変更Actionの利用者JW
       async (context) => {
         await withNotificationIntegrationFixture(
           context,
-          [{ role: 'operator', actor: variant }],
+          [{ role: 'operator', actor }],
           async (fixture, evidence) => {
             const feedbackId = feedbackIdOf(fixture);
             const before = await readFeedbackRows(feedbackId);
             for (const change of [
+              { status: 'PLANNED' },
+              { status: 'IN_PROGRESS' },
               { status: 'DONE' },
+              { status: 'WONT_FIX' },
+              { status: 'DUPLICATE' },
               { priority: 'HIGH' },
               { admin_note: '自分で書いたメモ' },
             ] as const) {
-              const direct = await fixture.actors[variant].client
+              const direct = await fixture.actors[actor].client
                 .from('feedbacks')
                 .update(change)
                 .eq('feedback_id', feedbackId)
                 .select('feedback_id');
               // 投稿者は列の変更を拒否され、ほかの利用者には変えられる行が無い
-              if (variant === 'creator-only')
+              if (actor === 'creator-only')
                 expect(direct.error?.code).toBe('42501');
               else expect(direct).toMatchObject({ error: null, data: [] });
             }
             expect(await readFeedbackRows(feedbackId)).toEqual(before);
             completeIntegrationCheck(evidence, TARGET, 'rls');
           },
-          FEEDBACK,
+          { feedback: { status } },
         );
       },
     );

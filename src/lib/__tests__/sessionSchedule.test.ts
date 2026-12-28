@@ -32,16 +32,19 @@ describe('セッション日程表示', () => {
     expect(getConfirmedTimeBlocks('ADJUSTING', blocks)).toEqual([]);
     expect(getConfirmedTimeBlocks('CONFIRMED', blocks)).toEqual(blocks);
   });
-  it('summaryのoffsetなし時刻をそのまま保つ', () => {
-    expect(toSessionSchedule([], '2026-11-03T20:00:00')).toEqual([
+  it('要約の日時を日本時間に直す', () => {
+    expect(toSessionSchedule([], '2026-11-03T11:00:00+00:00')).toEqual([
       { date: '2026-11-03', startTime: '20:00', endTime: null, endDate: null },
+    ]);
+    expect(toSessionSchedule([], '2026-11-03T15:30:00+00:00')).toEqual([
+      { date: '2026-11-04', startTime: '00:30', endTime: null, endDate: null },
     ]);
     expect(toSessionSchedule([], '2026-11-03T11:00:00Z')[0]?.startTime).toBe(
       '20:00',
     );
     expect(toSessionSchedule([], 'invalid')).toEqual([]);
     expect(toSessionSchedule([], '2026-02-30T20:00:00Z')).toEqual([]);
-    expect(toSessionSchedule([], '2026-11-03T20:00:99')).toEqual([]);
+    expect(toSessionSchedule([], '2026-11-03T20:00:99Z')).toEqual([]);
     expect(toSessionSchedule([], null)).toEqual([]);
   });
   it('日付だけの日程を時刻未定として扱う', () => {

@@ -258,7 +258,10 @@ describe.sequential('承認待ちの申請の一括拒否の規則', () => {
           {
             session_name: NAME,
             session_phase: 'PREPARATION',
-            participants: PENDING_PLAYERS,
+            participants: [
+              ...PENDING_PLAYERS,
+              participant('creator-only', 'PLAYER', 'PENDING'),
+            ],
           },
         ],
         async (fixture, evidence) => {
@@ -291,13 +294,19 @@ describe.sequential('承認待ちの申請の一括拒否の規則', () => {
                 reason: tooLong.slice(1),
               }),
             ),
-          ).toEqual({ success: true, data: 2 });
+          ).toEqual({ success: true, data: 3 });
           for (const { user_id: userId } of initial.participants)
             await fixture.journal.removed({
               kind: 'session_participants',
               sessionId,
               userId,
             });
+          // 自分の申請も一緒に拒否した主催者には、断られたことを知らせない
+          for (const actor of APPLICANTS)
+            expect(await noticesOf(fixture, NAME, actor)).toEqual([
+              expect.objectContaining({ type: 'APPLICATION_REJECTED' }),
+            ]);
+          expect(await noticesOf(fixture, NAME, 'creator-only')).toEqual([]);
           completeIntegrationCheck(
             evidence,
             PARTICIPATION_ACTIONS.rejectAll,
