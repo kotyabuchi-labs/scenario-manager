@@ -1,4 +1,4 @@
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { withUtcOffsetFallback } from '@/lib/dateTime';
 
 import type { FeedbackDetail } from '../interface';
 

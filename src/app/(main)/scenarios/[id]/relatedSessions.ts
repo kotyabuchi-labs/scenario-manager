@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { parseJstInput } from '@/lib/dateTime';
+
 import type { SessionWithKeeper } from './interface';
 
 const RELATED_SESSION_LIMIT = 10;
@@ -28,7 +30,7 @@ export const isUpcomingSession = (
   const time = isNil(schedule.startTime)
     ? '23:59:59.999'
     : `${schedule.startTime}:00`;
-  return Date.parse(`${schedule.date}T${time}+09:00`) >= now.getTime();
+  return parseJstInput(`${schedule.date}T${time}`) >= now;
 };
 
 /** 今後・日程未定の未完了・過去の順で、関連セッションを最大10件返す。 */

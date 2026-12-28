@@ -8,15 +8,18 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { selectCurrentUser } from '@/db/helpers';
+import {
+  getTokyoDayStart,
+  parseTimestamp,
+  withUtcOffsetFallback,
+} from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
   compareSessionSchedules,
   getConfirmedTimeBlocks,
   getTokyoDate,
-  getTokyoDayStart,
   getUpcomingSessionSchedule,
   toSessionSchedule,
-  withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -365,7 +368,9 @@ export const getRecentActivity = async (
 
     return ok(
       activities.sort(
-        (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
+        (a, b) =>
+          parseTimestamp(b.timestamp).getTime() -
+          parseTimestamp(a.timestamp).getTime(),
       ),
     );
   } catch (e) {

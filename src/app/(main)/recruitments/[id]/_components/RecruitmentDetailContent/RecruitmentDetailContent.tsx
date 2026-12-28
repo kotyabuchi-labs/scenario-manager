@@ -22,7 +22,7 @@ import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { ParticipantTypes } from '@/db/enum';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
+import { parseTimestamp } from '@/lib/dateTime';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
 import type { RecruitmentApplyCardProps } from '../RecruitmentApplyCard';
@@ -130,9 +130,7 @@ export const RecruitmentDetailContent = ({
               <span>
                 募集開始{' '}
                 <time dateTime={session.createdAt}>
-                  {recruitmentDate.format(
-                    new Date(withUtcOffsetFallback(session.createdAt)),
-                  )}
+                  {recruitmentDate.format(parseTimestamp(session.createdAt))}
                 </time>
               </span>
             </div>

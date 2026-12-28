@@ -26,8 +26,8 @@ import {
   formatMinutesLabel,
   THIRTY_MINUTES_MINUTES,
 } from '@/lib/availability/timeBlockUtils';
+import { parseJstInput, toJstInput } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
-import { parseJstInput, toJstInput } from '@/lib/jstInput';
 
 import type { ReactNode } from 'react';
 import type { AvailabilityTimeBlockInput } from '../../interface';

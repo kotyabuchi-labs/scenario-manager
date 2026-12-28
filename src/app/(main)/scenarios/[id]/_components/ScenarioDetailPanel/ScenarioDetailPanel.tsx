@@ -22,6 +22,7 @@ import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Tag } from '@/components/elements/Tag';
+import { parseTimestamp } from '@/lib/dateTime';
 
 import type { getScenarioDetailSections } from '../../sections';
 import type { ScenarioDetailViewModel } from '../../viewModel';
@@ -175,7 +176,7 @@ export const ScenarioDetailPanel = ({
             scenarioId={scenarioId}
             sessions={sessions}
             isLoggedIn={isLoggedIn}
-            now={new Date(now)}
+            now={parseTimestamp(now)}
           />
         </section>
 

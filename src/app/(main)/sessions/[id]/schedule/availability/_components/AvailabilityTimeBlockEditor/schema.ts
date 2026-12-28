@@ -2,7 +2,7 @@ import { isValid } from 'date-fns';
 import { z } from 'zod';
 
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
-import { parseJstInput } from '@/lib/jstInput';
+import { parseJstInput } from '@/lib/dateTime';
 
 // 日本時間と UTC の差は1時間単位なので、分は端末のタイムゾーンによらず UTC で読む
 const isOnGrid = (date: Date) =>

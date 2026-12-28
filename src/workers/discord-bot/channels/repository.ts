@@ -8,6 +8,7 @@ import {
   toVoidResult,
 } from '../dbResult';
 
+import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
 import { err, ok, type Result } from '@/types/result';
 
 import type { DiscordBotEnv } from '../env';
@@ -118,7 +119,7 @@ export const fetchScheduleStarts = async (
       .limit(MAX_DETAIL_ROWS),
   );
   return blocks.success
-    ? ok(blocks.data.map((b) => new Date(b.start_at)))
+    ? ok(blocks.data.map((b) => parseTimestamp(b.start_at)))
     : blocks;
 };
 
@@ -170,11 +171,11 @@ export const acquireCreationLock = async (
     if (isNil(existing.data) || existing.data.is_ready) {
       return ok('ALREADY_EXISTS');
     }
-    const staleBefore = new Date(now.getTime() - STALE_LOCK_MS);
+    const staleBefore = fromEpochMs(now.getTime() - STALE_LOCK_MS);
     // カテゴリを作った（作ったかもしれない）記録は取り直さない（手掛かりを失って孤立するため）。
     // 定期処理がカテゴリごと片付けて記録を消した後に作り直せる
     if (
-      new Date(existing.data.created_at) > staleBefore ||
+      parseTimestamp(existing.data.created_at) > staleBefore ||
       !isNil(existing.data.category_id) ||
       !isNil(existing.data.category_name)
     ) {

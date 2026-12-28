@@ -1,5 +1,12 @@
 import { isNil } from 'ramda';
 
+import {
+  isCalendarDate,
+  parseCalendarDate,
+  parseTimestamp,
+  withUtcOffsetFallback,
+} from './dateTime';
+
 import { SchedulePhases } from '@/db/enum';
 
 import type { GameScheduleTimeBlockRow } from '@/db/helpers';
@@ -40,22 +47,6 @@ const getTokyoDateTime = (instant: Date) => {
 /** 日本時間の日付を YYYY-MM-DD で返す。 */
 export const getTokyoDate = (now = new Date()) => getTokyoDateTime(now).date;
 
-/** 日本時間の日付（YYYY-MM-DD）が始まる瞬間を、DB の日時と比べられる ISO 形式で返す。 */
-export const getTokyoDayStart = (date: string) =>
-  new Date(`${date}T00:00:00+09:00`).toISOString();
-
-const parseDate = (date: string): Date | null => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (
-    Number.isNaN(parsed.getTime()) ||
-    parsed.toISOString().slice(0, 10) !== date
-  ) {
-    return null;
-  }
-  return parsed;
-};
-
 const parseWallClock = (
   value: string,
 ): { date: string; time: string } | null => {
@@ -66,7 +57,7 @@ const parseWallClock = (
   if (!match) return null;
   const [, year, month, day, hour, minute] = match;
   const date = `${year}-${month}-${day}`;
-  if (isNil(parseDate(date)) || Number(hour) > 23 || Number(minute) > 59) {
+  if (!isCalendarDate(date) || Number(hour) > 23 || Number(minute) > 59) {
     return null;
   }
   return { date, time: `${hour}:${minute}` };
@@ -75,7 +66,7 @@ const parseWallClock = (
 const parseInstant = (value: string): { date: string; time: string } | null => {
   const match = /^(.*?)(Z|[+-]\d{2}:?\d{2})$/i.exec(value);
   if (!match || !parseWallClock(match[1] ?? '')) return null;
-  const instant = new Date(value);
+  const instant = parseTimestamp(value);
   if (Number.isNaN(instant.getTime())) return null;
   return getTokyoDateTime(instant);
 };
@@ -97,23 +88,12 @@ export const getNewlyConfirmedTimeBlocks = <T extends Pick<Block, 'startAt'>>(
   blocks: T[],
   confirmedAt: string,
 ): T[] => {
-  const confirmedTime = Date.parse(withUtcOffsetFallback(confirmedAt));
+  const confirmedTime = parseTimestamp(confirmedAt);
   const newlyConfirmed = blocks.filter(
-    ({ startAt }) => Date.parse(startAt) > confirmedTime,
+    ({ startAt }) => parseTimestamp(startAt) > confirmedTime,
   );
   return newlyConfirmed.length > 0 ? newlyConfirmed : blocks;
 };
-
-/**
- * 日時の文字列の末尾に、UTC との時差（Z や +09:00）が付いているかを返す。
- * E2E の台帳の抽出器が追える書き方にするため、正規表現の test ではなく match を使う。
- */
-export const hasUtcOffset = (timestamp: string) =>
-  !isNil(timestamp.match(/(?:Z|[+-]\d{2}:?\d{2})$/i));
-
-/** 時差の無い DB の日時は UTC として扱う。 */
-export const withUtcOffsetFallback = (timestamp: string) =>
-  hasUtcOffset(timestamp) ? timestamp : `${timestamp}Z`;
 
 /**
  * RLSで読める確定ブロックを優先し、読めない場合は日程の要約を使う。
@@ -139,7 +119,7 @@ export const toSessionSchedule = (
   if (rows.length > 0) return rows;
   if (isNil(summary)) return [];
   const start = parseInstant(withUtcOffsetFallback(summary));
-  if (isNil(start) && !isNil(parseDate(summary))) {
+  if (isNil(start) && isCalendarDate(summary)) {
     return [{ date: summary, startTime: null, endTime: null, endDate: null }];
   }
   return start
@@ -199,8 +179,8 @@ const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
 /** JSTの日付を表示用の月・日・曜日に分ける。 */
 export const getSessionDateParts = (date: string) => {
-  const parsed = parseDate(date);
-  if (isNil(parsed)) return null;
+  if (!isCalendarDate(date)) return null;
+  const parsed = parseCalendarDate(date);
   return {
     month: parsed.getUTCMonth() + 1,
     day: parsed.getUTCDate(),

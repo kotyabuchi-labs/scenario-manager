@@ -7,7 +7,7 @@ import {
   SessionPhases,
   SessionVisibilities,
 } from '@/db/enum';
-import { parseJstInput } from '@/lib/jstInput';
+import { parseJstInput } from '@/lib/dateTime';
 import { getTokyoDate } from '@/lib/sessionSchedule';
 
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';

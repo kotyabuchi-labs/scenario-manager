@@ -3,7 +3,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
-import { parseJstInput } from '@/lib/jstInput';
+import { parseJstInput } from '@/lib/dateTime';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';

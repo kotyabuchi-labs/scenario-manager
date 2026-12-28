@@ -9,9 +9,9 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { withUtcOffsetFallback } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';

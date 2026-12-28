@@ -10,8 +10,8 @@ import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { SessionPhases } from '@/db/enum';
+import { withUtcOffsetFallback } from '@/lib/dateTime';
 import { formatCompactDateJst } from '@/lib/formatters';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { RefObject } from 'react';

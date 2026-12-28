@@ -44,7 +44,6 @@ import { formatDateJst } from '@/lib/formatters';
 import {
   formatSessionSchedule,
   getFirstSessionSchedule,
-  withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -384,7 +383,7 @@ export const SessionActions = ({
         system={session.scenario?.system}
         scheduleLabel={
           !isNil(session.scheduleDate)
-            ? formatDateJst(withUtcOffsetFallback(session.scheduleDate))
+            ? formatDateJst(session.scheduleDate)
             : '日程未定'
         }
         open={openDialog === 'complete'}

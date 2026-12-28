@@ -6,6 +6,7 @@ import {
   toVoidResult,
 } from '../dbResult';
 
+import { parseTimestamp } from '@/lib/dateTime';
 import { ok, type Result } from '@/types/result';
 
 import type { DiscordBotEnv } from '../env';
@@ -99,7 +100,7 @@ export const fetchScheduleStartsOf = async (
   for (const block of blocks.data) {
     starts.set(block.session_id, [
       ...(starts.get(block.session_id) ?? []),
-      new Date(block.start_at),
+      parseTimestamp(block.start_at),
     ]);
   }
   return ok(starts);

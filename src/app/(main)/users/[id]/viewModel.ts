@@ -12,7 +12,6 @@ import { getPlayStats, groupPlayRecordsByMonth } from './playStats';
 
 import { formatCompactDateJst, formatYearMonthJst } from '@/lib/formatters';
 import { getPageViewerId } from '@/lib/pageViewerId';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { ok, type Result } from '@/types/result';
 
 import type { PublicSession } from '@/app/(main)/sessions/interface';
@@ -96,10 +95,10 @@ export const getUserViewModel = async (
     user: { userId, userName, nickname, bio, image },
     isOwnProfile: viewer.viewerId === userId,
     follow: viewer.follow.data,
-    memberSince: formatYearMonthJst(withUtcOffsetFallback(createdAt)),
+    memberSince: formatYearMonthJst(createdAt),
     lastLoginDate: isNil(lastloginAt)
       ? null
-      : formatCompactDateJst(withUtcOffsetFallback(lastloginAt)),
+      : formatCompactDateJst(lastloginAt),
     playStats: getPlayStats(plays.data),
     playHistory: {
       months: groupPlayRecordsByMonth(history.data.records),

@@ -50,18 +50,12 @@ const createAndGetArgs = async (
 };
 
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.mocked(createDbClient).mockReset();
 });
 
-// 本番のサーバーは UTC、開発する人の端末は日本時間で動く。
-describe.each([
-  'UTC',
-  'Asia/Tokyo',
-])('セッションの作成で保存する日時（実行環境 %s）', (timeZone) => {
+// 本番のサーバー（UTC）と日本時間の両方で流れる（vitest.config.ts の projects）。
+describe('セッションの作成で保存する日時', () => {
   it('入力した日程を日本時間として保存し、いちばん早い開始を代表にする', async () => {
-    vi.stubEnv('TZ', timeZone);
-
     const args = await createAndGetArgs({
       scheduleCandidates: [
         { from: '2027-01-17T13:00', to: '2027-01-17T18:00' },
@@ -83,8 +77,6 @@ describe.each([
   });
 
   it('終了を入れない日程は、開始の30分後を終了にする', async () => {
-    vi.stubEnv('TZ', timeZone);
-
     const args = await createAndGetArgs({
       scheduleCandidates: [{ from: '2027-01-10T23:45', to: '' }],
     });
@@ -98,8 +90,6 @@ describe.each([
   });
 
   it('保存した日時は、枠でも時差の無い要約でも、入力した時刻で表示される', async () => {
-    vi.stubEnv('TZ', timeZone);
-
     const args = await createAndGetArgs({
       scheduleCandidates: [
         { from: '2027-01-10T20:00', to: '2027-01-10T23:00' },
@@ -119,8 +109,6 @@ describe.each([
   });
 
   it('候補が無ければ代表の日時を使い、日程を決めなければ保存しない', async () => {
-    vi.stubEnv('TZ', timeZone);
-
     expect(
       await createAndGetArgs({
         scheduledAt: '2027-01-10T20:00',

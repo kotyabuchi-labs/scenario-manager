@@ -8,7 +8,6 @@ import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
 import { Badge } from '@/components/elements/badge';
 import { FeedbackPriorities } from '@/db/enum';
 import { formatCompactDateJst } from '@/lib/formatters';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 
 import type { FeedbackDetail } from '../../interface';
 
@@ -69,16 +68,12 @@ export const FeedbackDetailHeader = ({
         <div className={styles.detailHeader_metadata}>
           <span>{user.nickname}</span>
           <span>
-            <time dateTime={createdAt}>
-              {formatCompactDateJst(withUtcOffsetFallback(createdAt))}
-            </time>
+            <time dateTime={createdAt}>{formatCompactDateJst(createdAt)}</time>
             に投稿
           </span>
           <span>
             最終更新{' '}
-            <time dateTime={updatedAt}>
-              {formatCompactDateJst(withUtcOffsetFallback(updatedAt))}
-            </time>
+            <time dateTime={updatedAt}>{formatCompactDateJst(updatedAt)}</time>
           </span>
         </div>
       </div>

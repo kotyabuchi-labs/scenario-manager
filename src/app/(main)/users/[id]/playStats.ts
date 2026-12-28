@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { ParticipantTypes } from '@/db/enum';
+import { parseTimestamp } from '@/lib/dateTime';
 import { groupByJstMonth } from '@/lib/groupByJstMonth';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
@@ -13,7 +14,7 @@ const MAX_FREQUENT_SYSTEMS = 3;
 const getStartTime = (record: PlayRecord) =>
   isNil(record.startsAt)
     ? Number.NEGATIVE_INFINITY
-    : Date.parse(record.startsAt);
+    : parseTimestamp(record.startsAt).getTime();
 
 /** 開催日時の降順に並べ、開催日時が無い記録は末尾に置く。 */
 export const comparePlayRecordsByStart = (a: PlayRecord, b: PlayRecord) =>

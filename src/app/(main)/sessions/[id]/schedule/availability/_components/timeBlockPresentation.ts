@@ -7,6 +7,7 @@ import {
   calcTotalTimeBlockMinutes,
   formatMinutesLabel,
 } from '@/lib/availability/timeBlockUtils';
+import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
 
 import type {
@@ -14,8 +15,6 @@ import type {
   CoverageSummary,
   RecommendationItem,
 } from '../interface';
-
-const toDate = (value: string): Date => new Date(value);
 
 /** おすすめ候補に参加できる人数を、必須参加者と観戦者に分けて表示する。 */
 export const formatCoverageLabel = ({
@@ -63,8 +62,8 @@ export const formatTimeBlockDateTimeRange = (
   dateLabel: string;
   timeLabel: string;
 } => {
-  const start = toDate(timeBlock.startAt);
-  const end = toDate(timeBlock.endAt);
+  const start = parseTimestamp(timeBlock.startAt);
+  const end = parseTimestamp(timeBlock.endAt);
   const sameDay = isSameDay(start, end, jst);
 
   const dateLabel = format(start, 'M/d (E)', { ...jst, locale: ja });

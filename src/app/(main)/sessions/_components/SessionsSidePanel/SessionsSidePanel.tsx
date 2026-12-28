@@ -16,6 +16,7 @@ import {
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
 import { Card } from '@/components/elements/card/card';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
+import { countCalendarDays } from '@/lib/dateTime';
 import {
   formatSessionDateLong,
   toSessionSchedule,
@@ -25,8 +26,6 @@ import { underlineLabel } from '@/styles/interaction';
 import type { NextUpcomingSession } from '../../interface';
 import type { UpcomingFiltersState } from '../useUpcomingFilters';
 import type { SessionGroupFilterProps } from './SessionGroupFilter';
-
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 type SessionsSidePanelProps = {
   upcomingFilters: UpcomingFiltersState;
@@ -100,8 +99,7 @@ export const SessionsSidePanel = ({
             <>
               <p className={styles.countdown}>
                 <strong className={styles.days}>
-                  {(Date.parse(schedule.date) - Date.parse(nextSession.today)) /
-                    MILLISECONDS_PER_DAY}
+                  {countCalendarDays(nextSession.today, schedule.date)}
                 </strong>
                 <span>日</span>
               </p>

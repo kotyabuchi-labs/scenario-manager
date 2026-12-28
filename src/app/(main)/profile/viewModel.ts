@@ -4,7 +4,6 @@ import { getCurrentUser } from '@/db/currentUser';
 import { Roles } from '@/db/enum';
 import { isAuthUnavailable } from '@/lib/authError';
 import { formatDateJst } from '@/lib/formatters';
-import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -42,7 +41,7 @@ export const getProfileViewModel = async () => {
     account: {
       discordName: discordName ?? null,
       roleLabel: Roles[user.role].label,
-      registeredDate: formatDateJst(withUtcOffsetFallback(user.createdAt)),
+      registeredDate: formatDateJst(user.createdAt),
     },
   } as const;
 };

@@ -1,3 +1,4 @@
+import { millisecondsInDay } from 'date-fns/constants';
 import { groupBy, isNil } from 'ramda';
 
 import { getCalendarRange, isCalendarMonthInRange } from './calendarRange';
@@ -14,12 +15,12 @@ import {
   SessionVisibilities,
 } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
+import { fromEpochMs, getTokyoDayStart, parseTimestamp } from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,
   getConfirmedTimeBlocks,
-  getTokyoDayStart,
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
@@ -170,8 +171,7 @@ export const searchPublicSessions = async (
       );
     }
     if (params.dateTo) {
-      const nextDay = new Date(params.dateTo);
-      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      const nextDay = fromEpochMs(params.dateTo.getTime() + millisecondsInDay);
       query = query.lt(
         'schedule_date',
         getTokyoDayStart(nextDay.toISOString().slice(0, 10)),
@@ -1047,15 +1047,16 @@ export const getCalendarSessions = async (
     const roleMap = new Map(
       participants.map((p) => [p.session_id, p.participant_type]),
     );
-    const rangeStart = Date.parse(instantStart);
-    const rangeEnd = Date.parse(instantEnd);
+    const rangeStart = parseTimestamp(instantStart);
+    const rangeEnd = parseTimestamp(instantEnd);
     const sessions: CalendarData['sessions'] = rows.flatMap((row) => {
       const gameSessionId = row.game_session_id;
       const management = managedRoles.get(gameSessionId);
       const blocks = blockResult.data.get(gameSessionId) ?? [];
       const scheduleTimeBlocks = blocks.filter(
         ({ startAt, endAt }) =>
-          Date.parse(startAt) < rangeEnd && Date.parse(endAt) > rangeStart,
+          parseTimestamp(startAt) < rangeEnd &&
+          parseTimestamp(endAt) > rangeStart,
       );
       // 確定枠がすべて範囲外なら、日程の要約で補わない。
       if (blocks.length > 0 && scheduleTimeBlocks.length === 0) return [];
@@ -1128,7 +1129,8 @@ export const getCalendarAvailability = async (
 
     rows.sort(
       (a, b) =>
-        Date.parse(a.start_at) - Date.parse(b.start_at) ||
+        parseTimestamp(a.start_at).getTime() -
+          parseTimestamp(b.start_at).getTime() ||
         a.availability_time_block_id.localeCompare(
           b.availability_time_block_id,
         ),

@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, format } from 'date-fns';
 
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
+import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
 
 import type { ScheduleCalendarDay } from '@/components/blocks/ScheduleCalendar';
@@ -32,8 +33,8 @@ const groupTimeBlockLines = (blocks: AvailabilityTimeBlockInput[]) => {
   const linesByDate = new Map<string, string[]>();
 
   for (const block of sortTimeBlocksByStart(blocks)) {
-    const start = new Date(block.startAt);
-    const end = new Date(block.endAt);
+    const start = parseTimestamp(block.startAt);
+    const end = parseTimestamp(block.endAt);
     const dateKey = formatDateKey(start);
     const dayDifference = differenceInCalendarDays(end, start, jst);
     let endLabel = format(end, 'H:mm', jst);
@@ -53,7 +54,7 @@ const groupTimeBlockLines = (blocks: AvailabilityTimeBlockInput[]) => {
 const groupAvailableUsers = (blocks: UserTimeBlock[]) => {
   const usersByDate = new Map<string, Set<UserTimeBlock['userId']>>();
   for (const { userId, startAt } of blocks) {
-    const dateKey = formatDateKey(new Date(startAt));
+    const dateKey = formatDateKey(parseTimestamp(startAt));
     const userIds =
       usersByDate.get(dateKey) ?? new Set<UserTimeBlock['userId']>();
     userIds.add(userId);
