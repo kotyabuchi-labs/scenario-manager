@@ -3,7 +3,7 @@ import { WarningCircle } from '@phosphor-icons/react/ssr';
 import { FAILURE_TEXTS } from './failureTexts';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
+import { RetryButton } from '@/components/elements/retry-button';
 
 import type { SummaryFailure } from './useNotificationSummary';
 
@@ -23,16 +23,12 @@ export const SummaryFailureNotice = ({
   const { message, retrying } = FAILURE_TEXTS[failure];
   const text = isRetrying ? retrying : message;
   const retryButton = (
-    <Button
-      type="button"
+    <RetryButton
       variant="outline"
       status="secondary"
-      size="sm"
       loading={isRetrying}
       onClick={onRetry}
-    >
-      再試行
-    </Button>
+    />
   );
 
   return failure === 'initial' ? (
