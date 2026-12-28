@@ -1,8 +1,7 @@
+import { SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE } from '@/lib/storage/scenarioImages';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-
-const UPLOAD_FAILED_MESSAGE = '画像のアップロードに失敗しました';
 
 /**
  * シナリオの画像を /api/upload に送り、保存先の URL を返す。
@@ -27,7 +26,8 @@ export const uploadScenarioImage = async (
     };
 
     if (!response.ok) {
-      const message = uploadResult.error ?? UPLOAD_FAILED_MESSAGE;
+      const message =
+        uploadResult.error ?? SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE;
       return err(
         response.status === 401
           ? { reason: 'unauthenticated', message }
@@ -37,6 +37,6 @@ export const uploadScenarioImage = async (
 
     return ok(uploadResult.url ?? '');
   } catch {
-    return err({ message: UPLOAD_FAILED_MESSAGE });
+    return err({ message: SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE });
   }
 };

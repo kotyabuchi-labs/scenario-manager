@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from './__mocks__/feedbackMocks';
 
+import { arrayBufferOf } from '@/__tests__/helpers/arrayBufferOf';
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { expireSession } from '@/__tests__/helpers/feedbackDb';
 import {
@@ -92,12 +93,7 @@ const png = () => createFile(PNG_BYTES, 'image/png', '画面.png');
 URL.createObjectURL = () => 'blob:screenshot';
 URL.revokeObjectURL = () => undefined;
 Blob.prototype.arrayBuffer = function (this: Blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as ArrayBuffer);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsArrayBuffer(this);
-  });
+  return arrayBufferOf(this);
 };
 
 const setUp = () => {
