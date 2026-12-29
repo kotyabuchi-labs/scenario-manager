@@ -66,3 +66,7 @@ Planner が integration、integration-2、integration-3 の計画を固定順に
 Cloud の Unit 抽出計測は getTestProjects の unit / unit-dom / component 各配列から先頭と以降24件ごとのファイルを選び、通常の vitest.config.ts を使った。3、4、4、3、3、4 workers の順で各29ファイル261件成功。3 workers は 45.01 / 45.31 / 41.38秒、4 workers は36.69 / 33.22 / 41.02秒。中央値は18.5%短縮したが4 workers は範囲が7.80秒あり、Actions の全件での差は未確認。UTC と Asia/Tokyo、プロセス分離、DB接続禁止を維持し、worker 固定は保留した。
 
 基準SHAの e2e/ledger/execution-groups.json は空配列。分割時に executionGroup で確認するのは全体の選択閉包であり、同一DB・順序の契約はない。将来スイートに共有状態が必要なら、分割前に同一ファイルへまとめるか分割を停止する。361件の合成fixtureを3台に割り振り、manifestとVitest結果・receiptを実際に再照合。欠落・余分・skip・owner違い・計画違い・verification ID重複・attempt違い・キー改変の8種類を拒否する。関連17ファイル264件、型検査、Biomeのローカル検査に成功した。
+
+[広範囲PR 52475079118](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52475079118) は3e5dd65bで835件、22分31秒、Runner合計4877秒。gate は成功したが15分未達。plan 194秒（台帳47.7、収集5.2、選定93.2）、Unit 555秒、Integration 548 / 688 / 642秒、Storybook 683秒、Isolated 1055秒、gate 87秒。Isolated が最長で、起動118秒、Next.js 68秒、ブラウザ703秒。Integration は3台合計1878秒を要した。各166件成功、journal各166件、20 / 21 / 22ファイル。3つのreceiptの全498キーがmanifestの各担当と元のIntegration全件に一致し、ファイル重複なし。3つの異なるverificationIdと環境runId、全cleanup完了を確認した。
+
+[独立したWorker比較 52476242489](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52476242489) は同じSHA、ubuntu-24.04。Storybook 255件は2 / 3 / 4 workersで640 / 702 / 533秒。Isolated 4 workersでは1件が正常終了せず証跡照合が失敗したため不採用。これらは専用コマンドの時間で、通常PRのgateを含まない。
