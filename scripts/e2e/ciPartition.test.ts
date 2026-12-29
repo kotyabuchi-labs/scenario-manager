@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   createCiPartitionManifest,
+  integrationAssignments,
   isEmptyPlan,
+  isolatedAssignments,
+  storybookAssignments,
   validateCiPartitionManifest,
 } from './ciPartition';
 import { APP_SMOKE_CASE } from './ciSmokeReference';
@@ -29,7 +32,7 @@ describe('CIの有効計画とowner分割', () => {
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
     for (const id of ['shared-seed-desktop', 'shared-seed-mobile'] as const)
       expect(plans[id]).toEqual({ schemaVersion: 1, requirements: [] });
-    expect(manifest.shards[3]).toMatchObject({
+    expect(manifest.shards[7]).toMatchObject({
       id: 'shared-seed-desktop',
       requiredKeys: [],
     });
@@ -48,7 +51,7 @@ describe('CIの有効計画とowner分割', () => {
   it('保存manifestで空の共有 seed E2E に登録を足しても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
-    manifest.shards[3].requiredKeys.push(input.appRow.key);
+    manifest.shards[7].requiredKeys.push(input.appRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -191,7 +194,7 @@ describe('CIの有効計画とowner分割', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
     manifest.shards[0].requiredKeys.push(input.appRow.key);
-    manifest.shards[3].requiredKeys.splice(0, 1, input.storyRow.key);
+    manifest.shards[7].requiredKeys.splice(0, 1, input.storyRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -318,4 +321,72 @@ describe('CI固定smokeの完全性', () => {
     );
     expect(() => createCiPartitionManifest(input)).toThrow(/app smoke/u);
   });
+});
+
+describe('Integrationのファイル単位の分割', () => {
+  const rows = Array.from({ length: 498 }, (_, i) => ({
+    test: { file: String(i % 63) },
+    dependencies: [],
+    kind: 'business',
+  }));
+  it('入力順に依存せず、同一ファイルは同じDBで実行する', () => {
+    const owners = integrationAssignments(rows);
+    expect(owners.size).toBe(63);
+    expect(owners).toEqual(integrationAssignments([...rows].reverse()));
+    const assigned = rows.map((row) => owners.get(row.test.file));
+    expect(new Set(assigned)).toEqual(
+      new Set(['integration', 'integration-2', 'integration-3']),
+    );
+    for (const id of new Set(assigned))
+      expect(assigned.filter((x) => x === id).length).toBeLessThanOrEqual(174);
+  });
+  it('少数、依存あり、補助登録ありなら余分なDBを起動しない', () => {
+    expect(integrationAssignments(rows.slice(0, 180)).size).toBe(0);
+    expect(
+      new Set(integrationAssignments(rows.slice(0, 181)).values()).size,
+    ).toBe(2);
+    for (const row of [
+      { kind: 'business', dependencies: ['key'] },
+      { kind: 'support', dependencies: [] },
+    ]) {
+      expect(
+        integrationAssignments([...rows, { test: { file: 'extra' }, ...row }])
+          .size,
+      ).toBe(0);
+    }
+  });
+});
+
+it('Isolatedの小規模な選択・依存project・補助登録は単一環境で照合する', () => {
+  const rows = Array.from({ length: 60 }, (_, i) => ({
+    test: { file: String(i) },
+    kind: 'business',
+    dependencies: [],
+  }));
+  expect(isolatedAssignments(rows).size).toBe(0);
+  for (const extra of [
+    { kind: 'support', dependencies: [] },
+    { kind: 'business', dependencies: ['setup'] },
+  ]) {
+    expect(
+      isolatedAssignments([...rows, { ...extra, test: { file: 'another' } }])
+        .size,
+    ).toBe(0);
+  }
+});
+
+it('Storybookの選択が小さいかrunnerの依存がある場合は2台に分けない', () => {
+  const rows = Array.from({ length: 140 }, (_, i) => ({
+    test: { file: String(i) },
+    dependencies: [],
+    kind: 'business',
+  }));
+  expect(storybookAssignments(rows).size).toBe(0);
+  const extra = { test: { file: 'extra' }, dependencies: [], kind: 'business' };
+  expect(new Set(storybookAssignments([...rows, extra]).values())).toEqual(
+    new Set(['storybook', 'storybook-2']),
+  );
+  expect(
+    storybookAssignments([...rows, { ...extra, dependencies: ['setup'] }]).size,
+  ).toBe(0);
 });

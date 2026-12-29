@@ -7,6 +7,9 @@ import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciPartitionArtifactsFixture,
   ciPartitionSkippedSharedSeedFixture,
+  integrationOwnersFixture,
+  isolatedOwnersFixture,
+  storybookOwnersFixture,
 } from './fixtures/ciPartitionArtifacts';
 import { verificationReportSchema } from './verificationSchema';
 
@@ -50,7 +53,12 @@ describe('CIの分割結果の集約', () => {
       shards: [{ id: 'storybook', verificationId: '111111111111' }],
       skippedShards: [
         'integration',
+        'integration-2',
+        'integration-3',
+
         'isolated',
+        'isolated-2',
+        'storybook-2',
         'shared-seed-desktop',
         'shared-seed-mobile',
       ],
@@ -66,8 +74,13 @@ describe('CIの分割結果の集約', () => {
       jobResults: {
         planner: 'success',
         integration: 'skipped',
+        'integration-2': 'skipped',
+        'integration-3': 'skipped',
+
         isolated: 'skipped',
+        'isolated-2': 'skipped',
         storybook: 'skipped',
+        'storybook-2': 'skipped',
         'shared-seed-desktop': 'skipped',
         'shared-seed-mobile': 'skipped',
       },
@@ -213,4 +226,121 @@ describe('CIの分割結果の集約', () => {
     });
     expect(() => aggregateCiPartition(input)).toThrow(/cleanup/u);
   });
+});
+
+describe('独立したIntegrationの証跡', () => {
+  it('3台から361件を重複なしで再構築する', () => {
+    const input = integrationOwnersFixture();
+    const result = aggregateCiPartition(input);
+    expect(result.shards.map((row) => row.business)).toEqual([121, 120, 120]);
+    const keys = input.manifest.shards.flatMap((row) => row.requiredKeys);
+    expect(keys.sort()).toEqual(
+      input.fullPlan.requirements.map((row) => row.key).sort(),
+    );
+    expect(new Set(keys).size).toBe(361);
+  });
+  it.each([
+    ['missing', /artifact集合/u],
+    ['skip', /必須job/u],
+    ['extra', /artifact集合/u],
+    ['owner', /由来またはverification ID/u],
+    ['plan', /検証artifactの完了状態/u],
+    ['duplicate', /由来またはverification ID/u],
+    ['attempt', /由来またはverification ID/u],
+    ['key', /manifestが全件計画/u],
+  ] as const)('%s の不一致を拒否する', (fault, reason) => {
+    const input = integrationOwnersFixture();
+    const second = input.shards['integration-2'];
+    const third = input.shards['integration-3'];
+    switch (fault) {
+      case 'missing':
+        Reflect.deleteProperty(input.shards, 'integration-3');
+        break;
+      case 'skip':
+        input.jobResults['integration-2'] = 'skipped';
+        break;
+      case 'extra':
+        Object.assign(input.shards, { isolated: third });
+        break;
+      case 'owner':
+        third.envelope = second.envelope;
+        break;
+      case 'plan':
+        third.verification.plan = second.verification.plan;
+        break;
+      case 'duplicate':
+        input.shards['integration-3'] = JSON.parse(
+          JSON.stringify(third).replaceAll(
+            third.envelope.verificationId,
+            second.envelope.verificationId,
+          ),
+        );
+        break;
+      case 'attempt':
+        third.envelope.workflow.attempt++;
+        break;
+      case 'key':
+        input.manifest.shards[1].requiredKeys.pop();
+        break;
+    }
+    expect(() => aggregateCiPartition(input)).toThrow(reason);
+  });
+});
+
+it('Isolatedの2台で両projectの全登録を同居させ、別ownerの証跡や欠落を拒否する', () => {
+  const input = isolatedOwnersFixture();
+  expect(aggregateCiPartition(input).shards.map((row) => row.business)).toEqual(
+    [40, 40],
+  );
+  const files = new Set<string>();
+  for (const shard of Object.values(input.shards)) {
+    const rows = shard.verification.plan.requirements;
+    for (const file of new Set(rows.map((row) => row.test.file))) {
+      expect(files.has(file)).toBe(false);
+      files.add(file);
+      expect(
+        new Set(
+          rows
+            .filter((row) => row.test.file === file)
+            .map((row) => row.test.project),
+        ),
+      ).toEqual(new Set(['chromium', 'mobile-chrome']));
+    }
+  }
+  expect(files.size).toBe(10);
+  expect(() =>
+    aggregateCiPartition({
+      ...input,
+      shards: { isolated: input.shards.isolated },
+    }),
+  ).toThrow(/artifact集合/u);
+  input.shards['isolated-2'].envelope = input.shards.isolated.envelope;
+  expect(() => aggregateCiPartition(input)).toThrow(/由来/u);
+});
+
+it('Storybookは2台の成功証跡が揃い、同じファイルが両方にない場合にのみ通す', () => {
+  const input = storybookOwnersFixture();
+  const result = aggregateCiPartition(input);
+  expect(result.shards.map(({ id, business }) => [id, business])).toEqual([
+    ['storybook', 72],
+    ['storybook-2', 72],
+  ]);
+  const files = new Set(
+    input.shards.storybook.verification.plan.requirements.map(
+      (row) => row.test.file,
+    ),
+  );
+  expect(
+    input.shards['storybook-2'].verification.plan.requirements.some((row) =>
+      files.has(row.test.file),
+    ),
+  ).toBe(false);
+  expect(() =>
+    aggregateCiPartition({
+      ...input,
+      shards: { storybook: input.shards.storybook },
+    }),
+  ).toThrow(/artifact集合/u);
+  input.shards['storybook-2'].envelope = input.shards.storybook.envelope;
+  expect(() => aggregateCiPartition(input)).toThrow(/由来/u);
 });
