@@ -15,6 +15,7 @@ import {
 export const ciShardIdSchema = z.enum([
   'integration',
   'integration-2',
+  'integration-3',
 
   'isolated',
   'isolated-2',
@@ -60,6 +61,7 @@ export const ciPartitionManifestSchema = z.strictObject({
   shards: z.tuple([
     shard.extend({ id: z.literal('integration') }),
     shard.extend({ id: z.literal('integration-2') }),
+    shard.extend({ id: z.literal('integration-3') }),
 
     shard.extend({ id: z.literal('isolated') }),
     shard.extend({ id: z.literal('isolated-2') }),

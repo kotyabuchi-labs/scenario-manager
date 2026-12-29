@@ -98,7 +98,21 @@ it.each([
   [['test:unit', 'extra']],
   [['--config=other']],
   [['test:storybook']],
+  [['test:unit:3']],
 ])('固定の検査名1つ以外の引数%jでは何も実行しない', async (args) => {
   await expect(runQualityCheckCli(args, root, env, write)).resolves.toBe(2);
   expect(runQualityChecks).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['test:unit:1', '1/2'],
+  ['test:unit:2', '2/2'],
+] as const)('CIのUnit検査 %s は固定されたVitest分割を渡す', async (check, unitShard) => {
+  await expect(runQualityCheckCli([check], root, env, write)).resolves.toBe(0);
+  expect(runQualityChecks).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      checks: ['test:unit'],
+      unitShard,
+    }),
+  );
 });

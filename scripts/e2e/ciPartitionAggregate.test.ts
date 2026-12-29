@@ -54,6 +54,7 @@ describe('CIの分割結果の集約', () => {
       skippedShards: [
         'integration',
         'integration-2',
+        'integration-3',
 
         'isolated',
         'isolated-2',
@@ -74,6 +75,7 @@ describe('CIの分割結果の集約', () => {
         planner: 'success',
         integration: 'skipped',
         'integration-2': 'skipped',
+        'integration-3': 'skipped',
 
         isolated: 'skipped',
         'isolated-2': 'skipped',
@@ -227,10 +229,10 @@ describe('CIの分割結果の集約', () => {
 });
 
 describe('独立したIntegrationの証跡', () => {
-  it('2台から361件を重複なしで再構築する', () => {
+  it('3台から361件を重複なしで再構築する', () => {
     const input = integrationOwnersFixture();
     const result = aggregateCiPartition(input);
-    expect(result.shards.map((row) => row.business)).toEqual([121, 240]);
+    expect(result.shards.map((row) => row.business)).toEqual([121, 120, 120]);
     const keys = input.manifest.shards.flatMap((row) => row.requiredKeys);
     expect(keys.sort()).toEqual(
       input.fullPlan.requirements.map((row) => row.key).sort(),
@@ -248,34 +250,34 @@ describe('独立したIntegrationの証跡', () => {
     ['key', /manifestが全件計画/u],
   ] as const)('%s の不一致を拒否する', (fault, reason) => {
     const input = integrationOwnersFixture();
-    const first = input.shards.integration;
     const second = input.shards['integration-2'];
+    const third = input.shards['integration-3'];
     switch (fault) {
       case 'missing':
-        Reflect.deleteProperty(input.shards, 'integration-2');
+        Reflect.deleteProperty(input.shards, 'integration-3');
         break;
       case 'skip':
         input.jobResults['integration-2'] = 'skipped';
         break;
       case 'extra':
-        Object.assign(input.shards, { isolated: second });
+        Object.assign(input.shards, { isolated: third });
         break;
       case 'owner':
-        second.envelope = first.envelope;
+        third.envelope = second.envelope;
         break;
       case 'plan':
-        second.verification.plan = first.verification.plan;
+        third.verification.plan = second.verification.plan;
         break;
       case 'duplicate':
-        input.shards['integration-2'] = JSON.parse(
-          JSON.stringify(second).replaceAll(
+        input.shards['integration-3'] = JSON.parse(
+          JSON.stringify(third).replaceAll(
+            third.envelope.verificationId,
             second.envelope.verificationId,
-            first.envelope.verificationId,
           ),
         );
         break;
       case 'attempt':
-        second.envelope.workflow.attempt++;
+        third.envelope.workflow.attempt++;
         break;
       case 'key':
         input.manifest.shards[1].requiredKeys.pop();

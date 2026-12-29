@@ -218,7 +218,7 @@ const fileAssignments = (
 };
 
 export const integrationAssignments = (rows: readonly FileRow[]) =>
-  fileAssignments(rows, ['integration', 'integration-2'], 180);
+  fileAssignments(rows, ['integration', 'integration-2', 'integration-3'], 180);
 
 // DB起動・Next.jsビルドをもう1台分要するため、広範囲の変更だけを分ける。
 export const isolatedAssignments = (rows: readonly FileRow[]) =>
@@ -281,6 +281,7 @@ const partitionPlans = (
   const plans = {
     integration: planFor('integration'),
     'integration-2': planFor('integration-2'),
+    'integration-3': planFor('integration-3'),
 
     isolated: planFor('isolated'),
     'isolated-2': planFor('isolated-2'),

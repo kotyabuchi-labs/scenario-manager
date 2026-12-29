@@ -38,6 +38,11 @@ const CHECKS = [
 const packageScripts = z.object({ scripts: z.record(z.string(), z.string()) });
 
 type QualityCheck = (typeof CHECKS)[number][0];
+export const unitShardChecks = {
+  'test:unit:1': '1/2',
+  'test:unit:2': '2/2',
+} as const;
+type UnitShard = (typeof unitShardChecks)[keyof typeof unitShardChecks];
 type QualityCheckStatus = 'running' | 'passed' | 'failed';
 
 /** 固定の検査名。CLIの引数とCIのquality jobのmatrixはこの名前と一致させる。 */
@@ -54,6 +59,7 @@ export const runQualityChecks = async (input: {
   signal: AbortSignal;
   env?: NodeJS.ProcessEnv;
   checks?: readonly QualityCheck[];
+  unitShard?: UnitShard;
   e2eTools?: E2eToolsScope;
   checkpoint?: (name: QualityCheck) => Promise<void>;
   onStage?: (name: QualityCheck, status: QualityCheckStatus) => void;
@@ -102,7 +108,11 @@ export const runQualityChecks = async (input: {
           );
         const scope = name === 'test:e2e-tools' ? input.e2eTools : undefined;
         if (isNil(scope)) {
-          await run(args);
+          await run(
+            name === 'test:unit' && input.unitShard
+              ? [...args, '--shard', input.unitShard]
+              : args,
+          );
         } else {
           const resultFile = join(directory, 'e2e-tools-results.json');
           await run(e2eToolsArguments(scope, resultFile, args));

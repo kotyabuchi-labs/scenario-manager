@@ -72,6 +72,7 @@ const env = {
   CI_PLANNER_RESULT: 'success',
   CI_INTEGRATION_RESULT: 'skipped',
   CI_INTEGRATION_2_RESULT: 'skipped',
+  CI_INTEGRATION_3_RESULT: 'skipped',
 
   CI_ISOLATED_RESULT: 'skipped',
   CI_ISOLATED_2_RESULT: 'skipped',
