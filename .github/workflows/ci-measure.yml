@@ -1,0 +1,87 @@
+name: Browser owner measurements
+on:
+  push:
+    branches: [perf/ci-browser-owners-dec29]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {suite: storybook, config: '1-0', workers: '4'}
+          - {suite: storybook, config: '2-0', workers: '2'}
+          - {suite: storybook, config: '2-1', workers: '2'}
+          - {suite: storybook, config: '2-0', workers: '4'}
+          - {suite: storybook, config: '2-1', workers: '4'}
+          - {suite: storybook, config: '3-0', workers: '2'}
+          - {suite: storybook, config: '3-1', workers: '2'}
+          - {suite: storybook, config: '3-2', workers: '2'}
+          - {suite: isolated, config: '1-0', workers: '2'}
+          - {suite: isolated, config: '2-0', workers: '2'}
+          - {suite: isolated, config: '2-1', workers: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f804bc38cc3fdb7a104ca61eac0abe482629728a
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - if: matrix.suite == 'isolated'
+        uses: supabase/setup-cli@v3
+        with:
+          version: '2.75.0'
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify the assigned tests and cleanup
+        env:
+          TEST_SUITE: ${{ matrix.suite }}
+          TEST_WORKERS: ${{ matrix.workers }}
+          CONFIG: ${{ matrix.config }}
+        run: |
+          /usr/bin/time -v node --import tsx - <<'NODE'
+          const {prepareVerificationDetails}=require('./scripts/e2e/prepareVerification.ts')
+          const {selectedPreparation}=require('./scripts/e2e/selectedPreparation.ts')
+          const {digestVerificationPlan}=require('./scripts/e2e/verificationPlanDigest.ts')
+          const {digestCiFullCollection}=require('./scripts/e2e/ciPartition.ts')
+          const {captureGitSnapshot}=require('./scripts/e2e/gitSnapshot.ts')
+          const {runVerification}=require('./scripts/e2e/verificationRun.ts')
+          const {loadVerificationArtifacts}=require('./scripts/e2e/verificationReceipt.ts')
+          const assert=require('node:assert/strict')
+          const hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex')
+          async function main(){
+          const root=process.cwd()
+          const prepared=await prepareVerificationDetails(root)
+          const head=require('node:child_process').execSync('git rev-parse HEAD').toString().trim()
+          const snapshot=()=>captureGitSnapshot({root,mode:'ci',base:head,expectedHead:head,runtimeInputPaths:prepared.inputs.files.map(x=>x.path)}).snapshot.digest
+          const snapshotDigest=snapshot()
+          const all=prepared.plan.requirements.filter(x=>x.profile===process.env.TEST_SUITE)
+          assert(all.length && all.every(r=>r.kind==='business'&&!r.dependencies.length))
+          const counts=new Map()
+          for(const {test} of all)counts.set(test.file,1+(counts.get(test.file)??0))
+          const [n,index]=process.env.CONFIG.split('-').map(Number)
+          const loads=Array.from({length:n},()=>({files:new Set(),count:0}))
+          for(const [file,count] of [...counts].sort(([a,x],[b,y])=>y-x||(a<b?-1:a>b?1:0))){
+          const target=loads.reduce((a,b)=>a.count<=b.count?a:b)
+          target.files.add(file);target.count+=count
+          }
+          const groups=loads.map(t=>all.filter(x=>t.files.has(x.test.file)))
+          const keys=g=>g.map(x=>x.key).sort()
+          assert.deepEqual(keys(groups.flat()),keys(all))
+          assert.equal(new Set(keys(all)).size,all.length)
+          const plan={schemaVersion:1,requirements:groups[index]}
+          const fullPlanDigest=digestVerificationPlan(prepared.plan)
+          const decisionDigest=hash(groups.map(keys))
+          console.log('measurement',JSON.stringify({fullPlanDigest,collection:digestCiFullCollection(prepared.discoveries,prepared.integrationCollection),keys:hash(keys(all)),counts:groups.map(g=>g.length),decisionDigest}))
+          if(process.env.TEST_SUITE==='storybook')process.env.GITHUB_ACTIONS=process.env.TEST_WORKERS==='4'?'true':'false'
+          const run=await runVerification(root,{...selectedPreparation(prepared,{plan},{shouldAllowFullProfile:true}),mode:'partial',selection:{snapshotDigest,fullPlanDigest,decisionDigest},checkpoint:async()=>assert.equal(snapshot(),snapshotDigest)})
+          assert.equal(run.status,'passed')
+          const verified=loadVerificationArtifacts(root,run.verificationId)
+          assert.deepEqual(keys(verified.plan.requirements),keys(plan.requirements))
+          console.log('complete',JSON.stringify({id:run.verificationId,counts:run.verification.counts,cleanup:run.execution.stages.map(s=>s.cleanup?.status??null)}))
+          }
+          main().catch(e=>{console.error(e.message);process.exitCode=1})
+          NODE
