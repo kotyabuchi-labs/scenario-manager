@@ -2860,6 +2860,11 @@
           "reference": ".storybook/tests/notifications-page.spec.ts"
         },
         {
+          "deltaId": "9cc10c3e105b7bcc58006396721c9b06b6170e2a5cc9b3d3e2d81000c4a67790",
+          "reason": "入力欄の地を、どの背景でも下地との差がそろう半透明の bg.field に変えた（利用者の決定）。フォーカスで地が変わりリングが出ることは同じcaseで確かめ続ける。",
+          "reference": ".storybook/tests/input-appearance.spec.ts"
+        },
+        {
           "deltaId": "a17ab1eff11ac90dc8e9ca4293438517d53988d757ea31f4a6c4426e427dc090",
           "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
           "reference": ".storybook/tests/notifications-page.spec.ts"

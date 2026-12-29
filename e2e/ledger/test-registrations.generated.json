@@ -7821,7 +7821,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/input-appearance.spec.ts\",[\"field の地・リングとアイコンによるフォーカスを確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "3adf0ee8e738bcdec0f5019a17e237ffbf25470f1074f6f1b8e5c3afa3ce3e75",
+      "fingerprint": "824a405bcaaf0376ae664f3b7611c1ad5654156d4976a6e362ba018cc6abca46",
       "serialGroup": null,
       "caseId": "storybook-input-field-focus",
       "variant": "field-focus",
