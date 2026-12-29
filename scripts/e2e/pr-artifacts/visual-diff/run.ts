@@ -261,12 +261,14 @@ const main = async () => {
     maxStories: 1000,
   });
   const PICK =
-    /^(elements-(input|textarea|select|numberinput|datepicker|combobox)--(default|disabled|with-value|prefix-disabled|focus-styles|with-label)|blocks-feedbackmodal--(create|mobile|submitting)|blocks-filtersheet--default|pages-sessions-作成--(default|mobile)|pages-scenarios-(作成|編集)--(default|filled|submitting)|pages-sessions-参加申請--(default|mobile)|pages-users-.*--default)$/;
+    /^(pages-(sessions|scenarios)-(作成|編集|一覧|日程の確定|スケジュールの提出|参加申請)--(default|mobile|filled|mobile-filled|submitting|validation-error|selected)|pages-(profile|recruitments|feedback)-.*--(default|mobile|default-mobile|new-template|new-template-mobile)|blocks-(feedbackmodal|searchfield)--(create|mobile|submitting|default|filled|filled-mobile)|elements-(input|textarea|select|numberinput|datepicker|combobox)--(default|disabled|with-value|sizes-and-variants|prefix-disabled|focus-styles))$/;
+  const picked = all.selected.filter(({ id }) => PICK.test(id));
   const selection = {
     ...all,
-    selected: Object.values(headIndex.entries).filter(({ id }) =>
-      PICK.test(id),
-    ),
+    selected: [
+      ...picked.filter(({ id }) => id.startsWith('pages-')),
+      ...picked.filter(({ id }) => !id.startsWith('pages-')),
+    ].slice(0, MAX_STORIES),
     skipped: [],
   };
   await mkdir(options.outDir, { recursive: true });
