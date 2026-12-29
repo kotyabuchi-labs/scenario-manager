@@ -11,7 +11,7 @@ export default function ProfileLoading() {
       className={profileShell}
     >
       <div className={profileGrid}>
-        <BrowsePanel>
+        <BrowsePanel layout="list">
           <div className={panelStyles.preview_body}>
             <Skeleton width="80%" height={24} withA11y={false} />
             <Skeleton width="65%" withA11y={false} />
@@ -26,6 +26,7 @@ export default function ProfileLoading() {
           </div>
         </BrowsePanel>
         <BrowsePanel
+          layout="list"
           overlay={
             <div className={panelStyles.footer}>
               <Skeleton width="40%" withA11y={false} />

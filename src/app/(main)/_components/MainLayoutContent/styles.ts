@@ -21,6 +21,10 @@ export const mainLayout_column = css({
   flexDirection: 'column',
   flex: '1',
   minW: '0',
+  // スマホでは一覧・詳細の面を外して地に直接並べる（BrowsePanel の phoneFlatSurface）。
+  // 地を面と同じ色にして、PC で面の中に見えていた色のまま表示する。
+  // bg.panel は半透明なので、ページ側では重ねない
+  mdDown: { bg: 'bg.panel' },
   lg: { gap: '5' },
 });
 export const mainLayout_content = css({
