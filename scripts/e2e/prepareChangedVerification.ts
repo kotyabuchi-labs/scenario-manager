@@ -7,7 +7,11 @@ import { isFullPlanExecution } from './githubEventSchema';
 import { captureGitSnapshot, readSnapshotFile } from './gitSnapshot';
 import { mergeImpactGraphs } from './impactGraph';
 import { writeArtifact } from './ledgerArtifacts';
-import { IMPACT_RULES_PATH, loadImpactRules } from './loadImpactRules';
+import {
+  IMPACT_RULES_PATH,
+  loadImpactRules,
+  matchesImpactPath,
+} from './loadImpactRules';
 import { PlaywrightSelectionRepresentationError } from './playwrightTestList';
 import {
   prepareVerificationDetails,
@@ -22,6 +26,8 @@ import { checkStaticState, collectStaticState } from './staticGate';
 import { recordStaticLedgerFailure } from './staticLedgerFailure';
 import { surfaceSelectionBaseline } from './surfacePending';
 import { resolveRevisions } from './trustedRevision';
+
+import { isDeepStrictEqual } from 'node:util';
 
 /** 全体整合を検査した後で、固定された旧・現ソースから実行集合を選ぶ。 */
 export const prepareChangedVerification = async (input: {
@@ -144,7 +150,26 @@ export const prepareChangedVerification = async (input: {
       null,
     ledger: prepared.ledger,
   });
-  const skipGraphForPolicy = isFullPlanExecution(eventPolicy?.execution);
+  // traceImpact は変更パス自身を必ず含む。環境規則に直接一致すれば、
+  // graph の内容にかかわらず selectImpacts が全 non-app 登録を要求する。
+  const environmentPaths = [rules.current, rules.base].flatMap((version) =>
+    isNil(version)
+      ? []
+      : [...version.alwaysFull, ...version.databaseWide].flatMap((rule) =>
+          rule.isEnvironment ? rule.paths : [],
+        ),
+  );
+  const environmentForcesAll =
+    isDirect &&
+    capture.snapshot.changedPaths.some(({ oldPath, newPath }) =>
+      [oldPath, newPath].some(
+        (path) =>
+          !isNil(path) &&
+          environmentPaths.some((pattern) => matchesImpactPath(path, pattern)),
+      ),
+    );
+  const skipGraphForPolicy =
+    isFullPlanExecution(eventPolicy?.execution) || environmentForcesAll;
   let graph: ReturnType<typeof mergeImpactGraphs>;
   try {
     // 全件が確定したCIでは差分選定用のグラフは不要。静的検査と入力照合は維持する。
@@ -168,6 +193,14 @@ export const prepareChangedVerification = async (input: {
     isDirect,
   };
   let decision = selectImpacts(selectionInput);
+  if (environmentForcesAll) {
+    const expected = prepared.plan.requirements
+      .filter((row) => row.profile !== 'app')
+      .map((row) => row.key)
+      .sort();
+    if (!isDeepStrictEqual(decision.requestedRequiredKeys, expected))
+      throw new Error('環境変更で必須の全登録が選ばれていません。');
+  }
   let effective = projectSelection({
     decision,
     fullPlan: prepared.plan,

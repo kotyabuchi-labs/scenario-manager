@@ -632,6 +632,46 @@ describe('変更選択の準備境界', () => {
     expect(local.decision.mode).toBe('docs-only');
   });
 
+  it.each([
+    ['e2e/fixtures/actor.ts', true],
+    ['tsconfig.json', true],
+    ['e2e/fixtures-extra/helper.ts', false],
+    ['src/components/elements/Button/index.ts', false],
+  ] as const)('PRで環境規則に直接一致したときだけ全non-app登録を確定する %s', async (path, skip) => {
+    useEventPolicy({
+      event: 'pull_request',
+      eventRef: 'refs/pull/1/merge',
+      impactBase: revisions.base,
+      execution: 'direct-plus-smoke',
+    });
+    vi.mocked(captureGitSnapshot).mockReturnValue({
+      snapshot: snapshotFixture([
+        { origin: 'committed', status: 'M', newPath: path },
+        { origin: 'committed', status: 'M', newPath: scenariosFile },
+      ]),
+    });
+    const result = await prepareChangedVerification({
+      root,
+      prefix,
+      env,
+      deferRunnerSelection: true,
+    });
+    expect(buildSnapshotInventories).toHaveBeenCalledTimes(skip ? 0 : 1);
+    const codes = result.decision.reasons.map((row) => row.code);
+    if (skip) {
+      const keys = selection.fullPlan.requirements
+        .filter((row) => row.profile !== 'app')
+        .map((row) => row.key)
+        .sort();
+      expect(result.decision.mode).toBe('direct');
+      expect(result.decision.requestedRequiredKeys).toEqual(keys);
+      expect(result.effective?.effectiveRequiredKeys).toEqual(keys);
+      expect(codes).toContain('BROAD_CHANGE');
+      expect(codes).toContain('GRAPH_SKIPPED_BY_POLICY');
+      expect(codes).not.toContain('GRAPH_UNAVAILABLE');
+    } else expect(codes).not.toContain('GRAPH_SKIPPED_BY_POLICY');
+  });
+
   it('キューは差分を選ばず、全件の計画を分割に渡す', async () => {
     useEventPolicy({
       event: 'merge_group',

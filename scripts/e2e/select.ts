@@ -104,7 +104,7 @@ export const selectImpacts = (input: SelectInput) => {
   if (graph.isUnavailable)
     widenAll(
       selectionReason(
-        input.forceFull && input.skipGraphForPolicy
+        input.skipGraphForPolicy
           ? 'GRAPH_SKIPPED_BY_POLICY'
           : 'GRAPH_UNAVAILABLE',
       ),
