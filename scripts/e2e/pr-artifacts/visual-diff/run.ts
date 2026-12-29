@@ -252,25 +252,13 @@ const main = async () => {
       previewStatsSchema.parse(value),
     ),
   ]);
-  // 一時的な変更（すぐ戻す）: 入力欄の変更を、上限で省かれる画面でも見るため、入力欄のある Story だけを撮る
-  const all = selectAffectedStories({
+  const selection = selectAffectedStories({
     changedFiles,
     stats,
     headIndex,
     baseIndex,
-    maxStories: 1000,
+    maxStories: MAX_STORIES,
   });
-  const PICK =
-    /^(pages-(sessions|scenarios)-(作成|編集|一覧|日程の確定|スケジュールの提出|参加申請)--(default|mobile|filled|mobile-filled|submitting|validation-error|selected)|pages-(profile|recruitments|feedback)-.*--(default|mobile|default-mobile|new-template|new-template-mobile)|blocks-(feedbackmodal|searchfield)--(create|mobile|submitting|default|filled|filled-mobile)|elements-(input|textarea|select|numberinput|datepicker|combobox)--(default|disabled|with-value|sizes-and-variants|prefix-disabled|focus-styles))$/;
-  const picked = all.selected.filter(({ id }) => PICK.test(id));
-  const selection = {
-    ...all,
-    selected: [
-      ...picked.filter(({ id }) => id.startsWith('pages-')),
-      ...picked.filter(({ id }) => !id.startsWith('pages-')),
-    ].slice(0, MAX_STORIES),
-    skipped: [],
-  };
   await mkdir(options.outDir, { recursive: true });
   const writeState = (complete: boolean) =>
     writeFile(
