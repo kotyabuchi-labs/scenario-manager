@@ -89,6 +89,8 @@ export const runStorybookVerification = async (
         'test',
         '--config',
         STORYBOOK_CONFIG,
+        // CIの実行だけを4並列にし、手元と収集は従来の設定を保つ。
+        ...(process.env.GITHUB_ACTIONS === 'true' ? ['--workers=4'] : []),
         ...filterArgs,
       ],
       {
