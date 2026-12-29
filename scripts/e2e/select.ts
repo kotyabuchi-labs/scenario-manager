@@ -28,6 +28,7 @@ type SelectInput = {
   registrations: TestRegistrations;
   baseline: PendingBaseline;
   forceFull?: boolean;
+  skipGraphForPolicy?: boolean;
   /** develop 向けの PR。直接関係するケースだけを選び、広げるべき理由は定期の全件に回す。 */
   isDirect?: boolean;
 };
@@ -100,7 +101,15 @@ export const selectImpacts = (input: SelectInput) => {
   for (const { code, paths: changedPaths } of snapshot.reasons)
     widen(selectionReason(code, { changedPaths }), true);
   // 依存を追跡できなければ、選んだケースを信用できない。
-  if (graph.isUnavailable) widenAll(selectionReason('GRAPH_UNAVAILABLE'), true);
+  if (graph.isUnavailable)
+    widenAll(
+      selectionReason(
+        input.skipGraphForPolicy
+          ? 'GRAPH_SKIPPED_BY_POLICY'
+          : 'GRAPH_UNAVAILABLE',
+      ),
+      true,
+    );
   else if (graph.hasErrors || graph.hasUnlocatedDiagnostic)
     widenAll(selectionReason('GRAPH_INCOMPLETE'), true);
 

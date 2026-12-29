@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { ciShardIdSchema } from './ciPartitionSchema';
-import { QUALITY_CHECK_NAMES } from './qualityChecks';
+import { QUALITY_CHECK_NAMES, unitShardChecks } from './qualityChecks';
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +29,12 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キ�
       .flatMap((item) => item.split(' '));
   expect(condition).toBe("github.event_name == 'merge_group'");
   expect(checks(queue)).toEqual(['check:ci', 'typecheck', 'test:e2e-tools']);
-  expect(checks(all)).toEqual([...QUALITY_CHECK_NAMES]);
+  expect(checks(all)).toEqual(
+    QUALITY_CHECK_NAMES.flatMap((check) =>
+      check === 'test:unit' ? Object.keys(unitShardChecks) : [check],
+    ),
+  );
+  expect(Object.values(unitShardChecks)).toEqual(['1/2', '2/2']);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
 });
 
@@ -81,5 +86,19 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
       `CI_${output.toUpperCase()}_RESULT: ${'${{'} needs.e2e-${id}.result }}`,
     );
     expect(aggregate).toContain(`path: test-results/ci/${id}`);
+  }
+});
+
+it('各ownerの成功証跡を同じバージョンのActionで転送する', () => {
+  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const aggregate = jobs.find((job) => job.startsWith('e2e-aggregate:'));
+  for (const id of ciShardIdSchema.options) {
+    const job = jobs.find((block) => block.startsWith(`e2e-${id}:\n`));
+    expect(job).toContain(
+      `uses: actions/upload-artifact@v4\n        with:\n          name: e2e-${id}-`,
+    );
+    expect(aggregate).toContain(
+      `uses: actions/download-artifact@v4\n        with:\n          name: e2e-${id}-`,
+    );
   }
 });

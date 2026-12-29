@@ -28,8 +28,12 @@ jobs:
     outputs:
       # 各shardの空判定。aggregateが台帳から計画を再構築して照合する。
       integration: ${{ steps.verify.outputs.integration }}
+      integration_2: ${{ steps.verify.outputs.integration_2 }}
+      integration_3: ${{ steps.verify.outputs.integration_3 }}
       isolated: ${{ steps.verify.outputs.isolated }}
+      isolated_2: ${{ steps.verify.outputs.isolated_2 }}
       storybook: ${{ steps.verify.outputs.storybook }}
+      storybook_2: ${{ steps.verify.outputs.storybook_2 }}
       shared_seed_desktop: ${{ steps.verify.outputs.shared_seed_desktop }}
       shared_seed_mobile: ${{ steps.verify.outputs.shared_seed_mobile }}
     steps:
@@ -78,7 +82,7 @@ jobs:
         # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
         # キューは lint・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
         # 道具のテストは台帳の件数を直書きしていて、別々に件数を変えた PR を続けて入れると、組み合わせで落ちるため。
-        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit", "test:e2e-tools"]') }}
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit:1", "test:unit:2", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup
@@ -181,6 +185,82 @@ jobs:
         if: ${{ failure() && github.run_attempt > 1 }}
         run: echo '::notice::Artifacts must come from the same attempt. If you retried only failed jobs, choose Re-run all jobs.'
 
+  e2e-integration-2:
+    name: E2E integration-2
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: needs.planner.outputs.integration_2 == 'true'
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *setup-supabase
+      - *verify-supabase
+      - id: verify
+        run: pnpm e2e:ci shard integration-2
+        env:
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-integration-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/integration-2/envelope.json
+            test-results/ci/integration-2/plan.json
+            test-results/ci/integration-2/receipt.json
+            test-results/ci/integration-2/inputs-start.json
+            test-results/ci/integration-2/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe integration-2 failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-integration-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/integration-2/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
+  e2e-integration-3:
+    name: E2E integration-3
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: needs.planner.outputs.integration_3 == 'true'
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *setup-supabase
+      - *verify-supabase
+      - id: verify
+        run: pnpm e2e:ci shard integration-3
+        env:
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-integration-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/integration-3/envelope.json
+            test-results/ci/integration-3/plan.json
+            test-results/ci/integration-3/receipt.json
+            test-results/ci/integration-3/inputs-start.json
+            test-results/ci/integration-3/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe integration-3 failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-integration-3-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/integration-3/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
   e2e-isolated:
     name: E2E isolated
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
@@ -221,6 +301,45 @@ jobs:
           retention-days: 7
       - *rerun-guidance
 
+  e2e-isolated-2:
+    name: E2E isolated-2
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: needs.planner.outputs.isolated_2 == 'true'
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *setup-supabase
+      - *verify-supabase
+      - *install-chromium
+      - id: verify
+        run: pnpm e2e:ci shard isolated-2
+        env:
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-isolated-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/isolated-2/envelope.json
+            test-results/ci/isolated-2/plan.json
+            test-results/ci/isolated-2/receipt.json
+            test-results/ci/isolated-2/inputs-start.json
+            test-results/ci/isolated-2/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe isolated-2 failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-isolated-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/isolated-2/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
   e2e-storybook:
     name: E2E storybook
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
@@ -254,6 +373,43 @@ jobs:
         with:
           name: e2e-storybook-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
+  e2e-storybook-2:
+    name: E2E storybook-2
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: needs.planner.outputs.storybook_2 == 'true'
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *install-chromium
+      - id: verify
+        run: pnpm e2e:ci shard storybook-2
+        env:
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-storybook-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/storybook-2/envelope.json
+            test-results/ci/storybook-2/plan.json
+            test-results/ci/storybook-2/receipt.json
+            test-results/ci/storybook-2/inputs-start.json
+            test-results/ci/storybook-2/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe storybook-2 failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-storybook-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/storybook-2/failure.json
           if-no-files-found: warn
           retention-days: 7
       - *rerun-guidance
@@ -343,7 +499,7 @@ jobs:
     if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, quality, fixtures, e2e-integration, e2e-isolated, e2e-storybook, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
+    needs: [planner, quality, fixtures, e2e-integration, e2e-integration-2, e2e-integration-3, e2e-isolated, e2e-isolated-2, e2e-storybook, e2e-storybook-2, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
     steps:
       - *checkout
       - *setup
@@ -357,16 +513,36 @@ jobs:
         with:
           name: e2e-integration-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration
+      - if: needs.e2e-integration-2.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-integration-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/integration-2
+      - if: needs.e2e-integration-3.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-integration-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/integration-3
       - if: needs.e2e-isolated.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: e2e-isolated-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/isolated
+      - if: needs.e2e-isolated-2.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-isolated-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/isolated-2
       - if: needs.e2e-storybook.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: e2e-storybook-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook
+      - if: needs.e2e-storybook-2.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-storybook-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/storybook-2
       - if: needs.e2e-shared-seed-desktop.result == 'success'
         uses: actions/download-artifact@v4
         with:
@@ -385,8 +561,12 @@ jobs:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
           CI_PLANNER_RESULT: ${{ needs.planner.result }}
           CI_INTEGRATION_RESULT: ${{ needs.e2e-integration.result }}
+          CI_INTEGRATION_2_RESULT: ${{ needs.e2e-integration-2.result }}
+          CI_INTEGRATION_3_RESULT: ${{ needs.e2e-integration-3.result }}
           CI_ISOLATED_RESULT: ${{ needs.e2e-isolated.result }}
+          CI_ISOLATED_2_RESULT: ${{ needs.e2e-isolated-2.result }}
           CI_STORYBOOK_RESULT: ${{ needs.e2e-storybook.result }}
+          CI_STORYBOOK_2_RESULT: ${{ needs.e2e-storybook-2.result }}
           CI_SHARED_SEED_DESKTOP_RESULT: ${{ needs.e2e-shared-seed-desktop.result }}
           CI_SHARED_SEED_MOBILE_RESULT: ${{ needs.e2e-shared-seed-mobile.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}

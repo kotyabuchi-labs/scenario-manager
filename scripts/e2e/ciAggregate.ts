@@ -35,8 +35,13 @@ export const aggregateCiVerification = async (
   const jobResults = {
     planner: env.CI_PLANNER_RESULT ?? '',
     integration: env.CI_INTEGRATION_RESULT ?? '',
+    'integration-2': env.CI_INTEGRATION_2_RESULT ?? '',
+    'integration-3': env.CI_INTEGRATION_3_RESULT ?? '',
+
     isolated: env.CI_ISOLATED_RESULT ?? '',
+    'isolated-2': env.CI_ISOLATED_2_RESULT ?? '',
     storybook: env.CI_STORYBOOK_RESULT ?? '',
+    'storybook-2': env.CI_STORYBOOK_2_RESULT ?? '',
     'shared-seed-desktop': env.CI_SHARED_SEED_DESKTOP_RESULT ?? '',
     'shared-seed-mobile': env.CI_SHARED_SEED_MOBILE_RESULT ?? '',
   };
