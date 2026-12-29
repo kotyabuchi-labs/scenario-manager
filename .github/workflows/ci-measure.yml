@@ -68,3 +68,5 @@ jobs:
           }
           main().catch(e=>{console.error(e.message);process.exitCode=1})
           NODE
+
+# 計測 2
