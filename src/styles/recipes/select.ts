@@ -177,7 +177,6 @@ export const select = defineSlotRecipe({
           _hover: {
             '&:where(:not([disabled]))': { bg: 'bg.fieldHover' },
           },
-          '& [data-placeholder]': { color: 'text.fieldHint' },
         },
       },
       minimal: {
