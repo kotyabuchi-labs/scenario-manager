@@ -1,0 +1,79 @@
+name: Unit shard measurements
+on:
+  push:
+    branches: [perf/ci-unit-sample-dec29]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        config: ['1-1','1-2','2-2','1-3','2-3','3-3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e46ddc7c9d385909965e7d103d86e1546d63b101
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Measure each Unit execution
+        env:
+          PARTITION: ${{ matrix.config }}
+        run: |
+          cat > "$RUNNER_TEMP/unit-timing-reporter.mjs" <<'REPORTER'
+          import { writeFileSync } from 'node:fs';
+          export default class TimingReporter {
+            onTestRunEnd(modules, errors, reason) {
+              writeFileSync('unit-shard.json', JSON.stringify({
+                reason,
+                errors: errors.length,
+                files: modules.map(module => [module.project.name, module.relativeModuleId]),
+              }));
+            }
+          }
+          REPORTER
+          /usr/bin/time -v node --import tsx - <<'RUNNER'
+          const {spawnSync} = require('node:child_process')
+          const {localCommandEnvironment} = require('./scripts/e2e/environmentCommands.ts')
+          const args = ['node_modules/vitest/vitest.mjs','run','--config','vitest.config.ts',
+            '--shard',process.env.PARTITION.replace('-','/'),
+            '--reporter=default','--reporter='+process.env.RUNNER_TEMP+'/unit-timing-reporter.mjs']
+          const completed = spawnSync(process.execPath,args,{env:localCommandEnvironment(process.env),stdio:'inherit'})
+          if(completed.error)throw completed.error
+          process.exitCode=completed.status??1
+          RUNNER
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unit-shard-${{ matrix.config }}
+          path: unit-shard.json
+          if-no-files-found: error
+          retention-days: 7
+  compare:
+    runs-on: ubuntu-latest
+    needs: sample
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: unit-shard-*
+          path: shards
+      - name: Compare project and file coverage
+        run: |
+          python3 - <<'PY'
+          from collections import Counter
+          import json
+          def files(index, count):
+              with open(f'shards/unit-shard-{index}-{count}/unit-shard.json') as f:
+                  job=json.load(f)
+              assert job['reason']=='passed' and job['errors']==0
+              rows=Counter(map(tuple, job['files']))
+              assert rows and max(rows.values())==1
+              return rows
+          base=files(1,1)
+          for count in (2,3):
+              parts=[files(i,count) for i in range(1,count+1)]
+              assert sum(parts,Counter())==base
+              print(count,[sum(p.values()) for p in parts],sorted(set(k[0] for k in base)))
+          PY
