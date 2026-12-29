@@ -144,13 +144,12 @@ export const prepareChangedVerification = async (input: {
       null,
     ledger: prepared.ledger,
   });
+  const skipGraphForPolicy = isFullPlanExecution(eventPolicy?.execution);
   let graph: ReturnType<typeof mergeImpactGraphs>;
   try {
     // 全件が確定したCIでは差分選定用のグラフは不要。静的検査と入力照合は維持する。
     graph = mergeImpactGraphs(
-      isFullPlanExecution(eventPolicy?.execution)
-        ? null
-        : buildSnapshotInventories(capture),
+      skipGraphForPolicy ? null : buildSnapshotInventories(capture),
     );
   } catch {
     // 現行依存で旧graphを再現できない場合、由来を偽装せず全件へ戻す。
@@ -159,6 +158,7 @@ export const prepareChangedVerification = async (input: {
   const selectionInput = {
     snapshot: capture.snapshot,
     graph,
+    skipGraphForPolicy,
     rules,
     fullPlan: prepared.plan,
     ledger: prepared.ledger,

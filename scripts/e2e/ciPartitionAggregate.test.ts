@@ -7,6 +7,7 @@ import { mergeQueueFixture } from './fixtures/ciPartition';
 import {
   ciPartitionArtifactsFixture,
   ciPartitionSkippedSharedSeedFixture,
+  integrationOwnersFixture,
 } from './fixtures/ciPartitionArtifacts';
 import { verificationReportSchema } from './verificationSchema';
 
@@ -218,5 +219,64 @@ describe('CIの分割結果の集約', () => {
       createdAt: cleanup.at,
     });
     expect(() => aggregateCiPartition(input)).toThrow(/cleanup/u);
+  });
+});
+
+describe('独立したIntegrationの証跡', () => {
+  it('3台から361件を重複なしで再構築する', () => {
+    const input = integrationOwnersFixture();
+    const result = aggregateCiPartition(input);
+    expect(result.shards.map((row) => row.business)).toEqual([121, 120, 120]);
+    const keys = input.manifest.shards.flatMap((row) => row.requiredKeys);
+    expect(keys.sort()).toEqual(
+      input.fullPlan.requirements.map((row) => row.key).sort(),
+    );
+    expect(new Set(keys).size).toBe(361);
+  });
+  it.each([
+    ['missing', /artifact集合/u],
+    ['skip', /必須job/u],
+    ['extra', /artifact集合/u],
+    ['owner', /由来またはverification ID/u],
+    ['plan', /検証artifactの完了状態/u],
+    ['duplicate', /由来またはverification ID/u],
+    ['attempt', /由来またはverification ID/u],
+    ['key', /manifestが全件計画/u],
+  ] as const)('%s の不一致を拒否する', (fault, reason) => {
+    const input = integrationOwnersFixture();
+    const second = input.shards['integration-2'];
+    const third = input.shards['integration-3'];
+    switch (fault) {
+      case 'missing':
+        Reflect.deleteProperty(input.shards, 'integration-3');
+        break;
+      case 'skip':
+        input.jobResults['integration-2'] = 'skipped';
+        break;
+      case 'extra':
+        Object.assign(input.shards, { isolated: third });
+        break;
+      case 'owner':
+        third.envelope = second.envelope;
+        break;
+      case 'plan':
+        third.verification.plan = second.verification.plan;
+        break;
+      case 'duplicate':
+        input.shards['integration-3'] = JSON.parse(
+          JSON.stringify(third).replaceAll(
+            third.envelope.verificationId,
+            second.envelope.verificationId,
+          ),
+        );
+        break;
+      case 'attempt':
+        third.envelope.workflow.attempt++;
+        break;
+      case 'key':
+        input.manifest.shards[1].requiredKeys.pop();
+        break;
+    }
+    expect(() => aggregateCiPartition(input)).toThrow(reason);
   });
 });

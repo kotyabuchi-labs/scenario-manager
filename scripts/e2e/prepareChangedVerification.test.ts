@@ -591,6 +591,9 @@ describe('変更選択の準備境界', () => {
       );
     } else {
       expectFull(result, 'FORCED_FULL');
+      const reasons = result.decision.reasons.map(({ code }) => code);
+      expect(reasons).toContain('GRAPH_SKIPPED_BY_POLICY');
+      expect(reasons).not.toContain('GRAPH_UNAVAILABLE');
     }
   });
 

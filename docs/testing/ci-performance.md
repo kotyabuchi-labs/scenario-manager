@@ -20,7 +20,7 @@ PR 5件中2件達成。中央値1257、範囲753〜1605。Runner合計の中央�
 
 ## 全件 Planner
 
-CI で isFullPlanExecution が真なら差分グラフを作らない。静的台帳、収集、前後の入力照合、全件キーと manifest の照合は残す。非PRの changeDecision は従来どおり null。内部の GRAPH_UNAVAILABLE はこの分岐でグラフを作らなかったことも表す。PR とローカルのグラフは維持。既存の同一入力の Inventory 共有、Collection 共有も維持。永続キャッシュは追加しない。
+CI で isFullPlanExecution が真なら差分グラフを作らない。静的台帳、収集、前後の入力照合、全件キーと manifest の照合は残す。非PRの changeDecision は従来どおり null。意図的な省略は GRAPH_SKIPPED_BY_POLICY、解析失敗は GRAPH_UNAVAILABLE として区別する。PR とローカルのグラフは維持。既存の同一入力の Inventory 共有、Collection 共有も維持。永続キャッシュは追加しない。
 
 Cloud の Node 24.24.0 で同じ基準SHAを base と head に指定し、captureGitSnapshot の後、各回新規プロセスで performance.now() により mergeImpactGraphs(null) と mergeImpactGraphs(buildSnapshotInventories(capture)) の区間を順に計測した。旧は59.694 / 47.691 / 47.589秒、新は0.408 / 0.394 / 0.450 **ミリ秒**。中央値で47.69秒の処理を省いた。旧は3回とも3967ノードでdigest一致。先頭は別の Inventory 計測と一部重複。CPUプロファイルでは TypeScript の型比較とシンボル解決が上位。Inventory単独は62.669 / 64.227 / 64.988秒で出力は全てバイト一致。これらはActions全体の短縮実績ではない。回帰試験は変更前に2件失敗し、変更後は関連82件成功。
 
@@ -64,3 +64,5 @@ Planner が integration、integration-2、integration-3 の計画を固定順に
 [少数PR 52473432642](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52473432642) は 4287e8a で成功、11分18秒、Runner合計1754秒。plan 178秒（台帳45.0、収集5.2、選定84.5）、Storybook 150秒、Unit 572秒、gate 92秒。1件の直接選定でIntegrationとIsolatedは空。全件の最適化を使わない経路なので短縮率は算出しない。
 
 Cloud の Unit 抽出計測は getTestProjects の unit / unit-dom / component 各配列から先頭と以降24件ごとのファイルを選び、通常の vitest.config.ts を使った。3、4、4、3、3、4 workers の順で各29ファイル261件成功。3 workers は 45.01 / 45.31 / 41.38秒、4 workers は36.69 / 33.22 / 41.02秒。中央値は18.5%短縮したが4 workers は範囲が7.80秒あり、Actions の全件での差は未確認。UTC と Asia/Tokyo、プロセス分離、DB接続禁止を維持し、worker 固定は保留した。
+
+基準SHAの e2e/ledger/execution-groups.json は空配列。分割時に executionGroup で確認するのは全体の選択閉包であり、同一DB・順序の契約はない。将来スイートに共有状態が必要なら、分割前に同一ファイルへまとめるか分割を停止する。361件の合成fixtureを3台に割り振り、manifestとVitest結果・receiptを実際に再照合。欠落・余分・skip・owner違い・計画違い・verification ID重複・attempt違い・キー改変の8種類を拒否する。関連17ファイル264件、型検査、Biomeのローカル検査に成功した。

@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import {
   createCiPartitionManifest,
   digestCiPartitionManifest,
@@ -8,6 +10,7 @@ import {
   ciShardEnvelopeSchema,
 } from '../ciPartitionSchema';
 import { inputFingerprintSchema } from '../fingerprint';
+import { verificationTestKey } from '../verificationPlan';
 import { digestVerificationPlan } from '../verificationPlanDigest';
 import { verificationReceiptSchema } from '../verificationReceiptSchema';
 import {
@@ -28,11 +31,17 @@ const shardArtifacts = (
   plan: VerificationPlan,
 ) => {
   const verificationId =
-    id === 'storybook'
-      ? '111111111111'
-      : id === 'shared-seed-desktop'
-        ? '222222222222'
-        : '333333333333';
+    id === 'integration'
+      ? '444444444444'
+      : id === 'integration-2'
+        ? '555555555555'
+        : id === 'integration-3'
+          ? '666666666666'
+          : id === 'storybook'
+            ? '111111111111'
+            : id === 'shared-seed-desktop'
+              ? '222222222222'
+              : '333333333333';
   const selectionDigest = digestVerificationPlan(plan);
   const rows = plan.requirements;
   const stageIds = new Set(
@@ -52,19 +61,64 @@ const shardArtifacts = (
       selectionDigest,
       inputDigest: fixtureInputDigest,
     };
-    const kind = stageId.startsWith('app-') ? 'shared-seed' : 'storybook';
+    const integration = stageId === 'integration';
+    const kind = integration
+      ? 'integration'
+      : stageId.startsWith('app-')
+        ? 'shared-seed'
+        : 'storybook';
     const report = verificationReportSchema.parse({
       schemaVersion: 1,
       context,
-      profile: kind === 'shared-seed' ? 'app' : 'storybook',
-      runner: 'playwright',
-      version: '1.57.0',
+      profile: integration
+        ? 'integration'
+        : kind === 'shared-seed'
+          ? 'app'
+          : 'storybook',
+      runner: integration ? 'vitest' : 'playwright',
+      version: integration ? '4.1.12' : '1.57.0',
+      ...(integration
+        ? {
+            vitest: {
+              unhandledErrorCount: 0,
+              modules: [...new Set(rows.map((row) => row.test.file))].map(
+                (file) => ({
+                  file,
+                  project: 'integration',
+                  state: 'passed',
+                  errorCount: 0,
+                  suiteErrorCount: 0,
+                }),
+              ),
+            },
+          }
+        : {}),
       status: 'passed',
       errorCount: 0,
       reporterErrorCount: 0,
       reporterCompleted: true,
       tests: rows.filter(matches).map(({ test }) => ({
         testId: test.testId,
+        ...(integration
+          ? {
+              vitest: {
+                options: {
+                  mode: 'run',
+                  fails: false,
+                  concurrent: false,
+                  retry: 0,
+                  repeats: 0,
+                },
+                diagnostic: {
+                  retryCount: 0,
+                  repeatCount: 0,
+                  flaky: false,
+                  startTime: 1,
+                  duration: 1,
+                },
+              },
+            }
+          : {}),
         file: test.file,
         titlePath: test.titlePath,
         line: test.line,
@@ -95,11 +149,16 @@ const shardArtifacts = (
             ? { issues: [], counts: { total }, resultsChecked: true }
             : {
                 issues: [],
-                counts: { expected: total, tests: total, passed: total },
+                counts: {
+                  expected: total,
+                  tests: total,
+                  passed: total,
+                  ...(integration ? { journals: total } : {}),
+                },
               },
       },
       cleanup:
-        kind === 'shared-seed'
+        kind !== 'storybook'
           ? {
               at: '2026-11-05T00:00:00Z',
               status: 'complete',
@@ -162,7 +221,7 @@ const shardArtifacts = (
       runs: stages.map(({ context, evidence }, index) => ({
         stageId: context.stageId,
         status: 'passed',
-        runId: evidence.kind === 'shared-seed' ? `33333333333${index}` : null,
+        runId: evidence.kind !== 'storybook' ? `33333333333${index}` : null,
       })),
     },
     verification,
@@ -258,5 +317,63 @@ export const ciPartitionSkippedSharedSeedFixture = () => {
       'shared-seed-mobile': 'skipped',
     },
     shards: { storybook },
+  };
+};
+
+/** 実際の分割閾値を超える3ファイルと、それぞれのVitest証跡を生成する。 */
+export const integrationOwnersFixture = () => {
+  const input = fullRunFixture();
+  const rows = Array.from({ length: 361 }, (_, i) => {
+    const row = structuredClone(input.storyRow);
+    if (isNil(row.execution)) throw new Error('fixture不足');
+    row.profile = 'integration';
+    row.runtime = 'vitest-node';
+    row.execution = {
+      ...row.execution,
+      profile: 'integration',
+      project: 'integration',
+      runtime: 'vitest-node',
+    };
+    row.test = {
+      ...row.test,
+      file: `src/owner${i % 3}.integration.test.ts`,
+      project: 'integration',
+      testId: `case-${i}`,
+      titlePath: [`case-${i}`],
+    };
+    row.key = verificationTestKey('integration', row.test);
+    return row;
+  });
+  input.fullPlan.requirements = rows;
+  input.registrations.tests = input.registrations.tests.filter(
+    (row) => row.profile !== 'app',
+  );
+  const { manifest, plans } = createCiPartitionManifest(input);
+  return {
+    ...input,
+    manifest,
+    jobResults: {
+      planner: 'success',
+      integration: 'success',
+      'integration-2': 'success',
+      'integration-3': 'success',
+      isolated: 'skipped',
+      storybook: 'skipped',
+      'shared-seed-desktop': 'skipped',
+      'shared-seed-mobile': 'skipped',
+    },
+    shards: {
+      integration: shardArtifacts('integration', manifest, plans.integration),
+      'integration-2': shardArtifacts(
+        'integration-2',
+        manifest,
+        plans['integration-2'],
+      ),
+      'integration-3': shardArtifacts(
+        'integration-3',
+        manifest,
+        plans['integration-3'],
+      ),
+    },
   };
 };

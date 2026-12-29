@@ -16,6 +16,7 @@ export const selectionReasonSchema = z.strictObject({
     'DEPENDENCY_INPUT_CHANGED',
     'GRAPH_INCOMPLETE',
     'GRAPH_UNAVAILABLE',
+    'GRAPH_SKIPPED_BY_POLICY',
     'UNKNOWN_DEPENDENCY',
     'UNKNOWN_CHANGE',
     'BROAD_CHANGE',
