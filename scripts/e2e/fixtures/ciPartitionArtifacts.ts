@@ -36,7 +36,7 @@ const shardArtifacts = (
     'shared-seed-mobile': '333333333333',
     integration: '444444444444',
     'integration-2': '555555555555',
-    'integration-3': '666666666666',
+    'storybook-2': '666666666666',
     isolated: '777777777777',
     'isolated-2': '888888888888',
   }[id];
@@ -280,11 +280,11 @@ export const ciPartitionArtifactsFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
-      'integration-3': 'skipped',
 
       isolated: 'skipped',
       'isolated-2': 'skipped',
       storybook: 'success',
+      'storybook-2': 'skipped',
       'shared-seed-desktop': 'success',
       'shared-seed-mobile': 'success',
     },
@@ -316,11 +316,11 @@ export const ciPartitionSkippedSharedSeedFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
-      'integration-3': 'skipped',
 
       isolated: 'skipped',
       'isolated-2': 'skipped',
       storybook: 'success',
+      'storybook-2': 'skipped',
       'shared-seed-desktop': 'skipped',
       'shared-seed-mobile': 'skipped',
     },
@@ -328,7 +328,7 @@ export const ciPartitionSkippedSharedSeedFixture = () => {
   };
 };
 
-/** 実際の分割閾値を超える3ファイルと、それぞれのVitest証跡を生成する。 */
+/** 実際の分割閾値を超える3ファイルと、2台それぞれのVitest証跡を生成する。 */
 export const integrationOwnersFixture = () => {
   const input = fullRunFixture();
   const rows = Array.from({ length: 361 }, (_, i) => {
@@ -364,10 +364,10 @@ export const integrationOwnersFixture = () => {
       planner: 'success',
       integration: 'success',
       'integration-2': 'success',
-      'integration-3': 'success',
       isolated: 'skipped',
       'isolated-2': 'skipped',
       storybook: 'skipped',
+      'storybook-2': 'skipped',
       'shared-seed-desktop': 'skipped',
       'shared-seed-mobile': 'skipped',
     },
@@ -377,11 +377,6 @@ export const integrationOwnersFixture = () => {
         'integration-2',
         manifest,
         plans['integration-2'],
-      ),
-      'integration-3': shardArtifacts(
-        'integration-3',
-        manifest,
-        plans['integration-3'],
       ),
     },
   };
@@ -415,16 +410,55 @@ export const isolatedOwnersFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
-      'integration-3': 'skipped',
       isolated: 'success',
       'isolated-2': 'success',
       storybook: 'skipped',
+      'storybook-2': 'skipped',
       'shared-seed-desktop': 'skipped',
       'shared-seed-mobile': 'skipped',
     },
     shards: {
       isolated: shardArtifacts('isolated', manifest, plans.isolated),
       'isolated-2': shardArtifacts('isolated-2', manifest, plans['isolated-2']),
+    },
+  };
+};
+
+/** Storybookの2台に割り振った全登録を、別々の保存証跡として照合する。 */
+export const storybookOwnersFixture = () => {
+  const input = fullRunFixture();
+  input.fullPlan.requirements = Array.from({ length: 144 }, (_, i) => {
+    const row = structuredClone(input.storyRow);
+    row.test.file = `.storybook/tests/case-${Math.floor(i / 8)}.spec.ts`;
+    row.test.testId = `test-${i}`;
+    row.key = verificationTestKey('storybook', row.test);
+    return row;
+  });
+  input.registrations.tests = input.registrations.tests.filter(
+    (row) => row.profile !== 'app',
+  );
+  const { manifest, plans } = createCiPartitionManifest(input);
+  return {
+    ...input,
+    manifest,
+    jobResults: {
+      planner: 'success',
+      integration: 'skipped',
+      'integration-2': 'skipped',
+      isolated: 'skipped',
+      'isolated-2': 'skipped',
+      storybook: 'success',
+      'storybook-2': 'success',
+      'shared-seed-desktop': 'skipped',
+      'shared-seed-mobile': 'skipped',
+    },
+    shards: {
+      storybook: shardArtifacts('storybook', manifest, plans.storybook),
+      'storybook-2': shardArtifacts(
+        'storybook-2',
+        manifest,
+        plans['storybook-2'],
+      ),
     },
   };
 };

@@ -15,11 +15,11 @@ import {
 export const ciShardIdSchema = z.enum([
   'integration',
   'integration-2',
-  'integration-3',
 
   'isolated',
   'isolated-2',
   'storybook',
+  'storybook-2',
   'shared-seed-desktop',
   'shared-seed-mobile',
 ]);
@@ -60,11 +60,11 @@ export const ciPartitionManifestSchema = z.strictObject({
   shards: z.tuple([
     shard.extend({ id: z.literal('integration') }),
     shard.extend({ id: z.literal('integration-2') }),
-    shard.extend({ id: z.literal('integration-3') }),
 
     shard.extend({ id: z.literal('isolated') }),
     shard.extend({ id: z.literal('isolated-2') }),
     shard.extend({ id: z.literal('storybook') }),
+    shard.extend({ id: z.literal('storybook-2') }),
     shard.extend({ id: z.literal('shared-seed-desktop') }),
     shard.extend({ id: z.literal('shared-seed-mobile') }),
   ]),

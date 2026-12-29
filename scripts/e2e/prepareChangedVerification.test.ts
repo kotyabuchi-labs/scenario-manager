@@ -633,11 +633,13 @@ describe('変更選択の準備境界', () => {
   });
 
   it.each([
-    ['e2e/fixtures/actor.ts', true],
-    ['tsconfig.json', true],
-    ['e2e/fixtures-extra/helper.ts', false],
-    ['src/components/elements/Button/index.ts', false],
-  ] as const)('PRで環境規則に直接一致したときだけ全non-app登録を確定する %s', async (path, skip) => {
+    ['e2e/fixtures/actor.ts', undefined, true, 'BROAD_CHANGE'],
+    ['tsconfig.json', undefined, true, 'BROAD_CHANGE'],
+    ['docs/moved.md', 'e2e/fixtures/actor.ts', true, 'BROAD_CHANGE'],
+    ['docs/moved.md', 'supabase/migrations/one.sql', true, 'DATABASE_WIDE'],
+    ['e2e/fixtures-extra/helper.ts', undefined, false, undefined],
+    ['src/components/elements/Button/index.ts', undefined, false, undefined],
+  ] as const)('PRで環境規則に直接一致したときだけ全non-app登録を確定する %s', async (path, oldPath, skip, cause) => {
     useEventPolicy({
       event: 'pull_request',
       eventRef: 'refs/pull/1/merge',
@@ -646,7 +648,9 @@ describe('変更選択の準備境界', () => {
     });
     vi.mocked(captureGitSnapshot).mockReturnValue({
       snapshot: snapshotFixture([
-        { origin: 'committed', status: 'M', newPath: path },
+        oldPath
+          ? { origin: 'committed', status: 'R', oldPath, newPath: path }
+          : { origin: 'committed', status: 'M', newPath: path },
         { origin: 'committed', status: 'M', newPath: scenariosFile },
       ]),
     });
@@ -666,7 +670,7 @@ describe('変更選択の準備境界', () => {
       expect(result.decision.mode).toBe('direct');
       expect(result.decision.requestedRequiredKeys).toEqual(keys);
       expect(result.effective?.effectiveRequiredKeys).toEqual(keys);
-      expect(codes).toContain('BROAD_CHANGE');
+      expect(codes).toContain(cause);
       expect(codes).toContain('GRAPH_SKIPPED_BY_POLICY');
       expect(codes).not.toContain('GRAPH_UNAVAILABLE');
     } else expect(codes).not.toContain('GRAPH_SKIPPED_BY_POLICY');

@@ -181,12 +181,6 @@ const nonAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   ),
 });
 
-const integrationOwners = [
-  'integration',
-  'integration-2',
-  'integration-3',
-] as const;
-
 type FileRow = {
   test: { file: string };
   dependencies: readonly string[];
@@ -224,11 +218,15 @@ const fileAssignments = (
 };
 
 export const integrationAssignments = (rows: readonly FileRow[]) =>
-  fileAssignments(rows, integrationOwners, 180);
+  fileAssignments(rows, ['integration', 'integration-2'], 180);
 
 // DB起動・Next.jsビルドをもう1台分要するため、広範囲の変更だけを分ける。
 export const isolatedAssignments = (rows: readonly FileRow[]) =>
   fileAssignments(rows, ['isolated', 'isolated-2'], 60);
+
+// もう1回のbuildを要するため、小さい変更ではRunnerを追加しない。
+export const storybookAssignments = (rows: readonly FileRow[]) =>
+  fileAssignments(rows, ['storybook', 'storybook-2'], 140);
 
 const partitionPlans = (
   plan: VerificationPlan,
@@ -257,6 +255,9 @@ const partitionPlans = (
   const isolated = isolatedAssignments(
     plan.requirements.filter((row) => row.profile === 'isolated'),
   );
+  const stories = storybookAssignments(
+    plan.requirements.filter((row) => row.profile === 'storybook'),
+  );
   const shardFor = ({
     profile,
     test,
@@ -270,7 +271,7 @@ const partitionPlans = (
     if (profile === 'integration')
       return assignments.get(test.file) ?? 'integration';
     if (profile === 'isolated') return isolated.get(test.file) ?? 'isolated';
-    if (profile === 'storybook') return profile;
+    if (profile === 'storybook') return stories.get(test.file) ?? 'storybook';
     throw new Error('未知のCI実行profileです。');
   };
   const planFor = (id: CiShardId): VerificationPlan => ({
@@ -280,11 +281,11 @@ const partitionPlans = (
   const plans = {
     integration: planFor('integration'),
     'integration-2': planFor('integration-2'),
-    'integration-3': planFor('integration-3'),
 
     isolated: planFor('isolated'),
     'isolated-2': planFor('isolated-2'),
     storybook: planFor('storybook'),
+    'storybook-2': planFor('storybook-2'),
     'shared-seed-desktop': planFor('shared-seed-desktop'),
     'shared-seed-mobile': planFor('shared-seed-mobile'),
   };

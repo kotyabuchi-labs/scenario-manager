@@ -103,11 +103,7 @@ afterEach(async () => {
 });
 
 describe('Storybook verification lifecycle', () => {
-  it.each([
-    true,
-    false,
-  ])('GitHub Actions=%s で既存configと安全な環境を使い、実closeとport解放後に完了する', async (actions) => {
-    vi.stubEnv('GITHUB_ACTIONS', String(actions));
+  it('sanitize済みenvで既存configを起動し、実closeとport解放後に完了する', async () => {
     const fixture = await setup();
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'PRIVATE_SECRET');
     vi.stubEnv('SCENARIO_E2E_VERIFICATION_ID', 'foreign');
@@ -136,7 +132,6 @@ describe('Storybook verification lifecycle', () => {
       'test',
       '--config',
       '.storybook/playwright.config.ts',
-      ...(actions ? ['--workers=4'] : []),
     ]);
     expect(call?.[2]).toMatchObject({
       cwd: fixture.root,
