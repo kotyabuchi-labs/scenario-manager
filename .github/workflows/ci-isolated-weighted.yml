@@ -1,0 +1,114 @@
+name: Isolated count versus time assignment
+on:
+  push:
+    branches: [perf/ci-isolated-weighted-dec29]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        allocation: ['count', 'time']
+        owner: ['isolated', 'isolated-2']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 941b69fcfa1224c925390e75b679f87a6e265967
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.75.0'
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify the assigned tests and cleanup
+        env:
+          CI_PERF_OWNER: ${{ matrix.owner }}
+          CI_PERF_ALLOCATION: ${{ matrix.allocation }}
+        run: |
+          /usr/bin/time -v node --import tsx - <<'NODE'
+          const {prepareVerificationDetails}=require('./scripts/e2e/prepareVerification.ts')
+          const {selectedPreparation}=require('./scripts/e2e/selectedPreparation.ts')
+          const {digestVerificationPlan}=require('./scripts/e2e/verificationPlanDigest.ts')
+          const {digestCiFullCollection,isolatedAssignments}=require('./scripts/e2e/ciPartition.ts')
+          const {captureGitSnapshot}=require('./scripts/e2e/gitSnapshot.ts')
+          const {runVerification}=require('./scripts/e2e/verificationRun.ts')
+          const {loadVerificationArtifacts}=require('./scripts/e2e/verificationReceipt.ts')
+          const assert=require('node:assert/strict')
+          const hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex')
+          async function main(){
+          const root=process.cwd()
+          const prepared=await prepareVerificationDetails(root)
+          const head=require('node:child_process').execSync('git rev-parse HEAD').toString().trim()
+          const snapshot=()=>captureGitSnapshot({root,mode:'ci',base:head,expectedHead:head,runtimeInputPaths:prepared.inputs.files.map(x=>x.path)}).snapshot.digest
+          const snapshotDigest=snapshot()
+          const all=prepared.plan.requirements.filter(x=>x.profile==='isolated')
+          assert(all.length && all.every(r=>r.kind==='business'&&!r.dependencies.length))
+          const assignments=isolatedAssignments(all)
+          const method=process.env.CI_PERF_ALLOCATION
+          assert(['count','time'].includes(method))
+          const weights={"e2e/isolated/discord-dm-prompt.spec.ts":38,"e2e/isolated/feedback-element.spec.ts":9,"e2e/isolated/feedback-vote.spec.ts":8,"e2e/isolated/notification-bell.spec.ts":11,"e2e/isolated/notifications.spec.ts":4,"e2e/isolated/profile-discord-dm.spec.ts":7,"e2e/isolated/profile-logout.spec.ts":8,"e2e/isolated/scenario-create.spec.ts":30,"e2e/isolated/scenario-edit.spec.ts":10,"e2e/isolated/schedule-confirmation-errors.spec.ts":34,"e2e/isolated/schedule-confirmation.spec.ts":63,"e2e/isolated/schedule-submission.spec.ts":23,"e2e/isolated/session-application.spec.ts":15,"e2e/isolated/session-detail.spec.ts":88,"e2e/isolated/session-history-detail.spec.ts":8,"e2e/isolated/session-journey.spec.ts":187,"e2e/isolated/session-reschedule.spec.ts":22,"e2e/isolated/user-follow.spec.ts":23}
+          if(method==='time'){
+            const loads=[{id:'isolated',seconds:0},{id:'isolated-2',seconds:0}]
+            assert.deepEqual(Object.keys(weights).sort(),[...assignments.keys()].sort())
+            for(const file of Object.keys(weights).sort((a,b)=>weights[b]-weights[a]||(a<b?-1:a>b?1:0))){
+              const owner=loads[0].seconds<=loads[1].seconds?loads[0]:loads[1]
+              assignments.set(file,owner.id)
+              owner.seconds+=weights[file]
+            }
+          }
+          const owners=['isolated','isolated-2']
+          const index=owners.indexOf(process.env.CI_PERF_OWNER)
+          assert(index>=0)
+          const groups=owners.map(owner=>all.filter(r=>assignments.get(r.test.file)===owner))
+          const keys=g=>g.map(x=>x.key).sort()
+          assert.deepEqual(keys(groups.flat()),keys(all))
+          assert.equal(new Set(keys(all)).size,all.length)
+          const plan={schemaVersion:1,requirements:groups[index]}
+          const fullPlanDigest=digestVerificationPlan(prepared.plan)
+          const decisionDigest=hash(groups.map(keys))
+          console.log('measurement',JSON.stringify({fullPlanDigest,collection:digestCiFullCollection(prepared.discoveries,prepared.integrationCollection),keys:hash(keys(all)),counts:groups.map(g=>g.length),decisionDigest}))
+          const run=await runVerification(root,{...selectedPreparation(prepared,{plan},{shouldAllowFullProfile:true}),mode:'partial',selection:{snapshotDigest,fullPlanDigest,decisionDigest},checkpoint:async()=>assert.equal(snapshot(),snapshotDigest)})
+          assert.equal(run.status,'passed')
+          const verified=loadVerificationArtifacts(root,run.verificationId)
+          assert.deepEqual(keys(verified.plan.requirements),keys(plan.requirements))
+          const stage=run.execution.stages[0]
+          assert.equal(stage.cleanup?.status,'complete')
+          const runId=run.execution.runs[0].runId
+          assert.match(runId,/^[a-f0-9]{12}$/)
+          const report=JSON.parse(require('node:fs').readFileSync('test-results/isolated/'+runId+'/playwright.json','utf8'))
+          const expected=new Map()
+          for(const {test} of plan.requirements)expected.set(test.file,(expected.get(test.file)??0)+1)
+          const timings=new Map()
+          function visit(suite){
+            for(const spec of suite.specs??[]){
+              const file=spec.file
+              const path=expected.has(file)?file:'e2e/isolated/'+file
+              assert(expected.has(path),'unexpected report file')
+              const row=timings.get(path)??{tests:0,ms:0}
+              for(const test of spec.tests){
+                assert.equal(test.results.length,1)
+                const result=test.results[0]
+                assert.equal(result.status,'passed')
+                assert(Number.isFinite(result.duration)&&result.duration>=0)
+                row.tests++
+                row.ms+=result.duration
+              }
+              timings.set(path,row)
+            }
+            for(const child of suite.suites??[])visit(child)
+          }
+          for(const suite of report.suites)visit(suite)
+          assert.deepEqual([...timings].map(([f,v])=>[f,v.tests]).sort(),[...expected].sort())
+          console.log('file-timing',JSON.stringify({
+            allocation:method,owner:owners[index],keys:hash(keys(plan.requirements)),
+            files:Object.fromEntries(timings),browserMs:report.stats.duration,
+          }))
+          console.log('complete',JSON.stringify({id:run.verificationId,counts:run.verification.counts,cleanup:run.execution.stages.map(s=>s.cleanup?.status??null)}))
+          }
+          main().catch(e=>{console.error(e.message);process.exitCode=1})
+          NODE
