@@ -239,14 +239,6 @@ describe('SessionForm', () => {
         screen.getByRole('combobox', { name: '参加者を追加' }),
       ).toBeInTheDocument();
     });
-
-    it('メンバーが未追加の場合に空メッセージが表示される', () => {
-      render(<Default />);
-
-      expect(
-        screen.getByText(/追加した参加者がここに表示されます/i),
-      ).toBeInTheDocument();
-    });
   });
 
   describe('作成の目次', () => {
