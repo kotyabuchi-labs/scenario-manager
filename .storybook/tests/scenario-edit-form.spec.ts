@@ -280,3 +280,5 @@ for (const { variant, viewport } of [
     },
   );
 }
+
+// CIの変更影響分析と部分選択を実測するための実験用コメント。

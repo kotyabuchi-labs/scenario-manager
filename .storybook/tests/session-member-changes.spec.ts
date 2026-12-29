@@ -282,3 +282,5 @@ test(
     await expect(search).toHaveValue('ama');
   },
 );
+
+// CIの変更影響分析と部分選択を実測するための実験用コメント。

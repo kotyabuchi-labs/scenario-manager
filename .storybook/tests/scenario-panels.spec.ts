@@ -215,3 +215,5 @@ test(
     await expectNoHorizontalOverflow(page);
   },
 );
+
+// CIの変更影響分析と部分選択を実測するための実験用コメント。

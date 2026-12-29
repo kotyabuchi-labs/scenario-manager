@@ -247,3 +247,5 @@ test(
     await expect(region).toHaveAttribute('data-refresh-count', '1');
   },
 );
+
+// CIの変更影響分析と部分選択を実測するための実験用コメント。

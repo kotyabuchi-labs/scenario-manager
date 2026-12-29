@@ -485,3 +485,5 @@ test(
     ).toHaveAttribute('href', listPath, { timeout: 30_000 });
   },
 );
+
+// CIの変更影響分析と部分選択を実測するための実験用コメント。

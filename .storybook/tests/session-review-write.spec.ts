@@ -246,3 +246,5 @@ test(
     await expect(item).toHaveAttribute('aria-current', 'location');
   },
 );
+
+// CIの変更影響分析と部分選択を実測するための実験用コメント。
