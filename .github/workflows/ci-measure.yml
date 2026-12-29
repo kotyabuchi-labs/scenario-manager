@@ -10,15 +10,10 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 2
       matrix:
-        suite: [storybook, isolated, unit]
-        workers: [2, 3, 4]
-        exclude:
-          - suite: unit
-            workers: 2
-          - suite: storybook
-            workers: 3
+        suite: [storybook]
+        workers: [2, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,5 +42,23 @@ jobs:
               /usr/bin/time -v pnpm exec tsx scripts/e2e/scheduleCheck.ts ;;
             unit) /usr/bin/time -v pnpm test:unit --maxWorkers="$COUNT" ;;
           esac
+      - name: Check an intentional assertion failure and retained trace
+        env:
+          COUNT: ${{ matrix.workers }}
+        run: |
+          cat > .storybook/tests/ci-failure-probe.spec.ts <<'SPEC'
+          import { test, expect } from '@playwright/test';
+          test('failure signal', async ({page}) => {
+            await page.setContent('<p>actual</p>');
+            expect(await page.locator('p').textContent(), 'probe mismatch').toBe('expected');
+          });
+          SPEC
+          code=0
+          pnpm test:storybook ci-failure-probe.spec.ts --workers="$COUNT" > "$RUNNER_TEMP/probe.log" 2>&1 || code=$?
+          test "$code" -eq 1
+          grep -F 'probe mismatch' "$RUNNER_TEMP/probe.log"
+          grep -F '1 failed' "$RUNNER_TEMP/probe.log"
+          test -n "$(find test-results/storybook -name trace.zip -size +0c -print -quit)"
+          test -n "$(find test-results/storybook -name '*.png' -size +0c -print -quit)"
 
-# 計測 2
+# 計測 3
