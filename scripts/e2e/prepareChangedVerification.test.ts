@@ -582,6 +582,9 @@ describe('変更選択の準備境界', () => {
     );
     expect(result.revisions).toEqual(ciRevisions);
     expect(result.eventPolicy).toEqual(eventPolicy);
+    expect(vi.mocked(buildSnapshotInventories)).toHaveBeenCalledTimes(
+      isPullRequest ? 1 : 0,
+    );
     if (isPullRequest) {
       expect(result.decision.mode).toBe(
         deferRunnerSelection ? 'direct' : 'docs-only',

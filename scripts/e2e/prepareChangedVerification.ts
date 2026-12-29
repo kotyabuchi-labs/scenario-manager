@@ -146,9 +146,9 @@ export const prepareChangedVerification = async (input: {
   });
   let graph: ReturnType<typeof mergeImpactGraphs>;
   try {
-    // static-only は選択の結果を使わないので、時間のかかる依存グラフを作らない。
+    // 全件が確定したCIでは差分選定用のグラフは不要。静的検査と入力照合は維持する。
     graph = mergeImpactGraphs(
-      eventPolicy?.execution === 'static-only'
+      isFullPlanExecution(eventPolicy?.execution)
         ? null
         : buildSnapshotInventories(capture),
     );
