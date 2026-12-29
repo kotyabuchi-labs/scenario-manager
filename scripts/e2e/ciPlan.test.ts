@@ -178,6 +178,7 @@ describe('CI planner', () => {
       ['integration-3', []],
 
       ['isolated', []],
+      ['isolated-2', []],
       ['storybook', [setup.fixture.storyRow.key]],
       ['shared-seed-desktop', []],
       ['shared-seed-mobile', []],

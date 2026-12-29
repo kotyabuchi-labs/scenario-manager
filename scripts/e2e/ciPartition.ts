@@ -187,26 +187,29 @@ const integrationOwners = [
   'integration-3',
 ] as const;
 
-/** Vitestのファイルを分けず、登録数の多い順に最も軽い専用DBへ割り当てる。 */
-export const integrationAssignments = (
-  rows: readonly {
-    test: { file: string };
-    dependencies: readonly string[];
-    kind: string;
-  }[],
+type FileRow = {
+  test: { file: string };
+  dependencies: readonly string[];
+  kind: string;
+};
+/** 同一ファイル内のproject・repeatを分けず、登録数の多い順に最も軽い専用DBへ割り当てる。 */
+const fileAssignments = (
+  rows: readonly FileRow[],
+  ids: readonly CiShardId[],
+  threshold: number,
 ) => {
   const owners = new Map<string, CiShardId>();
   // runner依存や補助登録が追加された場合は、元の単一ownerのまま照合する。
   if (
-    rows.length <= 180 ||
+    rows.length <= threshold ||
     rows.some((row) => row.dependencies.length > 0 || row.kind !== 'business')
   )
     return owners;
   const counts = new Map<string, number>();
   for (const { test } of rows)
     counts.set(test.file, (counts.get(test.file) ?? 0) + 1);
-  const loads = integrationOwners
-    .slice(0, Math.ceil(rows.length / 180))
+  const loads = ids
+    .slice(0, Math.ceil(rows.length / threshold))
     .map((id) => ({ id, count: 0 }));
   for (const [file, count] of [...counts].sort(
     ([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0),
@@ -219,6 +222,13 @@ export const integrationAssignments = (
   }
   return owners;
 };
+
+export const integrationAssignments = (rows: readonly FileRow[]) =>
+  fileAssignments(rows, integrationOwners, 180);
+
+// DB起動・Next.jsビルドをもう1台分要するため、広範囲の変更だけを分ける。
+export const isolatedAssignments = (rows: readonly FileRow[]) =>
+  fileAssignments(rows, ['isolated', 'isolated-2'], 60);
 
 const partitionPlans = (
   plan: VerificationPlan,
@@ -244,6 +254,9 @@ const partitionPlans = (
   const assignments = integrationAssignments(
     plan.requirements.filter((row) => row.profile === 'integration'),
   );
+  const isolated = isolatedAssignments(
+    plan.requirements.filter((row) => row.profile === 'isolated'),
+  );
   const shardFor = ({
     profile,
     test,
@@ -256,7 +269,8 @@ const partitionPlans = (
     }
     if (profile === 'integration')
       return assignments.get(test.file) ?? 'integration';
-    if (profile === 'isolated' || profile === 'storybook') return profile;
+    if (profile === 'isolated') return isolated.get(test.file) ?? 'isolated';
+    if (profile === 'storybook') return profile;
     throw new Error('未知のCI実行profileです。');
   };
   const planFor = (id: CiShardId): VerificationPlan => ({
@@ -269,6 +283,7 @@ const partitionPlans = (
     'integration-3': planFor('integration-3'),
 
     isolated: planFor('isolated'),
+    'isolated-2': planFor('isolated-2'),
     storybook: planFor('storybook'),
     'shared-seed-desktop': planFor('shared-seed-desktop'),
     'shared-seed-mobile': planFor('shared-seed-mobile'),

@@ -31,6 +31,7 @@ jobs:
       integration_2: ${{ steps.verify.outputs.integration_2 }}
       integration_3: ${{ steps.verify.outputs.integration_3 }}
       isolated: ${{ steps.verify.outputs.isolated }}
+      isolated_2: ${{ steps.verify.outputs.isolated_2 }}
       storybook: ${{ steps.verify.outputs.storybook }}
       shared_seed_desktop: ${{ steps.verify.outputs.shared_seed_desktop }}
       shared_seed_mobile: ${{ steps.verify.outputs.shared_seed_mobile }}
@@ -299,6 +300,45 @@ jobs:
           retention-days: 7
       - *rerun-guidance
 
+  e2e-isolated-2:
+    name: E2E isolated-2
+    # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: planner
+    if: needs.planner.outputs.isolated_2 == 'true'
+    steps:
+      - *checkout
+      - *setup
+      - *download-plan
+      - *setup-supabase
+      - *verify-supabase
+      - *install-chromium
+      - id: verify
+        run: pnpm e2e:ci shard isolated-2
+        env:
+          E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-isolated-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/ci/isolated-2/envelope.json
+            test-results/ci/isolated-2/plan.json
+            test-results/ci/isolated-2/receipt.json
+            test-results/ci/isolated-2/inputs-start.json
+            test-results/ci/isolated-2/inputs-end.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload safe isolated-2 failure
+        if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-isolated-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/isolated-2/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - *rerun-guidance
+
   e2e-storybook:
     name: E2E storybook
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
@@ -421,7 +461,7 @@ jobs:
     if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, quality, fixtures, e2e-integration, e2e-integration-2, e2e-integration-3, e2e-isolated, e2e-storybook, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
+    needs: [planner, quality, fixtures, e2e-integration, e2e-integration-2, e2e-integration-3, e2e-isolated, e2e-isolated-2, e2e-storybook, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
     steps:
       - *checkout
       - *setup
@@ -450,6 +490,11 @@ jobs:
         with:
           name: e2e-isolated-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/isolated
+      - if: needs.e2e-isolated-2.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-isolated-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ci/isolated-2
       - if: needs.e2e-storybook.result == 'success'
         uses: actions/download-artifact@v4
         with:
@@ -476,6 +521,7 @@ jobs:
           CI_INTEGRATION_2_RESULT: ${{ needs.e2e-integration-2.result }}
           CI_INTEGRATION_3_RESULT: ${{ needs.e2e-integration-3.result }}
           CI_ISOLATED_RESULT: ${{ needs.e2e-isolated.result }}
+          CI_ISOLATED_2_RESULT: ${{ needs.e2e-isolated-2.result }}
           CI_STORYBOOK_RESULT: ${{ needs.e2e-storybook.result }}
           CI_SHARED_SEED_DESKTOP_RESULT: ${{ needs.e2e-shared-seed-desktop.result }}
           CI_SHARED_SEED_MOBILE_RESULT: ${{ needs.e2e-shared-seed-mobile.result }}

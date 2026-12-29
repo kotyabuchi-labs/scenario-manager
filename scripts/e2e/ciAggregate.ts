@@ -39,6 +39,7 @@ export const aggregateCiVerification = async (
     'integration-3': env.CI_INTEGRATION_3_RESULT ?? '',
 
     isolated: env.CI_ISOLATED_RESULT ?? '',
+    'isolated-2': env.CI_ISOLATED_2_RESULT ?? '',
     storybook: env.CI_STORYBOOK_RESULT ?? '',
     'shared-seed-desktop': env.CI_SHARED_SEED_DESKTOP_RESULT ?? '',
     'shared-seed-mobile': env.CI_SHARED_SEED_MOBILE_RESULT ?? '',

@@ -30,18 +30,16 @@ const shardArtifacts = (
   manifest: CiPartitionManifest,
   plan: VerificationPlan,
 ) => {
-  const verificationId =
-    id === 'integration'
-      ? '444444444444'
-      : id === 'integration-2'
-        ? '555555555555'
-        : id === 'integration-3'
-          ? '666666666666'
-          : id === 'storybook'
-            ? '111111111111'
-            : id === 'shared-seed-desktop'
-              ? '222222222222'
-              : '333333333333';
+  const verificationId = {
+    storybook: '111111111111',
+    'shared-seed-desktop': '222222222222',
+    'shared-seed-mobile': '333333333333',
+    integration: '444444444444',
+    'integration-2': '555555555555',
+    'integration-3': '666666666666',
+    isolated: '777777777777',
+    'isolated-2': '888888888888',
+  }[id];
   const selectionDigest = digestVerificationPlan(plan);
   const rows = plan.requirements;
   const stageIds = new Set(
@@ -62,19 +60,25 @@ const shardArtifacts = (
       inputDigest: fixtureInputDigest,
     };
     const integration = stageId === 'integration';
-    const kind = integration
-      ? 'integration'
-      : stageId.startsWith('app-')
-        ? 'shared-seed'
-        : 'storybook';
+    const kind =
+      stageId === 'isolated'
+        ? 'schedule'
+        : integration
+          ? 'integration'
+          : stageId.startsWith('app-')
+            ? 'shared-seed'
+            : 'storybook';
     const report = verificationReportSchema.parse({
       schemaVersion: 1,
       context,
-      profile: integration
-        ? 'integration'
-        : kind === 'shared-seed'
-          ? 'app'
-          : 'storybook',
+      profile:
+        kind === 'schedule'
+          ? 'isolated'
+          : integration
+            ? 'integration'
+            : kind === 'shared-seed'
+              ? 'app'
+              : 'storybook',
       runner: integration ? 'vitest' : 'playwright',
       version: integration ? '4.1.12' : '1.57.0',
       ...(integration
@@ -153,7 +157,9 @@ const shardArtifacts = (
                   expected: total,
                   tests: total,
                   passed: total,
-                  ...(integration ? { journals: total } : {}),
+                  ...(integration || kind === 'schedule'
+                    ? { journals: total }
+                    : {}),
                 },
               },
       },
@@ -277,6 +283,7 @@ export const ciPartitionArtifactsFixture = () => {
       'integration-3': 'skipped',
 
       isolated: 'skipped',
+      'isolated-2': 'skipped',
       storybook: 'success',
       'shared-seed-desktop': 'success',
       'shared-seed-mobile': 'success',
@@ -312,6 +319,7 @@ export const ciPartitionSkippedSharedSeedFixture = () => {
       'integration-3': 'skipped',
 
       isolated: 'skipped',
+      'isolated-2': 'skipped',
       storybook: 'success',
       'shared-seed-desktop': 'skipped',
       'shared-seed-mobile': 'skipped',
@@ -358,6 +366,7 @@ export const integrationOwnersFixture = () => {
       'integration-2': 'success',
       'integration-3': 'success',
       isolated: 'skipped',
+      'isolated-2': 'skipped',
       storybook: 'skipped',
       'shared-seed-desktop': 'skipped',
       'shared-seed-mobile': 'skipped',
@@ -374,6 +383,48 @@ export const integrationOwnersFixture = () => {
         manifest,
         plans['integration-3'],
       ),
+    },
+  };
+};
+
+/** 同じspecのPCとスマホは同じ専用環境で確認する。 */
+export const isolatedOwnersFixture = () => {
+  const input = fullRunFixture();
+  input.fullPlan.requirements = Array.from({ length: 80 }, (_, i) => {
+    const row = structuredClone(input.isolatedRow);
+    const project = i % 2 === 0 ? 'chromium' : 'mobile-chrome';
+    row.test = {
+      ...row.test,
+      file: `e2e/isolated/case-${Math.floor(i / 8)}.spec.ts`,
+      testId: `test-${i}`,
+      project,
+    };
+    if (isNil(row.execution)) throw new Error('fixture不足');
+    row.execution.project = project;
+    row.key = verificationTestKey('isolated', row.test);
+    return row;
+  });
+  input.registrations.tests = input.registrations.tests.filter(
+    (row) => row.profile !== 'app',
+  );
+  const { manifest, plans } = createCiPartitionManifest(input);
+  return {
+    ...input,
+    manifest,
+    jobResults: {
+      planner: 'success',
+      integration: 'skipped',
+      'integration-2': 'skipped',
+      'integration-3': 'skipped',
+      isolated: 'success',
+      'isolated-2': 'success',
+      storybook: 'skipped',
+      'shared-seed-desktop': 'skipped',
+      'shared-seed-mobile': 'skipped',
+    },
+    shards: {
+      isolated: shardArtifacts('isolated', manifest, plans.isolated),
+      'isolated-2': shardArtifacts('isolated-2', manifest, plans['isolated-2']),
     },
   };
 };

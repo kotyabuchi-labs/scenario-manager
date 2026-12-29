@@ -5,6 +5,7 @@ import {
   createCiPartitionManifest,
   integrationAssignments,
   isEmptyPlan,
+  isolatedAssignments,
   validateCiPartitionManifest,
 } from './ciPartition';
 import { APP_SMOKE_CASE } from './ciSmokeReference';
@@ -30,7 +31,7 @@ describe('CIの有効計画とowner分割', () => {
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
     for (const id of ['shared-seed-desktop', 'shared-seed-mobile'] as const)
       expect(plans[id]).toEqual({ schemaVersion: 1, requirements: [] });
-    expect(manifest.shards[5]).toMatchObject({
+    expect(manifest.shards[6]).toMatchObject({
       id: 'shared-seed-desktop',
       requiredKeys: [],
     });
@@ -49,7 +50,7 @@ describe('CIの有効計画とowner分割', () => {
   it('保存manifestで空の共有 seed E2E に登録を足しても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
-    manifest.shards[5].requiredKeys.push(input.appRow.key);
+    manifest.shards[6].requiredKeys.push(input.appRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -192,7 +193,7 @@ describe('CIの有効計画とowner分割', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
     manifest.shards[0].requiredKeys.push(input.appRow.key);
-    manifest.shards[5].requiredKeys.splice(0, 1, input.storyRow.key);
+    manifest.shards[6].requiredKeys.splice(0, 1, input.storyRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -353,4 +354,22 @@ describe('Integrationのファイル単位の分割', () => {
       ).toBe(0);
     }
   });
+});
+
+it('Isolatedの小規模な選択・依存project・補助登録は単一環境で照合する', () => {
+  const rows = Array.from({ length: 60 }, (_, i) => ({
+    test: { file: String(i) },
+    kind: 'business',
+    dependencies: [],
+  }));
+  expect(isolatedAssignments(rows).size).toBe(0);
+  for (const extra of [
+    { kind: 'support', dependencies: [] },
+    { kind: 'business', dependencies: ['setup'] },
+  ]) {
+    expect(
+      isolatedAssignments([...rows, { ...extra, test: { file: 'another' } }])
+        .size,
+    ).toBe(0);
+  }
 });

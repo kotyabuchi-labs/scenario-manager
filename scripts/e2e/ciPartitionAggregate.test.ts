@@ -8,6 +8,7 @@ import {
   ciPartitionArtifactsFixture,
   ciPartitionSkippedSharedSeedFixture,
   integrationOwnersFixture,
+  isolatedOwnersFixture,
 } from './fixtures/ciPartitionArtifacts';
 import { verificationReportSchema } from './verificationSchema';
 
@@ -55,6 +56,7 @@ describe('CIの分割結果の集約', () => {
         'integration-3',
 
         'isolated',
+        'isolated-2',
         'shared-seed-desktop',
         'shared-seed-mobile',
       ],
@@ -74,6 +76,7 @@ describe('CIの分割結果の集約', () => {
         'integration-3': 'skipped',
 
         isolated: 'skipped',
+        'isolated-2': 'skipped',
         storybook: 'skipped',
         'shared-seed-desktop': 'skipped',
         'shared-seed-mobile': 'skipped',
@@ -279,4 +282,35 @@ describe('独立したIntegrationの証跡', () => {
     }
     expect(() => aggregateCiPartition(input)).toThrow(reason);
   });
+});
+
+it('Isolatedの2台で両projectの全登録を同居させ、別ownerの証跡や欠落を拒否する', () => {
+  const input = isolatedOwnersFixture();
+  expect(aggregateCiPartition(input).shards.map((row) => row.business)).toEqual(
+    [40, 40],
+  );
+  const files = new Set<string>();
+  for (const shard of Object.values(input.shards)) {
+    const rows = shard.verification.plan.requirements;
+    for (const file of new Set(rows.map((row) => row.test.file))) {
+      expect(files.has(file)).toBe(false);
+      files.add(file);
+      expect(
+        new Set(
+          rows
+            .filter((row) => row.test.file === file)
+            .map((row) => row.test.project),
+        ),
+      ).toEqual(new Set(['chromium', 'mobile-chrome']));
+    }
+  }
+  expect(files.size).toBe(10);
+  expect(() =>
+    aggregateCiPartition({
+      ...input,
+      shards: { isolated: input.shards.isolated },
+    }),
+  ).toThrow(/artifact集合/u);
+  input.shards['isolated-2'].envelope = input.shards.isolated.envelope;
+  expect(() => aggregateCiPartition(input)).toThrow(/由来/u);
 });

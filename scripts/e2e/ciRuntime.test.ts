@@ -75,6 +75,7 @@ const env = {
   CI_INTEGRATION_3_RESULT: 'skipped',
 
   CI_ISOLATED_RESULT: 'skipped',
+  CI_ISOLATED_2_RESULT: 'skipped',
   CI_STORYBOOK_RESULT: 'success',
   CI_SHARED_SEED_DESKTOP_RESULT: 'success',
   CI_SHARED_SEED_MOBILE_RESULT: 'success',

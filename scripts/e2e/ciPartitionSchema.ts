@@ -18,6 +18,7 @@ export const ciShardIdSchema = z.enum([
   'integration-3',
 
   'isolated',
+  'isolated-2',
   'storybook',
   'shared-seed-desktop',
   'shared-seed-mobile',
@@ -62,6 +63,7 @@ export const ciPartitionManifestSchema = z.strictObject({
     shard.extend({ id: z.literal('integration-3') }),
 
     shard.extend({ id: z.literal('isolated') }),
+    shard.extend({ id: z.literal('isolated-2') }),
     shard.extend({ id: z.literal('storybook') }),
     shard.extend({ id: z.literal('shared-seed-desktop') }),
     shard.extend({ id: z.literal('shared-seed-mobile') }),
