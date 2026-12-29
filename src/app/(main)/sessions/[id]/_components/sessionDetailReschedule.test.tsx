@@ -100,8 +100,9 @@ const openDialog = async (user: User) => {
 type Dialog = Awaited<ReturnType<typeof openDialog>>;
 const message = (dialog: Dialog) =>
   dialog.getByRole('textbox', { name: '参加者へのメッセージ' });
-const submit = (user: User, dialog: Dialog) =>
-  user.click(dialog.getByRole('button', { name: '再調整を始める' }));
+// エラーが出た直後は、ボタンがまだ「再調整を始めています...」のことがある
+const submit = async (user: User, dialog: Dialog) =>
+  user.click(await dialog.findByRole('button', { name: '再調整を始める' }));
 
 beforeEach(() => {
   mockVisibleClientRects();
