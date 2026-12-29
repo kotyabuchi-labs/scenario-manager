@@ -2,11 +2,11 @@ import { defineSlotRecipe } from '@pandacss/dev';
 
 import {
   controlSizes,
-  fieldBorder,
   fieldFocusStyles,
   fieldFontSize,
   fieldGroupFocusStyles,
   fieldSizes,
+  fieldSurface,
 } from '../control';
 
 const numberInputInputBase = {
@@ -19,10 +19,9 @@ const numberInputInputBase = {
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {
-    color: 'text.secondary',
+    color: 'text.fieldHint',
   },
   _disabled: {
-    opacity: 'disabled',
     cursor: 'not-allowed',
   },
 } as const;
@@ -35,20 +34,21 @@ export const numberInput = defineSlotRecipe({
     wrapper: {
       display: 'flex',
       alignItems: 'stretch',
-      ...fieldBorder,
-      bg: 'white',
+      ...fieldSurface,
       overflow: 'hidden',
       _focusVisibleWithin: { outline: 'focusRing' },
+      '&:hover:not(:has(input:disabled))': { bg: 'bg.fieldHover' },
+      '&:has(input:disabled)': { opacity: 'disabled' },
     },
     input: numberInputInputBase,
     stepperInput: {
       ...numberInputInputBase,
-      ...fieldBorder,
-      bg: 'bg.sunken',
+      ...fieldSurface,
       textAlign: 'center',
       fontVariantNumeric: 'tabular-nums',
       fontWeight: 'semibold',
       _focusVisible: { outline: 'focusRing' },
+      _disabled: { opacity: 'disabled' },
     },
   },
   variants: {
@@ -58,16 +58,13 @@ export const numberInput = defineSlotRecipe({
       md: { wrapper: controlSizes.md, stepperInput: controlSizes.md },
       lg: { wrapper: controlSizes.lg, stepperInput: controlSizes.lg },
       form: {
-        wrapper: {
-          ...fieldSizes.form,
-          '&:hover:not(:has(:focus-visible))': { bg: 'bg.muted' },
-        },
+        wrapper: fieldSizes.form,
         stepperInput: fieldSizes.form,
       },
     },
     focusStyle: {
       ring: {
-        wrapper: { boxShadow: 'md', ...fieldGroupFocusStyles.ring },
+        wrapper: fieldGroupFocusStyles.ring,
         stepperInput: fieldFocusStyles.ring,
       },
       field: {

@@ -173,13 +173,11 @@ export const select = defineSlotRecipe({
     variant: {
       form: {
         trigger: {
-          bg: 'bg.subtle',
+          ...fieldSurface,
           _hover: {
-            bg: 'bg.muted',
+            '&:where(:not([disabled]))': { bg: 'bg.fieldHover' },
           },
-          _disabled: {
-            bg: 'bg.disabled',
-          },
+          '& [data-placeholder]': { color: 'text.fieldHint' },
         },
       },
       minimal: {
@@ -211,8 +209,6 @@ export const select = defineSlotRecipe({
       ring: { trigger: triggerInvalid },
       field: {
         trigger: {
-          ...fieldSurface,
-          _hover: { bg: 'bg.muted' },
           // トリガーはボタンなので、マウスで選んだ後に戻ってきたフォーカスでは示さない
           _focusVisible: fieldFocus,
           ...triggerInvalid,

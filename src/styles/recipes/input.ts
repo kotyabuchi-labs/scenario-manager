@@ -2,11 +2,11 @@ import { defineRecipe, defineSlotRecipe } from '@pandacss/dev';
 
 import {
   controlSizes,
-  fieldBorder,
   fieldFocusStyles,
   fieldFontSize,
   fieldGroupFocusStyles,
   fieldSizes,
+  fieldSurface,
 } from '../control';
 
 export type ControlSize = keyof typeof controlSizes;
@@ -17,17 +17,13 @@ export type FieldFocusStyle = keyof typeof fieldFocusStyles;
 const sharedBase = {
   w: 'full',
   px: '3',
-  ...fieldBorder,
-  bg: 'bg.subtle',
+  ...fieldSurface,
   color: 'text.body',
   ...fieldFontSize,
   fontFamily: 'body',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
-  _hover: {
-    bg: 'bg.muted',
-  },
 } as const;
 
 /** 単一のテキスト入力欄。 */
@@ -41,23 +37,19 @@ export const input = defineRecipe({
       outline: 'focusRing',
     },
     _placeholder: {
-      color: 'text.secondary',
+      color: 'text.fieldHint',
     },
     _hover: {
-      '&:where(:not(:read-only, [data-read-only], [aria-readonly=true], [data-invalid], [aria-invalid=true]))':
+      '&:where(:not(:disabled, :read-only, [data-read-only], [aria-readonly=true], [data-invalid], [aria-invalid=true]))':
         {
-          bg: 'bg.muted',
+          bg: 'bg.fieldHover',
         },
     },
-    _readOnly: { bg: 'bg.sunken' },
+    // disabled の欄も :read-only に一致するので、操作できない欄は除く
+    '&:read-only:not(:disabled)': { bg: 'bg.tint' },
     _disabled: {
       opacity: 'disabled',
       cursor: 'not-allowed',
-      bg: 'bg.disabled',
-      _readOnly: { bg: 'bg.disabled' },
-      _hover: {
-        bg: 'bg.disabled',
-      },
     },
   },
   variants: {
@@ -84,14 +76,13 @@ export const inputGroup = defineSlotRecipe({
       '&:has(input:focus-visible)': {
         outline: 'focusRing',
       },
-      '&:has(input[readonly])': { bg: 'bg.sunken' },
+      '&:hover:not(:has(input:is(:disabled, [readonly])))': {
+        bg: 'bg.fieldHover',
+      },
+      '&:has(input[readonly]:not(:disabled))': { bg: 'bg.tint' },
       '&:has(input:disabled)': {
         opacity: 'disabled',
         cursor: 'not-allowed',
-        bg: 'bg.disabled',
-        _hover: {
-          bg: 'bg.disabled',
-        },
       },
     },
     input: {
@@ -105,14 +96,14 @@ export const inputGroup = defineSlotRecipe({
       // preflight の font: inherit で外枠の文字サイズを継承する。
       fontFamily: 'body',
       outlineStyle: 'none',
-      _placeholder: { color: 'text.secondary' },
+      _placeholder: { color: 'text.fieldHint' },
       _disabled: { cursor: 'not-allowed' },
     },
     addon: {
       display: 'flex',
       alignItems: 'center',
       flexShrink: 0,
-      color: 'text.secondary',
+      color: 'text.fieldHint',
     },
   },
   variants: {

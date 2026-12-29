@@ -31,7 +31,8 @@ export const fieldFontSize = {
   '@media (pointer: coarse)': { fontSize: 'md' },
 } as const;
 
-export const fieldSurface = { ...fieldBorder, bg: 'bg.sunken' } as const;
+// 半透明の地で欄の形を示す。操作できない欄は、これに opacity.disabled を掛けて薄くする
+export const fieldSurface = { ...fieldBorder, bg: 'bg.field' } as const;
 
 // 線は変えずにリングだけで示す（濃い線とリングを重ねると 2色の 3px の帯になり太く見える）
 export const fieldFocus = {
@@ -78,13 +79,12 @@ export const fieldGroupInvalid = {
 // エラーの見た目は variants に置く（recipe の base は variants より下の層に出るので、base に置くとフォーカスのリングに負ける）
 export const fieldFocusStyles = {
   ring: fieldInvalid,
-  field: { ...fieldSurface, _focusVisible: fieldFocus, ...fieldInvalid },
+  field: { _focusVisible: fieldFocus, ...fieldInvalid },
 } as const;
 
 export const fieldGroupFocusStyles = {
   ring: fieldGroupInvalid,
   field: {
-    ...fieldSurface,
     _focusVisibleWithin: fieldFocus,
     ...fieldGroupInvalid,
   },

@@ -29,7 +29,7 @@ export const clearButton = css({
   flexShrink: '0',
   boxSize: '7',
   borderRadius: 'full',
-  color: 'text.secondary',
+  color: 'text.fieldHint',
   cursor: 'pointer',
   transitionProperty: '[background-color, color]',
   transitionDuration: 'fast',
@@ -45,6 +45,6 @@ export const submitHint = css({
   alignItems: 'center',
   gap: '1.5',
   fontSize: 'xs',
-  color: 'text.secondary',
+  color: 'text.fieldHint',
   md: { display: 'inline-flex' },
 });

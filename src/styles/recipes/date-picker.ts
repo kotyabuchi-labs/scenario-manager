@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 
-import { controlSizes, fieldBorder, fieldGroupFocusStyles } from '../control';
+import { controlSizes, fieldGroupFocusStyles, fieldSurface } from '../control';
 
 /** 日付入力欄とカレンダーボタンの外枠。 */
 export const datePickerControl = defineRecipe({
@@ -8,15 +8,15 @@ export const datePickerControl = defineRecipe({
   base: {
     display: 'flex',
     alignItems: 'center',
-    ...fieldBorder,
-    bg: 'bg.subtle',
+    ...fieldSurface,
     overflow: 'hidden',
     transitionProperty: 'colors',
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     // カレンダーを閉じて中のボタンへフォーカスが戻ったときは、キーボード操作のときだけ示す
     _focusVisibleWithin: { outline: 'focusRing' },
-    _hover: { bg: 'bg.muted' },
+    '&:hover:not(:has(input:disabled))': { bg: 'bg.fieldHover' },
+    '&:has(input:disabled)': { opacity: 'disabled' },
   },
   variants: {
     size: controlSizes,
