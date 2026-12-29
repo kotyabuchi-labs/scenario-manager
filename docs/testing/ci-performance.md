@@ -184,3 +184,40 @@ Cloud で同じ29ファイル実行分・261テストをVitestのネイティブ
 Browser の同時実行制限により、3台×2 workers のStorybookは一部で433〜445秒、Isolatedの専用比較は561〜763秒待機した。表のjob時間から待機は除いている。最初のjob開始から完了を測る表には、後続jobの待機が含まれる。
 
 Unit はCIの完全なテストスイートをVitestの固定2分割で実行する。両方が通ることがQualityの条件になる。固定マトリクスとCLI引数を回帰テストで照合し、不正な番号は拒否する。配布するテスト設定やテストのAssertionは変更しない。Cloud の初回ローカルCLI検証では同じ負荷条件を再現できず、日程再調整とチャンネルテンプレートのテストが失敗した。後者は保存中の表示から切り替わる前の失敗で、タイムアウトは変更していない。実際のRunner上で、全594ファイル実行分の検証と、小規模PR相当の両Unit検査を確認した。
+
+## 計測の再現と制約
+
+- 通常のPRでは GitHub Actions の Test workflow を使い、成功したrunの Jobs APIから `created_at`、`started_at`、`completed_at` を取得する。workflow全体の経過、jobの待ち、jobの実行時間合計を別々に記録する。ログしか取得できない場合は、最初と最後のログの時刻で近似したと明記する。
+- 同じSHA、Runnerラベル、依存・ブラウザのバージョン、登録集合を固定する。manifestのfullPlan、fullCollection、effectivePlanのdigestを比較し、active ownerごとにreceiptのキー、verification ID、run/attempt、DB run IDとcleanupを照合する。分割候補では、必要な全キーを各receiptが重複なく覆うことを確かめる。
+- キャッシュはpnpmの復元結果を個々のjobで記録する。今回の主要比較はpnpm復元成功で、毎job新規のDBとブラウザ。Dockerやホストの内部キャッシュ、CPU世代、fixture単位のCPUやメモリ、失敗率の分布は固定・計測できていない。サンプルが少ないためp95は掲載しない。
+- 全件・小規模PR相当のベンチでは、本物のActions Runner上でイベントfixtureと実際のPlanner、runner、aggregateを使用した。スケジュール起動や公開PRのイベント自体を計測した値とは分ける。CloudでDockerとSupabase CLIが使えず、DBを使う検証はActionsで実施した。
+- Unitの2分割を検証する実験用の狭いPR起動ファイルで新しいIntegration ownerを登録し忘れた。run 52530989926で両Unit jobとStorybookが成功したが、gateがjob結果の不一致を拒否した。公開PRの通常workflowとは別の設定ミスで、通常workflowのjob定義を元に実験用ファイルを作り直した。
+- CloudのUnit確認では再調整テストの待機修正を入れる前に2件、入れた後にチャンネルテンプレートの別の1件が失敗した。後者についてテスト条件は変更せず、Actions上の結果を併記する。キャッシュや環境による変動も含め、失敗は時間比較の成功サンプルと区別する。
+
+## 最終候補の検証
+
+|経路|E2E件数|起動から完了|最初のjobからgate|最初の待機|Runner実行合計|
+|---|---:|---:|---:|---:|---:|
+|[小規模PR相当](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52532617651)|1|10:49|10:45|0:03|23:18|
+|[Storybook部分選択PR相当](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52533712422)|155|13:02|12:58|0:03|45:03|
+|[広範囲PR Test](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52532338821)|835|15:06|15:02|0:03|89:16|
+|[全件経路](https://github.com/kotyabuchi-labs/scenario-manager/actions/runs/52532437824)|1137|17:08|17:04|0:03|102:51|
+
+Actions APIの時刻で集計。起動から完了はrunの作成から完了更新まで、Runner実行合計は成功した各jobの開始から完了までの合計。job途中の待機やartifact転送はrunner内の処理時間に含まれる。広範囲PRのログ時刻では最初のjob開始からgate完了が14分58秒（合計88分37秒）だった。計測起点とjobの前後処理が異なるため、目標の判定には待機込みの15分06秒を使う。小規模と部分選択の実験は15分未満。広範囲PRの安定した15分未満は未確認。
+
+広範囲PRの最大job時間はPlanner 118秒、Integration 675秒、Isolated 597秒、Storybook 597秒、Unit 311秒、gate 83秒。Unitは両方で297ファイルずつ、合計594ファイル実行分・5400テスト（5393成功、既存7スキップ）。小規模PR相当の旧構成は最初のjobからgateまで16分59秒。Unitの2台は273秒と312秒だった。小規模PRの新構成ではgate待ち178秒を含む。全件経路ではIntegrationの後続jobに最大150秒、Isolatedに最大161秒のRunner待機があった。同時に流した実験もあるため、環境固有の性能差としては扱わない。
+
+### Runner割り当ての採否
+
+- **Integration 最大3台**。180件以下は1台、181〜360件は最大2台、361件以上は最大3台。同一498件の専用比較では、2→3台で最長job中央値728→675秒、Runner合計1381→1824秒。広範囲PRの比較では最長jobが918→614秒、全体が18分45秒→16分58秒、Runner合計が80分38秒→95分25秒（ログ計測）。追加コストを大きい計画に限定する。
+- **Isolated 最大2台、各2 workers**。専用82件の比較では911→687秒、合計911→1251秒。3・4 workersで失敗した構成は見送った。ファイルをまとめて各台に割り当て、DBとアプリはRunnerごとに起動する。
+- **Storybook 最大2台、各2 workers**。255件の1台×4 workersとの比較で最長721→437秒、合計721→820秒。3台×2 workersでは追加281秒のRunner時間に対し最長の差は12秒。
+- **Unit 2台**。同一594ファイル実行分の比較で最長539→499秒、合計539→731秒。3台は305秒・合計713秒だったが、1試行でRunner性能差が大きく、通常構成は追加1台とした。小規模と広範囲で2台の実行を確認した。
+
+### 部分選択と分割の照合
+
+Storybook登録ファイルとFeedbackDetailHeaderへのコメント差分を持つbase/headでPRイベントを再現し、通常の変更影響分析から実行した。全255件中、選定と必須smokeを合わせた153キーが77件と76件に分かれた。元の未分割選定と完全一致。選定されたファイルに同居する未選定35件は、両Playwright reporterの実績に0件だった。Isolated2件を合わせた155キーに欠落・重複・余分がなく、最終ゲートが通過した。同一ファイル内に意図的に失敗する未選定ケースを置く回帰テストでも、実際のPlaywright CLIと再収集を通して選定144件だけが実行されることを確認した。
+
+### 残る課題
+
+広範囲PRでは、等しい登録件数でもIntegrationのジョブ時間差が大きい。次は同一ソースの連続計測で待機と分離し、時間順のファイル配分やfixtureの内訳を比較する。Isolatedの同時実行時の失敗原因と、ビルドを共有したときの転送込みの効果は未確定。永続Inventoryキャッシュ、実行時の動的matrix、Playwright代替は採用していない。既存の変更影響分析のcoverage gapを維持し、全件経路の成功で補う。
