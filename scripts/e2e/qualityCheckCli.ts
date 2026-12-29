@@ -4,6 +4,7 @@ import {
   QUALITY_CHECK_NAMES,
   type QualityCheck,
   runQualityChecks,
+  unitShardChecks,
 } from './qualityChecks';
 
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -26,8 +27,18 @@ export const runQualityCheckCli = async (
   write: (text: string) => void,
 ) => {
   const [name] = args;
-  if (args.length !== 1 || isNil(name) || !isQualityCheck(name)) {
-    write(`検査名を1つ指定してください: ${QUALITY_CHECK_NAMES.join(', ')}\n`);
+  const shard = Object.entries(unitShardChecks).find(
+    ([key]) => key === name,
+  )?.[1];
+  const check = !isNil(shard) ? 'test:unit' : name;
+  if (
+    args.length !== 1 ||
+    isNil(name) ||
+    isNil(check) ||
+    !isQualityCheck(check)
+  ) {
+    const checks = [...QUALITY_CHECK_NAMES, ...Object.keys(unitShardChecks)];
+    write(`検査名を1つ指定してください: ${checks.join(', ')}\n`);
     return 2;
   }
   const directory = mkdtempSync(join(tmpdir(), 'quality-check-'));
@@ -44,7 +55,8 @@ export const runQualityCheckCli = async (
       directory,
       signal: controller.signal,
       env,
-      checks: [name],
+      checks: [check],
+      ...(shard ? { unitShard: shard } : {}),
     });
   } catch (error) {
     failure = error instanceof Error ? error.message : String(error);

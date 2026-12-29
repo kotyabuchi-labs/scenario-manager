@@ -82,7 +82,7 @@ jobs:
         # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
         # キューは lint・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
         # 道具のテストは台帳の件数を直書きしていて、別々に件数を変えた PR を続けて入れると、組み合わせで落ちるため。
-        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit", "test:e2e-tools"]') }}
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit:1", "test:unit:2", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { ciShardIdSchema } from './ciPartitionSchema';
-import { QUALITY_CHECK_NAMES } from './qualityChecks';
+import { QUALITY_CHECK_NAMES, unitShardChecks } from './qualityChecks';
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +29,12 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キ�
       .flatMap((item) => item.split(' '));
   expect(condition).toBe("github.event_name == 'merge_group'");
   expect(checks(queue)).toEqual(['check:ci', 'typecheck', 'test:e2e-tools']);
-  expect(checks(all)).toEqual([...QUALITY_CHECK_NAMES]);
+  expect(checks(all)).toEqual(
+    QUALITY_CHECK_NAMES.flatMap((check) =>
+      check === 'test:unit' ? Object.keys(unitShardChecks) : [check],
+    ),
+  );
+  expect(Object.values(unitShardChecks)).toEqual(['1/2', '2/2']);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
 });
 

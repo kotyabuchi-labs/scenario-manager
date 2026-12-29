@@ -837,3 +837,22 @@ it('実CLIはbase未指定の一時cwdで準備段階の失敗とreceiptを返�
     ),
   ).toEqual(receipt);
 }, 20_000);
+
+it('UnitのCI分割はVitestに固定引数を追加し、ローカルの入口は全件を流す', async () => {
+  const run = (unitShard?: '1/2') =>
+    runQualityChecks({
+      root: ROOT,
+      directory: DIRECTORY,
+      signal: new AbortController().signal,
+      checks: ['test:unit'],
+      ...(unitShard ? { unitShard } : {}),
+    });
+  await run('1/2');
+  await run();
+  expect(
+    vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args.slice(1)),
+  ).toEqual([
+    ['run', '--config', 'vitest.config.ts', '--shard', '1/2'],
+    ['run', '--config', 'vitest.config.ts'],
+  ]);
+});
