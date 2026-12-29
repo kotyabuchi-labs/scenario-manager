@@ -175,6 +175,7 @@ describe('CI planner', () => {
     ).toEqual([
       ['integration', []],
       ['integration-2', []],
+      ['integration-3', []],
 
       ['isolated', []],
       ['isolated-2', []],

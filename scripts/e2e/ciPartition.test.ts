@@ -32,7 +32,7 @@ describe('CIの有効計画とowner分割', () => {
     expect(plans.storybook.requirements).toEqual([input.storyRow]);
     for (const id of ['shared-seed-desktop', 'shared-seed-mobile'] as const)
       expect(plans[id]).toEqual({ schemaVersion: 1, requirements: [] });
-    expect(manifest.shards[6]).toMatchObject({
+    expect(manifest.shards[7]).toMatchObject({
       id: 'shared-seed-desktop',
       requiredKeys: [],
     });
@@ -51,7 +51,7 @@ describe('CIの有効計画とowner分割', () => {
   it('保存manifestで空の共有 seed E2E に登録を足しても再射影で拒否する', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
-    manifest.shards[6].requiredKeys.push(input.appRow.key);
+    manifest.shards[7].requiredKeys.push(input.appRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -194,7 +194,7 @@ describe('CIの有効計画とowner分割', () => {
     const input = ciPartitionFixture();
     const { manifest } = createCiPartitionManifest(input);
     manifest.shards[0].requiredKeys.push(input.appRow.key);
-    manifest.shards[6].requiredKeys.splice(0, 1, input.storyRow.key);
+    manifest.shards[7].requiredKeys.splice(0, 1, input.storyRow.key);
     expect(() => validateCiPartitionManifest({ ...input, manifest })).toThrow(
       /分割/u,
     );
@@ -335,10 +335,10 @@ describe('Integrationのファイル単位の分割', () => {
     expect(owners).toEqual(integrationAssignments([...rows].reverse()));
     const assigned = rows.map((row) => owners.get(row.test.file));
     expect(new Set(assigned)).toEqual(
-      new Set(['integration', 'integration-2']),
+      new Set(['integration', 'integration-2', 'integration-3']),
     );
     for (const id of new Set(assigned))
-      expect(assigned.filter((x) => x === id).length).toBeLessThanOrEqual(257);
+      expect(assigned.filter((x) => x === id).length).toBeLessThanOrEqual(174);
   });
   it('少数、依存あり、補助登録ありなら余分なDBを起動しない', () => {
     expect(integrationAssignments(rows.slice(0, 180)).size).toBe(0);

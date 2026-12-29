@@ -36,7 +36,8 @@ const shardArtifacts = (
     'shared-seed-mobile': '333333333333',
     integration: '444444444444',
     'integration-2': '555555555555',
-    'storybook-2': '666666666666',
+    'storybook-2': '999999999999',
+    'integration-3': '666666666666',
     isolated: '777777777777',
     'isolated-2': '888888888888',
   }[id];
@@ -280,6 +281,7 @@ export const ciPartitionArtifactsFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
+      'integration-3': 'skipped',
 
       isolated: 'skipped',
       'isolated-2': 'skipped',
@@ -316,6 +318,7 @@ export const ciPartitionSkippedSharedSeedFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
+      'integration-3': 'skipped',
 
       isolated: 'skipped',
       'isolated-2': 'skipped',
@@ -364,6 +367,7 @@ export const integrationOwnersFixture = () => {
       planner: 'success',
       integration: 'success',
       'integration-2': 'success',
+      'integration-3': 'success',
       isolated: 'skipped',
       'isolated-2': 'skipped',
       storybook: 'skipped',
@@ -377,6 +381,11 @@ export const integrationOwnersFixture = () => {
         'integration-2',
         manifest,
         plans['integration-2'],
+      ),
+      'integration-3': shardArtifacts(
+        'integration-3',
+        manifest,
+        plans['integration-3'],
       ),
     },
   };
@@ -410,6 +419,7 @@ export const isolatedOwnersFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
+      'integration-3': 'skipped',
       isolated: 'success',
       'isolated-2': 'success',
       storybook: 'skipped',
@@ -445,6 +455,7 @@ export const storybookOwnersFixture = () => {
       planner: 'success',
       integration: 'skipped',
       'integration-2': 'skipped',
+      'integration-3': 'skipped',
       isolated: 'skipped',
       'isolated-2': 'skipped',
       storybook: 'success',

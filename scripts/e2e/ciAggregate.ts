@@ -36,6 +36,7 @@ export const aggregateCiVerification = async (
     planner: env.CI_PLANNER_RESULT ?? '',
     integration: env.CI_INTEGRATION_RESULT ?? '',
     'integration-2': env.CI_INTEGRATION_2_RESULT ?? '',
+    'integration-3': env.CI_INTEGRATION_3_RESULT ?? '',
 
     isolated: env.CI_ISOLATED_RESULT ?? '',
     'isolated-2': env.CI_ISOLATED_2_RESULT ?? '',
