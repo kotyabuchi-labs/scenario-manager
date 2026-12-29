@@ -252,27 +252,13 @@ const main = async () => {
       previewStatsSchema.parse(value),
     ),
   ]);
-  // 一時的な変更（すぐ戻す）: スマホの地の変更を、上限で省かれる画面でも見るため、スマホの Story だけを撮る
-  const all = selectAffectedStories({
+  const selection = selectAffectedStories({
     changedFiles,
     stats,
     headIndex,
     baseIndex,
-    maxStories: 1000,
+    maxStories: MAX_STORIES,
   });
-  const PHONE =
-    /--(mobile|default-mobile|loading-mobile|mobile-loading|unsaved-mobile|invalid-mobile|new-template-mobile|other-profile-mobile|mobile-filled|mobile-calendar)$/;
-  const FIRST =
-    /^pages-(notifications|profile|sessions-(スケジュール|日程|作成|参加)|home|users)/;
-  const picked = all.selected.filter(({ id }) => PHONE.test(id));
-  const selection = {
-    ...all,
-    selected: [
-      ...picked.filter(({ id }) => FIRST.test(id)),
-      ...picked.filter(({ id }) => !FIRST.test(id)),
-    ].slice(0, MAX_STORIES),
-    skipped: [],
-  };
   await mkdir(options.outDir, { recursive: true });
   const writeState = (complete: boolean) =>
     writeFile(
