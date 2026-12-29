@@ -188,3 +188,5 @@ Discord Bot だけをやり直す・出し直すときは、[Deploy Discord Bot]
 ## 権利表記
 
 各シナリオの著作権は、それぞれの作者に帰属します。ゲームシステム名は各権利者の商標または登録商標です。
+
+CI の実行時間と計測手順は [CI 性能計測](docs/testing/ci-performance.md) を参照してください。
