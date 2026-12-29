@@ -10,10 +10,15 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 5
       matrix:
         suite: [storybook, isolated, unit]
         workers: [2, 3, 4]
+        exclude:
+          - suite: unit
+            workers: 2
+          - suite: storybook
+            workers: 3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,3 +47,5 @@ jobs:
               /usr/bin/time -v pnpm exec tsx scripts/e2e/scheduleCheck.ts ;;
             unit) /usr/bin/time -v pnpm test:unit --maxWorkers="$COUNT" ;;
           esac
+
+# 計測 2
