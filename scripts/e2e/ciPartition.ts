@@ -181,6 +181,45 @@ const nonAppPlan = (fullPlan: VerificationPlan): VerificationPlan => ({
   ),
 });
 
+const integrationOwners = [
+  'integration',
+  'integration-2',
+  'integration-3',
+] as const;
+
+/** Vitestのファイルを分けず、登録数の多い順に最も軽い専用DBへ割り当てる。 */
+export const integrationAssignments = (
+  rows: readonly {
+    test: { file: string };
+    dependencies: readonly string[];
+    kind: string;
+  }[],
+) => {
+  const owners = new Map<string, CiShardId>();
+  // runner依存や補助登録が追加された場合は、元の単一ownerのまま照合する。
+  if (
+    rows.length <= 180 ||
+    rows.some((row) => row.dependencies.length > 0 || row.kind !== 'business')
+  )
+    return owners;
+  const counts = new Map<string, number>();
+  for (const { test } of rows)
+    counts.set(test.file, (counts.get(test.file) ?? 0) + 1);
+  const loads = integrationOwners
+    .slice(0, Math.ceil(rows.length / 180))
+    .map((id) => ({ id, count: 0 }));
+  for (const [file, count] of [...counts].sort(
+    ([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0),
+  )) {
+    const owner = loads.reduce((best, item) =>
+      item.count < best.count ? item : best,
+    );
+    owners.set(file, owner.id);
+    owner.count += count;
+  }
+  return owners;
+};
+
 const partitionPlans = (
   plan: VerificationPlan,
   fullPlan: VerificationPlan,
@@ -202,6 +241,9 @@ const partitionPlans = (
   )
     throw new Error('全app業務登録を一意に分割できません。');
 
+  const assignments = integrationAssignments(
+    plan.requirements.filter((row) => row.profile === 'integration'),
+  );
   const shardFor = ({
     profile,
     test,
@@ -212,12 +254,9 @@ const partitionPlans = (
         ? 'shared-seed-desktop'
         : 'shared-seed-mobile';
     }
-    if (
-      profile === 'integration' ||
-      profile === 'isolated' ||
-      profile === 'storybook'
-    )
-      return profile;
+    if (profile === 'integration')
+      return assignments.get(test.file) ?? 'integration';
+    if (profile === 'isolated' || profile === 'storybook') return profile;
     throw new Error('未知のCI実行profileです。');
   };
   const planFor = (id: CiShardId): VerificationPlan => ({
@@ -226,6 +265,9 @@ const partitionPlans = (
   });
   const plans = {
     integration: planFor('integration'),
+    'integration-2': planFor('integration-2'),
+    'integration-3': planFor('integration-3'),
+
     isolated: planFor('isolated'),
     storybook: planFor('storybook'),
     'shared-seed-desktop': planFor('shared-seed-desktop'),

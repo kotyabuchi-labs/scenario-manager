@@ -50,6 +50,9 @@ describe('CIの分割結果の集約', () => {
       shards: [{ id: 'storybook', verificationId: '111111111111' }],
       skippedShards: [
         'integration',
+        'integration-2',
+        'integration-3',
+
         'isolated',
         'shared-seed-desktop',
         'shared-seed-mobile',
@@ -66,6 +69,9 @@ describe('CIの分割結果の集約', () => {
       jobResults: {
         planner: 'success',
         integration: 'skipped',
+        'integration-2': 'skipped',
+        'integration-3': 'skipped',
+
         isolated: 'skipped',
         storybook: 'skipped',
         'shared-seed-desktop': 'skipped',

@@ -29,6 +29,7 @@ export default defineConfig({
     setupFiles: ['vitest.integration.verified.setup.ts'],
     reporters: ['default', './scripts/e2e/reporters/integration.ts'],
     pool: 'forks',
+    // 並列化はCIの専用DBごとにファイルを分割する。同じDBでは直列を維持する。
     maxWorkers: 1,
     fileParallelism: false,
     includeTaskLocation: true,

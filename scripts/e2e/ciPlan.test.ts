@@ -174,6 +174,9 @@ describe('CI planner', () => {
       manifest.shards.map(({ id, requiredKeys }) => [id, requiredKeys]),
     ).toEqual([
       ['integration', []],
+      ['integration-2', []],
+      ['integration-3', []],
+
       ['isolated', []],
       ['storybook', [setup.fixture.storyRow.key]],
       ['shared-seed-desktop', []],

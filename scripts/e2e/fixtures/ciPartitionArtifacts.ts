@@ -214,6 +214,9 @@ export const ciPartitionArtifactsFixture = () => {
     jobResults: {
       planner: 'success',
       integration: 'skipped',
+      'integration-2': 'skipped',
+      'integration-3': 'skipped',
+
       isolated: 'skipped',
       storybook: 'success',
       'shared-seed-desktop': 'success',
@@ -246,6 +249,9 @@ export const ciPartitionSkippedSharedSeedFixture = () => {
     jobResults: {
       planner: 'success',
       integration: 'skipped',
+      'integration-2': 'skipped',
+      'integration-3': 'skipped',
+
       isolated: 'skipped',
       storybook: 'success',
       'shared-seed-desktop': 'skipped',

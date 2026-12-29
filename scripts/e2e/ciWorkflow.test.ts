@@ -83,3 +83,17 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
     expect(aggregate).toContain(`path: test-results/ci/${id}`);
   }
 });
+
+it('各ownerの成功証跡を同じバージョンのActionで転送する', () => {
+  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const aggregate = jobs.find((job) => job.startsWith('e2e-aggregate:'));
+  for (const id of ciShardIdSchema.options) {
+    const job = jobs.find((block) => block.startsWith(`e2e-${id}:\n`));
+    expect(job).toContain(
+      `uses: actions/upload-artifact@v4\n        with:\n          name: e2e-${id}-`,
+    );
+    expect(aggregate).toContain(
+      `uses: actions/download-artifact@v4\n        with:\n          name: e2e-${id}-`,
+    );
+  }
+});
