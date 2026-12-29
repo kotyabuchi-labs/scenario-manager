@@ -1,0 +1,44 @@
+name: CI worker measurements
+on:
+  push:
+    branches: [perf/ci-workers-dec29]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        suite: [storybook, isolated, unit]
+        workers: [2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3e5dd65b95a7030c94dd4fcd096cf558a5b35b18
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - if: matrix.suite == 'isolated'
+        uses: supabase/setup-cli@v3
+        with:
+          version: '2.75.0'
+      - if: matrix.suite != 'unit'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Measure full suite
+        env:
+          SUITE: ${{ matrix.suite }}
+          COUNT: ${{ matrix.workers }}
+        run: |
+          nproc
+          free -m
+          case "$SUITE" in
+            storybook) /usr/bin/time -v pnpm test:storybook --workers="$COUNT" ;;
+            isolated)
+              sed -i "s/^  workers: 2,/  workers: $COUNT,/" playwright.isolated.config.ts
+              grep -Fx "  workers: $COUNT," playwright.isolated.config.ts
+              /usr/bin/time -v pnpm exec tsx scripts/e2e/scheduleCheck.ts ;;
+            unit) /usr/bin/time -v pnpm test:unit --maxWorkers="$COUNT" ;;
+          esac
