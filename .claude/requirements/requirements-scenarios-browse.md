@@ -389,7 +389,6 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
       expectation: 一覧の領域が広く、カードの領域だけがスクロールするとき、読み込んだ分のカードとカードの領域のスクロール位置が戻る
     - id: page-scroll
       expectation: 一覧の領域の幅が 1072px 未満で、ページ全体がスクロールするとき、読み込んだ分のカードとページのスクロール位置が戻る
-      reason: 狭い幅で一覧に戻る操作をブラウザで通して確かめるテストが無い。部品のテストは、スクロールの指示を出すところまでしか見られない
 - id: scenarios.browse.url.return-focuses-link
   kind: behavior
   status: active

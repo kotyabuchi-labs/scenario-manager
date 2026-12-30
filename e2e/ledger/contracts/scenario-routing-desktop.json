@@ -148,6 +148,18 @@
             "profile": "app",
             "project": "chromium",
             "runtime": "next-production",
+            "variant": "narrow-list-restoration",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
             "variant": "card-navigation",
             "actorBindings": [
               {

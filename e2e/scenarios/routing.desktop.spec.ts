@@ -3,6 +3,46 @@ import { expect, test } from '@playwright/test';
 import { ScenarioDetailPage } from '../pages/scenario-detail-page';
 import { ScenariosPage } from '../pages/scenarios-page';
 
+import type { APIRequestContext, Page } from '@playwright/test';
+
+/**
+ * 既存の実データ1件をもとに一覧APIだけ40件へ拡張し、データ量に依存せずに
+ * 追加読込とスクロール位置の復元を確かめられるようにする。
+ * 実データのカード（詳細を開けるカード）は `sourceIndex` 番目に置く。
+ */
+const serveFortyScenarios = async (
+  page: Page,
+  request: APIRequestContext,
+  sourceIndex: number,
+) => {
+  const response = await request.get('/api/scenarios/search?limit=1&offset=0');
+  expect(response.ok()).toBeTruthy();
+  const result = (await response.json()) as {
+    scenarios: { scenarioId: string }[];
+  };
+  const source = result.scenarios[0];
+  if (!source) throw new Error('検証用シナリオが存在しません');
+
+  const scenarios = Array.from({ length: 40 }, (_, index) => ({
+    ...source,
+    scenarioId:
+      index === sourceIndex
+        ? source.scenarioId
+        : `01${String(index).padStart(24, '0')}`,
+  }));
+  await page.route('**/api/scenarios/search?**', async (route) => {
+    const offset = Number(
+      new URL(route.request().url()).searchParams.get('offset') ?? 0,
+    );
+    await route.fulfill({
+      json: {
+        scenarios: scenarios.slice(offset, offset + 20),
+        totalCount: 40,
+      },
+    });
+  });
+};
+
 test.describe('シナリオ一覧と詳細のルーティング', () => {
   test(
     '一覧単独表示では絞り込みとカード一覧がそれぞれスクロールし、続きのある端をぼかす',
@@ -517,36 +557,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     async ({ page, request }) => {
       await page.setViewportSize({ width: 1360, height: 900 });
 
-      // 既存の実データ1件をもとに一覧APIだけ40件へ拡張し、データ量に依存せず
-      // 追加読込と一覧ペイン内スクロールの復元を検証する。
-      const response = await request.get(
-        '/api/scenarios/search?limit=1&offset=0',
-      );
-      expect(response.ok()).toBeTruthy();
-      const result = (await response.json()) as {
-        scenarios: { scenarioId: string }[];
-      };
-      const source = result.scenarios[0];
-      if (!source) throw new Error('検証用シナリオが存在しません');
-
-      const scenarios = Array.from({ length: 40 }, (_, index) => ({
-        ...source,
-        scenarioId:
-          index === 5
-            ? source.scenarioId
-            : `01${String(index).padStart(24, '0')}`,
-      }));
-      await page.route('**/api/scenarios/search?**', async (route) => {
-        const offset = Number(
-          new URL(route.request().url()).searchParams.get('offset') ?? 0,
-        );
-        await route.fulfill({
-          json: {
-            scenarios: scenarios.slice(offset, offset + 20),
-            totalCount: 40,
-          },
-        });
-      });
+      await serveFortyScenarios(page, request, 5);
 
       const list = new ScenariosPage(page);
       const detail = new ScenarioDetailPage(page);
@@ -613,6 +624,51 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       await expect(detail.title).toBeFocused();
       await page.goBack();
       await expectRestored();
+    },
+  );
+
+  test(
+    '狭い画面でも、戻ると読み込んだ分のカードとページのスクロール位置が戻る',
+    {
+      tag: [
+        '@case:scenario-routing-narrow-list-restoration',
+        '@variant:narrow-list-restoration',
+        '@binding:main',
+      ],
+    },
+    async ({ page, request }) => {
+      await page.setViewportSize({ width: 900, height: 900 });
+      // 「もっと見る」で読み込んだ分のカードから詳細を開く
+      await serveFortyScenarios(page, request, 25);
+      const list = new ScenariosPage(page);
+      const detail = new ScenarioDetailPage(page);
+      const scrollY = () => page.evaluate(() => window.scrollY);
+      await list.goto();
+      await expect(list.scenarioCards).toHaveCount(20);
+      await list.loadMoreButton.click();
+      await expect(list.scenarioCards).toHaveCount(40);
+
+      // カードの領域ではなく、ページ全体がスクロールする
+      await expect(list.cardScrollArea).toHaveCSS('overflow-y', 'visible');
+      const sourceCard = list.scenarioCards.nth(25);
+      await sourceCard.evaluate((card) =>
+        card.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      );
+      const listScrollY = await scrollY();
+      expect(listScrollY).toBeGreaterThan(0);
+
+      await sourceCard.click();
+      await expect(detail.title).toBeVisible();
+      await expect(list.listPane).not.toBeVisible();
+      // 詳細は先頭から読み始めるので、戻ったときの位置は復元した結果になる
+      await expect.poll(scrollY).toBeLessThan(5);
+
+      await page.goBack();
+      await expect(detail.pane).toHaveCount(0);
+      await expect(list.scenarioCards).toHaveCount(40);
+      await expect
+        .poll(async () => Math.abs((await scrollY()) - listScrollY))
+        .toBeLessThan(5);
     },
   );
 });

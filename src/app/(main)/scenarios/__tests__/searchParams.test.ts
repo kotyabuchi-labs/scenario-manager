@@ -7,12 +7,6 @@ import {
   toSearchParams,
 } from '../searchParams';
 
-/**
- * URL検索パラメータ変換のユニットテスト
- *
- * 対応ユーザーストーリー:
- * - US-206: 検索条件をURLで共有できる
- */
 describe('toSearchParams', () => {
   it('除外配列をURLから復元し、未登録の除外名だけなら結果を空にしない', () => {
     const parsed = loadSearchParams(
@@ -42,8 +36,8 @@ describe('toSearchParams', () => {
     );
   });
 
-  describe('US-206: URL同期', () => {
-    it('T-206-2: URLパラメータから検索条件を復元できる', () => {
+  describe('URL同期', () => {
+    it('URLパラメータから検索条件を復元できる', () => {
       const parsed = {
         ...DEFAULT_FILTER,
         systems: ['system1', 'system2'],
