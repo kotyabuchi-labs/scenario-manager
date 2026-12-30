@@ -120,6 +120,42 @@ describe('基本情報の公開範囲', () => {
     ).toHaveAccessibleDescription('募集一覧には表示されません');
   });
 
+  it(
+    '参加上限をオフにすると人数の欄を隠して上限なしで保存し、オンに戻すと人数を決められる',
+    { meta: { criteria: ['sessions.detail.info.max-switch'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(updateBasicInfoAction).mockResolvedValue(ok(undefined));
+      render(
+        <BasicInfoSection
+          session={{ ...mockSession, maxParticipantCount: 4 }}
+          showEditButton
+        />,
+      );
+      await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
+      const capacity = () =>
+        screen.queryByRole('spinbutton', { name: '参加上限の人数' });
+      const limit = screen.getByRole('switch', { name: '参加上限' });
+      expect(limit).toBeChecked();
+      expect(capacity()).toHaveValue('4');
+
+      await user.click(limit);
+      expect(capacity()).toBeNull();
+      await user.click(limit);
+      expect(capacity()).toHaveValue('4');
+
+      await user.click(limit);
+      await user.click(screen.getByRole('button', { name: '保存' }));
+      await waitFor(() =>
+        expect(updateBasicInfoAction).toHaveBeenCalledWith(
+          mockSession.gameSessionId,
+          mockSession.updatedAt,
+          expect.objectContaining({ maxParticipantCount: 0 }),
+        ),
+      );
+    },
+  );
+
   it('保存に失敗すると公開範囲が戻り、エラーが表示される', async () => {
     vi.mocked(updateBasicInfoAction).mockResolvedValue(
       err({ message: '基本情報の更新に失敗しました' }),

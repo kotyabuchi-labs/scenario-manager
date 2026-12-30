@@ -573,7 +573,7 @@ describe('参加者を追加する', () => {
     '追加すると、保存中は押せなくなり、閉じて参加者の欄に加わり、追加したことを伝える',
     {
       meta: {
-        criteria: ['sessions.participation.add.done'],
+        criteria: ['sessions.participation.add.confirm-done'],
         commonEvidence: ['session-add-participant-pending'],
       },
     },
@@ -621,7 +621,14 @@ describe('参加者を追加する', () => {
 
   it(
     'プレイヤーの席が埋まっていると、プレイヤーを選べず、参加上限を変える欄へ移れる',
-    { meta: { criteria: ['sessions.participation.add.seat-full'] } },
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.add.full-badge',
+          'sessions.participation.add.raise-max',
+        ],
+      },
+    },
     async () => {
       const user = userEvent.setup();
       for (const { maxParticipantCount, remainingSeatCount, isFull } of [

@@ -1,4 +1,1 @@
-export {
-  BasicInfoSection,
-  type BasicInfoSectionHandle,
-} from './BasicInfoSection';
+export { BasicInfoSection } from './BasicInfoSection';

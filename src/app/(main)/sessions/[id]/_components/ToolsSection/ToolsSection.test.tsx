@@ -175,7 +175,7 @@ describe('ToolsSection', () => {
 describe('会場・ツールのリンクの公開範囲', () => {
   it(
     'リンクを読めない利用者には、リンクの代わりに公開範囲を伝える',
-    { meta: { criteria: ['sessions.detail.links.non-member-hidden'] } },
+    { meta: { criteria: ['sessions.detail.links.members-only-badge'] } },
     () => {
       render(
         <ToolsSection

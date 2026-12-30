@@ -152,8 +152,12 @@
 ```criteria
 - id: sessions.visibility.choices
   kind: behavior
-  status: active
+  status: retired
   statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、「フォロワーのみ」を選ぶと GM のフォロワーだけが見られること、「URLを知っている人だけ」を選ぶと募集の一覧や検索に出ないことが、保存や作成のボタンの近くか見え方の欄に表示される
+- id: sessions.visibility.choice-cards
+  kind: behavior
+  status: active
+  statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、選択肢のそれぞれに、募集一覧に表示されること・GMのフォロワーにだけ表示されること・募集一覧には表示されないことが添えられる
 - id: sessions.visibility.default
   kind: behavior
   status: active
@@ -330,6 +334,10 @@
   reason: 関係者のフォロワーのみのセッションを混ぜると、同じ検索条件でも利用者ごとに結果が変わり、共有した検索の URL の結果が人によって違う
   rejected:
     - 関係者には検索でも出す: 件数や並びが利用者ごとに変わる
+- id: sessions.decision.visibility-in-cards
+  status: accepted
+  decision: 公開範囲ごとに誰に見えるかは、離れた見え方の欄ではなく、選択肢の中に添える
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。選ぶ前に3つを見比べられる
 ```
 
 ## 10. 未決定事項

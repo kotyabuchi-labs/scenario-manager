@@ -93,7 +93,7 @@ beforeEach(() => {
 describe('公開範囲の入力', () => {
   it(
     '作成画面と基本情報の編集で、3つから1つ選べて、それぞれの見え方が選択肢の中に表示される',
-    { meta: { criteria: ['sessions.visibility.choices'] } },
+    { meta: { criteria: ['sessions.visibility.choice-cards'] } },
     async () => {
       const { unmount } = render(<SessionForm />);
       await expectChoices(within(document.body));

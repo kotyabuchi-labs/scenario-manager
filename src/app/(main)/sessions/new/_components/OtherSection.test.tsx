@@ -31,24 +31,35 @@ describe('OtherSection', () => {
     expect(screen.getByLabelText('開催開始日時 1')).toBeInTheDocument();
   });
 
-  it('スケジュール調整に切り替えると日時の入力を隠し、戻すと入力した日時が残っている', async () => {
-    const user = userEvent.setup();
-    render(<Unscheduled />);
-    const adjust = screen.getByRole('radio', { name: 'スケジュール調整' });
-    const specify = screen.getByRole('radio', { name: '日時を指定' });
-    expect(adjust).toBeChecked();
-    expect(screen.queryByLabelText('開催開始日時 1')).not.toBeInTheDocument();
+  it(
+    'スケジュール調整に切り替えると日時の入力を隠し、戻すと入力した日時が残っている',
+    {
+      meta: {
+        criteria: [
+          'sessions.new.schedule.mode',
+          'sessions.new.schedule.keep-dates',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      render(<Unscheduled />);
+      const adjust = screen.getByRole('radio', { name: 'スケジュール調整' });
+      const specify = screen.getByRole('radio', { name: '日時を指定' });
+      expect(adjust).toBeChecked();
+      expect(screen.queryByLabelText('開催開始日時 1')).not.toBeInTheDocument();
 
-    await user.click(specify);
-    fireEvent.change(await screen.findByLabelText('開催開始日時 1'), {
-      target: { value: '2027-01-10T20:00' },
-    });
-    await user.click(adjust);
-    expect(screen.queryByLabelText('開催開始日時 1')).not.toBeInTheDocument();
+      await user.click(specify);
+      fireEvent.change(await screen.findByLabelText('開催開始日時 1'), {
+        target: { value: '2027-01-10T20:00' },
+      });
+      await user.click(adjust);
+      expect(screen.queryByLabelText('開催開始日時 1')).not.toBeInTheDocument();
 
-    await user.click(specify);
-    expect(await screen.findByLabelText('開催開始日時 1')).toHaveValue(
-      '2027-01-10T20:00',
-    );
-  });
+      await user.click(specify);
+      expect(await screen.findByLabelText('開催開始日時 1')).toHaveValue(
+        '2027-01-10T20:00',
+      );
+    },
+  );
 });

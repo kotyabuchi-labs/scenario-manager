@@ -14,9 +14,9 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 
 | チャンネルの権限 | 進行役 | 対象の PL | 対象でない PL | 観戦者 |
 |--------|------|------|------|------|
-| 全員が閲覧・投稿できる | 投稿できる | 投稿できる | — | 投稿できる |
-| 閲覧できる（投稿はできない） | 投稿できる | 見るだけ | 見えない | 見えない |
-| 閲覧・投稿できる | 投稿できる | 投稿できる | 見えない | 見えない |
+| 全員が投稿 | 投稿できる | 投稿できる | — | 投稿できる |
+| 特定のPLが閲覧 | 投稿できる | 見るだけ | 見えない | 見えない |
+| 特定のPLが投稿 | 投稿できる | 投稿できる | 見えない | 見えない |
 
 ```criteria
 - id: discord.channels.access.template-own-only
@@ -30,15 +30,15 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 - id: discord.channels.access.everyone
   kind: authorization
   status: active
-  statement: 「全員が閲覧・投稿できる」チャンネルでは、進行役・確定した PL・確定した観戦者に、閲覧と投稿（ボイスは接続と発言）が許可される
+  statement: 「全員が投稿」チャンネルでは、進行役・確定した PL・確定した観戦者に、閲覧と投稿（ボイスは接続と発言）が許可される
 - id: discord.channels.access.write
   kind: authorization
   status: active
-  statement: 「特定のPLだけ閲覧・投稿できる」チャンネルでは、進行役と対象の PL にだけ閲覧と投稿（ボイスは接続と発言）が許可され、対象でない PL と観戦者には許可されない
+  statement: 「特定のPLが投稿」チャンネルでは、進行役と対象の PL にだけ閲覧と投稿（ボイスは接続と発言）が許可され、対象でない PL と観戦者には許可されない
 - id: discord.channels.access.read
   kind: authorization
   status: active
-  statement: 「特定のPLだけ閲覧できる」チャンネルでは、対象の PL に閲覧だけが許可され、投稿できるのは進行役だけになる
+  statement: 「特定のPLが閲覧」チャンネルでは、対象の PL に閲覧だけが許可され、投稿できるのは進行役だけになる
   conditions:
     - id: text
       expectation: テキストチャンネルでは、対象の PL の投稿・スレッドの作成・スレッドでの投稿が拒否される

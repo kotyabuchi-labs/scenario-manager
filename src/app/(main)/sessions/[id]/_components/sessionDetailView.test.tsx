@@ -505,7 +505,7 @@ describe('セッション詳細の本文', () => {
 
   it(
     '参加が確定した人でも主催者でもない利用者には、リンクの代わりに公開範囲を伝える',
-    { meta: { criteria: ['sessions.detail.links.non-member-hidden'] } },
+    { meta: { criteria: ['sessions.detail.links.members-only-badge'] } },
     async () => {
       const session = createDetail({
         links: [createLink({ label: '卓のサーバー' })],

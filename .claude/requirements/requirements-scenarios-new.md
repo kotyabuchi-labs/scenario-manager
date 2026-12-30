@@ -444,7 +444,7 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
     - 選択肢が1つのダイアログを残す: 押す回数が増えるだけになる
 - id: scenarios.decision.new-image-rights-later
   status: superseded
-  supersededBy: scenarios.decision.new-terms-note
+  supersededBy: scenarios.decision.new-image-usage-note
   decision: 表紙の画像の権利の確認は、決まっているが後で作る（planned）
   reason: 確認の根拠になる利用規約のページと一緒に出すため（GitHub の Issue（#25）。2026-12-19 ユーザー判断）
 - id: scenarios.decision.new-terms-note

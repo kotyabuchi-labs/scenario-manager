@@ -381,7 +381,6 @@ describe('一覧の並び順', () => {
 });
 
 describe('一覧の表示', () => {
-  const END = 'すべてのフィードバックを表示しました';
   const manyPosts = Array.from({ length: 41 }, (_, index) =>
     createPost(index + 1, `声${index + 1}`),
   );
@@ -392,10 +391,10 @@ describe('一覧の表示', () => {
       .map(({ title }) => title);
 
   it(
-    '20件ずつ表示し、すべて表示し終えると、その旨を出す',
+    '20件ずつ表示し、すべて表示し終えると「もっと見る」が消える',
     {
       meta: {
-        criteria: ['feedback.list.load-more', 'feedback.list.load-end'],
+        criteria: ['feedback.list.load-more', 'feedback.list.load-all'],
       },
     },
     async () => {
@@ -403,14 +402,11 @@ describe('一覧の表示', () => {
       const more = () => screen.getByRole('button', { name: 'もっと見る' });
 
       await waitForTitles(newestTitles(20));
-      expect(screen.queryByText(END)).not.toBeInTheDocument();
       await user.click(more());
       await waitForTitles(newestTitles(40));
-      expect(screen.queryByText(END)).not.toBeInTheDocument();
       await user.click(more());
 
       await waitForTitles(newestTitles(41));
-      expect(await screen.findByText(END)).toBeVisible();
       expect(
         screen.queryByRole('button', { name: 'もっと見る' }),
       ).not.toBeInTheDocument();
@@ -484,9 +480,14 @@ describe('一覧の表示', () => {
       ];
       for (const [index, stored] of posts.entries()) {
         if (index > 0) cleanup();
-        const { user } = await setupFeedback({ posts: stored });
+        const { user } = await setupFeedback({
+          posts: stored,
+          withLayout: true,
+        });
         await user.click(
-          await screen.findByRole('button', { name: 'フィードバックを送る' }),
+          await within(screen.getByRole('main')).findByRole('button', {
+            name: 'フィードバックを送る',
+          }),
         );
         expect(
           await screen.findByRole('dialog', { name: 'フィードバックを送る' }),

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useOptimistic, useRef } from 'react';
+import { useId, useOptimistic, useRef, useState } from 'react';
 import { isNil } from 'ramda';
 
 import {
@@ -8,10 +8,7 @@ import {
   getFullSeatLabel,
 } from '../../participantCount';
 import * as styles from '../styles';
-import {
-  BasicInfoSection,
-  type BasicInfoSectionHandle,
-} from './BasicInfoSection';
+import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActionCard } from './SessionActionCard';
@@ -85,8 +82,8 @@ export const SessionDetailContent = ({
     ) => ({ ...current, sessionName, maxParticipantCount, isBeginnerFriendly }),
   );
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const basicInfoRef = useRef<BasicInfoSectionHandle>(null);
-  const editCapacity = () => basicInfoRef.current?.editCapacity();
+  const [capacityEditKey, setCapacityEditKey] = useState(0);
+  const editCapacity = () => setCapacityEditKey((key) => key + 1);
   const tocTitleId = useId();
   const isManager = userRole === 'manager';
   const prefix = `session-${session.gameSessionId}`;
@@ -113,7 +110,6 @@ export const SessionDetailContent = ({
     currentUserId,
     participantStatus,
     hasAvailabilitySubmission,
-    onEditCapacity: editCapacity,
   };
   return (
     <SessionDetailFrame
@@ -121,7 +117,7 @@ export const SessionDetailContent = ({
       mobileToc={<BrowsePanelToc sections={sections} titleRef={titleRef} />}
       aside={
         <>
-          <SessionActionCard {...actionProps} />
+          <SessionActionCard {...actionProps} onEditCapacity={editCapacity} />
           <div className={styles.detailAsideContents}>
             <div>
               <h2 id={tocTitleId} className={styles.detailTocTitle}>
@@ -167,7 +163,12 @@ export const SessionDetailContent = ({
           {isManager ? (
             <SessionPhaseStepper
               phase={session.sessionPhase}
-              actions={<SessionActions {...actionProps} />}
+              actions={
+                <SessionActions
+                  {...actionProps}
+                  onEditCapacity={editCapacity}
+                />
+              }
             />
           ) : null}
           <SessionStats
@@ -180,7 +181,7 @@ export const SessionDetailContent = ({
       }
     >
       <BasicInfoSection
-        ref={basicInfoRef}
+        capacityEditKey={capacityEditKey}
         session={session}
         showEditButton={isManager}
         systems={systems}

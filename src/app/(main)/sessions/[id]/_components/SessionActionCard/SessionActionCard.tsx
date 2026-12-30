@@ -16,7 +16,10 @@ import type { SessionActionsProps } from '../SessionActions';
 type SessionActionCardProps = Omit<SessionActionsProps, 'placement'>;
 
 /** 参加者・ゲストの状態と、現在使える操作をまとめて表示する。 */
-export const SessionActionCard = (actionProps: SessionActionCardProps) => {
+export const SessionActionCard = ({
+  onEditCapacity,
+  ...actionProps
+}: SessionActionCardProps) => {
   const headingId = useId();
   const { session, userRole, participantStatus, hasAvailabilitySubmission } =
     actionProps;
@@ -70,7 +73,11 @@ export const SessionActionCard = (actionProps: SessionActionCardProps) => {
             </Badge>
           ) : null}
         </div>
-        <SessionActions {...actionProps} placement="card" />
+        <SessionActions
+          {...actionProps}
+          onEditCapacity={onEditCapacity}
+          placement="card"
+        />
       </section>
     </Card>
   );

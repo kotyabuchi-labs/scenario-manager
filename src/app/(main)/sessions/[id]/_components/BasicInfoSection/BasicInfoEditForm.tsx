@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState, useTransition } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
@@ -102,6 +102,10 @@ export const BasicInfoEditForm = ({
     defaultValues: draft?.values ?? initialValues,
   });
 
+  const { field: capacityField, fieldState: capacityState } = useController({
+    name: 'maxParticipantCount',
+    control,
+  });
   /** 参加上限をオフにして戻したときに入れる人数 */
   const [lastCapacity, setLastCapacity] = useState(
     initialValues.maxParticipantCount || DEFAULT_CAPACITY,
@@ -230,50 +234,48 @@ export const BasicInfoEditForm = ({
         </span>
       </FormField>
 
-      <Controller
-        name="maxParticipantCount"
-        control={control}
-        render={({ field, fieldState }) => (
-          <div className={styles.basicInfoEdit_capacity}>
-            <div className={styles.basicInfoEdit_switchRow}>
-              <Switch
-                role="switch"
-                checked={field.value !== NO_CAPACITY}
-                onCheckedChange={({ checked }) =>
-                  field.onChange(checked ? lastCapacity : NO_CAPACITY)
+      <div className={styles.basicInfoEdit_capacity}>
+        <div className={styles.basicInfoEdit_switchRow}>
+          <Switch
+            role="switch"
+            checked={capacityField.value !== NO_CAPACITY}
+            onCheckedChange={({ checked }) =>
+              capacityField.onChange(checked ? lastCapacity : NO_CAPACITY)
+            }
+          >
+            参加上限
+          </Switch>
+        </div>
+        {capacityField.value === NO_CAPACITY ? null : (
+          <>
+            <div className={styles.basicInfoEdit_narrowNumber}>
+              <NumberInput
+                ids={{ input: capacityInputId }}
+                aria-label="参加上限の人数"
+                aria-describedby={
+                  isNil(capacityState.error) ? undefined : capacityErrorId
                 }
-              >
-                参加上限
-              </Switch>
+                invalid={!isNil(capacityState.error)}
+                value={
+                  Number.isNaN(capacityField.value)
+                    ? ''
+                    : String(capacityField.value)
+                }
+                onValueChange={({ valueAsNumber }) => {
+                  capacityField.onChange(valueAsNumber);
+                  if (valueAsNumber > 0) setLastCapacity(valueAsNumber);
+                }}
+                min={1}
+                max={20}
+              />
+              <span aria-hidden="true">人</span>
             </div>
-            {field.value === NO_CAPACITY ? null : (
-              <>
-                <div className={styles.basicInfoEdit_narrowNumber}>
-                  <NumberInput
-                    ids={{ input: capacityInputId }}
-                    aria-label="参加上限の人数"
-                    aria-describedby={
-                      isNil(fieldState.error) ? undefined : capacityErrorId
-                    }
-                    invalid={!isNil(fieldState.error)}
-                    value={Number.isNaN(field.value) ? '' : String(field.value)}
-                    onValueChange={({ valueAsNumber }) => {
-                      field.onChange(valueAsNumber);
-                      if (valueAsNumber > 0) setLastCapacity(valueAsNumber);
-                    }}
-                    min={1}
-                    max={20}
-                  />
-                  <span aria-hidden="true">人</span>
-                </div>
-                {isNil(fieldState.error) ? null : (
-                  <FieldError id={capacityErrorId} error={fieldState.error} />
-                )}
-              </>
+            {isNil(capacityState.error) ? null : (
+              <FieldError id={capacityErrorId} error={capacityState.error} />
             )}
-          </div>
+          </>
         )}
-      />
+      </div>
 
       <div className={styles.basicInfoEdit_switchRow}>
         <Controller

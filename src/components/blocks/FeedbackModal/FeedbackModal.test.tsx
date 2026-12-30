@@ -20,6 +20,7 @@ import { captureElementImage } from './elementPicker/captureElementImage';
 import { FeedbackModal } from './FeedbackModal';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+import { handleNavigation } from '@/__tests__/helpers/nextServerMocks';
 import { FeedbackCategories } from '@/db/enum';
 import { FeedbackElementKinds } from '@/lib/feedbackElement';
 import { resizeImageKeepAspect } from '@/lib/image';
@@ -35,6 +36,12 @@ vi.mock('./actions', () => ({
 vi.mock('./elementPicker/captureElementImage', () => ({
   captureElementImage: vi.fn(),
 }));
+
+vi.mock('next/link', async (importOriginal) =>
+  (await import('@/__tests__/helpers/nextServerMocks')).createLinkMock(
+    await importOriginal(),
+  ),
+);
 
 vi.mock('@/lib/image', () => ({
   resizeImageKeepAspect: vi.fn(),
@@ -511,6 +518,29 @@ describe('FeedbackModal', () => {
       `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
     );
     expect(formData?.has('screenshot')).toBe(false);
+  });
+
+  it('送信後の「投稿を見る」を押すと、ダイアログを閉じて投稿の詳細へ移る', async () => {
+    const follow = vi.fn<(href: string) => void>();
+    handleNavigation({ push: vi.fn(), follow, revalidatePath: vi.fn() });
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+    render(<FeedbackModal open onOpenChange={onOpenChange} />);
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.type(
+      dialog.getByRole('textbox', { name: /^タイトル/ }),
+      '一覧で表示が崩れる',
+    );
+    await user.type(
+      dialog.getByRole('textbox', { name: /^詳細/ }),
+      '検索条件を変えると表示が崩れます。',
+    );
+    await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+    await user.click(await dialog.findByRole('link', { name: '投稿を見る' }));
+
+    expect(follow).toHaveBeenCalledWith('/feedback/test-feedback');
+    expect(onOpenChange).toHaveBeenLastCalledWith({ open: false });
   });
 
   it('縮小後の画像を FormData に入れて送信する', async () => {

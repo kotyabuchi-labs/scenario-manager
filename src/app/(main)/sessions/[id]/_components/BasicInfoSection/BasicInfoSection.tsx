@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useImperativeHandle, useOptimistic, useState } from 'react';
+import { useId, useOptimistic, useState } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
@@ -24,20 +24,16 @@ import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatDateJst } from '@/lib/formatters';
 import { underlineLabel } from '@/styles/interaction';
 
-import type { ReactNode, Ref } from 'react';
+import type { ReactNode } from 'react';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 import type { SessionBasicInfoValues } from '../../schema';
 
 const CHANGED_NOTE =
   '基本情報はその間に変わっています。確かめてから保存してください';
 
-type BasicInfoSectionHandle = {
-  /** 編集を開き、参加上限の人数にフォーカスする */
-  editCapacity: () => void;
-};
-
 type BasicInfoSectionProps = {
-  ref?: Ref<BasicInfoSectionHandle>;
+  /** 変わるたびに編集を開き、参加上限の人数にフォーカスする */
+  capacityEditKey?: number;
   session: SessionDetailView;
   onUpdate?: typeof updateBasicInfoAction;
   showEditButton?: boolean;
@@ -47,7 +43,7 @@ type BasicInfoSectionProps = {
 };
 
 export const BasicInfoSection = ({
-  ref,
+  capacityEditKey = 0,
   session,
   onUpdate = updateBasicInfoAction,
   showEditButton = false,
@@ -57,12 +53,13 @@ export const BasicInfoSection = ({
 }: BasicInfoSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [capacityFocusKey, setCapacityFocusKey] = useState(0);
-  useImperativeHandle(ref, () => ({
-    editCapacity: () => {
-      setIsEditing(true);
-      setCapacityFocusKey((key) => key + 1);
-    },
-  }));
+  const [openedCapacityEditKey, setOpenedCapacityEditKey] =
+    useState(capacityEditKey);
+  if (capacityEditKey !== openedCapacityEditKey) {
+    setOpenedCapacityEditKey(capacityEditKey);
+    setIsEditing(true);
+    setCapacityFocusKey(capacityEditKey);
+  }
   const [draft, setDraft] = useState<BasicInfoDraft>();
   const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: `session-basic-info:${session.gameSessionId}`,
@@ -237,4 +234,4 @@ export const BasicInfoSection = ({
   );
 };
 
-export type { BasicInfoSectionHandle, BasicInfoSectionProps };
+export type { BasicInfoSectionProps };

@@ -125,7 +125,6 @@ export const ParticipationRequestDialog = ({
       showCloseButton={!isPending}
       closeOnEscape={!isPending}
       title="セッションに参加申請"
-      description="希望する参加枠を選択してください"
       alert={serverError}
       footer={
         <>

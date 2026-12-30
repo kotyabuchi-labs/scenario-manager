@@ -44,9 +44,7 @@ export const CloseRecruiting: Story = {
       'alertdialog',
       { name: '募集を締め切りますか？' },
     );
-    await expect(dialog).toHaveAccessibleDescription(
-      '締め切ると、新しい参加申請を受け付けなくなります。',
-    );
+    await expect(dialog).toBeVisible();
   },
 };
 

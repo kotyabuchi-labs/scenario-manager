@@ -20,7 +20,7 @@ export const SubmitAvailabilityPageContent = ({
       backHref: cancelHref,
       sessionName: workspaceData.sessionName,
       title: 'スケジュールの提出',
-      ...(workspaceData.isRescheduling ? { badge: '日程の再調整中' } : {}),
+      badge: workspaceData.isRescheduling ? '日程の再調整中' : undefined,
     }}
   />
 );

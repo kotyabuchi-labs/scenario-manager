@@ -3,16 +3,14 @@ import { Check, Eye, EyeSlash, PencilSimple } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
-import type { Icon } from '@phosphor-icons/react';
-
 /** そのチャンネルでできること */
 type Ability = 'write' | 'read' | 'hidden';
 
-const ABILITIES = {
-  write: { label: '投稿可', Icon: PencilSimple },
-  read: { label: '閲覧のみ', Icon: Eye },
-  hidden: { label: '非表示', Icon: EyeSlash },
-} as const satisfies Record<Ability, { label: string; Icon: Icon }>;
+const ABILITY_LABELS = {
+  write: '投稿可',
+  read: '閲覧のみ',
+  hidden: '非表示',
+} as const satisfies Record<Ability, string>;
 
 const ROLES = ['GM', '対象のPL', '観戦者'] as const;
 
@@ -91,24 +89,23 @@ export const ChannelAccessField = ({
               </RadioGroup.ItemControl>
               <RadioGroup.ItemText>{option.label}</RadioGroup.ItemText>
             </span>
-            {option.abilities.map((ability, index) => {
-              const { label, Icon: AbilityIcon } = ABILITIES[ability];
-              return (
-                <span
-                  key={ROLES[index]}
-                  className={styles.access_ability({ ability })}
-                  aria-hidden="true"
-                >
-                  <AbilityIcon size={16} />
-                  {label}
-                </span>
-              );
-            })}
+            {option.abilities.map((ability, index) => (
+              <span
+                key={ROLES[index]}
+                className={styles.access_ability({ ability })}
+                aria-hidden="true"
+              >
+                {ability === 'write' ? <PencilSimple size={16} /> : null}
+                {ability === 'read' ? <Eye size={16} /> : null}
+                {ability === 'hidden' ? <EyeSlash size={16} /> : null}
+                {ABILITY_LABELS[ability]}
+              </span>
+            ))}
             <span id={summaryId} className={styles.srOnly}>
               {option.abilities
                 .map(
                   (ability, index) =>
-                    `${ROLES[index]}: ${ABILITIES[ability].label}`,
+                    `${ROLES[index]}: ${ABILITY_LABELS[ability]}`,
                 )
                 .join('、')}
             </span>

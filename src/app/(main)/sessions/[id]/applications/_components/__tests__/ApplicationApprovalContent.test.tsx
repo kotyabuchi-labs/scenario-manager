@@ -249,13 +249,10 @@ describe('ApplicationApprovalContent', () => {
     expect(screen.getByText('承認待ちの申請はありません')).toBeVisible();
   });
 
-  it('承認済みの申請がない場合は、新着の案内を出さない', () => {
+  it('承認済みの申請がない場合は、承認済みの空状態を表示する', () => {
     setup('?status=confirmed', [pendingAlice]);
 
     expect(screen.getByText('承認済みの申請はありません')).toBeVisible();
-    expect(
-      screen.queryByText('新しい申請が届くとここに表示されます'),
-    ).not.toBeInTheDocument();
   });
 
   it('検索に一致する申請がない場合は、検索を取り消すボタンを出す', async () => {

@@ -365,7 +365,7 @@ describe('日程の確定画面の操作', () => {
 
   it(
     'おすすめ候補が無いときは、提出した人数を出し、全員が提出していれば時間がそろわないことを伝える',
-    { meta: { criteria: ['sessions.schedule.confirm.no-candidates'] } },
+    { meta: { criteria: ['sessions.schedule.confirm.submission-progress'] } },
     async () => {
       const progress = () =>
         recommendations().queryByRole('progressbar', {
@@ -722,7 +722,7 @@ describe('おすすめ候補の並び', () => {
     {
       meta: {
         criteria: [
-          'sessions.schedule.recommend.group-heading',
+          'sessions.schedule.recommend.group-title',
           'sessions.schedule.recommend.groups',
         ],
       },

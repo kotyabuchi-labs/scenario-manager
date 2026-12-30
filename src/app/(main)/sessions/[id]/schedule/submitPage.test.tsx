@@ -617,7 +617,7 @@ describe('日程の再調整中の提出画面', () => {
 
   it(
     'これからの時間帯を提出済みなら、見出しに再調整中の札を出し、過ぎた時間帯だけに「終了」を付ける',
-    { meta: { criteria: ['sessions.schedule.reschedule.review-guide'] } },
+    { meta: { criteria: ['sessions.schedule.reschedule.badge'] } },
     async () => {
       const submissions = [
         [PLAYER, '12-05T19:00', '12-05T22:00'],
@@ -640,7 +640,7 @@ describe('日程の再調整中の提出画面', () => {
 
   it(
     '提出した時間帯がすべて過ぎていたら、どれにも「終了」を付け、今日の日付で追加の欄を開く',
-    { meta: { criteria: ['sessions.schedule.reschedule.future-hint'] } },
+    { meta: { criteria: ['sessions.schedule.reschedule.past-blocks'] } },
     async () => {
       const ended = [PLAYER, '12-09T19:00', '12-09T22:00'] as const;
       await open({ isRescheduling: true, submissions: [ended] });

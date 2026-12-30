@@ -69,7 +69,7 @@ export const BasicInfoSection = ({ id, errors }: BasicInfoSectionProps) => {
             aria-invalid={Boolean(errors?.sessionDescription)}
             aria-describedby={countId}
             {...register('sessionDescription')}
-            placeholder="セッションの概要や参加者への呼びかけを書いてください"
+            placeholder="例: 図書館を舞台にした短めの探索シナリオです。ボイスありで21時から3時間ほど。初めての方も歓迎します。"
             maxLength={SESSION_DESCRIPTION_MAX_LENGTH}
             rows={4}
           />

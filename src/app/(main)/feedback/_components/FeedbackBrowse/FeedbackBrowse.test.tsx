@@ -48,9 +48,9 @@ vi.mock('../../hooks/useVoteToggle', () => ({
 
 /** 一覧だけの表示と、詳細の横に出す縮めた一覧（詳細を開いているか） */
 const LIST_LAYOUTS = [false, true];
-/** 取得に成功したときだけ出す、0件の文と最後まで表示した文 */
+/** 取得に成功したときだけ出す、0件の文 */
 const SETTLED_TEXT =
-  /条件に合うフィードバックはありません|まだフィードバックがありません|すべてのフィードバックを表示しました/;
+  /条件に合うフィードバックはありません|まだフィードバックがありません/;
 
 const listResponse = (title: string) =>
   Response.json({

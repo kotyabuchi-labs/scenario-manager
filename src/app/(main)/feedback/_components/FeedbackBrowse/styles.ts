@@ -51,11 +51,6 @@ export const cards = css({
   gap: '3',
 });
 
-export const status = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-});
-
 export const notice = css({
   display: 'flex',
   flexDirection: 'column',

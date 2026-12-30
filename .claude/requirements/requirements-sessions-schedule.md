@@ -243,8 +243,12 @@
   statement: 確定画面の「日程を追加」で日と開始・終了の時刻を選んで追加すると、おすすめ候補に無い時間帯でも「選択中の日程」に加わる
 - id: sessions.schedule.confirm.no-candidates
   kind: behavior
-  status: active
+  status: retired
   statement: おすすめ候補が1件も無いときは、「スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。」が表示される
+- id: sessions.schedule.confirm.submission-progress
+  kind: behavior
+  status: active
+  statement: おすすめ候補が1件も無いときは、スケジュールを提出した人数が「提出 1 / 4人」のように棒グラフと一緒に表示され、全員が提出済みなら「参加できる時間がそろう候補はありません」も表示される
 - id: sessions.schedule.confirm.playtime-badge
   kind: behavior
   status: active
@@ -302,8 +306,12 @@
   statement: おすすめ候補は、観戦者を含む全員がそろう候補を先に、必須の人だけがそろう候補をその後に分けて並べる
 - id: sessions.schedule.recommend.group-heading
   kind: behavior
-  status: active
+  status: retired
   statement: 確定画面のおすすめ候補では、全員がそろう候補の前に「全ユーザー参加できる候補」、必須の人だけがそろう候補の前に「観戦者を除けば参加できる候補」の見出しと「ここから下は観戦者が参加できない候補です」の注記が表示される
+- id: sessions.schedule.recommend.group-title
+  kind: behavior
+  status: active
+  statement: 確定画面のおすすめ候補では、全員がそろう候補の前に「全ユーザー参加できる候補」、必須の人だけがそろう候補の前に「観戦者を除けば参加できる候補」の見出しが表示される
 - id: sessions.schedule.recommend.single-order
   kind: behavior
   status: active
@@ -384,7 +392,7 @@
 - id: sessions.schedule.reschedule.home-todo
   kind: behavior
   status: active
-  statement: 再調整中のセッションの確定した参加者のうち、提出した時間帯がすべて過ぎている人のホームの「あなたの番」には、スケジュールが未提出の人と同じ提出待ちとしてそのセッションが入る
+  statement: 再調整中のセッションの確定した参加者のうち、提出した時間帯がすべて過ぎている人のホームの「返事・提出待ち」には、スケジュールが未提出の人と同じ提出待ちとしてそのセッションが入る
 - id: sessions.schedule.reschedule.list-action
   kind: behavior
   status: active
@@ -407,20 +415,32 @@
   statement: 「日程を再調整する」を押すと、取り消す日程と、任意の「参加者へのメッセージ」の欄と、提出済みのスケジュールを残したまま参加者に見直しを依頼することを示す「日程の再調整」のダイアログが開き、「キャンセル」を押すと日程は確定のまま残る
 - id: sessions.schedule.reschedule.played-choice
   kind: behavior
-  status: active
+  status: retired
   statement: 開始時刻を過ぎた日程があるセッションで「日程の再調整」のダイアログを開くと、「実際に遊んだ日」に開始時刻を過ぎた日程が並び、残すものを選べる。開いた時点ではどれも選ばれておらず、選ばなかった日程は取り消されることが表示される
+- id: sessions.schedule.reschedule.played-dates
+  kind: behavior
+  status: active
+  statement: 開始時刻を過ぎた日程があるセッションで「日程の再調整」のダイアログを開くと、「実際に遊んだ日」に開始時刻を過ぎた日程が並び、残すものを選べる。開いた時点ではどれも選ばれておらず、選んでいない日程には取り消し線と「取り消し」の札が付く
 - id: sessions.schedule.reschedule.played-preselected
   kind: behavior
   status: active
   statement: 遊んだ日程を残して再調整を始めたあとに確定画面を開くと、残した日程が「選択中の日程」に選ばれている
 - id: sessions.schedule.reschedule.review-guide
   kind: behavior
-  status: active
+  status: retired
   statement: 再調整中に、これからの時間帯を提出済みの利用者がスケジュールの提出画面を開くと、日程の再調整中であることと、参加できる日時に変更があれば直して保存することを伝える案内が見出しの横に表示される
-- id: sessions.schedule.reschedule.future-hint
+- id: sessions.schedule.reschedule.badge
   kind: behavior
   status: active
+  statement: 再調整中に確定した参加者がスケジュールの提出画面を開くと、見出しの横に「日程の再調整中」の札が表示される
+- id: sessions.schedule.reschedule.future-hint
+  kind: behavior
+  status: retired
   statement: 再調整中の提出画面で、前に提出した時間帯がすべて過ぎているときは、新しいスケジュールを追加するよう促す案内が表示される
+- id: sessions.schedule.reschedule.past-blocks
+  kind: behavior
+  status: active
+  statement: 再調整中の提出画面で、前に提出した時間帯のうち過ぎたものは「終了」の札が付いて淡く表示される
 ```
 
 ## 6. 業務ルールと不変条件
@@ -754,6 +774,10 @@
   status: accepted
   decision: 誰が・どの状態のセッションで提出・確定できるかは DB でも守る。時間帯の重なり・件数の上限・過ぎた時間帯は、提出と確定の操作（サーバー）で守る
   reason: 権限と状態は、画面を通らない書き込みでも崩れると他人の予定を壊す。重なり・件数・過ぎた時間帯は、崩れても本人の提出か自分が主催するセッションの表示が乱れるだけで、DB に複雑な検査を足す手間に見合わない
+- id: sessions.decision.schedule-ui-over-text
+  status: accepted
+  decision: 候補が無いときは提出した人数を、再調整中は札を、遊ばなかった日程は取り消し線と札を出し、説明文を置かない
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。何が足りないか、何が消えるかを、その場の表示で示す
 ```
 
 ## 10. 未決定事項

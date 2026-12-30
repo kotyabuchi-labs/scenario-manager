@@ -240,6 +240,17 @@ export const InviteSearchFailed: Story = {
 };
 export const Empty: Story = { ...EmptyContent, name: '空' };
 export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+export const PreparationSeatsFull: Story = {
+  name: '準備中（満席）',
+  args: {
+    ...PreparationContent.args,
+    session: {
+      ...PreparationContent.args.session,
+      maxParticipantCount: 2,
+      remainingSeatCount: 0,
+    },
+  },
+};
 /** 募集の再開が最初の1回だけ失敗する主催者。閉じて開き直すとエラーが消える。 */
 export const ReopenRecruitingFailed: Story = {
   ...PreparationContent,

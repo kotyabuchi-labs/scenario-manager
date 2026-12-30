@@ -321,7 +321,7 @@ describe('募集の再開', () => {
 
   it(
     'プレイヤーの席が埋まっているときだけ、確認に満席の人数を出し、参加上限を変える欄へ移れる',
-    { meta: { criteria: ['sessions.detail.phase.reopen-full-note'] } },
+    { meta: { criteria: ['sessions.detail.phase.reopen-full'] } },
     async () => {
       const user = userEvent.setup();
       const participants = [gm, player];

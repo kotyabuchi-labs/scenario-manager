@@ -741,7 +741,7 @@ PL（申請した卓の承認を待っている）:
   status: accepted
   decision: カレンダーのマスは表（table）で作り、矢印キーでマスを移る操作は付けない。Tab でマスの中の日程のリンクを週ごとに月曜から順にたどる
   reason: マスの中にリンクがあるので、ARIA の grid にすると矢印キーの移動とリンクの操作が重なり重くなる。予定の無いマスにフォーカスを止めない
-- id: sessions.list.decision.error-short
+- id: sessions.decision.list-error-short
   status: accepted
   decision: 取得に失敗したときは「〇〇を取得できませんでした」だけを出し、「もう一度お試しください」は付けない
   reason: すぐ下に「再試行」のボタンがあり、同じことを2回伝えない（ユーザー指示 2026-12-30）

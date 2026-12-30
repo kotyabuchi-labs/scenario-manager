@@ -110,9 +110,9 @@ describe('選ばれた要素', () => {
     '見出しの横に、要素を選んで送った日時を表示する',
     { meta: { criteria: ['feedback.element.admin.snapshot-time'] } },
     () => {
-      const time = renderElement().getByText('11/20 21:00');
+      const time = renderElement().getByText('11/18 11:00');
       expect(time).toBeVisible();
-      expect(time.parentElement).toHaveTextContent('11/20 21:00 時点');
+      expect(time.parentElement).toHaveTextContent('11/18 11:00 時点');
     },
   );
 

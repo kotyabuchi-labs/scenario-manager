@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useSetAtom } from 'jotai';
 import { usePathname } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
@@ -31,7 +32,6 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
-import { FeedbackModal } from '@/components/blocks/FeedbackModal';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { SearchField } from '@/components/blocks/SearchField';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
@@ -40,6 +40,7 @@ import { Button } from '@/components/elements/button/button';
 import { RetryButton } from '@/components/elements/retry-button';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import { getRetryState } from '@/lib/queryRetry';
+import { setFeedbackPostOpenAtom } from '@/store/feedbackPost';
 
 import type { FeedbackCounts } from '../../interface';
 
@@ -69,7 +70,7 @@ export const FeedbackBrowse = ({
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
   const wasDetailOpen = useRef(isDetailOpen);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [isPosting, setIsPosting] = useState(false);
+  const setIsFeedbackPostOpen = useSetAtom(setFeedbackPostOpenAtom);
   const [params, setParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     shallow: true,
@@ -242,7 +243,7 @@ export const FeedbackBrowse = ({
                 type="button"
                 size="md"
                 status="primary"
-                onClick={() => setIsPosting(true)}
+                onClick={() => setIsFeedbackPostOpen(true)}
               >
                 <Plus size={16} aria-hidden="true" />
                 フィードバックを送る
@@ -264,11 +265,6 @@ export const FeedbackBrowse = ({
               ))}
             </div>
           ) : null}
-          {!hasNextPage && feedbacks.length > 0 && isSettled ? (
-            <p className={styles.status}>
-              すべてのフィードバックを表示しました
-            </p>
-          ) : null}
           {hasNextPage ? (
             <SessionLoadMore
               onClick={handleLoadMore}
@@ -278,14 +274,6 @@ export const FeedbackBrowse = ({
           ) : null}
         </div>
       </BrowsePanel>
-      {/* 送った投稿が一覧に出て空の表示が消えても、送った知らせが残るよう、空の表示の外に置く */}
-      <FeedbackModal
-        open={isPosting}
-        onOpenChange={({ open }) => setIsPosting(open)}
-        onSuccess={() => {
-          void queryClient.invalidateQueries({ queryKey: feedbackListKey });
-        }}
-      />
     </div>
   );
 };

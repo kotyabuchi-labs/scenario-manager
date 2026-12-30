@@ -196,7 +196,7 @@ describe('日程の再調整', () => {
 
   it(
     '開始時刻を過ぎた日程から、遊んだ日を選んで残せる',
-    { meta: { criteria: ['sessions.schedule.reschedule.played-choice'] } },
+    { meta: { criteria: ['sessions.schedule.reschedule.played-dates'] } },
     async () => {
       const user = userEvent.setup();
       vi.mocked(rescheduleSessionAction).mockResolvedValue(ok(undefined));

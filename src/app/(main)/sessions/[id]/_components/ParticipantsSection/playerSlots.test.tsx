@@ -204,7 +204,7 @@ describe('PC 番号の欄', () => {
 
   it(
     '番号がDiscordの権限と共通であることと、見える人を進行役に示す',
-    { meta: { criteria: ['sessions.pc-numbers.assign.hint'] } },
+    { meta: { criteria: ['sessions.pc-numbers.assign.badges'] } },
     () => {
       const { rerender } = render(<Section />);
       const hint = 'GMと本人だけに表示';

@@ -73,7 +73,7 @@ describe('詳細の公開範囲', () => {
 
   it(
     'リンクは主催者と参加が確定した人にだけ渡す',
-    { meta: { criteria: ['sessions.detail.links.non-member-hidden'] } },
+    { meta: { criteria: ['sessions.detail.links.members-only-badge'] } },
     () => {
       const withLink = {
         ...session,

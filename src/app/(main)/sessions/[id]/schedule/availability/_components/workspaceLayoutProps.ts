@@ -6,7 +6,7 @@ export type WorkspaceHeading = {
   title: string;
   sessionName: string;
   /** 見出しの横に付ける、日程の状態の札 */
-  badge?: string;
+  badge?: string | undefined;
   description?: string;
 };
 

@@ -279,8 +279,12 @@
   statement: 条件に合う投稿が20件を超えるとき、一覧は最初に20件を表示し、「もっと見る」を押すと次の20件が続けて表示される
 - id: feedback.list.load-end
   kind: behavior
-  status: active
+  status: retired
   statement: 条件に合う投稿をすべて表示し終えると、一覧の下に「すべてのフィードバックを表示しました」と表示される
+- id: feedback.list.load-all
+  kind: behavior
+  status: active
+  statement: 条件に合う投稿をすべて表示し終えると、「もっと見る」のボタンは消える
 - id: feedback.list.empty-none
   kind: behavior
   status: active

@@ -78,7 +78,7 @@ const setup = (firstPage = result('最初の募集')) => {
     ),
     { pages: [firstPage], pageParams: [0] },
   );
-  const { container } = render(
+  const { container, unmount } = render(
     <RecruitmentBrowse systems={systems} fetcher={fetcher} />,
     { wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }) },
   );
@@ -91,7 +91,7 @@ const setup = (firstPage = result('最初の募集')) => {
   };
   // Ark の Combobox は読み上げ用の role="alert" を body 直下に足すので、画面の中だけを探す
   const view = within(container);
-  return { fetcher, onUrlUpdate, queryClient, search, user, view };
+  return { fetcher, onUrlUpdate, queryClient, search, unmount, user, view };
 };
 
 const INVALID_SEARCH_GUIDE =
@@ -626,19 +626,30 @@ describe('募集一覧', () => {
     );
   });
 
-  it.each([
-    [3, 1],
-    [0, 0],
-    [undefined, 0],
-  ])('日程が未定で外れた募集が %s 件のとき、その案内を %i 件出す', (undatedCount, shown) => {
-    setup({
-      ...result('最初の募集'),
-      ...(undatedCount === undefined ? {} : { undatedCount }),
-    });
-    expect(
-      screen.queryAllByText(/^日程が未定の募集3件は表示されていません$/),
-    ).toHaveLength(shown);
-  });
+  it(
+    '日程が未定で外れた募集があるときだけ、その件数を1つ出す',
+    { meta: { criteria: ['recruitments.list.undated-count'] } },
+    () => {
+      for (const [undatedCount, shown] of [
+        [3, 1],
+        [0, 0],
+        [undefined, 0],
+      ] as const) {
+        const { unmount } = setup({
+          ...result('最初の募集'),
+          ...(undatedCount === undefined ? {} : { undatedCount }),
+        });
+        expect(
+          screen.queryAllByText(/^日程が未定の募集\d+件は表示されていません$/),
+        ).toHaveLength(shown);
+        if (shown === 1)
+          expect(
+            screen.getByText('日程が未定の募集3件は表示されていません'),
+          ).toBeVisible();
+        unmount();
+      }
+    },
+  );
 
   it('もっと見るで次のページを読み込み、最後まで表示するとボタンを消す', async () => {
     const request = Promise.withResolvers<Response>();

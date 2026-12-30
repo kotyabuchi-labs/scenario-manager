@@ -58,7 +58,6 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
-import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
@@ -428,17 +427,18 @@ export const FeedbackModal = ({
           </>
         ) : null}
       </output>
-      {isNil(postedId) ? null : (
-        <LinkButton
-          href={`/feedback/${postedId}`}
+      {isEditMode || isNil(postedId) ? null : (
+        <Button
+          asChild
           size="md"
           variant="subtle"
           status="secondary"
           className={styles.postedLink}
-          onNavigate={handleClose}
         >
-          投稿を見る
-        </LinkButton>
+          <Link href={`/feedback/${postedId}`} onNavigate={handleClose}>
+            投稿を見る
+          </Link>
+        </Button>
       )}
       {!showStatus && (
         <form

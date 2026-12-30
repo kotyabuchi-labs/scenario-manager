@@ -51,16 +51,29 @@ it(
 
 const UNLISTED = '募集一覧に非表示・シナリオ未設定';
 
-it.each([
-  ['PUBLIC', true],
-  ['FOLLOWERS_ONLY', true],
-  ['LINK_ONLY', false],
-] as const)('公開範囲が %s でシナリオが未設定のとき、一覧に出ない札の有無は %s', (visibility, isShown) => {
-  render(<TestForm visibility={visibility} scenario={null} />);
-  expect(screen.queryAllByText(UNLISTED)).toHaveLength(isShown ? 1 : 0);
-});
+it(
+  'シナリオが未設定のとき、URLを知っている人だけの公開範囲を除いて、一覧に出ない札を出す',
+  { meta: { criteria: ['sessions.new.preview.unlisted'] } },
+  () => {
+    for (const [visibility, shown] of [
+      ['PUBLIC', 1],
+      ['FOLLOWERS_ONLY', 1],
+      ['LINK_ONLY', 0],
+    ] as const) {
+      const { unmount } = render(
+        <TestForm visibility={visibility} scenario={null} />,
+      );
+      expect(screen.queryAllByText(UNLISTED)).toHaveLength(shown);
+      unmount();
+    }
+  },
+);
 
-it('シナリオを設定すると、一覧に出ない札を消す', () => {
-  render(<TestForm visibility="PUBLIC" />);
-  expect(screen.queryByText(UNLISTED)).not.toBeInTheDocument();
-});
+it(
+  'シナリオを設定すると、一覧に出ない札を消す',
+  { meta: { criteria: ['sessions.new.preview.unlisted'] } },
+  () => {
+    render(<TestForm visibility="PUBLIC" />);
+    expect(screen.queryByText(UNLISTED)).not.toBeInTheDocument();
+  },
+);

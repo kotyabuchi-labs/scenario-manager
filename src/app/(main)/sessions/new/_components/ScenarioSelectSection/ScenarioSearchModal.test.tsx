@@ -156,36 +156,40 @@ describe('ScenarioSearchModal', () => {
       );
     });
 
-    it('検索語が空のときは新着のシナリオを並べ、検索すると見出しを消し、消すと新着に戻る', async () => {
-      mockSearchAction.mockResolvedValue({
-        success: true,
-        data: mockScenarios,
-      });
-      render(<ScenarioSearchModal {...defaultProps} />);
-      const heading = { name: '新着シナリオ' };
-      await act(async () => {
-        vi.advanceTimersByTime(500);
-      });
-      expect(screen.getByRole('heading', heading)).toBeVisible();
+    it(
+      '検索語が空のときは新着のシナリオを並べ、検索すると見出しを消し、消すと新着に戻る',
+      { meta: { criteria: ['sessions.new.scenario.latest'] } },
+      async () => {
+        mockSearchAction.mockResolvedValue({
+          success: true,
+          data: mockScenarios,
+        });
+        render(<ScenarioSearchModal {...defaultProps} />);
+        const heading = { name: '新着シナリオ' };
+        await act(async () => {
+          vi.advanceTimersByTime(500);
+        });
+        expect(screen.getByRole('heading', heading)).toBeVisible();
 
-      const input = screen.getByLabelText('シナリオ名で検索');
-      fireEvent.change(input, { target: { value: 'テスト' } });
-      expect(screen.queryByRole('heading', heading)).not.toBeInTheDocument();
-      await act(async () => {
-        vi.advanceTimersByTime(500);
-      });
+        const input = screen.getByLabelText('シナリオ名で検索');
+        fireEvent.change(input, { target: { value: 'テスト' } });
+        expect(screen.queryByRole('heading', heading)).not.toBeInTheDocument();
+        await act(async () => {
+          vi.advanceTimersByTime(500);
+        });
 
-      mockSearchAction.mockClear();
-      fireEvent.change(input, { target: { value: '' } });
-      await act(async () => {
-        vi.advanceTimersByTime(500);
-      });
-      expect(mockSearchAction).toHaveBeenCalledOnce();
-      expect(mockSearchAction).not.toHaveBeenCalledWith(
-        expect.objectContaining({ scenarioName: expect.anything() }),
-      );
-      expect(screen.getByRole('heading', heading)).toBeVisible();
-    });
+        mockSearchAction.mockClear();
+        fireEvent.change(input, { target: { value: '' } });
+        await act(async () => {
+          vi.advanceTimersByTime(500);
+        });
+        expect(mockSearchAction).toHaveBeenCalledOnce();
+        expect(mockSearchAction).not.toHaveBeenCalledWith(
+          expect.objectContaining({ scenarioName: expect.anything() }),
+        );
+        expect(screen.getByRole('heading', heading)).toBeVisible();
+      },
+    );
 
     it.each([
       ['シナリオIDまたは詳細URLで検索', '01HTESTSCENARIO001AAAA'],
