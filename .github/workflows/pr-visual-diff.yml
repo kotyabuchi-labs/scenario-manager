@@ -41,13 +41,13 @@ jobs:
       skip: ${{ steps.decide.outputs.skip }}
       base_sha: ${{ steps.base.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
       # skipCheck.ts を型を外して直接動かすため Node 24 が要る。.github/actions/setup と版をそろえる
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24.12.0'
       - name: 比較元（取り込み先との分岐点）
@@ -56,7 +56,7 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: echo "sha=$(git merge-base "origin/${BASE_REF}" HEAD)" >> "$GITHUB_OUTPUT"
       - name: 前回の状態を戻す
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.STATE_DIR }}
           key: visual-diff-state-${{ github.event.pull_request.number }}-none
@@ -82,7 +82,7 @@ jobs:
     env:
       BASE_SHA: ${{ needs.plan.outputs.base_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
@@ -92,7 +92,7 @@ jobs:
         run: git -c core.quotepath=off diff --name-only "${BASE_SHA}" HEAD > "${RUNNER_TEMP}/changed-files.txt"
       - name: Playwright のブラウザーのキャッシュ
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -104,7 +104,7 @@ jobs:
         run: pnpm exec storybook build --test --stats-json "${RUNNER_TEMP}/sb-head" -o "${RUNNER_TEMP}/sb-head" --quiet
       - name: 比較元の Storybook のキャッシュを戻す
         id: base-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.SB_BASE }}
           key: visual-diff-sb-base-${{ needs.plan.outputs.base_sha }}
@@ -118,12 +118,12 @@ jobs:
           pnpm prepare
           pnpm exec storybook build --test -o "${out}" --quiet
       - if: ${{ steps.base-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.SB_BASE }}
           key: visual-diff-sb-base-${{ needs.plan.outputs.base_sha }}
       - name: 前回までの撮影を戻す
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.SHOTS_IN }}
           key: visual-diff-shots-${{ github.event.pull_request.number }}-none
@@ -166,11 +166,11 @@ jobs:
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: この実行で使った撮影を保存する
         if: ${{ steps.shots.outputs.ready == 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.SHOTS_IN }}
           key: visual-diff-shots-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: visual-diff-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/visual-diff/
@@ -187,7 +187,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: visual-diff-${{ github.run_id }}-${{ github.run_attempt }}
           path: visual-diff
@@ -228,7 +228,7 @@ jobs:
           mkdir -p "${STATE_DIR}"
           cp visual-diff/state.json "${STATE_DIR}/state.json"
       - if: ${{ steps.publish.outputs.done == 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.STATE_DIR }}
           key: visual-diff-state-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
