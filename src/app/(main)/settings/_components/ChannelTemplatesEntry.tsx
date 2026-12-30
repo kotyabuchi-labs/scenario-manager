@@ -38,8 +38,10 @@ export const ChannelTemplatesEntry = ({
       </h2>
       {isNil(templateCount) ? null : (
         <Badge size="sm" variant="subtle">
-          <span className={styles.wideText}>自分のテンプレート </span>
-          {templateCount}件
+          <span>
+            <span className={styles.wideText}>自分のテンプレート </span>
+            {templateCount}件
+          </span>
         </Badge>
       )}
       <div className={styles.channelTemplates_link}>

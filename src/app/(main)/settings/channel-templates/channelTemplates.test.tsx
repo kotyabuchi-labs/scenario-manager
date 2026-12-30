@@ -290,7 +290,9 @@ describe('入口と一覧', () => {
       expect(
         entry.getByRole('link', { name: 'テンプレートを編集' }),
       ).toHaveAttribute('href', PATH);
-      expect(entry.getByText('自分のテンプレート 2件')).toBeVisible();
+      expect(entry.getByText('2件')).toHaveTextContent(
+        '自分のテンプレート 2件',
+      );
       cleanup();
 
       render(<ChannelTemplatesEntry templateCount={null} />);
