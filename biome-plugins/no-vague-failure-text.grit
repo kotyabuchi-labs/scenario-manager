@@ -1,0 +1,18 @@
+language js
+
+// 失敗を「〜に失敗しました」「エラーが発生しました」で書いた文を検出する（#388）。
+// 見るのは文字列・JSX の文・テンプレートリテラル。ログ（logger.error`…` などのタグ付きテンプレート）は対象外。
+// テストは、置き換える前の文や任意の文を使うことがあるので対象外（biome.json の overrides）。
+or {
+  JsStringLiteralExpression(),
+  JsxString(),
+  JsxText(),
+  JsTemplateChunkElement() as $chunk where {
+    $chunk <: within JsTemplateExpression() as $template where {
+      $template <: r"(?s)^`.*"
+    }
+  }
+} as $text where {
+  $text <: r"(?s).*(?:失敗しました|エラーが発生しました).*",
+  register_diagnostic(span=$text, message="失敗の文は「（対象）を（操作）できませんでした」と書いてください（例: 「リンクを保存できませんでした」）。離れた場所に出るお知らせでも何の話かが伝わり、画面ごとに言い方が変わらないようにするためです。利用者が直せるときは「。時間をおいてもう一度お試しください」のように、次にすることを続けます。ログは対象外なので、logger.error`…` にそのまま書けます", severity="error")
+}
