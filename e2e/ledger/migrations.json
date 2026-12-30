@@ -3595,6 +3595,26 @@
       "base": "2df1523da3bf98088069ea4974626a04d0893b4c",
       "policy": [
         {
+          "deltaId": "3c73c874fb276b3f2280be6399370a59dfa9b083e8cd02873596a174a9edfc25",
+          "reason": "利用者のページを /users/@ユーザーID で開けるようにしたので、期待する結果に、ユーザーIDの URL・内部の ID の URL・ユーザーIDを変えたあとの古い URL を書き足した。これまでの条件は残している。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "b9793ce693d6b7b9778dcad7042ff0f3607dbba84ba2f41ff501e4f6d52f716f",
+          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ Story で、リンク先が新しい形になっていることを確かめる。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "fc597d31ac464fc31986af5ac1755b3067a217c4b58e1e6cb4a248af9bc41778",
+          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ画面で、リンク先が新しい形になっていることを確かめる。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        }
+      ]
+    },
+    {
+      "base": "960109fdff9acacd75da4ae87856aa5f88010873",
+      "policy": [
+        {
           "deltaId": "04a2efb942417f756f51bebc4b619ec38efe1a8ac2051d10a1690ac90fa18da3",
           "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
           "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3193d229250340646df890e4ff24a42e418bba052399a3d32b37b13feb68530a"
@@ -3733,11 +3753,6 @@
           "deltaId": "3b8b21fb3fb442eb224c653dc25f778822e914c786157b53a0810f61d145f872",
           "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
           "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-keyboard"
-        },
-        {
-          "deltaId": "3c73c874fb276b3f2280be6399370a59dfa9b083e8cd02873596a174a9edfc25",
-          "reason": "利用者のページを /users/@ユーザーID で開けるようにしたので、期待する結果に、ユーザーIDの URL・内部の ID の URL・ユーザーIDを変えたあとの古い URL を書き足した。これまでの条件は残している。",
-          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
         },
         {
           "deltaId": "3f2c682e3dd288cd7ab14e6aa1d19379ab0f67c034f41efda0393d09c016a6b8",
@@ -4030,11 +4045,6 @@
           "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:30feaca2bc6a420d5f3bcee76b115d0d5a1e2fc7ac3e1eca25ffbd4b09661709"
         },
         {
-          "deltaId": "b9793ce693d6b7b9778dcad7042ff0f3607dbba84ba2f41ff501e4f6d52f716f",
-          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ Story で、リンク先が新しい形になっていることを確かめる。",
-          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
-        },
-        {
           "deltaId": "b9b03e48dadbdb8e0ae66aa1a720037cbedb2e24cc8fc27fa4f913125cd9a85d",
           "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
           "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:2e358fe3ffa0deb513793d08cec7e1ab8d39ea112f77581fab660bfb78fdd2c1"
@@ -4168,11 +4178,6 @@
           "deltaId": "fa4b44d9580b815c557b64c47c27b9d2610669c28c91239e9e070319fbd48437",
           "reason": "アプリ設定を分けたので、同じ約束を settings.a11y.dm-switch に移した。確かめるテストも移し、約束は弱めていない",
           "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
-        },
-        {
-          "deltaId": "fc597d31ac464fc31986af5ac1755b3067a217c4b58e1e6cb4a248af9bc41778",
-          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ画面で、リンク先が新しい形になっていることを確かめる。",
-          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
         },
         {
           "deltaId": "fc6e1e68665db6a793b1b032057b3bdd2ec942b6d18528bf199e2a9ca46ac608",
