@@ -109,6 +109,53 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-app-settings-dm-kinds",
+        "title": "DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

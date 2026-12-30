@@ -6,6 +6,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getDiscordDmOptOuts } from './adapter';
 import { countOwnChannelTemplates } from './channel-templates/adapter';
 import ErrorPage from './error';
 import SettingsPage, { metadata } from './page';
@@ -31,7 +32,11 @@ vi.mock('@/context', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('@/db/currentUser');
-vi.mock('./actions', () => ({ updateDiscordDmPreference: vi.fn() }));
+vi.mock('./actions', () => ({
+  updateDiscordDmPreference: vi.fn(),
+  updateDiscordDmKind: vi.fn(),
+}));
+vi.mock('./adapter', () => ({ getDiscordDmOptOuts: vi.fn() }));
 vi.mock('./channel-templates/adapter', () => ({
   countOwnChannelTemplates: vi.fn(),
 }));
@@ -63,8 +68,8 @@ type OpenOptions = {
   isLoggedIn?: boolean;
   metadata?: Record<string, unknown>;
   user?: Partial<UserRow>;
-  /** 失敗させる問い合わせ（認証サーバー・自分の行・テンプレートの数） */
-  failing?: 'auth' | 'user' | 'templates';
+  /** 失敗させる問い合わせ（認証サーバー・自分の行・受け取らない種類・テンプレートの数） */
+  failing?: 'auth' | 'user' | 'optOuts' | 'templates';
 };
 
 const openPage = async ({
@@ -96,6 +101,9 @@ const openPage = async ({
   );
   vi.mocked(countOwnChannelTemplates).mockResolvedValue(
     failing === 'templates' ? err(new Error('timeout')) : ok(2),
+  );
+  vi.mocked(getDiscordDmOptOuts).mockResolvedValue(
+    failing === 'optOuts' ? err(new Error('statement timeout')) : ok([]),
   );
   const loadRoute = async (): Promise<ReactNode> => (
     <AuthPromptProvider>
@@ -145,7 +153,7 @@ describe('アプリ設定を開く', () => {
       },
     },
     () =>
-      forEachCase(['auth', 'user'] as const, async (failing) => {
+      forEachCase(['auth', 'user', 'optOuts'] as const, async (failing) => {
         await openPage({ failing });
 
         expect(screen.getByRole('alert')).toHaveTextContent(

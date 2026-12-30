@@ -59,7 +59,8 @@
 - 利用者の公開情報と最終ログインの表示（[requirements-users.md](requirements-users.md)）
 - 画面を開くときや操作のときに利用者を確認できない場合（ログインの切れ・未登録・障害）の扱い（[requirements-auth-viewer.md](requirements-auth-viewer.md)）
 - アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
-- Discord Botの通知の配送、再送、通知の種類ごとの受信・届け先設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
+- DM通知の種類ごとの受信設定（[requirements-settings.md](requirements-settings.md) の 5.3）
+- Discord Botの通知の配送、再送、届け先のサーバーの設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
 - Discord以外のログイン方法（requirements-v1.md の将来機能）
 
 ## 4. 利用者の流れ

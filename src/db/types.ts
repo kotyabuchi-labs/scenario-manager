@@ -518,6 +518,35 @@ export type Database = {
           },
         ];
       };
+      notification_opt_outs: {
+        Row: {
+          channel: Database['public']['Enums']['notification_channel'];
+          created_at: string;
+          kind: Database['public']['Enums']['notification_opt_out_kind'];
+          user_id: string;
+        };
+        Insert: {
+          channel: Database['public']['Enums']['notification_channel'];
+          created_at?: string;
+          kind: Database['public']['Enums']['notification_opt_out_kind'];
+          user_id: string;
+        };
+        Update: {
+          channel?: Database['public']['Enums']['notification_channel'];
+          created_at?: string;
+          kind?: Database['public']['Enums']['notification_opt_out_kind'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_opt_outs_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       notifications: {
         Row: {
           actor_id: string | null;
@@ -1614,6 +1643,12 @@ export type Database = {
         | 'WONT_FIX'
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
+      notification_channel: 'DISCORD_DM';
+      notification_opt_out_kind:
+        | 'SESSION_DAY_BEFORE'
+        | 'SESSION_HOUR_BEFORE'
+        | 'SCHEDULE_NOT_SUBMITTED'
+        | 'DATE_NOT_CONFIRMED';
       notification_type:
         | 'SESSION_INVITED'
         | 'APPLICATION_RECEIVED'
@@ -1789,6 +1824,13 @@ export const Constants = {
         'DUPLICATE',
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
+      notification_channel: ['DISCORD_DM'],
+      notification_opt_out_kind: [
+        'SESSION_DAY_BEFORE',
+        'SESSION_HOUR_BEFORE',
+        'SCHEDULE_NOT_SUBMITTED',
+        'DATE_NOT_CONFIRMED',
+      ],
       notification_type: [
         'SESSION_INVITED',
         'APPLICATION_RECEIVED',

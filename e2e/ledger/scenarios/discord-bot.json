@@ -126,6 +126,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["auth.dm.delivery-opt-in", "auth.dm.no-implicit-consent"]
+      },
+      {
+        "caseId": "discord-dm-kind-opt-out",
+        "title": "前日の知らせだけをオフにした人には、前日の DM を送らず、1時間前の DM は送る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.dm.kind-delivery"]
       }
     ]
   }
