@@ -51,14 +51,14 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.auth.outputs.ready == 'true'
         with:
           sparse-checkout: .github/scripts/issue-pipeline
           persist-credentials: false
       - id: pick
         if: steps.auth.outputs.ready == 'true'
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           REQUESTED_ISSUE: ${{ inputs.issue_number }}
         with:
@@ -86,12 +86,12 @@ jobs:
       MODEL: ${{ vars.CLAUDE_ISSUE_MODEL || 'claude-opus-5-5' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: 状態ラベルを「調査中」「作業中」にする
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const { LABELS, STATE_LABELS } = require('./.github/scripts/issue-pipeline/labels.cjs')
@@ -104,7 +104,7 @@ jobs:
             await github.rest.issues.setLabels({ ...context.repo, issue_number: issueNumber, labels: [...keep, next] })
 
       - name: Claude に渡す issue の内容を書き出す
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const build = require('./.github/scripts/issue-pipeline/context.cjs')
@@ -294,7 +294,7 @@ jobs:
 
       - name: 結果を issue に反映する
         if: always()
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RAW_OUTPUT: ${{ steps.investigate.outputs.structured_output || steps.implement.outputs.structured_output }}
         with:

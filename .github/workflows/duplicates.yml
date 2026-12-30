@@ -16,11 +16,11 @@ jobs:
       # バージョンを固定し、キャッシュのキーにも入れる（v1 のままだと最初に入れた版が使われ続ける）
       SIMILARITY_TS_VERSION: 0.5.0
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Cache similarity-ts binary
         id: cache-bin
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cargo/bin/similarity-ts
           key: ${{ runner.os }}-similarity-ts-${{ env.SIMILARITY_TS_VERSION }}
@@ -61,7 +61,7 @@ jobs:
 
       - name: Post or update PR comment
         if: steps.similarity.outputs.status == 'ok' && steps.similarity.outputs.count != '0'
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const marker = '<!-- similarity-ts-report -->';
@@ -104,7 +104,7 @@ jobs:
             echo "### 重複コード: 検出なし" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: similarity-report
