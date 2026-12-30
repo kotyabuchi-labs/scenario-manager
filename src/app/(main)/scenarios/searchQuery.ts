@@ -100,7 +100,20 @@ type SearchQueryHighlight = {
   isExcluded: boolean;
 };
 
-const normalizeName = (name: string) => name.normalize('NFKC').toLowerCase();
+/** ひらがなと、同じ読みのカタカナの文字コードの差 */
+const KATAKANA_OFFSET = 0x60;
+
+/**
+ * 比べる名前の表記（全角と半角、大文字と小文字、ひらがなとカタカナ）をそろえる。
+ * シナリオ名と作者は DB の関数 normalize_search_text が同じ規則でそろえるので、片方を変えたら、もう片方も変える
+ */
+const normalizeName = (name: string) =>
+  name
+    .normalize('NFKC')
+    .toLowerCase()
+    .replaceAll(/[ぁ-ゖゝゞ]/g, (character) =>
+      String.fromCharCode(character.charCodeAt(0) + KATAKANA_OFFSET),
+    );
 
 /** 引用符の外にある区切りだけで分割し、元の文字列上の位置を返す。 */
 const splitUnquotedRanges = (
@@ -319,6 +332,7 @@ const serializeQuery = (query: string, excludedTerms: string[]): string => {
     .join(OUTPUT_SEPARATOR);
 };
 
+/** 名前から項目を引く表。名前そのものと、表記をそろえた名前の両方で引ける。 */
 const buildNameMap = <T extends { name: string }>(
   items: T[],
 ): Map<string, T> => {
@@ -327,8 +341,16 @@ const buildNameMap = <T extends { name: string }>(
     const normalized = normalizeName(item.name);
     if (!result.has(normalized)) result.set(normalized, item);
   }
+  // 表記の違いだけの名前が複数あるときに、同じ名前の項目を引けるよう、あとから上書きする
+  for (const item of items) result.set(item.name, item);
   return result;
 };
+
+/** 書かれた名前の項目を探す。同じ名前を優先し、無ければ表記の違いだけのものを返す。 */
+const findByName = <T>(
+  items: ReadonlyMap<string, T>,
+  name: string,
+): T | undefined => items.get(name) ?? items.get(normalizeName(name));
 
 const formatRange = ({ min, max }: NumericRange): string => {
   if (isNotNil(min) && min === max) return min.toString();
@@ -394,7 +416,7 @@ export const parseSearchQuery = (
 
     if (key === SEARCH_KEYS.tags) {
       for (const name of parseList(rawValue)) {
-        const tag = tagByName.get(normalizeName(name));
+        const tag = findByName(tagByName, name);
         if (isNotNil(tag)) {
           selectedTags.set(tag.tagId, isExcluded);
         } else {
@@ -409,7 +431,7 @@ export const parseSearchQuery = (
 
     if (key === SEARCH_KEYS.system) {
       for (const name of parseList(rawValue)) {
-        const system = systemByName.get(normalizeName(name));
+        const system = findByName(systemByName, name);
         if (isNotNil(system)) {
           selectedSystems.set(system.systemId, isExcluded);
         } else {
@@ -626,11 +648,10 @@ const getNameCompletions = (
   names: readonly { name: string; description?: string }[],
   prefix: string,
   isAtEnd: boolean,
-  selectedNames: Iterable<string> = [],
+  selectedNames: ReadonlySet<string> = new Set(),
 ): SearchCompletionItem[] => {
   const startsWith: SearchCompletionItem[] = [];
   const includes: SearchCompletionItem[] = [];
-  const seen = new Set(selectedNames);
   const shouldHideExact = isAtEnd && prefix !== '';
 
   for (const { name, description } of names) {
@@ -638,10 +659,9 @@ const getNameCompletions = (
     // 書き終えた名前そのものは候補から外すが、それを含む長い名前（Cthulhu → Cthulhu神話）は残す
     if (shouldHideExact && normalized === prefix) continue;
     const offset = normalized.indexOf(prefix);
-    if (offset < 0 || seen.has(normalized)) continue;
+    if (offset < 0 || selectedNames.has(name)) continue;
     const matches = offset === 0 ? startsWith : includes;
     if (matches.length === MAX_NAME_COMPLETIONS) continue;
-    seen.add(normalized);
     matches.push({
       label: name,
       insertText: quoteValue(name),
@@ -720,13 +740,16 @@ export const getSearchCompletions = (
   const prefix = normalizeName(
     decodeQuotedValue(value.slice(itemStart, valueCaret)),
   );
+  const names: { name: string }[] = isTag ? tags : systems;
+  const namesByName = buildNameMap(names);
+  // 書かれた名前が指す項目だけを外す。表記の違いだけの別の項目は候補に残す
   const selectedNames = new Set(
     ranges
       .filter((range) => range !== itemRange)
-      .map((range) => normalizeName(decodeQuotedValue(value.slice(...range)))),
+      .map((range) => decodeQuotedValue(value.slice(...range)))
+      .map((name) => findByName(namesByName, name)?.name)
+      .filter(isNotNil),
   );
-
-  const names = isTag ? tags : systems;
   const isAtItemEnd = valueCaret === itemEnd;
   return {
     kind: isTag ? 'tag' : 'system',
@@ -785,10 +808,11 @@ export const getSearchQueryHighlights = (
     const valueStart = start + syntax.valueStart;
     const value = text.slice(valueStart, end);
     const { key } = syntax;
-    const names = key === SEARCH_KEYS.tags ? tagsByName : systemsByName;
+    const names: ReadonlyMap<string, { name: string }> =
+      key === SEARCH_KEYS.tags ? tagsByName : systemsByName;
     const isUnmatched =
       (key === SEARCH_KEYS.tags || key === SEARCH_KEYS.system) &&
-      parseList(value).some((name) => !names.has(normalizeName(name)));
+      parseList(value).some((name) => isNil(findByName(names, name)));
 
     if (value !== '') {
       if (

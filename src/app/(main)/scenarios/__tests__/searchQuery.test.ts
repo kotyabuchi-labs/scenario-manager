@@ -157,6 +157,56 @@ describe('検索構文を条件へ変換する', () => {
       expect(result).toEqual(createParams({ systems: ['coc7'], tags: ['sf'] }));
     });
 
+    it('名前のひらがなとカタカナを区別しない', () => {
+      const result = parseSearchQuery(
+        'systems:そーど・わーるど２.５ tags:ほらー,ﾐｽﾃﾘｰ',
+        options,
+      );
+
+      expect(result).toEqual(
+        createParams({ systems: ['sw25'], tags: ['horror', 'mystery'] }),
+      );
+    });
+
+    it('ひらがなとカタカナの違いだけの指定を、同じ条件として後の指定だけを残す', () => {
+      const result = parseSearchQuery(
+        'author:やまだ -author:ヤマダ 霧のとう -霧のトウ',
+        options,
+      );
+
+      expect(result).toEqual(
+        createParams({ notAuthor: ['ヤマダ'], notQ: ['霧のトウ'] }),
+      );
+    });
+
+    it(
+      '表記の違いだけの名前が複数あるときは、書いた文字と同じ名前を選ぶ',
+      { meta: { criteria: ['scenarios.browse.keyword.exact-name-first'] } },
+      () => {
+        const similar = {
+          systems: [
+            { systemId: 'katakana-system', name: 'エモクロア' },
+            { systemId: 'hiragana-system', name: 'えもくろあ' },
+          ],
+          tags: [
+            { tagId: 'hiragana', name: 'ほらー' },
+            { tagId: 'katakana', name: 'ホラー' },
+          ],
+        };
+
+        expect(
+          parseSearchQuery('tags:ホラー system:えもくろあ', similar),
+        ).toEqual(
+          createParams({ tags: ['katakana'], systems: ['hiragana-system'] }),
+        );
+        expect(
+          parseSearchQuery('tags:ほらー system:エモクロア', similar),
+        ).toEqual(
+          createParams({ tags: ['hiragana'], systems: ['katakana-system'] }),
+        );
+      },
+    );
+
     it('全角空白も条件の区切りとして扱う', () => {
       const result = parseSearchQuery(
         'author:山田　tags:ホラー　狂気山脈',

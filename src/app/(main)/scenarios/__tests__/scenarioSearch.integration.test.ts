@@ -189,6 +189,70 @@ describe.sequential('シナリオ検索 API の結果', () => {
   );
 
   test(
+    'かなとカナ、全角と半角の違いを区別せずに、シナリオ名・作者・タグ・システムを探す',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-search-normalized',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      const seeds: ScenarioSeed[] = [
+        { name: 'クトゥルフの呼び声', author: 'やまだ', tags: ['ホラー'] },
+        { name: 'くとぅるふ日和', author: 'ﾔﾏﾀﾞ', system: 'b' },
+        { name: 'CoC 入門', author: 'ＳＡＴＯ', system: 'c' },
+        { name: 'ＣｏＣ７版の館' },
+        { name: '１００％の館' },
+      ];
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'anonymous' }],
+        seeds,
+        async (fixture, evidence) => {
+          const find = (text: string) =>
+            searchByText(fixture, 'anonymous', text);
+          const cthulhu = ['クトゥルフの呼び声', 'くとぅるふ日和'];
+          for (const text of ['くとぅるふ', 'クトゥルフ', 'ｸﾄｩﾙﾌ'])
+            expectFound(await find(text), cthulhu);
+          for (const text of ['ＣｏＣ', 'CoC', 'ｃｏｃ'])
+            expectFound(await find(text), ['CoC 入門', 'ＣｏＣ７版の館']);
+          // 語ごとに分けても、語の順番によらずそろえて比べる。
+          expectFound(await find('館　COC7'), ['ＣｏＣ７版の館']);
+          // 全角の記号も、何にでも当たる文字ではなくその文字として探す。
+          expectFound(await find('％'), ['１００％の館']);
+          expectFound(await find('100%'), ['１００％の館']);
+          expectFound(await find('-くとぅるふ -100'), [
+            'CoC 入門',
+            'ＣｏＣ７版の館',
+          ]);
+
+          for (const text of ['author:ヤマダ', 'author:やまだ', 'author:ﾔﾏﾀﾞ'])
+            expectFound(await find(text), cthulhu);
+          expectFound(await find('author:sato'), ['CoC 入門']);
+          expectFound(await find('-author:ヤマダ -author:sato'), [
+            'ＣｏＣ７版の館',
+            '１００％の館',
+          ]);
+
+          const horror = fixture.search
+            .tag('ホラー')
+            .name.replace('ホラー', 'ほらー');
+          expectFound(await find(`tags:${horror}`), ['クトゥルフの呼び声']);
+          const systemB = SEARCH_SYSTEMS.b.name.replace(
+            'テストシステム',
+            'てすとｼｽﾃﾑ',
+          );
+          expectFound(await find(`system:${systemB}`), ['くとぅるふ日和']);
+          completeIntegrationCheck(evidence, SEARCH, 'response');
+        },
+      );
+    },
+  );
+
+  test(
     'システムはどれか、タグはすべてに当てはまるものに絞り、除いたタグを持つものは外す',
     {
       meta: {

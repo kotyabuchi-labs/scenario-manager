@@ -35,7 +35,6 @@ import type { SearchParams } from '../interface';
  *
  * 対応要件:
  * - 5.11 エッジケース: null値のシナリオは常に含める
- * - 5.12 日本語検索の正規化
  */
 describe('searchScenarios', () => {
   // テストデータのID
@@ -938,71 +937,6 @@ describe('searchScenarios', () => {
           '片方null人数シナリオ',
         );
       }
-    });
-  });
-
-  describe('5.12 日本語検索の正規化', () => {
-    it('T-JP-1: ひらがなでカタカナのシナリオ名を検索できる', async () => {
-      // 「くとぅるふ」で「クトゥルフ」がヒットする
-      const result = await searchScenarios({ scenarioName: 'くとぅるふ' });
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        // カタカナのシナリオ名もヒットすること
-        for (const scenario of result.data.scenarios) {
-          // ひらがな or カタカナで「くとぅるふ/クトゥルフ」を含む
-          const nameNormalized = scenario.name
-            .replace(/[ァ-ヶ]/g, (c) =>
-              String.fromCharCode(c.charCodeAt(0) - 0x60),
-            )
-            .toLowerCase();
-          expect(nameNormalized).toContain('くとぅるふ');
-        }
-      }
-    });
-
-    it('T-JP-2: カタカナでひらがなのシナリオ名を検索できる', async () => {
-      // 「クトゥルフ」で「くとぅるふ」がヒットする
-      const result = await searchScenarios({ scenarioName: 'クトゥルフ' });
-
-      expect(result.success).toBe(true);
-      // 逆方向も同様に動作すること
-    });
-
-    it('T-JP-3: 全角英数で半角英数のシナリオ名を検索できる', async () => {
-      // TODO: 全角⇔半角正規化はDB側未実装のため、クエリ成功のみ検証
-      const resultFullwidth = await searchScenarios({ scenarioName: 'ＣｏＣ' });
-      const resultHalfwidth = await searchScenarios({ scenarioName: 'CoC' });
-
-      expect(resultFullwidth.success).toBe(true);
-      expect(resultHalfwidth.success).toBe(true);
-
-      // 正規化未実装のため件数一致は検証しない
-      // 将来的にDB側でunaccent等の正規化を導入後に有効化する
-    });
-
-    it('T-JP-4: 半角カナで全角カナのシナリオ名を検索できる', async () => {
-      // TODO: 半角カナ⇔全角カナ正規化はDB側未実装のため、クエリ成功のみ検証
-      const resultHalfwidthKana = await searchScenarios({
-        scenarioName: 'ｸﾄｩﾙﾌ',
-      });
-      const resultFullwidthKana = await searchScenarios({
-        scenarioName: 'クトゥルフ',
-      });
-
-      expect(resultHalfwidthKana.success).toBe(true);
-      expect(resultFullwidthKana.success).toBe(true);
-
-      // 正規化未実装のため件数一致は検証しない
-      // 将来的にDB側でunaccent等の正規化を導入後に有効化する
-    });
-
-    it('T-JP-5: 混合パターンの検索', async () => {
-      // 「ＣｏＣ7版」で「CoC7版」「ＣｏＣ７版」などがヒットする
-      const result = await searchScenarios({ scenarioName: 'ＣｏＣ7版' });
-
-      expect(result.success).toBe(true);
-      // 全角/半角混在でも正しく検索できること
     });
   });
 });

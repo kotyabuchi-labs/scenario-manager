@@ -16,6 +16,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
 > = {
   'scenario-search-names': { anonymous: 'anonymous' },
   'scenario-search-words': { anonymous: 'anonymous' },
+  'scenario-search-normalized': { anonymous: 'anonymous' },
   'scenario-search-selections': { anonymous: 'anonymous' },
   'scenario-search-exclusions': { 'confirmed-player': 'confirmed-player' },
   'scenario-search-ranges': { anonymous: 'anonymous' },

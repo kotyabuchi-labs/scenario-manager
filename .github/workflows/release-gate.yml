@@ -23,12 +23,12 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # 今の main とのマージ結果を作るのに、分岐点までの履歴が要る
           fetch-depth: 0
       - name: 全件テストの証拠とマージ結果を確かめる
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const { checkRelease } = require('./.github/scripts/release/gate.cjs')
