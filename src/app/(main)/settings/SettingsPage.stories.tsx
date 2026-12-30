@@ -36,7 +36,10 @@ export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
 
 export const DmOn: Story = {
   name: 'DM通知オン',
-  args: { discordDmEnabled: true },
+  args: {
+    discordDmEnabled: true,
+    discordDmOptOuts: ['SESSION_HOUR_BEFORE'],
+  },
 };
 export const DmOnMobile: Story = {
   ...DmOn,

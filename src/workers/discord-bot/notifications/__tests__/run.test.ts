@@ -252,6 +252,7 @@ describe('runNotifications', () => {
           user_id: player,
           discord_account_id: '300000000000000002',
           discord_dm_enabled: true,
+          notification_opt_outs: [],
         },
       ]),
     );

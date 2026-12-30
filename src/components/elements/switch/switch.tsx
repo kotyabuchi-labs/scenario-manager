@@ -25,6 +25,9 @@ export type SwitchProps = {
    */
   disabled?: boolean;
 
+  /** 押せる位置（フォーカス）を保ったまま、切り替えだけを止める */
+  readOnly?: boolean;
+
   /**
    * ラベルテキスト
    */
@@ -82,6 +85,7 @@ export const Switch = ({
   defaultChecked,
   onCheckedChange,
   disabled,
+  readOnly,
   children,
   name,
   className,
@@ -97,6 +101,7 @@ export const Switch = ({
       defaultChecked={defaultChecked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
+      readOnly={readOnly}
       name={name}
       {...(inputId ? { ids: { hiddenInput: inputId } } : {})}
       className={`${styles.switchRoot} ${className ?? ''}`}

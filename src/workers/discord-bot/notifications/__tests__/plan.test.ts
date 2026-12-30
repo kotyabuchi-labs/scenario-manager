@@ -8,6 +8,7 @@ import {
 
 import type {
   AvailabilityRow,
+  DmKind,
   GuildRow,
   ParticipantRow,
   ScenarioRow,
@@ -58,24 +59,48 @@ const dmUser = (userId: string, discordAccountId: string): UserRow => ({
   user_id: userId,
   discord_account_id: discordAccountId,
   discord_dm_enabled: true,
+  notification_opt_outs: [],
 });
 
 const users: UserRow[] = [
-  { user_id: 'u-gm', discord_account_id: 'd-gm', discord_dm_enabled: true },
-  { user_id: 'u-pl1', discord_account_id: 'd-pl1', discord_dm_enabled: true },
-  { user_id: 'u-pl2', discord_account_id: 'd-pl2', discord_dm_enabled: true },
+  {
+    user_id: 'u-gm',
+    discord_account_id: 'd-gm',
+    discord_dm_enabled: true,
+    notification_opt_outs: [],
+  },
+  {
+    user_id: 'u-pl1',
+    discord_account_id: 'd-pl1',
+    discord_dm_enabled: true,
+    notification_opt_outs: [],
+  },
+  {
+    user_id: 'u-pl2',
+    discord_account_id: 'd-pl2',
+    discord_dm_enabled: true,
+    notification_opt_outs: [],
+  },
   {
     user_id: 'u-nodiscord',
     discord_account_id: null,
     discord_dm_enabled: true,
+    notification_opt_outs: [],
   },
   // Discord 連携済みだが DM 通知に同意していない人
   {
     user_id: 'u-optout',
     discord_account_id: 'd-optout',
     discord_dm_enabled: false,
+    notification_opt_outs: [],
   },
 ];
+
+/** DM は受け取るが、1つの種類だけを受け取らない人 */
+const optedOut = (userId: string, kind: DmKind): UserRow => ({
+  ...dmUser(userId, `d-${userId}`),
+  notification_opt_outs: [{ kind }],
+});
 
 describe('planNewScenarioNotifications', () => {
   it('通知先を設定したサーバーへ新着シナリオを投稿する', () => {
@@ -185,6 +210,37 @@ describe('planUpcomingSessionNotifications', () => {
     },
   );
 
+  it(
+    '開始の知らせを前日と1時間前のどちらかだけオフにした人には、もう片方だけを送り、ほかの人には両方を送る',
+    { meta: { criteria: ['settings.dm.kind-delivery'] } },
+    () => {
+      const recipientsWithout = (kind: DmKind, startAt: string) =>
+        planUpcomingSessionNotifications({
+          ...base,
+          participants: [member('u-pl1'), member('u-pl2')],
+          users: [optedOut('u-pl1', kind), dmUser('u-pl2', 'd-pl2')],
+          blocks: [block(startAt)],
+        }).map(({ key }) => key);
+      const DAY = '2026-12-19T11:00:00Z';
+      const HOUR = '2026-12-19T01:30:00Z';
+
+      expect(recipientsWithout('SESSION_DAY_BEFORE', DAY)).toEqual([
+        'session_upcoming:b1:day:u-pl2',
+      ]);
+      expect(recipientsWithout('SESSION_DAY_BEFORE', HOUR)).toEqual([
+        'session_upcoming:b1:hour:u-pl1',
+        'session_upcoming:b1:hour:u-pl2',
+      ]);
+      expect(recipientsWithout('SESSION_HOUR_BEFORE', DAY)).toEqual([
+        'session_upcoming:b1:day:u-pl1',
+        'session_upcoming:b1:day:u-pl2',
+      ]);
+      expect(recipientsWithout('SESSION_HOUR_BEFORE', HOUR)).toEqual([
+        'session_upcoming:b1:hour:u-pl2',
+      ]);
+    },
+  );
+
   it('開始済み・24時間より先・中止・日程未確定は通知しない', () => {
     expect(
       planUpcomingSessionNotifications({
@@ -262,6 +318,32 @@ describe('planScheduleReminders', () => {
         );
       // 20時台のほかの時刻には送らない
       expect(remind(new Date(at20Jst.getTime() - 60 * 60 * 1000))).toEqual([]);
+    },
+  );
+
+  it(
+    '提出の催促だけ・日程の確定待ちだけをオフにした人には、その種類だけを送らない',
+    { meta: { criteria: ['settings.dm.kind-delivery'] } },
+    () => {
+      const keysWithout = (kind: DmKind) =>
+        planScheduleReminders({
+          now: at20Jst,
+          sessions: [adjusting],
+          participants: [
+            ...participants,
+            member('u-spectator', { participant_type: 'SPECTATOR' }),
+          ],
+          availabilities: participants.map((p) => submitted(p.user_id)),
+          users: [optedOut('u-gm', kind), optedOut('u-spectator', kind)],
+          appBaseUrl: APP,
+        }).map(({ key }) => key);
+
+      expect(keysWithout('SCHEDULE_NOT_SUBMITTED')).toEqual([
+        'confirm_reminder:gs1:u-gm:2026-12-09',
+      ]);
+      expect(keysWithout('DATE_NOT_CONFIRMED')).toEqual([
+        'availability_reminder:gs1:u-spectator:2026-12-09',
+      ]);
     },
   );
 

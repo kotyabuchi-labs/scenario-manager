@@ -875,6 +875,22 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
+  'settings-dm-kind-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
   // プロフィールの更新と初回の登録。登録の case は利用者の行を消し、終わりに戻す
   'profile-update-persists': {
     operators: { 'creator-only': 'creator-only' },
@@ -938,6 +954,10 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   'discord-dm-opt-in': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-dm-kind-opt-out': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

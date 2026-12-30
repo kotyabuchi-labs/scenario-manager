@@ -11,3 +11,10 @@ export const updateDiscordDmPreference = fn<
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const updateDiscordDmKind = fn<typeof Actions.updateDiscordDmKind>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);

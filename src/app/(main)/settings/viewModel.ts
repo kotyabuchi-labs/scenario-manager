@@ -1,3 +1,4 @@
+import { getDiscordDmOptOuts } from './adapter';
 import { countOwnChannelTemplates } from './channel-templates/adapter';
 
 import { Roles } from '@/db/enum';
@@ -10,7 +11,12 @@ export const getSettingsViewModel = async () => {
   if (profile.status !== 'registered') return profile;
 
   const { user, authUser } = profile;
-  const templateCount = await countOwnChannelTemplates(user.userId);
+  const [optOuts, templateCount] = await Promise.all([
+    getDiscordDmOptOuts(user.userId),
+    countOwnChannelTemplates(user.userId),
+  ]);
+  // いまの設定が分からないまま、オンとして見せない
+  if (!optOuts.success) throw optOuts.error;
   const metadata = authUser.user_metadata;
   const discordNames: unknown[] = [
     metadata.custom_claims?.global_name,
@@ -24,6 +30,7 @@ export const getSettingsViewModel = async () => {
   return {
     status: 'registered',
     discordDmEnabled: user.discordDmEnabled,
+    discordDmOptOuts: optOuts.data,
     // 入口に添える数なので、取得できなくても設定の画面は出す
     channelTemplateCount: templateCount.success ? templateCount.data : null,
     account: {
