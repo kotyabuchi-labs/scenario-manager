@@ -1,0 +1,12 @@
+language js
+
+// 利用者のページの URL を、内部の ID（/users/${userId}）で組み立てるのを検出する。
+// 内部の ID の URL は、共有済みのリンクを切らないために開けるだけで、サイトの中のリンクには使わない（users.url.site-links）。
+or {
+  JsTemplateExpression(),
+  JsStringLiteralExpression(),
+  JsxString()
+} as $url where {
+  $url <: r"^[`'\"]/users/(?:[^@]|@\$\{[^}]*[iI]d\})(?s:.*)$",
+  register_diagnostic(span=$url, message="利用者のページへのリンクは /users/@${userName}（ユーザーID）の形で書いてください。内部の ID の URL は、共有済みのリンクを切らないために開けるだけで、サイトの中のリンクに使うと、開いた人が人に伝えにくい URL を渡すことになります。userName が手元に無ければ、取得する列に user_name を足してください。キャッシュを捨てるときは revalidatePath('/(main)/users/[id]', 'page') です", severity="error")
+}

@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "認証済みのプロフィール設定に「公開プロフィールを開く」リンクが表示され、そのhrefはユーザーIDを含む /users/:id 形式になる。",
+        "expectation": "認証済みのプロフィール設定に「公開プロフィールを開く」リンクが表示され、そのhrefは「/users/@」に保存済みのユーザーIDを続けた形になる。",
         "basis": ["e2e/auth/profile.spec.ts"],
         "executions": [
           {

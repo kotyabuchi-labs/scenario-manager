@@ -173,7 +173,7 @@ const VideoRow = ({
               {isNil(platformLabel) ? null : `${platformLabel}・`}
               投稿者:{' '}
               <Link
-                href={`/users/${video.user.userId}`}
+                href={`/users/@${video.user.userName}`}
                 className={`group ${styles.userLink}`}
               >
                 <span className={underlineLabel}>{video.user.nickname}</span>

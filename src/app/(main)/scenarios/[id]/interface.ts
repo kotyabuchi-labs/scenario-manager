@@ -39,7 +39,7 @@ type SessionWithKeeper = Pick<
 // 動画リンク（セッション情報付き）
 type VideoLinkWithSession = VideoLink & {
   session: Pick<GameSession, 'gameSessionId'>;
-  user: Pick<User, 'userId' | 'nickname'>;
+  user: Pick<User, 'userId' | 'userName' | 'nickname'>;
 };
 
 // シナリオ詳細（全リレーション込み）

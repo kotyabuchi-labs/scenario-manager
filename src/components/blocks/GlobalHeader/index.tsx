@@ -72,7 +72,7 @@ export const GlobalHeader = () => {
   // マイページ（本人の公開プロフィール）。スマホでは下のナビに置かず、ヘッダーのアバターから開く
   const myPageHref = isNil(user)
     ? undefined
-    : (`/users/${encodeURIComponent(user.userId)}` as const);
+    : (`/users/@${user.userName}` as const);
 
   return (
     <header className={styles.header}>

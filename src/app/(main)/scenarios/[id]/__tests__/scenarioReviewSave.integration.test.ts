@@ -247,7 +247,10 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             expect(revalidatePath).toHaveBeenCalledWith(
               `/scenarios/${unposted}`,
             );
-            expect(revalidatePath).toHaveBeenCalledWith(`/users/${playerId}`);
+            expect(revalidatePath).toHaveBeenCalledWith(
+              '/(main)/users/[id]',
+              'page',
+            );
 
             const detail = await open();
             expect(detail).toMatchObject({
@@ -500,11 +503,13 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
           expect(await ownReviews()).toEqual([]);
           expect(await open()).toMatchObject({ hasOwnReview: false });
           expect((await readSaved(posted.scenarioId)).reviews).toEqual(others);
-          for (const path of [
+          expect(revalidatePath).toHaveBeenCalledWith(
             `/scenarios/${posted.scenarioId}`,
-            `/users/${playerId}`,
-          ])
-            expect(revalidatePath).toHaveBeenCalledWith(path);
+          );
+          expect(revalidatePath).toHaveBeenCalledWith(
+            '/(main)/users/[id]',
+            'page',
+          );
 
           // もう無いレビューは、編集も削除もできない。
           expect(

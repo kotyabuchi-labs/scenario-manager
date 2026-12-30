@@ -143,7 +143,14 @@ describe('レビューの一覧', () => {
 
   it(
     'カードに、投稿者のアイコンと詳細へのリンク、星の数、投稿した日付、公開コメントを出す',
-    { meta: { criteria: ['scenarios.review.list.card'] } },
+    {
+      meta: {
+        criteria: [
+          'users.url.site-links#review-author',
+          'scenarios.review.list.card',
+        ],
+      },
+    },
     () => {
       vi.useFakeTimers({
         now: new Date('2026-12-10T03:00:00Z'),
@@ -168,7 +175,7 @@ describe('レビューの一覧', () => {
         const card = cardOf(user.nickname);
         expect(card.getByRole('link', { name: user.nickname })).toHaveAttribute(
           'href',
-          `/users/${user.userId}`,
+          `/users/@${user.userName}`,
         );
         expect(card.getByText(user.nickname.slice(0, 1))).toBeVisible();
         expect(card.getByText(date)).toBeVisible();

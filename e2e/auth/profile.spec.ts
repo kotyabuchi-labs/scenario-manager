@@ -27,7 +27,7 @@ test.describe('プロフィール設定', () => {
       await expect(profilePage.publicProfileLink).toBeVisible();
       await expect(profilePage.publicProfileLink).toHaveAttribute(
         'href',
-        /^\/users\/[^/?#]+$/,
+        /^\/users\/@[a-zA-Z0-9_.]{2,32}$/,
       );
     },
   );
@@ -43,7 +43,10 @@ test.describe('プロフィール設定', () => {
     },
     async ({ page }) => {
       const link = profilePage.publicProfileLink;
-      await expect(link).toHaveAttribute('href', /^\/users\/[^/?#]+$/);
+      await expect(link).toHaveAttribute(
+        'href',
+        /^\/users\/@[a-zA-Z0-9_.]{2,32}$/,
+      );
       const href = await link.getAttribute('href');
       if (!href) throw new Error('公開プロフィールのリンク先がありません');
       const expectedUrl = new URL(href, page.url()).href;

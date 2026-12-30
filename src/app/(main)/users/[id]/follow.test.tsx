@@ -25,8 +25,9 @@ vi.mock('./follow/actions', () => ({
 vi.mock('./follow/adapter');
 vi.mock('./adapter', () => ({
   getHostedRecruitments: async () => ok([]),
-  getUserById: async () =>
+  getUserByPageId: async () =>
     ok({
+      userId: 'shiori',
       userName: 'shiori_gm',
       nickname: 'しおり',
       bio: null,
@@ -382,27 +383,33 @@ describe('フォロー中とフォロワーの一覧', () => {
         within(followers)
           .getAllByRole('link')
           .map((link) => link.getAttribute('href')),
-      ).toEqual(['/users/yuzu', '/users/aoi']);
+      ).toEqual(['/users/@yuzu_trpg', '/users/@aoi_trpg']);
     },
   );
 
-  it('フォロー中の一覧には、外す操作を出さない', async () => {
-    const user = await openPage({
-      viewerId: SHIORI,
-      people: { following: [YUZU] },
-    });
+  it(
+    'フォロー中の一覧には、外す操作を出さない',
+    { meta: { criteria: ['users.url.site-links#follow-people'] } },
+    async () => {
+      const user = await openPage({
+        viewerId: SHIORI,
+        people: { following: [YUZU] },
+      });
 
-    await user.click(screen.getByRole('button', { name: /フォロー中$/ }));
+      await user.click(screen.getByRole('button', { name: /フォロー中$/ }));
 
-    const list = await screen.findByRole('dialog', { name: 'フォロー中 1人' });
-    expect(within(list).getByRole('link', { name: 'ゆず' })).toHaveAttribute(
-      'href',
-      '/users/yuzu',
-    );
-    expect(
-      within(list).queryByRole('button', { name: 'ゆずさんの操作' }),
-    ).toBeNull();
-  });
+      const list = await screen.findByRole('dialog', {
+        name: 'フォロー中 1人',
+      });
+      expect(within(list).getByRole('link', { name: 'ゆず' })).toHaveAttribute(
+        'href',
+        '/users/@yuzu_trpg',
+      );
+      expect(
+        within(list).queryByRole('button', { name: 'ゆずさんの操作' }),
+      ).toBeNull();
+    },
+  );
 
   it(
     'フォロワーを外せないと、一覧に残し、失敗したことを知らせる',

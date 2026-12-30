@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getCompletedPlays,
   getHostedRecruitments,
-  getUserById,
+  getUserByPageId,
   getUserPlayRecords,
   getUserReviews,
 } from '../adapter';
@@ -366,7 +366,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
     [getCompletedPlays, []],
     [getHostedRecruitments, []],
     [getUserReviews, []],
-    [getUserById, null],
+    [getUserByPageId, null],
   ] as const)('%p は該当データがなければ空で成功する', async (getData, empty) => {
     mockDb(() => Response.json([]));
 
@@ -379,7 +379,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
     [getCompletedPlays, '完了したセッションの取得に失敗しました'],
     [getHostedRecruitments, '主催中の募集の取得に失敗しました'],
     [getUserReviews, 'レビューの取得に失敗しました'],
-    [getUserById, 'ユーザーの取得に失敗しました'],
+    [getUserByPageId, 'ユーザーの取得に失敗しました'],
   ] as const)('%p はDBエラー時に記録し固定文言を返す', async (getData, message) => {
     mockDb(() =>
       Response.json({ message: 'internal database error' }, { status: 400 }),
@@ -388,9 +388,11 @@ describe('ユーザー詳細データの空と取得失敗', () => {
     const result = await getData(userId);
 
     expect(result).toMatchObject({ success: false, error: { message } });
-    // LogTape のタグ付きテンプレートなので、文字列の部分・userId・エラーの順で渡る
+    // LogTape のタグ付きテンプレートなので、文字列の部分・ID・エラーの順で渡る
     expect(logError).toHaveBeenCalledWith(
-      expect.arrayContaining([`${message}（userId: `]),
+      expect.arrayContaining([
+        expect.stringMatching(new RegExp(`^${message}（(?:userId|pageId): $`)),
+      ]),
       userId,
       expect.anything(),
     );

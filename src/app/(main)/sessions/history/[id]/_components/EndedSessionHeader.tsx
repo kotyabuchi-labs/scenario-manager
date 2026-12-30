@@ -65,7 +65,10 @@ export const EndedSessionHeader = ({
         {sessionName || scenario?.name || '無題のセッション'}
       </h1>
       <div className={styles.endedHeader_meta}>
-        <Link href={`/users/${gm.userId}`} className={styles.endedHeader_link}>
+        <Link
+          href={`/users/@${gm.userName}`}
+          className={styles.endedHeader_link}
+        >
           <Avatar
             {...(gm.image ? { src: gm.image } : {})}
             initial={Array.from(gm.displayName)[0] ?? ''}

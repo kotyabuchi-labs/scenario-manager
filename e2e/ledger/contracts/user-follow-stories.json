@@ -84,7 +84,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの本人のページStoryで、一覧の名前はその人の利用者のページ（/users/<ID>）へのリンクになっている。",
+        "expectation": "1920pxの本人のページStoryで、一覧の名前はその人の利用者のページ（/users/@ユーザーID）へのリンクになっている。",
         "basis": [
           "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
           ".storybook/tests/user-follow.spec.ts",

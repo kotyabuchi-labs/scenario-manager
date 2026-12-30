@@ -13,7 +13,6 @@ import type { ProfileAccount } from '../viewModel';
 import type { ProfileFormValues } from './schema';
 
 type ProfileSettingsProps = {
-  userId: UserRow['userId'];
   avatar: UserRow['image'];
   initialValues: ProfileFormValues;
   discordDmEnabled: UserRow['discordDmEnabled'];
@@ -24,7 +23,6 @@ type ProfileSettingsProps = {
 
 /** 同じフォームの入力値を編集欄と公開プロフィールのプレビューに使う。 */
 export const ProfileSettings = ({
-  userId,
   avatar,
   initialValues,
   discordDmEnabled,
@@ -41,7 +39,7 @@ export const ProfileSettings = ({
     <div className={profileShell}>
       <div className={profileGrid}>
         <ProfilePreview
-          userId={userId}
+          savedUserName={initialValues.userName}
           avatar={avatar}
           control={form.control}
         />

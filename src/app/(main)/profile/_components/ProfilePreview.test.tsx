@@ -16,7 +16,13 @@ const TestForm = () => {
       bio: '書きかけの紹介',
     },
   });
-  return <ProfilePreview userId="user" avatar={null} control={control} />;
+  return (
+    <ProfilePreview
+      savedUserName="saved_name"
+      avatar={null}
+      control={control}
+    />
+  );
 };
 
 it(
@@ -32,5 +38,17 @@ it(
     const { label } = describeElement(container);
     expect(label).toContain('ほかの人からの見え方');
     expect(label).not.toMatch(/書きかけ|draft_name/);
+  },
+);
+
+it(
+  '公開プロフィールへのリンクは、入力中ではなく保存済みのユーザーIDの URL を開く',
+  { meta: { criteria: ['users.url.site-links#public-profile'] } },
+  () => {
+    render(<TestForm />);
+    expect(screen.getByText('@draft_name')).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: '公開プロフィールを開く' }),
+    ).toHaveAttribute('href', '/users/@saved_name');
   },
 );

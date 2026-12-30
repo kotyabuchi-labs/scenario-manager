@@ -29,7 +29,6 @@ export default async function ProfilePage() {
   const { user, account, channelTemplateCount } = profile;
   return (
     <ProfileSettings
-      userId={user.userId}
       avatar={user.image}
       initialValues={{
         nickname: user.nickname,

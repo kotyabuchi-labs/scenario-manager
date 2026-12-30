@@ -14,6 +14,7 @@ import type { AuthUser } from '@/context';
 
 const member: AuthUser = {
   userId: '01JUSER00000000000000000001',
+  userName: 'test_user',
   discordId: '123456789',
   nickname: 'テストユーザー',
   avatar: null,

@@ -24,7 +24,12 @@ const view = {
   completedAt: '2026-11-21T15:30:00Z',
   schedule: { date: '2026-11-22', durationMinutes: 310 },
   scenario,
-  gm: { userId: 'gm', displayName: 'しおり', image: null },
+  gm: {
+    userId: 'gm',
+    userName: 'shiori_gm',
+    displayName: 'しおり',
+    image: null,
+  },
   participants: [
     {
       userId: 'gm',
@@ -136,41 +141,44 @@ describe('EndedSessionDetailContent', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('参加者に自分の印を付け、GM・シナリオ・通常の詳細へ案内する', () => {
-    render(<EndedSessionDetailContent view={view} />);
+  it(
+    '参加者に自分の印を付け、GM・シナリオ・通常の詳細へ案内する',
+    { meta: { criteria: ['users.url.site-links#session-gm'] } },
+    () => {
+      render(<EndedSessionDetailContent view={view} />);
 
-    const heading = screen.getByRole('heading', {
-      level: 2,
-      name: 'いっしょに遊んだ人',
-    });
-    const section = heading.closest('section');
-    if (!section) throw new Error('参加者のセクションが見つかりません');
-    const companions = within(section);
-    expect(companions.getAllByRole('listitem')).toHaveLength(2);
-    expect(companions.getByText('あかね（あなた）')).toBeVisible();
-    expect(companions.queryByText(/空き席|キャラシ/)).not.toBeInTheDocument();
-    expect(companions.queryByRole('link')).not.toBeInTheDocument();
+      const heading = screen.getByRole('heading', {
+        level: 2,
+        name: 'いっしょに遊んだ人',
+      });
+      const section = heading.closest('section');
+      if (!section) throw new Error('参加者のセクションが見つかりません');
+      const companions = within(section);
+      expect(companions.getAllByRole('listitem')).toHaveLength(2);
+      expect(companions.getByText('あかね（あなた）')).toBeVisible();
+      expect(companions.queryByText(/空き席|キャラシ/)).not.toBeInTheDocument();
+      expect(companions.queryByRole('link')).not.toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /^GM\s*しおり$/ })).toHaveAttribute(
-      'href',
-      '/users/gm',
-    );
-    expect(
-      screen.getByRole('link', { name: /^シナリオ\s*廃線ラストトレイン$/ }),
-    ).toHaveAttribute('href', '/scenarios/scenario-1');
+      expect(
+        screen.getByRole('link', { name: /^GM\s*しおり$/ }),
+      ).toHaveAttribute('href', '/users/@shiori_gm');
+      expect(
+        screen.getByRole('link', { name: /^シナリオ\s*廃線ラストトレイン$/ }),
+      ).toHaveAttribute('href', '/scenarios/scenario-1');
 
-    const aside = within(
-      screen.getByRole('complementary', { name: 'セッションの案内' }),
-    );
-    expect(aside.getByText('遊んだシナリオ')).toBeVisible();
-    expect(
-      aside.getByRole('link', { name: /廃線ラストトレイン/ }),
-    ).toHaveAttribute('href', '/scenarios/scenario-1');
-    expect(aside.getByText('レビュー 12件・平均 4.4')).toBeVisible();
-    expect(
-      aside.getByRole('link', { name: 'セッション詳細を開く' }),
-    ).toHaveAttribute('href', `/sessions/${sessionId}`);
-  });
+      const aside = within(
+        screen.getByRole('complementary', { name: 'セッションの案内' }),
+      );
+      expect(aside.getByText('遊んだシナリオ')).toBeVisible();
+      expect(
+        aside.getByRole('link', { name: /廃線ラストトレイン/ }),
+      ).toHaveAttribute('href', '/scenarios/scenario-1');
+      expect(aside.getByText('レビュー 12件・平均 4.4')).toBeVisible();
+      expect(
+        aside.getByRole('link', { name: 'セッション詳細を開く' }),
+      ).toHaveAttribute('href', `/sessions/${sessionId}`);
+    },
+  );
 
   it('シナリオや開催日が無い場合も、無関係な閲覧者に通常の詳細へのリンクを表示する', () => {
     render(

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { UserDetailContent } from './_components/UserDetailContent';
-import { getUserById } from './adapter';
+import { getUserByPageId } from './adapter';
 import { getUserViewModel } from './viewModel';
 
 import type { Metadata } from 'next';
@@ -12,7 +12,7 @@ export async function generateMetadata({
   params,
 }: UserProfilePageProps): Promise<Metadata> {
   const { id } = await params;
-  const result = await getUserById(id);
+  const result = await getUserByPageId(id);
 
   // 取得の失敗では、利用者がいないとは分からない。題名は付けず、サイト名のままにする
   if (!result.success) return {};

@@ -16,6 +16,7 @@ vi.mock('../../actions', () => ({ createCommentAction: vi.fn() }));
 
 const member: AuthUser = {
   userId: 'comment-viewer',
+  userName: 'viewer',
   discordId: null,
   nickname: '閲覧者',
   avatar: null,

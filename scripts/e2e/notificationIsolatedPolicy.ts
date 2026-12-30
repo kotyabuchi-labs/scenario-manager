@@ -35,6 +35,9 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   'profile-logout': { variant: 'recipient' },
   // ヘッダーのユーザーメニューは PC の幅だけで出す
   'header-logout': { variant: 'recipient', projects: ['chromium'] },
+  // ユーザーIDを変えたあと、新しい URL で開き、古い URL は見つからない画面になる（users.url.renamed-not-found）
+  // 利用者を変えるので、共有のログイン状態を使わずに確かめる
+  'user-page-renamed-url': { variant: 'recipient' },
   // DM通知の確認は、次のDiscordのログインで出て、どちらで答えても再ログインで出ない（auth.dm.existing-prompt など）
   'dm-prompt-accept': { variant: 'recipient' },
   'dm-prompt-decline': { variant: 'recipient' },

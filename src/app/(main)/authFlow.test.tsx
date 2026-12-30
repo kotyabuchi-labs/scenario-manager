@@ -190,14 +190,14 @@ vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => ({ env: { SCENARIO_IMAGES: bucket } }),
 }));
 vi.mock('./users/[id]/adapter', () => ({
-  getUserById: async (id: string) => {
+  getUserByPageId: async (pageId: string) => {
     const row = server.row;
     return ok(
-      isNil(row) || row.user_id !== id
+      isNil(row) || ![row.user_id, `@${row.user_name}`].includes(pageId)
         ? null
         : {
             userId: row.user_id,
-            userName: 'haruka',
+            userName: row.user_name,
             nickname: row.nickname,
             bio: null,
             image: row.image,
@@ -776,7 +776,7 @@ describe('認証のあと', () => {
       expect(links).toHaveLength(2);
       for (const link of links) {
         const [, id = ''] =
-          /^\/users\/([^/]+)$/.exec(link.getAttribute('href') ?? '') ?? [];
+          /^\/users\/(@[^/]+)$/.exec(link.getAttribute('href') ?? '') ?? [];
         const { unmount } = render(
           await UserProfilePage({ params: Promise.resolve({ id }) }),
         );

@@ -22,7 +22,7 @@ const meta = {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: `/users/${ownUserViewModel.user.userId}` },
+      navigation: { pathname: `/users/@${ownUserViewModel.user.userName}` },
     },
   },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
@@ -34,10 +34,16 @@ const meta = {
             ? {
                 ...pageStoryUser,
                 userId: args.viewModel.user.userId,
+                userName: args.viewModel.user.userName,
                 nickname: args.viewModel.user.nickname,
                 avatar: args.viewModel.user.image,
               }
-            : { ...pageStoryUser, userId: 'story-viewer', nickname: 'あかね' }
+            : {
+                ...pageStoryUser,
+                userId: 'story-viewer',
+                userName: 'akane',
+                nickname: 'あかね',
+              }
         }
       >
         <Story />
@@ -94,7 +100,7 @@ export const Empty: Story = {
   args: { viewModel: emptyUserViewModel },
   parameters: {
     nextjs: {
-      navigation: { pathname: `/users/${emptyUserViewModel.user.userId}` },
+      navigation: { pathname: `/users/@${emptyUserViewModel.user.userName}` },
     },
   },
 };
