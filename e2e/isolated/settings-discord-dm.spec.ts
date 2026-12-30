@@ -25,6 +25,28 @@ test(
       await expect(settings.discordDmSwitch).toBeChecked();
     });
 
+    await test.step('種類をオフにして開き直すと、その種類だけがオフのまま', async () => {
+      await expect(
+        settings.discordDmKind('セッションの開始 前日'),
+      ).toBeChecked();
+      await settings.discordDm.getByText('前日', { exact: true }).click();
+      await expect(settings.discordDmStatus).toContainText('保存しました');
+      await settings.goto();
+      await expect(
+        settings.discordDmKind('セッションの開始 前日'),
+      ).not.toBeChecked();
+      await expect(
+        settings.discordDmKind('セッションの開始 1時間前'),
+      ).toBeChecked();
+
+      await settings.discordDm.getByText('前日', { exact: true }).click();
+      await expect(settings.discordDmStatus).toContainText('保存しました');
+      await settings.goto();
+      await expect(
+        settings.discordDmKind('セッションの開始 前日'),
+      ).toBeChecked();
+    });
+
     await test.step('オフにして開き直すと、オフのまま', async () => {
       await settings.discordDmLabel.click();
       await expect(settings.discordDmStatus).toContainText('保存しました');

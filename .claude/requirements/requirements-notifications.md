@@ -728,8 +728,8 @@ GM（募集したセッションの作成者）:
   reason: 単純で、誰が何をしたかが行ごとに分かる
 - id: notifications.decision.no-per-type-setting
   status: accepted
-  decision: 種類ごとの受け取り設定は作らない
-  reason: アプリ内だけなら邪魔になりにくい。外部通知を足すときに届け先の設定といっしょに考える
+  decision: アプリ内の通知には、種類ごとの受け取り設定を作らない。アプリの外へ届く Discord の DM だけは、アプリ設定で種類ごとに選べる（requirements-settings.md の settings.dm.kinds-shown）
+  reason: アプリ内の通知まで切れると何も気づけなくなる（settings.decision.in-app-always）
 - id: notifications.decision.no-self-notice
   status: accepted
   decision: 出来事を起こした本人には通知しない

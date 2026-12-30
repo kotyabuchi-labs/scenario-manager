@@ -28,7 +28,7 @@
 
 ### 対象
 
-- アプリ設定（`/settings`）: 配色、Discord DM通知の受信設定、チャンネル構成の入口、アカウントの情報、ログアウト、利用規約とプライバシーポリシーへのリンクの置き場所
+- アプリ設定（`/settings`）: 配色、Discord DM通知の受信設定（全体と種類ごと）、チャンネル構成の入口、アカウントの情報、ログアウト、利用規約とプライバシーポリシーへのリンクの置き場所
 - アプリ設定への入口（サイドメニュー・アバターのメニュー・自分の利用者のページ）
 
 ### 範囲外
@@ -44,7 +44,7 @@
 
 1. PC ではサイドメニューかアバターのメニュー、スマホでは自分のページの「アプリ設定」から開く。
 2. 配色の見本を選ぶと、その場で画面全体の色が変わる。
-3. Discord DM通知のスイッチを切り替えると、その場で保存される。
+3. Discord DM通知のスイッチを切り替えると、その場で保存される。オンにすると種類ごとのスイッチが並び、受け取る種類を選べる。
 4. 「テンプレートを編集」でチャンネル構成の画面へ移る。
 5. アカウントの欄でログイン方法・権限・登録日を確かめる。「ログアウト」でログアウトする。
 
@@ -108,6 +108,22 @@
   kind: behavior
   status: active
   statement: Discord DM通知の設定の切り替えが保存されたあとアプリ設定を開き直すと、スイッチは最後に保存した状態を示す
+- id: settings.dm.kinds-shown
+  kind: behavior
+  status: active
+  statement: Discord DM通知がオンのときだけ、「参加するセッション」に「セッションの開始（前日）」「セッションの開始（1時間前）」「スケジュールの未提出（毎日 20:00）」、「主催するセッション」に「日程の確定待ち（毎日 20:00）」のスイッチが並び、それぞれが保存済みの受信設定を示す。一度も切り替えていない種類はオンになっている
+- id: settings.dm.kind-save
+  kind: behavior
+  status: active
+  statement: 種類のスイッチを切り替えると、ほかのボタンを押さなくてもその種類の受信設定だけが保存され、「保存しました」と表示される
+- id: settings.dm.kind-persists
+  kind: behavior
+  status: active
+  statement: 種類の受信設定は、アプリ設定を開き直しても、Discord DM通知をオフにしてからオンに戻しても、最後に保存した状態のまま残る
+- id: settings.dm.kind-delivery
+  kind: behavior
+  status: active
+  statement: Discord DM通知がオンでも、オフにした種類の DM は本人に届かず、オンのままの種類の DM は届く。ほかの人への DM は変わらない
 - id: settings.dm.pending
   kind: behavior
   status: active
@@ -129,7 +145,14 @@
 
 ## 6. 業務ルールと不変条件
 
-なし（DM通知の設定の不変条件は [requirements-auth.md](requirements-auth.md) の 6）
+Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requirements-auth.md) の 6 に書く。
+
+```criteria
+- id: settings.dm.kind-own-only
+  kind: invariant
+  status: active
+  statement: 種類の受信設定を見たり変えたりできるのは本人だけで、画面を通さずに呼び出しても、未ログインの人や他人は読むことも変えることもできない
+```
 
 ## 7. 入力の検証とエラー時の振る舞い
 
@@ -140,6 +163,10 @@
   kind: behavior
   status: active
   statement: Discord DM通知の設定の保存に失敗すると、スイッチが最後に保存した設定に戻り、保存の失敗が表示され、再試行できる
+- id: settings.dm.kind-save-failure
+  kind: behavior
+  status: active
+  statement: 種類の受信設定の保存に失敗すると、そのスイッチだけが最後に保存した設定に戻り、その行に保存の失敗が表示され、再試行できる
 ```
 
 ## 8. 非機能要件
@@ -149,6 +176,10 @@
   kind: constraint
   status: active
   statement: Discord DM通知のスイッチは「Discord DM通知」のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
+- id: settings.a11y.dm-kind-switches
+  kind: constraint
+  status: active
+  statement: 種類のスイッチは、種類と届く時（「セッションの開始 前日」など）のアクセシブル名を持ち、立場ごとの見出しの下にまとまっている
 - id: settings.a11y.tone
   kind: constraint
   status: active
@@ -174,6 +205,16 @@
   status: accepted
   decision: アプリ内の通知は常に届け、受け取りの設定を置かない。受け取りを選べるのは、アプリの外へ届く通知だけにする
   reason: アプリ内の通知まで切れると、何も気づけなくなる（ユーザー指示 2026-12-31）
+- id: settings.decision.dm-kinds
+  status: accepted
+  decision: 種類ごとに選べるのは、いま Bot が送っている4種類の Discord の DM だけにし、新しい種類の DM は足さない。どれも初めは受け取る
+  reason: 通知を個別に選びたいという要望（ユーザー指示 2026-12-30）。初めから受け取る側にするのは、いま受け取っている人の受け取りを変えないため
+- id: settings.decision.dm-opt-outs-per-channel
+  status: accepted
+  decision: 受け取らないと決めた種類だけを、届け先と種類の組で保存する。全体のスイッチをオフにしても、種類の設定は消さない
+  reason: あとで足すデスクトップ通知（ユーザー指示 2026-12-30）を、同じ形で届け先を増やして扱えるようにする。全体をオフにしてから戻したときに選び直さずに済む
+  rejected:
+    - 利用者の行に種類の数だけ列を足す: 届け先を増やすたびに、種類の数だけ列が増える
 - id: settings.decision.tone-in-settings
   status: accepted
   decision: 配色の選択はヘッダーからアプリ設定へ移す。未ログインの人には選ぶ場所を出さず、前にこのブラウザで選んだ配色をそのまま使う

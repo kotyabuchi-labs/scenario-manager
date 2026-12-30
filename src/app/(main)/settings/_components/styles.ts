@@ -47,6 +47,59 @@ export const discordDm_result = css({
   },
 });
 
+/** 種類ごとの行の並び。幅があれば、受け取る立場ごとに左右へ分ける */
+export const discordDm_groups = css({
+  display: 'grid',
+  columnGap: '12',
+  rowGap: '3',
+  md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+});
+
+export const discordDm_groupTitle = css({
+  color: 'text.secondary',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const discordDmKind_row = css({
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+  alignItems: 'center',
+  columnGap: '3',
+  minH: '13',
+});
+
+/** 地の色は、通知の一覧のアイコンにそろえる */
+export const discordDmKind_icon = cva({
+  base: {
+    display: 'grid',
+    placeItems: 'center',
+    w: '8',
+    h: '8',
+    borderRadius: 'full',
+    color: 'text.body',
+  },
+  variants: {
+    tone: {
+      info: { bg: 'info.subtle' },
+      success: { bg: 'success.subtle' },
+    },
+  },
+});
+
+export const discordDmKind_label = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  columnGap: '2',
+  rowGap: '1',
+  color: 'text.title',
+  fontSize: 'sm',
+  cursor: 'pointer',
+});
+
+export const discordDmKind_failure = css({ gridColumn: '1 / -1', mb: '2' });
+
 export const account_details = css({
   fontSize: 'sm',
   color: 'text.body',

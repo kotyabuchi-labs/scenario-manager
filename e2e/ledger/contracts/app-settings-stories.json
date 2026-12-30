@@ -101,5 +101,137 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

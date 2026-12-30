@@ -144,7 +144,9 @@ test(
     await test.step('DM通知を切り替えると保存される', async () => {
       const dm = section(page, 'Discord DM通知');
       await dm.getByText('Discord DM通知', { exact: true }).click();
-      await expect(dm.getByRole('switch')).toBeChecked();
+      await expect(
+        dm.getByRole('switch', { name: 'Discord DM通知' }),
+      ).toBeChecked();
       await expect(dm.getByRole('status')).toHaveText('保存しました');
     });
 
@@ -157,5 +159,57 @@ test(
       await logout.click();
       await expect(logout).toHaveAttribute('aria-disabled', 'true');
     });
+  },
+);
+
+const toggleEveryKind = async (page: Page, storyId: string) => {
+  await openStory(page, storyId);
+  const dm = section(page, 'Discord DM通知');
+
+  for (const [name, wasOn] of [
+    ['セッションの開始 前日', true],
+    ['セッションの開始 1時間前', false],
+    ['スケジュールの未提出 毎日 20:00', true],
+    ['日程の確定待ち 毎日 20:00', true],
+  ] as const) {
+    const kind = dm.getByRole('switch', { name, exact: true });
+    await expect(kind).toBeChecked({ checked: wasOn });
+    await dm
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('switch', { name, exact: true }) })
+      .getByText(name.split(' ')[0] ?? name)
+      .click();
+    await expect(kind).toBeChecked({ checked: !wasOn });
+    await expect(dm.getByRole('status')).toHaveText('保存しました');
+  }
+};
+
+test(
+  'DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される',
+  {
+    tag: [
+      '@case:storybook-app-settings-dm-kinds',
+      '@variant:dm-kinds-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(desktop);
+    await toggleEveryKind(page, 'pages-settings-アプリ設定--dm-on');
+  },
+);
+
+test(
+  'スマホでも、DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される',
+  {
+    tag: [
+      '@case:storybook-app-settings-dm-kinds',
+      '@variant:dm-kinds-390',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await toggleEveryKind(page, 'pages-settings-アプリ設定--dm-on-mobile');
   },
 );

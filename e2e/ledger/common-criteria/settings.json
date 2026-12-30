@@ -1,5 +1,152 @@
 [
   {
+    "target": "action:src/app/(main)/settings/actions.ts#updateDiscordDmKind",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer-and-internal",
+            "expectation": "ログイン・確認の失敗は理由を付けて返し、内部の失敗は理由を付けずに決まった文言で返す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-viewer"
+              },
+              {
+                "unit": "settings-dm-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1つの種類の1行を足すか消すかだけで、途中まで済んだ状態にならない",
+          "reference": "src/app/(main)/settings/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、DBに書き込まない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-viewer"
+              },
+              {
+                "case": "settings-dm-kind-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/settings/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、操作の名前と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "行の有無は書き込みの1文が扱い、先に読み取って判断しない",
+          "reference": "src/app/(main)/settings/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "同じ切り替えを送り直しても行は増えず、成功を返す",
+            "evidence": [
+              {
+                "case": "settings-dm-kind-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-on",
+            "expectation": "受け取る設定に戻す行がもう無いときは、求めた状態になっているので成功を返す",
+            "evidence": [
+              {
+                "case": "settings-dm-kind-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "action:src/app/(main)/settings/actions.ts#updateDiscordDmPreference",
     "criteria": [
       {
@@ -951,6 +1098,158 @@
     }
   },
   {
+    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-pending"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "surface:4af43b8d11c1239845a68c06e870021f6c7a2e7e0f0325eeac52aaa29bac77d3",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
@@ -1234,6 +1533,158 @@
     ]
   },
   {
+    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-pending"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb",
     "criteria": [
       {
@@ -1303,6 +1754,158 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/settings/_components/ChannelTemplatesEntry.tsx"
     }
+  },
+  {
+    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-pending"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "target": "surface:c91ef8039f763e098659ce2410b633c20ce8868fe3c29b41c20b187960e4efb4",
@@ -1448,6 +2051,158 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/ChannelSettings.tsx"
     }
+  },
+  {
+    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-failure"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-pending"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/useDiscordDmSettings.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-dm-kind-reason"
+              },
+              {
+                "unit": "settings-dm-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "target": "surface:d6ca7250d9bc28e6dbdebf29d7e50d811373c8df466f1918e55477f7894d5f04",

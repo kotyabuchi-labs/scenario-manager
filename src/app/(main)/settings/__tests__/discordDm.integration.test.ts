@@ -1,10 +1,12 @@
 import { revalidatePath } from 'next/cache';
 import { describe, expect, test } from 'vitest';
 
-import { updateDiscordDmPreference } from '../actions';
+import { updateDiscordDmKind, updateDiscordDmPreference } from '../actions';
+import { getSettingsViewModel } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
+  createIntegrationAdminClient,
   readFixtureUsers,
   splitFixtureUsers,
   withNotificationIntegrationFixture,
@@ -18,6 +20,8 @@ import type {
 
 const ACTION =
   'action:src/app/(main)/settings/actions.ts#updateDiscordDmPreference';
+const KIND_ACTION =
+  'action:src/app/(main)/settings/actions.ts#updateDiscordDmKind';
 const RPC = 'rpc:set_current_user_discord_dm';
 
 type Fixture = NotificationIntegrationFixture;
@@ -34,6 +38,58 @@ const saveAs = (
 
 const appUserId = (fixture: Fixture, kind: NotificationUser) =>
   fixture.actors[kind].identity.appUserId;
+
+/** 指定した利用者の JWT で、種類ごとの受け取りを画面と同じ Action で保存する。 */
+const saveKindAs = (
+  fixture: Fixture,
+  kind: keyof Fixture['actors'],
+  input: Parameters<typeof updateDiscordDmKind>[0],
+) =>
+  withIntegrationRequest(fixture.actors[kind], fixture.journal.ownerTag, () =>
+    updateDiscordDmKind(input),
+  );
+
+/** fixture の利用者が受け取らないと決めた種類を、管理者の権限で読む。 */
+const readOptOuts = async (fixture: Fixture) => {
+  const { data, error } = await createIntegrationAdminClient()
+    .from('notification_opt_outs')
+    .select('user_id, channel, kind')
+    .in('user_id', [
+      appUserId(fixture, 'creator-only'),
+      appUserId(fixture, 'outsider'),
+    ])
+    .order('user_id')
+    .order('kind');
+  expect(error).toBeNull();
+  return data;
+};
+
+/** 種類を1つ受け取らないと決めた状態で操作し、終わりに行を消す。 */
+const withCreatorOptOut = async (
+  fixture: Fixture,
+  operation: (row: {
+    user_id: string;
+    channel: 'DISCORD_DM';
+    kind: 'SESSION_DAY_BEFORE';
+  }) => Promise<void>,
+) => {
+  const row = {
+    user_id: appUserId(fixture, 'creator-only'),
+    channel: 'DISCORD_DM',
+    kind: 'SESSION_DAY_BEFORE',
+  } as const;
+  const optOuts = () =>
+    createIntegrationAdminClient().from('notification_opt_outs');
+  expect((await optOuts().insert(row)).error).toBeNull();
+  try {
+    await operation(row);
+  } finally {
+    const removed = await optOuts()
+      .delete()
+      .in('user_id', [row.user_id, appUserId(fixture, 'outsider')]);
+    expect(removed.error).toBeNull();
+  }
+};
 
 describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
   test(
@@ -264,6 +320,232 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
           expect(failed.error?.code).toBe('23502');
           expect(await readFixtureUsers(fixture)).toEqual(saved);
           completeIntegrationCheck(evidence, RPC, 'atomicity');
+        },
+      );
+    },
+  );
+
+  test(
+    '種類を切り替えると本人のその種類だけが保存され、全体をオフにしてから戻しても残る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'settings-dm-kind-save',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        async (fixture, evidence) => {
+          const user_id = appUserId(fixture, 'creator-only');
+          const shownOptOuts = () =>
+            withIntegrationRequest(
+              fixture.actors['creator-only'],
+              fixture.journal.ownerTag,
+              async () => {
+                const settings = await getSettingsViewModel();
+                return settings.status === 'registered'
+                  ? [...settings.discordDmOptOuts].sort()
+                  : settings.status;
+              },
+            );
+          const saved = { success: true, data: undefined };
+          const usersBefore = await readFixtureUsers(fixture);
+          expect(await shownOptOuts()).toEqual([]);
+
+          for (const kind of [
+            'SESSION_HOUR_BEFORE',
+            'DATE_NOT_CONFIRMED',
+            // 別のタブで先にオフにしていても、同じ結果になる
+            'SESSION_HOUR_BEFORE',
+          ] as const)
+            expect(
+              await saveKindAs(fixture, 'creator-only', {
+                kind,
+                enabled: false,
+              }),
+            ).toEqual(saved);
+          expect(revalidatePath).toHaveBeenCalledWith('/settings');
+          expect(await readOptOuts(fixture)).toEqual([
+            { user_id, channel: 'DISCORD_DM', kind: 'SESSION_HOUR_BEFORE' },
+            { user_id, channel: 'DISCORD_DM', kind: 'DATE_NOT_CONFIRMED' },
+          ]);
+          expect(await readFixtureUsers(fixture)).toEqual(usersBefore);
+
+          for (const enabled of [true, false, true])
+            expect(await saveAs(fixture, 'creator-only', enabled)).toEqual(
+              saved,
+            );
+          expect(await shownOptOuts()).toEqual([
+            'DATE_NOT_CONFIRMED',
+            'SESSION_HOUR_BEFORE',
+          ]);
+
+          for (const kind of [
+            'SESSION_HOUR_BEFORE',
+            'SESSION_HOUR_BEFORE',
+          ] as const)
+            expect(
+              await saveKindAs(fixture, 'creator-only', {
+                kind,
+                enabled: true,
+              }),
+            ).toEqual(saved);
+          expect(await shownOptOuts()).toEqual(['DATE_NOT_CONFIRMED']);
+          expect(
+            await saveKindAs(fixture, 'creator-only', {
+              kind: 'DATE_NOT_CONFIRMED',
+              enabled: true,
+            }),
+          ).toEqual(saved);
+          expect(await readOptOuts(fixture)).toEqual([]);
+          completeIntegrationCheck(evidence, KIND_ACTION, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    'ログインしていない呼び出しでは、種類ごとの設定を読むことも変えることもできない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'settings-dm-kind-guest-deny',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'anonymous' }],
+        async (fixture, evidence) => {
+          await withCreatorOptOut(fixture, async (row) => {
+            const { client } = fixture.actors.anonymous;
+            for (const enabled of [true, false])
+              expect(
+                await saveKindAs(fixture, 'anonymous', {
+                  kind: 'SESSION_DAY_BEFORE',
+                  enabled,
+                }),
+              ).toEqual({
+                success: false,
+                error: {
+                  reason: 'unauthenticated',
+                  message: 'ログインが必要です',
+                },
+              });
+            const optOuts = () => client.from('notification_opt_outs');
+            for (const { error } of [
+              await optOuts().select('kind'),
+              await optOuts().insert({ ...row, kind: 'SESSION_HOUR_BEFORE' }),
+              await optOuts().delete().eq('user_id', row.user_id),
+            ])
+              expect(error?.code).toBe('42501');
+            expect(await readOptOuts(fixture)).toEqual([row]);
+          });
+          completeIntegrationCheck(evidence, KIND_ACTION, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    'ログイン中の利用者が他人の種類ごとの設定を直接読む・足す・消すことはできない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'settings-dm-kind-own-only',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'outsider' }],
+        async (fixture, evidence) => {
+          await withCreatorOptOut(fixture, async (row) => {
+            const optOuts = () =>
+              fixture.actors.outsider.client.from('notification_opt_outs');
+
+            expect(await optOuts().select('kind')).toMatchObject({
+              data: [],
+              error: null,
+            });
+            const inserted = await optOuts().insert({
+              ...row,
+              kind: 'SESSION_HOUR_BEFORE',
+            });
+            expect(inserted.error?.code).toBe('42501');
+            // 見えない行の削除は、エラーにならずに何も消さない
+            const removed = await optOuts()
+              .delete()
+              .eq('user_id', row.user_id)
+              .select('kind');
+            expect(removed).toMatchObject({ data: [], error: null });
+            // 行の持ち主は、自分の行でも書き換えられない
+            const moved = await optOuts()
+              .update({ user_id: row.user_id })
+              .eq('user_id', appUserId(fixture, 'outsider'));
+            expect(moved.error?.code).toBe('42501');
+            expect(await readOptOuts(fixture)).toEqual([row]);
+
+            // 正しい呼び出しで変わるのも、呼んだ本人の行だけ
+            for (const enabled of [false, true]) {
+              const saved = await saveKindAs(fixture, 'outsider', {
+                kind: 'SESSION_DAY_BEFORE',
+                enabled,
+              });
+              expect(saved.success).toBe(true);
+            }
+            expect(await readOptOuts(fixture)).toEqual([row]);
+          });
+          completeIntegrationCheck(evidence, KIND_ACTION, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    '決まっていない種類やオン・オフ以外の値では保存できず、種類ごとの設定は変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'settings-dm-kind-invalid',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'creator-only' }],
+        async (fixture, evidence) => {
+          for (const input of [
+            { kind: 'SESSION_INVITED', enabled: false },
+            { kind: 'SESSION_DAY_BEFORE', enabled: 'false' },
+            { kind: 'SESSION_DAY_BEFORE' },
+          ])
+            expect(
+              // @ts-expect-error 画面を通さない呼び出しは、型に無い値も送れる
+              await saveKindAs(fixture, 'creator-only', input),
+            ).toEqual({
+              success: false,
+              error: {
+                message:
+                  '通知の設定を保存できませんでした。もう一度お試しください',
+              },
+            });
+          expect(await readOptOuts(fixture)).toEqual([]);
+          completeIntegrationCheck(evidence, KIND_ACTION, 'validation');
         },
       );
     },

@@ -6243,7 +6243,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとアプリ設定を開き直しても、最後に保存した状態を示す\"],0]",
       "profile": "isolated",
-      "fingerprint": "b0a608c69906a4b298d69bc9a5282e6ef0b344faad84eecad57ad16a7d585208",
+      "fingerprint": "9bb9dc3df59da8a48ff08f092fd35499318d0819c4051af7793d074b637f8495",
       "serialGroup": null,
       "caseId": "settings-dm-persists",
       "variant": "recipient",
@@ -6923,7 +6923,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとアプリ設定を開き直しても、最後に保存した状態を示す\"],0]",
       "profile": "isolated",
-      "fingerprint": "b0a608c69906a4b298d69bc9a5282e6ef0b344faad84eecad57ad16a7d585208",
+      "fingerprint": "9bb9dc3df59da8a48ff08f092fd35499318d0819c4051af7793d074b637f8495",
       "serialGroup": null,
       "caseId": "settings-dm-persists",
       "variant": "recipient",
@@ -6966,6 +6966,23 @@
     {
       "file": ".storybook/tests/app-settings.spec.ts",
       "titlePath": [
+        "DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7424d5bfe304634163431b34af38cc4a69f18966a34d906a7f049de632e9ffe3",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-dm-kinds",
+      "variant": "dm-kinds-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
         "PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる"
       ],
       "project": "",
@@ -6974,7 +6991,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる\"],0]",
       "profile": "storybook",
-      "fingerprint": "853a27520df8360cf0a2ee7137025b9ddbebeb74eb4ea1f8f9b858ddc8385c03",
+      "fingerprint": "6e05338ce40ef8b304922b2c2d3a9d6d78ff7ae1a2dd37f0d25ba0c0272b239c",
       "serialGroup": null,
       "caseId": "storybook-app-settings-layout-desktop",
       "variant": "layout-1920",
@@ -6991,10 +7008,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"アプリ設定でDM通知を切り替え、ログアウトする\"],0]",
       "profile": "storybook",
-      "fingerprint": "2acac4c37d782a3c5ea25f8dcd4969fe7921dd346eaf46205867ffd48a184cd7",
+      "fingerprint": "c7bab54cf0c221d5d701b29a4ee1028a58a29a2c53e3d52d6ca543f9681e4524",
       "serialGroup": null,
       "caseId": "storybook-app-settings-actions",
       "variant": "actions-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "スマホでも、DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホでも、DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
+      "profile": "storybook",
+      "fingerprint": "44a3353d63b7422f625512f377faeabd567f2eecd08548669426152f8a1d8434",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-dm-kinds",
+      "variant": "dm-kinds-390",
       "binding": "main"
     },
     {
@@ -7008,7 +7042,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホのアプリ設定は、目次を出さず、題名の下に設定の欄を1列に並べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "4c73bb39a45da7bd9e4ed6e5f8a3ceca65752efad391690440ed58c4748fa91a",
+      "fingerprint": "f57e458b585104132af6550d049837cbbf8106cb183ae2019b4c79f73b4c2cf8",
       "serialGroup": null,
       "caseId": "storybook-app-settings-layout-mobile",
       "variant": "layout-390",
@@ -7025,7 +7059,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"配色の見本を選ぶと、画面の主色が変わり、見本の色は配色ごとに違う\"],0]",
       "profile": "storybook",
-      "fingerprint": "f5187205aabfa351b0243a605ddace8ef72eb6e19e609248de22449b7ad13c7d",
+      "fingerprint": "65da7d1dd3a34f8a985254e46afc0f2c7d3d4ba421fcaa40b1ad03a25697ed0e",
       "serialGroup": null,
       "caseId": "storybook-app-settings-tone",
       "variant": "tone-1920",

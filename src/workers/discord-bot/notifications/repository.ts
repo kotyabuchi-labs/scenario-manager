@@ -106,13 +106,16 @@ export const fetchAvailabilities = (env: DiscordBotEnv, sessionIds: string[]) =>
       .limit(MAX_DETAIL_ROWS),
   );
 
-/** ユーザーの Discord ID と DM 通知の同意 */
+/** ユーザーの Discord ID と DM 通知の同意、DM で受け取らないと決めた種類 */
 export const fetchUsersByIds = (env: DiscordBotEnv, userIds: string[]) =>
   toCompleteResult<UserRow>(
     createBotDbClient(env)
       .from('users')
-      .select('user_id, discord_account_id, discord_dm_enabled')
+      .select(
+        'user_id, discord_account_id, discord_dm_enabled, notification_opt_outs(kind)',
+      )
       .in('user_id', userIds)
+      .eq('notification_opt_outs.channel', 'DISCORD_DM')
       .limit(MAX_DETAIL_ROWS),
   );
 

@@ -29,6 +29,7 @@ const tocSections = Object.values(SETTINGS_SECTIONS);
 /** 配色・通知・チャンネル構成・アカウントをまとめた、アプリの使い方の設定。変更はその場で保存する。 */
 export const AppSettings = ({
   discordDmEnabled,
+  discordDmOptOuts,
   channelTemplateCount,
   account,
 }: AppSettingsProps) => {
@@ -51,7 +52,10 @@ export const AppSettings = ({
           <BrowsePanel layout="list" viewportRef={viewportRef}>
             <div className={settings_sections}>
               <ToneSection />
-              <DiscordDmSection discordDmEnabled={discordDmEnabled} />
+              <DiscordDmSection
+                discordDmEnabled={discordDmEnabled}
+                discordDmOptOuts={discordDmOptOuts}
+              />
               <ChannelTemplatesEntry templateCount={channelTemplateCount} />
               <AccountSection {...account} />
               <PolicyLinks />

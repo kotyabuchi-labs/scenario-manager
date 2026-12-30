@@ -3,6 +3,9 @@ import type { Database } from '@/db/types';
 
 type Tables = Database['public']['Tables'];
 
+/** 本人が受け取るかを選べる DM の種類 */
+type DmKind = Database['public']['Enums']['notification_opt_out_kind'];
+
 type GuildRow = Pick<
   Tables['discord_guilds']['Row'],
   'guild_id' | 'notify_channel_id' | 'created_at'
@@ -35,7 +38,10 @@ type AvailabilityRow = Pick<
 type UserRow = Pick<
   Tables['users']['Row'],
   'user_id' | 'discord_account_id' | 'discord_dm_enabled'
->;
+> & {
+  /** 本人が Discord の DM で受け取らないと決めた種類 */
+  notification_opt_outs: { kind: DmKind }[];
+};
 
 /** 通知の宛先 */
 type NotificationTarget =
@@ -51,6 +57,7 @@ type NotificationJob = {
 
 export type {
   AvailabilityRow,
+  DmKind,
   GuildRow,
   NotificationJob,
   NotificationTarget,

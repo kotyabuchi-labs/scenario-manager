@@ -8,6 +8,7 @@ import type { Locator, Page } from '@playwright/test';
 export class SettingsPage extends BasePage {
   readonly title: Locator;
   readonly logoutButton: Locator;
+  readonly discordDm: Locator;
   readonly discordDmSwitch: Locator;
   readonly discordDmLabel: Locator;
   readonly discordDmStatus: Locator;
@@ -21,14 +22,19 @@ export class SettingsPage extends BasePage {
       .getByRole('region', { name: 'アカウント' })
       .getByRole('button', { name: 'ログアウト' });
 
-    const discordDm = page.getByRole('region', { name: 'Discord DM通知' });
-    this.discordDmSwitch = discordDm.getByRole('switch', {
+    this.discordDm = page.getByRole('region', { name: 'Discord DM通知' });
+    this.discordDmSwitch = this.discordDm.getByRole('switch', {
       name: 'Discord DM通知',
     });
-    this.discordDmLabel = discordDm.getByText('Discord DM通知', {
+    this.discordDmLabel = this.discordDm.getByText('Discord DM通知', {
       exact: true,
     });
-    this.discordDmStatus = discordDm.getByRole('status');
+    this.discordDmStatus = this.discordDm.getByRole('status');
+  }
+
+  /** 種類と届く時（「セッションの開始 前日」など）で、種類ごとのスイッチを選ぶ */
+  discordDmKind(name: string) {
+    return this.discordDm.getByRole('switch', { name });
   }
 
   async goto() {
