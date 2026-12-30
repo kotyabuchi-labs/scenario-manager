@@ -23,7 +23,7 @@ import type { FixtureCleanup, FixtureResource } from './fixtureSchema';
 type RowResource = Exclude<FixtureResource, { kind: 'auth-user' }>;
 /**
  * FKの子から順に消す段。同じ段の種類どうしは親子でないので、並行して消せる。
- * 段の中と段どうしの並びは、親を先に観測するとき（逆順）にも使う。
+ * 所有者を照合するときは、逆の順（親が先）にたどる。
  */
 const DELETE_STAGES: FixtureResource['kind'][][] = [
   [
