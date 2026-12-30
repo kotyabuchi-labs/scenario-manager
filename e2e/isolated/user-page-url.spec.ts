@@ -16,8 +16,13 @@ test(
     const handle = (userName: string) =>
       page.getByRole('main').getByText(`@${userName}`, { exact: true });
 
-    await profile.goto();
-    await expect(profile.userNameInput).not.toHaveValue('');
+    /** 入力欄に保存済みの値が入るまで待つ。その前に入力すると、画面の準備ができたときに消える */
+    const openProfile = async () => {
+      await profile.goto();
+      await expect(profile.userNameInput).not.toHaveValue('');
+    };
+
+    await openProfile();
     const oldName = await profile.userNameInput.inputValue();
     const newName = `new.${appUserId.toLowerCase()}`;
 
@@ -27,7 +32,7 @@ test(
     });
 
     await test.step('ユーザーIDを変えると、再読み込みしなくても、リンク先が新しい URL になる', async () => {
-      await profile.goto();
+      await openProfile();
       await profile.userNameInput.fill(newName);
       // 入力しただけでは、まだ開けない URL へのリンクにしない
       await expect(profile.publicProfileLink).toHaveAttribute(
