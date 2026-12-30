@@ -115,6 +115,10 @@
       "plugins": ["./biome-plugins/no-focus-condition.grit"]
     },
     {
+      "includes": ["src/**/*.test.ts", "src/**/*.test.tsx"],
+      "plugins": ["./biome-plugins/no-vacuous-test.grit"]
+    },
+    {
       "includes": [
         "src/**/*.ts",
         "src/**/*.tsx",

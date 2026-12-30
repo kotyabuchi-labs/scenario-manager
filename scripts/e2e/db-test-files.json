@@ -2,45 +2,9 @@
   "schemaVersion": 1,
   "files": [
     {
-      "path": "src/app/(main)/feedback/__tests__/adapter.test.ts",
-      "reason": "実アダプターを呼び、Supabaseからフィードバック・投票・レート制限を取得・更新する。",
-      "legacyRisks": [
-        "DBエラー時の早期returnが成功として扱われる",
-        "未実装ケースにit.skipが残る"
-      ]
-    },
-    {
-      "path": "src/app/(main)/scenarios/[id]/__tests__/adapter.test.ts",
-      "reason": "DB fixtureでシナリオ・レビュー・参加予定を作成し、実アダプターを検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
-      "path": "src/app/(main)/scenarios/__tests__/masterData.test.ts",
-      "reason": "getAllSystemsとgetAllTagsが実DBのマスタデータを取得する。",
-      "legacyRisks": [
-        "DBエラーやデータ不足をexpect(true)で成功として扱う",
-        "既存マスタデータの件数に依存する"
-      ]
-    },
-    {
-      "path": "src/app/(main)/scenarios/__tests__/searchScenarios.test.ts",
-      "reason": "DB fixtureでシステム・タグ・シナリオを登録し、検索クエリーを実行する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
       "path": "src/app/(main)/scenarios/new/__tests__/duplicateCheck.test.ts",
       "reason": "createDbClientを直接呼び、重複判定用の行を実DBへ挿入・削除する。",
       "legacyRisks": ["fixture準備とcleanupに直接のDB書込みがある"]
-    },
-    {
-      "path": "src/app/(main)/sessions/[id]/__tests__/adapter.test.ts",
-      "reason": "DB fixtureでセッション・参加者・リンクを作成し、詳細の取得・更新を検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
-      "path": "src/app/(main)/sessions/__tests__/adapter.test.ts",
-      "reason": "DB fixtureとgetTestClientでセッション一覧の検索・履歴・予定を検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
     },
     {
       "path": "src/app/(main)/sessions/__tests__/participantAdapter.test.ts",
@@ -462,6 +426,18 @@
     {
       "path": "src/app/(main)/profile/channel-templates/__tests__/templateActions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、フィードバックの件数・詳細・画像の参照・状態の変更の問い合わせと、存在しない投稿の扱いを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKの応答を固定するfetchに差し替え、募集の検索のキーワード・並び順・ページの問い合わせを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKの応答を固定するfetchに差し替え、存在しないシナリオの理由と、ほかのセッションのリンクを書き換えないことを検証する。"
     }
   ]
 }
