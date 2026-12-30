@@ -1,0 +1,72 @@
+-- 利用者を用意し、その人として DB を読み書きする関数。
+-- 各テストの BEGIN の直後に \ir helpers/actors.psql で読み込む。pg_temp に作るので、最後の ROLLBACK で消える。
+--
+-- p_actor には、利用者の user_id か、'anon'（未ログイン）・'service_role'（RLS を通らない管理用の接続）を渡す。
+
+CREATE FUNCTION pg_temp.auth_id_of(p_user_id text) RETURNS uuid
+LANGUAGE sql IMMUTABLE AS $$ SELECT md5(p_user_id)::uuid $$;
+
+CREATE FUNCTION pg_temp.add_users(VARIADIC p_user_ids text[]) RETURNS void
+LANGUAGE sql AS $$
+  INSERT INTO public.users (user_id, user_name, nickname, auth_user_id)
+  SELECT id, id, id, pg_temp.auth_id_of(id) FROM unnest(p_user_ids) AS id
+$$;
+
+-- API の接続と同じように、ロールとトークンの中身を切り替える。元に戻すのは act_as_owner()。
+CREATE FUNCTION pg_temp.act_as(p_actor text) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_role text := CASE WHEN p_actor IN ('anon', 'service_role') THEN p_actor ELSE 'authenticated' END;
+BEGIN
+  PERFORM set_config(
+    'request.jwt.claims',
+    json_strip_nulls(json_build_object(
+      'role', v_role,
+      'sub', CASE WHEN v_role = 'authenticated' THEN pg_temp.auth_id_of(p_actor) END
+    ))::text,
+    true
+  );
+  PERFORM set_config('role', v_role, true);
+END;
+$$;
+
+CREATE FUNCTION pg_temp.act_as_owner() RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('role', 'none', true);
+  PERFORM set_config('request.jwt.claims', '', true);
+END;
+$$;
+
+-- p_actor として p_query を読み、1列目を文字コードの順に並べて返す。
+CREATE FUNCTION pg_temp.values_as(p_actor text, p_query text) RETURNS text[]
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_values text[];
+BEGIN
+  PERFORM pg_temp.act_as(p_actor);
+  EXECUTE format(
+    'SELECT coalesce(array_agg(value::text ORDER BY value::text COLLATE "C"), ''{}'') FROM (%s) AS q (value)',
+    p_query
+  ) INTO v_values;
+  PERFORM pg_temp.act_as_owner();
+  RETURN v_values;
+END;
+$$;
+
+-- p_actor として p_statement を実行し、拒否されたらエラーのコード、通ったら NULL を返す。通ったときの変更は残る。
+CREATE FUNCTION pg_temp.error_as(p_actor text, p_statement text) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_code text;
+BEGIN
+  BEGIN
+    PERFORM pg_temp.act_as(p_actor);
+    EXECUTE p_statement;
+  EXCEPTION WHEN OTHERS THEN
+    v_code := SQLSTATE;
+  END;
+  PERFORM pg_temp.act_as_owner();
+  RETURN v_code;
+END;
+$$;

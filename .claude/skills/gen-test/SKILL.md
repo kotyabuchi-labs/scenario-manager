@@ -57,7 +57,7 @@ criteria の kind から層を1つ決める。観測する層・時点や適用�
 | 部品・ページの状態の見た目と操作（実ブラウザ、Story ごと） | Storybook | `.storybook/tests/*.spec.ts` | 要る | `pnpm test:storybook <spec> --output <別フォルダー>` |
 | Action・RPC の保存・権限・RLS・入力の拒否・原子性 | 統合（`db-test-files.json` の `verifiedFiles`。台帳の profile と project は `integration`） | `src/**/__tests__/*.integration.test.ts`（名前は慣習で、分類は登録で決まる） | 要る | `pnpm e2e:verify:changed --base <比較元> --no-shadow` |
 | 画面を通した操作の往復、利用者ごとの見え方 | isolated E2E | `e2e/isolated/*.spec.ts` | 要る | 同上 |
-| アプリの操作から呼べない DB の中の処理（外部キーの連鎖、定期処理の関数） | DB（pgTAP） | `supabase/tests/*.test.sql` | 未定（下の注意） | 未定（下の注意） |
+| アプリの操作から呼べない DB の中の処理（外部キーの連鎖、定期処理の関数） | DB（pgTAP） | `supabase/tests/*.test.sql` | まだ結べない（下の注意） | 統合テストの前に、同じ DB で流れる（`pnpm test:integration:local`・CI の `E2E integration`） |
 
 criteria の kind からの層（invariant と authorization は下限。それより下の層のテストでは満たした数に入らない）:
 
@@ -71,7 +71,7 @@ criteria の kind からの層（invariant と authorization は下限。それ�
 | constraint のアクセシビリティ | component / Storybook |
 | constraint の対応環境（スマホなど） | Storybook か isolated の project（`mobile-chrome`） |
 
-**DB（pgTAP）の層は、まだ品質ゲートで流れていない。** `supabase/tests/` の pgTAP は package.json にも品質ゲートにも実行の経路が無く、台帳とも結ばれていない。この層で受け入れテストを書く前に、専用の環境で流して結果を記録する仕組みを足す。仕組みが無いうちは、この層の criteria は不足として残す。
+**DB（pgTAP）の層は、品質ゲートで流れるが、まだ台帳と結べない。** `supabase/tests/` の pgTAP は統合テストを流すたびに同じ DB で流れ、落ちればゲートも落ちる。ただし台帳は結果を case として数えないので、この層だけで確かめた criteria は不足として残す。利用者の用意と「その人として読み書きする」関数は `supabase/tests/helpers/actors.psql` を使う。拒否を確かめる検査は、守っている規則を外すと落ちることを確かめる（別の規則で同じコードの拒否になり、素通りすることがある）。
 
 アプリ側の分岐（Action の入力チェックなど）の単体テストは、内側の TDD で書く。invariant・authorization の受け入れテストにはならない。
 
