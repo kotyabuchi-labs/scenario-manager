@@ -106,28 +106,30 @@ export const SectionToc = ({
       removeScrollListener?.();
       clearTimeout(timer);
       const visible = new Set<Element>();
-      const updateActive = (isAtEnd: boolean) => {
-        // 末尾までスクロールしても最後の区画が上側の帯に届かない場合がある。
-        const next = isAtEnd
-          ? elements.at(-1)?.id
-          : elements.findLast((element) => visible.has(element))?.id;
+      // 短い区画では、先頭にいても後ろの区画が上側の帯に入り、末尾まで動かしても最後の区画が
+      // 帯に届かないことがある。両端では帯を見ずに、最初と最後の区画を現在地にする。
+      const getEdgeSection = () => {
+        if (isNil(root)) return undefined;
+        if (root.scrollTop <= 1) return elements.at(0);
+        const maxScrollTop = root.scrollHeight - root.clientHeight;
+        return maxScrollTop - root.scrollTop <= 1 ? elements.at(-1) : undefined;
+      };
+      let edgeSection = getEdgeSection();
+      const updateActive = () => {
+        const next = (
+          edgeSection ?? elements.findLast((element) => visible.has(element))
+        )?.id;
         clearTimeout(timer);
         if (isNil(next) || !isNil(selectedIdRef.current)) return;
         timer = setTimeout(() => {
           if (isNil(selectedIdRef.current)) setAutoActive(next);
         }, 140);
       };
-      const isAtScrollEnd = () => {
-        if (isNil(root)) return false;
-        const maxScrollTop = root.scrollHeight - root.clientHeight;
-        return maxScrollTop > 0 && maxScrollTop - root.scrollTop <= 1;
-      };
-      let wasAtEnd = isAtScrollEnd();
       const handleScroll = () => {
-        const isAtEnd = isAtScrollEnd();
-        if (wasAtEnd === isAtEnd) return;
-        wasAtEnd = isAtEnd;
-        updateActive(isAtEnd);
+        const nextEdge = getEdgeSection();
+        if (edgeSection === nextEdge) return;
+        edgeSection = nextEdge;
+        updateActive();
       };
       root?.addEventListener('scroll', handleScroll, { passive: true });
       removeScrollListener = () =>
@@ -142,7 +144,8 @@ export const SectionToc = ({
           }
 
           // 通過するだけの区画は停止後まで切り替えない。
-          updateActive(isAtScrollEnd());
+          edgeSection = getEdgeSection();
+          updateActive();
         },
         {
           root,
