@@ -214,13 +214,12 @@ export const list_limit = css({
 // 編集
 // ------------------------------------------------------------
 
-/** 上に見出しと名前、下に並びと見本を置く。広い幅では、その2段の右側に設定の面を重ねる */
+/** 編集の面と、その手前に重ねる設定の面を入れる枠 */
+export const editorPane = css({ position: 'relative' });
+
 export const form = css({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
-  // 設定の面のほうが長くても、並びの位置は動かさない
-  gridTemplateRows: 'auto 1fr',
-  alignItems: 'start',
   gap: '5',
 });
 
@@ -232,7 +231,6 @@ export const editor_backLink = css({
 
 // 戻るリンク・見出し・名前・削除を並べる。スマホでは見出しを読み上げだけにして、戻ると削除を1段目に置く
 export const editor_header = css({
-  gridArea: '[1 / 1]',
   position: 'relative',
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) auto',
@@ -274,7 +272,6 @@ const wideSurface = { ...surface, p: '6' } as const;
 
 /** 並びと見本。スマホでは面で囲まず、行と見本をそれぞれのカードにする */
 export const channelsAndPreview = css({
-  gridArea: '[2 / 1]',
   display: 'grid',
   gap: '3.5',
   minW: '0',
@@ -284,23 +281,27 @@ export const channelsAndPreview = css({
   },
 });
 
-/** 編集の面の右側に上から重ね、画面を動かしても見えている範囲に残す */
+/** 編集の面の右側に、保存の段も含めて手前に重ねる。中の面だけを押せるようにする */
 export const settingsPanel_positioner = css({
-  gridArea: '[1 / 1 / span 2]',
-  justifySelf: 'end',
-  position: 'sticky',
-  top: '0',
+  position: 'absolute',
+  insetY: '0',
+  right: '0',
   zIndex: 'localOverlay',
   w: 'dialogWidth.sm',
 });
 
+// 編集の面が画面より長い幅（一覧と並べない幅）では、画面の高さに収めて、ページを動かしてもついてこさせる
 export const settingsPanel = css({
-  ...wideSurface,
-  display: 'grid',
-  gap: '4.5',
+  position: 'sticky',
+  top: '6',
+  display: 'flex',
+  flexDirection: 'column',
+  h: '[min(100%, token(sizes.desktopContentHeight))]',
+  borderRadius: '3xl-plus',
   bg: 'bg.raised',
   boxShadow: 'card.hover',
   outline: 'none',
+  overflow: 'hidden',
   animationDuration: 'normal',
   _open: {
     animationName: 'slideInFromRight',
@@ -317,7 +318,17 @@ export const settingsPanel_header = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '2.5',
+  flexShrink: '0',
+  px: '6',
+  pt: '5',
+  pb: '2',
 });
+
+export const settingsPanel_body = css({ flex: '1', minH: '0' });
+
+// 左右は、ScrollArea が取るスクロールバーの幅の空き（12px）と合わせて見出しにそろえる。
+// 下は、画面右下に固定した FAB が「上へ」「下へ」に重ならない高さを空ける
+export const settingsPanel_viewport = css({ px: '3', pt: '2', pb: '20' });
 
 export const channels = css({ display: 'grid', gap: '3.5', minW: '0' });
 

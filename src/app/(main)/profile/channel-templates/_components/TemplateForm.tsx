@@ -82,7 +82,6 @@ export const TemplateForm = ({
   const editorRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLElement>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
   const selectedRowRef = useRef<HTMLButtonElement>(null);
   // 測り終わるまでは広い幅として扱う。設定は押してから開くので、測る前に出ることはない
   const isWide =
@@ -153,12 +152,11 @@ export const TemplateForm = ({
   const settingsTitle = `「${channel?.name ?? ''}」の設定`;
 
   return (
-    <div ref={editorRef} className={editor}>
+    <div ref={editorRef} className={`${editor} ${styles.editorPane}`}>
       <BrowsePanel
         layout="list"
         overlay={
           <ProfileFormFooter
-            ref={footerRef}
             formId={formId}
             status={status}
             saveLabel="保存する"
@@ -259,17 +257,17 @@ export const TemplateForm = ({
             <hr className={`${styles.divider} ${styles.wideOnly}`} />
             <ChannelPreview channels={channels} />
           </div>
-          <ChannelSettingsPanel
-            open={isSettingsOpen && isWide}
-            onOpenChange={({ open }) => setIsSettingsOpen(open)}
-            title={settingsTitle}
-            persistentRefs={[listRef, footerRef]}
-            returnFocusRef={selectedRowRef}
-          >
-            {settings}
-          </ChannelSettingsPanel>
         </form>
       </BrowsePanel>
+      <ChannelSettingsPanel
+        open={isSettingsOpen && isWide}
+        onOpenChange={({ open }) => setIsSettingsOpen(open)}
+        title={settingsTitle}
+        listRef={listRef}
+        returnFocusRef={selectedRowRef}
+      >
+        {settings}
+      </ChannelSettingsPanel>
       <Modal
         open={isSettingsOpen && !isWide}
         onOpenChange={({ open }) => setIsSettingsOpen(open)}

@@ -6842,15 +6842,15 @@
     {
       "file": ".storybook/tests/channel-templates.spec.ts",
       "titlePath": [
-        "PCでは一覧と並び・見本が横に並び、設定を並びに重ねて開き、ドラッグと設定の変更が並びと見本に反映される"
+        "PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"PCでは一覧と並び・見本が横に並び、設定を並びに重ねて開き、ドラッグと設定の変更が並びと見本に反映される\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される\"],0]",
       "profile": "storybook",
-      "fingerprint": "8f8fb18316fc69997640832fff5bd60b83874411fb2a5d49004f1f2317aa50ac",
+      "fingerprint": "1f432df2c7bba92a5d6a62066617f8700c05a658c6680e61d90a0e58b85544d4",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-edit",
       "variant": "edit-1920",

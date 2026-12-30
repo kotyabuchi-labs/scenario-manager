@@ -170,7 +170,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.edit.settings-close
   kind: behavior
   status: active
-  statement: PC で開いた設定は、閉じるボタンか Escape で閉じてその行にフォーカスが戻り、見本など、並びと保存の段のほかを押すか、そこへフォーカスを移しても閉じる
+  statement: PC で開いた設定は、閉じるボタンか Escape で閉じてその行にフォーカスが戻り、見本や保存の段など、並びのほかを押すか、そこへフォーカスを移しても閉じる。変えた内容は残り、状態に「未保存」が表示される
 - id: profile.channel-templates.edit.discord-name
   kind: behavior
   status: active
@@ -364,7 +364,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.layout.pc-overlay
   kind: constraint
   status: active
-  statement: PC では、左にテンプレートの一覧、右にチャンネルの並びと見本が並ぶ。チャンネルを押すか足すと、その設定が編集の面の右側に重なって開き、権限の名前が折り返さずに読める
+  statement: PC では、左にテンプレートの一覧、右にチャンネルの並びと見本が並ぶ。チャンネルを押すか足すと、その設定が、保存の段も含む編集の面の手前に、右側へ重なって開き、権限の名前が折り返さずに読める
 - id: profile.channel-templates.layout.mobile
   kind: constraint
   status: active
@@ -427,8 +427,8 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）
 - id: profile.decision.channel-templates-settings-overlay
   status: accepted
-  decision: PC の設定は、並びの横に狭い列で並べず、押したときに編集の面の右側へ広く重ねて開く。背景は覆わず、並びは開いたまま操作できる
-  reason: 狭い列では権限の名前が折り返した。重なってもよいので見やすい幅を確保する（ユーザー指示 2026-12-30）。どの行の設定かを見ながら編集できるように、背景は覆わない
+  decision: PC の設定は、並びの横に狭い列で並べず、押したときに、保存の段も含む編集の面の手前へ広く重ねて開く。背景は覆わず、並びは開いたまま操作できる
+  reason: 狭い列では権限の名前が折り返した。重なってもよいので見やすい幅を確保する（ユーザー指示 2026-12-30）。保存の段の後ろに回ると下の操作が切れるので、手前に重ねる（ユーザー指示 2026-12-30）。どの行の設定かを見ながら編集できるように、背景は覆わない
   rejected:
     - 右の列を広げる: 並びの行が狭くなり、名前と札が折り返す
 ```

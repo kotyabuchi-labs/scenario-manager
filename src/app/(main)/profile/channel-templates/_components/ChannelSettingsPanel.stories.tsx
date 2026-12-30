@@ -6,8 +6,12 @@ import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
+import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
+
+// 実画面の編集の面と同じ高さの枠に重ねる
+const stage = css({ h: 'desktopContentHeight' });
 
 const meta = {
   title: 'Pages/Profile/チャンネル構成/Components/ChannelSettingsPanel',
@@ -16,7 +20,7 @@ const meta = {
     open: true,
     onOpenChange: fn(),
     title: '「共通情報」の設定',
-    persistentRefs: [],
+    listRef: { current: null },
     returnFocusRef: { current: null },
     children: (
       <ChannelSettings
@@ -39,7 +43,7 @@ const meta = {
     const [open, setOpen] = useState(args.open);
     const rowRef = useRef<HTMLButtonElement>(null);
     return (
-      <div className={styles.form}>
+      <div className={`${styles.editorPane} ${stage}`}>
         <div className={styles.channelsAndPreview}>
           <Button ref={rowRef} type="button" onClick={() => setOpen(true)}>
             共通情報

@@ -105,7 +105,7 @@ test(
 );
 
 test(
-  'PCでは一覧と並び・見本が横に並び、設定を並びに重ねて開き、ドラッグと設定の変更が並びと見本に反映される',
+  'PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される',
   {
     tag: [
       '@case:storybook-channel-templates-edit',
@@ -137,6 +137,18 @@ test(
         channel(page, '一般').getByText('一般', { exact: true }),
       );
       expect(side.x).toBeGreaterThan(name.x + name.width);
+    });
+
+    await test.step('設定は保存の段より手前に重なり、下の操作はどこにも隠れない', async () => {
+      const side = await boxOf(settings);
+      const save = await boxOf(button(page, '保存する'));
+      expect(side.y + side.height).toBeGreaterThan(save.y + save.height);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await button(settings, '下へ').click();
+      await expect(rows(page).nth(1)).toContainText('一般');
+      await button(settings, '上へ').click();
+      await expect(rows(page).nth(0)).toContainText('一般');
+      await page.setViewportSize(desktop);
     });
 
     await test.step('権限の名前が1行に収まる', async () => {

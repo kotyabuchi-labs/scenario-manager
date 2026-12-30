@@ -1047,6 +1047,7 @@ describe('保存と取り消し', () => {
     await user.click(selectRow('一般'));
     await user.click(perPlayer());
     await user.click(save());
+    await user.click(selectRow('一般'));
     await user.click(perPlayer());
     await act(async () => resolve(ok({ updatedAt: SAVED_AT })));
     await waitFor(() => expect(status()).toHaveTextContent(DIRTY));
@@ -1275,10 +1276,12 @@ describe('入力の検証と保存の失敗', () => {
       ).toBeInTheDocument();
       expect(rows()[0]).toHaveTextContent('PC未選択閲覧・投稿要修正');
       await expectBlocked(FIX);
+      await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('PL全員'));
 
       await user.click(settings('一般').getByText('ボイス'));
       await expectBlocked('テキストチャンネルを1つ以上入れると保存できます');
+      await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('テキスト'));
 
       for (const _ of [1, 2, 3]) {
@@ -1465,10 +1468,6 @@ describe('広い幅での編集', () => {
       await user.click(button('テキストチャンネルを足す'));
       expect(panel()).toHaveAccessibleName('「新しいチャンネル」の設定');
       await user.click(selectRow('観戦'));
-
-      // 保存の段を押しても、直している途中の設定は閉じない
-      await user.click(save());
-      expect(panel()).toHaveAccessibleName('「観戦」の設定');
     },
   );
 
@@ -1507,6 +1506,18 @@ describe('広い幅での編集', () => {
       await user.click(playerCount());
       await expectClosed();
       expect(playerCount()).toHaveFocus();
+
+      // 変えた内容は閉じても残り、未保存と分かる。保存の段を押しても閉じる
+      await user.click(selectRow('観戦'));
+      await user.type(screen.getByRole('textbox', { name: /^名前/ }), '席');
+      await user.keyboard('{Escape}');
+      await expectClosed();
+      expect(rowNames()).toContain('観戦席');
+      expect(status()).toHaveTextContent(DIRTY);
+      await user.click(selectRow('観戦席'));
+      await user.click(save());
+      await expectClosed();
+      expect(saveChannelTemplateAction).toHaveBeenCalledTimes(1);
     },
   );
 });
