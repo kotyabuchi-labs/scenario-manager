@@ -201,25 +201,24 @@ export const createSessionFixture = async (
         participant_status: 'CONFIRMED',
       },
     ];
-  for (const row of participants) {
-    const resource: FixtureResource = {
+  const participantResources = participants.map(
+    ({ user_id }): FixtureResource => ({
       kind: 'session_participants',
       sessionId,
-      userId: row.user_id,
-    };
-    await journal.reserve(resource);
-    const created = await admin
-      .from('session_participants')
-      .insert(row)
-      .select('session_id, user_id, participant_type, participant_status')
-      .single();
-    if (!isNil(created.error) || !isDeepStrictEqual(created.data, row))
-      throw fixtureFailure(
-        'fixtureの参加者作成または役割設定に失敗しました。',
-        created,
-      );
-    await journal.record(resource);
-  }
+      userId: user_id,
+    }),
+  );
+  await journal.reserve(...participantResources);
+  const joined = await admin
+    .from('session_participants')
+    .insert(participants)
+    .select('session_id, user_id, participant_type, participant_status');
+  if (!isNil(joined.error) || !isDeepStrictEqual(joined.data, participants))
+    throw fixtureFailure(
+      'fixtureの参加者作成または役割設定に失敗しました。',
+      joined,
+    );
+  await journal.record(...participantResources);
   // outsiderが参加しておらず、keeper/creator/playerの業務上の役割が別々であることを実行前に確認する。
   const observed = await admin
     .from('session_participants')
@@ -236,40 +235,33 @@ export const createSessionFixture = async (
       'fixtureの参加者集合が期待する役割と一致しません。',
       observed,
     );
-  for (const participant of participants) {
-    const id = ulid();
-    const resource: FixtureResource = {
+  const availability = participants.map(({ user_id }) => ({
+    availability_time_block_id: ulid(),
+    session_id: sessionId,
+    user_id,
+  }));
+  const availabilityResources = availability.map(
+    ({ availability_time_block_id, user_id }): FixtureResource => ({
       kind: 'session_availability_time_blocks',
-      id,
+      id: availability_time_block_id,
       sessionId,
-      userId: participant.user_id,
-    };
-    await journal.reserve(resource);
-    const row: Database['public']['Tables']['session_availability_time_blocks']['Insert'] =
-      {
-        availability_time_block_id: id,
-        session_id: sessionId,
-        user_id: participant.user_id,
+      userId: user_id,
+    }),
+  );
+  await journal.reserve(...availabilityResources);
+  const offered = await admin
+    .from('session_availability_time_blocks')
+    .insert(
+      availability.map((row) => ({
+        ...row,
         start_at: timeBlock.startAt,
         end_at: timeBlock.endAt,
-      };
-    const created = await admin
-      .from('session_availability_time_blocks')
-      .insert(row)
-      .select('availability_time_block_id, session_id, user_id')
-      .single();
-    if (
-      !isNil(created.error) ||
-      created.data?.availability_time_block_id !== id ||
-      created.data.session_id !== sessionId ||
-      created.data.user_id !== participant.user_id
+      })),
     )
-      throw fixtureFailure(
-        'fixtureのスケジュール作成に失敗しました。',
-        created,
-      );
-    await journal.record(resource);
-  }
+    .select('availability_time_block_id, session_id, user_id');
+  if (!isNil(offered.error) || !isDeepStrictEqual(offered.data, availability))
+    throw fixtureFailure('fixtureのスケジュール作成に失敗しました。', offered);
+  await journal.record(...availabilityResources);
   return {
     sessionId,
     scenarioId,

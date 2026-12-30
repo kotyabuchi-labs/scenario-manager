@@ -254,9 +254,10 @@ describe('共有 seed のproject所有seed', () => {
     const value = setup();
     const original = vi.mocked(value.journal.reserve).getMockImplementation();
     if (isNil(original)) throw new Error('reserve mockがありません。');
-    vi.mocked(value.journal.reserve).mockImplementation(async (resource) => {
-      if (resource.kind === 'feedbacks') throw new Error('reserve failed');
-      await original(resource);
+    vi.mocked(value.journal.reserve).mockImplementation(async (...added) => {
+      if (added.some(({ kind }) => kind === 'feedbacks'))
+        throw new Error('reserve failed');
+      await original(...added);
     });
     await expect(
       prepareSharedSeed(value.connection, value.journal),

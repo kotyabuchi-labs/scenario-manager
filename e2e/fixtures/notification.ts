@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { Constants } from '../../src/db/types';
-import { createOwnedRow } from './ownedRow';
+import { createOwnedRows } from './ownedRow';
 import {
   createOwnedScenarioSession,
   FIXTURE_PLAYTIME_MINUTES,
@@ -186,34 +186,40 @@ const createSession = async (
       application_message: PENDING_MESSAGE,
       applied_at: new Date().toISOString(),
     });
-  for (const row of participants)
-    await createOwnedRow(
-      journal,
-      { kind: 'session_participants', sessionId, userId: row.user_id },
-      () =>
-        admin
-          .from('session_participants')
-          .insert(row)
-          .select('session_id, user_id, participant_type, participant_status')
-          .single(),
-      {
-        session_id: sessionId,
-        user_id: row.user_id,
-        participant_type: row.participant_type,
-        participant_status: row.participant_status,
-      },
-      '通知fixtureの参加者の作成に失敗しました。',
-    );
+  await createOwnedRows(
+    journal,
+    participants.map(({ user_id }) => ({
+      kind: 'session_participants',
+      sessionId,
+      userId: user_id,
+    })),
+    () =>
+      admin
+        .from('session_participants')
+        .insert(participants, { defaultToNull: false })
+        .select('session_id, user_id, participant_type, participant_status'),
+    participants.map(
+      ({ session_id, user_id, participant_type, participant_status }) => ({
+        session_id,
+        user_id,
+        participant_type,
+        participant_status,
+      }),
+    ),
+    '通知fixtureの参加者の作成に失敗しました。',
+  );
   if (options.scheduleConfirmed) {
     const blockId = ulid();
-    await createOwnedRow(
+    await createOwnedRows(
       journal,
-      {
-        kind: 'game_schedule_time_blocks',
-        id: blockId,
-        sessionId,
-        createdBy: ids['creator-only'],
-      },
+      [
+        {
+          kind: 'game_schedule_time_blocks',
+          id: blockId,
+          sessionId,
+          createdBy: ids['creator-only'],
+        },
+      ],
       () =>
         admin
           .from('game_schedule_time_blocks')
@@ -263,7 +269,7 @@ const reserveSessionForRpc = async (
       userId,
     })),
   ];
-  for (const resource of resources) await journal.reserve(resource);
+  await journal.reserve(...resources);
   return {
     sessionId,
     scenarioId: null,
@@ -291,7 +297,7 @@ const reserveSessionForRpc = async (
         !participantIds.every((userId) => userIds.has(userId))
       )
         throw new Error('通知fixtureでRPCが作った行を確かめられません。');
-      for (const resource of resources) await journal.record(resource);
+      await journal.record(...resources);
     },
   };
 };
@@ -303,9 +309,9 @@ const createFeedback = async (
   options: z.infer<typeof feedbackSchema>,
 ) => {
   const feedbackId = ulid();
-  await createOwnedRow(
+  await createOwnedRows(
     journal,
-    { kind: 'feedbacks', id: feedbackId, userId: ids['creator-only'] },
+    [{ kind: 'feedbacks', id: feedbackId, userId: ids['creator-only'] }],
     () =>
       admin
         .from('feedbacks')
@@ -327,9 +333,9 @@ const createFeedback = async (
     '通知fixtureのフィードバック作成に失敗しました。',
   );
   if (options.vote)
-    await createOwnedRow(
+    await createOwnedRows(
       journal,
-      { kind: 'feedback_votes', feedbackId, userId: ids.outsider },
+      [{ kind: 'feedback_votes', feedbackId, userId: ids.outsider }],
       () =>
         admin
           .from('feedback_votes')
@@ -340,9 +346,9 @@ const createFeedback = async (
       '通知fixtureの投票の作成に失敗しました。',
     );
   if (options.element)
-    await createOwnedRow(
+    await createOwnedRows(
       journal,
-      { kind: 'feedback_elements', feedbackId },
+      [{ kind: 'feedback_elements', feedbackId }],
       () =>
         admin
           .from('feedback_elements')
@@ -354,14 +360,16 @@ const createFeedback = async (
     );
   const commentId = options.officialComment ? ulid() : null;
   if (!isNil(commentId))
-    await createOwnedRow(
+    await createOwnedRows(
       journal,
-      {
-        kind: 'feedback_comments',
-        id: commentId,
-        feedbackId,
-        userId: ids.moderator,
-      },
+      [
+        {
+          kind: 'feedback_comments',
+          id: commentId,
+          feedbackId,
+          userId: ids.moderator,
+        },
+      ],
       () =>
         admin
           .from('feedback_comments')

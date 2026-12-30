@@ -1,5 +1,4 @@
-import { isNil } from 'ramda';
-
+import { readRowsIn } from './fixtureRows';
 import { fixtureResourceKey } from './fixtureSchema';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -95,43 +94,51 @@ export const FIXTURE_PARENT_REFERENCES = [
   { parent: 'game_sessions', table: 'video_links', column: 'session_id' },
 ] satisfies Reference[];
 
-/** 記録外の子をcascade削除・SET NULL更新しないよう、親IDの参照不在を直前に確認する。 */
+/**
+ * 記録外の子をcascade削除・SET NULL更新しないよう、親IDの参照不在を直前に確認する。
+ * 参照する列ごとに、同じ種類の親をまとめて1回で読む。
+ */
 export const inspectFixtureReferences = async (
   client: SupabaseClient<Database>,
-  resource: FixtureResource,
+  resources: readonly FixtureResource[],
 ): Promise<FixtureCleanup['issues']> => {
-  if (
-    resource.kind !== 'users' &&
-    resource.kind !== 'scenarios' &&
-    resource.kind !== 'game_sessions' &&
-    resource.kind !== 'feedbacks' &&
-    resource.kind !== 'tags'
-  )
-    return [];
   const observations = await Promise.all(
-    FIXTURE_PARENT_REFERENCES.filter(
-      (reference) => reference.parent === resource.kind,
-    ).map(async (reference): Promise<FixtureCleanup['issues']> => {
-      // 診断には固定FK一覧のtable/columnだけを持ち、取得した行やエラー値を含めない。
-      const subject = {
-        resource: fixtureResourceKey(resource),
-        reference: { table: reference.table, column: reference.column },
-      };
-      try {
-        const result = await client
-          .from(reference.table)
-          .select(reference.column)
-          .eq(reference.column, resource.id)
-          .limit(1);
-        if (!isNil(result.error) || !Array.isArray(result.data))
-          return [{ ...subject, code: 'OBSERVATION_FAILED' }];
-        return result.data.length === 0
-          ? []
-          : [{ ...subject, code: 'REFERENCE_REMAINS' }];
-      } catch {
-        return [{ ...subject, code: 'OBSERVATION_FAILED' }];
-      }
-    }),
+    FIXTURE_PARENT_REFERENCES.map(
+      async ({ parent, table, column }): Promise<FixtureCleanup['issues']> => {
+        const parents = resources.filter(
+          (resource): resource is Extract<FixtureResource, { kind: Parent }> =>
+            resource.kind === parent,
+        );
+        if (parents.length === 0) return [];
+        // 診断には固定FK一覧のtable/columnだけを持ち、取得した行やエラー値を含めない。
+        const issue = (
+          code: FixtureCleanup['issues'][number]['code'],
+          resource: FixtureResource,
+        ) => ({
+          code,
+          resource: fixtureResourceKey(resource),
+          reference: { table, column },
+        });
+        try {
+          const rows = await readRowsIn(
+            client,
+            table,
+            column,
+            parents.map(({ id }) => id),
+          );
+          const referenced = new Set(rows.map((row) => row[column]));
+          return parents.flatMap((resource) =>
+            referenced.has(resource.id)
+              ? [issue('REFERENCE_REMAINS', resource)]
+              : [],
+          );
+        } catch {
+          return parents.map((resource) =>
+            issue('OBSERVATION_FAILED', resource),
+          );
+        }
+      },
+    ),
   );
   return observations.flat();
 };

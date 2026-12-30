@@ -235,11 +235,13 @@ export const cleanupSharedSeedSession = async (
         );
       const currentAdmin = await sharedSeedAdmin(connection, context);
       if (target.table === 'game_sessions') {
-        const references = await inspectFixtureReferences(currentAdmin, {
-          kind: 'game_sessions',
-          id: sessionId,
-          createdBy: context.actor.appUserId,
-        });
+        const references = await inspectFixtureReferences(currentAdmin, [
+          {
+            kind: 'game_sessions',
+            id: sessionId,
+            createdBy: context.actor.appUserId,
+          },
+        ]);
         if (references.length > 0)
           throw new Error('共有 seed のsessionの参照が残っています。');
         let query = currentAdmin
