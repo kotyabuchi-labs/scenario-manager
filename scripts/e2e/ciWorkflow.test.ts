@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { QUALITY_CHECK_NAMES, unitShardChecks } from './qualityChecks';
 
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const workflow = readFileSync(
@@ -107,4 +107,23 @@ it('各ownerの成功証跡をgateに転送する', () => {
       ),
     );
   }
+});
+
+it('外部のActionは、版をコメントに書いたコミットのSHAで固定する', () => {
+  // タグやブランチの指定は、あとから別の中身に付け替えられる。更新はDependabotのPRで受け取る。
+  const files = globSync('.github/{workflows,actions/*}/*.{yml,yaml}', {
+    cwd: process.cwd(),
+  });
+  const uses = files.flatMap((file) =>
+    readFileSync(join(process.cwd(), file), 'utf8')
+      .split('\n')
+      .filter((line) => /^\s*(?:- )?uses:\s/u.test(line))
+      .map((line) => `${file}: ${line.trim()}`),
+  );
+  const external = uses.filter((line) => !/uses: \.\//u.test(line));
+  expect(external).not.toEqual([]);
+  expect(
+    external.filter((line) => !/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/u.test(line)),
+    'タグは別の中身に付け替えられるので、コミットのSHAと「# v1.2.3」の形のコメントで指定してください。',
+  ).toEqual([]);
 });
