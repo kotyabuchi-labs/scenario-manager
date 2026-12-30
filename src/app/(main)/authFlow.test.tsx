@@ -1288,7 +1288,10 @@ it('確認できなかった画面を取り直して未ログインと分かる�
       <AuthProvider initialIsUnavailable={isUnavailable}>
         <AuthPromptProvider>
           {isUnavailable ? null : (
-            <LoginRequired message="作成するにはログインが必要です" />
+            <LoginRequired
+              title="セッションを作成"
+              message="作成するにはログインが必要です"
+            />
           )}
         </AuthPromptProvider>
       </AuthProvider>

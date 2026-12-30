@@ -43,11 +43,7 @@ export const getTemplateStatus = ({
     return { tone: 'error', message: feedback.message };
   }
   if (isDirty) {
-    return {
-      tone: 'dirty',
-      message:
-        '未保存の変更があります。保存しても、作成済みのチャンネルは変わりません',
-    };
+    return { tone: 'dirty', message: '未保存' };
   }
   if (feedback?.status === 'saved') {
     return {
@@ -55,7 +51,5 @@ export const getTemplateStatus = ({
       message: '保存しました。次に作るチャンネルから使われます',
     };
   }
-  return isSaved
-    ? { tone: 'neutral', message: '変更はありません' }
-    : { tone: 'neutral', message: 'まだ保存していないテンプレートです' };
+  return isSaved ? null : { tone: 'dirty', message: '未保存' };
 };

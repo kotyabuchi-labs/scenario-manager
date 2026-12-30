@@ -38,6 +38,20 @@ export const preview_card = css({
   overflowWrap: 'anywhere',
 });
 
+/** 画像の右下に、アイコンの出どころを重ねる */
+export const preview_avatar = css({ position: 'relative' });
+
+export const preview_avatarSource = css({
+  position: 'absolute',
+  right: '-1',
+  bottom: '-1',
+  display: 'grid',
+  placeItems: 'center',
+  p: '1',
+  borderRadius: 'full',
+  bg: 'bg.card',
+});
+
 export const preview_name = css({
   color: 'text.title',
   fontSize: 'lg',
@@ -176,7 +190,9 @@ export const account_actions = css({
 
 export const notification_status = cva({
   base: {
-    display: 'block',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.5',
     px: '3.5',
     py: '2.5',
     borderRadius: 'xl-plus',
@@ -184,7 +200,7 @@ export const notification_status = cva({
   },
   variants: {
     tone: {
-      neutral: { bg: 'bg.subtle', color: 'text.secondary' },
+      success: { bg: 'bg.subtle', color: 'text.success' },
       error: { bg: 'error.subtle', color: 'error.text' },
     },
   },
@@ -229,12 +245,12 @@ export const footer_status = cva({
     fontSize: 'sm',
     overflowWrap: 'anywhere',
     _before: {
-      content: '""',
       w: '2',
       h: '2',
       borderRadius: 'full',
       flexShrink: '0',
     },
+    '&:not(:empty)::before': { content: '""' },
   },
   variants: {
     tone: {
@@ -285,4 +301,11 @@ export const policyLinks_link = css({
   textDecoration: 'none',
   _hover: { color: 'text.title', textDecoration: 'underline' },
   _focusVisible: { outline: 'focusRing' },
+});
+
+export const channelTemplates_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
 });

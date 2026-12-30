@@ -54,9 +54,6 @@ export const SignupBasicForm = ({
       className={styles.stepForm}
       noValidate
     >
-      <p className={styles.intro}>
-        はじめに、あなたのプロフィールを設定しましょう
-      </p>
       <Avatar
         {...(avatarUrl ? { src: avatarUrl } : {})}
         alt="アバター"

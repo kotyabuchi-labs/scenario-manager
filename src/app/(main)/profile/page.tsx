@@ -26,7 +26,7 @@ export default async function ProfilePage() {
     return <h1 className={styles.unregisteredTitle}>{metadata.title}</h1>;
   }
 
-  const { user, account } = profile;
+  const { user, account, channelTemplateCount } = profile;
   return (
     <ProfileSettings
       userId={user.userId}
@@ -37,6 +37,7 @@ export default async function ProfilePage() {
         bio: user.bio ?? '',
       }}
       discordDmEnabled={user.discordDmEnabled}
+      channelTemplateCount={channelTemplateCount}
       account={account}
     />
   );

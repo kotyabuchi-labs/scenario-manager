@@ -61,14 +61,14 @@ describe('ReviewCard（ユーザー詳細）', () => {
   });
 
   it(
-    '開いたネタバレの感想の上に「以下ネタバレ含む」を出す',
-    { meta: { criteria: ['scenarios.review.spoiler.label'] } },
+    '隠しているときも、開いたあとの本文の上にも、同じ「ネタバレ」の札を出す',
+    { meta: { criteria: ['scenarios.review.spoiler.badge-revealed'] } },
     async () => {
       const user = userEvent.setup();
       render(<ReviewCard {...spoilerReviewForScenario} />);
-      expect(screen.queryByText('以下ネタバレ含む')).not.toBeInTheDocument();
+      expect(screen.getByText('ネタバレ')).toBeVisible();
       await user.click(screen.getByRole('button', { name: '表示する' }));
-      expect(screen.getByText('以下ネタバレ含む')).toBeVisible();
+      expect(screen.getByText('ネタバレ')).toBeVisible();
     },
   );
 });

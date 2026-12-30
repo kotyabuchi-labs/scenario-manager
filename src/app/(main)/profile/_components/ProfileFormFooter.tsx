@@ -7,10 +7,11 @@ import type { ReactNode } from 'react';
 type ProfileFormFooterProps = {
   /** 保存のボタンで送信するフォームの id。フッターはフォームの外に置かれる。 */
   formId: string;
+  /** 知らせる状態。変更も結果も無い間は null */
   status: {
     tone: 'neutral' | 'error' | 'dirty' | 'success';
     message: string;
-  };
+  } | null;
   saveLabel?: '更新する' | '保存する';
   isSaveBlocked: boolean;
   isResetBlocked: boolean;
@@ -30,8 +31,9 @@ export const ProfileFormFooter = ({
   statusAction,
 }: ProfileFormFooterProps) => (
   <div className={styles.footer}>
-    <output className={styles.footer_status({ tone: status.tone })}>
-      {status.message}
+    {/* 状態が出たときに読み上げられるよう、何も無い間も置いておく */}
+    <output className={styles.footer_status({ tone: status?.tone })}>
+      {status?.message}
     </output>
     {statusAction}
     <div className={styles.footer_actions}>

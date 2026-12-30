@@ -26,6 +26,9 @@ import type { ProfileFormValues } from './schema';
 
 type ProfileEditFormProps = {
   discordDmEnabled: UserRow['discordDmEnabled'];
+  channelTemplateCount: ComponentProps<
+    typeof ChannelTemplatesEntry
+  >['templateCount'];
   account: ProfileAccount;
 };
 
@@ -55,12 +58,13 @@ const getStatus = (
   if (feedback?.success) {
     return { tone: 'success', message: 'プロフィールを更新しました' };
   }
-  return { tone: 'neutral', message: '変更はありません' };
+  return null;
 };
 
 /** 編集フォームの送信・取り消しを扱い、結果は下部に、欄が原因の失敗はその欄の下に表示する。 */
 export const ProfileEditForm = ({
   discordDmEnabled,
+  channelTemplateCount,
   account,
 }: ProfileEditFormProps) => {
   const {
@@ -161,7 +165,7 @@ export const ProfileEditForm = ({
             <ProfileBasicSection isPending={isBusy} />
           </form>
           <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
-          <ChannelTemplatesEntry />
+          <ChannelTemplatesEntry templateCount={channelTemplateCount} />
           <ProfileAccountSection {...account} isSaving={isBusy} />
           <PolicyLinks />
         </div>

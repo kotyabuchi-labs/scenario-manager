@@ -63,11 +63,6 @@ export const stepForm = css({
   gap: '4.5',
 });
 
-export const intro = css({
-  fontSize: 'sm-plus',
-  color: 'text.body',
-});
-
 export const stepTitle = css({
   color: 'text.title',
   fontWeight: 'semibold',

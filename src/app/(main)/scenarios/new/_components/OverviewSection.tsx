@@ -57,7 +57,7 @@ export const OverviewSection = ({ tags, errors }: OverviewSectionProps) => {
               : countId
           }
           {...register('description')}
-          placeholder="シナリオのあらすじや導入を記入してください。"
+          placeholder="例: 閉館後の図書館で目を覚ました探索者たち。出口の扉には、読めない題名の本が挟まっていた。"
           maxLength={SCENARIO_DESCRIPTION_MAX_LENGTH}
           rows={4}
         />

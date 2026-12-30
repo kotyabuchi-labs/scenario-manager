@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const USER_NAME_MIN_LENGTH = 2;
 const USER_NAME_MAX_LENGTH = 32;
-const NICKNAME_MAX_LENGTH = 50;
+export const NICKNAME_MAX_LENGTH = 50;
 export const PROFILE_TEXT_MAX_LENGTH = 500;
 
 /** ユーザーIDの欄に添える、使える文字と長さの説明 */

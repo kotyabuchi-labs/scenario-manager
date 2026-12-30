@@ -475,6 +475,27 @@ describe('一覧の表示', () => {
   );
 
   it(
+    '一覧が空なら「フィードバックを送る」から投稿の画面を開ける',
+    { meta: { criteria: ['feedback.list.empty-post'] } },
+    async () => {
+      const posts = [
+        [],
+        [createPost(1, '完了の声', { status: 'DONE' as const })],
+      ];
+      for (const [index, stored] of posts.entries()) {
+        if (index > 0) cleanup();
+        const { user } = await setupFeedback({ posts: stored });
+        await user.click(
+          await screen.findByRole('button', { name: 'フィードバックを送る' }),
+        );
+        expect(
+          await screen.findByRole('dialog', { name: 'フィードバックを送る' }),
+        ).toBeVisible();
+      }
+    },
+  );
+
+  it(
     'カードに投稿の内容を出し、自分の投稿だけに印を付ける',
     {
       meta: {
@@ -538,7 +559,7 @@ describe('一覧の表示', () => {
 
   it(
     '取得に失敗すると再試行を出し、押すと取得し直す',
-    { meta: { criteria: ['feedback.error.list-fetch-failed-named#first'] } },
+    { meta: { criteria: ['feedback.error.list-fetch-failed-short#first'] } },
     async () => {
       let isDown = true;
       const { user } = await setupFeedback({
@@ -550,7 +571,7 @@ describe('一覧の表示', () => {
       });
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent(
-        'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
+        'フィードバックの一覧を取得できませんでした',
       );
 
       isDown = false;
@@ -569,8 +590,7 @@ describe('利用者を確認できないとき', () => {
     async () => {
       const post = createPost(1, '届いた声');
       const failure = {
-        '/feedback':
-          'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
+        '/feedback': 'フィードバックの一覧を取得できませんでした',
         [`/feedback/${post.feedbackId}`]:
           'フィードバックを取得できませんでした',
       };

@@ -244,12 +244,14 @@ export const history_section = css({
   minWidth: '0',
 });
 
-export const history_body = css({
-  gridColumn: '1 / -1',
+export const history_header = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+  minW: '0',
 });
 
-export const history_limitNotice = css({
+export const history_body = css({
   gridColumn: '1 / -1',
-  color: 'text.secondary',
-  fontSize: 'sm',
 });

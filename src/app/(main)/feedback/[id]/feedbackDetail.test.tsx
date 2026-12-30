@@ -494,8 +494,7 @@ describe('取得の失敗', () => {
   };
   const failTable = (table: string) =>
     failReads(({ pathname }) => pathname.endsWith(`/${table}`));
-  const failureOf = (subject: string) =>
-    `${subject}を取得できませんでした。時間をおいてもう一度お試しください。`;
+  const failureOf = (subject: string) => `${subject}を取得できませんでした`;
 
   it(
     '本体か閲覧者を読み込めなければ、存在しない扱いにせず、再試行で取り直せる',
@@ -1225,7 +1224,8 @@ describe('コメント', () => {
 
       const expectOfficial = () => {
         expect(comments()).toEqual(['対応します']);
-        expect(region('コメント').getByText('運営チーム')).toBeVisible();
+        const [comment] = region('コメント').getAllByRole('listitem');
+        expect(comment).toHaveTextContent('運営チーム');
         expect(
           region('コメント').queryByText('閲覧者'),
         ).not.toBeInTheDocument();

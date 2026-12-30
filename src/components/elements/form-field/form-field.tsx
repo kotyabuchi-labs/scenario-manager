@@ -24,8 +24,6 @@ type FormFieldProps = {
   'aria-describedby'?: string | undefined;
   /** ヒントテキスト */
   hint?: string;
-  /** 入力欄から参照するヒントの ID */
-  hintId?: string;
   /** 入力要素 */
   children: ReactNode;
 };
@@ -58,13 +56,10 @@ export const FormField = ({
   errorId,
   'aria-describedby': groupDescription,
   hint,
-  hintId,
   children,
 }: FormFieldProps) => {
   const hintText = !isNil(hint) && (
-    <p id={hintId} className={styles.formField_hint}>
-      {hint}
-    </p>
+    <p className={styles.formField_hint}>{hint}</p>
   );
 
   // idが指定されている場合はlabel要素を使用

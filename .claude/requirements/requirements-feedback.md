@@ -171,12 +171,20 @@
   statement: 送るダイアログの「みんなのフィードバックを見る」を押すと、一覧に移る
 - id: feedback.post.context-notice
   kind: behavior
-  status: active
+  status: retired
   statement: 送るダイアログに「現在のページURLやブラウザの情報が自動で送信されます」と表示される
-- id: feedback.post.success
+- id: feedback.post.disclosure
   kind: behavior
   status: active
+  statement: 送るダイアログに、「全体に公開」がタイトル・詳細・スクリーンショット、「運営だけに公開」がページのURL・ブラウザ・選んだ要素であることが表示される
+- id: feedback.post.success
+  kind: behavior
+  status: retired
   statement: 種類・題名・詳細を入れて送ると、ダイアログに「ご意見・ご要望をお送りいただきありがとうございます。」と表示される
+- id: feedback.post.sent
+  kind: behavior
+  status: active
+  statement: 種類・題名・詳細を入れて送ると、ダイアログに「フィードバックを送信しました。ありがとうございます。」と「投稿を見る」が表示され、「投稿を見る」を押すと送った投稿の詳細に移る
 - id: feedback.post.appears-in-list
   kind: behavior
   status: active
@@ -281,6 +289,10 @@
   kind: behavior
   status: active
   statement: 投稿はあるが条件に合う投稿が無いとき、一覧に「条件に合うフィードバックはありません」と表示される
+- id: feedback.list.empty-post
+  kind: behavior
+  status: active
+  statement: 一覧が空のとき（投稿が1件も無いときと、条件に合う投稿が無いとき）、「フィードバックを送る」のボタンが表示され、押すとフィードバックを送るダイアログが開く
 - id: feedback.list.card
   kind: behavior
   status: active
@@ -355,6 +367,10 @@
   kind: behavior
   status: active
   statement: 運営がコメントを書いて送ると、そのコメントは「運営チーム」のコメントとして表示される
+- id: feedback.comment.moderator-badge-preview
+  kind: behavior
+  status: active
+  statement: 運営には、コメントを送るボタンの横に、送ったコメントに付く「運営チーム」の札が表示される
 - id: feedback.comment.add-immediate
   kind: behavior
   status: active
@@ -637,8 +653,17 @@
   statement: 一覧の取得に失敗すると「一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
 - id: feedback.error.list-fetch-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: 一覧の取得に失敗すると「フィードバックの一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
+  conditions:
+    - id: first
+      expectation: 最初の取得に失敗したとき、文言と「再試行」が出て、押すと取得し直す
+    - id: more
+      expectation: 「もっと見る」で続きを取得できなかったとき、文言と「再試行」が出て、押すと続きを取得し直す
+- id: feedback.error.list-fetch-failed-short
+  kind: behavior
+  status: active
+  statement: 一覧の取得に失敗すると「フィードバックの一覧を取得できませんでした」と「再試行」が表示され、「再試行」を押すと取得し直す
   conditions:
     - id: first
       expectation: 最初の取得に失敗したとき、文言と「再試行」が出て、押すと取得し直す
@@ -874,6 +899,10 @@
   rejected:
     - 統合元の状態を新規に戻す: 統合先に移った票は戻らず、同じ要望が再び分かれる
     - 統合元に「統合先は削除されました」と出す: 声が失われることは変わらない
+- id: feedback.decision.note-to-ui
+  status: accepted
+  decision: 送るダイアログの注意書きは、公開の範囲の札と項目名の2行にまとめる。送ったあとと一覧が空のときの案内は、文章ではなく次に押すボタンで示す
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。取得に失敗したときの「もう一度お試しください」は、すぐ下の「再試行」と重なるので出さない
 ```
 
 ## 10. 未決定事項

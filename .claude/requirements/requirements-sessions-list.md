@@ -519,8 +519,12 @@ PL（申請した卓の承認を待っている）:
   statement: 区画のセッションの取得に失敗すると、その区画に「一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示され、ほかの区画は表示されたままになる
 - id: sessions.list.error.section-fetch-named
   kind: behavior
-  status: active
+  status: retired
   statement: 区画のセッションの取得に失敗すると、その区画に「セッションの一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示され、ほかの区画は表示されたままになる
+- id: sessions.list.error.section-fetch-short
+  kind: behavior
+  status: active
+  statement: 区画のセッションの取得に失敗すると、その区画に「セッションの一覧を取得できませんでした」と「再試行」のボタンが表示され、ほかの区画は表示されたままになる
 - id: sessions.list.error.section-retry
   kind: behavior
   status: active
@@ -531,8 +535,12 @@ PL（申請した卓の承認を待っている）:
   statement: 「もっと見る」の取得に失敗すると、表示済みのカードを残したまま、「一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示される
 - id: sessions.list.error.load-more-named
   kind: behavior
-  status: active
+  status: retired
   statement: 「もっと見る」の取得に失敗すると、表示済みのカードを残したまま、「セッションの一覧を取得できませんでした。もう一度お試しください。」と「再試行」のボタンが表示される
+- id: sessions.list.error.load-more-short
+  kind: behavior
+  status: active
+  statement: 「もっと見る」の取得に失敗すると、表示済みのカードを残したまま、「セッションの一覧を取得できませんでした」と「再試行」のボタンが表示される
 - id: sessions.list.error.calendar
   kind: behavior
   status: active
@@ -733,6 +741,10 @@ PL（申請した卓の承認を待っている）:
   status: accepted
   decision: カレンダーのマスは表（table）で作り、矢印キーでマスを移る操作は付けない。Tab でマスの中の日程のリンクを週ごとに月曜から順にたどる
   reason: マスの中にリンクがあるので、ARIA の grid にすると矢印キーの移動とリンクの操作が重なり重くなる。予定の無いマスにフォーカスを止めない
+- id: sessions.list.decision.error-short
+  status: accepted
+  decision: 取得に失敗したときは「〇〇を取得できませんでした」だけを出し、「もう一度お試しください」は付けない
+  reason: すぐ下に「再試行」のボタンがあり、同じことを2回伝えない（ユーザー指示 2026-12-30）
 ```
 
 ## 10. 未決定事項

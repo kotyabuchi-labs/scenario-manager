@@ -20,8 +20,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/logger', () => ({ getAppLogger: () => ({ error: vi.fn() }) }));
 
-const FAILURE =
-  '利用者情報を取得できませんでした。時間をおいて再度お試しください';
+const FAILURE = '利用者情報を取得できませんでした';
 
 const openHome = async () => render(await HomePage());
 

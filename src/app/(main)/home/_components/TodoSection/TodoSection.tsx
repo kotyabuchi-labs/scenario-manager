@@ -22,18 +22,13 @@ export const TodoSection = ({ todos }: TodoSectionProps) => {
     <section aria-labelledby={headingId} className={homeStyles.mainSection}>
       <BrowsePanelHeader
         id={headingId}
-        title="あなたの番"
+        title="返事・提出待ち"
         titleAddon={
-          <>
-            {isNil(todos) ? null : (
-              <Badge size="sm" variant="muted">
-                {todos.length}件
-              </Badge>
-            )}
-            <span className={styles.description}>
-              返事や提出を待たれている卓
-            </span>
-          </>
+          isNil(todos) ? null : (
+            <Badge size="sm" variant="muted">
+              {todos.length}件
+            </Badge>
+          )
         }
       />
 

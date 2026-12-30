@@ -189,8 +189,12 @@
   statement: 遊んだセッションが100件を超える利用者のページを開くと、開催日時の新しい100件だけが表示される
 - id: users.history.limit-notice
   kind: behavior
-  status: active
+  status: retired
   statement: 遊んだセッションが100件を超える利用者のページを開くと、遊んだセッションの一覧の下に「新しい100件を表示しています」と表示される。100件以下の利用者には表示しない
+- id: users.history.limit-badge
+  kind: behavior
+  status: active
+  statement: 遊んだセッションが100件を超える利用者のページを開くと、「遊んだセッション」の見出しの横に「直近100件」と表示される。100件以下の利用者には表示しない
 - id: users.history.row
   kind: behavior
   status: active
@@ -354,7 +358,8 @@
     - ページ送り・続きを読む: 今の利用者の規模では要らない
     - 回数も直近100件の中で数える: 100件を超える利用者の回数が実際より小さくなる
 - id: users.decision.history-limit-notice
-  status: accepted
+  status: superseded
+  supersededBy: users.decision.history-limit-badge
   decision: 遊んだセッションが100件を超えるときだけ、新しい100件を表示していることを一覧の下で知らせる
   reason: 回数は全件から数えるので、100件を超える利用者は回数と一覧の行数が合わなくなる。その理由を画面で分かるようにする（ユーザー確認 2026-12-19）
   rejected:
@@ -428,6 +433,10 @@
   status: accepted
   decision: 利用者の一覧のページ（/users）は作らない
   reason: 中身の無い空のページで、ナビからも使われていなかった（ユーザー確認 2026-12-03）
+- id: users.decision.history-limit-badge
+  status: accepted
+  decision: 遊んだセッションが100件を超えるときだけ、見出しの横に「直近100件」の札を出す
+  reason: 回数は全件から数えるので、100件を超える利用者は回数と一覧の行数が合わなくなる。その理由を、文章ではなく札で示す（ユーザー指示 2026-12-30）
 ```
 
 ## 10. 未決定事項

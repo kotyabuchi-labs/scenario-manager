@@ -40,7 +40,7 @@ const renderHome = (failed: Partial<HomeDashboardData>) =>
 const sections = [
   {
     key: 'todos',
-    region: 'あなたの番',
+    region: '返事・提出待ち',
     subject: '返事や提出が必要な卓',
     loaded: () => screen.queryByText('返事や提出が必要な卓はありません'),
   },
@@ -103,9 +103,7 @@ describe('HomeDashboard', () => {
           within(screen.getByRole('region', { name: failed.region })).getByRole(
             'status',
           ),
-        ).toHaveTextContent(
-          `${failed.subject}を取得できませんでした。時間をおいて再度お試しください`,
-        );
+        ).toHaveTextContent(`${failed.subject}を取得できませんでした`);
         cleanup();
       }
     },
@@ -125,9 +123,6 @@ describe('HomeDashboard', () => {
       expect(
         screen.getByText('次のセッションの日程を取得できませんでした。'),
       ).toBeVisible();
-      expect(
-        screen.queryByText('今日も素晴らしい冒険を始めましょう。'),
-      ).toBeNull();
 
       const upcoming = within(
         screen.getByRole('region', { name: '予定されているセッション' }),

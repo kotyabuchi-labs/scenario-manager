@@ -72,8 +72,3 @@ export const card_action = css({
   alignSelf: 'start',
   mt: 'auto',
 });
-
-export const description = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-});

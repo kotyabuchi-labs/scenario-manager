@@ -281,7 +281,7 @@ export const TemplateForm = ({
         {settings}
         {/* シートの後ろは読み上げの対象から外れるので、並びと状態の知らせをここにも置く */}
         <output className={styles.srOnly}>{announcement}</output>
-        <output className={styles.srOnly}>{status.message}</output>
+        <output className={styles.srOnly}>{status?.message}</output>
       </Modal>
       <DeleteTemplateDialog
         templateId={templateId}

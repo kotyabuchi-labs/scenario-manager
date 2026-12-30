@@ -498,21 +498,19 @@ describe('ネタバレ', () => {
 
   it(
     'ネタバレの感想があるレビューだけ、本文の代わりに隠していることを出す',
-    { meta: { criteria: ['scenarios.review.spoiler.hidden'] } },
+    { meta: { criteria: ['scenarios.review.spoiler.badge-hidden'] } },
     () => {
       open({ reviews: secrets });
 
       for (const nickname of ['あおい', 'いつき']) {
         const card = cardOf(nickname);
-        expect(card.getByText('ネタバレを含むため隠しています')).toBeVisible();
+        expect(card.getByText('ネタバレ')).toBeVisible();
         expect(card.getByRole('button', { name: '表示する' })).toBeVisible();
         expect(card.getByText(`${nickname}の公開コメント`)).toBeVisible();
       }
       expect(screen.queryByText('犯人は灯台守')).toBeNull();
       expect(screen.queryByText('町は夢の中')).toBeNull();
-      expect(
-        cardOf('うた').queryByText('ネタバレを含むため隠しています'),
-      ).toBeNull();
+      expect(cardOf('うた').queryByText('ネタバレ')).toBeNull();
       expect(
         cardOf('うた').queryByRole('button', { name: '表示する' }),
       ).toBeNull();
@@ -530,9 +528,7 @@ describe('ネタバレ', () => {
       );
 
       expect(cardOf('あおい').getByText('犯人は灯台守')).toHaveFocus();
-      expect(
-        cardOf('いつき').getByText('ネタバレを含むため隠しています'),
-      ).toBeVisible();
+      expect(cardOf('いつき').getByText('ネタバレ')).toBeVisible();
       expect(screen.queryByText('町は夢の中')).toBeNull();
     },
   );

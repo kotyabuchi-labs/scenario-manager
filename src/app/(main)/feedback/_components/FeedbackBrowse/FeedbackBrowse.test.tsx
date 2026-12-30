@@ -284,7 +284,7 @@ describe('FeedbackBrowse', () => {
     '「もっと見る」に失敗すると、表示済みの投稿を残して失敗を知らせ、再試行で続きを出す',
     {
       meta: {
-        criteria: ['feedback.error.list-fetch-failed-named#more'],
+        criteria: ['feedback.error.list-fetch-failed-short#more'],
         commonEvidence: [
           'feedback-list-load-more-failure',
           'feedback-compact-list-load-more-failure',
@@ -305,7 +305,7 @@ describe('FeedbackBrowse', () => {
 
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent(
-          'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
+          'フィードバックの一覧を取得できませんでした',
         );
         expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
         expect(screen.queryByText(SETTLED_TEXT)).not.toBeInTheDocument();
@@ -344,7 +344,7 @@ describe('FeedbackBrowse', () => {
         retried.resolve(unavailable());
 
         const alert = await screen.findByRole('alert');
-        expect(alert).toHaveTextContent('一覧を取得できませんでした。');
+        expect(alert).toHaveTextContent('一覧を取得できませんでした');
         expect(
           await within(alert).findByRole('button', { name: '再試行' }),
         ).toBeVisible();
@@ -382,7 +382,7 @@ describe('FeedbackBrowse', () => {
         await screen.findByRole('button', { name: '再試行' });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
-          '一覧を取得できませんでした。',
+          '一覧を取得できませんでした',
         );
         expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
         unmount();
@@ -417,7 +417,7 @@ describe('FeedbackBrowse', () => {
         await screen.findByRole('button', { name: '再試行' });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
-          '一覧を取得できませんでした。',
+          '一覧を取得できませんでした',
         );
         expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
         unmount();

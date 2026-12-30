@@ -61,7 +61,7 @@ it(
 
     expect(
       screen.getByRole('button', { name: '画像を選ぶ' }),
-    ).toHaveAccessibleDescription('画像を確認してください');
+    ).toHaveAccessibleDescription(/画像を確認してください$/);
     expect(
       screen.getByRole('textbox', { name: '作者名' }),
     ).toHaveAccessibleDescription('作者名は100文字以内で入力してください');

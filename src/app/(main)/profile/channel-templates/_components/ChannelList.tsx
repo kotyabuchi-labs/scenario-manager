@@ -10,6 +10,7 @@ import { isNil } from 'ramda';
 import { ChannelRow } from './ChannelRow';
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import {
   countCreatedChannels,
@@ -77,16 +78,13 @@ export const ChannelList = ({
         <h3 id="template-channels" className={styles.section_title}>
           チャンネルの並び
         </h3>
-        <p className={`${styles.hint} ${styles.wideOnly}`}>
-          つまみをドラッグするか、右の「上へ・下へ」で並べ替えます
-        </p>
       </div>
       <p className={`${styles.category} ${styles.wideOnly}`}>
         <CaretDown size={14} weight="bold" aria-hidden="true" />
         カテゴリ: [12/19,20]セッション名
-        <span className={styles.category_note}>
-          （日程とセッション名から自動で付きます）
-        </span>
+        <Badge size="xs" variant="subtle">
+          自動
+        </Badge>
       </p>
       <DragDropProvider
         sensors={[PointerSensor]}

@@ -84,16 +84,6 @@ export const reviewCard_revealed = css({
   gap: '1.5',
 });
 
-export const reviewCard_spoilerLabel = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1.5',
-  m: '0',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'text.secondary',
-});
-
 export const reviewCard_spoiler = css({
   display: 'flex',
   alignItems: 'center',
@@ -104,15 +94,6 @@ export const reviewCard_spoiler = css({
   px: '4',
   bg: 'bg.muted',
   borderRadius: '2xl',
-});
-
-export const reviewCard_spoilerMessage = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  fontSize: 'sm',
-  color: 'text.body',
-  '& svg': { flexShrink: '0' },
 });
 
 export const reviewCard_hiddenMessage = css({

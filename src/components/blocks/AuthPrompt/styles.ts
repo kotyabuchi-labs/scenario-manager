@@ -33,9 +33,3 @@ export const loginRequired_actions = css({
   gap: '2',
   mt: '3',
 });
-
-export const note = css({
-  color: 'text.body',
-  fontSize: 'sm-plus',
-  lineHeight: 'relaxed',
-});

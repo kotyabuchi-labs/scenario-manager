@@ -15,14 +15,14 @@ describe('LoginRequired', () => {
     render(
       <StrictMode>
         <AuthPromptContext value={openAuthPrompt}>
-          <LoginRequired message={message} />
+          <LoginRequired title="参加申請管理" message={message} />
         </AuthPromptContext>
       </StrictMode>,
     );
 
     expect(openAuthPrompt).toHaveBeenCalledExactlyOnceWith({ message });
     expect(
-      screen.getByRole('heading', { level: 1, name: 'ログインが必要です' }),
+      screen.getByRole('heading', { level: 1, name: '参加申請管理' }),
     ).toBeVisible();
     expect(screen.getByText(message)).toBeVisible();
     expect(screen.getByRole('link', { name: 'トップへ戻る' })).toHaveAttribute(

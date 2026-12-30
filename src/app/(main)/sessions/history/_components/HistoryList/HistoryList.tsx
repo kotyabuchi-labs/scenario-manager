@@ -219,7 +219,6 @@ export const HistoryList = ({
                   <h2 className={styles.historyList_emptyTitle}>
                     条件に合うセッションはありません
                   </h2>
-                  <p>絞り込みを外すと、ほかの履歴も出ます</p>
                   <BrowseFilterClearButton
                     label="条件をクリア"
                     onClick={clear}
@@ -230,9 +229,7 @@ export const HistoryList = ({
               ))}
             {hasError ? (
               <div role="alert" className={styles.historyList_notice}>
-                <p>
-                  参加履歴の一覧を取得できませんでした。もう一度お試しください。
-                </p>
+                <p>参加履歴の一覧を取得できませんでした</p>
                 <RetryButton
                   onClick={() => void refetch({ cancelRefetch: false })}
                   loading={isRetrying}

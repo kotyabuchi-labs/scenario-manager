@@ -32,8 +32,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 未ログインの利用者が一覧を開くと、分類の件数は「すべて」にだけ表示され、「お気に入り」「プレイ済み」「未プレイ」には表示されない
 - id: scenarios.browse.access.guest-category-url
   kind: behavior
-  status: active
+  status: retired
   statement: 未ログインの利用者が分類の条件を含む一覧の URL を開くと、シナリオは表示されず、「ログインするとお気に入りやプレイ記録で絞り込めます」と「ログイン」ボタンが表示される
+- id: scenarios.browse.access.guest-category-login
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者が分類の条件を含む一覧の URL を開くと、シナリオは表示されず、条件がお気に入りなら「お気に入りで絞り込むにはログインが必要です」、プレイ済み・未プレイなら「プレイ記録で絞り込むにはログインが必要です」と、「ログイン」ボタンが表示される
 - id: scenarios.browse.access.guest-favorite-prompts-login
   kind: behavior
   status: active
@@ -223,8 +227,16 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 検索欄の「検索欄をクリア」を押すと入力した文字が消え、結果と URL は変わらない
 - id: scenarios.browse.keyword.syntax-help
   kind: behavior
-  status: active
+  status: retired
   statement: 「検索の書き方」を押すと、使えるキー・除外・引用符・入力中の操作を説明するダイアログが開く
+- id: scenarios.browse.keyword.syntax-examples
+  kind: behavior
+  status: active
+  statement: 「検索の書き方」を押すと、書き方の例と、絞り込まれるシナリオを並べた表のダイアログが開く
+- id: scenarios.browse.keyword.example-fill
+  kind: behavior
+  status: active
+  statement: 「検索の書き方」の例を押すと、ダイアログが閉じて検索欄の文字がその例に置き換わり、検索欄にフォーカスが移る。結果と URL は、Enter で確定するまで変わらない
 ```
 
 ### 5.3 絞り込み
@@ -766,6 +778,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   status: accepted
   decision: 縮めた一覧の絞り込みは、ダイアログの中で選んでから「この条件で表示」で反映する。広い一覧の左の絞り込みは押した時点で反映する
   reason: 縮めた一覧は詳細と並んでいて結果の変化が見えにくく、まとめて決めてから反映した方が分かりやすいため
+- id: scenarios.decision.browse-syntax-examples
+  status: accepted
+  decision: 「検索の書き方」は文章で説明せず、書き方の例と結果の表にし、例を押すと検索欄に入るようにする
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。除外・引用符・片側だけの範囲も例で示す
 ```
 
 ## 10. 未決定事項

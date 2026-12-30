@@ -104,9 +104,7 @@ export const UpcomingSessionGroup = ({
       >
         {hasError ? (
           <div role="alert" className={styles.sectionNotice}>
-            <span>
-              セッションの一覧を取得できませんでした。もう一度お試しください。
-            </span>
+            <span>セッションの一覧を取得できませんでした</span>
             <RetryButton
               variant="outline"
               status="secondary"

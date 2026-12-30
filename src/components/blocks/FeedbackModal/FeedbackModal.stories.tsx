@@ -238,7 +238,7 @@ export const Complete: Story = {
     await submitFeedback(context);
     const dialog = within(await getDialog(context.canvasElement));
     await dialog.findByText(
-      'ご意見・ご要望をお送りいただきありがとうございます。',
+      'フィードバックを送信しました。ありがとうございます。',
       {},
       { timeout: 3000 },
     );

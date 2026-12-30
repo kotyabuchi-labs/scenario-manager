@@ -224,6 +224,7 @@ export const legend_item = css({
 
 export const legend_swatch = cva({
   base: {
+    display: 'block',
     flexShrink: 0,
     w: '2.5',
     h: '2.5',

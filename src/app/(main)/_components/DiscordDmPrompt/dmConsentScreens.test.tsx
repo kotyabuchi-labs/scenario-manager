@@ -74,22 +74,18 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
 
   it(
     '届くお知らせの3種類と、届く時刻を表示する',
-    { meta: { criteria: ['auth.dm.explanation'] } },
+    { meta: { criteria: ['auth.dm.notice-times'] } },
     async () => {
       await forEachScreen((dialog) => {
         const notices = within(
           within(dialog).getByRole('list', { name: 'DMで届くお知らせ' }),
         ).getAllByRole('listitem');
         expect(notices).toHaveLength(3);
-        expect(notices[0]).toHaveTextContent(
-          /スケジュール提出のリマインド.*20時/,
-        );
-        expect(notices[1]).toHaveTextContent(
-          /日程確定のリマインド.*GMと作成者に20時/,
-        );
-        expect(notices[2]).toHaveTextContent(
-          /セッション開始前のお知らせ.*前日と1時間前/,
-        );
+        expect(notices.map(({ textContent }) => textContent)).toEqual([
+          'スケジュール未提出20:00',
+          '日程未確定GM・作成者20:00',
+          '開催前日・1時間前',
+        ]);
       });
     },
   );
@@ -100,7 +96,7 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     async () => {
       await forEachScreen((dialog) => {
         expect(dialog).toHaveTextContent(
-          '受け取らなくても、アプリはすべての機能を使えます。',
+          '受け取らなくても、すべての機能を使えます。',
         );
       });
     },
@@ -112,19 +108,7 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     async () => {
       await forEachScreen((dialog) => {
         expect(dialog).toHaveTextContent(
-          'あとから設定の「通知」でいつでも切り替えられます。',
-        );
-      });
-    },
-  );
-
-  it(
-    'Discord のプライバシー設定によっては DM が届かないことを表示する',
-    { meta: { criteria: ['auth.dm.delivery-caveat'] } },
-    async () => {
-      await forEachScreen((dialog) => {
-        expect(dialog).toHaveTextContent(
-          'Discordのプライバシー設定によっては、DMが届かないことがあります。',
+          '設定の「通知」でいつでも変更できます。',
         );
       });
     },

@@ -29,7 +29,10 @@ const setup = () => {
     bio: editor.getByRole('textbox', { name: '自己紹介' }),
     save: screen.getByRole('button', { name: '更新する' }),
     reset: screen.getByRole('button', { name: '変更を取り消す' }),
-    status: screen.getByText('変更はありません'),
+    status: within(
+      screen.getByRole('button', { name: '更新する' }).closest('div')
+        ?.parentElement as HTMLElement,
+    ).getByRole('status'),
     dmSwitch: screen.getByRole('switch', { name: 'Discord DM通知' }),
   };
 };
@@ -108,7 +111,7 @@ describe('ProfileSettings', () => {
       await user.click(dmSwitch);
 
       expect(updateDiscordDmPreference).toHaveBeenCalledExactlyOnceWith(true);
-      expect(await screen.findByText(/オンにしました/)).toBeVisible();
+      expect(await screen.findByText('保存しました')).toBeVisible();
       expect(dmSwitch).toBeChecked();
       expect(updateProfile).not.toHaveBeenCalled();
     },
@@ -125,7 +128,7 @@ describe('ProfileSettings', () => {
       await user.type(bio, '書きかけ');
 
       await user.click(dmSwitch);
-      expect(await screen.findByText(/オンにしました/)).toBeVisible();
+      expect(await screen.findByText('保存しました')).toBeVisible();
 
       expect(nickname).toHaveValue('あかねTRPG');
       expect(bio).toHaveValue('書きかけ');
@@ -157,14 +160,14 @@ describe('ProfileSettings', () => {
     await waitFor(() => expect(status).toHaveTextContent(error));
 
     await user.click(dmSwitch);
-    expect(await screen.findByText(/オンにしました/)).toBeVisible();
+    expect(await screen.findByText('保存しました')).toBeVisible();
 
     expect(status).toHaveTextContent(error);
   });
 
   it(
-    'プロフィール画像に Discord のアイコンを使うことを案内し、画像の入力欄は置かない',
-    { meta: { criteria: ['profile.view.avatar-discord-icon'] } },
+    'プロフィール画像に Discord のマークを重ね、画像の入力欄は置かない',
+    { meta: { criteria: ['profile.view.avatar-discord-mark'] } },
     () => {
       const { container } = render(
         <ProfileSettings {...profileSettingsArgs} />,
@@ -174,9 +177,7 @@ describe('ProfileSettings', () => {
         screen.getByRole('img', { name: /のプロフィール画像$/ }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(
-          'プロフィール画像には Discord のアイコンが表示されます。',
-        ),
+        screen.getByRole('img', { name: 'Discordのアイコン' }),
       ).toBeVisible();
       expect(container.querySelector('input[type="file"]')).toBeNull();
     },

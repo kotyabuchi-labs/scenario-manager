@@ -21,8 +21,9 @@ import {
   Check,
   Clock,
   CursorClick,
-  Info,
+  GlobeHemisphereEast,
   Lightbulb,
+  LockSimple,
   PaperPlaneTilt,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
@@ -52,10 +53,12 @@ import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
 import { useElementAttachment } from './useElementAttachment';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
+import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
@@ -128,6 +131,8 @@ export const FeedbackModal = ({
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  /** 送ったあとに開ける、投稿の ID */
+  const [postedId, setPostedId] = useState<string | null>(null);
   const [isRateLimited, setIsRateLimited] = useState(false);
   const [isPreparingScreenshot, setIsPreparingScreenshot] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -261,6 +266,8 @@ export const FeedbackModal = ({
           setServerError(result.error.message);
           return;
         }
+        if (typeof result.data === 'object')
+          setPostedId(result.data.feedbackId);
       } catch {
         setServerError(failureMessage);
         return;
@@ -287,6 +294,7 @@ export const FeedbackModal = ({
     reset();
     setServerError(null);
     setIsSubmitted(false);
+    setPostedId(null);
     setIsRateLimited(false);
   };
 
@@ -402,15 +410,9 @@ export const FeedbackModal = ({
             {isEditMode ? (
               <strong>フィードバックを更新しました。</strong>
             ) : (
-              <span className={styles.successDetails}>
-                <strong>
-                  ご意見・ご要望をお送りいただきありがとうございます。
-                </strong>
-                <span>
-                  より良いサービス作りに役立てさせていただきます。
-                  対応の状況は、投稿の詳細ページで確認できます。
-                </span>
-              </span>
+              <strong>
+                フィードバックを送信しました。ありがとうございます。
+              </strong>
             )}
           </>
         ) : showRateLimit ? (
@@ -426,6 +428,18 @@ export const FeedbackModal = ({
           </>
         ) : null}
       </output>
+      {isNil(postedId) ? null : (
+        <LinkButton
+          href={`/feedback/${postedId}`}
+          size="md"
+          variant="subtle"
+          status="secondary"
+          className={styles.postedLink}
+          onNavigate={handleClose}
+        >
+          投稿を見る
+        </LinkButton>
+      )}
       {!showStatus && (
         <form
           id={formId}
@@ -535,33 +549,29 @@ export const FeedbackModal = ({
 
           {!isEditMode && (
             <>
-              <p id={publicationNoticeId} className={styles.notice}>
-                送ると「みんなのフィードバック」に公開され、ほかの人も投票やコメントができます
-              </p>
-              <div className={styles.similarFeedback}>
-                <Lightbulb
-                  size={16}
-                  className={styles.noticeIcon}
-                  aria-hidden
-                />
-                <span className={styles.similarFeedbackPrompt}>
-                  似た声がないか覗いてみませんか？
-                </span>
-                {feedbackLink}
-              </div>
-              <p className={styles.notice}>
-                <Info size={14} className={styles.noticeIcon} aria-hidden />
-                <span>
-                  現在のページURLやブラウザの情報が自動で送信されます
-                  {isNil(element) ? null : (
-                    <span className={styles.noticeLine}>
-                      {isNil(element.image) && !attachment.isPreparing
-                        ? '選んだ要素の情報は、運営だけに届きます'
-                        : '選んだ要素の画像と情報は、運営だけに届きます'}
-                    </span>
-                  )}
-                </span>
-              </p>
+              <ul aria-label="送る内容の公開範囲" className={styles.disclosure}>
+                <li id={publicationNoticeId} className={styles.disclosure_row}>
+                  <Badge
+                    size="sm"
+                    variant="info"
+                    icon={<GlobeHemisphereEast aria-hidden />}
+                  >
+                    全体に公開
+                  </Badge>
+                  タイトル・詳細・スクリーンショット
+                </li>
+                <li className={styles.disclosure_row}>
+                  <Badge
+                    size="sm"
+                    variant="subtle"
+                    icon={<LockSimple aria-hidden />}
+                  >
+                    運営だけに公開
+                  </Badge>
+                  ページのURL・ブラウザ・選んだ要素
+                </li>
+              </ul>
+              <div className={styles.listLink}>{feedbackLink}</div>
             </>
           )}
         </form>

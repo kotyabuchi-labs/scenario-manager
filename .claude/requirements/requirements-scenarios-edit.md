@@ -106,8 +106,12 @@
   statement: 編集の画面の「キャンセル」か「シナリオ詳細に戻る」を押すと、保存せずにそのシナリオの詳細に移る
 - id: scenarios.edit.form.terms-note
   kind: behavior
-  status: active
+  status: retired
   statement: 編集の画面を開くと、「保存する」のそばに、保存すると利用規約に同意したものとみなされることと、画像は自分で作成したものか権利者がWebサイトへの掲載を許可しているものを利用することが表示される
+- id: scenarios.edit.form.terms-agreement
+  kind: behavior
+  status: active
+  statement: 編集の画面を開くと、「保存する」のそばに、保存すると利用規約に同意したものとみなされることが、サムネイル画像の欄に「ご自身で作成した画像か、掲載を許可された画像を使用してください。」と表示される
 ```
 
 ### 5.3 保存する

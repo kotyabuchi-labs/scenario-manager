@@ -80,6 +80,10 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   kind: behavior
   status: active
   statement: プロフィール設定に「チャンネル構成」の入口があり、押すとチャンネル構成の画面へ移る
+- id: profile.channel-templates.list.entry-count
+  kind: behavior
+  status: active
+  statement: プロフィール設定の「チャンネル構成」の見出しの横に、自分のテンプレートの件数が表示される。件数を取得できなければ、件数を出さずに入口だけを表示する
 - id: profile.channel-templates.list.back
   kind: behavior
   status: active
@@ -94,8 +98,12 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   statement: 「既定のテンプレート」に、標準・シンプル・テキストのみの3つが、含まれるチャンネルの説明と「複製」とともに並び、編集と削除の操作は表示されない
 - id: profile.channel-templates.list.empty
   kind: behavior
-  status: active
+  status: retired
   statement: 自分のテンプレートが無い利用者が画面を開くと、「自分のテンプレートはまだありません」と、既定のテンプレートを複製するか新しく作れることが表示される
+- id: profile.channel-templates.list.none-yet
+  kind: behavior
+  status: active
+  statement: 自分のテンプレートが無い利用者が画面を開くと、「自分のテンプレートはまだありません」と表示され、既定のテンプレートの「複製」と「新しいテンプレートを作る」を使える
 - id: profile.channel-templates.list.select
   kind: behavior
   status: active
@@ -155,18 +163,34 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   kind: behavior
   status: active
   statement: 並びのチャンネルを押すと、設定の欄にその名前・種類・PLの数だけ作るか・権限・対象の PL が表示され、変えた内容が並びと見本に反映される
-- id: profile.channel-templates.edit.access-options
+- id: profile.channel-templates.edit.discord-name
   kind: behavior
   status: active
+  statement: チャンネルの名前の欄の下に、Discord で表示される名前（テキストは英字を小文字、空白を「-」にした形。PLの数だけ作るものは1つ目の番号を付けた形）と、入力している文字数・上限が表示され、入力するたびに変わる
+- id: profile.channel-templates.edit.access-options
+  kind: behavior
+  status: retired
   statement: PLの数だけ作らないチャンネルでは、権限として「全員が閲覧・投稿できる」「特定のPLだけ閲覧できる（投稿はできない）」「特定のPLだけ閲覧・投稿できる」を選べ、後ろの2つでは対象として「PL全員」「特定のPC」を選べる
+- id: profile.channel-templates.edit.access-choices
+  kind: behavior
+  status: active
+  statement: PLの数だけ作らないチャンネルでは、権限として「全員が投稿」「特定のPLが閲覧」「特定のPLが投稿」を選べ、後ろの2つでは対象として「PL全員」「特定のPC」を選べる
+- id: profile.channel-templates.edit.access-table
+  kind: behavior
+  status: active
+  statement: 権限の選択肢の横に、GM・対象のPL・観戦者がそれぞれ「投稿可」「閲覧のみ」「非表示」のどれになるかが表示され、選んでいる権限はチェックマークで示される
 - id: profile.channel-templates.edit.pick-pcs
   kind: behavior
   status: active
   statement: 対象で「特定のPC」を選ぶと PC1 から PC8 のボタンが表示され、複数を選べる
 - id: profile.channel-templates.edit.per-player
   kind: behavior
-  status: active
+  status: retired
   statement: 「PLの数だけ作る」をオンにすると、対象は番号ごとの担当の PL に決まり、権限は「特定のPLだけ閲覧できる（投稿はできない）」と「特定のPLだけ閲覧・投稿できる」だけから選べる
+- id: profile.channel-templates.edit.per-player-access
+  kind: behavior
+  status: active
+  statement: 「PLの数だけ作る」をオンにすると、対象は番号ごとの担当の PL に決まり、権限は「特定のPLが閲覧」と「特定のPLが投稿」だけから選べる
 - id: profile.channel-templates.edit.preview
   kind: behavior
   status: active
@@ -182,12 +206,20 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 ```criteria
 - id: profile.channel-templates.save.no-change
   kind: behavior
-  status: active
+  status: retired
   statement: 保存済みのテンプレートを開いてから何も変えていない間は、状態に「変更はありません」と表示され、「保存する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
-- id: profile.channel-templates.save.dirty
+- id: profile.channel-templates.save.unchanged
   kind: behavior
   status: active
+  statement: 保存済みのテンプレートを開いてから何も変えていない間は、状態には何も表示されず、「保存する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
+- id: profile.channel-templates.save.dirty
+  kind: behavior
+  status: retired
   statement: 内容を変えると、状態に「未保存の変更があります。保存しても、作成済みのチャンネルは変わりません」と表示され、「保存する」と「変更を取り消す」が押せるようになる
+- id: profile.channel-templates.save.unsaved
+  kind: behavior
+  status: active
+  statement: 内容を変えると、状態に「未保存」と表示され、「保存する」と「変更を取り消す」が押せるようになる。まだ保存していないテンプレートも「未保存」と表示される
 - id: profile.channel-templates.save.reset
   kind: behavior
   status: active
@@ -316,7 +348,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.a11y.status-announced
   kind: constraint
   status: active
-  statement: 保存の状態（変更なし・未保存・保存中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
+  statement: 保存の状態（未保存・保存中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
 - id: profile.channel-templates.layout.pc
   kind: constraint
   status: active
@@ -377,6 +409,10 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   reason: 1回の保存でテンプレート全体を書き換えるので、黙って上書きすると先の変更がすべて消える
   rejected:
     - 後の保存で上書きする: PC とスマホの両方で開いていたときに、気づかないまま変更が消える
+- id: profile.decision.channel-templates-note-to-ui
+  status: accepted
+  decision: 権限は、GM・対象のPL・観戦者ができることの表から選ぶ。選択中はチェックマークだけで示し、地の色は変えない。名前・PLの数だけ作る・保存の状態の説明文は、実際にできる名前と短い状態の表示に替える
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）
 ```
 
 ## 10. 未決定事項

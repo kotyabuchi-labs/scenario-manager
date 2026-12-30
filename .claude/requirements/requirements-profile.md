@@ -129,8 +129,12 @@
   statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、「Discord 側で変更してください」という案内が表示される
 - id: profile.view.avatar-discord-icon
   kind: behavior
-  status: active
+  status: retired
   statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、「プロフィール画像には Discord のアイコンが表示されます。」という案内が表示される
+- id: profile.view.avatar-discord-mark
+  kind: behavior
+  status: active
+  statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、画像の右下に Discord のマークが重なる
 - id: profile.view.account
   kind: behavior
   status: active
@@ -139,6 +143,10 @@
   kind: behavior
   status: active
   statement: 自己紹介の欄の下に、入力している文字数と上限を「12 / 500」の形で表示し、入力するたびに数が変わる
+- id: profile.view.nickname-count
+  kind: behavior
+  status: active
+  statement: 表示名の欄の下に、入力している文字数と上限を「3 / 50」の形で表示し、入力するたびに数が変わる
 ```
 
 ### 5.2 更新
@@ -146,16 +154,24 @@
 ```criteria
 - id: profile.update.no-change
   kind: behavior
-  status: active
+  status: retired
   statement: 開いてから何も変えていない間は、状態に「変更はありません」と表示され、「更新する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
+- id: profile.update.unchanged
+  kind: behavior
+  status: active
+  statement: 開いてから何も変えていない間は、状態には何も表示されず、「更新する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
 - id: profile.update.dirty
   kind: behavior
   status: active
   statement: 欄の値を変えると、状態に「未保存の変更があります」と表示され、「更新する」と「変更を取り消す」が押せるようになる
 - id: profile.update.reset
   kind: behavior
-  status: active
+  status: retired
   statement: 値を変えたあとに「変更を取り消す」を押すと、欄と見え方が最後に保存した値に戻り、状態は「変更はありません」になる
+- id: profile.update.reset-to-saved
+  kind: behavior
+  status: active
+  statement: 値を変えたあとに「変更を取り消す」を押すと、欄と見え方が最後に保存した値に戻り、状態の表示が消える
 - id: profile.update.pending
   kind: behavior
   status: active
@@ -240,8 +256,12 @@
   statement: 初回の登録の2段目で、システムのチップを複数選んで登録すると、選んだシステムが好きなシステムとして保存される
 - id: profile.signup.success
   kind: behavior
-  status: active
+  status: retired
   statement: 規則に合う値で登録に成功すると、「登録が完了しました！」と「プロフィールはいつでも編集できます」、「はじめる」のボタンが表示される
+- id: profile.signup.completed
+  kind: behavior
+  status: active
+  statement: 規則に合う値で登録に成功すると、「登録が完了しました！」と「はじめる」のボタンが表示される
 - id: profile.signup.persists
   kind: behavior
   status: active
@@ -287,6 +307,10 @@
   kind: behavior
   status: active
   statement: Discord DM通知のスイッチを切り替えると、「更新する」を押さなくてもその設定が保存される
+- id: profile.dm.saved-notice
+  kind: behavior
+  status: active
+  statement: Discord DM通知のスイッチのそばには、ふだんは何も表示されず、切り替えた設定が保存された直後だけ「保存しました」と表示される
 - id: profile.dm.persists
   kind: behavior
   status: active
@@ -396,7 +420,7 @@
 - id: profile.a11y.status-announced
   kind: constraint
   status: active
-  statement: 更新の状態（変更なし・未保存・更新中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
+  statement: 更新の状態（未保存・更新中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
 - id: profile.a11y.signup-labels
   kind: constraint
   status: active
@@ -431,7 +455,8 @@
   decision: 今はプロフィール画像に Discord のアイコンを使い、アプリでは変えられない。画像のアップロードは後回し（planned）にする
   reason: 旧要件（2026-01）で、Discord から取得した画像をそのまま使い、アップロードは将来検討としていた（ユーザー確認 2026-12-19 で planned に残す）
 - id: profile.decision.avatar-note-short
-  status: accepted
+  status: superseded
+  supersededBy: profile.decision.note-to-ui
   decision: プロフィール画像の案内は「プロフィール画像には Discord のアイコンが表示されます。」の1文だけにする（`profile.view.avatar-from-discord` を `profile.view.avatar-discord-icon` に置き換える）
   reason: 案内はこの1文で足りる（ユーザー指示 2026-12-23）
 - id: profile.decision.self-edit-only
@@ -520,6 +545,10 @@
   status: accepted
   decision: 変更が無い・入力エラーがある・送信中の間は「更新する」を aria-disabled にし、押しても送らない
   reason: 画面モックの送信の段に合わせた。押せない理由は状態の文言で伝える（計画 profile-mock-redesign（9934d3bf））
+- id: profile.decision.note-to-ui
+  status: accepted
+  decision: 画面の説明文をやめ、画像に重ねる Discord のマーク・文字数・保存した直後の知らせで示す（`profile.view.avatar-discord-icon` を `profile.view.avatar-discord-mark` に、`profile.update.no-change` を `profile.update.unchanged` に、`profile.update.reset` を `profile.update.reset-to-saved` に置き換える）
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。ユーザーIDの「プロフィールのURLになります」も、今の URL はユーザーIDではないので消す
 ```
 
 ## 10. 未決定事項

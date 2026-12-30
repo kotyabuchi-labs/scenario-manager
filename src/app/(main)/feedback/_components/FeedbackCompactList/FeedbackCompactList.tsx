@@ -137,9 +137,7 @@ export const FeedbackCompactList = ({
       ) : null}
       {onRetry ? (
         <div role="alert" className={styles.notice}>
-          <p>
-            フィードバックの一覧を取得できませんでした。もう一度お試しください。
-          </p>
+          <p>フィードバックの一覧を取得できませんでした</p>
           <RetryButton onClick={onRetry} loading={isRetrying} />
         </div>
       ) : null}

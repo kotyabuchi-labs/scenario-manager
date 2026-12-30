@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { isNotNil } from 'ramda';
 
 import { formatUnmatchedTarget } from '../../searchQuery';
@@ -41,12 +41,17 @@ export const ScenarioKeywordSearch = ({
   showSubmitHint = true,
 }: ScenarioKeywordSearchProps) => {
   const hintId = useId();
+  const searchRef = useRef<HTMLElement>(null);
   const unmatchedMessages = unmatched
     .map(formatUnmatchedMessage)
     .filter(isNotNil);
 
   return (
-    <search aria-label="シナリオ検索" className={styles.searchArea}>
+    <search
+      ref={searchRef}
+      aria-label="シナリオ検索"
+      className={styles.searchArea}
+    >
       <SearchQueryInput
         value={value}
         onChange={onChange}
@@ -57,7 +62,14 @@ export const ScenarioKeywordSearch = ({
         size={size}
         showSubmitHint={showSubmitHint}
       />
-      <SearchSyntaxHelp id={hintId} />
+      <SearchSyntaxHelp
+        id={hintId}
+        onSelectExample={(example) => onChange(example)}
+        getSearchInput={() =>
+          searchRef.current?.querySelector<HTMLElement>('[role="combobox"]') ??
+          null
+        }
+      />
       {unmatchedMessages.length > 0 && (
         <output className={styles.searchStatus}>
           {unmatchedMessages.map((message) => (

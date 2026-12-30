@@ -38,9 +38,7 @@ export const Saving: Story = {
   },
   play: async (context) => {
     await toggle(context);
-    await expect(
-      await context.canvas.findByText('設定を保存しています'),
-    ).toBeVisible();
+    await expect(context.canvas.getByRole('switch')).toBeChecked();
   },
 };
 

@@ -54,7 +54,7 @@
 - id: home.error.todo-load
   kind: behavior
   status: active
-  statement: ホームのあなたの番の情報の取得に失敗した場合、その区画に取得できなかったことが表示され、対応するものがないときの文言は表示されない
+  statement: ホームの「返事・提出待ち」の情報の取得に失敗した場合、その区画に取得できなかったことが表示され、対応するものがないときの文言は表示されない
 - id: home.error.activity-load
   kind: behavior
   status: active

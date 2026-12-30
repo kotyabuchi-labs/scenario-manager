@@ -139,33 +139,25 @@ export const screenshotFilename = css({
   color: 'text.body',
 });
 
-export const notice = css({
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: '1.5',
-  fontSize: 'xs',
+/** 送る内容が、だれに届くか */
+export const disclosure = css({
+  display: 'grid',
+  gap: '2',
+  fontSize: 'xs-plus',
   color: 'text.secondary',
 });
 
-/** 注意書きの2行目 */
-export const noticeLine = css({ display: 'block' });
-
-export const noticeIcon = css({
-  flexShrink: 0,
-});
-
-export const similarFeedback = css({
+export const disclosure_row = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '2.5',
-  fontSize: 'xs-plus',
-  color: 'text.body',
+  columnGap: '2.5',
+  rowGap: '1',
 });
 
-export const similarFeedbackPrompt = css({
-  flexGrow: 1,
-});
+export const listLink = css({ fontSize: 'xs-plus' });
+
+export const postedLink = css({ alignSelf: 'flex-start', mt: '3' });
 
 export const emptyStatus = css({
   srOnly: true,
@@ -179,13 +171,6 @@ export const successMessage = css({
   pb: '1',
   fontSize: 'sm-plus',
   color: 'text.success',
-});
-
-export const successDetails = css({
-  display: 'grid',
-  gap: '1',
-  fontSize: 'sm',
-  color: 'text.body',
 });
 
 export const successIcon = css({

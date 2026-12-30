@@ -54,7 +54,6 @@ export const ProfileAccountSection = ({
         </div>
       </dl>
       <div className={styles.account_actions}>
-        <p>この端末からログアウトします。</p>
         <Button
           type="button"
           variant="subtle"

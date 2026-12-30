@@ -8,7 +8,7 @@ import {
   parseAsString,
   parseAsStringLiteral,
 } from 'nuqs/server';
-import { isNil, isNotNil } from 'ramda';
+import { isNil, isNotNil, uniq } from 'ramda';
 
 import type {
   ScenarioCategoryCounts,
@@ -98,14 +98,25 @@ export const getEncodedListSearchQuery = (
     'https://scenario-manager.invalid',
   ).search.slice(1);
 
-/** ログインしないと使えない分類を条件に含む場合はログインを案内する。 */
-export const requiresCategoryLogin = (
+const CATEGORY_LOGIN_SUBJECTS = {
+  fav: 'お気に入り',
+  played: 'プレイ記録',
+  unplayed: 'プレイ記録',
+} satisfies Record<ScenarioCategory, string>;
+
+/** ログインしないと使えない分類を条件に含むときの、ログインの案内。含まなければ null */
+export const getCategoryLoginMessage = (
   { is, notIs }: FilterParams,
   counts?: ScenarioCategoryCounts,
-) =>
-  isNotNil(counts) &&
-  ((isNotNil(is) && isNil(counts[is])) ||
-    notIs.some((category) => isNil(counts[category])));
+) => {
+  if (isNil(counts)) return null;
+  const subjects = [...(isNil(is) ? [] : [is]), ...notIs]
+    .filter((category) => isNil(counts[category]))
+    .map((category) => CATEGORY_LOGIN_SUBJECTS[category]);
+  return subjects.length === 0
+    ? null
+    : `${uniq(subjects).join('や')}で絞り込むにはログインが必要です`;
+};
 
 /** 指定されなかった側は、制限なしとして端を持たせない。 */
 const toRange = (min: number | null, max: number | null): SearchRange => ({

@@ -184,8 +184,6 @@ export const list_preset = css({
 });
 
 export const list_empty = css({
-  display: 'grid',
-  gap: '1',
   px: '4',
   py: '4',
   borderWidth: 'hairline',
@@ -195,7 +193,6 @@ export const list_empty = css({
   color: 'text.title',
   fontSize: 'sm',
   fontWeight: 'semibold',
-  '& > p + p': { fontWeight: 'normal' },
 });
 
 /** 編集と並べる幅では、面のいちばん下に置く */
@@ -332,11 +329,6 @@ export const category = css({
   color: 'text.body',
   fontSize: 'xs-plus',
   fontWeight: 'bold',
-});
-
-export const category_note = css({
-  color: 'text.secondary',
-  fontWeight: 'medium',
 });
 
 export const rows = css({
@@ -593,6 +585,97 @@ export const settings_label = css({
   color: 'text.title',
   fontSize: 'sm',
   fontWeight: 'semibold',
+});
+
+export const name_hint = css({
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: '3',
+  color: 'text.secondary',
+  fontSize: 'xs',
+});
+
+export const name_discord = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  minW: '0',
+  overflowWrap: 'anywhere',
+});
+
+export const name_count = css({
+  flexShrink: '0',
+  ms: 'auto',
+  '&[data-invalid="true"]': { color: 'error.text' },
+});
+
+export const access = css({ display: 'grid', gap: '1' });
+
+/** 見出しと選択肢の行で、列の位置をそろえる */
+const accessColumns = {
+  display: 'grid',
+  gridTemplateColumns: '[minmax(0, 1fr) repeat(3, 3.25rem)]',
+  alignItems: 'center',
+  columnGap: '1',
+} as const;
+
+export const access_header = css({
+  ...accessColumns,
+  color: 'text.secondary',
+  fontSize: 'xs',
+  textAlign: 'center',
+});
+
+export const access_row = css({
+  ...accessColumns,
+  minH: '12',
+  borderRadius: 'lg',
+  cursor: 'pointer',
+  '&:has(input:focus-visible)': { outline: 'focusRing' },
+});
+
+export const access_name = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const access_mark = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  w: '5',
+  h: '5',
+  borderRadius: 'full',
+  borderWidth: 'thin',
+  borderStyle: 'solid',
+  borderColor: 'text.placeholder',
+  color: 'transparent',
+  _checked: {
+    bg: 'primary.default',
+    borderColor: 'primary.default',
+    color: 'text.white',
+  },
+});
+
+export const access_ability = cva({
+  base: {
+    display: 'grid',
+    justifyItems: 'center',
+    gap: '0.5',
+    fontSize: 'xs',
+    whiteSpace: 'nowrap',
+  },
+  variants: {
+    ability: {
+      write: { color: 'text.body' },
+      read: { color: 'text.body' },
+      hidden: { color: 'text.secondary' },
+    },
+  },
 });
 
 export const position = css({

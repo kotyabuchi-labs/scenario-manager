@@ -9,14 +9,15 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('TodoSection', () => {
-  it('タスクの種類・件数・説明と、セッション名・操作のリンクを表示する', () => {
+  it('タスクの種類・件数と、セッション名・操作のリンクを表示する', () => {
     render(<TodoSection todos={mockTodos.slice(0, 2)} />);
 
-    const section = within(screen.getByRole('region', { name: 'あなたの番' }));
+    const section = within(
+      screen.getByRole('region', { name: '返事・提出待ち' }),
+    );
     expect(
-      section.getByRole('heading', { level: 2, name: 'あなたの番' }),
+      section.getByRole('heading', { level: 2, name: '返事・提出待ち' }),
     ).toBeInTheDocument();
-    expect(section.getByText('返事や提出を待たれている卓')).toBeInTheDocument();
     expect(section.getByText('2件')).toBeInTheDocument();
 
     const cards = section.getAllByRole('listitem');
@@ -30,9 +31,6 @@ describe('TodoSection', () => {
     expect(application.getByText('GM', { exact: true })).toBeVisible();
     expect(application.getByText('2件の申請')).toBeInTheDocument();
     expect(
-      application.getByText('承認を待っている参加申請があります。'),
-    ).toBeInTheDocument();
-    expect(
       application.getByRole('link', { name: '夜明けのない図書館 タイマン' }),
     ).toHaveAttribute('href', '/sessions/todo-applications');
     expect(
@@ -41,9 +39,6 @@ describe('TodoSection', () => {
 
     const availability = within(availabilityCard);
     expect(availability.getByText('スケジュール提出')).toBeInTheDocument();
-    expect(
-      availability.getByText('日程調整に向けて、空き時間を提出してください。'),
-    ).toBeInTheDocument();
     expect(
       availability.getByRole('link', { name: '星喰みの庭' }),
     ).toHaveAttribute('href', '/sessions/todo-availability');

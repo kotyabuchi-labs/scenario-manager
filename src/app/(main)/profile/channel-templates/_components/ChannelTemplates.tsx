@@ -110,7 +110,6 @@ export const ChannelTemplates = ({
                 <EmptyState
                   icon={<ListBullets />}
                   title="編集するテンプレートを選んでください"
-                  description="自分のテンプレートを選ぶか、既定のテンプレートを複製すると、ここで編集できます。"
                 />
               )}
             </BrowsePanel>

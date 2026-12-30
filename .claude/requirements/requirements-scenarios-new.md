@@ -219,11 +219,19 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 表紙の画像を選んだときは「この画像の利用権限を持っています」にチェックを入れないと登録できず、入れずに「登録する」を押すとその欄の下に理由が表示され、シナリオは作られない
 - id: scenarios.new.submit.terms-note
   kind: behavior
-  status: active
+  status: retired
   statement: シナリオの登録の画面を開くと、「登録する」のそばに、登録すると利用規約に同意したものとみなされることと、画像は自分で作成したものか権利者がWebサイトへの掲載を許可しているものを利用することが表示され、「利用規約」は、入力した内容を残したまま新しいタブで利用規約のページを開く
+- id: scenarios.new.submit.terms-agreement
+  kind: behavior
+  status: active
+  statement: シナリオの登録の画面を開くと、「登録する」のそばに、登録すると利用規約に同意したものとみなされることが表示され、「利用規約」は、入力した内容を残したまま新しいタブで利用規約のページを開く
+- id: scenarios.new.submit.image-usage-note
+  kind: behavior
+  status: active
+  statement: シナリオの登録の画面を開くと、サムネイル画像の欄に「ご自身で作成した画像か、掲載を許可された画像を使用してください。」と表示される
 ```
 
-画像の権利は、チェックの欄ではなく登録の前の注意書きで伝える（`scenarios.decision.new-terms-note`）。
+画像の権利は、チェックの欄ではなくサムネイル画像の欄の注意書きで伝える（`scenarios.decision.new-image-usage-note`）。
 
 ## 6. 業務ルールと不変条件
 
@@ -440,7 +448,8 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   decision: 表紙の画像の権利の確認は、決まっているが後で作る（planned）
   reason: 確認の根拠になる利用規約のページと一緒に出すため（GitHub の Issue（#25）。2026-12-19 ユーザー判断）
 - id: scenarios.decision.new-terms-note
-  status: accepted
+  status: superseded
+  supersededBy: scenarios.decision.new-image-usage-note
   decision: 画像の利用権限をチェックの欄で確かめず、「登録する」のそばの注意書きで、利用規約への同意と使ってよい画像を示す。画像を選んでいなくても常に出す
   reason: 登録の手順を増やさずに、守ることを押す前に伝えられるため。シナリオに付いてくる素材も、権利者がWebサイトへの掲載を許可していれば使える（2026-12-25 ユーザー判断）
   rejected:
@@ -526,6 +535,10 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   status: accepted
   decision: 登録の画面を開くときに必要なデータを読み込めなかったら、ほかの画面と同じエラーの表示（理由と「再試行」）を出す
   reason: 既定のエラー画面では何が起きたかもどうすればよいかも分からないため（2026-12-19 ユーザー判断）
+- id: scenarios.decision.new-image-usage-note
+  status: accepted
+  decision: 画像の利用権限をチェックの欄で確かめず、使ってよい画像はサムネイル画像の欄で、利用規約への同意は「登録する」のそばで示す。どちらも画像を選んでいなくても常に出す
+  reason: 画像を選ぶときに目に入る場所で伝える（ユーザー指示 2026-12-30）。登録の手順は増やさない
 ```
 
 ## 10. 未決定事項

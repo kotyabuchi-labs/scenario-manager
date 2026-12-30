@@ -17,6 +17,8 @@ type ProfileSettingsProps = {
   avatar: UserRow['image'];
   initialValues: ProfileFormValues;
   discordDmEnabled: UserRow['discordDmEnabled'];
+  /** 自分のチャンネル構成のテンプレートの数。取得できなければ null */
+  channelTemplateCount: number | null;
   account: ProfileAccount;
 };
 
@@ -26,6 +28,7 @@ export const ProfileSettings = ({
   avatar,
   initialValues,
   discordDmEnabled,
+  channelTemplateCount,
   account,
 }: ProfileSettingsProps) => {
   const form = useForm<ProfileFormValues>({
@@ -45,6 +48,7 @@ export const ProfileSettings = ({
         <FormProvider {...form}>
           <ProfileEditForm
             discordDmEnabled={discordDmEnabled}
+            channelTemplateCount={channelTemplateCount}
             account={account}
           />
         </FormProvider>

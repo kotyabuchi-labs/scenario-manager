@@ -62,6 +62,7 @@ type AdminSectionProps = {
     | 'browserInfo'
     | 'appVersion'
     | 'element'
+    | 'createdAt'
   >;
   onOptimisticSave: (values: AdminSectionFormValues) => void;
 };
@@ -234,7 +235,10 @@ export const AdminSection = ({
         {isNil(feedback.element) ? null : (
           <>
             <Divider className={styles.adminSection_divider} />
-            <FeedbackElementInfo element={feedback.element} />
+            <FeedbackElementInfo
+              element={feedback.element}
+              pickedAt={feedback.createdAt}
+            />
           </>
         )}
       </section>

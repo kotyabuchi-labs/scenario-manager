@@ -55,22 +55,27 @@ describe('ProfileNotificationSection', () => {
     expect(screen.getByRole('switch')).toBeChecked();
   });
 
-  it('切り替えるとその場で表示を変え、切り替え先の設定を保存する', async () => {
-    vi.mocked(updateDiscordDmPreference).mockResolvedValue(ok(undefined));
-    const { user, dmSwitch, status } = setup(false);
+  it(
+    '切り替えるとその場で表示を変え、切り替え先の設定を保存して、保存したことを知らせる',
+    { meta: { criteria: ['profile.dm.saved-notice'] } },
+    async () => {
+      vi.mocked(updateDiscordDmPreference).mockResolvedValue(ok(undefined));
+      const { user, dmSwitch, status } = setup(false);
+      expect(status).toBeEmptyDOMElement();
 
-    await user.click(dmSwitch);
+      await user.click(dmSwitch);
 
-    expect(updateDiscordDmPreference).toHaveBeenCalledExactlyOnceWith(true);
-    await waitFor(() => expect(status).toHaveTextContent('オンにしました'));
-    expect(dmSwitch).toBeChecked();
+      expect(updateDiscordDmPreference).toHaveBeenCalledExactlyOnceWith(true);
+      await waitFor(() => expect(status).toHaveTextContent('保存しました'));
+      expect(dmSwitch).toBeChecked();
 
-    await user.click(dmSwitch);
+      await user.click(dmSwitch);
 
-    expect(updateDiscordDmPreference).toHaveBeenLastCalledWith(false);
-    await waitFor(() => expect(status).toHaveTextContent('オフにしました'));
-    expect(dmSwitch).not.toBeChecked();
-  });
+      expect(updateDiscordDmPreference).toHaveBeenLastCalledWith(false);
+      await waitFor(() => expect(status).toHaveTextContent('保存しました'));
+      expect(dmSwitch).not.toBeChecked();
+    },
+  );
 
   it(
     '保存中にスイッチを再び操作しても、新たな変更を送信しない',
@@ -81,7 +86,7 @@ describe('ProfileNotificationSection', () => {
       const { user, dmSwitch, status } = setup(false);
 
       await user.click(dmSwitch);
-      expect(status).toHaveTextContent('設定を保存しています');
+      expect(status).toBeEmptyDOMElement();
       expect(dmSwitch).toBeChecked();
 
       await user.click(dmSwitch);
@@ -93,7 +98,7 @@ describe('ProfileNotificationSection', () => {
       expect(dmSwitch).toHaveFocus();
 
       response.resolve(ok(undefined));
-      await waitFor(() => expect(status).toHaveTextContent('オンにしました'));
+      await waitFor(() => expect(status).toHaveTextContent('保存しました'));
       expect(dmSwitch).toBeChecked();
 
       vi.mocked(updateDiscordDmPreference).mockResolvedValue(ok(undefined));
@@ -110,7 +115,7 @@ describe('ProfileNotificationSection', () => {
       const { user, dmSwitch, status } = setup(false);
       // 開いたときの設定ではなく、最後に保存した設定へ戻ることを確かめる
       await user.click(dmSwitch);
-      await waitFor(() => expect(status).toHaveTextContent('オンにしました'));
+      await waitFor(() => expect(status).toHaveTextContent('保存しました'));
 
       vi.mocked(updateDiscordDmPreference).mockResolvedValueOnce(
         err({ message: '通知の設定を保存できませんでした' }),
@@ -124,7 +129,7 @@ describe('ProfileNotificationSection', () => {
       vi.mocked(updateDiscordDmPreference).mockResolvedValueOnce(ok(undefined));
       await user.click(dmSwitch);
       expect(updateDiscordDmPreference).toHaveBeenLastCalledWith(false);
-      await waitFor(() => expect(status).toHaveTextContent('オフにしました'));
+      await waitFor(() => expect(status).toHaveTextContent('保存しました'));
       expect(dmSwitch).not.toBeChecked();
     },
   );

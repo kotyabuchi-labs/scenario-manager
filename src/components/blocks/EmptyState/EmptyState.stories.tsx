@@ -12,7 +12,7 @@ const meta = {
   args: {
     icon: <BellSimple />,
     title: '通知はまだありません',
-    description: 'セッションやフィードバックに動きがあると、ここに届きます',
+    description: '削除されたか、URL が違うようです。',
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof EmptyState>;
@@ -27,7 +27,7 @@ export const WithAction: Story = {
   args: {
     icon: <CalendarX />,
     title: '未読の通知はありません',
-    description: '読み終えた通知は「すべて」で見られます',
+    description: '削除されたか、URL が違うようです。',
     children: (
       <Button type="button" variant="ghost">
         すべての通知を見る

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
@@ -30,10 +31,12 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { FeedbackModal } from '@/components/blocks/FeedbackModal';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { SearchField } from '@/components/blocks/SearchField';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Badge } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
 import { RetryButton } from '@/components/elements/retry-button';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import { getRetryState } from '@/lib/queryRetry';
@@ -66,6 +69,7 @@ export const FeedbackBrowse = ({
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
   const wasDetailOpen = useRef(isDetailOpen);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isPosting, setIsPosting] = useState(false);
   const [params, setParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     shallow: true,
@@ -215,16 +219,14 @@ export const FeedbackBrowse = ({
           </div>
           <SearchField
             label="フィードバックを検索"
-            placeholder="同じ要望がないか探す"
+            placeholder="例: 募集の絞り込み"
             value={keyword}
             onChange={setKeyword}
             onSubmit={() => void setParams({ q: keyword.trim() })}
           />
           {hasError ? (
             <div role="alert" className={styles.notice}>
-              <p>
-                フィードバックの一覧を取得できませんでした。もう一度お試しください。
-              </p>
+              <p>フィードバックの一覧を取得できませんでした</p>
               <RetryButton onClick={handleRetry} loading={isRetrying} />
             </div>
           ) : null}
@@ -236,11 +238,15 @@ export const FeedbackBrowse = ({
                   ? 'まだフィードバックがありません'
                   : '条件に合うフィードバックはありません'}
               </h2>
-              <p>
-                {hasNoPosts
-                  ? '最初のフィードバックを投稿しませんか？'
-                  : '見つからなければ、新しく送ってください'}
-              </p>
+              <Button
+                type="button"
+                size="md"
+                status="primary"
+                onClick={() => setIsPosting(true)}
+              >
+                <Plus size={16} aria-hidden="true" />
+                フィードバックを送る
+              </Button>
             </div>
           ) : null}
           {feedbacks.length > 0 || (hasData && isLoading) ? (
@@ -272,6 +278,14 @@ export const FeedbackBrowse = ({
           ) : null}
         </div>
       </BrowsePanel>
+      {/* 送った投稿が一覧に出て空の表示が消えても、送った知らせが残るよう、空の表示の外に置く */}
+      <FeedbackModal
+        open={isPosting}
+        onOpenChange={({ open }) => setIsPosting(open)}
+        onSuccess={() => {
+          void queryClient.invalidateQueries({ queryKey: feedbackListKey });
+        }}
+      />
     </div>
   );
 };

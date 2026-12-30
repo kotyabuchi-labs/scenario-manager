@@ -1,5 +1,8 @@
 'use client';
 
+import { Check } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
+
 import { DISCORD_DM_SAVE_FAILED_SUMMARY } from './schema';
 import * as styles from './styles';
 import { useDiscordDmPreference } from './useDiscordDmPreference';
@@ -14,25 +17,11 @@ type ProfileNotificationSectionProps = {
   discordDmEnabled: UserRow['discordDmEnabled'];
 };
 
-const getStatusMessage = (
-  enabled: boolean,
-  isPending: boolean,
-  result: DiscordDmSaveResult | null,
-) => {
-  if (isPending) return '設定を保存しています';
-  if (result?.success === false) {
-    return 'reason' in result.error
-      ? saveFailureMessage(DISCORD_DM_SAVE_FAILED_SUMMARY, result.error)
-      : result.error.message;
-  }
-  if (result?.success) {
-    return enabled
-      ? 'オンにしました。次のお知らせからDMで届きます。'
-      : 'オフにしました。DMは送りません。';
-  }
-  return enabled
-    ? 'オン：DMでお知らせを受け取ります。'
-    : 'オフ：DMは送りません。この項目は切り替えるとすぐに保存されます。';
+const getFailureMessage = (result: DiscordDmSaveResult) => {
+  if (result.success) return null;
+  return 'reason' in result.error
+    ? saveFailureMessage(DISCORD_DM_SAVE_FAILED_SUMMARY, result.error)
+    : result.error.message;
 };
 
 /** Discord DM通知を受け取るかを切り替える。切り替えた時点で保存し、プロフィールの「更新する」とは関係しない。 */
@@ -56,12 +45,24 @@ export const ProfileNotificationSection = ({
         checked={enabled}
         onCheckedChange={({ checked }) => save(checked)}
       />
-      <output
-        className={styles.notification_status({
-          tone: result?.success === false && !isPending ? 'error' : 'neutral',
-        })}
-      >
-        {getStatusMessage(enabled, isPending, result)}
+      {/* 切り替えた直後に読み上げられるよう、結果が無い間も置いておく */}
+      <output>
+        {isNil(result) || isPending ? null : (
+          <span
+            className={styles.notification_status({
+              tone: result.success ? 'success' : 'error',
+            })}
+          >
+            {result.success ? (
+              <>
+                <Check aria-hidden="true" />
+                保存しました
+              </>
+            ) : (
+              getFailureMessage(result)
+            )}
+          </span>
+        )}
       </output>
     </section>
   );

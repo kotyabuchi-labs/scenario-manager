@@ -547,11 +547,15 @@ test.describe('シナリオの検索条件', () => {
         await expect(category.getByRole('radio', { name })).not.toBeChecked();
       }
 
-      for (const query of ['?is=fav', '?is=played', '?notIs=fav']) {
+      for (const [query, subject] of [
+        ['?is=fav', 'お気に入り'],
+        ['?is=played', 'プレイ記録'],
+        ['?notIs=fav', 'お気に入り'],
+      ] as const) {
         await scenariosPage.goto(query);
         await expect(
           scenariosPage.listPane.getByText(
-            'ログインするとお気に入りやプレイ記録で絞り込めます',
+            `${subject}で絞り込むにはログインが必要です`,
           ),
         ).toBeVisible();
         await expect(

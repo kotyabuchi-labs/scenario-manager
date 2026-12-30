@@ -76,7 +76,7 @@ export const getHomeViewModel = async () => {
   ]);
 
   if (!todos.success) {
-    logger.error`あなたの番の取得に失敗しました ${todos.error}`;
+    logger.error`返事・提出待ちの取得に失敗しました ${todos.error}`;
   }
   if (!upcoming.success) {
     logger.error`予定されているセッションの取得に失敗しました ${upcoming.error}`;

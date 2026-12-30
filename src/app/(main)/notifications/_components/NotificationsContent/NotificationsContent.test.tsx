@@ -179,7 +179,14 @@ describe('狭い画面の種類のチェックボックス', () => {
 
   it(
     'すべて外すと1件も出さず、種類が選ばれていないことを出す。「すべて既読にする」は押せない',
-    { meta: { criteria: ['notifications.list.filter-category-none'] } },
+    {
+      meta: {
+        criteria: [
+          'notifications.list.filter-category-none',
+          'notifications.list.filter-category-select-all',
+        ],
+      },
+    },
     async () => {
       const user = renderAt('?view=all');
       await user.click(check(/^セッション/));
@@ -192,6 +199,14 @@ describe('狭い画面の種類のチェックボックス', () => {
       // 1つ選び直すと、その種類だけが出る
       await user.click(check(/^フィードバック/));
       expect(shownTitles()).toEqual([FEEDBACK_UNREAD, FEEDBACK_READ]);
+      // まとめて選び直すと、すべての種類が出る
+      await user.click(check(/^フィードバック/));
+      await user.click(
+        screen.getByRole('button', { name: 'すべての種類を選択' }),
+      );
+      expect(check(/^セッション/)).toBeChecked();
+      expect(check(/^フィードバック/)).toBeChecked();
+      expect(shownTitles().length).toBeGreaterThan(2);
     },
   );
 });
