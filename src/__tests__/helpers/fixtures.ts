@@ -62,26 +62,6 @@ export const createTestSystem = async (
   return data;
 };
 
-type TagOverride = Partial<Database['public']['Tables']['tags']['Insert']>;
-
-/** テスト用タグを作成 */
-export const createTestTag = async (name?: string, override?: TagOverride) => {
-  const client = getTestClient();
-  const id = ulid();
-  const record: Database['public']['Tables']['tags']['Insert'] = {
-    tag_id: id,
-    name: name ?? `${TEST_PREFIX}_tag_${id.slice(-6)}`,
-    ...override,
-  };
-  const { data, error } = await client
-    .from('tags')
-    .insert(record)
-    .select()
-    .single();
-  if (error) throw new Error(`createTestTag failed: ${error.message}`);
-  return data;
-};
-
 type ScenarioOpts = {
   systemId: string;
   createdById?: string | null;
@@ -182,110 +162,6 @@ export const addParticipant = async (opts: ParticipantOpts) => {
   return data;
 };
 
-type LinkOpts = {
-  sessionId: string;
-} & Partial<Database['public']['Tables']['session_links']['Insert']>;
-
-/** テスト用リンクを作成 */
-export const createTestLink = async (opts: LinkOpts) => {
-  const client = getTestClient();
-  const id = ulid();
-  const { sessionId, ...rest } = opts;
-  const record: Database['public']['Tables']['session_links']['Insert'] = {
-    link_id: id,
-    session_id: sessionId,
-    url: `https://example.com/${TEST_PREFIX}/${id}`,
-    link_type: 'DISCORD',
-    ...rest,
-  };
-  const { data, error } = await client
-    .from('session_links')
-    .insert(record)
-    .select()
-    .single();
-  if (error) throw new Error(`createTestLink failed: ${error.message}`);
-  return data;
-};
-
-type ReviewOpts = {
-  userId: string;
-  scenarioId: string;
-  sessionId?: string | null;
-} & Partial<Database['public']['Tables']['user_reviews']['Insert']>;
-
-/** テスト用レビューを作成 */
-export const createTestReview = async (opts: ReviewOpts) => {
-  const client = getTestClient();
-  const id = ulid();
-  const { userId, scenarioId, sessionId, ...rest } = opts;
-  const record: Database['public']['Tables']['user_reviews']['Insert'] = {
-    user_review_id: id,
-    user_id: userId,
-    scenario_id: scenarioId,
-    session_id: sessionId ?? null,
-    rating: 4,
-    ...rest,
-  };
-  const { data, error } = await client
-    .from('user_reviews')
-    .insert(record)
-    .select()
-    .single();
-  if (error) throw new Error(`createTestReview failed: ${error.message}`);
-  return data;
-};
-
-type PreferenceOpts = {
-  userId: string;
-  scenarioId: string;
-} & Partial<
-  Database['public']['Tables']['user_scenario_preferences']['Insert']
->;
-
-/** テスト用シナリオ経験情報を作成 */
-export const createTestPreference = async (opts: PreferenceOpts) => {
-  const client = getTestClient();
-  const { userId, scenarioId, ...rest } = opts;
-  const record: Database['public']['Tables']['user_scenario_preferences']['Insert'] =
-    {
-      user_id: userId,
-      scenario_id: scenarioId,
-      is_like: false,
-      is_played: false,
-      is_watched: false,
-      can_keeper: false,
-      had_scenario: false,
-      ...rest,
-    };
-  const { data, error } = await client
-    .from('user_scenario_preferences')
-    .insert(record)
-    .select()
-    .single();
-  if (error) throw new Error(`createTestPreference failed: ${error.message}`);
-  return data;
-};
-
-type ScenarioTagOpts = {
-  scenarioId: string;
-  tagId: string;
-};
-
-/** テスト用シナリオタグ紐付けを作成 */
-export const createTestScenarioTag = async (opts: ScenarioTagOpts) => {
-  const client = getTestClient();
-  const { data, error } = await client
-    .from('scenario_tags')
-    .insert({
-      scenario_id: opts.scenarioId,
-      tag_id: opts.tagId,
-    })
-    .select()
-    .single();
-  if (error) throw new Error(`createTestScenarioTag failed: ${error.message}`);
-  return data;
-};
-
 // ============================================================
 // クリーンアップ関数（CASCADE DELETE を活用）
 // ============================================================
@@ -305,28 +181,6 @@ export const cleanupSessions = async (ids: string[]) => {
   await client.from('game_schedule_time_blocks').delete().in('session_id', ids);
   await client.from('session_participants').delete().in('session_id', ids);
   await client.from('game_sessions').delete().in('game_session_id', ids);
-};
-
-/** レビューを削除 */
-export const cleanupReviews = async (ids: string[]) => {
-  if (ids.length === 0) return;
-  const client = getTestClient();
-  await client.from('user_reviews').delete().in('user_review_id', ids);
-};
-
-/** シナリオ経験情報を削除 */
-export const cleanupPreferences = async (
-  pairs: Array<{ userId: string; scenarioId: string }>,
-) => {
-  if (pairs.length === 0) return;
-  const client = getTestClient();
-  for (const { userId, scenarioId } of pairs) {
-    await client
-      .from('user_scenario_preferences')
-      .delete()
-      .eq('user_id', userId)
-      .eq('scenario_id', scenarioId);
-  }
 };
 
 /** シナリオを削除（タグ紐付けも先に削除） */
@@ -356,11 +210,4 @@ export const cleanupSystems = async (ids: string[]) => {
   if (ids.length === 0) return;
   const client = getTestClient();
   await client.from('scenario_systems').delete().in('system_id', ids);
-};
-
-/** タグを削除 */
-export const cleanupTags = async (ids: string[]) => {
-  if (ids.length === 0) return;
-  const client = getTestClient();
-  await client.from('tags').delete().in('tag_id', ids);
 };

@@ -387,6 +387,39 @@
           "scenarios.browse.url.return-focuses-link",
           "scenarios.browse.url.return-restores-position#card-area"
         ]
+      },
+      {
+        "caseId": "scenario-routing-narrow-list-restoration",
+        "title": "狭い画面でも、戻ると読み込んだ分のカードとページのスクロール位置が戻る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "layout:src/app/(main)/scenarios/(browse)/layout.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "narrow-list-restoration",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.url.return-restores-position#page-scroll"
+        ]
       }
     ]
   }

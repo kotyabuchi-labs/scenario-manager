@@ -137,7 +137,7 @@ describe('全実行条件のverification plan', () => {
         )
         .map(({ execution }) => execution?.actorBindings),
     ).toEqual(
-      Array.from({ length: 12 }, () => [
+      Array.from({ length: 13 }, () => [
         { role: 'visitor', actor: 'anonymous' },
       ]),
     );
