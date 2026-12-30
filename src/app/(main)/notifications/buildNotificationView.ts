@@ -124,6 +124,11 @@ const sessionLines = (
         title: `${name}の日程が決まりました`,
         detail: confirmedSchedule(session, createdAt),
       };
+    case 'SCENARIO_DECIDED':
+      return {
+        title: `${name}のシナリオが決まりました`,
+        detail: session.scenario?.name ?? null,
+      };
     case 'SESSION_CANCELLED':
       return { title: `${name}が中止になりました`, detail: null };
     case 'CHARACTER_SHEET_REQUESTED':
