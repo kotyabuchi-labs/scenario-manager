@@ -801,7 +801,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面でも、戻ると読み込んだ分のカードとページのスクロール位置が戻る\"],0]",
       "profile": "app",
-      "fingerprint": "8cd54b2b453f1d84050a6be1731aedcf17bb81bed5ac70047d202cb14e6e1cd7",
+      "fingerprint": "980b9bb0cb729b96f7f9a2bb8761f1d06bdc0f4f1eba82294df7c6a1d3525dda",
       "serialGroup": null,
       "caseId": "scenario-routing-narrow-list-restoration",
       "variant": "narrow-list-restoration",

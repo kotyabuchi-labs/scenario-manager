@@ -660,8 +660,11 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       await sourceCard.click();
       await expect(detail.title).toBeVisible();
       await expect(list.listPane).not.toBeVisible();
-      // 詳細は先頭から読み始めるので、戻ったときの位置は復元した結果になる
-      await expect.poll(scrollY).toBeLessThan(5);
+      // 詳細は見出しから読み始め、一覧の位置から離れる。戻ったときの位置は復元した結果になる
+      await expect(detail.title).toBeInViewport();
+      await expect
+        .poll(async () => Math.abs((await scrollY()) - listScrollY))
+        .toBeGreaterThan(300);
 
       await page.goBack();
       await expect(detail.pane).toHaveCount(0);
