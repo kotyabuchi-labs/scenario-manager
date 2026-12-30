@@ -332,18 +332,25 @@ const serializeQuery = (query: string, excludedTerms: string[]): string => {
     .join(OUTPUT_SEPARATOR);
 };
 
-/** 書かれた名前の項目を探す。同じ名前を優先し、無ければ表記の違いだけのものを返す。 */
-const buildNameFinder = <T extends { name: string }>(items: T[]) => {
-  const byName = new Map(items.map((item) => [item.name, item]));
-  const byNormalizedName = new Map<string, T>();
+/** 名前から項目を引く表。名前そのものと、表記をそろえた名前の両方で引ける。 */
+const buildNameMap = <T extends { name: string }>(
+  items: T[],
+): Map<string, T> => {
+  const result = new Map<string, T>();
   for (const item of items) {
     const normalized = normalizeName(item.name);
-    if (!byNormalizedName.has(normalized))
-      byNormalizedName.set(normalized, item);
+    if (!result.has(normalized)) result.set(normalized, item);
   }
-  return (name: string): T | undefined =>
-    byName.get(name) ?? byNormalizedName.get(normalizeName(name));
+  // 表記の違いだけの名前が複数あるときに、同じ名前の項目を引けるよう、あとから上書きする
+  for (const item of items) result.set(item.name, item);
+  return result;
 };
+
+/** 書かれた名前の項目を探す。同じ名前を優先し、無ければ表記の違いだけのものを返す。 */
+const findByName = <T>(
+  items: ReadonlyMap<string, T>,
+  name: string,
+): T | undefined => items.get(name) ?? items.get(normalizeName(name));
 
 const formatRange = ({ min, max }: NumericRange): string => {
   if (isNotNil(min) && min === max) return min.toString();
@@ -364,8 +371,8 @@ export const parseSearchQuery = (
   const excludedTerms = new Map<string, string>();
   const excludedAuthors = new Map<string, string>();
   const excludedCategories = new Set<ScenarioCategory>();
-  const findSystem = buildNameFinder(systems);
-  const findTag = buildNameFinder(tags);
+  const systemByName = buildNameMap(systems);
+  const tagByName = buildNameMap(tags);
   const selectedSystems = new Map<string, boolean>();
   const selectedTags = new Map<string, boolean>();
   const unmatched = new Map<string, string>();
@@ -409,7 +416,7 @@ export const parseSearchQuery = (
 
     if (key === SEARCH_KEYS.tags) {
       for (const name of parseList(rawValue)) {
-        const tag = findTag(name);
+        const tag = findByName(tagByName, name);
         if (isNotNil(tag)) {
           selectedTags.set(tag.tagId, isExcluded);
         } else {
@@ -424,7 +431,7 @@ export const parseSearchQuery = (
 
     if (key === SEARCH_KEYS.system) {
       for (const name of parseList(rawValue)) {
-        const system = findSystem(name);
+        const system = findByName(systemByName, name);
         if (isNotNil(system)) {
           selectedSystems.set(system.systemId, isExcluded);
         } else {
@@ -778,8 +785,8 @@ export const getSearchQueryHighlights = (
   { systems, tags }: SearchQueryOptions,
 ): SearchQueryHighlight[] => {
   const ranges: SearchQueryHighlight[] = [];
-  const findTag = buildNameFinder(tags);
-  const findSystem = buildNameFinder(systems);
+  const tagsByName = buildNameMap(tags);
+  const systemsByName = buildNameMap(systems);
 
   for (const [start, end] of getTokenRanges(text)) {
     const token = text.slice(start, end);
@@ -800,10 +807,11 @@ export const getSearchQueryHighlights = (
     const valueStart = start + syntax.valueStart;
     const value = text.slice(valueStart, end);
     const { key } = syntax;
-    const findByName = key === SEARCH_KEYS.tags ? findTag : findSystem;
+    const names: ReadonlyMap<string, { name: string }> =
+      key === SEARCH_KEYS.tags ? tagsByName : systemsByName;
     const isUnmatched =
       (key === SEARCH_KEYS.tags || key === SEARCH_KEYS.system) &&
-      parseList(value).some((name) => isNil(findByName(name)));
+      parseList(value).some((name) => isNil(findByName(names, name)));
 
     if (value !== '') {
       if (
