@@ -47,12 +47,12 @@ jobs:
       attempt: ${{ steps.prepare.outputs.attempt }}
       failed_jobs: ${{ steps.prepare.outputs.failed_jobs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: .github/scripts/issue-pipeline
           persist-credentials: false
       - id: prepare
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const { prepare } = require('./.github/scripts/issue-pipeline/ciFix.cjs')
@@ -83,7 +83,7 @@ jobs:
       MODEL: ${{ vars.CLAUDE_ISSUE_MODEL || 'claude-opus-5-5' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.BRANCH }}
           fetch-depth: 0
@@ -106,7 +106,7 @@ jobs:
 
       - name: Claude が CI の失敗を直す
         id: claude
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         timeout-minutes: 70
         with:
           # APIキーは使わず、GitHub の OIDC トークンで Claude API に認証する（Workload Identity Federation）
@@ -203,7 +203,7 @@ jobs:
       # （作業ツリーの版は Claude が書き換えうる）
       - name: 結果を反映するスクリプトを取り出す
         if: always()
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/scripts/issue-pipeline
@@ -212,7 +212,7 @@ jobs:
 
       - name: 結果を PR と issue に反映する
         if: always()
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           RAW_OUTPUT: ${{ steps.claude.outputs.structured_output }}
         with:
