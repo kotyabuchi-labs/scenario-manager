@@ -55,6 +55,20 @@ export const createEnvironmentPlan = (
   });
 };
 
+/** 起動の記録から、所有する DB の container を返す。 */
+export const findDatabaseContainer = ({
+  projectId,
+  resources,
+}: EnvironmentManifest) => {
+  const database = resources.containers.find(
+    (resource) =>
+      resource.name === `supabase_db_${projectId}` &&
+      resource.projectLabel === projectId,
+  );
+  if (isNil(database)) throw new Error('所有DB containerが確認できません。');
+  return database;
+};
+
 const assertLease = (
   manifest: EnvironmentManifest,
   input: EnvironmentLease,

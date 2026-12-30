@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { runDatabaseTests } from './databaseTests';
 import { discoverIntegration } from './discoverIntegration';
 import {
   localCommandEnvironment,
@@ -45,7 +46,7 @@ export const INTEGRATION_FAILURE_LOG =
   'test-results/quality/integration-failure.log';
 const runtimeSchema = z.object({ dockerHost: z.string() });
 
-/** Nextサーバーを起動せず、専用DB・Vitest・journalを所有し、失敗後も後始末を待つ。 */
+/** Nextサーバーを起動せず、専用DB・pgTAP・Vitest・journalを所有し、失敗後も後始末を待つ。 */
 export const runIntegrationEnvironment = async (
   root: string,
   expected: IntegrationExpectation[],
@@ -100,15 +101,10 @@ export const runIntegrationEnvironment = async (
     }
     const runTests = async (
       manifest: EnvironmentManifest,
+      env: NodeJS.ProcessEnv,
       signal: AbortSignal,
     ) => {
       begin('credentials');
-      const runtime = runtimeSchema.parse(
-        JSON.parse(
-          await readFile(join(manifest.workdir, 'runtime.json'), 'utf8'),
-        ),
-      );
-      const env = localCommandEnvironment(process.env, runtime.dockerHost);
       const raw = await runLocalCommand(
         'supabase',
         ['status', '-o', 'json', '--workdir', manifest.workdir],
@@ -206,7 +202,23 @@ export const runIntegrationEnvironment = async (
       },
       async (manifest, signal) => {
         try {
-          await runTests(manifest, signal);
+          const runtime = runtimeSchema.parse(
+            JSON.parse(
+              await readFile(join(manifest.workdir, 'runtime.json'), 'utf8'),
+            ),
+          );
+          const env = localCommandEnvironment(process.env, runtime.dockerHost);
+          begin('database-tests');
+          const hasPassedDatabaseTests = await runDatabaseTests(
+            worktreeRoot,
+            manifest,
+            env,
+            signal,
+          );
+          await runTests(manifest, env, signal);
+          // 1回の実行で両方の失敗が分かるよう、統合テストも流し終えてから止める。
+          if (!hasPassedDatabaseTests)
+            throw new Error('supabase/tests の pgTAP が失敗しました。');
         } catch (error) {
           // 環境の管理側は例外を失敗として丸めるため、ここで原因を残してから返す
           writeFailureLog(worktreeRoot, INTEGRATION_FAILURE_LOG, error);
