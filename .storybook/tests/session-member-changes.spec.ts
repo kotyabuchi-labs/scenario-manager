@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -180,7 +180,7 @@ test(
     });
     const candidate = dialog.getByRole('radio', { name: /雨宮/ });
     const submit = dialog.getByRole('button', {
-      name: '追加する',
+      name: '参加を確定',
       exact: true,
     });
     const open = async () => {
@@ -243,6 +243,79 @@ test(
         page.getByText('雨宮さんを参加者に追加しました', { exact: true }),
       ).toBeVisible();
       await expect(trigger).toBeFocused();
+    });
+  },
+);
+
+test(
+  '満席のとき、参加者の追加と募集の再開の確認から、参加上限の編集へ移れる',
+  {
+    tag: [
+      '@case:storybook-session-seats-full',
+      '@variant:seats-full-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const participants = await openStory(
+      page,
+      'pages-sessions-詳細--preparation-seats-full',
+    );
+    const basicInfo = page.getByRole('region', {
+      name: '基本情報',
+      exact: true,
+    });
+    const capacity = basicInfo.getByRole('spinbutton', {
+      name: '参加上限の人数',
+      exact: true,
+    });
+    const editCapacity = async (dialog: Locator) => {
+      await expect(dialog.getByText(/^満席 \d+ \/ \d+$/)).toBeVisible();
+      await dialog
+        .getByRole('button', { name: '参加上限を変更', exact: true })
+        .click();
+      await expect(dialog).toHaveCount(0);
+      await expect(capacity).toBeFocused();
+      await basicInfo
+        .getByRole('button', { name: 'キャンセル', exact: true })
+        .click();
+      await expect(capacity).toHaveCount(0);
+    };
+
+    await test.step('横の案内には、参加上限を変える操作を出さない', async () => {
+      await expect(
+        page.getByRole('button', { name: '参加上限を変更', exact: true }),
+      ).toHaveCount(0);
+    });
+
+    await test.step('参加者を追加', async () => {
+      await participants
+        .getByRole('button', { name: '参加者を追加', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', {
+        name: '参加者を追加',
+        exact: true,
+      });
+      await expect(
+        dialog.getByRole('radio', { name: 'プレイヤー', exact: true }),
+      ).toBeDisabled();
+      await editCapacity(dialog);
+    });
+
+    await test.step('募集の再開', async () => {
+      await page
+        .getByRole('region', { name: '進行状況', exact: true })
+        .getByRole('button', { name: 'セッションの操作', exact: true })
+        .click();
+      await page
+        .getByRole('menuitem', { name: '募集を再開する', exact: true })
+        .click();
+      await editCapacity(
+        page.getByRole('alertdialog', {
+          name: '募集を再開しますか？',
+          exact: true,
+        }),
+      );
     });
   },
 );

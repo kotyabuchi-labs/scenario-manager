@@ -299,7 +299,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの「取得失敗から再試行」Storyで、再試行で出た一覧の「もっと見る」を押すと残りの5件が読み込まれて25件になり、「すべてのフィードバックを表示しました」が出る。",
+        "expectation": "1920pxの「取得失敗から再試行」Storyで、再試行で出た一覧の「もっと見る」を押すと残りの5件が読み込まれて25件になり、「もっと見る」が消える。",
         "basis": [
           "src/app/(main)/feedback/FeedbackPage.stories.tsx",
           ".storybook/tests/feedback-browse-operations.spec.ts",
@@ -467,6 +467,32 @@
             "project": "",
             "runtime": "storybook",
             "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック一覧の空のStoryで、一覧の中の「フィードバックを送る」を押すと、投稿のダイアログが開く。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-browse-operations.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
             "actorBindings": []
           }
         ]

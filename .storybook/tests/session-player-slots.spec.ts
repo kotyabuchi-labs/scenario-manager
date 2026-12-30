@@ -28,7 +28,7 @@ test(
       await amemiya.focus();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('option')).toHaveText([
-        '未割り当て',
+        '自動',
         'PC1kuroが担当',
         'PC2',
         'PC3',

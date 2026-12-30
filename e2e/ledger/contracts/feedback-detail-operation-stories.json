@@ -604,7 +604,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、投票の状態を取得できなかった詳細は、押せない票数だけを出し、「投票の状態を取得できませんでした。時間をおいてもう一度お試しください。」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
+        "expectation": "1920pxと390pxのStorybookで、投票の状態を取得できなかった詳細は、押せない票数だけを出し、「投票の状態を取得できませんでした」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
         "basis": [
           "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx",
           "src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx",
@@ -638,7 +638,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、統合された投稿を取得できなかった詳細は、統合された投稿の区画に、「統合された投稿を取得できませんでした。時間をおいてもう一度お試しください。」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
+        "expectation": "1920pxと390pxのStorybookで、統合された投稿を取得できなかった詳細は、統合された投稿の区画に、「統合された投稿を取得できませんでした」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
         "basis": [
           "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx",
           "src/app/(main)/feedback/[id]/_components/MergedFeedbacks.tsx",
@@ -672,7 +672,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、コメントを取得できなかった詳細は、コメントの節に、0件とは出さず、「コメントを取得できませんでした。時間をおいてもう一度お試しください。」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
+        "expectation": "1920pxと390pxのStorybookで、コメントを取得できなかった詳細は、コメントの節に、0件とは出さず、「コメントを取得できませんでした」を出す。「再試行」を押すと待つ間は「読み込んでいます」に変わり、また失敗すると同じ文に戻り、取り直せると失敗の表示が消える。",
         "basis": [
           "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx",
           "src/app/(main)/feedback/[id]/_components/CommentSection.tsx",

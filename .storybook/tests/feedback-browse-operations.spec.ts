@@ -177,9 +177,32 @@ test(
         .click();
       await expect(cards).toHaveCount(25, { timeout: 15_000 });
       await expect(
-        page.getByText('すべてのフィードバックを表示しました', { exact: true }),
-      ).toBeVisible();
+        page.getByRole('button', { name: 'もっと見る', exact: true }),
+      ).toHaveCount(0);
     });
+  },
+);
+
+test(
+  '条件に合う投稿が無いとき、一覧の「フィードバックを送る」から投稿の画面を開ける',
+  {
+    tag: [
+      '@case:storybook-feedback-list-empty-post',
+      '@variant:empty-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-feedback-一覧--empty');
+    const name = 'フィードバックを送る';
+    const dialog = page.getByRole('dialog', { name, exact: true });
+    await page
+      .getByRole('region', { name: 'みんなのフィードバック', exact: true })
+      .getByRole('button', { name, exact: true })
+      .click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
   },
 );
 

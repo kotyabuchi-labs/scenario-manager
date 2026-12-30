@@ -523,5 +523,109 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:ce65dc49829d97ddcec0ea84bfb4873c022796a6966dd09c2b03f1a22fff3155",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの満席の準備中のセッション詳細Storyで、「参加者を追加」のダイアログの「参加上限を変更」を押すと、ダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipantsSection/AddParticipantDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "seats-full-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:09b34ecae7609fa614dc945761d3985147faba6782a654a3c905b74beda258bf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの満席の準備中のセッション詳細Storyで、「参加上限を変更」で「参加者を追加」のダイアログが閉じ終わると、基本情報の編集が開き、「参加上限の人数」にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ParticipantsSection/AddParticipantDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "seats-full-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7f6f2a03cfdad2cfd51b6185aa425465f6ba18fae1546051d780e75adc2aadcd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの満席の準備中のセッション詳細Storyで、募集の再開の確認の「参加上限を変更」を押すと、確認が閉じて基本情報の編集が開き、「参加上限の人数」にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ReopenRecruitingDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "seats-full-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8f2019d49be788ef0b446e22dbc23c1dd9f88207fe882e5142df6e70bec358b3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの満席の準備中のセッション詳細Storyで、主催者の画面の横の案内には「参加上限を変更」が出ない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-member-changes.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "seats-full-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

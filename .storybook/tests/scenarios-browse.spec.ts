@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { selectSearchExamples } from './selectSearchExamples';
+
 import type { Locator, Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
@@ -279,6 +281,10 @@ test(
       await expect(help).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(help).toBeHidden();
+    });
+
+    await test.step('「検索の書き方」の例を押すと、検索欄に入る', async () => {
+      await selectSearchExamples(page, list);
     });
   },
 );

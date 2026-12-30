@@ -181,6 +181,11 @@
             "target": "surface:bd53e6cf723aee5dda0cff95fded8d047751a10f24b49bae6244816b893ca491",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [

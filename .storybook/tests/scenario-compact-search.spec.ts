@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { selectSearchExamples } from './selectSearchExamples';
+
 import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
@@ -54,6 +56,7 @@ test(
       ).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(help).toBeHidden();
+      await selectSearchExamples(page, list);
     });
 
     await test.step('左の絞り込みはEscで閉じるとボタンにフォーカスが戻る', async () => {

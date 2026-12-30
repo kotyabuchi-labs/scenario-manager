@@ -343,7 +343,7 @@ const removeElement = async (page: Page) => {
 };
 
 test(
-  '選んだ要素の見た目・文言・種類・運営だけに届く注意書きが出て、大きい要素は縮めて全体が、長い文言は80文字までが出る',
+  '選んだ要素の見た目・文言・種類が出て、大きい要素は縮めて全体が、長い文言は80文字までが出る',
   {
     tag: [
       '@case:storybook-feedback-element-selected',
@@ -359,11 +359,11 @@ test(
 
     await test.step('ボタンを選ぶと、そのボタンの見た目と文言・種類が出る', async () => {
       const apply = page.getByRole('button', { name: '参加を申し込む' });
-      const notice = getDialog(page).getByText(
-        '選んだ要素の画像と情報は、運営だけに届きます',
-      );
+      const disclosure = getDialog(page)
+        .getByRole('listitem')
+        .filter({ hasText: '運営だけに公開' });
       await expect(getDialog(page)).toBeVisible({ timeout: 30_000 });
-      await expect(notice).toBeHidden();
+      await expect(disclosure).toContainText('選んだ要素');
       await startPicking(page);
       const box = await apply.boundingBox();
       const color = await readColor(apply, 'backgroundColor');
@@ -379,7 +379,6 @@ test(
       await expect(
         selected.getByRole('button', { name: '選んだ要素を外す' }),
       ).toBeVisible();
-      await expect(notice).toBeVisible();
 
       const { width, height, pixels } = await readPreview(page);
       expect(Math.abs(width - (box?.width ?? 0))).toBeLessThanOrEqual(1);

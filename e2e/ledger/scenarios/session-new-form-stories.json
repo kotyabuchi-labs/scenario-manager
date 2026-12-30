@@ -72,7 +72,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:045de5cabc83148af9c1635c616ae2511e521e8d9962a16eb6ec68d61e604e66",
+            "target": "surface:98372fed9e35e99efab29be1032fa1b72ec1475dcd3f86945c41985c731a73c5",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -107,7 +107,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:ee984e33f4989efa61a61a5865764f6f6ae6cdcab145e6b83e0003babcf9d658",
+            "target": "surface:43d18e8bad204e9171c73c27d2040299fb4ca166a13f0a73c7455368ce680c18",
             "aspect": "render",
             "layer": "storybook"
           },

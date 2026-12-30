@@ -62,7 +62,6 @@ test(
     expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
 
     const footer = [
-      page.getByText('変更はありません', { exact: true }),
       page.getByRole('button', { name: '変更を取り消す' }),
       page.getByRole('button', { name: '更新する' }),
     ];

@@ -499,5 +499,83 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:d2adea4a46fb26d694957e0b2cb38013ae1fe1bfa3937b9b9cdefaefc4d971bb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、名前に合う申請が無いときの「検索をクリア」を押すと、検索欄が空になり、4件の申請が戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts",
+          "src/app/(main)/sessions/[id]/applications/_components/ApplicationApprovalContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3858e717cf08c13f23fe179bd43fdf4c09a4d4e53cf3102ee5b5efa916326f1d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、「申請者名で検索」の欄の外枠の左端（虫眼鏡の位置）を押すと、入力欄にフォーカスが移る。",
+        "basis": [
+          "src/components/elements/input/input.tsx",
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f15ce18838de6a1d93e40b58c7146ed8bcc2cc9ffc9862542b682063383b1eb7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの参加申請の管理Storyで、「申請者名で検索」に合う人のいない名前を入れると申請のカードが無くなり、「検索をクリア」で4件に戻る。",
+        "basis": [
+          "src/components/elements/input/input.tsx",
+          "src/app/(main)/sessions/[id]/applications/ApplicationsPage.stories.tsx",
+          ".storybook/tests/session-applications.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

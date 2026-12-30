@@ -164,6 +164,46 @@
         ]
       },
       {
+        "caseId": "storybook-session-seats-full",
+        "title": "満席のとき、参加者の追加と募集の再開の確認から、参加上限の編集へ移れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-member-changes-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "seats-full-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:ce65dc49829d97ddcec0ea84bfb4873c022796a6966dd09c2b03f1a22fff3155",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:09b34ecae7609fa614dc945761d3985147faba6782a654a3c905b74beda258bf",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7f6f2a03cfdad2cfd51b6185aa425465f6ba18fae1546051d780e75adc2aadcd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8f2019d49be788ef0b446e22dbc23c1dd9f88207fe882e5142df6e70bec358b3",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
         "caseId": "storybook-session-add-participant-search-failed",
         "title": "利用者の検索に失敗したら、「再試行」で候補を出せる",
         "status": "implemented",

@@ -63,9 +63,7 @@ const changeSettings = async (page: Page, settings: () => Locator) => {
   });
 
   await test.step('権限を閲覧だけにし、対象を特定のPCに絞る', async () => {
-    await settings()
-      .getByText('特定のPLだけ閲覧できる（投稿はできない）', { exact: true })
-      .click();
+    await settings().getByText('特定のPLが閲覧', { exact: true }).click();
     await settings().getByText('特定のPC', { exact: true }).click();
     await button(settings(), 'PC2').click();
     await expect(button(settings(), 'PC2')).toHaveAttribute(
@@ -173,7 +171,7 @@ test(
         'GM・PC2のPL（閲覧のみ）',
       );
       await side.getByText('PLの数だけ作る', { exact: true }).click();
-      await expect(row).toContainText('PLの数だけ');
+      await expect(row).toContainText('手がかり1, 手がかり2 …');
       await expect(preview(page).getByRole('listitem').first()).toHaveText(
         /作戦会議1/,
       );
@@ -205,7 +203,7 @@ test(
       await button(page, '変更を取り消す').click();
       await expect(templateName(page)).toHaveValue('いつもの CoC 卓');
       await expect(rows(page)).toHaveCount(8);
-      await expect(status(page, '変更はありません')).toBeVisible();
+      await expect(button(page, '変更を取り消す')).toBeDisabled();
     });
   },
 );
@@ -275,7 +273,7 @@ test(
     });
 
     await test.step('保存する', async () => {
-      await expect(status(page, /^未保存の変更があります/)).toBeVisible();
+      await expect(status(page, '未保存')).toBeVisible();
       await tabTo(button(page, '保存する'));
       await page.keyboard.press('Enter');
       await expect(
@@ -332,7 +330,7 @@ test(
       await preview(page).getByRole('listitem').last().scrollIntoViewIfNeeded();
       const save = await boxOf(button(page, '保存する'));
       const undo = await boxOf(button(page, '変更を取り消す'));
-      const state = await boxOf(status(page, /^未保存の変更があります/));
+      const state = await boxOf(status(page, '未保存'));
       for (const box of [save, undo, state]) {
         expect(box.y).toBeGreaterThan(mobile.height / 2);
         expect(box.y + box.height).toBeLessThanOrEqual(mobile.height);
@@ -440,7 +438,7 @@ test(
     await button(page, '最新の内容を読み込む').click();
     await expect(templateName(page)).toHaveValue('別の画面で直した卓');
     await expect(button(page, '最新の内容を読み込む')).toHaveCount(0);
-    await expect(status(page, '変更はありません')).toBeVisible();
+    await expect(button(page, '変更を取り消す')).toBeDisabled();
   },
 );
 

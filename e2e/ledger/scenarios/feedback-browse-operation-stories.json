@@ -104,6 +104,31 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "storybook-feedback-list-empty-post",
+        "title": "条件に合う投稿が無いとき、一覧の「フィードバックを送る」から投稿の画面を開ける",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
         "caseId": "storybook-feedback-list-filter-sheet",
         "title": "スマホのフィードバック一覧で絞り込みのシートを開き、条件を変えてから一覧に戻れる",
         "status": "implemented",

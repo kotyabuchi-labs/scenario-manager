@@ -200,7 +200,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:b8e8bc5fa5ef540e34c4d85f4ea5e1b453b7503a541f907ec6632a03144e1c42",
+    "target": "surface:9d9652150a06e97b1898611f6553cebe4b370a1c74860d3c39db9237f5069ff5",
     "classification": "support",
     "requirements": [
       {
@@ -225,13 +225,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:73e2853c725fa01c9679011baeae55b873b2126664b04ef2e73f3e256f0bec4b",
+    "target": "surface:0683e73bddc99f0e1d3005888712f688e363ac3eec17e0e5ba8778b656eb88f9",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの編集のStoryで、権限の「特定のPLだけ閲覧できる」を押すと、並びに「閲覧のみ」が出る。",
+        "expectation": "1920pxの編集のStoryで、権限の「特定のPLが閲覧」を押すと、並びに「閲覧のみ」が出る。",
         "basis": [
           "src/app/(main)/profile/channel-templates/ChannelTemplatesPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"
@@ -600,7 +600,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:8d75580aea08e870e2722ba70be11126ca0e5bf6a331b855eb54e6cfd4fceaa7",
+    "target": "surface:7c3b907ec622349a70010993da59ae45447bc3654c12f004339d85b29118e77b",
     "classification": "support",
     "requirements": [
       {
@@ -625,13 +625,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:f800112391c6b8875d8ba5f64f764bcf0840e8c63f81fd2735813745109ce50b",
+    "target": "surface:612d2d16e78ddac05ca8d0c340489ee28a3a0f3faf798bc8fefcfa6de01a33d9",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "390pxの設定のシートで、権限の「特定のPLだけ閲覧できる」を押すと、対象のPLを選べる。",
+        "expectation": "390pxの設定のシートで、権限の「特定のPLが閲覧」を押すと、対象のPLを選べる。",
         "basis": [
           "src/app/(main)/profile/channel-templates/ChannelTemplatesPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"

@@ -389,5 +389,15 @@ test(
     await checks.getByText('フィードバック').click();
     await expect(feedbackRow).toBeVisible();
     await expect(sessionRow).toBeHidden();
+
+    // 空の表示の「すべての種類を選択」で、どちらも選び直す
+    await checks.getByText('フィードバック').click();
+    await main
+      .getByRole('button', { name: 'すべての種類を選択', exact: true })
+      .click();
+    await expect(feedback).toBeChecked();
+    await expect(session).toBeChecked();
+    await expect(feedbackRow).toBeVisible();
+    await expect(sessionRow).toBeVisible();
   },
 );
