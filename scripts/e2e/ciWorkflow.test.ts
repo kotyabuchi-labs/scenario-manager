@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { QUALITY_CHECK_NAMES, unitShardChecks } from './qualityChecks';
 
-import { globSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const workflow = readFileSync(
@@ -111,9 +111,14 @@ it('各ownerの成功証跡をgateに転送する', () => {
 
 it('外部のActionは、版をコメントに書いたコミットのSHAで固定する', () => {
   // タグやブランチの指定は、あとから別の中身に付け替えられる。更新はDependabotのPRで受け取る。
-  const files = globSync('.github/{workflows,actions/*}/*.{yml,yaml}', {
-    cwd: process.cwd(),
-  });
+  const files = ['.github/workflows', '.github/actions'].flatMap((directory) =>
+    readdirSync(join(process.cwd(), directory), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+      .filter((name) => /\.ya?ml$/u.test(name))
+      .map((name) => join(directory, name)),
+  );
   const uses = files.flatMap((file) =>
     readFileSync(join(process.cwd(), file), 'utf8')
       .split('\n')
