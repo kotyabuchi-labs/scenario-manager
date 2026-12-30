@@ -63,6 +63,7 @@ export const RecruitmentBrowse = ({
     data,
     sessions,
     totalCount,
+    undatedCount,
     isDetailOpen,
     isListVisible,
     isWide,
@@ -183,10 +184,15 @@ export const RecruitmentBrowse = ({
               ))}
             </div>
           )}
+          {isSettled && !isNil(undatedCount) && undatedCount > 0 && (
+            <p className={styles.browse_undated}>
+              日程が未定の募集{undatedCount}件は表示されていません
+            </p>
+          )}
           {!isSheetOpen && queryLengthAlert}
           {hasError && (
             <div role="alert" className={styles.browse_notice}>
-              <p>募集の一覧を取得できませんでした。もう一度お試しください。</p>
+              <p>募集の一覧を取得できませんでした</p>
               <RetryButton onClick={retry} loading={isRetrying} />
             </div>
           )}
@@ -201,7 +207,6 @@ export const RecruitmentBrowse = ({
               <h2 className={styles.browse_emptyTitle}>
                 条件に合う募集はありません
               </h2>
-              <p>状態やゲームシステムの条件を外してみてください</p>
               {chips.length > 0 && (
                 <Button type="button" size="sm" onClick={handleReset}>
                   検索条件をクリア
@@ -226,9 +231,6 @@ export const RecruitmentBrowse = ({
                 );
               })}
             </div>
-          )}
-          {!hasNextPage && sessions.length > 0 && isSettled && (
-            <p className={styles.browse_status}>すべての募集を表示しました</p>
           )}
           {hasNextPage && (
             <SessionLoadMore

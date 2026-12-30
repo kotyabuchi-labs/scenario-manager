@@ -14,7 +14,7 @@ const {
 } = composeStories(stories);
 
 describe('DayTimeline', () => {
-  it('選んだ日付の見出しと共通の帯についての補足を表示する', () => {
+  it('選んだ日付の見出しを表示する', () => {
     render(<CommonAvailability />);
 
     expect(
@@ -23,7 +23,6 @@ describe('DayTimeline', () => {
         name: '12月12日（土）の参加できる時間',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('濃い帯は全員がそろう時間')).toBeInTheDocument();
   });
 
   it('共通の帯と参加者の帯に名前と時間帯を読み上げるラベルを付ける', () => {

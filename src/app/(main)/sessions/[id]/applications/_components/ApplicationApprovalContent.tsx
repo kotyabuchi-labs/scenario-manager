@@ -23,6 +23,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { ToggleGroup } from '@/components/elements/toggle-group';
 
@@ -186,9 +187,15 @@ export const ApplicationApprovalContent = ({
                     : EMPTY_TITLES[status]}
                 </strong>
                 {q.trim() ? (
-                  <p>名前の一部で検索できます</p>
-                ) : status !== 'confirmed' ? (
-                  <p>新しい申請が届くとここに表示されます</p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="subtle"
+                    status="secondary"
+                    onClick={() => void setParams({ q: '' })}
+                  >
+                    検索をクリア
+                  </Button>
                 ) : null}
               </Card>
             ) : null}

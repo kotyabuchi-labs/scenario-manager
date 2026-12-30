@@ -115,24 +115,10 @@ describe('募集詳細の本文', () => {
     expect(steps[0]).toHaveAttribute('aria-current', 'step');
     expect(steps[1]).not.toHaveAttribute('aria-current');
     expect(steps[2]).not.toHaveAttribute('aria-current');
-    const expectedSteps = [
-      [
-        '参加を申請',
-        '参加タイプを選び、必要に応じてGMにメッセージを送ります。',
-      ],
-      [
-        'GMが承認',
-        '承認されると、このセッションが『セッション』の参加予定に入ります。',
-      ],
-      [
-        'セッションの準備',
-        'キャラクターシートの提出や当日の案内はセッション詳細で確認できます。',
-      ],
-    ] as const;
-    for (const [index, [title, description]] of expectedSteps.entries()) {
+    const titles = ['参加を申請', 'GMが承認', 'セッションの準備'];
+    for (const [index, title] of titles.entries()) {
       const step = within(getStep(steps, index));
       expect(step.getByText(title, { exact: true })).toBeVisible();
-      expect(step.getByText(description, { exact: true })).toBeVisible();
       expect(step.getByText(String(index + 1))).toHaveAttribute(
         'aria-hidden',
         'true',
@@ -172,9 +158,7 @@ describe('募集詳細の本文', () => {
     );
     expect(steps[0]).not.toHaveAttribute('aria-current');
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
-    expect(steps[1]).toHaveTextContent(
-      '承認されると、このセッションが『セッション』の参加予定に入ります',
-    );
+    expect(steps[1]).toHaveTextContent('GMが承認');
 
     const aside = screen.getByRole('complementary', { name: '募集の案内' });
     expect(

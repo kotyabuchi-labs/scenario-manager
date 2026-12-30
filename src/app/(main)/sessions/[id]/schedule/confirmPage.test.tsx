@@ -142,7 +142,7 @@ describe('日程の確定画面の集計', () => {
         ],
       });
       const status = () =>
-        screen.getByText(/^スケジュールの提出/).parentElement?.textContent;
+        screen.getByText(/^スケジュールの提出 \d/).parentElement?.textContent;
       expect(status()).toContain('スケジュールの提出 2 / 4人');
       expect(status()).toContain('げん');
       expect(status()).toContain('みな');
@@ -214,7 +214,6 @@ describe('日程の確定画面の集計', () => {
           .map((bar) => bar.getAttribute('aria-label'));
 
       await user.click(button(/12月12日/));
-      expect(screen.getByText('濃い帯は全員がそろう時間')).toBeVisible();
       expect(bars()).toEqual([
         '全員（必須） 19:00から21:00',
         'あき 18:00から22:00',
@@ -274,7 +273,7 @@ describe('日程の確定画面の集計', () => {
         ],
       });
 
-      expect(screen.getByText(/^スケジュールの提出/)).toHaveTextContent(
+      expect(screen.getByText(/^スケジュールの提出 \d/)).toHaveTextContent(
         'スケジュールの提出 4 / 4人',
       );
       expect(button(/12月12日/)).toHaveAccessibleName(
@@ -365,24 +364,48 @@ describe('日程の確定画面の操作', () => {
   );
 
   it(
-    'おすすめ候補が無いときは、スケジュールが足りない旨を出す',
+    'おすすめ候補が無いときは、提出した人数を出し、全員が提出していれば時間がそろわないことを伝える',
     { meta: { criteria: ['sessions.schedule.confirm.no-candidates'] } },
     async () => {
-      const message =
-        'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。';
-      for (const submissions of [
-        [],
-        [[PLAYER, '12-12T19:00', '12-12T22:00']],
+      const progress = () =>
+        recommendations().queryByRole('progressbar', {
+          name: 'スケジュールの提出',
+        });
+      const noCommonTime = '参加できる時間がそろう候補はありません';
+      for (const { submissions, count } of [
+        { submissions: [], count: 0 },
+        {
+          submissions: [[PLAYER, '12-12T19:00', '12-12T22:00']],
+          count: 1,
+        },
       ] as const) {
         await open({ submissions });
-        expect(recommendations().getByText(message)).toBeVisible();
+        expect(
+          recommendations().getByText(`提出 ${count} / 4人`),
+        ).toBeVisible();
+        expect(progress()).toHaveAttribute('aria-valuenow', String(count));
+        expect(progress()).toHaveAttribute('aria-valuemax', '4');
+        expect(recommendations().queryByText(noCommonTime)).toBeNull();
         expect(candidateTimes()).toEqual([]);
       }
 
       await open({
+        submissions: [HOST, GM, PLAYER, SPECTATOR].map(
+          (userId, index) =>
+            [
+              userId,
+              `12-1${index + 1}T19:00`,
+              `12-1${index + 1}T22:00`,
+            ] as const,
+        ),
+      });
+      expect(recommendations().getByText('提出 4 / 4人')).toBeVisible();
+      expect(recommendations().getByText(noCommonTime)).toBeVisible();
+
+      await open({
         submissions: submittedByAll(['12-12T19:00', '12-12T22:00']),
       });
-      expect(screen.queryByText(message)).toBeNull();
+      expect(progress()).toBeNull();
     },
   );
 
@@ -733,17 +756,6 @@ describe('おすすめ候補の並び', () => {
         '12/12 (土) 10:00〜18:00',
         '12/12 (土) 10:00〜18:00 + 12/13 (日) 19:00〜20:00',
       ]);
-
-      const note = recommendations().getByText(
-        'ここから下は観戦者が参加できない候補です',
-      );
-      const [allList, requiredList] = recommendations().getAllByRole('list');
-      expect(allList?.compareDocumentPosition(note)).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-      expect(requiredList?.compareDocumentPosition(note)).toBe(
-        Node.DOCUMENT_POSITION_PRECEDING,
-      );
     },
   );
 

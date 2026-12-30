@@ -37,11 +37,6 @@ type RecruitmentFilterFieldsProps = {
   onKeywordEnter: () => void;
 };
 
-const PHASE_HINTS = {
-  RECRUITING: '参加を申請できる',
-  PREPARATION: '募集を締め切り、準備中',
-};
-
 const DATE_FIELDS = [
   { name: 'dateFrom', label: 'から', accessibleLabel: '開催日の開始' },
   { name: 'dateTo', label: 'まで', accessibleLabel: '開催日の終了' },
@@ -80,7 +75,6 @@ export const RecruitmentFilterFields = ({
   const id = useId();
   const keywordId = `${id}-keyword`;
   const keywordErrorId = `${id}-keyword-error`;
-  const dateHintId = `${id}-date-hint`;
   const dateErrorId = `${id}-date-error`;
   const keywordErrorRef = useRef<HTMLParagraphElement>(null);
   const dateErrorRef = useRef<HTMLParagraphElement>(null);
@@ -105,7 +99,7 @@ export const RecruitmentFilterFields = ({
           focusStyle="field"
           size="lg"
           prefix={<MagnifyingGlass size={18} aria-hidden="true" />}
-          placeholder="セッション名・募集文・シナリオ名"
+          placeholder="例: 初心者歓迎、夜明けのない図書館"
           aria-invalid={!isNil(keywordError)}
           aria-describedby={isNil(keywordError) ? undefined : keywordErrorId}
           {...register('q', {
@@ -151,7 +145,9 @@ export const RecruitmentFilterFields = ({
           >
             <span className={styles.phaseLabel}>
               <span>{SessionPhases[phase].label}</span>
-              <span className={styles.hint}>{PHASE_HINTS[phase]}</span>
+              {phase === SessionPhases.PREPARATION.value ? (
+                <span className={styles.hint}>申請締め切り後</span>
+              ) : null}
             </span>
           </Checkbox>
         ))}
@@ -195,9 +191,7 @@ export const RecruitmentFilterFields = ({
       </fieldset>
       <fieldset
         className={styles.fieldset}
-        aria-describedby={
-          dateError ? `${dateHintId} ${dateErrorId}` : dateHintId
-        }
+        aria-describedby={dateError ? dateErrorId : undefined}
       >
         <legend className={styles.legend}>開催日</legend>
         {DATE_FIELDS.map(({ name, label, accessibleLabel }) => {
@@ -230,9 +224,6 @@ export const RecruitmentFilterFields = ({
             </div>
           );
         })}
-        <p id={dateHintId} className={styles.dateHint}>
-          日程が未定の募集は、開催日を指定すると外れます
-        </p>
         {dateError && (
           <p
             ref={dateErrorRef}

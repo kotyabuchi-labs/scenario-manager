@@ -12,7 +12,9 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { Badge } from '@/components/elements/badge';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { getUpcomingTimeBlocks } from '@/lib/availability/timeBlockUtils';
 
 import type { AvailabilityTimeBlockInput } from '../../interface';
 
@@ -27,6 +29,7 @@ export const SubmitTimeBlocksPanel = ({
   isPending = false,
   onRemoveTimeBlock,
 }: SubmitTimeBlocksPanelProps) => {
+  const upcomingTimeBlocks = getUpcomingTimeBlocks(timeBlocks);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const removedIndex = useRef<number | null>(null);
@@ -64,13 +67,14 @@ export const SubmitTimeBlocksPanel = ({
           <ul ref={listRef} className={sharedStyles.timeBlockList}>
             {timeBlocks.map((block, index) => {
               const label = formatTimeBlockDateTimeRange(block);
+              const isPast = !upcomingTimeBlocks.includes(block);
               return (
                 <li
                   key={`${block.startAt}-${block.endAt}`}
                   className={styles.timeBlockListItem}
                 >
                   <div className={sharedStyles.timeBlockListItemMain}>
-                    <p className={styles.timeBlockListItemLabel}>
+                    <p className={styles.timeBlockListItemLabel({ isPast })}>
                       <span>{label.dateLabel}</span>
                       <span className={styles.timeBlockListItemTimeGroup}>
                         <span>{label.timeLabel}</span>
@@ -79,6 +83,11 @@ export const SubmitTimeBlocksPanel = ({
                         </span>
                       </span>
                     </p>
+                    {isPast ? (
+                      <Badge size="xs" variant="muted">
+                        終了
+                      </Badge>
+                    ) : null}
                   </div>
 
                   <div className={styles.timeBlockListItemActions}>

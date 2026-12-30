@@ -87,7 +87,7 @@ export const browse_cards = css({
   gap: '4',
 });
 
-export const browse_status = css({
+export const browse_undated = css({
   fontSize: 'sm',
   color: 'text.secondary',
 });

@@ -81,6 +81,8 @@ export const useRecruitmentBrowse = (
   );
   // 取得できていない間は undefined にし、該当なしの 0 件と区別する
   const totalCount = data?.pages.at(-1)?.totalCount;
+  // 件数は最初のページだけが持つ
+  const undatedCount = data?.pages[0]?.undatedCount;
   const retry = () => void refetch({ cancelRefetch: false });
   const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
@@ -143,6 +145,7 @@ export const useRecruitmentBrowse = (
     data,
     sessions,
     totalCount,
+    undatedCount,
     isDetailOpen,
     isListVisible,
     isWide,

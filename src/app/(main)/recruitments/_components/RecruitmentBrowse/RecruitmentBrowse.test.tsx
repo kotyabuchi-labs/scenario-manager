@@ -265,9 +265,6 @@ describe('募集一覧', () => {
       request.resolve(Response.json({ sessions: [], totalCount: 0 })),
     );
     expect(await screen.findByText(emptyMessage)).toBeVisible();
-    expect(
-      screen.getByText('状態やゲームシステムの条件を外してみてください'),
-    ).toBeVisible();
     expect(screen.getByText('0件')).toHaveAttribute('aria-live', 'polite');
     expect(
       screen.queryByRole('status', { name: '募集を読み込み中' }),
@@ -629,7 +626,21 @@ describe('募集一覧', () => {
     );
   });
 
-  it('もっと見るで次のページを読み込み、最後まで表示したことを知らせる', async () => {
+  it.each([
+    [3, 1],
+    [0, 0],
+    [undefined, 0],
+  ])('日程が未定で外れた募集が %s 件のとき、その案内を %i 件出す', (undatedCount, shown) => {
+    setup({
+      ...result('最初の募集'),
+      ...(undatedCount === undefined ? {} : { undatedCount }),
+    });
+    expect(
+      screen.queryAllByText(/^日程が未定の募集3件は表示されていません$/),
+    ).toHaveLength(shown);
+  });
+
+  it('もっと見るで次のページを読み込み、最後まで表示するとボタンを消す', async () => {
     const request = Promise.withResolvers<Response>();
     const { fetcher, user } = setup({ ...result('最初の募集'), totalCount: 2 });
     fetcher.mockImplementationOnce(() => request.promise);
@@ -652,7 +663,6 @@ describe('募集一覧', () => {
     await act(async () => request.resolve(nextPage));
     expect(await screen.findByRole('link', { name: '次の募集' })).toBeVisible();
     expect(screen.getByRole('link', { name: '最初の募集' })).toBeVisible();
-    expect(screen.getByText('すべての募集を表示しました')).toBeVisible();
     expect(loadMore).not.toBeInTheDocument();
   });
 

@@ -149,46 +149,54 @@ export const members_list = css({
 
 export const steps_list = css({
   display: 'grid',
-  gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 10rem), 1fr))]',
-  gap: '3',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   listStyleType: 'decimal',
 });
 
-export const steps_card = css({ gap: '2' });
-
-export const steps_header = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
-  color: 'text.title',
-  fontSize: 'sm',
-  lineHeight: 'relaxed',
-  '& > strong': { fontWeight: 'semibold' },
+/** 番号の丸どうしを、丸の中央の高さの線でつなぐ */
+export const steps_item = css({
+  position: 'relative',
+  display: 'grid',
+  justifyItems: 'center',
+  alignContent: 'start',
+  gap: '2',
+  px: '1',
+  textAlign: 'center',
+  '&:not(:first-child)::before': {
+    content: '""',
+    position: 'absolute',
+    top: '3.5',
+    right: '[calc(50% + 20px)]',
+    left: '[calc(-50% + 20px)]',
+    borderTopWidth: 'hairline',
+    borderTopStyle: 'solid',
+    borderTopColor: 'border.default',
+  },
 });
 
 export const steps_number = cva({
   base: {
     display: 'grid',
     placeItems: 'center',
-    flexShrink: '0',
     boxSize: '7',
     borderRadius: 'full',
-    bg: 'bg.subtle',
-    color: 'text.body',
     fontSize: 'xs',
     fontWeight: 'bold',
   },
   variants: {
-    reached: {
+    current: {
       true: { bg: 'primary.default', color: 'primary.textOnPrimary' },
+      false: { bg: 'bg.subtle', color: 'text.body' },
     },
   },
 });
 
-export const steps_copy = css({
-  color: 'text.secondary',
-  fontSize: 'sm',
-  lineHeight: 'relaxed',
+export const steps_title = cva({
+  base: { fontSize: 'sm', lineHeight: 'supporting' },
+  variants: {
+    current: {
+      true: { color: 'text.title', fontWeight: 'semibold' },
+      false: { color: 'text.secondary' },
+    },
+  },
 });
-
-export const skeleton_stepMarker = css({ flexShrink: '0' });

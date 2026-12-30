@@ -3,7 +3,7 @@ import { defineSlotRecipe } from '@pandacss/dev';
 /** 選択と削除を独立して操作できるチップ。 */
 export const chip = defineSlotRecipe({
   className: 'chip',
-  slots: ['root', 'button', 'removeButton'],
+  slots: ['root', 'button', 'icon', 'removeButton'],
   base: {
     root: {
       display: 'inline-flex',
@@ -28,6 +28,11 @@ export const chip = defineSlotRecipe({
       '&:not(:last-child)': { paddingInlineEnd: '1' },
       _disabled: { cursor: 'not-allowed' },
       _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+    },
+    icon: {
+      display: 'inline-block',
+      verticalAlign: 'text-bottom',
+      me: '1',
     },
     removeButton: {
       display: 'grid',

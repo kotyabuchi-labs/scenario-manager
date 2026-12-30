@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { Check, Plus } from '@phosphor-icons/react/ssr';
 import { differenceInCalendarDays, format, isSameDay } from 'date-fns';
 import { ja } from 'date-fns/locale';
 
@@ -117,11 +118,6 @@ export const SubmitSidebarContent = ({
           title="他の人のスケジュール"
           description={`${dayLabel} / 提出 ${submittedCount} / ${others.length}人`}
         />
-        {blocksForDay.length > 0 ? (
-          <p className={styles.message}>
-            時間帯を選ぶと、自分のスケジュールに追加・解除できます。
-          </p>
-        ) : null}
         {toggleError ? (
           <p className={styles.error} role="alert">
             {toggleError}
@@ -161,6 +157,7 @@ export const SubmitSidebarContent = ({
                             key={key}
                             className={styles.timeChip}
                             label={formatTimeChipLabel(timeBlock)}
+                            icon={selectedKeys.has(key) ? <Check /> : <Plus />}
                             selected={selectedKeys.has(key)}
                             disabled={disabled}
                             onClick={() => handleToggle(timeBlock)}

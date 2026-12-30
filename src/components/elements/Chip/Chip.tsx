@@ -3,11 +3,18 @@ import { isNil } from 'ramda';
 
 import { chip } from '@/styled-system/recipes';
 
+import type { ReactNode } from 'react';
+
 type ChipProps = {
   /**
    * チップのラベル
    */
   label: string;
+
+  /**
+   * ラベルの前に置く飾りのアイコン（追加・選択済みなど、押すと起きることを示す）
+   */
+  icon?: ReactNode;
 
   /**
    * 選択状態
@@ -55,6 +62,7 @@ type ChipProps = {
  */
 export const Chip = ({
   label,
+  icon,
   selected = false,
   onClick,
   removable = false,
@@ -82,6 +90,11 @@ export const Chip = ({
           disabled={disabled}
           onClick={onClick}
         >
+          {isNil(icon) ? null : (
+            <span aria-hidden="true" className={styles.icon}>
+              {icon}
+            </span>
+          )}
           {label}
         </button>
       )}

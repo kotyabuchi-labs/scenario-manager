@@ -260,7 +260,10 @@ type UpcomingSessionPage = SearchResult<UpcomingSession> & {
 };
 
 // 公開卓検索結果
-type PublicSearchResult = SearchResult<PublicSession>;
+type PublicSearchResult = SearchResult<PublicSession> & {
+  /** 開催日で絞った最初のページだけが持つ、同じ条件で日程が未定の募集の件数 */
+  undatedCount?: number;
+};
 
 // カレンダー用データ
 type CalendarSession = Pick<

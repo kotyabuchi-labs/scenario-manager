@@ -247,9 +247,6 @@ describe('ApplicationApprovalContent', () => {
     setup('?status=pending', []);
 
     expect(screen.getByText('承認待ちの申請はありません')).toBeVisible();
-    expect(
-      screen.getByText('新しい申請が届くとここに表示されます'),
-    ).toBeVisible();
   });
 
   it('承認済みの申請がない場合は、新着の案内を出さない', () => {
@@ -261,13 +258,19 @@ describe('ApplicationApprovalContent', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('検索に一致する申請がない場合は検索用の空状態を表示する', () => {
-    setup('?q=xyz');
+  it('検索に一致する申請がない場合は、検索を取り消すボタンを出す', async () => {
+    const { user } = setup('?q=xyz');
 
     expect(
       screen.getByText('検索条件に一致する申請はありません'),
     ).toBeVisible();
-    expect(screen.getByText('名前の一部で検索できます')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '検索をクリア' }));
+    expect(
+      screen.queryByText('検索条件に一致する申請はありません'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('searchbox', { name: '申請者名で検索' }),
+    ).toHaveValue('');
   });
   it('拒否は確認ダイアログで確かめてから実行し、応答を待つ間は一覧と件数から外す', async () => {
     const response =

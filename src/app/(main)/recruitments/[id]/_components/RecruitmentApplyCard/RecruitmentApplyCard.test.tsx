@@ -79,7 +79,6 @@ describe('募集詳細の参加申請カード', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: '参加を申請する' }),
     ).toBeVisible();
-    expect(screen.getByText('GMが承認すると参加が決まります')).toBeVisible();
 
     const group = screen.getByRole('radiogroup', { name: '参加タイプ' });
     expect(
@@ -90,9 +89,7 @@ describe('募集詳細の参加申請カード', () => {
     ).not.toBeInTheDocument();
 
     const spectator = within(group).getByRole('radio', { name: '観戦者' });
-    expect(spectator).toHaveAccessibleDescription(
-      '席は使わず、観戦者として参加します',
-    );
+    expect(spectator).toHaveAccessibleDescription('参加人数に含まれません');
     await user.click(spectator);
 
     const message = screen.getByRole('textbox', { name: /GMへのメッセージ/ });
@@ -125,12 +122,6 @@ describe('募集詳細の参加申請カード', () => {
         name: '参加申請の承認をお待ちください',
       }),
     ).toHaveFocus();
-    const status = screen.getByRole('status', {
-      name: '参加申請の承認をお待ちください',
-    });
-    expect(status).toHaveTextContent(
-      '承認されると、このセッションが『セッション』の参加予定に入ります',
-    );
     expect(
       screen.getByRole('button', { name: '申請を取り消す' }),
     ).toBeDisabled();
@@ -138,7 +129,6 @@ describe('募集詳細の参加申請カード', () => {
 
     await act(async () => request.resolve(ok(undefined)));
 
-    expect(screen.getByRole('status')).toBeVisible();
     expect(
       screen.getByRole('button', { name: '申請を取り消す' }),
     ).toBeEnabled();
@@ -160,13 +150,14 @@ describe('募集詳細の参加申請カード', () => {
     await user.click(
       screen.getByRole('button', { name: '観戦者として申請する' }),
     );
-    expect(screen.getByRole('status')).toBeVisible();
+    const pending = { name: '参加申請の承認をお待ちください' };
+    expect(screen.getByRole('heading', pending)).toBeVisible();
 
     await act(async () =>
       request.resolve(err({ message: '申請を送信できませんでした' })),
     );
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', pending)).not.toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(
       '申請を送信できませんでした',
     );
@@ -208,9 +199,6 @@ describe('募集詳細の参加申請カード', () => {
     render(<RecruitmentApplyCard {...createProps()} hasKeeper={false} />);
 
     const keeper = screen.getByRole('radio', { name: 'GM' });
-    expect(keeper).toHaveAccessibleDescription(
-      'このセッションの GM を担当します',
-    );
     await user.click(keeper);
 
     expect(keeper).toBeChecked();

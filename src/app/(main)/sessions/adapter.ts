@@ -42,6 +42,7 @@ import type {
   HistorySortOption,
   NextUpcomingSession,
   PublicSearchParams,
+  PublicSearchResult,
   PublicSession,
   PublicSortOption,
   RoleFilterValue,
@@ -66,7 +67,7 @@ export const searchPublicSessions = async (
   sort: PublicSortOption = 'date_asc',
   limit = 20,
   offset = 0,
-): Promise<Result<SearchResult<PublicSession>>> => {
+): Promise<Result<PublicSearchResult>> => {
   try {
     if ((params.systemIds?.length ?? 0) > QUERY_ID_CHUNK)
       return err(new Error('システム条件が多すぎます'));
@@ -87,10 +88,12 @@ export const searchPublicSessions = async (
         ? 'scenarios!inner'
         : 'scenarios';
 
-    let query = supabase
-      .from('game_sessions')
-      .select(
-        `
+    // 開催日と並び順を除いた条件。日程が未定の募集を数えるときにも使う
+    const buildQuery = () => {
+      let query = supabase
+        .from('game_sessions')
+        .select(
+          `
         game_session_id, session_name, session_phase, scenario_id, created_at,
         session_description, is_beginner_friendly,
         max_participant_count, remaining_seat_count, visibility,
@@ -105,64 +108,69 @@ export const searchPublicSessions = async (
         keyword_scenario:scenarios(),
         keeper_participant:session_participants(user_id)
       ` as const,
-        { count: 'exact' },
-      )
-      .in('session_phase', targetPhases)
-      // 主催者で絞らない検索には、閲覧者が誰でも全体公開のセッションだけを出す。
-      .in(
-        'visibility',
-        isOrganizerSpecified
-          ? [
-              SessionVisibilities.PUBLIC.value,
-              SessionVisibilities.FOLLOWERS_ONLY.value,
-            ]
-          : [SessionVisibilities.PUBLIC.value],
-      );
-
-    if (!isNil(followerId)) {
-      query = query.eq(
-        'followed_organizer.user_follows.follower_id' as string,
-        followerId,
-      );
-    }
-
-    if (!isNil(keeperId)) {
-      // 作成後に決まった GM は keeper_id に入らないので、確定した GM の参加者も見る。
-      query = query
-        .eq('keeper_participant.user_id', keeperId)
-        .eq(
-          'keeper_participant.participant_type',
-          ParticipantTypes.KEEPER.value,
+          { count: 'exact' },
         )
-        .eq(
-          'keeper_participant.participant_status',
-          ParticipantStatuses.CONFIRMED.value,
-        )
-        .or(
-          `keeper_id.eq.${quoteFilterValue(keeperId)},keeper_participant.not.is.null`,
+        .in('session_phase', targetPhases)
+        // 主催者で絞らない検索には、閲覧者が誰でも全体公開のセッションだけを出す。
+        .in(
+          'visibility',
+          isOrganizerSpecified
+            ? [
+                SessionVisibilities.PUBLIC.value,
+                SessionVisibilities.FOLLOWERS_ONLY.value,
+              ]
+            : [SessionVisibilities.PUBLIC.value],
         );
-    }
 
-    // システムIDフィルタ
-    if (!isNil(params.systemIds) && params.systemIds.length > 0) {
-      query = query.in(
-        'scenario.scenario_system_id' as string,
-        params.systemIds,
-      );
-    }
-
-    if (hasKeyword) {
-      const { operator, pattern } = containsFilter(keyword);
-      // or() の引用符内で、パターンのバックスラッシュと引用符を保持する。
-      const quotedPattern = quoteFilterValue(pattern);
-
-      // 検索専用の空の埋め込みを使い、表示用のシナリオとシステム条件を保つ。
-      query = query
-        .filter('keyword_scenario.name', operator, pattern)
-        .or(
-          `session_name.${operator}.${quotedPattern},session_description.${operator}.${quotedPattern},keyword_scenario.not.is.null`,
+      if (!isNil(followerId)) {
+        query = query.eq(
+          'followed_organizer.user_follows.follower_id' as string,
+          followerId,
         );
-    }
+      }
+
+      if (!isNil(keeperId)) {
+        // 作成後に決まった GM は keeper_id に入らないので、確定した GM の参加者も見る。
+        query = query
+          .eq('keeper_participant.user_id', keeperId)
+          .eq(
+            'keeper_participant.participant_type',
+            ParticipantTypes.KEEPER.value,
+          )
+          .eq(
+            'keeper_participant.participant_status',
+            ParticipantStatuses.CONFIRMED.value,
+          )
+          .or(
+            `keeper_id.eq.${quoteFilterValue(keeperId)},keeper_participant.not.is.null`,
+          );
+      }
+
+      // システムIDフィルタ
+      if (!isNil(params.systemIds) && params.systemIds.length > 0) {
+        query = query.in(
+          'scenario.scenario_system_id' as string,
+          params.systemIds,
+        );
+      }
+
+      if (hasKeyword) {
+        const { operator, pattern } = containsFilter(keyword);
+        // or() の引用符内で、パターンのバックスラッシュと引用符を保持する。
+        const quotedPattern = quoteFilterValue(pattern);
+
+        // 検索専用の空の埋め込みを使い、表示用のシナリオとシステム条件を保つ。
+        query = query
+          .filter('keyword_scenario.name', operator, pattern)
+          .or(
+            `session_name.${operator}.${quotedPattern},session_description.${operator}.${quotedPattern},keyword_scenario.not.is.null`,
+          );
+      }
+
+      return query;
+    };
+    let query = buildQuery();
+    const isDateFiltered = !isNil(params.dateFrom) || !isNil(params.dateTo);
 
     if (params.dateFrom) {
       query = query.gte(
@@ -200,11 +208,17 @@ export const searchPublicSessions = async (
       .order('game_session_id', { ascending: true })
       .range(offset, offset + limit - 1);
 
-    const { data: result, error, count } = await query;
+    const [{ data: result, error, count }, undated] = await Promise.all([
+      query,
+      isDateFiltered && offset === 0
+        ? buildQuery().is('schedule_date', null).limit(0)
+        : null,
+    ]);
 
     if (error) {
       return err(new Error(error.message));
     }
+    if (!isNil(undated?.error)) return err(new Error(undated.error.message));
 
     const totalCount = count ?? 0;
 
@@ -300,7 +314,11 @@ export const searchPublicSessions = async (
       };
     });
 
-    return ok({ sessions, totalCount });
+    return ok({
+      sessions,
+      totalCount,
+      ...(isNil(undated) ? {} : { undatedCount: undated.count ?? 0 }),
+    });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

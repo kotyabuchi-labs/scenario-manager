@@ -95,7 +95,7 @@ export const ApplicationsSidePanel = ({
             id={searchId}
             type="search"
             focusStyle="field"
-            placeholder="名前で検索"
+            placeholder="例: はなこ"
             prefix={<MagnifyingGlass size={16} aria-hidden="true" />}
             value={q}
             onChange={(event) => onSearchChange(event.target.value)}

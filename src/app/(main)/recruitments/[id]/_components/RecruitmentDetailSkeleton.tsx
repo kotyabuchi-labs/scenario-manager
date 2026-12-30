@@ -198,23 +198,10 @@ export const RecruitmentDetailSkeleton = () => (
             </div>
             <div className={styles.steps_list}>
               {[1, 2, 3].map((step) => (
-                <Card
-                  key={step}
-                  radius="md"
-                  padding="md"
-                  className={styles.steps_card}
-                >
-                  <div className={styles.steps_header}>
-                    <Skeleton
-                      variant="circle"
-                      width={28}
-                      className={styles.skeleton_stepMarker}
-                      withA11y={false}
-                    />
-                    <Skeleton width="68%" height={18} withA11y={false} />
-                  </div>
-                  <Skeleton variant="text" lines={2} withA11y={false} />
-                </Card>
+                <div key={step} className={styles.steps_item}>
+                  <Skeleton variant="circle" width={28} withA11y={false} />
+                  <Skeleton width="68%" height={18} withA11y={false} />
+                </div>
               ))}
             </div>
           </section>

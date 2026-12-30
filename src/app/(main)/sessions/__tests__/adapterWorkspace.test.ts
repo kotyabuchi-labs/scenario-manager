@@ -463,6 +463,40 @@ describe('セッション一覧の取得契約', () => {
     ]);
   });
 
+  it('開催日で絞った最初のページにだけ、同じ条件で日程が未定の募集の件数を付ける', async () => {
+    data.game_sessions = [
+      session('範囲内', 'RECRUITING', '2026-12-01T10:00:00.000Z'),
+      session('範囲外', 'RECRUITING', '2026-12-10T15:00:00.000Z'),
+      session('未定の募集中', 'RECRUITING', null),
+      session('未定の準備中', 'PREPARATION', null),
+    ];
+    const params = {
+      phases: ['RECRUITING'] as const,
+      dateFrom: new Date('2026-12-01T00:00:00Z'),
+      dateTo: new Date('2026-12-02T00:00:00Z'),
+    };
+
+    const filtered = await searchPublicSessions({
+      ...params,
+      phases: [...params.phases],
+    });
+    if (!filtered.success) throw filtered.error;
+    expect(filtered.data).toMatchObject({ totalCount: 1, undatedCount: 1 });
+
+    const secondPage = await searchPublicSessions(
+      { ...params, phases: [...params.phases] },
+      'date_asc',
+      20,
+      20,
+    );
+    if (!secondPage.success) throw secondPage.error;
+    expect(secondPage.data).not.toHaveProperty('undatedCount');
+
+    const all = await searchPublicSessions({});
+    if (!all.success) throw all.error;
+    expect(all.data).not.toHaveProperty('undatedCount');
+  });
+
   it('募集のGMは確定済みのKEEPER参加者から判定する', async () => {
     data.game_sessions = [
       {

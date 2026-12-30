@@ -243,7 +243,6 @@ export const RecruitmentApplyCard = ({
           >
             参加を申請する
           </h2>
-          <p className={styles.card_hint}>GMが承認すると参加が決まります</p>
         </div>
 
         <form className={styles.card_form} onSubmit={handleSubmit(handleApply)}>

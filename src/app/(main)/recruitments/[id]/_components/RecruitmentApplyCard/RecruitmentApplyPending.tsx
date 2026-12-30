@@ -49,12 +49,6 @@ export const RecruitmentApplyPending = ({
               参加申請の承認をお待ちください
             </h2>
           </div>
-          <output
-            className={styles.pending_description}
-            aria-labelledby={headingId}
-          >
-            承認されると、このセッションが『セッション』の参加予定に入ります
-          </output>
         </div>
         <Button
           type="button"

@@ -177,7 +177,6 @@ const allUsersGroup = {
 const requiredUsersGroup = {
   group: 'required_users_only',
   title: '観戦者を除けば参加できる候補',
-  note: 'ここから下は観戦者が参加できない候補です',
   items: [second, combo],
 } satisfies RecommendationGroup;
 const belowMinimumWorkspaceData = makeWorkspaceData({
