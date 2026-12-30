@@ -31,9 +31,9 @@
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">参加申請</span>
                     <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました</span>
                   </span>
-                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                  <span style="flex: 0 0 auto; display: flex; align-items: center; align-self: flex-start; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">10:24</span>
-                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                    <span role="img" aria-label="未読" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
                   </span>
                 </a>
               </li>
@@ -44,9 +44,9 @@
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
                     <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「ダークモードに対応してほしい」が対応中になりました</span>
                   </span>
-                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                  <span style="flex: 0 0 auto; display: flex; align-items: center; align-self: flex-start; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">9:02</span>
-                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                    <span role="img" aria-label="未読" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
                   </span>
                 </a>
               </li>
@@ -57,9 +57,9 @@
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
                     <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を再調整します。スケジュールを見直してください</span>
                   </span>
-                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                  <span style="flex: 0 0 auto; display: flex; align-items: center; align-self: flex-start; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
-                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                    <span role="img" aria-label="未読" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
                   </span>
                 </a>
               </li>
@@ -189,7 +189,7 @@
             <sc-if value="{{editing}}" hint-placeholder-val="{{ true }}">
               <form aria-labelledby="h-review" class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; flex-direction: column; gap: 16px">
                 <fieldset style="margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 12px">
-                  <legend style="float: left; margin-right: 12px; font-size: 14px; font-weight: 500; color: #303d34">評価<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></legend>
+                  <legend style="float: left; margin-right: 12px; font-size: 14px; font-weight: 500; color: #303d34">評価</legend>
                   <div role="radiogroup" aria-label="評価" style="display: flex; gap: 2px">
                     <sc-for list="{{stars}}" as="st" hint-placeholder-count="5">
                       <button type="button" role="radio" class="star" aria-checked="{{st.checked}}" aria-label="{{st.n}}点" onClick="{{st.pick}}">
@@ -200,12 +200,12 @@
                   <span style="font-size: 14px; color: #3f4942">{{ratingText}}</span>
                 </fieldset>
                 <div style="display: flex; flex-direction: column; gap: 8px">
-                  <label for="f-review" style="font-size: 14px; font-weight: 500; color: #303d34">公開コメント<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></label>
-                  <textarea id="f-review" class="field" rows="4" onInput="{{typeBody}}" placeholder="雰囲気・難しさ・おすすめしたい人など。ネタバレは下の欄に書いてください。" style="padding: 14px 16px; font-size: 15px; line-height: 1.8; resize: vertical">{{body}}</textarea>
+                  <label for="f-review" style="font-size: 14px; font-weight: 500; color: #303d34">公開コメント</label>
+                  <textarea id="f-review" class="field" rows="4" onInput="{{typeBody}}" placeholder="例: 探索が多めで、初めてでも3時間ほどで遊べました" style="padding: 14px 16px; font-size: 15px; line-height: 1.8; resize: vertical">{{body}}</textarea>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 8px">
-                  <label for="f-spoiler" style="font-size: 14px; font-weight: 500; color: #303d34">ネタバレを含む感想<span style="margin-left: 6px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></label>
-                  <textarea id="f-spoiler" class="field" rows="3" onInput="{{typeSpoiler}}" placeholder="読む人が「表示する」を押すまで隠れます。" style="padding: 14px 16px; font-size: 15px; line-height: 1.8; resize: vertical">{{spoiler}}</textarea>
+                  <div style="display: flex; align-items: center; gap: 8px"><label for="f-spoiler" style="font-size: 14px; font-weight: 500; color: #303d34">ネタバレを含む感想</label><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"></path><circle cx="12" cy="12" r="2.6"></circle><path d="M4 4l16 16"></path></svg>初期状態は非表示</span></div>
+                  <textarea id="f-spoiler" class="field" rows="3" onInput="{{typeSpoiler}}" placeholder="例: 司書の正体が分かる場面で鳥肌が立ちました" style="padding: 14px 16px; font-size: 15px; line-height: 1.8; resize: vertical">{{spoiler}}</textarea>
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px">
                   <div style="flex-grow: 1"></div>

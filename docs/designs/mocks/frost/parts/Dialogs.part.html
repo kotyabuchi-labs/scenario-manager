@@ -20,12 +20,11 @@
 
   <!-- 幕: 画面全体を覆う。確認の汎用ダイアログを3種類並べる（実際は1つずつ開く） -->
   <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 40px">
-    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">肯定 ・ 主ボタンはアクセントの色</span><section role="alertdialog" aria-modal="true" aria-labelledby="cp-title" aria-describedby="cp-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">肯定 ・ 主ボタンはアクセントの色</span><section role="alertdialog" aria-modal="true" aria-labelledby="cp-title" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; align-items: center">
           <h2 id="cp-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">募集を締め切りますか？</h2>
           
         </div>
-        <p id="cp-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">締め切ると、新しい参加申請を受け付けなくなります。</p>
         <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; "><span class="u">締め切る</span></button></div>
       </section></div>
 

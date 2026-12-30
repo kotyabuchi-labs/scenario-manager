@@ -26,16 +26,16 @@
           <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
         </div>
         <div style="display: flex; gap: 10px">
-          <div style="position: relative; flex: 1 1 0; min-width: 0">
+          <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ss-id" style="font-size: 13px; font-weight: 600; color: #3f4942">シナリオIDまたは詳細URL</label><div style="position: relative">
             <span style="position: absolute; left: 14px; top: 14px; display: flex; color: #5f6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg></span>
-            <input type="search" class="field" aria-label="シナリオIDまたは詳細URLで検索" placeholder="シナリオIDまたは詳細URLで検索" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 44px 0 38px; font-size: 14px; ">
+            <input type="search" class="field" id="ss-id" placeholder="例: https://…/scenarios/01J…" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 44px 0 38px; font-size: 14px; ">
             
-          </div>
-          <div style="position: relative; flex: 1 1 0; min-width: 0">
+          </div></div>
+          <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ss-name" style="font-size: 13px; font-weight: 600; color: #3f4942">シナリオ名</label><div style="position: relative">
             <span style="position: absolute; left: 14px; top: 14px; display: flex; color: #5f6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg></span>
-            <input type="search" class="field" aria-label="シナリオ名で検索" placeholder="シナリオ名で検索" value="深海" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 44px 0 38px; font-size: 14px; ">
+            <input type="search" class="field" id="ss-name" placeholder="例: 夜明けのない図書館" value="深海" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 44px 0 38px; font-size: 14px; ">
             <button type="button" aria-label="入力を消す" class="iconbtn" style="position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; border-radius: 10px; color: #5f6962; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-          </div>
+          </div></div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
           <button type="button" role="combobox" aria-expanded="false" aria-label="システム" class="field" style="height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: #151e18">すべてのシステム<span style="display: flex; color: #303d34"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button>
@@ -67,29 +67,15 @@
           <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
         </div>
         <div class="dlg-scroll" tabindex="0" aria-label="検索の書き方の本文" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 8px 16px 0; display: flex; flex-direction: column; gap: 20px; font-size: 14px; line-height: 1.7; color: #3f4942">
-          <section style="display: flex; flex-direction: column; gap: 6px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">基本</h3>
-            <p style="margin: 0">言葉を入れるとシナリオ名から探します。<code class="dlg-code">キー:値</code> の形で書くと、その項目で絞り込みます。空白で区切って並べた条件は、すべてを満たすものに絞ります。</p>
-          </section>
-          <section style="display: flex; flex-direction: column; gap: 8px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">使えるキー</h3>
-            <dl style="margin: 0; display: flex; flex-direction: column; gap: 4px">
-              <sc-for list="{{keys}}" as="k" hint-placeholder-count="6">
-                <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; background: #f3f6f4">
-                  <dt><code class="dlg-code">{{k.key}}{{k.value}}</code></dt>
-                  <dd style="margin: 0; font-size: 13px"><strong style="font-weight: 600; color: #151e18">{{k.target}}</strong>。{{k.how}}</dd>
-                </div>
+          <p style="margin: 0">例を選ぶと、検索欄に入力されます。</p>
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+            <thead><tr><th scope="col" style="padding: 0 12px 8px 0; text-align: left; font-size: 12px; font-weight: 600; color: #5f6962">書き方</th><th scope="col" style="padding: 0 0 8px; text-align: left; font-size: 12px; font-weight: 600; color: #5f6962">絞り込まれるシナリオ</th></tr></thead>
+            <tbody>
+              <sc-for list="{{examples}}" as="x" hint-placeholder-count="12">
+                <tr style="border-top: 1px solid #e6ebe8"><td style="padding: 7px 12px 7px 0; vertical-align: middle"><button type="button" class="dlg-code" style="border: 0; text-align: left; font-size: 13px">{{x.example}}</button></td><td style="padding: 7px 0; color: #303d34">{{x.result}}</td></tr>
               </sc-for>
-            </dl>
-          </section>
-          <section style="display: flex; flex-direction: column; gap: 6px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">除外</h3>
-            <p style="margin: 0">条件の先頭に <code class="dlg-code">-</code> を付けると、それに当てはまるものを除きます。言葉・作者・タグ・システム・分類に使えます。</p>
-          </section>
-          <section style="display: flex; flex-direction: column; gap: 6px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">空白を含む名前</h3>
-            <p style="margin: 0">値に空白やカンマが入るときは、<code class="dlg-code">"</code> で囲みます。</p>
-          </section>
+            </tbody>
+          </table>
         </div>
         
       </section></div>
@@ -112,15 +98,21 @@ class Component extends DCLogic {
       { title: '深海の晩餐会', system: 'マーダーミステリー', meta: '5人 ・ 3〜4時間 ・ 作者: 鷹野サク', checked: 'false' },
       { title: '深海を渡る忍び', system: 'シノビガミ', meta: '3〜4人 ・ 4〜5時間 ・ 作者: 月岡ナギ', checked: 'false' },
     ].map((r) => ({ ...r, bg: sys[r.system] }));
-    // 実装の SearchSyntaxHelp と同じキー
-    const keys = [
-      { key: 'author:', value: '作者名', target: '作者', how: '作者名の一部で探します' },
-      { key: 'tags:', value: 'ホラー,初心者向け', target: 'タグ', how: 'カンマ（,）で区切ると、すべてのタグを持つものに絞ります' },
-      { key: 'system:', value: 'クトゥルフ神話TRPG', target: 'システム', how: 'カンマ（,）で区切ると、いずれかのシステムのものに絞ります' },
-      { key: 'players:', value: '3-4', target: 'プレイ人数', how: '数字ひとつ、または「最小-最大」の範囲で指定します（片側は省略できます）' },
-      { key: 'time:', value: '2-4', target: 'プレイ時間', how: '時間単位で、players: と同じ書き方で指定します' },
-      { key: 'is:', value: 'fav', target: '分類', how: 'fav（お気に入り）・played（プレイ済み）・unplayed（未プレイ）' },
+    // 実装の SearchSyntaxHelp と同じ例
+    const examples = [
+      { example: '図書館', result: 'シナリオ名に「図書館」を含む' },
+      { example: 'author:霧島', result: '作者名に「霧島」を含む' },
+      { example: 'tags:ホラー,短編', result: '「ホラー」と「短編」の両方のタグ付き' },
+      { example: 'system:エモクロアTRPG,シノビガミ', result: 'どちらかのシステム' },
+      { example: 'players:3-4', result: 'プレイ人数 3〜4人' },
+      { example: 'time:-3', result: 'プレイ時間 3時間以内' },
+      { example: 'is:fav', result: 'お気に入り登録済み' },
+      { example: 'is:played', result: 'プレイ済み' },
+      { example: 'is:unplayed', result: '未プレイ' },
+      { example: '-tags:ホラー', result: '「ホラー」のタグなし' },
+      { example: 'ホラー players:4', result: 'シナリオ名に「ホラー」を含み、4人で遊べる' },
+      { example: 'author:"霧島 あお"', result: '作者名に、空白の入った「霧島 あお」を含む' },
     ];
-    return { accent, smart, results, keys };
+    return { accent, smart, results, examples };
   }
 }

@@ -106,10 +106,10 @@ button:disabled{cursor:not-allowed}
 .row[aria-current="page"],.row[aria-current="location"],.row[aria-pressed="true"]{background:#fafbfa;border-color:#dfe4e0}
 
 /* 入力欄: 枠線なし・地を一段暗く。キーボード操作のフォーカスで縁取り */
-.field{box-sizing:border-box;width:100%;border:1px solid transparent;background:#f0f3f1;border-radius:14px;color:#151e18;transition:border-color 140ms ease,background-color 140ms ease}
-.field:hover{background:#ebefec}
+.field{box-sizing:border-box;width:100%;border:1px solid transparent;background:rgba(21,30,24,.08);border-radius:14px;color:#151e18;transition:border-color 140ms ease,background-color 140ms ease}
+.field:hover{background:rgba(21,30,24,.11)}
 .field:focus-visible{outline:none;border-color:#26593b;background:#ffffff}
-.field::placeholder{color:#6b756e}
+.field::placeholder{color:#545e57}
 .field[aria-invalid="true"]{border-color:#812a37;background:#fbf4f5}
 
 /* 選択肢 */
