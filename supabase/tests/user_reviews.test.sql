@@ -110,7 +110,7 @@ CREATE TRIGGER refuse_played BEFORE INSERT OR UPDATE ON public.user_scenario_pre
   FOR EACH ROW WHEN (NEW.is_played) EXECUTE FUNCTION pg_temp.refuse_played();
 SELECT is(
   pg_temp.error_as('t_player', $$ SELECT create_review('new', 'unreviewed', true, p_rating => 4) $$),
-  NULL, 'プレイ済みを記録できないと、「プレイ済みにして投稿」は失敗する'
+  'TPLAY', 'プレイ済みを記録できないと、「プレイ済みにして投稿」は失敗する'
 );
 SELECT pg_temp.is_unchanged('プレイ済みを記録できないときは、レビューも保存しない');
 DROP TRIGGER refuse_played ON public.user_scenario_preferences;
