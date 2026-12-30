@@ -60,8 +60,8 @@ const asUser = <T>(
   );
 
 /** 利用者のページを本人が開いたときに、画面へ渡る利用者の表示データ。 */
-const openUserPage = async (userId: string) => {
-  const result = await getUserViewModel(userId);
+const openUserPage = async (userName: string) => {
+  const result = await getUserViewModel(`@${userName}`);
   if (!result.success) throw result.error;
   return result.data?.user;
 };
@@ -155,7 +155,7 @@ describe.sequential('プロフィールの更新', () => {
           const settings = await asUser(fixture, 'creator-only', getOwnProfile);
           expect(settings).toMatchObject({ status: 'registered', user: saved });
           expect(
-            await asUser(fixture, 'creator-only', () => openUserPage(userId)),
+            await asUser(fixture, 'creator-only', () => openUserPage(userName)),
           ).toMatchObject(saved);
         }
         expect(await others()).toEqual(before);
@@ -478,7 +478,7 @@ describe.sequential('初回の登録', () => {
           const result = await registerUser(first);
           if (!result.success) throw new Error(result.error);
 
-          expect(await openUserPage(result.userId)).toMatchObject({
+          expect(await openUserPage(first.userName)).toMatchObject({
             userName: first.userName,
             nickname: first.nickname,
             bio: first.bio,
