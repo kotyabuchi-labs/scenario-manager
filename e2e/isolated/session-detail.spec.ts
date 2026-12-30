@@ -1,5 +1,6 @@
 import { ulid } from 'ulid';
 
+import { fixtureUserName } from '../fixtures/fixtureUserName';
 import { expect, applicationTest as test } from '../fixtures/test';
 import { ApplicationsPage } from '../pages/applications-page';
 import { SessionDetailPage } from '../pages/session-detail-page';
@@ -426,7 +427,7 @@ test(
     await creator.goto(sessionId);
     // 途中で失敗しても、追加した行を後始末できるように先に予約する。
     await fixtureJournal.reserve(participant);
-    await creator.addPlayer(`e2e_${applicantId.toLowerCase()}`);
+    await creator.addPlayer(fixtureUserName(applicantId));
     await expect(
       page.getByText('E2E applicantさんを参加者に追加しました', {
         exact: true,

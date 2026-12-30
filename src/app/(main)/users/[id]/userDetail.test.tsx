@@ -189,12 +189,11 @@ const mockDb = ({
   const rowsOf = (url: URL) => {
     switch (sourceOf(url)) {
       case 'user':
-        // 開いた URL の ID・ユーザーIDと違う利用者は返さない
+        // 開いた URL のユーザーIDと違う利用者は返さない
         return isNil(user)
           ? []
           : [{ ...userRow, ...user }].filter(
               (row) =>
-                url.searchParams.get('user_id') === `eq.${row.user_id}` ||
                 url.searchParams.get('user_name') === `eq.${row.user_name}`,
             );
       case 'reviews':
@@ -254,7 +253,7 @@ const mockDb = ({
 };
 
 const propsOf = (id: string) => ({ params: Promise.resolve({ id }) });
-const props = propsOf(USER_ID);
+const props = propsOf('%40shiori_gm');
 
 type OpenOptions = DbRows & {
   viewerId?: string | null;
@@ -265,7 +264,7 @@ type OpenOptions = DbRows & {
 /** DB の応答と見ている人だけを決めて、利用者のページを開く。 */
 const openPage = async ({
   viewerId = null,
-  pageId = USER_ID,
+  pageId = '%40shiori_gm',
   ...rows
 }: OpenOptions = {}) => {
   mockDb(rows);
@@ -318,7 +317,6 @@ describe('プロフィールの面', () => {
           'users.access.guest-can-view',
           'users.profile.identity',
           'users.a11y.avatar-alt',
-          'users.url.by-internal-id',
         ],
       },
     },
@@ -1082,12 +1080,6 @@ describe('ユーザーIDの URL', () => {
       );
     },
   );
-
-  it('「@」の無いユーザーIDと、「@」の付いた内部の ID では開かない', () =>
-    forEachCase(['shiori_gm', `%40${USER_ID}`], async (pageId) => {
-      mockDb();
-      await expect(UserProfilePage(propsOf(pageId))).rejects.toThrow(NOT_FOUND);
-    }));
 
   it(
     'ユーザーIDを変えたあとの古い URL は、新しい URL へ移さず、見つからない画面にする',

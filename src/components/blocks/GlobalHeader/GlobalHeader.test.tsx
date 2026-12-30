@@ -290,7 +290,7 @@ describe('GlobalHeader', () => {
     });
 
     it('ユーザー詳細でレンダリングできる', () => {
-      mockPathname.mockReturnValue('/users/another-user');
+      mockPathname.mockReturnValue('/users/@another_user');
       renderHeader();
       expect(screen.getByRole('banner')).toBeInTheDocument();
     });

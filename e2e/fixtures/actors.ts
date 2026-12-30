@@ -5,6 +5,7 @@ import { ulid } from 'ulid';
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { anonymousStorageState, signInFixtureActor } from './authState';
 import { fixtureActorSchema } from './fixtureSchema';
+import { fixtureUserName } from './fixtureUserName';
 
 import { randomBytes, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -63,7 +64,7 @@ const prepareActorFactory = async (
     const row: Database['public']['Tables']['users']['Insert'] = {
       user_id: appUserId,
       auth_user_id: authUserId,
-      user_name: `e2e_${appUserId.toLowerCase()}`,
+      user_name: fixtureUserName(appUserId),
       nickname: `E2E ${kind}`,
       role: kind === 'moderator' ? 'MODERATOR' : 'MEMBER',
     };

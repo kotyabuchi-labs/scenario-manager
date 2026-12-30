@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
+import { fixtureUserName } from '../../../../../../e2e/fixtures/fixtureUserName';
 import { searchUsersAction } from '../actions';
 import { MEMBER_SEARCH_FAILED } from '../messages';
 
@@ -53,7 +54,9 @@ describe.sequential('利用者の検索の利用者JWT境界', () => {
         async (fixture, evidence) => {
           const outsider = {
             user_id: fixture.actors.outsider.identity.appUserId,
-            user_name: `e2e_${fixture.actors.outsider.identity.appUserId.toLowerCase()}`,
+            user_name: fixtureUserName(
+              fixture.actors.outsider.identity.appUserId,
+            ),
             nickname: 'E2E outsider',
             image: null,
           };

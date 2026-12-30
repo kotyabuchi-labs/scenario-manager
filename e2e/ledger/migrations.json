@@ -4190,6 +4190,21 @@
           "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-input"
         }
       ]
+    },
+    {
+      "base": "df864215b920f3a586e809342dda4cd36dfc9551",
+      "policy": [
+        {
+          "deltaId": "1ec66096081e7eaa75bba4f1b9a0df6d6b3d3108f94287a7fcfaf1ee8969850c",
+          "reason": "内部の ID の URL を開けなくしたので、期待する結果から外した。ユーザーIDの URL と、見つからない画面の確認は残している",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "2e8e856ce92fb29cc408fafb455a727d11b10720a70dc147db80d416d8552ff7",
+          "reason": "古い URL のための互換は持たないと決めたので、内部の ID の URL で開ける約束をやめた",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        }
+      ]
     }
   ]
 }

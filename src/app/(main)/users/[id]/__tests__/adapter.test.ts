@@ -361,6 +361,8 @@ describe('getUserReviews', () => {
 });
 
 describe('ユーザー詳細データの空と取得失敗', () => {
+  /** 利用者は URL の「@」とユーザーIDで、ほかは内部の ID で引く。どちらの関数にも同じ値を渡す */
+  const target = '@shiori_gm';
   it.each([
     [getUserPlayRecords, { records: [], isLimited: false }],
     [getCompletedPlays, []],
@@ -370,7 +372,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
   ] as const)('%p は該当データがなければ空で成功する', async (getData, empty) => {
     mockDb(() => Response.json([]));
 
-    expect(await getData(userId)).toEqual(ok(empty));
+    expect(await getData(target)).toEqual(ok(empty));
     expect(logError).not.toHaveBeenCalled();
   });
 
@@ -385,7 +387,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
       Response.json({ message: 'internal database error' }, { status: 400 }),
     );
 
-    const result = await getData(userId);
+    const result = await getData(target);
 
     expect(result).toMatchObject({
       success: false,
@@ -398,7 +400,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
           new RegExp(`^${subject}の取得に失敗しました（(?:userId|pageId): $`),
         ),
       ]),
-      userId,
+      target,
       expect.anything(),
     );
   });
@@ -408,6 +410,6 @@ describe('getUserViewModel', () => {
   it('対象ユーザーが見つからないときは成功のnullを返す', async () => {
     mockDb(() => Response.json([]));
 
-    expect(await getUserViewModel(userId)).toEqual(ok(null));
+    expect(await getUserViewModel('@shiori_gm')).toEqual(ok(null));
   });
 });

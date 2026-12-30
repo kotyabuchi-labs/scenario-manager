@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
+import { fixtureUserName } from '../../../../../../e2e/fixtures/fixtureUserName';
 import { getUserViewModel } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -49,7 +50,10 @@ const openUser = async (
   const result = await withIntegrationRequest(
     actors[viewer],
     journal.ownerTag,
-    () => getUserViewModel(actors[SUBJECT].identity.appUserId),
+    () =>
+      getUserViewModel(
+        `@${fixtureUserName(actors[SUBJECT].identity.appUserId)}`,
+      ),
   );
   if (!result.success) throw result.error;
   if (isNil(result.data)) throw new Error('利用者を読み取れませんでした');

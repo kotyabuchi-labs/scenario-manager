@@ -120,7 +120,11 @@ const openPage = async ({
       <JotaiProvider>
         <SystemMessage />
         <AuthPromptProvider>
-          {await UserProfilePage({ params: Promise.resolve({ id: SHIORI }) })}
+          {
+            await UserProfilePage({
+              params: Promise.resolve({ id: '%40shiori' }),
+            })
+          }
         </AuthPromptProvider>
       </JotaiProvider>
     ),
