@@ -97,7 +97,7 @@ export const RecruitmentDetailContent = ({
             <div className={styles.intro_metadata}>
               {keeper && keeperName ? (
                 <Link
-                  href={`/users/${keeper.userId}`}
+                  href={`/users/@${keeper.userName}`}
                   className={styles.intro_link}
                 >
                   <Avatar

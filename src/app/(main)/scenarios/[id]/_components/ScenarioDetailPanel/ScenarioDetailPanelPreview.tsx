@@ -57,7 +57,7 @@ export const detailStoryArgs = {
       scenarioId: scenario.scenarioId,
       videoUrl: 'https://www.nicovideo.jp/watch/sm9',
       spoiler: false,
-      user: { userId: 'u3', nickname: 'レン' },
+      user: { userId: 'u3', userName: 'ren', nickname: 'レン' },
     },
   ],
   playedCount: 32,

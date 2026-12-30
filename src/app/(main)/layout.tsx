@@ -36,13 +36,14 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   if (authUser) {
     const { data: dbUser, error } = await selectCurrentUser(supabase)
       .select(
-        'user_id, discord_account_id, nickname, image, role, discord_dm_answered_at',
+        'user_id, user_name, discord_account_id, nickname, image, role, discord_dm_answered_at',
       )
       .maybeSingle();
 
     if (dbUser) {
       initialUser = {
         userId: dbUser.user_id,
+        userName: dbUser.user_name,
         discordId: dbUser.discord_account_id,
         nickname: dbUser.nickname,
         avatar: dbUser.image,

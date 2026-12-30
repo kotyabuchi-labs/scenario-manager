@@ -31,50 +31,54 @@ const getStep = (steps: HTMLElement[], index: number) => {
 };
 
 describe('募集詳細の本文', () => {
-  it('募集の先頭と開催日・空き・プレイ時間・ツールを表示する', () => {
-    render(<Default />);
+  it(
+    '募集の先頭と開催日・空き・プレイ時間・ツールを表示する',
+    { meta: { criteria: ['users.url.site-links#recruitment-host'] } },
+    () => {
+      render(<Default />);
 
-    expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
-      'href',
-      '/recruitments',
-    );
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: '深淵の呼び声 - 第1回セッション',
-      }),
-    ).toBeVisible();
-    expect(screen.getByText('クトゥルフ神話TRPG')).toBeVisible();
-    expect(screen.getByText('初心者歓迎')).toBeVisible();
-    expect(screen.getByRole('link', { name: /GM.*GM太郎/ })).toHaveAttribute(
-      'href',
-      '/users/01HKEEPER00000000000000001',
-    );
-    expect(
-      screen.getByRole('link', { name: 'シナリオ 深淵の呼び声' }),
-    ).toHaveAttribute('href', '/scenarios/01HSCENARIO000000000000001');
-    expect(screen.getByText('募集開始')).toBeVisible();
-    expect(screen.getByText('2月1日')).toHaveAttribute(
-      'datetime',
-      Default.args.session?.createdAt,
-    );
+      expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
+        'href',
+        '/recruitments',
+      );
+      expect(
+        screen.getByRole('heading', {
+          level: 1,
+          name: '深淵の呼び声 - 第1回セッション',
+        }),
+      ).toBeVisible();
+      expect(screen.getByText('クトゥルフ神話TRPG')).toBeVisible();
+      expect(screen.getByText('初心者歓迎')).toBeVisible();
+      expect(screen.getByRole('link', { name: /GM.*GM太郎/ })).toHaveAttribute(
+        'href',
+        '/users/@GM太郎',
+      );
+      expect(
+        screen.getByRole('link', { name: 'シナリオ 深淵の呼び声' }),
+      ).toHaveAttribute('href', '/scenarios/01HSCENARIO000000000000001');
+      expect(screen.getByText('募集開始')).toBeVisible();
+      expect(screen.getByText('2月1日')).toHaveAttribute(
+        'datetime',
+        Default.args.session?.createdAt,
+      );
 
-    for (const value of [
-      '開催日',
-      '12月13日（日）',
-      '14:00〜18:00',
-      '空き',
-      '残り2席',
-      'PL 3人まで',
-      'プレイ時間',
-      '3〜4時間',
-      'ツール',
-      'Discord',
-      'ココフォリア',
-    ]) {
-      expect(screen.getByText(value, { exact: true })).toBeVisible();
-    }
-  });
+      for (const value of [
+        '開催日',
+        '12月13日（日）',
+        '14:00〜18:00',
+        '空き',
+        '残り2席',
+        'PL 3人まで',
+        'プレイ時間',
+        '3〜4時間',
+        'ツール',
+        'Discord',
+        'ココフォリア',
+      ]) {
+        expect(screen.getByText(value, { exact: true })).toBeVisible();
+      }
+    },
+  );
 
   it('GM が辞退しても、PL の定員は変わらない', () => {
     render(

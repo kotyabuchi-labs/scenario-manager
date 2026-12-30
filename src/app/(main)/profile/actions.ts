@@ -54,7 +54,7 @@ export const updateProfile = async (
   }
 
   revalidatePath('/profile');
-  revalidatePath(`/users/${user.data}`);
+  revalidatePath('/(main)/users/[id]', 'page');
   return ok(undefined);
 };
 

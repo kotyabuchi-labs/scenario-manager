@@ -3,7 +3,7 @@ import { isNil } from 'ramda';
 import {
   getCompletedPlays,
   getHostedRecruitments,
-  getUserById,
+  getUserByPageId,
   getUserPlayRecords,
   getUserReviews,
 } from './adapter';
@@ -66,30 +66,30 @@ const getUserFollow = async (
 
 /** ユーザー詳細の表示データを組み立てる。見つからない場合は成功の null を返す。 */
 export const getUserViewModel = async (
-  userId: string,
+  pageId: string,
 ): Promise<Result<UserViewModel | null>> => {
-  const [user, history, plays, recruitments, reviews, viewer] =
-    await Promise.all([
-      getUserById(userId),
-      getUserPlayRecords(userId),
-      getCompletedPlays(userId),
-      getHostedRecruitments(userId),
-      getUserReviews(userId),
-      getPageViewerId().then(async (viewerId) => ({
-        viewerId,
-        follow: await getUserFollow(userId, viewerId),
-      })),
-    ]);
-
+  const user = await getUserByPageId(pageId);
   if (!user.success) return user;
   if (isNil(user.data)) return ok(null);
+  const { userId, userName, nickname, bio, image, createdAt, lastloginAt } =
+    user.data;
+
+  const [history, plays, recruitments, reviews, viewer] = await Promise.all([
+    getUserPlayRecords(userId),
+    getCompletedPlays(userId),
+    getHostedRecruitments(userId),
+    getUserReviews(userId),
+    getPageViewerId().then(async (viewerId) => ({
+      viewerId,
+      follow: await getUserFollow(userId, viewerId),
+    })),
+  ]);
+
   if (!history.success) return history;
   if (!plays.success) return plays;
   if (!recruitments.success) return recruitments;
   if (!reviews.success) return reviews;
   if (!viewer.follow.success) return viewer.follow;
-
-  const { userName, nickname, bio, image, createdAt, lastloginAt } = user.data;
 
   return ok({
     user: { userId, userName, nickname, bio, image },

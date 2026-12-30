@@ -11,6 +11,7 @@ import type { AuthUser } from '@/context';
 
 export const pageStoryUser: AuthUser = {
   userId: '01HKEEPER00000000000000001',
+  userName: 'gm_taro',
   discordId: '100000000',
   nickname: 'GM太郎',
   avatar: '/storybook/avatar-haruka.jpg',

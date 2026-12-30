@@ -137,6 +137,18 @@
       "includes": [
         "src/**/*.ts",
         "src/**/*.tsx",
+        "!**/*.stories.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__tests__/**",
+        "!**/__mocks__/**"
+      ],
+      "plugins": ["./biome-plugins/no-internal-user-url.grit"]
+    },
+    {
+      "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
         "!**/*.test.ts",
         "!**/*.test.tsx",
         "!**/__tests__/**"

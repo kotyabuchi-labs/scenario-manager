@@ -21,7 +21,7 @@ import type { ReviewRole } from '@/lib/reviewRole';
 type ReviewCardHeader =
   | {
       kind: 'author';
-      user: Pick<UserRow, 'userId' | 'nickname' | 'image'>;
+      user: Pick<UserRow, 'userName' | 'nickname' | 'image'>;
       role: ReviewRole;
     }
   | {
@@ -136,7 +136,7 @@ export const ReviewCard = ({
                     aria-hidden="true"
                   />
                   <Link
-                    href={`/users/${header.user.userId}`}
+                    href={`/users/@${header.user.userName}`}
                     className={`group ${styles.reviewCard_title}`}
                   >
                     <span className={underlineLabel}>

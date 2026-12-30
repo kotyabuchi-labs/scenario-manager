@@ -91,7 +91,7 @@ export const setupFeedback = async ({
   mockShellWidth(WIDE);
   const authUser = isNil(viewer)
     ? null
-    : { ...viewer, discordId: null, avatar: null };
+    : { ...viewer, userName: 'viewer', discordId: null, avatar: null };
 
   let mounted:
     | Pick<RenderResult, 'container' | 'rerender' | 'unmount'>

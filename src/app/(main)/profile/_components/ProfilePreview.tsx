@@ -15,14 +15,15 @@ import type { UserRow } from '@/db/helpers';
 import type { ProfileFormValues } from './schema';
 
 type ProfilePreviewProps = {
-  userId: UserRow['userId'];
+  /** 保存済みのユーザーID。入力中の値の URL は、保存するまで開けない */
+  savedUserName: UserRow['userName'];
   avatar: UserRow['image'];
   control: Control<ProfileFormValues>;
 };
 
 /** 入力中の表示名・ユーザーID・自己紹介を公開プロフィールの形で表示する。 */
 export const ProfilePreview = ({
-  userId,
+  savedUserName,
   avatar,
   control,
 }: ProfilePreviewProps) => {
@@ -64,7 +65,7 @@ export const ProfilePreview = ({
           </p>
         </div>
         <LinkButton
-          href={`/users/${userId}`}
+          href={`/users/@${savedUserName}`}
           variant="subtle"
           status="secondary"
           size="sm"

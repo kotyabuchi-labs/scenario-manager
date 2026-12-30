@@ -38,6 +38,7 @@ const loggedInAuth: AuthContextType = {
   ...loggedOutAuth,
   user: {
     userId: 'u_1',
+    userName: 'haruka',
     discordId: 'd_1',
     nickname: 'はるか',
     avatar: null,

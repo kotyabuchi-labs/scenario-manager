@@ -38,13 +38,13 @@ const SETTINGS_ITEM: NavItem = {
 };
 
 /** ログイン中のユーザーには公開プロフィールと設定へのリンクを加える。 */
-export const getSideMenuItems = (userId: string | undefined) => {
-  if (isNil(userId)) {
+export const getSideMenuItems = (userName: string | undefined) => {
+  if (isNil(userName)) {
     return { main: MAIN_NAV_ITEMS, bottom: [FEEDBACK_ITEM] };
   }
 
   const myPage: NavItem = {
-    href: `/users/${encodeURIComponent(userId)}`,
+    href: `/users/@${userName}`,
     label: 'マイページ',
     icon: User,
   };

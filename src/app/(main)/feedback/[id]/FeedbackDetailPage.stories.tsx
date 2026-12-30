@@ -46,6 +46,7 @@ const meta = {
         searchParams={args.listQuery}
         user={{
           userId: feedbackViewerId,
+          userName: 'gm_taro',
           discordId: '100000000',
           nickname: args.isModerator ? '運営' : 'GM太郎',
           avatar: '/storybook/avatar-haruka.jpg',

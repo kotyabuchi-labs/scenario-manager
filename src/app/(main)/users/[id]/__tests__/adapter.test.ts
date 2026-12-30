@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getCompletedPlays,
   getHostedRecruitments,
-  getUserById,
+  getUserByPageId,
   getUserPlayRecords,
   getUserReviews,
 } from '../adapter';
@@ -366,7 +366,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
     [getCompletedPlays, []],
     [getHostedRecruitments, []],
     [getUserReviews, []],
-    [getUserById, null],
+    [getUserByPageId, null],
   ] as const)('%p は該当データがなければ空で成功する', async (getData, empty) => {
     mockDb(() => Response.json([]));
 
@@ -379,7 +379,7 @@ describe('ユーザー詳細データの空と取得失敗', () => {
     [getCompletedPlays, '完了したセッション'],
     [getHostedRecruitments, '主催中の募集'],
     [getUserReviews, 'レビュー'],
-    [getUserById, 'ユーザー'],
+    [getUserByPageId, 'ユーザー'],
   ] as const)('%p はDBエラー時に記録し固定文言を返す', async (getData, subject) => {
     mockDb(() =>
       Response.json({ message: 'internal database error' }, { status: 400 }),
@@ -391,9 +391,13 @@ describe('ユーザー詳細データの空と取得失敗', () => {
       success: false,
       error: { message: `${subject}を取得できませんでした` },
     });
-    // LogTape のタグ付きテンプレートなので、文字列の部分・userId・エラーの順で渡る
+    // LogTape のタグ付きテンプレートなので、文字列の部分・ID・エラーの順で渡る
     expect(logError).toHaveBeenCalledWith(
-      expect.arrayContaining([`${subject}の取得に失敗しました（userId: `]),
+      expect.arrayContaining([
+        expect.stringMatching(
+          new RegExp(`^${subject}の取得に失敗しました（(?:userId|pageId): $`),
+        ),
+      ]),
       userId,
       expect.anything(),
     );

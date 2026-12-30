@@ -296,7 +296,7 @@ export const getScenarioVideoLinks = async (
     const { data, error } = await supabase
       .from('video_links')
       .select(
-        '*, session:game_sessions(game_session_id), user:users(user_id, nickname)',
+        '*, session:game_sessions(game_session_id), user:users(user_id, user_name, nickname)',
       )
       .eq('scenario_id', scenarioId)
       .order('created_at', { ascending: false })

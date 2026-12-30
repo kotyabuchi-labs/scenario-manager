@@ -26256,30 +26256,6 @@
     },
     {
       "category": "unresolved-binding",
-      "surfaceId": "surface:afa704f598aef5e31a98b55d690e5ccd2816192cda979f858a55835b164aafa5",
-      "entry": {
-        "kind": "product",
-        "id": "page:src/app/(main)/sessions/[id]/applications/page.tsx"
-      },
-      "mountSiteIds": [
-        "surface-site:ffcb57f16e9a21110bb0cdcef04510964e0f9999527ab06d6c41c090a02bcb7b",
-        "surface-site:3df35a1f025d1a7e24e6d7ffcc9f36341d4df2c51fe58115360315f90352e5fd",
-        "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
-        "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
-        "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
-        "surface-site:d43e3dd4c4bd4690ce893f7cbe311b86aeb4b252f164a9b6e66a0681027f94f9",
-        "surface-site:1843558770af9675a199a952bb8325b8ccf940311886a0a411b0e20bfb671b20"
-      ],
-      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-      "anchor": {
-        "ownerId": "function:src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx#ApplicationCard",
-        "syntaxHash": "2da2f25b6d02bfe15b5ad1695c8c5f339895d80ee34717d597c87c7ed34a207c",
-        "occurrence": 0
-      },
-      "bindingDigest": "563fc1ad3e835eb3c0de2fb30701d22f7fbe6132191c816b82b068bb412594a4"
-    },
-    {
-      "category": "unresolved-binding",
       "surfaceId": "surface:e62a1b71b4f88e4a2f3e8f2daa8e579555452dd74725c15038817bdaaedd6dbb",
       "entry": {
         "kind": "product",

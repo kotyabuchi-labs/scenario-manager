@@ -76,7 +76,7 @@ test.describe('認証済みナビゲーション', () => {
         name: '公開プロフィールを開く',
       });
       const profileHref = (await publicProfile.getAttribute('href')) ?? '';
-      expect(profileHref).toMatch(/^\/users\/[^/]+$/);
+      expect(profileHref).toMatch(/^\/users\/@[a-zA-Z0-9_.]{2,32}$/);
       const profileUrl = new URL(profileHref, page.url());
 
       // PC=サイドメニュー / モバイル=ヘッダーのアバター
@@ -87,6 +87,11 @@ test.describe('認証済みナビゲーション', () => {
       await myPage.click();
       await expect(page).toHaveURL(profileUrl.href);
       await expect(myPage).toHaveAttribute('aria-current', 'page');
+      await expect(
+        page
+          .getByRole('main')
+          .getByText(profileHref.replace('/users/', ''), { exact: true }),
+      ).toBeVisible();
     },
   );
 

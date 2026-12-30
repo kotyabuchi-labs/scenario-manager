@@ -3590,6 +3590,26 @@
           "reference": ".claude/requirements/requirements-scenarios-edit.md"
         }
       ]
+    },
+    {
+      "base": "2df1523da3bf98088069ea4974626a04d0893b4c",
+      "policy": [
+        {
+          "deltaId": "3c73c874fb276b3f2280be6399370a59dfa9b083e8cd02873596a174a9edfc25",
+          "reason": "利用者のページを /users/@ユーザーID で開けるようにしたので、期待する結果に、ユーザーIDの URL・内部の ID の URL・ユーザーIDを変えたあとの古い URL を書き足した。これまでの条件は残している。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "b9793ce693d6b7b9778dcad7042ff0f3607dbba84ba2f41ff501e4f6d52f716f",
+          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ Story で、リンク先が新しい形になっていることを確かめる。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "fc597d31ac464fc31986af5ac1755b3067a217c4b58e1e6cb4a248af9bc41778",
+          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ画面で、リンク先が新しい形になっていることを確かめる。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        }
+      ]
     }
   ]
 }

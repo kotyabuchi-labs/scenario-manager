@@ -20,7 +20,11 @@ const createVideo = (
   videoUrl: `https://www.youtube.com/watch?v=${nickname}`,
   spoiler: false,
   ...values,
-  user: { ...videoFixture.user, userId: `user-${nickname}`, nickname },
+  user: {
+    userId: `user-${nickname}`,
+    userName: `name-${nickname}`,
+    nickname,
+  },
 });
 
 const open = (videos: VideoLinkWithSession[]) => {
@@ -48,7 +52,14 @@ const revealAll = () =>
 describe('動画の一覧', () => {
   it(
     '行に、YouTube ならその動画のサムネイル、それ以外は再生の印と、登録した人へのリンクを出す',
-    { meta: { criteria: ['scenarios.video.list.row'] } },
+    {
+      meta: {
+        criteria: [
+          'users.url.site-links#video-poster',
+          'scenarios.video.list.row',
+        ],
+      },
+    },
     () => {
       const youtube = [
         'https://www.youtube.com/watch?v=aoi',
@@ -83,7 +94,7 @@ describe('動画の一覧', () => {
         const nickname = `投稿者${index + 1}`;
         expect(
           inRow(index + 1).getByRole('link', { name: nickname }),
-        ).toHaveAttribute('href', `/users/user-${nickname}`);
+        ).toHaveAttribute('href', `/users/@name-${nickname}`);
       }
     },
   );

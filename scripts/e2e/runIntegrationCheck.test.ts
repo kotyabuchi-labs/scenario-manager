@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { runDatabaseTests } from './databaseTests';
 import { runLocalCommand } from './environmentCommands';
 import {
   readEnvironmentCredentials,
@@ -32,6 +33,7 @@ vi.mock('./environmentCredentials', () => ({
   readEnvironmentCredentials: vi.fn(),
   writeEnvironmentCredentials: vi.fn(),
 }));
+vi.mock('./databaseTests', () => ({ runDatabaseTests: vi.fn() }));
 vi.mock('./environmentProbe', () => ({ probeEnvironment: vi.fn() }));
 vi.mock('./evidence/vitest', () => ({ validateIntegrationEvidence: vi.fn() }));
 
@@ -73,6 +75,7 @@ const setup = () => {
     runnerClosed: false,
     cleanupSawClosed: false,
   };
+  vi.mocked(runDatabaseTests).mockResolvedValue(true);
   vi.mocked(readEnvironmentCredentials).mockReturnValue(fixture.connection);
   vi.mocked(writeEnvironmentCredentials).mockImplementation(() => {
     writeFileSync(file, 'private-sentinel', { flag: 'wx' });
@@ -318,6 +321,23 @@ describe('integration専用環境の所有lifecycle', () => {
           'utf8',
         ),
       ).toContain('integration runnerが失敗しました。');
+  });
+
+  it('pgTAPが失敗しても統合テストを流し終えてから、失敗にする', async () => {
+    const fixture = setup();
+    vi.mocked(runDatabaseTests).mockResolvedValue(false);
+    fixture.pending.release();
+    expect(await runIntegrationEnvironment(fixture.root, [])).toMatchObject({
+      status: 'failed',
+      evidence: { issues: [] },
+    });
+    expect(fixture.state.runnerClosed).toBe(true);
+    expect(
+      readFileSync(
+        join(fixture.root, 'test-results/quality/integration-failure.log'),
+        'utf8',
+      ),
+    ).toContain('supabase/tests の pgTAP が失敗しました。');
   });
 
   it('同run IDの出力directoryがあれば旧成功を読まず拒否する', async () => {

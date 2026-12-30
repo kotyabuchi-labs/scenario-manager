@@ -13,7 +13,7 @@ vi.mock(
 );
 vi.mock('./adapter', () => ({
   getHostedRecruitments: async () => ok([]),
-  getUserById: async () =>
+  getUserByPageId: async () =>
     ok({
       userId: 'user-1',
       userName: 'tester',

@@ -239,6 +239,53 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["users.page.not-found"]
+      },
+      {
+        "caseId": "user-page-renamed-url",
+        "title": "ユーザーIDを変えると、リンクと新しい URL で自分のページが開き、古い URL は見つからない画面になる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/users/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "users.url.by-user-name",
+          "users.url.by-internal-id",
+          "users.url.renamed-not-found"
+        ]
       }
     ]
   }

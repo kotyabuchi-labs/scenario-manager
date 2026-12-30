@@ -42,7 +42,10 @@ for (const viewport of viewports) {
       await openStory(page, viewport.story);
       const detail = page.getByRole('article');
       const links = [
-        [detail.getByRole('link', { name: /^GM\s*しおり$/ }), '/users/shiori'],
+        [
+          detail.getByRole('link', { name: /^GM\s*しおり$/ }),
+          '/users/@shiori_gm',
+        ],
         [
           detail.getByRole('link', { name: /^シナリオ\s*廃線ラストトレイン$/ }),
           `/scenarios/${scenarioId}`,
