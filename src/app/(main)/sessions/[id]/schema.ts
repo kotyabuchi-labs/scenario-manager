@@ -190,11 +190,12 @@ export const sessionBasicInfoSchema = z.object({
     .string()
     .min(1, '募集文を入力してください')
     .max(500, '募集文は500文字以内で入力してください'),
+  /** 0 は上限なし */
   maxParticipantCount: z
-    .number()
-    .int('参加上限数は整数で入力してください')
-    .min(0, '参加上限数は0以上で入力してください')
-    .max(20, '参加上限数は20以下で入力してください'),
+    .number('参加上限の人数を入力してください')
+    .int('参加上限は整数で入力してください')
+    .min(0, '参加上限は1人以上で入力してください')
+    .max(20, '参加上限は20人以下で入力してください'),
   isBeginnerFriendly: z.boolean(),
   visibility: sessionVisibilitySchema,
   scenarioId: z.string().trim().min(1, 'シナリオIDが不正です').nullable(),

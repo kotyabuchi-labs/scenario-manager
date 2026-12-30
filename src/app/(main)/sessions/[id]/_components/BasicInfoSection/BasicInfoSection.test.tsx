@@ -108,7 +108,7 @@ describe('基本情報の公開範囲', () => {
     );
   });
 
-  it('選んだ公開範囲の見え方が、入力欄の説明として読み上げられる', async () => {
+  it('公開範囲の見え方が、選択肢の説明として読み上げられる', async () => {
     const user = userEvent.setup();
     render(<BasicInfoSection session={mockSession} showEditButton />);
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
@@ -116,8 +116,8 @@ describe('基本情報の公開範囲', () => {
       screen.getByRole('radio', { name: 'URLを知っている人だけ' }),
     );
     expect(
-      screen.getByRole('radiogroup', { name: '公開範囲' }),
-    ).toHaveAccessibleDescription('募集の一覧や検索には表示されません。');
+      screen.getByRole('radio', { name: 'URLを知っている人だけ' }),
+    ).toHaveAccessibleDescription('募集一覧には表示されません');
   });
 
   it('保存に失敗すると公開範囲が戻り、エラーが表示される', async () => {

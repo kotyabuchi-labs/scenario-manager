@@ -46,12 +46,9 @@ export const ScenarioCreationSidebar = ({
           scrollViewportRef={scrollViewportRef}
           details={{
             [creationSections.basic.id]: {
-              note: '必須',
+              isRequired: true,
               isComplete: isBasicComplete,
             },
-            [creationSections.overview.id]: { note: '任意' },
-            [creationSections.play.id]: { note: '任意' },
-            [creationSections.distribute.id]: { note: '任意' },
           }}
         />
       </div>

@@ -33,8 +33,10 @@ export type SectionTocProps = {
   ariaLabelledBy?: string;
   /** 詳細ペインの外でスクロール領域を指定する場合に渡す。 */
   scrollViewportRef?: RefObject<HTMLDivElement | null>;
-  /** progress の行に補足を出す。完了を示す行に isComplete を指定する。 */
-  details?: Partial<Record<string, { note: string; isComplete?: boolean }>>;
+  /** progress の行の、必須の印と完了の状態。印の無い行は、書かなくてもよい区分を表す。 */
+  details?: Partial<
+    Record<string, { isRequired?: boolean; isComplete?: boolean }>
+  >;
   /**
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
@@ -273,8 +275,8 @@ export const SectionToc = ({
                 {section.label}
               </span>
             )}
-            {detail ? (
-              <span className={styles.rowNote}>{detail.note}</span>
+            {detail?.isRequired ? (
+              <span className={styles.rowRequired}>必須</span>
             ) : null}
           </a>
         );

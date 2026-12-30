@@ -3,7 +3,7 @@
 import { useId, useOptimistic, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PencilSimple } from '@phosphor-icons/react/ssr';
+import { LockSimple, PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateMemoAction } from '../actions';
@@ -14,6 +14,7 @@ import * as styles from '../styles';
 import { useFocusOnSaveError } from './useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
@@ -102,7 +103,13 @@ export const GMNotesSection = ({
         <h2 id={titleId} className={styles.sectionTitle}>
           GMメモ
         </h2>
-        <span className={styles.memo_badge}>主催者だけに表示</span>
+        <Badge
+          size="xs"
+          variant="muted"
+          icon={<LockSimple size={12} aria-hidden="true" />}
+        >
+          主催者だけに表示
+        </Badge>
         {showEditButton && !isEditing && (
           <Button
             type="button"
@@ -128,7 +135,7 @@ export const GMNotesSection = ({
           <Textarea
             rows={6}
             aria-label="GMメモ"
-            placeholder="メモを入力..."
+            placeholder="例: 司書の名前は「ミナ」。次回は地下書庫から始める"
             {...register('memo')}
           />
           <FieldError error={errors.memo} />

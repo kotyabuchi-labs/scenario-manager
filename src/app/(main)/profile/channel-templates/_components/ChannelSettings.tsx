@@ -154,7 +154,6 @@ export const ChannelSettings = ({
         id={`${id}-name`}
         label={isPerPlayer ? '名前（番号の前）' : '名前'}
         required
-        requiredText="必須"
         {...(isSheet ? {} : { hint: getNameHint(), hintId: nameHintId })}
         error={issues.name ? { message: issues.name } : undefined}
         errorId={nameErrorId}

@@ -67,7 +67,6 @@ export const SignupBasicForm = ({
         id={userNameId}
         label="ユーザーID"
         required
-        requiredText="必須"
         error={errors.userName}
         errorId={userNameErrorId}
       >
@@ -107,7 +106,6 @@ export const SignupBasicForm = ({
         id={nicknameId}
         label="表示名"
         required
-        requiredText="必須"
         error={errors.nickname}
         errorId={nicknameErrorId}
       >

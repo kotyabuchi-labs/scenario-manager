@@ -1,15 +1,15 @@
 'use client';
 
 import { useFormContext, useWatch } from 'react-hook-form';
+import { EyeSlash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import {
-  getRecruitmentPreviewNote,
-  toRecruitmentPreview,
-} from '../recruitmentPreview';
+import { toRecruitmentPreview } from '../recruitmentPreview';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
+import { Badge } from '@/components/elements/badge';
+import { SessionVisibilities } from '@/db/enum';
 
 import type { UserSummary } from '../../memberSearch/actions';
 import type { ScenarioSummary } from '../interface';
@@ -21,8 +21,6 @@ type SessionRecruitmentPreviewProps = {
   currentUserId?: string | undefined;
   /** 招待した人の表示の情報 */
   memberUsers?: UserSummary[];
-  /** 公開範囲の説明に付ける id */
-  noteId?: string | undefined;
 };
 
 export const SessionRecruitmentPreview = ({
@@ -30,7 +28,6 @@ export const SessionRecruitmentPreview = ({
   creatorName,
   currentUserId,
   memberUsers,
-  noteId,
 }: SessionRecruitmentPreviewProps) => {
   const { control } = useFormContext<SessionFormInput>();
   const [
@@ -88,10 +85,17 @@ export const SessionRecruitmentPreview = ({
       >
         募集での見え方
       </h2>
+      {isNil(scenario) && visibility !== SessionVisibilities.LINK_ONLY.value ? (
+        <Badge
+          size="xs"
+          variant="warning"
+          icon={<EyeSlash size={12} aria-hidden="true" />}
+          className={creationLayout.creationPreviewBadge}
+        >
+          募集一覧に非表示・シナリオ未設定
+        </Badge>
+      ) : null}
       <RecruitmentSessionCard session={session} heading="h3" layout="stacked" />
-      <p id={noteId} className={creationLayout.creationPreviewNote}>
-        {getRecruitmentPreviewNote(visibility, !isNil(scenario))}
-      </p>
     </aside>
   );
 };

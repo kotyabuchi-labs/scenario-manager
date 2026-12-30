@@ -1,4 +1,4 @@
-import { mocked } from 'storybook/test';
+import { fn, mocked } from 'storybook/test';
 
 import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
 import {
@@ -79,7 +79,8 @@ export const Default: Story = {
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
     maxPlayer: 4,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
     remainingSeatCount: 3,
     canAssignPlayerSlots: false,
     creatorUserId: '01HKEEPER00000000000000001',
@@ -99,7 +100,8 @@ export const AsParticipant: Story = {
     userRole: 'participant',
     currentUserId: '01HPLAYER000000000000000001',
     maxPlayer: 4,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
     remainingSeatCount: 3,
     canAssignPlayerSlots: false,
     creatorUserId: '01HKEEPER00000000000000001',
@@ -119,7 +121,8 @@ export const Empty: Story = {
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
     maxPlayer: 0,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
     remainingSeatCount: 3,
     canAssignPlayerSlots: false,
     creatorUserId: '01HKEEPER00000000000000001',

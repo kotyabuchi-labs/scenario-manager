@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
 
@@ -70,6 +70,8 @@ export const LinkFormDialog = ({
       label: '',
     },
   });
+
+  const linkType = useWatch({ control, name: 'linkType' });
 
   /** open / editingLink 変更時にフォームをリセット */
   useEffect(() => {
@@ -184,11 +186,10 @@ export const LinkFormDialog = ({
         <div className={styles.linkForm_field}>
           <label htmlFor={labelId} className={styles.linkForm_label}>
             ラベル
-            <span className={styles.linkForm_optionalBadge}>任意</span>
           </label>
           <Input
             id={labelId}
-            placeholder="表示名（省略時はリンクタイプ名）"
+            placeholder={SessionLinkTypes[linkType].label}
             {...register('label')}
           />
           <FieldError error={errors.label} />

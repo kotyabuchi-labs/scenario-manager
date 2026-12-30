@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useOptimistic, useState } from 'react';
+import { useId, useImperativeHandle, useOptimistic, useState } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
@@ -24,14 +24,20 @@ import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatDateJst } from '@/lib/formatters';
 import { underlineLabel } from '@/styles/interaction';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 import type { SessionBasicInfoValues } from '../../schema';
 
 const CHANGED_NOTE =
   '基本情報はその間に変わっています。確かめてから保存してください';
 
+type BasicInfoSectionHandle = {
+  /** 編集を開き、参加上限の人数にフォーカスする */
+  editCapacity: () => void;
+};
+
 type BasicInfoSectionProps = {
+  ref?: Ref<BasicInfoSectionHandle>;
   session: SessionDetailView;
   onUpdate?: typeof updateBasicInfoAction;
   showEditButton?: boolean;
@@ -41,6 +47,7 @@ type BasicInfoSectionProps = {
 };
 
 export const BasicInfoSection = ({
+  ref,
   session,
   onUpdate = updateBasicInfoAction,
   showEditButton = false,
@@ -49,6 +56,13 @@ export const BasicInfoSection = ({
   onOptimisticUpdate,
 }: BasicInfoSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [capacityFocusKey, setCapacityFocusKey] = useState(0);
+  useImperativeHandle(ref, () => ({
+    editCapacity: () => {
+      setIsEditing(true);
+      setCapacityFocusKey((key) => key + 1);
+    },
+  }));
   const [draft, setDraft] = useState<BasicInfoDraft>();
   const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: `session-basic-info:${session.gameSessionId}`,
@@ -63,6 +77,7 @@ export const BasicInfoSection = ({
   /** 編集を閉じる。戻した入力は、次に開いたときには使わない */
   const closeEditing = () => {
     setIsEditing(false);
+    setCapacityFocusKey(0);
     setDraft(undefined);
   };
   /** 保存の間だけ true。フォームの transition が終わると戻る */
@@ -183,6 +198,7 @@ export const BasicInfoSection = ({
             }}
             scenario={session.scenario}
             systems={canEditScenario ? systems : undefined}
+            capacityFocusKey={capacityFocusKey}
           />
         ) : null}
         {(!isEditing || isSaving) && (
@@ -221,4 +237,4 @@ export const BasicInfoSection = ({
   );
 };
 
-export type { BasicInfoSectionProps };
+export type { BasicInfoSectionHandle, BasicInfoSectionProps };

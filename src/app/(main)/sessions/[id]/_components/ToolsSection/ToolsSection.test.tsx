@@ -65,9 +65,6 @@ describe('ToolsSection', () => {
     );
 
     const dialog = await openDeleteDialog(user, 'ココフォリア');
-    expect(dialog).toHaveAccessibleDescription(
-      'このリンクをセッションから外します。',
-    );
     const cancel = within(dialog).getByRole('button', { name: 'キャンセル' });
     await waitFor(() => expect(cancel).toHaveFocus());
     await user.click(cancel);
@@ -188,9 +185,7 @@ describe('会場・ツールのリンクの公開範囲', () => {
           sessionId={link.sessionId}
         />,
       );
-      expect(
-        screen.getByText('リンクは参加が確定した人にだけ表示されます'),
-      ).toBeVisible();
+      expect(screen.getByText('参加者だけに表示')).toBeVisible();
       expect(
         screen.queryByText('リンクはまだ追加されていません'),
       ).not.toBeInTheDocument();

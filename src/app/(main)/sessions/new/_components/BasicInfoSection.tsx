@@ -39,7 +39,6 @@ export const BasicInfoSection = ({ id, errors }: BasicInfoSectionProps) => {
         id="sessionName"
         label="セッション名"
         required
-        requiredText="必須"
         error={errors?.sessionName}
       >
         <Input
@@ -60,7 +59,6 @@ export const BasicInfoSection = ({ id, errors }: BasicInfoSectionProps) => {
           id="sessionDescription"
           label="募集文"
           required
-          requiredText="必須"
           error={errors?.sessionDescription}
         >
           <Textarea

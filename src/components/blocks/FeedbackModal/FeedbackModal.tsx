@@ -473,7 +473,6 @@ export const FeedbackModal = ({
             id={titleId}
             label="タイトル"
             required
-            requiredText="必須"
             error={errors.title}
           >
             <Input
@@ -492,7 +491,6 @@ export const FeedbackModal = ({
             id={descriptionId}
             label="詳細"
             required
-            requiredText="必須"
             error={errors.description}
           >
             <Textarea

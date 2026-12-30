@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import {
   PageStoryFrame,
@@ -25,6 +25,7 @@ const meta = {
     session: mockSession,
     userRole: 'manager',
     currentUserId: mockSession.creator.userId,
+    onEditCapacity: fn(),
   },
 } satisfies Meta<typeof SessionActions>;
 export default meta;

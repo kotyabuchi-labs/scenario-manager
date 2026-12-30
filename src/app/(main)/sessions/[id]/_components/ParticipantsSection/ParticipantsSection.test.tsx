@@ -60,7 +60,8 @@ describe('ParticipantsSection', () => {
         userRole={userRole}
         currentUserId={currentUserId}
         maxPlayer={4}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={0}
         canAssignPlayerSlots={false}
         creatorUserId="gm"
@@ -111,7 +112,8 @@ describe('ParticipantsSection', () => {
         userRole="participant"
         currentUserId="player"
         maxPlayer={4}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={0}
         canAssignPlayerSlots={false}
         creatorUserId="gm"
@@ -143,7 +145,8 @@ describe('ParticipantsSection', () => {
         userRole="manager"
         currentUserId="gm"
         maxPlayer={0}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={0}
         canAssignPlayerSlots={false}
         creatorUserId="gm"
@@ -171,7 +174,8 @@ describe('ParticipantsSection', () => {
         userRole="guest"
         currentUserId={null}
         maxPlayer={4}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={0}
         canAssignPlayerSlots={false}
         creatorUserId="gm"
@@ -194,7 +198,8 @@ describe('ParticipantsSection', () => {
         userRole="manager"
         currentUserId={null}
         maxPlayer={4}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={0}
         canAssignPlayerSlots={false}
         creatorUserId="creator-1"
@@ -214,7 +219,8 @@ describe('ParticipantsSection', () => {
         userRole="manager"
         currentUserId={null}
         maxPlayer={4}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={0}
         canAssignPlayerSlots={false}
         creatorUserId="creator-1"

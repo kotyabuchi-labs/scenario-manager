@@ -196,7 +196,9 @@ export const ParticipationRequestDialog = ({
                   value={option.value}
                   className={styles.participantTypeCard_radio}
                   aria-labelledby={labelId}
-                  aria-describedby={descriptionId}
+                  aria-describedby={
+                    isNil(option.description) ? undefined : descriptionId
+                  }
                   {...register('participantType')}
                 />
                 <span className={styles.participantTypeCard_content}>
@@ -206,12 +208,14 @@ export const ParticipationRequestDialog = ({
                   >
                     {option.label}として参加
                   </strong>
-                  <span
-                    id={descriptionId}
-                    className={styles.participantTypeCard_description}
-                  >
-                    {option.description}
-                  </span>
+                  {isNil(option.description) ? null : (
+                    <span
+                      id={descriptionId}
+                      className={styles.participantTypeCard_description}
+                    >
+                      {option.description}
+                    </span>
+                  )}
                 </span>
               </label>
             );
@@ -222,14 +226,11 @@ export const ParticipationRequestDialog = ({
         <div className={styles.dialog_field}>
           <label htmlFor={messageId} className={styles.dialog_label}>
             一言メッセージ
-            <span className={styles.optionalBadge} aria-hidden>
-              任意
-            </span>
           </label>
           <Textarea
             id={messageId}
             {...register('applicationMessage')}
-            placeholder="よろしくお願いします！"
+            placeholder="例: エモクロアは3回目です。探索が好きなので楽しみにしています！"
             maxLength={MESSAGE_MAX_LENGTH}
             rows={3}
             aria-describedby={

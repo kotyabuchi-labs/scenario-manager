@@ -51,7 +51,7 @@ export const CancelApplicationDialog = ({
       onOpenChange={onOpenChange}
       onExitComplete={() => setError(null)}
       title="参加申請を取り消しますか？"
-      description="このセッションへの参加申請を取り消します。セッションが募集中なら、あとでもう一度申請できます。"
+      description="募集中であれば、もう一度申請できます。"
       cancelLabel="戻る"
       confirmLabel="申請を取り消す"
       onConfirm={handleConfirm}

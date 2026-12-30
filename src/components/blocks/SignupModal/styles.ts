@@ -68,14 +68,7 @@ export const intro = css({
   color: 'text.body',
 });
 
-export const optionalIntro = css({
-  display: 'grid',
-  gap: '0.5',
-  color: 'text.secondary',
-  fontSize: 'xs-plus',
-});
-
-export const optionalTitle = css({
+export const stepTitle = css({
   color: 'text.title',
   fontWeight: 'semibold',
   fontSize: 'sm-plus',

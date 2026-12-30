@@ -1,18 +1,5 @@
 import { css } from '@/styled-system/css';
 
-export const scenarioSectionHeader = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '2',
-});
-
-export const scenarioSectionNote = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-});
-
 export const scenarioSectionEmpty = css({
   display: 'flex',
   justifyContent: 'center',
@@ -118,6 +105,14 @@ export const searchField = css({
   minW: '0',
 });
 
+export const searchLabel = css({
+  display: 'block',
+  mb: '1.5',
+  fontSize: 'xs-plus',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
 // 文字の大きさは入力欄のレシピに任せる（タッチ操作の端末は 16px。小さくすると iPhone の Safari がフォーカス時に拡大する）
 export const searchInput = css({
   '&::-webkit-search-cancel-button': {
@@ -199,6 +194,12 @@ export const filterChip = css({
     color: 'primary.text',
     borderColor: 'primary.default',
   },
+});
+
+export const scenarioList_heading = css({
+  fontSize: 'xs-plus',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
 });
 
 export const scenarioList = css({

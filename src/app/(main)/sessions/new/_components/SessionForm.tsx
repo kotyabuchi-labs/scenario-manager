@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   type FieldErrors,
   FormProvider,
@@ -48,6 +48,8 @@ type SessionFormProps = {
   initialMembers?: UserSummary[] | undefined;
 };
 
+const validateSessionForm = zodResolver(sessionFormSchema);
+
 export const SessionForm = ({
   onSubmit,
   defaultValues,
@@ -60,7 +62,15 @@ export const SessionForm = ({
   initialMembers = [],
 }: SessionFormProps) => {
   const formMethod = useForm<SessionFormInput>({
-    resolver: zodResolver(sessionFormSchema),
+    // 「スケジュール調整」の間は、隠れている日時の誤りで作成を止めない
+    resolver: (values, context, options) =>
+      validateSessionForm(
+        values.scheduleType === 'specify'
+          ? values
+          : { ...values, scheduleCandidates: [] },
+        context,
+        options,
+      ),
     defaultValues: {
       sessionName: defaultValues?.sessionName ?? '',
       sessionDescription: defaultValues?.sessionDescription ?? '',
@@ -79,7 +89,6 @@ export const SessionForm = ({
   const { handleSubmit, control, setValue, formState } = formMethod;
 
   const scrollViewportRef = useRef<HTMLDivElement>(null);
-  const visibilityNoteId = useId();
   // 表示用の情報を保持し、選択の有無と ID は RHF の値で判断する。
   const [scenarioDetails, setScenarioDetails] = useState(initialScenario);
   const [memberUsers, setMemberUsers] = useState(initialMembers);
@@ -195,10 +204,7 @@ export const SessionForm = ({
                       ])
                     }
                   />
-                  <OtherSection
-                    id={creationSections.settings.id}
-                    visibilityNoteId={visibilityNoteId}
-                  />
+                  <OtherSection id={creationSections.settings.id} />
                 </div>
               </ScrollArea>
               <SessionSubmitBar isSubmitting={isSubmitting} />
@@ -207,7 +213,6 @@ export const SessionForm = ({
                 creatorName={creatorName}
                 currentUserId={currentUserId}
                 memberUsers={memberUsers}
-                noteId={visibilityNoteId}
               />
             </form>
           </div>

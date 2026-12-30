@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useOptimistic, useState, useTransition } from 'react';
-import { Plus } from '@phosphor-icons/react/ssr';
+import { LockSimple, Plus } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
@@ -13,6 +13,7 @@ import { LinkItem } from './LinkItem';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
@@ -209,9 +210,14 @@ export const ToolsSection = ({
 
       <div className={pageStyles.tools_list}>
         {!canViewLinks ? (
-          <p className={pageStyles.emptyText}>
-            リンクは参加が確定した人にだけ表示されます
-          </p>
+          <Badge
+            size="xs"
+            variant="muted"
+            icon={<LockSimple size={12} aria-hidden="true" />}
+            className={pageStyles.tools_lockedBadge}
+          >
+            参加者だけに表示
+          </Badge>
         ) : optimisticLinks.length === 0 ? (
           <p className={pageStyles.emptyText}>リンクはまだ追加されていません</p>
         ) : (
@@ -248,7 +254,6 @@ export const ToolsSection = ({
             ? 'リンクを削除しますか？'
             : `「${getLinkLabels(deletingLink).displayLabel}」を削除しますか？`
         }
-        description="このリンクをセッションから外します。"
         confirmLabel="削除する"
         onConfirm={handleConfirmDelete}
         pending={isPending}

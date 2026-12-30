@@ -5,24 +5,22 @@ import type { Enums } from '@/db/types';
 type ParticipantTypeOption = {
   value: Enums<'participant_type'>;
   label: string;
-  description: string;
+  description?: string;
 };
 
 const PARTICIPANT_TYPE_OPTIONS: readonly ParticipantTypeOption[] = [
   {
     value: ParticipantTypes.KEEPER.value,
     label: ParticipantTypes.KEEPER.shortLabel,
-    description: 'このセッションの GM を担当します',
   },
   {
     value: ParticipantTypes.PLAYER.value,
     label: ParticipantTypes.PLAYER.label,
-    description: 'キャラクターを操作して参加します',
   },
   {
     value: ParticipantTypes.SPECTATOR.value,
     label: ParticipantTypes.SPECTATOR.label,
-    description: '席は使わず、観戦者として参加します',
+    description: '参加人数に含まれません',
   },
 ];
 

@@ -184,17 +184,14 @@ describe('参加申請', () => {
     async () => {
       const user = userEvent.setup();
       const playerAndSpectator = [
-        ['プレイヤーとして参加', 'キャラクターを操作して参加します'],
-        ['観戦者として参加', '席は使わず、観戦者として参加します'],
-      ];
+        ['プレイヤーとして参加', ''],
+        ['観戦者として参加', '参加人数に含まれません'],
+      ] as const;
       const cases = [
         { keeper: createDetail().keeper, types: playerAndSpectator },
         {
           keeper: null,
-          types: [
-            ['GMとして参加', 'このセッションの GM を担当します'],
-            ...playerAndSpectator,
-          ],
+          types: [['GMとして参加', ''], ...playerAndSpectator] as const,
         },
       ];
       for (const { keeper, types } of cases) {
@@ -563,9 +560,7 @@ describe('辞退', () => {
       expect(asPlayer).toHaveAccessibleDescription(
         '辞退しても、作成者としてセッションの管理を続けられます。',
       );
-      expect(
-        within(asPlayer).getByText('GMに参加辞退の連絡を送ります。'),
-      ).toBeVisible();
+      expect(within(asPlayer).getByText('GMだけに通知')).toBeVisible();
       const asKeeper = await openWithdraw('KEEPER');
       expect(asKeeper).toHaveAccessibleDescription(
         /GMがいなくなります。.*作成者としてセッションの管理を続けられます。/,

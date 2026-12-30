@@ -149,9 +149,8 @@ export const Progress: Story = {
     ...Rows.args,
     appearance: 'progress',
     details: {
-      overview: { note: '必須', isComplete: true },
-      info: { note: '必須', isComplete: false },
-      ho: { note: '任意' },
+      overview: { isRequired: true, isComplete: true },
+      info: { isRequired: true, isComplete: false },
     },
   },
 };

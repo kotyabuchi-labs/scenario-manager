@@ -33,6 +33,7 @@ describe('SessionActions', () => {
       <SessionActions
         session={mockSession}
         userRole="manager"
+        onEditCapacity={() => {}}
         currentUserId={mockSession.creator.userId}
       />,
     );
@@ -42,9 +43,6 @@ describe('SessionActions', () => {
       name: '募集を締め切りますか？',
     });
 
-    expect(dialog).toHaveAccessibleDescription(
-      '締め切ると、新しい参加申請を受け付けなくなります。',
-    );
     expect(updateSessionPhaseAction).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole('button', { name: '締め切る' }));

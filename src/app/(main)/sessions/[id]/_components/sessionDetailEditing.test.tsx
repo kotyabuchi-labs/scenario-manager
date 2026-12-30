@@ -126,7 +126,7 @@ describe('基本情報の編集', () => {
         changed.sessionDescription,
       );
       await rewrite(
-        form.getByRole('spinbutton', { name: '参加上限数' }),
+        form.getByRole('spinbutton', { name: '参加上限の人数' }),
         String(changed.maxParticipantCount),
       );
       await user.click(form.getByRole('checkbox', { name: '初心者歓迎' }));

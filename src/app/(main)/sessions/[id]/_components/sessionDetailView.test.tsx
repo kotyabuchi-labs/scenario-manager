@@ -510,7 +510,7 @@ describe('セッション詳細の本文', () => {
       const session = createDetail({
         links: [createLink({ label: '卓のサーバー' })],
       });
-      const notice = 'リンクは参加が確定した人にだけ表示されます';
+      const notice = '参加者だけに表示';
       for (const viewerId of [applicant.userId, 'id-無関係の人', null]) {
         await openSessionDetail({ viewerId, session });
         const tools = region('会場・ツール');

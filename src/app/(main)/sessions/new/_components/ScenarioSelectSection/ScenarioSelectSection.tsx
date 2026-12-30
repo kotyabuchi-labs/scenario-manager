@@ -43,12 +43,9 @@ export const ScenarioSelectSection = ({
       aria-labelledby={headingId}
       className={creationLayout.creationSection}
     >
-      <div className={styles.scenarioSectionHeader}>
-        <h2 id={headingId} className={creationLayout.creationSectionHeading}>
-          シナリオ
-        </h2>
-        <p className={styles.scenarioSectionNote}>未定でも作成できます</p>
-      </div>
+      <h2 id={headingId} className={creationLayout.creationSectionHeading}>
+        シナリオ
+      </h2>
       {selectedScenario ? (
         <ScenarioSelectedCard
           scenario={selectedScenario}

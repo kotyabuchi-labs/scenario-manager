@@ -52,7 +52,8 @@ const meta = {
     sessionId: '01HSESSION0000000000000001',
     participants: mockSession.participants,
     hasKeeper: true,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: () => {},
   },
   play: async (context) => {
     await openDialog(context);
@@ -100,7 +101,7 @@ export const WithoutKeeper: Story = {
 
 export const Full: Story = {
   name: '席が埋まっている',
-  args: { isFull: true },
+  args: { fullSeatLabel: '満席 4 / 4' },
 };
 
 export const NoMatch: Story = {
@@ -156,7 +157,7 @@ export const Submitting: Story = {
   play: async (context) => {
     const dialog = await selectMember(context);
     await context.userEvent.click(
-      dialog.getByRole('button', { name: '追加する' }),
+      dialog.getByRole('button', { name: '参加を確定' }),
     );
     await expect(
       await dialog.findByRole('button', { name: '追加しています...' }),
@@ -175,7 +176,7 @@ export const SubmitFailed: Story = {
   play: async (context) => {
     const dialog = await selectMember(context);
     await context.userEvent.click(
-      dialog.getByRole('button', { name: '追加する' }),
+      dialog.getByRole('button', { name: '参加を確定' }),
     );
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
       ADD_PARTICIPANT_FAILED_MESSAGE,

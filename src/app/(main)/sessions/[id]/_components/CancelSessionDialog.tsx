@@ -105,12 +105,11 @@ export const CancelSessionDialog = ({
       <div className={styles.dialog_field}>
         <label htmlFor={reasonId} className={styles.dialog_label}>
           取り消し理由
-          <span className={styles.optionalBadge}>（任意）</span>
         </label>
         <Textarea
           id={reasonId}
           {...register('reason')}
-          placeholder="急用のため開催を取り消します"
+          placeholder="例: 急用のため、開催を取り消します"
           rows={3}
           readOnly={isPending}
           aria-invalid={Boolean(errors.reason)}

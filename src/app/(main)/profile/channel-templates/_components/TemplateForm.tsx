@@ -203,7 +203,6 @@ export const TemplateForm = ({
                 id={nameId}
                 label="テンプレートの名前"
                 required
-                requiredText="必須"
                 error={nameError ? { message: nameError } : undefined}
                 errorId={nameErrorId}
               >

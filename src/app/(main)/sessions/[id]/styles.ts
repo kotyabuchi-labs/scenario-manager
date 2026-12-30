@@ -249,9 +249,14 @@ export const participants_csEditError = css({
   color: 'error.text',
 });
 
+/** 担当PCの欄が何を決めるかと、誰に見えるか */
 export const participants_slotHint = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '2',
   fontSize: 'xs',
-  lineHeight: 'relaxed',
   color: 'text.secondary',
 });
 
@@ -278,15 +283,6 @@ export const participants_slotError = css({
 // ========================================
 // GMメモ
 // ========================================
-export const memo_badge = css({
-  borderRadius: 'lg',
-  px: 'badge.count',
-  py: '1',
-  bg: 'bg.sunken',
-  color: 'text.secondary',
-  fontSize: 'xs',
-});
-
 export const memo_content = css({
   fontSize: 'sm',
   color: 'text.body',
@@ -385,11 +381,6 @@ export const basicInfoEdit_error = css({
   color: 'error.text',
 });
 
-export const basicInfoEdit_note = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-});
-
 export const basicInfoEdit_actions = css({
   display: 'flex',
   alignItems: 'center',
@@ -431,13 +422,27 @@ export const basicInfoEdit_scenarioActions = css({
   gap: '1',
 });
 
+export const basicInfoEdit_capacity = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
 export const basicInfoEdit_narrowNumber = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  alignItems: 'center',
+  gap: '2',
   maxW: '30',
+  fontSize: 'sm',
+  color: 'text.secondary',
 });
 
 // ========================================
 // 会場・ツール（サイドバー）
 // ========================================
+export const tools_lockedBadge = css({ alignSelf: 'flex-start' });
+
 export const tools_list = css({
   display: 'flex',
   flexDirection: 'column',

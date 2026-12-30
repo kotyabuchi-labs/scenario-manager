@@ -8,6 +8,7 @@ import {
   Calendar,
   Check,
   CheckCircle,
+  LockSimple,
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -18,6 +19,7 @@ import { parseCompleteSessionDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { LinkButton } from '@/components/elements/link-button';
@@ -173,11 +175,6 @@ export const CompleteSessionDialog = ({
           <p className={styles.dialog_success_title}>
             セッションが完了しました
           </p>
-          {canReview ? (
-            <p className={styles.dialog_success_description}>
-              シナリオのレビューは、過去のセッションからいつでも書けます。
-            </p>
-          ) : null}
         </output>
       </Modal>
     );
@@ -227,14 +224,22 @@ export const CompleteSessionDialog = ({
         </div>
 
         <div className={styles.dialog_field}>
-          <label htmlFor={noteId} className={styles.dialog_label}>
-            GMメモ
-            <span className={styles.optionalBadge}>（任意・非公開）</span>
-          </label>
+          <div className={styles.dialog_labelRow}>
+            <label htmlFor={noteId} className={styles.dialog_label}>
+              GMメモ
+            </label>
+            <Badge
+              size="xs"
+              variant="muted"
+              icon={<LockSimple size={12} aria-hidden="true" />}
+            >
+              主催者だけに表示
+            </Badge>
+          </div>
           <Textarea
             id={noteId}
             {...register('note')}
-            placeholder="セッションの感想や次回への引き継ぎメモを残してください"
+            placeholder="例: 司書の名前は「ミナ」。次回は地下書庫から始める"
             rows={3}
             readOnly={isPending}
             aria-invalid={Boolean(errors.note)}

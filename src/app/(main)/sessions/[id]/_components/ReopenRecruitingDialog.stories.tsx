@@ -19,7 +19,8 @@ const meta = {
   args: {
     sessionId: '01HSESSION0000000000000001',
     expectedUpdatedAt: '2026-02-02T12:00:00Z',
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
     open: true,
     onOpenChange: fn(),
   },
@@ -51,7 +52,7 @@ export const Mobile: Story = {
 
 export const Full: Story = {
   name: '席が埋まっている',
-  args: { isFull: true },
+  args: { fullSeatLabel: '満席 4 / 4' },
 };
 
 const errorMessage = 'フェーズの変更に失敗しました';

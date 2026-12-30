@@ -5,10 +5,13 @@ import { isNil } from 'ramda';
 
 import {
   countConfirmedParticipants,
-  isSessionFull,
+  getFullSeatLabel,
 } from '../../participantCount';
 import * as styles from '../styles';
-import { BasicInfoSection } from './BasicInfoSection';
+import {
+  BasicInfoSection,
+  type BasicInfoSectionHandle,
+} from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActionCard } from './SessionActionCard';
@@ -82,6 +85,8 @@ export const SessionDetailContent = ({
     ) => ({ ...current, sessionName, maxParticipantCount, isBeginnerFriendly }),
   );
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const basicInfoRef = useRef<BasicInfoSectionHandle>(null);
+  const editCapacity = () => basicInfoRef.current?.editCapacity();
   const tocTitleId = useId();
   const isManager = userRole === 'manager';
   const prefix = `session-${session.gameSessionId}`;
@@ -108,6 +113,7 @@ export const SessionDetailContent = ({
     currentUserId,
     participantStatus,
     hasAvailabilitySubmission,
+    onEditCapacity: editCapacity,
   };
   return (
     <SessionDetailFrame
@@ -174,6 +180,7 @@ export const SessionDetailContent = ({
       }
     >
       <BasicInfoSection
+        ref={basicInfoRef}
         session={session}
         showEditButton={isManager}
         systems={systems}
@@ -191,7 +198,8 @@ export const SessionDetailContent = ({
           keeperUserId={session.keeper?.userId ?? null}
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}
-          isFull={isSessionFull(session)}
+          fullSeatLabel={getFullSeatLabel(session)}
+          onEditCapacity={editCapacity}
           remainingSeatCount={session.remainingSeatCount}
           canAssignPlayerSlots={canAssignPlayerSlots}
         />

@@ -74,7 +74,6 @@ export const BasicSection = ({
               id="name"
               label="シナリオ名"
               required
-              requiredText="必須"
               error={errors.name}
               errorId={nameErrorId}
             >
@@ -101,7 +100,6 @@ export const BasicSection = ({
             <FormField
               label="ゲームシステム"
               required
-              requiredText="必須"
               error={errors.scenarioSystemId}
               errorId={systemErrorId}
             >

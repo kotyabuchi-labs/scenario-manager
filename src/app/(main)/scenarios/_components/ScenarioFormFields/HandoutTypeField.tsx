@@ -34,13 +34,7 @@ export const HandoutTypeField = ({
   const errorId = useId();
 
   return (
-    <FormField
-      label={LABEL}
-      required
-      requiredText="必須"
-      error={error}
-      errorId={errorId}
-    >
+    <FormField label={LABEL} required error={error} errorId={errorId}>
       <RadioGroup
         aria-label={LABEL}
         aria-invalid={Boolean(error?.message)}
