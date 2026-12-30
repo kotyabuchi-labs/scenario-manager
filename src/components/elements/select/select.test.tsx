@@ -316,9 +316,7 @@ describe('Select', () => {
       });
     });
 
-    // Note: jsdom環境ではArk UIのscrollTo関数が未実装のためスキップ
-    // キーボード選択のテストはE2E（Playwright）で実施
-    it.skip('Enterキーで選択できる', async () => {
+    it('Enterキーで選択できる', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
 
@@ -332,9 +330,16 @@ describe('Select', () => {
       });
 
       await user.keyboard('{ArrowDown}');
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: 'りんご' })).toHaveAttribute(
+          'data-highlighted',
+        );
+      });
       await user.keyboard('{Enter}');
 
-      expect(onValueChange).toHaveBeenCalled();
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ value: ['apple'] }),
+      );
     });
 
     it('Escapeキーでドロップダウンを閉じる', async () => {

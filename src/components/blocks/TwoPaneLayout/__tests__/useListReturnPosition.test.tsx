@@ -112,7 +112,7 @@ describe('useListReturnPosition', () => {
     });
     runFrame();
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 240, behavior: 'auto' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 240, behavior: 'instant' });
     expect(document.activeElement).toBe(firstLink);
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
@@ -147,7 +147,7 @@ describe('useListReturnPosition', () => {
     rerender(view(true));
     runFrame();
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 240, behavior: 'auto' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 240, behavior: 'instant' });
     expect(document.activeElement).toBe(secondLink);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
   });

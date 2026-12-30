@@ -147,7 +147,7 @@ describe('ScenarioShell', () => {
 
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
       top: 240,
-      behavior: 'auto',
+      behavior: 'instant',
     });
   });
 });

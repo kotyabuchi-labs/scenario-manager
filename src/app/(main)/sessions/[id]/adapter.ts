@@ -638,36 +638,6 @@ export const updateSessionBasicInfo = async (
 };
 
 /**
- * セッションリンク一覧を取得する
- */
-export const getSessionLinks = async (
-  sessionId: string,
-): Promise<Result<SessionLink[]>> => {
-  try {
-    const supabase = await createDbClient();
-
-    const { data, error } = await supabase
-      .from('session_links')
-      .select('*')
-      .eq('session_id', sessionId);
-
-    if (error) {
-      logger.error`セッションリンク取得エラー: ${error.message}`;
-      return err(new Error(error.message));
-    }
-
-    const links = (data ?? []).map(
-      (l) => camelCaseKeys(toRecord(l)) as SessionLink,
-    );
-
-    return ok(links);
-  } catch (e) {
-    logger.error`getSessionLinks 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
-  }
-};
-
-/**
  * セッションリンクをUpsertする（linkId があれば更新、なければ挿入）
  */
 export const upsertSessionLink = async (
@@ -759,7 +729,6 @@ export const deleteSessionLink = async (
 
 /**
  * キャラクターシートURLを更新する
- * TODO: session_participants テーブルに character_sheet_url カラムが存在しない場合は要追加
  */
 export const updateCharacterSheetUrl = async (
   sessionId: string,

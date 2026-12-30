@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { withScenarioFavorites } from '../adapter';
+import {
+  getAllSystems,
+  getAllTags,
+  searchScenarios,
+  withScenarioFavorites,
+} from '../adapter';
 
 import { createDbClient } from '@/lib/supabase/server';
 
@@ -82,5 +87,78 @@ describe('withScenarioFavorites', () => {
       expect.any(Array),
       new Error('取得に失敗'),
     );
+  });
+});
+
+describe('searchScenarios', () => {
+  it('登録に無い名前だけで絞ったときは、DB に問い合わせず0件を返す', async () => {
+    expect(await searchScenarios({ hasUnmatched: true })).toEqual({
+      success: true,
+      data: { scenarios: [], totalCount: 0 },
+    });
+    expect(createDbClient).not.toHaveBeenCalled();
+  });
+
+  it('空白だけの条件を除いて問い合わせ、指定したページと全体の件数を返す', async () => {
+    const fetch = mockDbFetch(
+      Response.json([{ scenario_id: 'scenario-1' }], {
+        headers: { 'content-range': '20-20/41' },
+      }),
+    );
+
+    expect(
+      await searchScenarios(
+        { scenarioName: ' 霧 ', authorName: '  ', systemIds: [' '] },
+        'newest',
+        20,
+        20,
+      ),
+    ).toEqual({
+      success: true,
+      data: { scenarios: [{ scenarioId: 'scenario-1' }], totalCount: 41 },
+    });
+
+    const [url, request] = fetch.mock.calls[0] ?? [];
+    expect(JSON.parse(String(request?.body))).toEqual({ p_name: '霧' });
+    const { searchParams } = new URL(String(url));
+    expect(searchParams.get('offset')).toBe('20');
+    expect(searchParams.get('limit')).toBe('20');
+  });
+});
+
+describe('システムとタグの一覧', () => {
+  it.each([
+    {
+      load: getAllSystems,
+      table: 'scenario_systems',
+      row: { system_id: 'a', name: '名前' },
+      loaded: { systemId: 'a', name: '名前' },
+    },
+    {
+      load: getAllTags,
+      table: 'tags',
+      row: { tag_id: 'a', name: '名前' },
+      loaded: { tagId: 'a', name: '名前' },
+    },
+  ])('$table を名前の順に取得し、取得できなければ0件ではなく失敗を返す', async ({
+    load,
+    table,
+    row,
+    loaded,
+  }) => {
+    const fetch = mockDbFetch(Response.json([row]));
+
+    expect(await load()).toEqual({ success: true, data: [loaded] });
+    const { pathname, searchParams } = new URL(
+      String(fetch.mock.calls[0]?.[0]),
+    );
+    expect(pathname).toBe(`/rest/v1/${table}`);
+    expect(searchParams.get('order')).toBe('name.asc');
+
+    mockDbFetch(Response.json({ message: '取得に失敗' }, { status: 500 }));
+    expect(await load()).toEqual({
+      success: false,
+      error: new Error('取得に失敗'),
+    });
   });
 });
