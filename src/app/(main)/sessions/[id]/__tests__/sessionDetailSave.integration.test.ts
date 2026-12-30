@@ -15,9 +15,11 @@ import {
 import { loadSessionDetailView } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import { withScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import {
   basicInfoOf,
   DETAIL_ACTIONS,
+  noticesOf,
   sessionReader,
 } from '@/__tests__/helpers/sessionDetailIntegration';
 import { sessionRevalidationCalls } from '@/__tests__/helpers/sessionRevalidation';
@@ -30,6 +32,7 @@ import {
 
 import type { ActionFailure } from '@/lib/actionFailure';
 import type { Result } from '@/types/result';
+import type { SessionBasicInfoValues } from '../schema';
 
 const NAME = '卓';
 const STALE_MESSAGE =
@@ -363,6 +366,93 @@ describe.sequential('セッション詳細の保存', () => {
             }
           }
           completeIntegrationCheck(evidence, DETAIL_ACTIONS.info, 'validation');
+        },
+      );
+    },
+  );
+
+  test(
+    'シナリオを決める・変えるたびに、確定した参加者と申請中の人に通知が1件ずつでき、解除とほかの項目の保存ではできない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-detail-scenario-notice',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'keeper-only' }],
+        [
+          {
+            name: '狂気山脈',
+            sessions: [
+              {
+                session_name: NAME,
+                scenario_id: null,
+                participants: [
+                  KEEPER,
+                  PLAYER,
+                  participant('outsider', 'PLAYER', 'PENDING'),
+                ],
+              },
+            ],
+          },
+          { name: '沈む塔' },
+        ],
+        async (fixture, evidence) => {
+          const { read, as, sessionId } = sessionReader(fixture, NAME);
+          const scenarioIdOf = (name: string) => {
+            const found = [...fixture.search.nameById].find(
+              ([, scenarioName]) => scenarioName === name,
+            );
+            if (isNil(found)) throw new Error('シナリオを作っていません。');
+            return found[0];
+          };
+          const save = async (values: Partial<SessionBasicInfoValues>) => {
+            const { session } = await read();
+            expect(
+              await as('keeper-only', () =>
+                updateBasicInfoAction(sessionId, session.updated_at, {
+                  ...basicInfoOf(session),
+                  ...values,
+                }),
+              ),
+            ).toMatchObject({ success: true });
+          };
+          /** 受け手それぞれに、GM が操作した通知が count 件だけあり、GM 本人と、参加していない作成者には無いことを確かめる。 */
+          const expectNotices = async (count: number, scenario: string | null) => {
+            for (const user of ['confirmed-player', 'outsider'] as const) {
+              const notices = await noticesOf(fixture, NAME, user);
+              expect(notices, user).toHaveLength(count);
+              for (const notice of notices)
+                expect(notice).toMatchObject({
+                  type: 'SCENARIO_DECIDED',
+                  is_read: false,
+                  actor: {
+                    user_id: fixture.actors['keeper-only'].identity.appUserId,
+                  },
+                  session: {
+                    scenario: isNil(scenario) ? null : { name: scenario },
+                  },
+                });
+            }
+            for (const user of ['keeper-only', 'creator-only'] as const)
+              expect(await noticesOf(fixture, NAME, user), user).toEqual([]);
+          };
+
+          await save({ scenarioId: scenarioIdOf('狂気山脈') });
+          await expectNotices(1, '狂気山脈');
+          await save({ sessionDescription: '募集文だけを変えました。' });
+          await expectNotices(1, '狂気山脈');
+          await save({ scenarioId: scenarioIdOf('沈む塔') });
+          await expectNotices(2, '沈む塔');
+          await save({ scenarioId: null });
+          await expectNotices(2, null);
+          completeIntegrationCheck(evidence, DETAIL_ACTIONS.info, 'persist');
         },
       );
     },

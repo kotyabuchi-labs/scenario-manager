@@ -226,6 +226,11 @@ export const NotificationTypes = {
     label: '日程',
     category: 'session',
   },
+  SCENARIO_DECIDED: {
+    value: 'SCENARIO_DECIDED',
+    label: 'シナリオ',
+    category: 'session',
+  },
   SESSION_CANCELLED: {
     value: 'SESSION_CANCELLED',
     label: '中止',

@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CalendarBlank,
   CalendarCheck,
   CalendarX,
@@ -41,6 +42,8 @@ export const NotificationTypeIcon = ({ type }: NotificationTypeIconProps) => {
       return <CalendarBlank />;
     case 'DATE_CONFIRMED':
       return <CalendarCheck />;
+    case 'SCENARIO_DECIDED':
+      return <BookOpen />;
     case 'SESSION_CANCELLED':
       return <CalendarX />;
     case 'CHARACTER_SHEET_REQUESTED':
