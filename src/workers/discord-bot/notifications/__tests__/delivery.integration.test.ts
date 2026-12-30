@@ -270,6 +270,62 @@ describe.sequential('Discord の通知の送信', () => {
   );
 
   test(
+    '前日の知らせだけをオフにした人には、前日の DM を送らず、1時間前の DM は送る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'discord-dm-kind-opt-out',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'keeper-only' }],
+        async (fixture, evidence) => {
+          const startAt = fixture.session.timeBlock?.startAt;
+          if (isNil(startAt)) throw new Error('確定した日程がありません');
+          const start = Date.parse(startAt);
+          const dayBefore = new Date(start - 23 * HOUR_MS);
+          const hourBefore = new Date(start - HALF_HOUR_MS);
+          const { client, identity } = fixture.actors['keeper-only'];
+
+          await withBot(fixture, dayBefore, true, async (network, admin) => {
+            try {
+              const optedOut = await client
+                .from('notification_opt_outs')
+                .insert({
+                  user_id: identity.appUserId,
+                  channel: 'DISCORD_DM',
+                  kind: 'SESSION_DAY_BEFORE',
+                });
+              expect(optedOut.error).toBeNull();
+
+              await runScheduled(network.env, dayBefore);
+              expect(network.takeDelivered()).toEqual([PLAYER_DISCORD_ID]);
+
+              await runScheduled(network.env, hourBefore);
+              expect(network.takeDelivered().sort()).toEqual(
+                [KEEPER_DISCORD_ID, PLAYER_DISCORD_ID].sort(),
+              );
+            } finally {
+              const removed = await admin
+                .from('notification_opt_outs')
+                .delete()
+                .eq('user_id', identity.appUserId);
+              expect(removed.error).toBeNull();
+            }
+          });
+          completeIntegrationCheck(evidence, RUN, 'authorization');
+        },
+        { session: { scheduleConfirmed: true } },
+      );
+    },
+  );
+
+  test(
     '通知の対象と内容を決める情報を1つでも取得できないと、DM を送らない',
     {
       meta: {

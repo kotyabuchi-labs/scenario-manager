@@ -5,7 +5,7 @@ import { DevTools } from './_components/DevTools';
 import { InteractionModalityTracker } from './_components/InteractionModalityTracker';
 
 import { SystemMessage } from '@/components/blocks/SystemMessage';
-import { toneInitScript } from '@/components/blocks/ToneToggle';
+import { toneInitScript } from '@/components/blocks/TonePicker';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 

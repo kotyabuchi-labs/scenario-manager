@@ -115,7 +115,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c",
+    "target": "surface:db24f013b6d3bf2b4a64e2732ad4e7b69b88b59affc313ed1033213b82b8bad0",
     "classification": "support",
     "requirements": [
       {
@@ -147,31 +147,6 @@
         "aspect": "render",
         "layers": ["storybook"],
         "expectation": "1920pxのプロフィール設定Storyで「更新する」を押すと「プロフィールを更新しました」が出て、未保存の表示が消える。",
-        "basis": [
-          "src/app/(main)/profile/ProfilePage.stories.tsx",
-          ".storybook/tests/page-primary-actions.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "profile-1920",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
-    "target": "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxのプロフィール設定Storyで「ログアウト」を押すと、ボタンが送信中になる。",
         "basis": [
           "src/app/(main)/profile/ProfilePage.stories.tsx",
           ".storybook/tests/page-primary-actions.spec.ts"

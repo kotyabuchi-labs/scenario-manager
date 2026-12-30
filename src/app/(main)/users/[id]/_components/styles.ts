@@ -125,6 +125,10 @@ export const follow_errorIcon = css({
   fontSize: '2xl',
 });
 
+export const profile_settingsLinks = css({ display: 'grid', gap: '2' });
+
+export const profile_appSettingsLink = css({ lg: { display: 'none' } });
+
 export const profile_bio = css({
   color: 'text.body',
   fontSize: 'sm',

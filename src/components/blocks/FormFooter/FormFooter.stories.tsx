@@ -1,0 +1,39 @@
+import { fn } from 'storybook/test';
+
+import { FormFooter } from './FormFooter';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const meta = {
+  title: 'Blocks/FormFooter',
+  component: FormFooter,
+  args: {
+    formId: 'profile-form',
+    status: null,
+    isSaveBlocked: true,
+    isResetBlocked: true,
+    onReset: fn(),
+  },
+} satisfies Meta<typeof FormFooter>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { name: '既定' };
+
+export const Unsaved: Story = {
+  name: '未保存',
+  args: {
+    status: { tone: 'dirty', message: '未保存の変更があります' },
+    isSaveBlocked: false,
+    isResetBlocked: false,
+  },
+};
+
+export const Invalid: Story = {
+  name: '入力エラー',
+  args: {
+    status: { tone: 'error', message: '入力内容を直すと更新できます' },
+    isResetBlocked: false,
+  },
+};

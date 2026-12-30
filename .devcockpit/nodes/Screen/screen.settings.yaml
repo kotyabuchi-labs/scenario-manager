@@ -1,0 +1,12 @@
+id: screen.settings
+kind: Screen
+name: アプリ設定
+description: ログインユーザーが配色・Discord DM通知・チャンネル構成を設定し、アカウントを確認する。
+properties:
+  route: /settings
+  implementation:
+    - file: src/app/(main)/settings/page.tsx
+      confidence: 1
+      provenance: explicit
+  metadata:
+    status: implemented

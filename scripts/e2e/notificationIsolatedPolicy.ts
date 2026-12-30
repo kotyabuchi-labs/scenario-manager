@@ -29,10 +29,10 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
     variant: 'recipient',
     projects: ['chromium'],
   },
-  // プロフィール設定で切り替えた Discord DM通知が、開き直しても残る（profile.dm.persists）
-  'profile-dm-persists': { variant: 'recipient' },
+  // アプリ設定で切り替えた Discord DM通知が、開き直しても残る（settings.dm.persists）
+  'settings-dm-persists': { variant: 'recipient' },
   // 自分のログインだけを消すので、共有のログイン状態を使わずに確かめる（profile.account.logout）
-  'profile-logout': { variant: 'recipient' },
+  'settings-logout': { variant: 'recipient' },
   // ヘッダーのユーザーメニューは PC の幅だけで出す
   'header-logout': { variant: 'recipient', projects: ['chromium'] },
   // ユーザーIDを変えたあと、新しい URL で開き、古い URL は見つからない画面になる（users.url.renamed-not-found）

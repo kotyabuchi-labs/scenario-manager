@@ -115,12 +115,13 @@ export const BottomNav = () => {
   };
 
   const activeIndex = MAIN_NAV_ITEMS.findIndex((item) =>
-    isNavItemActive(item.href, pathname),
+    isNavItemActive(item, pathname),
   );
   const indicatorPosition = INDICATOR_POSITIONS[activeIndex];
 
-  const renderTab = ({ href, label, icon: Icon }: NavItem) => {
-    const active = isNavItemActive(href, pathname);
+  const renderTab = (item: NavItem) => {
+    const { href, label, icon: Icon } = item;
+    const active = isNavItemActive(item, pathname);
     // 縮んだ形では選んでいないタブを消し、選んでいるタブは押すと元の形に戻すボタンとして働く
     const hidden = isCollapsed && !active;
     const expands = isCollapsed && active;

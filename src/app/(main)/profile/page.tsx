@@ -1,8 +1,8 @@
 import { ProfileSettings } from './_components/ProfileSettings';
-import * as styles from './styles';
-import { getProfileViewModel } from './viewModel';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
+import { getOwnProfile } from '@/lib/ownProfile';
+import { settings_unregisteredTitle } from '@/styles/settingsPage';
 
 export const metadata = {
   title: 'プロフィール設定',
@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 export default async function ProfilePage() {
-  const profile = await getProfileViewModel();
+  const profile = await getOwnProfile();
 
   if (profile.status === 'guest') {
     return (
@@ -23,10 +23,10 @@ export default async function ProfilePage() {
 
   // 閉じられない登録のダイアログを共通の外枠が開き、登録を終えるとこのページを取り直す
   if (profile.status === 'unregistered') {
-    return <h1 className={styles.unregisteredTitle}>{metadata.title}</h1>;
+    return <h1 className={settings_unregisteredTitle}>{metadata.title}</h1>;
   }
 
-  const { user, account, channelTemplateCount } = profile;
+  const { user } = profile;
   return (
     <ProfileSettings
       avatar={user.image}
@@ -35,9 +35,6 @@ export default async function ProfilePage() {
         userName: user.userName,
         bio: user.bio ?? '',
       }}
-      discordDmEnabled={user.discordDmEnabled}
-      channelTemplateCount={channelTemplateCount}
-      account={account}
     />
   );
 }

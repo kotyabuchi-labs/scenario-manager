@@ -8,6 +8,7 @@ import { parseTimestamp } from '@/lib/dateTime';
 import type { RESTPostAPIChannelMessageJSONBody } from 'discord-api-types/v10';
 import type {
   AvailabilityRow,
+  DmKind,
   GuildRow,
   NotificationJob,
   ParticipantRow,
@@ -65,12 +66,18 @@ const isMember = ({ participant_type }: ParticipantRow) =>
   MEMBER_TYPES.includes(participant_type);
 
 /**
- * DM の宛先。DM 通知に同意している（設定がオンの）人だけを返す。
+ * DM の宛先。DM 通知に同意していて（設定がオンで）、その種類を受け取らないと決めていない人だけを返す。
  * Discord 連携やサーバーの /setup だけでは同意扱いにしない
  */
-const dmRecipientOf = (users: UserRow[], userId: string): string | null => {
+const dmRecipientOf = (
+  users: UserRow[],
+  userId: string,
+  dmKind: DmKind,
+): string | null => {
   const user = users.find((u) => u.user_id === userId);
   if (isNil(user) || !user.discord_dm_enabled) return null;
+  if (user.notification_opt_outs.some(({ kind }) => kind === dmKind))
+    return null;
   return user.discord_account_id;
 };
 
@@ -170,7 +177,11 @@ export const planUpcomingSessionNotifications = ({
 
     return confirmedParticipants(participants, session.game_session_id).flatMap(
       (member) => {
-        const discordUserId = dmRecipientOf(users, member.user_id);
+        const discordUserId = dmRecipientOf(
+          users,
+          member.user_id,
+          kind === 'hour' ? 'SESSION_HOUR_BEFORE' : 'SESSION_DAY_BEFORE',
+        );
         if (isNil(discordUserId)) return [];
         return [
           {
@@ -230,7 +241,11 @@ export const planScheduleReminders = ({
     ].join('\n');
     const submitReminders = missing.flatMap(
       ({ user_id }): NotificationJob[] => {
-        const discordUserId = dmRecipientOf(users, user_id);
+        const discordUserId = dmRecipientOf(
+          users,
+          user_id,
+          'SCHEDULE_NOT_SUBMITTED',
+        );
         if (isNil(discordUserId)) return [];
         return [
           {
@@ -251,7 +266,11 @@ export const planScheduleReminders = ({
     ].join('\n');
     const confirmReminders = session.manager_ids.flatMap(
       (managerId): NotificationJob[] => {
-        const discordUserId = dmRecipientOf(users, managerId);
+        const discordUserId = dmRecipientOf(
+          users,
+          managerId,
+          'DATE_NOT_CONFIRMED',
+        );
         if (isNil(discordUserId)) return [];
         return [
           {

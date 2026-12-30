@@ -38,6 +38,7 @@ export const FIXTURE_PARENT_REFERENCES = [
     table: 'discord_channel_templates',
     column: 'owner_user_id',
   },
+  { parent: 'users', table: 'notification_opt_outs', column: 'user_id' },
   { parent: 'users', table: 'user_follows', column: 'follower_id' },
   { parent: 'users', table: 'user_follows', column: 'followee_id' },
   { parent: 'users', table: 'notifications', column: 'recipient_id' },

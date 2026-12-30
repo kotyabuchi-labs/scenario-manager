@@ -2,8 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { updateDiscordDmPreference, updateProfile } from '../actions';
-import { getProfileViewModel } from '../viewModel';
+import { updateProfile } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -12,11 +11,13 @@ import {
   withUserRowRemoved,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { updateDiscordDmPreference } from '@/app/(main)/settings/actions';
 import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
 import {
   checkUserNameAvailability,
   registerUser,
 } from '@/components/blocks/SignupModal/actions';
+import { getOwnProfile } from '@/lib/ownProfile';
 
 import type { TestContext } from 'vitest';
 import type {
@@ -151,11 +152,7 @@ describe.sequential('プロフィールの更新', () => {
             await asUser(fixture, 'creator-only', () => updateProfile(input)),
           ).toEqual({ success: true, data: undefined });
 
-          const settings = await asUser(
-            fixture,
-            'creator-only',
-            getProfileViewModel,
-          );
+          const settings = await asUser(fixture, 'creator-only', getOwnProfile);
           expect(settings).toMatchObject({ status: 'registered', user: saved });
           expect(
             await asUser(fixture, 'creator-only', () => openUserPage(userId)),

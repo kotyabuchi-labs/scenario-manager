@@ -8,6 +8,7 @@ const PRIVATE_PATHS = [
   '/home',
   '/notifications',
   '/profile',
+  '/settings',
 ];
 
 /**

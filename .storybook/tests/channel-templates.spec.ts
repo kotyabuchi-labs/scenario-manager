@@ -5,13 +5,13 @@ import type { Locator, Page } from '@playwright/test';
 const desktop = { width: 1920, height: 1080 };
 const mobile = { width: 390, height: 844 };
 const templateId = '01KDHCOCTEMPLATE0000000000';
-const listPath = '/profile/channel-templates';
+const listPath = '/settings/channel-templates';
 
 const openStory = async (page: Page, name: string, size = desktop) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(size);
   await page.goto(
-    `/iframe.html?id=${encodeURIComponent(`pages-profile-チャンネル構成--${name}`)}&viewMode=story`,
+    `/iframe.html?id=${encodeURIComponent(`pages-settings-チャンネル構成--${name}`)}&viewMode=story`,
   );
   await expect(
     page.getByRole('heading', { name: 'チャンネル構成', level: 1 }),
@@ -91,7 +91,7 @@ test(
       [/^いつもの CoC 卓/, `${listPath}?template=${templateId}`],
       ['新しいテンプレートを作る', `${listPath}?from=blank`],
       ['標準を複製', `${listPath}?from=standard`],
-      ['設定に戻る', '/profile'],
+      ['アプリ設定に戻る', '/settings'],
     ] as const) {
       await expect(page.getByRole('link', { name })).toHaveAttribute(
         'href',
@@ -510,7 +510,7 @@ test(
 );
 
 test(
-  'プロフィール設定から、チャンネル構成の編集へ移れる',
+  'アプリ設定から、チャンネル構成の編集へ移れる',
   {
     tag: [
       '@case:storybook-channel-templates-entry',
@@ -521,7 +521,7 @@ test(
   async ({ page }) => {
     await page.setViewportSize(desktop);
     await page.goto(
-      `/iframe.html?id=${encodeURIComponent('pages-profile-設定--default')}&viewMode=story`,
+      `/iframe.html?id=${encodeURIComponent('pages-settings-アプリ設定--default')}&viewMode=story`,
     );
     await expect(
       page

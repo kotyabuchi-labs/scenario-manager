@@ -40,7 +40,7 @@ export const SideMenu = () => {
   };
 
   const renderNavLink = (item: NavItem) => {
-    const active = isNavItemActive(item.href, pathname);
+    const active = isNavItemActive(item, pathname);
     return (
       <Link
         key={item.href}

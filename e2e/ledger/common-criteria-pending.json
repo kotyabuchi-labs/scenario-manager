@@ -80,17 +80,6 @@
       "common.error.write-result",
       "common.error.zero-affected"
     ],
-    "action:src/app/(main)/profile/actions.ts#updateDiscordDmPreference": [
-      "common.error.action-reason",
-      "common.error.auth-distinction",
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.precondition-read",
-      "common.error.retry-duplicate",
-      "common.error.safe-response",
-      "common.error.write-result",
-      "common.error.zero-affected"
-    ],
     "action:src/app/(main)/profile/actions.ts#updateProfile": [
       "common.error.action-reason",
       "common.error.auth-distinction",
@@ -361,6 +350,17 @@
       "common.error.read-result",
       "common.error.safe-response",
       "common.error.visibility-unknown"
+    ],
+    "action:src/app/(main)/settings/actions.ts#updateDiscordDmPreference": [
+      "common.error.action-reason",
+      "common.error.auth-distinction",
+      "common.error.authorization-unknown",
+      "common.error.diagnostic-log",
+      "common.error.precondition-read",
+      "common.error.retry-duplicate",
+      "common.error.safe-response",
+      "common.error.write-result",
+      "common.error.zero-affected"
     ],
     "action:src/components/blocks/FeedbackModal/actions.ts#checkRateLimitAction": [
       "common.error.auth-distinction",
@@ -1160,15 +1160,6 @@
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
-    "surface:344248c2aa2ed985cc4d0ddd0e489d21408b79cbd8ca387ce82c55a05a417e18": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.optimistic-rollback",
-      "common.error.pending-submit",
-      "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
-      "common.error.unregistered-prompt"
-    ],
     "surface:3ca4ef9db1dfd616db28459ffd835a53be23833c21f246c2fda92931776ae7b2": [
       "common.error.announce",
       "common.error.input-preserve",
@@ -1513,14 +1504,6 @@
       "common.error.safe-message",
       "common.error.unregistered-prompt"
     ],
-    "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1": [
-      "common.error.announce",
-      "common.error.login-prompt",
-      "common.error.pending-submit",
-      "common.error.safe-message",
-      "common.error.unknown-outcome-ui",
-      "common.error.unregistered-prompt"
-    ],
     "surface:81b515b7f9626d6ccd88103279fd464066fdcc0f64c152d0310371ceb3d2082c": [
       "common.error.announce",
       "common.error.login-prompt",
@@ -1804,6 +1787,15 @@
       "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
+    "surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a": [
+      "common.error.announce",
+      "common.error.login-prompt",
+      "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
     "surface:abbb7b6816a960d0dd02ea0a1452aec1a8106532895f37b27926bd58691e4084": [
       "common.error.announce",
       "common.error.input-preserve",
@@ -1847,6 +1839,14 @@
       "common.error.announce",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
+      "common.error.pending-submit",
+      "common.error.safe-message",
+      "common.error.unknown-outcome-ui",
+      "common.error.unregistered-prompt"
+    ],
+    "surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb": [
+      "common.error.announce",
+      "common.error.login-prompt",
       "common.error.pending-submit",
       "common.error.safe-message",
       "common.error.unknown-outcome-ui",

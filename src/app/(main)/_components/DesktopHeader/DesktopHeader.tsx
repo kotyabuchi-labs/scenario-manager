@@ -8,7 +8,6 @@ import * as styles from './styles';
 import { UserMenu } from './UserMenu';
 
 import { NotificationBell } from '@/components/blocks/NotificationBell';
-import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
@@ -22,14 +21,15 @@ const SECTION_LABELS = new Map([
   ['recruitments', '募集'],
   ['feedback', 'フィードバック'],
   ['users', 'ユーザー'],
-  ['profile', '設定'],
+  ['profile', 'プロフィール設定'],
+  ['settings', 'アプリ設定'],
   ['about', 'サービスについて'],
   ['privacy', 'プライバシーポリシー'],
   ['terms', '利用規約'],
 ]);
 
 /**
- * PC のアプリヘッダー。左に区分名、右に配色の切り替え・区分の主な操作・ユーザー操作を置く。
+ * PC のアプリヘッダー。左に区分名、右に区分の主な操作・ユーザー操作を置く。
  */
 export const DesktopHeader = () => {
   const pathname = usePathname();
@@ -54,7 +54,6 @@ export const DesktopHeader = () => {
     <header className={styles.header}>
       {title ? <p className={styles.title}>{title}</p> : null}
       <div className={styles.actions}>
-        <ToneToggle />
         {isLoggedIn && (showSessionCreateButton || showRecruitmentButton) ? (
           <LinkButton href="/sessions/new" size="md" status="primary">
             <Plus size={16} aria-hidden="true" />

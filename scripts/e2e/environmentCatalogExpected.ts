@@ -40,6 +40,7 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // 2026-12-27: 20261227110000 で、invite_to_session が招待を届けない主催者を manager_ids で決めるようにした。
 // 2026-12-28: 20261228100000_use_timestamptz.sql で、時差を持たない日時の32列と create_session_transaction の引数・戻り値を timestamptz に変え、UTC に直していた関数5件の本文を now() にそろえた。
 // 2026-12-28: 20261228110000・120000 で、PC 番号の表（session_player_slots）と読める人を決める is_session_master・保存する save_session_player_slots・番号を空けるトリガー、チャンネル構成のテンプレートの表（discord_channel_templates）と件数・更新日時のトリガーを追加した。
+// 2026-12-31: 20261231010000 で、アプリの外へ届く通知のうち本人が受け取らないと決めた種類の表（notification_opt_outs）と、届け先（notification_channel）・種類（notification_opt_out_kind）の enum を追加した。
 // ローカル実行結果から自動bootstrap/更新は行わず、migrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
@@ -56,6 +57,7 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"name":"feedbacks","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":false,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":true,"insert":false,"select":false,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
 {"name":"game_schedule_time_blocks","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
 {"name":"game_sessions","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":false,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":false,"insert":false,"select":false,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
+{"name":"notification_opt_outs","forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":false,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false}},"rlsEnabled":true},
 {"name":"notifications","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":false,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
 {"name":"scenario_systems","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
 {"name":"scenario_tags","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":false,"insert":false,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"authenticated":{"delete":false,"insert":true,"select":true,"update":false,"trigger":false,"truncate":false,"references":false},"service_role":{"select":true,"insert":true,"update":true,"delete":true,"truncate":true,"references":true,"trigger":true}}},
@@ -76,6 +78,8 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"name":"feedback_priority","labels":["LOW","MEDIUM","HIGH","CRITICAL"]},
 {"name":"feedback_status","labels":["NEW","TRIAGED","PLANNED","IN_PROGRESS","DONE","WONT_FIX","DUPLICATE"]},
 {"name":"handout_type","labels":["NONE","PUBLIC","SECRET"]},
+{"name":"notification_channel","labels":["DISCORD_DM"]},
+{"name":"notification_opt_out_kind","labels":["SESSION_DAY_BEFORE","SESSION_HOUR_BEFORE","SCHEDULE_NOT_SUBMITTED","DATE_NOT_CONFIRMED"]},
 {"name":"notification_type","labels":["SESSION_INVITED","APPLICATION_RECEIVED","APPLICATION_APPROVED","APPLICATION_REJECTED","PARTICIPANT_ADDED","PARTICIPANT_WITHDRAWN","PARTICIPANT_REMOVED","KEEPER_REPLACED","SCHEDULE_REQUESTED_ON_APPROVAL","SCHEDULE_REQUESTED_ON_RESCHEDULE","DATE_CONFIRMED","SCENARIO_DECIDED","SESSION_CANCELLED","CHARACTER_SHEET_REQUESTED","FEEDBACK_STATUS_CHANGED","FEEDBACK_COMMENT"]},
 {"name":"participant_status","labels":["PENDING","CONFIRMED","WITHDRAWN"]},
 {"name":"participant_type","labels":["KEEPER","PLAYER","SPECTATOR"]},
@@ -306,7 +310,11 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"name":"followee_id","type":"character varying(26)","table":"user_follows","default":null,"notNull":true,"identity":"","generated":""},
 {"name":"follower_id","type":"character varying(26)","table":"user_follows","default":null,"notNull":true,"identity":"","generated":""},
 {"name":"creator_removed_at","type":"timestamp with time zone","table":"game_sessions","default":null,"notNull":false,"identity":"","generated":""},
-{"name":"manager_ids","type":"text[]","table":"game_sessions","default":"'{}'::text[]","notNull":true,"identity":"","generated":""}
+{"name":"manager_ids","type":"text[]","table":"game_sessions","default":"'{}'::text[]","notNull":true,"identity":"","generated":""},
+{"name":"channel","type":"notification_channel","table":"notification_opt_outs","default":null,"notNull":true,"identity":"","generated":""},
+{"name":"created_at","type":"timestamp with time zone","table":"notification_opt_outs","default":"now()","notNull":true,"identity":"","generated":""},
+{"name":"kind","type":"notification_opt_out_kind","table":"notification_opt_outs","default":null,"notNull":true,"identity":"","generated":""},
+{"name":"user_id","type":"character varying(26)","table":"notification_opt_outs","default":null,"notNull":true,"identity":"","generated":""}
 ],
 "constraints": [
 {"type":"c","table":"discord_channel_templates","validated":true,"definition":"CHECK (((jsonb_typeof(channels) = 'array'::text) AND (octet_length((channels)::text) <= 20000)))"},
@@ -411,6 +419,8 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"type":"c","table":"feedbacks","validated":true,"definition":"CHECK ((app_version ~ '^[0-9a-f]{40}$'::text))"},
 {"type":"c","table":"notifications","validated":true,"definition":"CHECK (((organizer_message IS NULL) OR ((type = ANY (ARRAY['APPLICATION_REJECTED'::notification_type, 'PARTICIPANT_REMOVED'::notification_type, 'SCHEDULE_REQUESTED_ON_RESCHEDULE'::notification_type])) AND ((char_length(organizer_message) >= 1) AND (char_length(organizer_message) <= 200)))))"},
 {"name":"game_sessions_organizer_id_fkey","type":"f","table":"game_sessions","validated":true,"definition":"FOREIGN KEY (organizer_id) REFERENCES users(user_id)"},
+{"name":"notification_opt_outs_user_id_fkey","type":"f","table":"notification_opt_outs","validated":true,"definition":"FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE"},
+{"type":"p","table":"notification_opt_outs","validated":true,"definition":"PRIMARY KEY (user_id, channel, kind)"},
 {"type":"c","table":"user_follows","validated":true,"definition":"CHECK (((follower_id)::text <> (followee_id)::text))"},
 {"name":"user_follows_followee_id_fkey","type":"f","table":"user_follows","validated":true,"definition":"FOREIGN KEY (followee_id) REFERENCES users(user_id) ON DELETE CASCADE"},
 {"name":"user_follows_follower_id_fkey","type":"f","table":"user_follows","validated":true,"definition":"FOREIGN KEY (follower_id) REFERENCES users(user_id) ON DELETE CASCADE"},
@@ -436,6 +446,9 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"game_sessions","name":"game_sessions_select_anon","command":"SELECT","permissive":"PERMISSIVE","roles":["anon"],"using":"((visibility = 'PUBLIC'::session_visibility) OR ((visibility = 'LINK_ONLY'::session_visibility) AND (session_phase <> 'COMPLETED'::session_phase) AND ((game_session_id)::text = ( SELECT requested_session_id() AS requested_session_id))))","withCheck":null},
 {"table":"game_sessions","name":"game_sessions_select_authenticated","command":"SELECT","permissive":"PERMISSIVE","roles":["authenticated"],"using":"((visibility = 'PUBLIC'::session_visibility) OR (created_by_id = ( SELECT current_app_user_id() AS current_app_user_id)) OR ((keeper_id)::text = ( SELECT current_app_user_id() AS current_app_user_id)) OR ((game_session_id)::text IN ( SELECT current_user_session_ids() AS current_user_session_ids)) OR ((visibility = 'FOLLOWERS_ONLY'::session_visibility) AND ((organizer_id)::text IN ( SELECT uf.followee_id\n   FROM user_follows uf\n  WHERE ((uf.follower_id)::text = ( SELECT current_app_user_id() AS current_app_user_id))))) OR ((visibility = 'LINK_ONLY'::session_visibility) AND (session_phase <> 'COMPLETED'::session_phase) AND ((game_session_id)::text = ( SELECT requested_session_id() AS requested_session_id))))","withCheck":null},
 {"table":"game_sessions","name":"game_sessions_update","command":"UPDATE","permissive":"PERMISSIVE","roles":["authenticated"],"using":"(( SELECT current_app_user_id() AS current_app_user_id) = ANY (manager_ids))","withCheck":"(( SELECT current_app_user_id() AS current_app_user_id) = ANY (manager_ids))"},
+{"name":"notification_opt_outs_delete","roles":["authenticated"],"table":"notification_opt_outs","using":"((user_id)::text = ( SELECT current_app_user_id() AS current_app_user_id))","command":"DELETE","withCheck":null,"permissive":"PERMISSIVE"},
+{"name":"notification_opt_outs_insert","roles":["authenticated"],"table":"notification_opt_outs","using":null,"command":"INSERT","withCheck":"((user_id)::text = ( SELECT current_app_user_id() AS current_app_user_id))","permissive":"PERMISSIVE"},
+{"name":"notification_opt_outs_select","roles":["authenticated"],"table":"notification_opt_outs","using":"((user_id)::text = ( SELECT current_app_user_id() AS current_app_user_id))","command":"SELECT","withCheck":null,"permissive":"PERMISSIVE"},
 {"table":"notifications","name":"notifications_select","command":"SELECT","permissive":"PERMISSIVE","roles":["authenticated"],"using":"(recipient_id = ( SELECT current_app_user_id() AS current_app_user_id))","withCheck":null},
 {"table":"notifications","name":"notifications_update","command":"UPDATE","permissive":"PERMISSIVE","roles":["authenticated"],"using":"(recipient_id = ( SELECT current_app_user_id() AS current_app_user_id))","withCheck":"(recipient_id = ( SELECT current_app_user_id() AS current_app_user_id))"},
 {"table":"scenario_systems","name":"scenario_systems_select","command":"SELECT","permissive":"PERMISSIVE","roles":["anon","authenticated"],"using":"true","withCheck":null},

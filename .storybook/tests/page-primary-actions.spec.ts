@@ -60,7 +60,7 @@ test(
 );
 
 test(
-  'プロフィールを編集して取り消し、更新し、ログアウトする',
+  'プロフィールを編集して取り消し、更新する',
   {
     tag: [
       '@case:storybook-profile-form-actions',
@@ -94,16 +94,6 @@ test(
       ).toBeVisible();
       await expect(page.getByText('未保存の変更があります')).toBeHidden();
       await expect(nickname).toHaveValue('あかねTRPG');
-    });
-
-    await test.step('ログアウトを押すと処理中の表示になる', async () => {
-      const logout = page
-        .getByRole('region', { name: 'アカウント' })
-        .getByRole('button', { name: /ログアウト/ });
-      await pauseMockActions(page);
-      // 送信中は名前に読み込み中の表示が加わるため、部分一致で探す。
-      await logout.click();
-      await expect(logout).toHaveAttribute('aria-disabled', 'true');
     });
   },
 );

@@ -13,7 +13,13 @@ test.describe('ログインが必要な画面の認証案内', () => {
       'guest-profile-login-prompt',
     ],
     [
-      '/profile/channel-templates',
+      '/settings',
+      'アプリ設定',
+      'アプリ設定を開くにはログインが必要です',
+      'guest-settings-login-prompt',
+    ],
+    [
+      '/settings/channel-templates',
       'チャンネル構成',
       'チャンネル構成を編集するにはログインが必要です',
       'guest-channel-templates-login-prompt',
