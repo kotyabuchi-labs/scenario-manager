@@ -127,6 +127,11 @@ export const DateConfirmed: Story = {
   args: { notification: notificationExamples.dateConfirmed },
 };
 
+export const ScenarioDecided: Story = {
+  name: 'シナリオが決まった',
+  args: { notification: notificationExamples.scenarioDecided },
+};
+
 export const SessionCancelled: Story = {
   name: '中止になった',
   args: { notification: notificationExamples.sessionCancelled },

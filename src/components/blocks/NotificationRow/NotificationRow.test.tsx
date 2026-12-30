@@ -24,6 +24,7 @@ const {
   ScheduleRequestedOnReschedule,
   ScheduleRequestedOnRescheduleWithoutMessage,
   DateConfirmed,
+  ScenarioDecided,
   SessionCancelled,
   SessionInvited,
   CharacterSheetRequested,
@@ -247,6 +248,22 @@ describe('通知の行の文言', () => {
         title: '「廃線ラストトレイン卓」の日程が決まりました',
         detail: '12月19日（土） 19:00〜22:00',
       });
+    },
+  );
+
+  it(
+    'シナリオが決まった通知は、2行目にシナリオ名を出し、押すとセッションの詳細に移る',
+    { meta: { criteria: ['notifications.display.scenario-decided'] } },
+    () => {
+      render(<ScenarioDecided />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」のシナリオが決まりました',
+        detail: '狂気山脈',
+      });
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/sessions/session-deepsea',
+      );
     },
   );
 

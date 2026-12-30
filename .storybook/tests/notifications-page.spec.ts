@@ -39,7 +39,7 @@ for (const { variant, viewport } of devices) {
           main.getByRole('heading', { level: 1, name: '通知', exact: true }),
         ).toBeVisible();
         await expect(
-          main.getByText('未読 21件', { exact: true }),
+          main.getByText('未読 22件', { exact: true }),
         ).toBeVisible();
         // 種類は、PC では左の列、スマホでは一覧の上のチェックボックスで選ぶ
         const categoryPanel = main.getByRole('heading', {
