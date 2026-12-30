@@ -228,7 +228,7 @@ export const LoadFailed: Story = {
   name: '読み込み失敗',
   render: () => (
     <ErrorPage
-      error={new Error('データの取得に失敗しました')}
+      error={new Error('システムとタグの一覧を取得できませんでした')}
       retry={() => {}}
     />
   ),

@@ -65,7 +65,7 @@ test(
       await expect(confirm).toBeEnabled();
       await confirm.click();
       await expect(actions.getByRole('alert')).toHaveText(
-        `日程を確定できませんでした。保存に失敗しました（${attempt}回目）`,
+        `日程を確定できませんでした。日程を保存できませんでした（${attempt}回目）`,
       );
       await expectSelectedBlocks(expectedBlocks);
       await expect(

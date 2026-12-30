@@ -141,7 +141,10 @@ describe('/setup', () => {
     saveMock.mockResolvedValue(err(new Error('db down')));
     const response = await routeInteraction(buildSetupInteraction(), env);
     expect(response).toMatchObject({
-      data: { content: expect.stringContaining('失敗') },
+      data: {
+        content:
+          'サーバーの設定を保存できませんでした。時間をおいてもう一度お試しください。',
+      },
     });
   });
 });

@@ -31,7 +31,7 @@ const VALUES: ScenarioUpdateInput = {
 };
 const CAUSE = new Error('connection terminated');
 const DB_ERROR = err(CAUSE);
-const FAILED = err({ message: 'シナリオの更新に失敗しました' });
+const FAILED = err({ message: 'シナリオを更新できませんでした' });
 
 describe('updateScenarioAction', () => {
   beforeEach(() => {

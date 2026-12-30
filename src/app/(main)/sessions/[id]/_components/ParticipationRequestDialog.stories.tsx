@@ -72,7 +72,7 @@ export const Closed: Story = {
   args: { open: false },
 };
 
-const errorMessage = '参加申請に失敗しました。';
+const errorMessage = '参加を申請できませんでした。';
 
 export const SubmitFailed: Story = {
   name: '送信失敗',

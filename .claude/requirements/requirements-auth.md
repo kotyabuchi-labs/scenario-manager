@@ -298,8 +298,12 @@
   statement: 未ログインの人がDiscord認証をキャンセルすると、未ログインのまま認証を始めた画面に戻り、エラーは表示されない
 - id: auth.login.failure
   kind: behavior
-  status: active
+  status: retired
   statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインに失敗しました。もう一度お試しください。」と表示され、もう一度ログインを始められる
+- id: auth.login.failed
+  kind: behavior
+  status: active
+  statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインできませんでした。もう一度お試しください。」と表示され、もう一度ログインを始められる
 - id: auth.signup.lookup-failure
   kind: behavior
   status: active

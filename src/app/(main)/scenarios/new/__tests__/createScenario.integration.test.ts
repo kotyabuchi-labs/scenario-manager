@@ -110,7 +110,7 @@ const callCreateScenario = (
 
 const SAVE_FAILED = {
   success: false,
-  error: { message: 'シナリオの作成に失敗しました' },
+  error: { message: 'シナリオを登録できませんでした' },
 };
 const LIMIT_REACHED = {
   success: false,

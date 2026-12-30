@@ -140,7 +140,7 @@ describe('createScenarioAction', () => {
       const logError = vi.spyOn(getAppLogger(['app', 'scenarios']), 'error');
       const dbError = err(new Error('duplicate key value'));
       const withUrl = { ...VALUES, distributeUrl: 'https://booth.pm/items/1' };
-      const failed = err({ message: 'シナリオの作成に失敗しました' });
+      const failed = err({ message: 'シナリオを登録できませんでした' });
 
       vi.mocked(adapter.createScenario).mockResolvedValueOnce(dbError);
       expect(await createScenarioAction(VALUES)).toStrictEqual(failed);

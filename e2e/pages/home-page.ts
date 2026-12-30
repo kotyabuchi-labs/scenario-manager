@@ -35,7 +35,7 @@ export class HomePage extends BasePage {
       .getByRole('link', { name: 'シナリオを探す' });
     this.todoRegion = page.getByRole('region', { name: '返事・提出待ち' });
     this.activityRegion = page.getByRole('region', {
-      name: '最近のアクティビティ',
+      name: '最近の動き',
     });
   }
 

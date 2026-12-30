@@ -1063,14 +1063,14 @@ describe('題名と、開けなかったとき', () => {
 
   it(
     'どのデータの取得に失敗しても、取得できなかったことと再試行のボタンを表示する',
-    { meta: { criteria: ['users.page.load-error'] } },
+    { meta: { criteria: ['users.page.load-failed'] } },
     () =>
       forEachCase(
         ['user', 'history', 'plays', 'recruitments', 'reviews'] as const,
         async (failing) => {
           await openPage({ failing });
           expect(
-            screen.getByText('公開プロフィールの取得に失敗しました'),
+            screen.getByText('公開プロフィールを取得できませんでした'),
           ).toBeVisible();
           expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
           expect(

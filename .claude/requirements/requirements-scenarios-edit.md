@@ -195,20 +195,32 @@
   statement: 名前・ゲームシステム・配布URLを変えていなければ、同じ名前か同じ配布URLのシナリオが既にほかにあっても、ほかの項目の編集を保存できる
 - id: scenarios.edit.error.save-failed
   kind: behavior
-  status: active
+  status: retired
   statement: DB の失敗で保存できなかったとき、入力を保ったまま「シナリオの更新に失敗しました」と表示され、もう一度「保存する」を押せる
-- id: scenarios.edit.error.upload-failed
+- id: scenarios.edit.error.save-failed-named
   kind: behavior
   status: active
+  statement: DB の失敗で保存できなかったとき、入力を保ったまま「シナリオを更新できませんでした」と表示され、もう一度「保存する」を押せる
+- id: scenarios.edit.error.upload-failed
+  kind: behavior
+  status: retired
   statement: 表紙の画像のアップロードに失敗したとき、入力を保ったまま「画像のアップロードに失敗しました」と表示され、保存されない
+- id: scenarios.edit.error.upload-failed-named
+  kind: behavior
+  status: active
+  statement: サムネイル画像のアップロードに失敗したとき、入力を保ったまま「サムネイル画像をアップロードできませんでした」と表示され、保存されない
 - id: scenarios.edit.error.not-found
   kind: behavior
   status: active
   statement: 存在しないシナリオの ID で編集の画面を開くと、ページが見つからないことを示す画面が表示される
 - id: scenarios.edit.error.load-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 編集の画面を開くときにシナリオ・ゲームシステム・タグのどれかを読み込めないと、「シナリオの編集に必要な情報の取得に失敗しました」と「再試行」のボタンが表示される
+- id: scenarios.edit.error.load-failed-named
+  kind: behavior
+  status: active
+  statement: 編集の画面を開くときにシナリオ・ゲームシステム・タグのどれかを読み込めないと、「シナリオの編集に必要な情報を取得できませんでした」と「再試行」のボタンが表示される
 ```
 
 ## 8. 非機能要件

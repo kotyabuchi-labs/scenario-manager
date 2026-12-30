@@ -95,7 +95,7 @@ test.describe('ホームダッシュボード', () => {
   );
 
   test(
-    'アクティビティをタブで絞り込める',
+    '最近の動きをタブで絞り込める',
     {
       tag: [
         '@case:redesign-home-sections',

@@ -1,3 +1,8 @@
+import {
+  SCENARIO_CREATE_FAILED_MESSAGE,
+  SCENARIO_UPDATE_FAILED_MESSAGE,
+} from '../../saveFailedMessages';
+
 /** フォームの文言。登録と編集で違うものだけを並べる。 */
 export type ScenarioFormTexts = {
   title: string;
@@ -24,7 +29,7 @@ export const CREATE_FORM_TEXTS: ScenarioFormTexts = {
   blocked: '登録できません。',
   termsLead: '登録すると、',
   success: 'シナリオを登録しました',
-  loginExpired: 'シナリオを登録できませんでした',
+  loginExpired: SCENARIO_CREATE_FAILED_MESSAGE,
   unknownOutcome:
     '結果を確認できませんでした。シナリオの一覧を開いて、登録されているか確かめてください',
 };
@@ -38,7 +43,7 @@ export const EDIT_FORM_TEXTS: ScenarioFormTexts = {
   blocked: '保存できません。',
   termsLead: '保存すると、',
   success: 'シナリオを更新しました',
-  loginExpired: 'シナリオを更新できませんでした',
+  loginExpired: SCENARIO_UPDATE_FAILED_MESSAGE,
   unknownOutcome:
     '結果を確認できませんでした。シナリオの詳細を開いて、直した内容になっているか確かめてください',
 };

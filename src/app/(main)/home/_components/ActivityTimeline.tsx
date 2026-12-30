@@ -58,7 +58,7 @@ const activityConfig: Record<
   },
 };
 
-/** 新着順のアクティビティを、選んだタブごとに最大5件表示する。 */
+/** 新着順の動きを、選んだタブごとに最大5件表示する。 */
 const getActivityTabs = (activities: ActivityItem[]) =>
   ACTIVITY_TABS.map(({ value, label, emptyLabel }) => {
     const items = (
@@ -113,17 +113,17 @@ export const ActivityTimeline = ({ activities }: ActivityTimelineProps) => {
   return (
     <BrowsePanel aria-labelledby={headingId}>
       <div className={styles.activity_content}>
-        <BrowsePanelHeader id={headingId} title="最近のアクティビティ" />
+        <BrowsePanelHeader id={headingId} title="最近の動き" />
         {activities ? (
           <Tabs
             variant="segmented"
             selectionShadow="none"
             defaultValue="all"
-            listLabel="アクティビティの絞り込み"
+            listLabel="動きの絞り込み"
             items={getActivityTabs(activities)}
           />
         ) : (
-          <SectionLoadError subject="アクティビティ" />
+          <SectionLoadError subject="最近の動き" />
         )}
       </div>
     </BrowsePanel>

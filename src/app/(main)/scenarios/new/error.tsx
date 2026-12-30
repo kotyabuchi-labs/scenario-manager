@@ -11,7 +11,7 @@ export default function ErrorPage({
 }) {
   return (
     <RouteError
-      message="ゲームシステムとタグの取得に失敗しました"
+      message="システムとタグの一覧を取得できませんでした"
       onRetry={retry}
     />
   );

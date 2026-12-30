@@ -124,7 +124,7 @@ describe('POST /api/upload', () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({
-      error: '画像のアップロードに失敗しました',
+      error: 'サムネイル画像をアップロードできませんでした',
     });
   });
 

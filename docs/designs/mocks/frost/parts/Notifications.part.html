@@ -174,7 +174,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const accent = this.props.accent ?? '#26593b';
-    // 種類ごとの見た目（ホームの「最近のアクティビティ」と同じアイコンと地の色）
+    // 種類ごとの見た目（ホームの「最近の動き」と同じアイコンと地の色）
     const types = {
       APPLICATION_RECEIVED: { kind: '参加申請', cat: 'session', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', bg: '#dbe6ee', href: 'Applications.dc.html' },
       APPLICATION_APPROVED: { kind: '参加申請', cat: 'session', icon: 'M5 12.5 10 17 19 7', bg: '#d9eadf', href: 'SessionsDetail.dc.html' },

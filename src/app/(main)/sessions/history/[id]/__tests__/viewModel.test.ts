@@ -289,7 +289,7 @@ describe('過去のセッションの詳細', () => {
   );
 
   it('シナリオのレビュー集計に失敗した場合は取得元のエラーを返す', async () => {
-    const error = new Error('レビューの取得に失敗しました');
+    const error = new Error('レビューを取得できませんでした');
     vi.mocked(getScenarioReviewStats).mockResolvedValue(err(error));
 
     await expect(loadEndedSessionView(id)).resolves.toEqual(err(error));

@@ -72,7 +72,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "通知の読み出しに失敗したときの画面をPCとスマホで表示し、「通知の取得に失敗しました」と再試行のボタンを出す。",
+        "expectation": "通知の読み出しに失敗したときの画面をPCとスマホで表示し、「通知を取得できませんでした」と再試行のボタンを出す。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",

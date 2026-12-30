@@ -210,10 +210,12 @@ describe('過去のセッションからのレビュー', () => {
 
   it(
     '自分のレビューを読み込めないときは、そう知らせて入力欄を出さず、ほかの内容は出す',
-    { meta: { criteria: ['sessions.history.error.review-load'] } },
+    { meta: { criteria: ['sessions.history.error.review-load-failed'] } },
     () => {
       open(reviewUnavailable);
-      expect(section().getByText('読み込めませんでした')).toBeVisible();
+      expect(
+        section().getByText('レビューを読み込めませんでした'),
+      ).toBeVisible();
       expect(section().queryByRole('textbox')).toBeNull();
       expect(
         screen.getByRole('region', { name: 'いっしょに遊んだ人' }),

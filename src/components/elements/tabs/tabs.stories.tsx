@@ -54,7 +54,7 @@ export const Segmented: Story = {
   name: '等幅のセグメント',
   args: {
     variant: 'segmented',
-    listLabel: 'アクティビティの絞り込み',
+    listLabel: '動きの絞り込み',
     defaultValue: 'all',
     items: [
       { value: 'all', label: 'すべて', content: 'すべての活動' },

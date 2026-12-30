@@ -63,12 +63,12 @@ vi.mock('../recruitments/[id]/_components/RecruitmentDetailContent', () => ({
   RecruitmentDetailContent: () => <p>詳細の中身</p>,
 }));
 
-const expectLoadError = (name?: string) => {
+const expectLoadError = (
+  name?: string,
+  message = 'セッションを取得できませんでした',
+) => {
   expect(screen.queryByText(/ログインが必要|詳細の中身/), name).toBeNull();
-  expect(
-    screen.getByText('セッションの取得に失敗しました'),
-    name,
-  ).toBeInTheDocument();
+  expect(screen.getByText(message), name).toBeInTheDocument();
   expect(
     screen.getByRole('button', { name: '再試行' }),
     name,
@@ -82,7 +82,7 @@ describe('利用者を確認できないときのセッションの画面', () =
 
   it(
     'セッション一覧は、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['sessions.list.error.viewer-check'] } },
+    { meta: { criteria: ['sessions.list.error.viewer-check-failed'] } },
     async () => {
       await renderRoute(SessionsBrowseRoute, SessionsErrorPage);
 
@@ -92,7 +92,7 @@ describe('利用者を確認できないときのセッションの画面', () =
 
   it(
     '過去のセッションの一覧は、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['sessions.access.history-viewer-check-error'] } },
+    { meta: { criteria: ['sessions.access.history-viewer-check-failed'] } },
     async () => {
       await renderRoute(SessionHistoryRoute, SessionsErrorPage);
 
@@ -102,7 +102,7 @@ describe('利用者を確認できないときのセッションの画面', () =
 
   it(
     '詳細は、見つからない画面や未ログインの人向けの表示の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['sessions.access.viewer-check-error'] } },
+    { meta: { criteria: ['sessions.access.viewer-check-failed'] } },
     async () => {
       const routes = [
         {
@@ -110,12 +110,14 @@ describe('利用者を確認できないときのセッションの画面', () =
           session: preparationSession,
           load: () => SessionDetailRoute({ id }),
           ErrorPage: SessionsErrorPage,
+          message: 'セッションを取得できませんでした',
         },
         {
           name: '募集の詳細',
           session: preparationSession,
           load: () => RecruitmentDetailRoute({ id }),
           ErrorPage: RecruitmentsErrorPage,
+          message: '募集を取得できませんでした',
         },
         {
           name: '履歴の詳細',
@@ -123,16 +125,17 @@ describe('利用者を確認できないときのセッションの画面', () =
           load: () =>
             SessionHistoryDetailPage({ params: Promise.resolve({ id }) }),
           ErrorPage: SessionsErrorPage,
+          message: 'セッションを取得できませんでした',
         },
       ];
       // 公開なら未ログインの人向けの表示に、フォロワー限定なら見つからない画面になりうる
       const { PUBLIC, FOLLOWERS_ONLY } = SessionVisibilities;
       for (const { value: visibility, label } of [PUBLIC, FOLLOWERS_ONLY]) {
-        for (const { name, session, load, ErrorPage } of routes) {
+        for (const { name, session, load, ErrorPage, message } of routes) {
           getSessionDetail.mockResolvedValue(ok({ ...session, visibility }));
           await renderRoute(load, ErrorPage);
 
-          expectLoadError(`${name}（${label}）`);
+          expectLoadError(`${name}（${label}）`, message);
           cleanup();
         }
       }
@@ -141,7 +144,9 @@ describe('利用者を確認できないときのセッションの画面', () =
 
   it(
     '参加申請の管理は、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['sessions.participation.error.viewer-check'] } },
+    {
+      meta: { criteria: ['sessions.participation.error.viewer-check-failed'] },
+    },
     async () => {
       await renderRoute(
         () => ApplicationsPage({ params: Promise.resolve({ id }) }),
@@ -154,7 +159,7 @@ describe('利用者を確認できないときのセッションの画面', () =
 
   it(
     'スケジュールの提出と日程の確定は、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['sessions.schedule.error.viewer-check'] } },
+    { meta: { criteria: ['sessions.schedule.error.viewer-check-failed'] } },
     async () => {
       for (const Page of [AvailabilityPage, ScheduleConfirmPage]) {
         await renderRoute(

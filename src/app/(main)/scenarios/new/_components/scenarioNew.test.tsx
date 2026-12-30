@@ -242,7 +242,7 @@ describe('読み込みの失敗', () => {
     'ゲームシステムかタグを読み込めないと、フォームの代わりに理由と「再試行」を出し、押すと読み込み直す',
     {
       meta: {
-        criteria: ['scenarios.new.error.load-failed'],
+        criteria: ['scenarios.new.error.load-failed-named'],
         commonEvidence: ['scenario-new-load-failed'],
       },
     },
@@ -263,7 +263,7 @@ describe('読み込みの失敗', () => {
 
           const alert = within(screen.getByRole('alert'));
           expect(
-            alert.getByText('ゲームシステムとタグの取得に失敗しました'),
+            alert.getByText('システムとタグの一覧を取得できませんでした'),
           ).toBeVisible();
           expect(screen.queryByText(/statement timeout/)).toBeNull();
           expect(screen.queryByRole('form')).toBeNull();
@@ -543,7 +543,7 @@ describe('登録の失敗', () => {
 
   it(
     '保存に失敗すると、入力を保ったまま知らせて、もう一度登録できる',
-    { meta: { criteria: ['scenarios.new.error.save-failed'] } },
+    { meta: { criteria: ['scenarios.new.error.save-failed-named'] } },
     () =>
       forEachCase(
         [
@@ -564,7 +564,7 @@ describe('登録の失敗', () => {
           await user.click(submit());
 
           expect(
-            await screen.findByText('シナリオの作成に失敗しました'),
+            await screen.findByText('シナリオを登録できませんでした'),
           ).toBeVisible();
           expect(screen.queryByText(/connection refused/)).toBeNull();
           expect(push).not.toHaveBeenCalled();
@@ -608,7 +608,7 @@ describe('登録の失敗', () => {
 
   it(
     '画像のアップロードに失敗すると、入力を保ったまま知らせ、登録しない',
-    { meta: { criteria: ['scenarios.new.error.upload-failed'] } },
+    { meta: { criteria: ['scenarios.new.error.upload-failed-named'] } },
     async () => {
       serveUploadRoute();
       put.mockRejectedValue(new Error('R2 is unavailable'));
@@ -618,7 +618,7 @@ describe('登録の失敗', () => {
       await user.click(submit());
 
       expect(
-        await screen.findByText('画像のアップロードに失敗しました'),
+        await screen.findByText('サムネイル画像をアップロードできませんでした'),
       ).toBeVisible();
       expect(put).toHaveBeenCalledOnce();
       expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
@@ -642,7 +642,7 @@ describe('登録の失敗', () => {
         err(new Error('statement timeout')),
       );
       await user.click(submit());
-      const failure = 'シナリオの作成に失敗しました';
+      const failure = 'シナリオを登録できませんでした';
       expect(await screen.findByText(failure)).toBeVisible();
 
       const retry = Promise.withResolvers<Result<{ scenarioId: string }>>();

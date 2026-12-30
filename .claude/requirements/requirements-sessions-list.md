@@ -599,8 +599,12 @@ PL（申請した卓の承認を待っている）:
   statement: カレンダーの日程を取得している間、「カレンダーを読み込み中」と読み上げられる仮の表示が出る
 - id: sessions.list.error.viewer-check
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン済みの利用者がセッション一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.list.error.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者がセッション一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 ```
 
 ## 8. 非機能要件

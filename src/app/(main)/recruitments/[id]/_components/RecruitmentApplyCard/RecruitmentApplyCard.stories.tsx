@@ -65,7 +65,7 @@ export const SubmitFailure: Story = {
   name: '送信失敗',
   args: {
     onApply: fn<RecruitmentApplyCardProps['onApply']>(async () =>
-      err({ message: '参加申請に失敗しました' }),
+      err({ message: '参加を申請できませんでした' }),
     ),
   },
   play: async ({ canvasElement }) => {
@@ -74,7 +74,7 @@ export const SubmitFailure: Story = {
       canvas.getByRole('button', { name: 'プレイヤーとして申請する' }),
     );
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      '参加申請に失敗しました',
+      '参加を申請できませんでした',
     );
   },
 };

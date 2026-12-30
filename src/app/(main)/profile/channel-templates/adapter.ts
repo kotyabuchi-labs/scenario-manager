@@ -52,7 +52,7 @@ export const getOwnChannelTemplates = async (
     return ok(data.map(toSavedTemplate));
   } catch (error) {
     logger.error`チャンネル構成のテンプレートの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('チャンネル構成のテンプレートの取得に失敗しました'));
+    return err(new Error('チャンネル構成のテンプレートを取得できませんでした'));
   }
 };
 
@@ -73,7 +73,7 @@ export const countOwnChannelTemplates = async (
   } catch (error) {
     logger.error`チャンネル構成のテンプレートの数の取得に失敗しました（userId: ${userId}）: ${error}`;
     return err(
-      new Error('チャンネル構成のテンプレートの数の取得に失敗しました'),
+      new Error('チャンネル構成のテンプレートの数を取得できませんでした'),
     );
   }
 };
@@ -96,7 +96,7 @@ export const getOwnChannelTemplate = async (
     return ok(isNil(data) ? null : toSavedTemplate(data));
   } catch (error) {
     logger.error`チャンネル構成のテンプレートの取得に失敗しました（templateId: ${templateId}）: ${error}`;
-    return err(new Error('チャンネル構成のテンプレートの取得に失敗しました'));
+    return err(new Error('チャンネル構成のテンプレートを取得できませんでした'));
   }
 };
 

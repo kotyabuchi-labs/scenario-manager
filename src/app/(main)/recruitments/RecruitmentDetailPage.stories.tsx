@@ -108,7 +108,7 @@ export const Failed: Story = {
   name: '取得失敗',
   render: () => (
     <ErrorPage
-      error={new Error('セッションの取得に失敗しました')}
+      error={new Error('募集を取得できませんでした')}
       retry={() => {}}
     />
   ),

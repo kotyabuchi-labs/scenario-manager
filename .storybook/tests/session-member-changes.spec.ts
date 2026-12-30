@@ -125,7 +125,7 @@ test(
       await open();
       await confirm.click();
       await expect(dialog.getByRole('alert')).toHaveText(
-        'フェーズの変更に失敗しました',
+        'セッションの状態を変更できませんでした',
       );
       // エラーの表示より少しあとに送信中が終わる。送信中は Esc で閉じない
       await expect(confirm).toBeEnabled();

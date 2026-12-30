@@ -161,7 +161,7 @@ export const CloseRecruitingFailed: Story = {
   name: '募集の締め切りに失敗',
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
-      err({ message: '募集の締め切りに失敗しました' }),
+      err({ message: 'セッションの状態を変更できませんでした' }),
     );
   },
 };
@@ -179,7 +179,7 @@ export const DeleteLinkFailed: Story = {
   name: 'リンクの削除に失敗',
   beforeEach: () => {
     mocked(deleteLinkAction).mockResolvedValueOnce(
-      err({ message: 'リンクの削除に失敗しました' }),
+      err({ message: 'リンクを削除できませんでした' }),
     );
   },
 };
@@ -189,7 +189,7 @@ export const CancelApplicationFailed: Story = {
   name: '申請の取り消しに失敗',
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
-      err({ message: '申請の取り消しに失敗しました' }),
+      err({ message: '参加申請を取り消せませんでした' }),
     );
   },
 };
@@ -257,7 +257,7 @@ export const ReopenRecruitingFailed: Story = {
   name: '募集の再開に失敗',
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
-      err({ message: 'フェーズの変更に失敗しました' }),
+      err({ message: 'セッションの状態を変更できませんでした' }),
     );
   },
 };
@@ -328,7 +328,7 @@ export const Failed: Story = {
   name: '取得失敗',
   render: () => (
     <ErrorPage
-      error={new Error('セッションの取得に失敗しました')}
+      error={new Error('セッションを取得できませんでした')}
       retry={() => {}}
     />
   ),

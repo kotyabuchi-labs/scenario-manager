@@ -451,7 +451,7 @@ export const withdrawFromSessionAction = async (
   sessionId: string,
   data: WithdrawValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = '辞退処理に失敗しました';
+  const failureMessage = '辞退できませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -654,7 +654,7 @@ export const cancelApplicationAction = async (
   sessionId: string,
   _data: CancelApplicationValues,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '申請の取り消しに失敗しました';
+  const failureMessage = '参加申請を取り消せませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -688,7 +688,7 @@ export const cancelSessionAction = async (
   sessionId: string,
   data: CancelSessionValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = 'セッションの取り消しに失敗しました';
+  const failureMessage = 'セッションを取り消せませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -728,7 +728,7 @@ export const completeSessionAction = async (
   expectedUpdatedAt: string,
   data: CompleteSessionValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = 'セッションの完了処理に失敗しました';
+  const failureMessage = 'セッションを完了にできませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -783,7 +783,7 @@ export const updateSessionPhaseAction = async (
   phase: Database['public']['Enums']['session_phase'],
   expectedUpdatedAt: string,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = 'フェーズの変更に失敗しました';
+  const failureMessage = 'セッションの状態を変更できませんでした';
   try {
     // 認証チェック
     const viewer = await getCurrentUserId();

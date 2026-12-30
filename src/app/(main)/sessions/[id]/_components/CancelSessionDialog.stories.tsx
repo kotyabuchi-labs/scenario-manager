@@ -70,7 +70,7 @@ export const Failed: Story = {
   name: '失敗',
   beforeEach: () => {
     mocked(cancelSessionAction).mockResolvedValueOnce(
-      err({ message: 'セッションの取り消しに失敗しました' }),
+      err({ message: 'セッションを取り消せませんでした' }),
     );
   },
   play: async (context) => {
@@ -86,7 +86,7 @@ export const Failed: Story = {
       dialog.getByRole('button', { name: 'セッションを取り消す' }),
     );
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'セッションの取り消しに失敗しました',
+      'セッションを取り消せませんでした',
     );
   },
 };

@@ -721,8 +721,12 @@
   statement: 「参加者を追加」のダイアログで利用者の検索に失敗すると、検索欄の近くに「利用者を検索できませんでした」と再試行できる案内が表示される
 - id: sessions.participation.error.viewer-check
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.participation.error.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.participation.error.viewer-reason
   kind: behavior
   status: active

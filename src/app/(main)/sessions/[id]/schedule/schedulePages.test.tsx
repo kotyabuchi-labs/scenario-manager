@@ -255,7 +255,7 @@ describe('提出画面と確定画面の取得の失敗', () => {
           await openSchedulePage(page, { failing: [table] });
 
           expect(screen.getByRole('alert')).toHaveTextContent(
-            'セッションの取得に失敗しました',
+            'セッションを取得できませんでした',
           );
           expect(screen.getByRole('button', { name: '再試行' })).toBeEnabled();
           expect(submitForm() ?? confirmForm()).toBeNull();

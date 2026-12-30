@@ -55,7 +55,7 @@ export const Full: Story = {
   args: { fullSeatLabel: '満席 4 / 4' },
 };
 
-const errorMessage = 'フェーズの変更に失敗しました';
+const errorMessage = 'セッションの状態を変更できませんでした';
 
 export const Pending: Story = {
   name: '送信中',
