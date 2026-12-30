@@ -424,7 +424,10 @@ describe.sequential('セッション詳細の保存', () => {
             ).toMatchObject({ success: true });
           };
           /** 受け手それぞれに、GM が操作した通知が count 件だけあり、GM 本人と、参加していない作成者には無いことを確かめる。 */
-          const expectNotices = async (count: number, scenario: string | null) => {
+          const expectNotices = async (
+            count: number,
+            scenario: string | null,
+          ) => {
             for (const user of ['confirmed-player', 'outsider'] as const) {
               const notices = await noticesOf(fixture, NAME, user);
               expect(notices, user).toHaveLength(count);

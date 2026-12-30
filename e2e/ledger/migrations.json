@@ -2915,6 +2915,16 @@
           "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
         }
       ]
+    },
+    {
+      "base": "b5ac062d3be54974e1616e08a19ce434d07de892",
+      "policy": [
+        {
+          "deltaId": "87c0c5445c049485465b4c4d670205c79b0e5fdd79e2c71bac330e3bc717f3f9",
+          "reason": "基本情報の保存でシナリオを決めた・変えたときに、確定と参加待ちの参加者へ通知を1件ずつ作る約束を足した。確かめる観点は減らさず、新しい case session-detail-scenario-notice で、決めた・変えたときの宛先と、同じシナリオの保存・未定に戻したときに増えないことを確かめる。",
+          "reference": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts"
+        }
+      ]
     }
   ]
 }
