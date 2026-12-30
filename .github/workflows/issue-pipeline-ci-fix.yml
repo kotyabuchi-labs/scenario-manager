@@ -87,6 +87,8 @@ jobs:
         with:
           ref: ${{ env.BRANCH }}
           fetch-depth: 0
+          # Claude には Claude GitHub App の権限だけで push させる。checkout の認証が残ると GITHUB_TOKEN で push され、CI が動かない
+          persist-credentials: false
 
       - name: 失敗した commit のままか確かめる
         run: test "$(git rev-parse HEAD)" = "$HEAD_SHA"
