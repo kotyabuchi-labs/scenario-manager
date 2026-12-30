@@ -2920,6 +2920,21 @@
       "base": "b5ac062d3be54974e1616e08a19ce434d07de892",
       "policy": [
         {
+          "deltaId": "4ef8d59fc2abd78bc4ed082328db7f95f8b37a3bf59247d99ee21fa2023e74c3",
+          "reason": "シナリオ名・作者・タグ・システムを、かなとカナ、全角と半角、大文字と小文字を区別せずに探すようにしたため、契約の文と根拠に足した。確かめる観点は減らさず、新しい case scenario-search-normalized で表記の違う名前の検索と除外を確かめる。",
+          "reference": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts"
+        },
+        {
+          "deltaId": "a2ae215bd9f97b6673682d089695acd2f68518f4cbe6beea64108efe9e675511",
+          "reason": "シナリオ名・作者・タグ・システムを、かなとカナ、全角と半角、大文字と小文字を区別せずに探すようにしたため、契約の文と根拠に足した。確かめる観点は減らさず、新しい case scenario-search-normalized で表記の違う名前の検索と除外を確かめる。",
+          "reference": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts"
+        }
+      ]
+    },
+    {
+      "base": "3ea4e8892592e9855c21067ffbf6910e51815da1",
+      "policy": [
+        {
           "deltaId": "0364870e90dfe63fcf146bca4c3acf27ab2315c8489c6c86a48ce61778624fd9",
           "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.detail.sessions.none` で確かめる。",
           "reference": ".claude/requirements/requirements-scenarios-detail.md"

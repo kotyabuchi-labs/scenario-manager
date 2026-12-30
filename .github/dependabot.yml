@@ -1,0 +1,21 @@
+version: 2
+
+# ワークフローの外部の Action は、コミットの SHA で固定している（タグは後から別のコミットに付け替えられるため）。
+# 固定したままで更新が止まらないように、新しい版を週に1回、1つの PR にまとめて受け取る。
+# Dependabot は SHA と、横のコメントの版を一緒に書き換える。
+updates:
+  - package-ecosystem: github-actions
+    # '/' は .github/workflows を指す。ローカルの composite action は別に書かないと対象にならない
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: chore(ci)

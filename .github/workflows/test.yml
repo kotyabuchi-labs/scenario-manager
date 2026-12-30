@@ -38,7 +38,7 @@ jobs:
       shared_seed_mobile: ${{ steps.verify.outputs.shared_seed_mobile }}
     steps:
       - &checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
@@ -52,7 +52,7 @@ jobs:
         env:
           # 承認の配列を渡し、比較元と比べて増えた保留の集合の digest と照合する。
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -62,7 +62,7 @@ jobs:
           retention-days: 7
       - name: Upload safe planner failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-plan-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/plan/failure.json
@@ -143,12 +143,12 @@ jobs:
       - *checkout
       - *setup
       - &download-plan
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/plan
       - &setup-supabase
-        uses: supabase/setup-cli@v3
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: '2.75.0'
       - &verify-supabase
@@ -161,7 +161,7 @@ jobs:
         run: pnpm e2e:ci shard integration
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-integration-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -174,7 +174,7 @@ jobs:
           retention-days: 7
       - name: Upload safe integration failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-integration-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration/failure.json
@@ -202,7 +202,7 @@ jobs:
         run: pnpm e2e:ci shard integration-2
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-integration-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -215,7 +215,7 @@ jobs:
           retention-days: 7
       - name: Upload safe integration-2 failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-integration-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration-2/failure.json
@@ -240,7 +240,7 @@ jobs:
         run: pnpm e2e:ci shard integration-3
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-integration-3-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -253,7 +253,7 @@ jobs:
           retention-days: 7
       - name: Upload safe integration-3 failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-integration-3-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration-3/failure.json
@@ -280,7 +280,7 @@ jobs:
         run: pnpm e2e:ci shard isolated
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-isolated-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -293,7 +293,7 @@ jobs:
           retention-days: 7
       - name: Upload safe isolated failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-isolated-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/isolated/failure.json
@@ -319,7 +319,7 @@ jobs:
         run: pnpm e2e:ci shard isolated-2
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-isolated-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -332,7 +332,7 @@ jobs:
           retention-days: 7
       - name: Upload safe isolated-2 failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-isolated-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/isolated-2/failure.json
@@ -356,7 +356,7 @@ jobs:
         run: pnpm e2e:ci shard storybook
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-storybook-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -369,7 +369,7 @@ jobs:
           retention-days: 7
       - name: Upload safe storybook failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-storybook-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook/failure.json
@@ -393,7 +393,7 @@ jobs:
         run: pnpm e2e:ci shard storybook-2
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-storybook-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -406,7 +406,7 @@ jobs:
           retention-days: 7
       - name: Upload safe storybook-2 failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-storybook-2-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook-2/failure.json
@@ -432,7 +432,7 @@ jobs:
         run: pnpm e2e:ci shard shared-seed-desktop
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-shared-seed-desktop-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -445,7 +445,7 @@ jobs:
           retention-days: 7
       - name: Upload safe shared-seed-desktop failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-shared-seed-desktop-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/shared-seed-desktop/failure.json
@@ -471,7 +471,7 @@ jobs:
         run: pnpm e2e:ci shard shared-seed-mobile
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-shared-seed-mobile-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -484,7 +484,7 @@ jobs:
           retention-days: 7
       - name: Upload safe shared-seed-mobile failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-shared-seed-mobile-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/shared-seed-mobile/failure.json
@@ -504,52 +504,52 @@ jobs:
       - *checkout
       - *setup
       - if: needs.planner.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/plan
       - if: needs.e2e-integration.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-integration-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration
       - if: needs.e2e-integration-2.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-integration-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration-2
       - if: needs.e2e-integration-3.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-integration-3-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/integration-3
       - if: needs.e2e-isolated.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-isolated-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/isolated
       - if: needs.e2e-isolated-2.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-isolated-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/isolated-2
       - if: needs.e2e-storybook.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-storybook-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook
       - if: needs.e2e-storybook-2.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-storybook-2-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/storybook-2
       - if: needs.e2e-shared-seed-desktop.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-shared-seed-desktop-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/shared-seed-desktop
       - if: needs.e2e-shared-seed-mobile.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: e2e-shared-seed-mobile-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/shared-seed-mobile
@@ -571,7 +571,7 @@ jobs:
           CI_SHARED_SEED_MOBILE_RESULT: ${{ needs.e2e-shared-seed-mobile.result }}
           CI_FIXTURES_RESULT: ${{ needs.fixtures.result }}
           CI_QUALITY_RESULT: ${{ needs.quality.result }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-aggregate-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/aggregate/receipt.json
@@ -579,7 +579,7 @@ jobs:
           retention-days: 7
       - name: Upload safe aggregate failure
         if: ${{ always() && steps.verify.outputs.diagnostic_written == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-aggregate-failure-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ci/aggregate/failure.json
@@ -604,11 +604,11 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: .github/scripts
           persist-credentials: false
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           FULL_TEST_RESULT: ${{ needs.e2e-aggregate.result }}
         with:

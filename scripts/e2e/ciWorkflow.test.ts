@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ciShardIdSchema } from './ciPartitionSchema';
 import { QUALITY_CHECK_NAMES, unitShardChecks } from './qualityChecks';
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const workflow = readFileSync(
@@ -89,16 +89,46 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
   }
 });
 
-it('各ownerの成功証跡を同じバージョンのActionで転送する', () => {
+it('各ownerの成功証跡をgateに転送する', () => {
   const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
   const aggregate = jobs.find((job) => job.startsWith('e2e-aggregate:'));
   for (const id of ciShardIdSchema.options) {
     const job = jobs.find((block) => block.startsWith(`e2e-${id}:\n`));
-    expect(job).toContain(
-      `uses: actions/upload-artifact@v4\n        with:\n          name: e2e-${id}-`,
+    expect(job).toMatch(
+      new RegExp(
+        `uses: actions/upload-artifact@.+\n        with:\n          name: e2e-${id}-`,
+        'u',
+      ),
     );
-    expect(aggregate).toContain(
-      `uses: actions/download-artifact@v4\n        with:\n          name: e2e-${id}-`,
+    expect(aggregate).toMatch(
+      new RegExp(
+        `uses: actions/download-artifact@.+\n        with:\n          name: e2e-${id}-`,
+        'u',
+      ),
     );
   }
+});
+
+it('外部のActionは、版をコメントに書いたコミットのSHAで固定する', () => {
+  // タグやブランチの指定は、あとから別の中身に付け替えられる。更新はDependabotのPRで受け取る。
+  const files = ['.github/workflows', '.github/actions'].flatMap((directory) =>
+    readdirSync(join(process.cwd(), directory), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+      .filter((name) => /\.ya?ml$/u.test(name))
+      .map((name) => join(directory, name)),
+  );
+  const uses = files.flatMap((file) =>
+    readFileSync(join(process.cwd(), file), 'utf8')
+      .split('\n')
+      .filter((line) => /^\s*(?:- )?uses:\s/u.test(line))
+      .map((line) => `${file}: ${line.trim()}`),
+  );
+  const external = uses.filter((line) => !/uses: \.\//u.test(line));
+  expect(external).not.toEqual([]);
+  expect(
+    external.filter((line) => !/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/u.test(line)),
+    'タグは別の中身に付け替えられるので、コミットのSHAと「# v1.2.3」の形のコメントで指定してください。',
+  ).toEqual([]);
 });

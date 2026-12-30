@@ -72,7 +72,7 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
 }[] = [
   {
     file: 'scripts/e2e/ciWorkflow.test.ts',
-    reason: '.github/workflows/test.yml を読む。',
+    reason: '.github のワークフローとローカルの Action を読む。',
   },
   {
     file: 'scripts/e2e/criteria.test.ts',
