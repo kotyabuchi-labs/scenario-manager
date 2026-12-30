@@ -145,7 +145,9 @@ describe('SideMenu', () => {
 
     it.each([
       ['/users/@haruka', 'マイページ'],
-      ['/profile', '設定'],
+      ['/profile', 'マイページ'],
+      ['/settings', 'アプリ設定'],
+      ['/settings/channel-templates', 'アプリ設定'],
     ])('%s を開くと %s が現在地になる', (pathname, name) => {
       mockUseAuth.mockReturnValue(loggedInAuth);
       mockPathname.mockReturnValue(pathname);
@@ -167,10 +169,10 @@ describe('SideMenu', () => {
   });
 
   describe('未ログイン時', () => {
-    it('マイページ・設定を表示しない', () => {
+    it('マイページ・アプリ設定を表示しない', () => {
       render(<SideMenu />);
       expect(screen.queryByRole('link', { name: 'マイページ' })).toBeNull();
-      expect(screen.queryByRole('link', { name: '設定' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'アプリ設定' })).toBeNull();
     });
 
     it('ホームを開こうとするとログインを促す', async () => {
@@ -186,17 +188,24 @@ describe('SideMenu', () => {
 
   describe('ログイン時', () => {
     it(
-      '上の最後に本人の公開プロフィール、下の最後に設定を表示する',
-      { meta: { criteria: ['users.url.site-links#side-menu'] } },
+      '上の最後に本人の公開プロフィール、下の最後にアプリ設定を表示する',
+      {
+        meta: {
+          criteria: [
+            'users.url.site-links#side-menu',
+            'settings.entry.menus#side-menu',
+          ],
+        },
+      },
       () => {
         mockUseAuth.mockReturnValue(loggedInAuth);
         render(<SideMenu />);
         const nav = screen.getByRole('navigation', { name: 'メインメニュー' });
         const myPage = within(nav).getByRole('link', { name: 'マイページ' });
-        const settings = screen.getByRole('link', { name: '設定' });
+        const settings = screen.getByRole('link', { name: 'アプリ設定' });
         expect(myPage).toHaveAttribute('href', '/users/@haruka');
         expect(within(nav).getAllByRole('link').at(-1)).toBe(myPage);
-        expect(settings).toHaveAttribute('href', '/profile');
+        expect(settings).toHaveAttribute('href', '/settings');
         expect(screen.getAllByRole('link').at(-1)).toBe(settings);
         expect(screen.getAllByRole('link')).toHaveLength(8);
         expect(

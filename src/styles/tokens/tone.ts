@@ -13,7 +13,7 @@
  * - `accent`       : 主ボタン・選択中・チェック・スライダーの色。彩度倍率の影響は受けない
  *
  * `green` が既定のトーン。既定以外は `<html data-panda-theme="<名前>">` のときだけ切り替える
- * （`toneThemes`）。利用者はヘッダーの配色の切り替えで選ぶ。
+ * （`toneThemes`）。利用者はアプリ設定の「配色」で選ぶ。
  */
 type Lightness = { default: number; hover: number; active: number };
 
@@ -270,26 +270,25 @@ export const statusColorValues = Object.fromEntries(
 >;
 
 /**
- * 既定以外のトーン（PandaCSS の `themes` 用）
+ * すべてのトーン（PandaCSS の `themes` 用）
  *
  * semantic トークンは `var(--colors-mist-*)` / `var(--colors-accent-*)` / `var(--colors-shadow-*)` を参照しているため、
  * `<html data-panda-theme="<名前>">` で base の mist / accent / shadow を差し替えるだけで画面全体の色が切り替わる。
+ * 既定のトーンも含めるのは、別のトーンの画面の中に、その配色の見本（`TonePicker`）を置くため。
  */
 export const toneThemes = Object.fromEntries(
-  (Object.keys(TONES) as ToneName[])
-    .filter((name) => name !== DEFAULT_TONE)
-    .map((name) => [
-      name,
-      {
-        tokens: {
-          colors: {
-            mist: toTokens(buildMist(TONES[name])),
-            accent: toTokens(buildAccent(TONES[name].accent)),
-            shadow: toTokens(buildShadow(TONES[name])),
-          },
+  (Object.keys(TONES) as ToneName[]).map((name) => [
+    name,
+    {
+      tokens: {
+        colors: {
+          mist: toTokens(buildMist(TONES[name])),
+          accent: toTokens(buildAccent(TONES[name].accent)),
+          shadow: toTokens(buildShadow(TONES[name])),
         },
       },
-    ]),
+    },
+  ]),
 );
 
 export type { ToneName };

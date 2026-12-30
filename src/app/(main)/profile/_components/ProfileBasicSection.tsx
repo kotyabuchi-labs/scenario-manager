@@ -11,6 +11,7 @@ import {
   PROFILE_TEXT_MAX_LENGTH,
   USER_NAME_RULE,
 } from '@/lib/profileFields';
+import { settings_section, settings_sectionTitle } from '@/styles/settingsPage';
 
 import type { ProfileFormValues } from './schema';
 
@@ -32,11 +33,8 @@ export const ProfileBasicSection = ({
   const bioHasError = !isNil(errors.bio);
 
   return (
-    <section
-      className={styles.form_section}
-      aria-labelledby="profile-basic-title"
-    >
-      <h2 id="profile-basic-title" className={styles.section_title}>
+    <section className={settings_section} aria-labelledby="profile-basic-title">
+      <h2 id="profile-basic-title" className={settings_sectionTitle}>
         プロフィール
       </h2>
       <div className={styles.form_fields}>

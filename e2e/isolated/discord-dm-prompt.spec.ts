@@ -4,7 +4,7 @@ import { expect, notificationInboxTest as test } from '../fixtures/test';
 import { ISOLATED_BASE_URL } from '../isolatedRuntime';
 import { DiscordDmPromptDialog } from '../pages/discord-dm-prompt';
 import { NotificationBell } from '../pages/notification-bell';
-import { ProfilePage } from '../pages/profile-page';
+import { SettingsPage } from '../pages/settings-page';
 
 import type { BrowserContext } from '@playwright/test';
 
@@ -46,7 +46,7 @@ for (const { caseId, name, enabled } of ANSWERS) {
       if (isNil(authUserId)) throw new Error('操作者の Auth ID がありません。');
       const page = await context.newPage();
       const prompt = new DiscordDmPromptDialog(page);
-      const profile = new ProfilePage(page);
+      const settings = new SettingsPage(page);
       // ベルの取得は画面が動き始めてから走るので、終わっていれば確認も出そろっている
       const header = new NotificationBell(page);
 
@@ -76,10 +76,12 @@ for (const { caseId, name, enabled } of ANSWERS) {
         await expect(prompt.dialog).toBeHidden();
       });
 
-      await test.step('答えはプロフィール設定のスイッチに出る', async () => {
-        await header.loadSummary(() => profile.goto());
+      await test.step('答えはアプリ設定のスイッチに出る', async () => {
+        await header.loadSummary(() => settings.goto());
         await expect(prompt.dialog).toBeHidden();
-        await expect(profile.discordDmSwitch).toBeChecked({ checked: enabled });
+        await expect(settings.discordDmSwitch).toBeChecked({
+          checked: enabled,
+        });
       });
     },
   );
@@ -97,8 +99,8 @@ test(
     if (isNil(authUserId)) throw new Error('操作者の Auth ID がありません。');
     // ログアウトするタブは、確認が出る前に開いておく
     const otherTab = await context.newPage();
-    const profile = new ProfilePage(otherTab);
-    await new NotificationBell(otherTab).loadSummary(() => profile.goto());
+    const settings = new SettingsPage(otherTab);
+    await new NotificationBell(otherTab).loadSummary(() => settings.goto());
 
     await loginWithDiscord(context, authUserId);
     // ホームは未ログインでは開けず、ほかの画面は開いたままヘッダーだけが変わる

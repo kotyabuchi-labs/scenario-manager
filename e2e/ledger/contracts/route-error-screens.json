@@ -638,7 +638,7 @@
     "notApplicable": []
   },
   {
-    "target": "error:src/app/(main)/profile/channel-templates/error.tsx",
+    "target": "error:src/app/(main)/settings/channel-templates/error.tsx",
     "classification": "support",
     "requirements": [
       {
@@ -646,7 +646,7 @@
         "layers": ["storybook"],
         "expectation": "1920pxと390pxのStorybookでチャンネル構成の実エラー画面を表示すると、アラートに「チャンネル構成を取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
-          "src/app/(main)/profile/channel-templates/error.tsx",
+          "src/app/(main)/settings/channel-templates/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
           ".storybook/tests/route-error-screens.spec.ts"
         ],
@@ -671,7 +671,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:b942a3b5e7fff05ac8c6194c9aeb54218c6e510649bd918222c729f8bf229082",
+    "target": "surface:706d556a95573d9eb243b094338173e626e42230067727abb0c28dd44ca14c9c",
     "classification": "support",
     "requirements": [
       {
@@ -679,7 +679,74 @@
         "layers": ["storybook"],
         "expectation": "1920pxと390pxのStorybookでチャンネル構成のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
         "basis": [
-          "src/app/(main)/profile/channel-templates/error.tsx",
+          "src/app/(main)/settings/channel-templates/error.tsx",
+          "src/components/blocks/RouteError/RouteError.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "error:src/app/(main)/settings/error.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでアプリ設定の実エラー画面を表示すると、アラートに「アプリ設定を取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/settings/error.tsx",
+          "src/app/(main)/RouteErrorScreens.stories.tsx",
+          ".storybook/tests/route-error-screens.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2d695723dca03003d99d2c5ebc2226202bf8c1edeb5bb3088cd70d5d5d33fee0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxのStorybookでアプリ設定のエラー画面のアラート内にある「再試行」を押すと、Storyからこの画面に渡したretryが1回呼ばれる。",
+        "basis": [
+          "src/app/(main)/settings/error.tsx",
           "src/components/blocks/RouteError/RouteError.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
           ".storybook/tests/route-error-screens.spec.ts"

@@ -61,17 +61,17 @@
     ]
   },
   {
-    "target": "surface:31eaa17424a43889abb53b30840a9d7725fdb73c2b37bc132d35a1d8cb1c3a93",
+    "target": "surface:6fa4360a8908f347e09bca61205fc8a1c25f82d9c47ab213834c458c8fe3a73f",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/profile/_components/PolicyLinks.tsx"
+      "reference": "src/app/(main)/settings/_components/PolicyLinks.tsx"
     }
   },
   {
-    "target": "surface:6fc2100140aeb18088825af790b3bf591c0cffd317aa4d84bb2da9849d21e7f1",
+    "target": "surface:0ee72650cc94ad5b86ee673abb6aa824cc40949cfc04a8974f78aeaf9f2cae5f",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/profile/_components/PolicyLinks.tsx"
+      "reference": "src/app/(main)/settings/_components/PolicyLinks.tsx"
     }
   }
 ]

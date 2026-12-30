@@ -2,7 +2,7 @@ import {
   AuthRetryableFetchError,
   AuthSessionMissingError,
 } from '@supabase/supabase-js';
-import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +15,6 @@ import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { submitFromField } from '@/__tests__/helpers/submitFromField';
-import { logout } from '@/app/(auth)/logout/actions';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { getCurrentUser } from '@/db/currentUser';
@@ -34,11 +33,7 @@ vi.mock('@/context', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('@/db/currentUser');
-vi.mock('./actions', () => ({
-  updateProfile: vi.fn(),
-  updateDiscordDmPreference: vi.fn(),
-}));
-vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
+vi.mock('./actions', () => ({ updateProfile: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -64,7 +59,6 @@ const userRow: UserRow = {
 
 type OpenOptions = {
   isLoggedIn?: boolean;
-  metadata?: Record<string, unknown>;
   user?: Partial<UserRow>;
   /** 失敗させる問い合わせ（認証サーバーか、自分のプロフィールの取得） */
   failing?: 'auth' | 'profile';
@@ -72,7 +66,6 @@ type OpenOptions = {
 
 const openPage = async ({
   isLoggedIn = true,
-  metadata = {},
   user = {},
   failing,
 }: OpenOptions = {}) => {
@@ -86,7 +79,7 @@ const openPage = async ({
       getUser: async () =>
         isConfirmed
           ? {
-              data: { user: { id: 'auth-1', user_metadata: metadata } },
+              data: { user: { id: 'auth-1', user_metadata: {} } },
               error: null,
             }
           : { data: { user: null }, error: authFailure },
@@ -115,8 +108,6 @@ const userName = () => field(/^ユーザーID/);
 const bio = () => field(/^自己紹介/);
 const preview = () =>
   within(screen.getByRole('region', { name: 'プロフィール設定' }));
-const account = () =>
-  within(screen.getByRole('region', { name: 'アカウント' }));
 const save = () => screen.getByRole('button', { name: '更新する' });
 /** 更新の状態。role=status（<output>）なので、文言が変わると読み上げられる */
 const status = () => {
@@ -199,72 +190,6 @@ describe('プロフィール設定を開く', () => {
           .getAllByRole('textbox')
           .map(({ id }) => id),
       ).toEqual(['nickname', 'userName', 'bio']);
-    },
-  );
-});
-
-describe('アカウントの欄', () => {
-  it(
-    'ログイン方法・権限・登録日を表示し、Discord の表示名は分かるときだけ添える',
-    { meta: { criteria: ['profile.view.account'] } },
-    () =>
-      forEachCase(
-        [
-          [
-            { custom_claims: { global_name: 'あかね（Discord）' } },
-            'Discord（あかね（Discord））',
-          ],
-          [{}, 'Discord'],
-        ] as const,
-        async ([metadata, loginMethod]) => {
-          await openPage({ metadata });
-
-          const definitionOf = (term: string) =>
-            account()
-              .getAllByRole('definition')
-              .find(
-                (value) => value.previousElementSibling?.textContent === term,
-              )?.textContent;
-          expect(definitionOf('ログイン方法')).toBe(loginMethod);
-          expect(definitionOf('権限')).toBe('モデレーター');
-          expect(definitionOf('登録日')).toBe('2026年4月12日');
-        },
-      ),
-  );
-
-  it(
-    'ログアウトに失敗すると、プロフィール設定に留まって知らせ、もう一度押せる',
-    { meta: { criteria: ['profile.account.logout-failed'] } },
-    async () => {
-      vi.mocked(logout).mockResolvedValue(err(null));
-      const user = await openPage();
-      const button = account().getByRole('button', { name: 'ログアウト' });
-
-      await user.click(button);
-
-      expect(
-        await screen.findByText(
-          'ログアウトできませんでした。時間をおいてもう一度お試しください',
-        ),
-      ).toBeVisible();
-      expect(nickname()).toHaveValue('あかね');
-      const retry = Promise.withResolvers<never>();
-      vi.mocked(logout).mockReturnValue(retry.promise);
-      await user.click(button);
-      await waitFor(() =>
-        expect(
-          screen.queryByText(
-            'ログアウトできませんでした。時間をおいてもう一度お試しください',
-          ),
-        ).toBeNull(),
-      );
-      await act(async () => retry.reject(new Error('Failed to fetch')));
-      expect(
-        await screen.findByText(
-          'ログアウトできませんでした。時間をおいてもう一度お試しください',
-        ),
-      ).toBeVisible();
-      expect(logout).toHaveBeenCalledTimes(2);
     },
   );
 });
@@ -472,8 +397,8 @@ describe('更新', () => {
   );
 
   it(
-    '応答が返るまでは、書き換えも、更新・取り消し・ログアウトもできない',
-    { meta: { criteria: ['profile.update.pending'] } },
+    '応答が返るまでは、書き換えも、更新・取り消しもできない',
+    { meta: { criteria: ['profile.update.pending-locked'] } },
     async () => {
       const response =
         Promise.withResolvers<Awaited<ReturnType<typeof updateProfile>>>();
@@ -493,10 +418,8 @@ describe('更新', () => {
       }
       await user.click(save());
       await user.click(screen.getByRole('button', { name: '変更を取り消す' }));
-      await user.click(account().getByRole('button', { name: 'ログアウト' }));
       expect(updateProfile).toHaveBeenCalledOnce();
       expect(nickname()).toHaveValue('あかねTRPG');
-      expect(logout).not.toHaveBeenCalled();
 
       response.resolve(ok(undefined));
       await waitFor(() =>

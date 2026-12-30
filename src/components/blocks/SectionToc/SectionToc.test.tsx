@@ -340,6 +340,62 @@ describe('SectionToc', () => {
     );
   });
 
+  it('指定のスクロール領域の先頭では、後ろの区画が上側に入っていても最初の区画が現在地になる', () => {
+    vi.useFakeTimers();
+    const intersections = mockIntersections();
+    const viewportRef = createRef<HTMLDivElement>();
+    const computedStyle = document.createElement('div').style;
+    computedStyle.overflowY = 'auto';
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
+
+    render(
+      <>
+        <SectionToc
+          scrollViewportRef={viewportRef}
+          sections={[
+            { id: 'basic', label: '基本情報' },
+            { id: 'settings', label: '設定' },
+            { id: 'members', label: '参加者' },
+          ]}
+        />
+        <div ref={viewportRef}>
+          <section id="basic">基本情報の内容</section>
+          <section id="settings">設定の内容</section>
+          <section id="members">参加者の内容</section>
+        </div>
+      </>,
+    );
+    const viewport = viewportRef.current;
+    if (isNil(viewport)) throw new Error('スクロール領域がありません');
+    Object.defineProperties(viewport, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 800 },
+    });
+    const notify = intersections.mock.lastCall?.[0];
+    const settle = () => act(() => vi.runOnlyPendingTimers());
+    const currentLink = () =>
+      screen
+        .getAllByRole('link')
+        .find((link) => link.getAttribute('aria-current') === 'location');
+
+    notify?.([
+      { target: screen.getByText('基本情報の内容'), isIntersecting: true },
+      { target: screen.getByText('設定の内容'), isIntersecting: true },
+    ]);
+    settle();
+    expect(currentLink()).toHaveTextContent('基本情報');
+
+    viewport.scrollTop = 100;
+    fireEvent.scroll(viewport);
+    settle();
+    expect(currentLink()).toHaveTextContent('設定');
+
+    viewport.scrollTop = 0;
+    fireEvent.scroll(viewport);
+    settle();
+    expect(currentLink()).toHaveTextContent('基本情報');
+  });
+
   it('ペインの外では window で現在地を監視し、対象へスクロールする', () => {
     const intersections = mockIntersections();
     render(

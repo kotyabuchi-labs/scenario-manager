@@ -15,6 +15,8 @@ type NavItem = {
   href: Route<`/users/${string}`>;
   label: string;
   icon: typeof House;
+  /** この項目の現在地とみなす、配下ではない画面 */
+  relatedPath?: Route;
 };
 
 /** 主要な4画面。PC のサイドメニューとスマホの下のナビで共有する。 */
@@ -32,12 +34,12 @@ const FEEDBACK_ITEM: NavItem = {
 };
 
 const SETTINGS_ITEM: NavItem = {
-  href: '/profile',
-  label: '設定',
+  href: '/settings',
+  label: 'アプリ設定',
   icon: GearSix,
 };
 
-/** ログイン中のユーザーには公開プロフィールと設定へのリンクを加える。 */
+/** ログイン中のユーザーにはマイページとアプリ設定へのリンクを加える。 */
 export const getSideMenuItems = (userName: string | undefined) => {
   if (isNil(userName)) {
     return { main: MAIN_NAV_ITEMS, bottom: [FEEDBACK_ITEM] };
@@ -47,6 +49,7 @@ export const getSideMenuItems = (userName: string | undefined) => {
     href: `/users/@${userName}`,
     label: 'マイページ',
     icon: User,
+    relatedPath: '/profile',
   };
 
   return {
@@ -55,8 +58,13 @@ export const getSideMenuItems = (userName: string | undefined) => {
   };
 };
 
-/** パスがその項目自身か配下のルートなら現在地とみなす（`/scenarios-archive` は含めない）。 */
-export const isNavItemActive = (href: string, pathname: string) =>
-  pathname === href || pathname.startsWith(`${href}/`);
+/** パスがその項目自身か配下のルート、または関連する画面なら現在地とみなす（`/scenarios-archive` は含めない）。 */
+export const isNavItemActive = (
+  { href, relatedPath }: NavItem,
+  pathname: string,
+) =>
+  pathname === href ||
+  pathname.startsWith(`${href}/`) ||
+  pathname === relatedPath;
 
 export type { NavItem };

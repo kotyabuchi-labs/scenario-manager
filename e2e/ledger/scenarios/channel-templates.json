@@ -12,7 +12,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -46,12 +46,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "authorization",
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -85,12 +85,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "authorization",
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -126,7 +126,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "validation",
             "layer": "integration"
           }
@@ -163,7 +163,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "validation",
             "layer": "integration"
           }
@@ -194,7 +194,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "validation",
             "layer": "integration"
           }
@@ -225,7 +225,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -259,7 +259,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -290,12 +290,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
             "aspect": "persist",
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/profile/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
             "aspect": "persist",
             "layer": "integration"
           }

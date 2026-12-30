@@ -340,7 +340,7 @@ describe('プロフィールの面', () => {
   );
 
   it(
-    '「プロフィールを編集」は、本人が開いたときだけ、プロフィール設定へのリンクとして表示する',
+    '「プロフィールを編集」と「アプリ設定」は、本人が開いたときだけ、それぞれの設定へのリンクとして表示する',
     {
       meta: {
         criteria: [
@@ -356,6 +356,10 @@ describe('プロフィールの面', () => {
         'href',
         '/profile',
       );
+      expect(screen.getByRole('link', { name: 'アプリ設定' })).toHaveAttribute(
+        'href',
+        '/settings',
+      );
 
       await forEachCase([OTHER_ID, null], async (viewerId) => {
         await openPage({ viewerId });
@@ -363,6 +367,7 @@ describe('プロフィールの面', () => {
           screen.getByRole('heading', { level: 1, name: 'しおり' }),
         ).toBeVisible();
         expect(screen.queryByRole('link', { name })).toBeNull();
+        expect(screen.queryByRole('link', { name: 'アプリ設定' })).toBeNull();
       });
     },
   );

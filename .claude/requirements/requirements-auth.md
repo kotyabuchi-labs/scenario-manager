@@ -26,7 +26,7 @@
   statement: 未ログインの呼び出しでDM通知の設定を変更しようとしても拒否され、どの利用者の設定も回答日時も変わらない
   conditions:
     - id: settings
-      expectation: 設定の「通知」の変更を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
+      expectation: アプリ設定の「Discord DM通知」の変更を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
     - id: answer
       expectation: ログイン時の確認への回答を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
 - id: auth.access.dm-own-only
@@ -35,7 +35,7 @@
   statement: ログイン中の利用者が他人のDM通知の設定や回答日時を画面を通さずに変更しようとしても拒否され、他人の設定も回答日時も変わらない
   conditions:
     - id: settings
-      expectation: 設定の「通知」の変更に他人を指定しても、他人の設定も回答日時も変わらない
+      expectation: アプリ設定の「Discord DM通知」の変更に他人を指定しても、他人の設定も回答日時も変わらない
     - id: answer
       expectation: ログイン時の確認への回答に他人を指定しても、他人の設定も回答日時も変わらない
 - id: auth.access.guest-no-onboarding
@@ -55,7 +55,7 @@
 
 ### 範囲外
 
-- プロフィール登録の入力・検証・手順間の移動・登録完了時の表示とヘッダーへの反映、通知のスイッチの操作（[requirements-profile.md](requirements-profile.md)）
+- プロフィール登録の入力・検証・手順間の移動・登録完了時の表示とヘッダーへの反映（[requirements-profile.md](requirements-profile.md)）、通知のスイッチの操作（[requirements-settings.md](requirements-settings.md)）
 - 利用者の公開情報と最終ログインの表示（[requirements-users.md](requirements-users.md)）
 - 画面を開くときや操作のときに利用者を確認できない場合（ログインの切れ・未登録・障害）の扱い（[requirements-auth-viewer.md](requirements-auth-viewer.md)）
 - アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
@@ -69,7 +69,7 @@
    - 新規利用者はプロフィール設定を「基本情報 → 追加情報 → 通知」の3手順で進め、DMを受け取るか選ぶ。登録完了の表示で「はじめる」を押す。
    - 登録済みでDMの受け取りについて未回答の利用者は、DM通知の確認に答える。
    - 登録済みで回答済みの利用者は、そのままページを利用できる。
-3. DMを受け取るかどうかは後からプロフィール設定の「通知」で切り替えられる。
+3. DMを受け取るかどうかは後からアプリ設定の「Discord DM通知」で切り替えられる。
 
 ## 5. 機能要件
 
@@ -206,7 +206,7 @@
 - id: auth.dm.change-later
   kind: behavior
   status: active
-  statement: DM確認には、設定の「通知」で受け取るかどうかを後から変更できることが表示される
+  statement: DM確認には、アプリ設定の「Discord DM通知」で受け取るかどうかを後から変更できることが表示される
 - id: auth.dm.delivery-caveat
   kind: behavior
   status: retired
@@ -403,8 +403,8 @@
     - キャンセルを置かない: 別ウィンドウがほかのウィンドウの後ろに隠れると、元の画面からやめられない
 - id: auth.decision.unavailable-header
   status: accepted
-  decision: 利用者を確認できないときは、ヘッダーのログインのボタンの場所に知らせと再試行を出し、再試行では画面ごと読み直す。PC より狭い幅では、その間だけ配色の切り替えを出さない
-  reason: ログイン済みかもしれない人にログインや新規登録を案内しないため。画面の中身も利用者が分からないまま描かれているので、ヘッダーだけでなく全体を取り直す。狭い幅では知らせと配色の切り替えが並ばない
+  decision: 利用者を確認できないときは、ヘッダーのログインのボタンの場所に知らせと再試行を出し、再試行では画面ごと読み直す
+  reason: ログイン済みかもしれない人にログインや新規登録を案内しないため。画面の中身も利用者が分からないまま描かれているので、ヘッダーだけでなく全体を取り直す
   rejected:
     - ヘッダーだけを取り直す: 画面の中身のエラーが残り、もう一度再試行を押すことになる
 - id: auth.decision.removed-routes
@@ -461,7 +461,7 @@
     - 写せなかったときだけDiscordのURLを保存する: その間、アカウントIDを誰でも読める
 - id: auth.decision.dm-short-notice
   status: accepted
-  decision: DM確認では、届くお知らせを名前・対象・時刻の札で並べ、下の文は「受け取らなくても、すべての機能を使えます。設定の「通知」でいつでも変更できます。」だけにする（`auth.dm.delivery-caveat` をやめる）
+  decision: DM確認では、届くお知らせを名前・対象・時刻の札で並べ、下の文は「受け取らなくても、すべての機能を使えます。アプリ設定の「Discord DM通知」でいつでも変更できます。」だけにする（`auth.dm.delivery-caveat` をやめる）
   reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。受け取らなくても使えることは、同意を決めるための約束（`auth.decision.dm-explicit-opt-in`）なので残す
 ```
 

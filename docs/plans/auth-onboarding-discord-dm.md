@@ -38,7 +38,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 ## 先行して実装した範囲
 
-初回ログインの3手順目（DM通知の同意）と、プロフィール設定の「Discord DM通知」スイッチを、2026-12-23 に下の Batch から切り出して先に実装した。続けて、登録済みで未回答の人への確認のダイアログも切り出して実装した。各 Batch では、済んだものを作り直さず、残りだけを行う。
+初回ログインの3手順目（DM通知の同意）と、プロフィール設定の「Discord DM通知」スイッチを、2026-12-23 に下の Batch から切り出して先に実装した。続けて、登録済みで未回答の人への確認のダイアログも切り出して実装した。スイッチはそのあとアプリ設定（`/settings`）へ移した（[要件](../../.claude/requirements/requirements-settings.md)）。各 Batch では、済んだものを作り直さず、残りだけを行う。
 
 | Batch | 済んだこと | 残り |
 |---|---|---|
@@ -88,7 +88,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | 本人取得・公開画面のアダプタ | Batch 6〜11、17〜18。各既存contract・caseを保持。公開プロフィール、セッション履歴・集計、参加者、フィードバック、通知、ホーム |
 | SignupModalユーザーID使用可否・フォーム・登録Action | Batch 12〜14、25〜28。合法値のblur、通信失敗・応答競合・重複、三手順の選択と完了・フォーカス |
 | 共通レイアウトの既存DM確認 | Batch 21〜22、28。公開前の認証、OAuth成功後の状態、回答、同時回答・別人の保存拒否、A11y |
-| /profile表示・Switchと設定Action | Batch 11、23〜24。取得失敗/未登録を同じURLで表示、即保存・再表示、失敗と下書き保持 |
+| /profile表示・Switchと設定Action（Switchは/settingsへ移設済み） | Batch 11、23〜24。取得失敗/未登録を同じURLで表示、即保存・再表示、失敗と下書き保持 |
 | Botの送信入口 | Batch 16、29〜30。実DB integrationで本人identity照合・最新同意・本文POST・リクエスト予算。 |
 
 新規 `auth-onboarding` fixture は anonymous、認証だけの未登録（Auth UUIDにアプリ行なし、Discord identityあり）、既存未回答、回答済み（オン・オフ）、別の登録済み利用者を別UUIDで用意する。既存actorのroleを活用し、必要な差分をfixtureの状態で表現する。実際のDB・Server Action・アクセス権の保証はintegration。ログイン成功のOAuth境界はcallbackのunit/routeテストでコード交換の成否と目印のCookieの発行を確かめ、その後のUIは本物の専用DBユーザー・認証Cookie＋テストが入れる同じ形の目印のCookieを用いるisolatedで確かめる。実Discordを要求するテストは任意の手動検証のみ。

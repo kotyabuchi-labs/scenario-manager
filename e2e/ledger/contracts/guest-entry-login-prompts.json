@@ -246,7 +246,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:7d8cfcef9a2080939d4ca3e8ceee53f94e57ec6ee7f59a1cc2cf95c2d0f042b4",
+    "target": "surface:204193701ff86543f903eeaf422f4f159d6253eabea32d7f0cc23e697f5fde73",
     "classification": "support",
     "requirements": [
       {
@@ -255,7 +255,7 @@
         "expectation": "未ログインで「チャンネル構成」を直接開くと画面固有の案内が表示され、元のURLが保たれる。案内を閉じて画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
         "basis": [
           "e2e/redirect.spec.ts",
-          "src/app/(main)/profile/channel-templates/page.tsx"
+          "src/app/(main)/settings/channel-templates/page.tsx"
         ],
         "executions": [
           {
@@ -288,7 +288,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:11c9c45390268b82aa33fff247f916a9f0037e52bb14a83125116c2b36925d47",
+    "target": "surface:11c27e0cc62cf33dd2c2edcfc74121ed5c39922be46d8b471773ac8fa6b0ef07",
     "classification": "support",
     "requirements": [
       {
@@ -297,7 +297,7 @@
         "expectation": "未ログインで「チャンネル構成」の案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
         "basis": [
           "e2e/redirect.spec.ts",
-          "src/app/(main)/profile/channel-templates/page.tsx"
+          "src/app/(main)/settings/channel-templates/page.tsx"
         ],
         "executions": [
           {
@@ -330,7 +330,7 @@
     "notApplicable": []
   },
   {
-    "target": "page:src/app/(main)/profile/channel-templates/page.tsx",
+    "target": "page:src/app/(main)/settings/channel-templates/page.tsx",
     "classification": "support",
     "requirements": [
       {
@@ -339,7 +339,7 @@
         "expectation": "未ログインでチャンネル構成の画面を直接開くと、元のURLのまま、チャンネル構成を編集するにはログインが必要と案内する。",
         "basis": [
           "e2e/redirect.spec.ts",
-          "src/app/(main)/profile/channel-templates/page.tsx"
+          "src/app/(main)/settings/channel-templates/page.tsx"
         ],
         "executions": [
           {
@@ -365,6 +365,135 @@
                 "actor": "anonymous"
               }
             ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0fcf841f2eb7ce410057d66eb141b43b875cae92614bd63c2313a894eaed357e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「アプリ設定」を直接開くと画面固有の案内が表示され、元のURLが保たれる。案内を閉じて画面内の「ログイン / 新規登録」を押すと、同じURLのまま同じ案内を開き直せる。",
+        "basis": ["e2e/redirect.spec.ts", "src/app/(main)/settings/page.tsx"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:860e6b59591077d9a1e7048544006fc50de352625a2c22c5ebe66be1a84cca69",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで「アプリ設定」の案内を閉じ、画面内の「トップへ戻る」を押すと、サイトのトップURLへ移る。",
+        "basis": ["e2e/redirect.spec.ts", "src/app/(main)/settings/page.tsx"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "page:src/app/(main)/settings/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser", "storybook"],
+        "expectation": "未ログインでアプリ設定を直接開くと、元のURLのまま、アプリ設定を開くにはログインが必要と案内する。 幅390pxのStoryでは、目次を出さず、題名の下に配色・Discord DM通知・チャンネル構成・アカウントの順で欄が1列に並び、横にはみ出さない。",
+        "basis": [
+          "e2e/redirect.spec.ts",
+          "src/app/(main)/settings/page.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
           }
         ]
       }

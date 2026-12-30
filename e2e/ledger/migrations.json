@@ -3610,6 +3610,586 @@
           "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
         }
       ]
+    },
+    {
+      "base": "960109fdff9acacd75da4ae87856aa5f88010873",
+      "policy": [
+        {
+          "deltaId": "04a2efb942417f756f51bebc4b619ec38efe1a8ac2051d10a1690ac90fa18da3",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3193d229250340646df890e4ff24a42e418bba052399a3d32b37b13feb68530a"
+        },
+        {
+          "deltaId": "0825c17a7d069a16882c41ec94d2f58bf241cf4fa25557496df543506db8d656",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-own-only"
+        },
+        {
+          "deltaId": "089a4cbfc7e723ac0bd3153d0889198fd41b1fe18c726a6cdb63b54711499253",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:0ee9525fa05772f651cf14dabcab0bdac93d2d0a17752128b4b8dee6c440a96a"
+        },
+        {
+          "deltaId": "0b8cb08c8e3e6751b27d75859f4e18fc00a8443edb5391eaa01d52b3ad3e47de",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-not-found"
+        },
+        {
+          "deltaId": "0d019aca241438717272d54bafd256b241273a93b7cde5a123bc637d18193d07",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.saved-notice に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "0df90301a713d9090e6a820445c6d5ae9f270981cfa2e2dead8dd472ac28c96a",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、シナリオの名前を settings-logout に変えた。case は減らしていない",
+          "reference": "e2e/ledger/scenarios/logout.json"
+        },
+        {
+          "deltaId": "0ee2ed74bdc6e6811a5ccabbbd2078218611ca2b75792399e66b0a3a5e61202e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:a8a777aaedaec4dfca9049869282dc460ccd2edb1ce5c62eabceebaa38c23f10"
+        },
+        {
+          "deltaId": "10bbce913be1d8d46276671b86170d7d7b02d6d638c108757802827ff31fa966",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "1558b0726698939548407fa4007013d6a8ff49abfdf5041b36848791cd1ea12d",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:7757341d0d2a621b2e2b1cf8540840bea96c2faa8b0b107ca011ce6b40530724"
+        },
+        {
+          "deltaId": "15a467a3e54f3226d609f0898002a08f8873d350f877e16f85c65028e7974ee3",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json#surface:706d556a95573d9eb243b094338173e626e42230067727abb0c28dd44ca14c9c"
+        },
+        {
+          "deltaId": "19f47f443d5a1b80b292f718b8c837bcc571052ed8dfe7edd78461206f36323b",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:63d9391626f54e054e13a64a24b6f578465ddb58804083f9a18e2a91a20dde96"
+        },
+        {
+          "deltaId": "1b03610d81d53473bbb11d6bd5fc923a2ea9e53f4b2c16f9c78baa0ea02bc00a",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/terms.json#storybook-terms-page"
+        },
+        {
+          "deltaId": "22166caa6471d938968edb255b79ed0423ebbc48fde6ead2954b0980c6cd2b3f",
+          "reason": "「ログアウト」をプロフィール設定からアプリ設定へ移したので、操作の ID と、確かめる Story が変わった。押すと送信中になる確認は同じ",
+          "reference": "e2e/ledger/contracts/app-settings-stories.json#surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb"
+        },
+        {
+          "deltaId": "25754b463614a69b7650f0984641e0aaaa509135ef5cfae02d8e8b3db3ccc81a",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:ce7db6ebeb44a665473561acb602b18dda09e1f64cb923b044bf2a09bb41e83f"
+        },
+        {
+          "deltaId": "25b3fd08510cb3e5dafebaab3f4ae62a7bc1335ddedcfa5c4152e672e190e28a",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "2686869f8f0ce4a6fc2ccdd8d1c39e20e4426cf16e9a6b8133938c0b38df29ae",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/route-loading-stories.json#storybook-route-loading-forms"
+        },
+        {
+          "deltaId": "27f6cd05264a8a315fc7ed7a584b57b8fe1b3f8f5efbf3bb957fccfb3d7c868f",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json#surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a"
+        },
+        {
+          "deltaId": "285a91b0174818494f83489a0ec96ace083a04f0e7c896e8c16ceb176360ea9e",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json#storybook-user-detail-layout-desktop"
+        },
+        {
+          "deltaId": "29d7762daeca21b4e81e132eeeba2e0c0c4cce9e450bffc8a23afc6f3cf6544b",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/channel-templates.json"
+        },
+        {
+          "deltaId": "2c01bc3c1606a7dcb34a9d82f6d7b35ea0bb29ca62bbec8721890137f1889199",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-user-deleted"
+        },
+        {
+          "deltaId": "2c4df48ab83c8245af5f008416ab33a4e7ff6222dd985afb8efde6b6b9e4c3bc",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-limit"
+        },
+        {
+          "deltaId": "2ca0d09e29b38eb5c891ec744e9e01623f5d0065c58bfbe424afba06810b5645",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:24998c42b5bd11096e817e51a4e27649eb7477d6691548b4775837b53eef7a44"
+        },
+        {
+          "deltaId": "2dbc2ce2000be3765896cf4877defbf84cb9599638e7413f569348e2b135b271",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:d7e26b86d4caec09f373393170de1747a049cb2aa1a249a592e02538652a5645"
+        },
+        {
+          "deltaId": "2e259850d65feb3fe62218f5522349544c28f8af0e6ba26336326515ce420882",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.account.logout に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "2e43f0f35c7ffae2c6171b5028fefd8ad3c061a9ca0a0a9aa2b57298140dc785",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:1190dde16926bbb7d5865734ea3a418d0a99246a03b7a86046ce7db1076bac28"
+        },
+        {
+          "deltaId": "2fa7e6ee1cb236a5453ce98d991df3bc5a070c77ad80164a2f2fe5c674828c10",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:62140853383f0749aa4c553cd3631397caceeeeb8a45c1aa97578cbe0d043b65"
+        },
+        {
+          "deltaId": "351d73ecae3be805c2f4d5ac4b3230b1e977d5e1291ffa7bc466abf81782d367",
+          "reason": "ログアウトのボタンがアプリ設定へ移ったので、押す画面の名前を直した。移る先とログインの案内の確認は変えていない",
+          "reference": "e2e/ledger/contracts/logout.json"
+        },
+        {
+          "deltaId": "3b8b21fb3fb442eb224c653dc25f778822e914c786157b53a0810f61d145f872",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-keyboard"
+        },
+        {
+          "deltaId": "3f2c682e3dd288cd7ab14e6aa1d19379ab0f67c034f41efda0393d09c016a6b8",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "3fd1fb4086cb294473871f655ce95db6eb83409713c486caddaf776e7a0a978a",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:a1b314f9f097da81288a88688c7382f25b6e445fc95c469d0830d9b5023e2323"
+        },
+        {
+          "deltaId": "44013cad7e83cb901c0f44f45e6ea2b53909df6dcf5f2ef25d9d1953543a919a",
+          "reason": "DM通知のスイッチがアプリ設定へ移り、更新中に止める操作から外れたので、約束を profile.update.pending-locked に置き換えた。入力欄と更新のボタンを止める約束は残している",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "444fa154da673c0b7678f9217fce00ff6223408069065947dda3f103cd29f3ce",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-logout に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/logout.json#settings-logout"
+        },
+        {
+          "deltaId": "44fb0559255a9f790951ab8ad6a5238087a9f8d7082d6701dbdf28cfd077ddbb",
+          "reason": "アバターの導線の期待に、アプリ設定へ移れることを足した。今ある期待はそのまま残し、確かめる範囲を狭めていない",
+          "reference": "e2e/ledger/contracts/authenticated-navigation-avatar.json"
+        },
+        {
+          "deltaId": "47d84de45cbe0ea09c766cbab6f4f2c41f1516fed24bab1546d2ad40a6fcf35e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:480a401c13f756a8f19a195ef95fc5145122104c631f7bd6d7627ba2432dfd78"
+        },
+        {
+          "deltaId": "4c0f6ebd6524821542726e2777ff96aa59486732afb85a0b228bfbf30e460d65",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/route-error-screens.json#storybook-route-error-retry"
+        },
+        {
+          "deltaId": "511fdf18b604e22d215ba2b0c281a4d03d24c3eee4f17fcf3b16718e6f695f39",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:d6ca7250d9bc28e6dbdebf29d7e50d811373c8df466f1918e55477f7894d5f04"
+        },
+        {
+          "deltaId": "517f965e89d0b011a0054f5b95772cf45892b16d702ee9089bb29d8675904017",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/guest-entry-login-prompts.json#guest-channel-templates-login-prompt"
+        },
+        {
+          "deltaId": "52b3e25d041cb53a168dd2d38d2f4f6fd2de5298ec2b7cf61d48f969e1e7e0ec",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:026fbd79794c63a1fe4ba282fe2c2c4a3191ad56be75f77853d16eacf2ac8e7b"
+        },
+        {
+          "deltaId": "5a1f5eb524f621ebfd18c625c216ff0a25599ac3ab2f8818de21228c54807b99",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:f81b6337fadf37f14a1a9ddc1461d83432e729cc638bae7852a85cc3da2002b4"
+        },
+        {
+          "deltaId": "5b7f2d532e76a1ea4708cc5eeced867ed75c8c90b336545afb4dba735f439f30",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:c9c3e2aee0155d4de0ca9a761adfc2b84fa672c16e3384f38196281022ea57db"
+        },
+        {
+          "deltaId": "5bb31e1b431c962e10fb83a739dbd21ca64a557f6788dbbeeef098106cb4ff0b",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.save-failure に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "5d8938cf381bd66bc777821eb16c336514f18402286cc86f3eb1f73055936b47",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-conflict"
+        },
+        {
+          "deltaId": "5dda07db55a1bb6647dc56f9fa27e5b152c00e5c772fc6c46e9edad231c35f38",
+          "reason": "「プロフィールを編集」の隣に「アプリ設定」を足したので、操作の ID が変わった。遷移先と置き場所の確認は新しい ID に付け替え、減らしていない",
+          "reference": "e2e/ledger/contracts/detail-panel-stories.json#surface:a6b5affe5f6d0992b214d1cd15430c1440e3781b16071432df8e43d568db6fd3"
+        },
+        {
+          "deltaId": "5deec9f3772e491d30c4041c4fe008006a5d7e3dd10bc0add864d99f06289d46",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:198724f7cee8b718faa6c265c50e8c30f81c64874d694f1d4885064b71df8f2b"
+        },
+        {
+          "deltaId": "5eaae3b4ed76a89e3631be08b42e18ffbc8206143af631dbc7d78719fbbf9484",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-list"
+        },
+        {
+          "deltaId": "61aa18b53eddece4f103a4146f2179f24c2dfb7dbeae473ab1f26d4106b588b7",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:5a083023c8b3696923347e97b7f1d95b75c5f56fafc06bfe164ce6464cbde658"
+        },
+        {
+          "deltaId": "6200cab3f37ea5190baba870b8a5cc52f584fccd1ea8fdb077ede19b3c5aa38e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:e48e54a5f3a5e0a30fe011026642e1f649ef50e94a12a07e9d1313b3f5c3c642"
+        },
+        {
+          "deltaId": "62c0f9bc394ee8005942c13210d0cc2dc91b8cbd54f8906ab025fe067921924e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7"
+        },
+        {
+          "deltaId": "64917ccc45de5b930dd5e4b4aec99e4dee0312dbb72ac691733562b7d83aeea3",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "64b533731ea88411bb321a71ea03f6eb5dfacea06a4955ecca16e775bc1baddc",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:f12154bb88adf218bd9b08133bfabfe3ab7f2d9298c0d192374b50fe7450e4cc"
+        },
+        {
+          "deltaId": "6e078a7a47c39e3c87f0e29ce5730482285b97e7b063c3bc3f23bc2657dc7965",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-atomic に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-atomic"
+        },
+        {
+          "deltaId": "6e3a50f0be87ceb6fec3e9247fb6506aa3fdbfd4d1e339cd9a92d9f7e6e8639c",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.account.logout-failed に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "733de874eb9e4b7dfdc1be485a01e49241da6b2a663486e214b2c0ce90b5c036",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "74c1d86d5e3af38b5f75064ea0741a61dc6745be6b0b76e150c38d12e08467da",
+          "reason": "DM通知のスイッチがプロフィールの入力欄と別の画面になり、切り替えても入力中の内容に触れることが無くなった",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "7a535dabbb3fd75aaeb53e3ad9d910866e7b4d7d1b56a409d8b8a0a64e41d755",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:4cc140d9ef1bc8aed23f9f24014e8327fabb796aaf1d261aff50070508f7ca07"
+        },
+        {
+          "deltaId": "7c3cf0be31bc92c69cf7b91639c9f2689f847bd1df798d6d106c9e07e084b1a5",
+          "reason": "ログアウトのテストの名前を logout.spec.ts に変えたので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/logout.json"
+        },
+        {
+          "deltaId": "7c6ac44e2b10466ec4a49083dd03fb3d44c1aad2d8cb139566802c5b525daa60",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "7d09a01ff8fe0100e1f1203092cef0049c4e7857f4ceda4096f05b33b71ef3d8",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.toggle-save に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "7e6168b1fef7220273b3e3db809fa276de88bfad969001fdeb7d4be9cc6f0b33",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-leave"
+        },
+        {
+          "deltaId": "7fc377ebd8c47b0a30ba43c2c374f81d94d45600e4f78dc19b3018ffbe1c12eb",
+          "reason": "DM通知のスイッチの置き場所がプロフィール設定からアプリ設定に変わったので、答えが出る画面の名前を直した。確かめる内容は変えていない",
+          "reference": "e2e/ledger/contracts/auth-discord-dm.json"
+        },
+        {
+          "deltaId": "840b272a965073e099a0813d2bae5324113f977d034c6a1a8c4585b8398c22fb",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:8854591c7d71df93abe2f0815961719cbecd054484a0990993cd7ba33cb5e7d5"
+        },
+        {
+          "deltaId": "853848ec0a616cda294a1a48468afed43edb296a4e0cb7d5d7d940c52b6b426f",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-guest-deny"
+        },
+        {
+          "deltaId": "857cb389fb29168bba12081ba2fefde49dd6e3ba7b7c7893b15929bcfbe52802",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:dadd5e7a67c4c357dab867411615030495da7f86110a61e25f751f10275d95d2"
+        },
+        {
+          "deltaId": "893f437be12e4baf778f9049d73c3cd846de93e862b14083e7144a4f49eee2f2",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.persists に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "8b58d428dc40757d2ca3b83a9b8dcf395cf6ea785c7caa3ee2817f674641b9fd",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "8bc31f4f5e3b26f58180f22daa2470e90d713fcff43d32efaa72195236f69c50",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:7d2a020a34ea4b15494d50df262d8f1843635a63e3f08c87678288a59c2ba0d5"
+        },
+        {
+          "deltaId": "8d90d7f27053b6cb2ed688cf544049d37198a04542d715d051a9c1410af36f5f",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-save"
+        },
+        {
+          "deltaId": "8de7df7111151412e599c1365c40aea7c819e05604181f4ded8d62f3e7f73470",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.current-setting に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "8e131a0efd64e2f580e6b0c771f7a6ac3884cea86beb5559a178653be62522f6",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:fbe3a92144c305f7b06ddc527e0facf46c15fc306716248754bdf6d724cb8535"
+        },
+        {
+          "deltaId": "936d6d379ee42a3474d6c151405ebfd1f79460c287429194d54a54576708864e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:08abe973f9cfcf3646778033f17e5bf8d1f8156a1cab7ac7adff2feed67b9162"
+        },
+        {
+          "deltaId": "94255c36cd6f967a7697b73434d010faf003190ffe094be0e209587b1983f76e",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-persists に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        },
+        {
+          "deltaId": "954df9c9d638063aca509d8de0e49e744493513582ff94c00de290c1138a037c",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:5d48a0e8aebbe3e5b722cfbdaea8b0390bc4b0dd86eba1b81bb3d71d07d68596"
+        },
+        {
+          "deltaId": "9653d2a034ce0a719c01910dca7511ab89dc065bc65bfdc04b018b67106018a5",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/route-loading-stories.json"
+        },
+        {
+          "deltaId": "98d01fa84b51c555b629e8f1993d6a2ff0638be61a55164a5ac671895929d635",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:db24f013b6d3bf2b4a64e2732ad4e7b69b88b59affc313ed1033213b82b8bad0"
+        },
+        {
+          "deltaId": "9a0bb4fa33fffaea9268d1c05ec20773c4fbd7b05e7f9a843482b7a5bec86b19",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3a22c4835c5ec0607c9a52db3122740e3d584b5b2769f705798d9b8bb88ec528"
+        },
+        {
+          "deltaId": "9a28ab061323456575185ff011ac3611df8a7c22befbe9f1dceec2f42eaa2094",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:a9a368a174a6dc0f78199dca6ddae495eb05a131020e11c7c31e4f8af822096a"
+        },
+        {
+          "deltaId": "9ea769c8c5e93450eaf19f08895d5e74c009846fa27153c391f4dc5d73e34db2",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.view.account に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "9eafd2ed4474a0c95ebba997901590b811cb2ffd75c62bceb02567d3a0bfac46",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/terms.json#surface:0ee72650cc94ad5b86ee673abb6aa824cc40949cfc04a8974f78aeaf9f2cae5f"
+        },
+        {
+          "deltaId": "a079c39c9c9a8be8a2a8e960a178073b57025093003603b094b4ed11430e716a",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:07f7c58ec1880b17f20c0a35c168672645005568903c21b375210d803a980a5f"
+        },
+        {
+          "deltaId": "a34a78001c87a372ca730eaaec96354b5649bfa80646caa68d157074f2a5b9d9",
+          "reason": "「ログアウト」をアプリ設定へ移したので、その確認を storybook-app-settings-actions に移した。プロフィールの編集・取り消し・更新の確認は残している",
+          "reference": "e2e/ledger/scenarios/page-primary-action-stories.json#storybook-profile-form-actions"
+        },
+        {
+          "deltaId": "a5ea04d9b5b664bbc362bdb504023e18162d148cb3a4fd6e44ed944b121303b9",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/guest-entry-login-prompts.json#surface:11c27e0cc62cf33dd2c2edcfc74121ed5c39922be46d8b471773ac8fa6b0ef07"
+        },
+        {
+          "deltaId": "a84fac2b5b739e013f1b8d5a921b8f85f6698017edf3e7f4249feb1e51e9a914",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-save に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-save"
+        },
+        {
+          "deltaId": "a8d5b591330e5fe730cabc172a27ab57d638f52fb032214f092dcaaf5b31eb8f",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:0a1edb678f872c73f5abbff727d9f1cfa09a9572ad9be0612fd2315afe0eea07"
+        },
+        {
+          "deltaId": "ae7102a310bd8e31a74e1409279185451af629c9a2c810534bc73031fe4c7ceb",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:4af43b8d11c1239845a68c06e870021f6c7a2e7e0f0325eeac52aaa29bac77d3"
+        },
+        {
+          "deltaId": "b0f906e059af939917ead17d56527e0154ec77b1fa2cec3fbfec91011699c368",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:c91ef8039f763e098659ce2410b633c20ce8868fe3c29b41c20b187960e4efb4"
+        },
+        {
+          "deltaId": "b814007d2fc2a337bd10de326e3d44d975e65fb3cbbb4d10b468d75618cce02e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:30feaca2bc6a420d5f3bcee76b115d0d5a1e2fc7ac3e1eca25ffbd4b09661709"
+        },
+        {
+          "deltaId": "b9b03e48dadbdb8e0ae66aa1a720037cbedb2e24cc8fc27fa4f913125cd9a85d",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:2e358fe3ffa0deb513793d08cec7e1ab8d39ea112f77581fab660bfb78fdd2c1"
+        },
+        {
+          "deltaId": "bbecb8993cb9797f311e446a1e50d6eb8bcdd0c5057b1381ec97f60e814794ed",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/privacy.json#storybook-privacy-page"
+        },
+        {
+          "deltaId": "c89322e28351c3cac1f00ce043e6e91fbb8f99cd882ef9690f999f11d56aa74a",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/channel-templates.json"
+        },
+        {
+          "deltaId": "ca1e064eea39157f7f35c0e38a3dd485ed8c87e01b1d6eac39193bdcea607904",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-delete"
+        },
+        {
+          "deltaId": "cb900a88d9354e1143829aa7c889053c8f3cb92f681cb580bb7f8a8ffc26934f",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/guest-entry-login-prompts.json#surface:204193701ff86543f903eeaf422f4f159d6253eabea32d7f0cc23e697f5fde73"
+        },
+        {
+          "deltaId": "d019ea4be49289ae744d4901ec1e318ac8a62cac3ba7f8f923ae1b5e53a6f905",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:2f1871ef84c82f4a9aab980028a81ca5e50be6ece0803f53c0325d71ef31b4a3"
+        },
+        {
+          "deltaId": "d4de31bf3a2a4a9417623099995e93cf13bc3bd27e65f5f43b1ea85c843e475d",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-guest-deny に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-guest-deny"
+        },
+        {
+          "deltaId": "d620df8a108e30a1f96a264abd67a83dac934cda8a0b049908c636bf58fbb742",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-own-only に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-own-only"
+        },
+        {
+          "deltaId": "d64e6a267f76a073e9385562eb452f053fafa3c56e456d6963fd458a6be641fc",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-created-unaffected"
+        },
+        {
+          "deltaId": "d6bd467695b626010d27fb3be53ae0b6ae241951895db5b3bf758404032bc8ab",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/guest-entry-login-prompts.json"
+        },
+        {
+          "deltaId": "d6dabf66e77b7082068742d851da867bfdf4855079c8af8b1de302b9b03aeadf",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-edit"
+        },
+        {
+          "deltaId": "dc374e4c7d6c442257495fa7f71cb3285fa980773b903d505030d1f3039f7c77",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-sheet"
+        },
+        {
+          "deltaId": "dcd9139d8cf149ec89ddbea54045849f2a1e7cc3375dd21e132df21dace1ece8",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:8cafe396102eb182363b74bd237cab473f104765d6ea7f5f62a94c71f90e9909"
+        },
+        {
+          "deltaId": "dfa2250701b997d2aef708e7449bab64e2e5e7a83c3f2ca3d888cabb8bbd709b",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3419bd6abc3b0c735cbd4feb77fe7fb4518fe888ab6b85dfc5e3f47b58006ad5"
+        },
+        {
+          "deltaId": "e2f0323ffd77b60dc37a00a7d8ad49c32d1037f7295760e98d79f045fdab71c3",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-invalid に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-invalid"
+        },
+        {
+          "deltaId": "e44dbf64af842be6d7299add33374e66c728d9e763956c9e7925b342d802c0c6",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:dcebee96d2d854ecc0aed69fc766e21873035fdcd21010bb4cbe5ff3861a2415"
+        },
+        {
+          "deltaId": "e79dbb20f65026d7814c7805379e1bd6ca9f1b94edca861fd0965cb01dc78ab0",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、シナリオの名前を settings-discord-dm に変えた。case は減らしていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "ebb1dd3ea4cb109f235cee293e41b2a612ccb30d51378522dc9767b9562e63d2",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/privacy.json#surface:6fa4360a8908f347e09bca61205fc8a1c25f82d9c47ab213834c458c8fe3a73f"
+        },
+        {
+          "deltaId": "ec04cc2cc2ac0a42badfedaa0ae40465dd59b8d6745dc3462d18079c928db0c4",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:f20b0556f0a4bfa44daa56dec4d23b671703343866fb374410f75fb552f3d40b"
+        },
+        {
+          "deltaId": "f17806de0e2f7cd83aaab1e5682aab645887623f673129acb0405b7d5e1fccc9",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-concurrent"
+        },
+        {
+          "deltaId": "f1e19edae8e082d3a6e4b5e602216f9678fbb96b4176c09a31fd23c652f2b538",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-delete"
+        },
+        {
+          "deltaId": "f2d8ff8e6ef5956d254e6d75dbe7f2f8838e048600148683d3a822ad29bc33c3",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:120c58e490257868f99f13c38df676e67078517e67d6161d5c730d85ada62603"
+        },
+        {
+          "deltaId": "f33f6890e233b4bc11d83930efc068f1eb92804b3e3fb35bb049fd38747b3d70",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:b4ed8ae5d00f66c3d1d12755f2a2c8cdc5ae6fb403d2b396900da8f6516d6b1a"
+        },
+        {
+          "deltaId": "f45527142af8a199ab8528aed03799a16202650e6a1b6726735a2ec5ccc1c2f9",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:96edaa563e33db5eb0e1fafd83a9d08148b41c9d9c28784e49cd1301f4261ec7"
+        },
+        {
+          "deltaId": "f596bc722c2940afa768b887322dcfb25306e80e4be598d43a2b76b86942e4b6",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.pending に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "f923b6b0df7c425293e022da6cdcbb84ef733306219277a0bf56e4a00c59c0e8",
+          "reason": "入口のファイルを移したので、同じ適用外の理由を新しい入口に付け替えた。今ある契約は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates.json"
+        },
+        {
+          "deltaId": "fa4b44d9580b815c557b64c47c27b9d2610669c28c91239e9e070319fbd48437",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.a11y.dm-switch に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "fc6e1e68665db6a793b1b032057b3bdd2ec942b6d18528bf199e2a9ca46ac608",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json#storybook-user-detail-own-profile-link"
+        },
+        {
+          "deltaId": "fe21aebdd1435555230c4ad78d1332fa1537d57030fe18604a55f0c58114dd73",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-input"
+        }
+      ]
     }
   ]
 }

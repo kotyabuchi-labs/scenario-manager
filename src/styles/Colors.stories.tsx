@@ -3,12 +3,12 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { semanticTokens } from './semanticTokens';
 import { colorValues } from './tokens/colorValues';
 
-import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { TonePicker } from '@/components/blocks/TonePicker';
 import {
   getServerTone,
   getTone,
   subscribeTone,
-} from '@/components/blocks/ToneToggle/toneStore';
+} from '@/components/blocks/TonePicker/toneStore';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -237,8 +237,8 @@ const ColorTokens = () => {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <ToneToggle />
-        <span style={{ fontSize: 12, color: '#666' }}>
+        <TonePicker labelId="colors-tone-label" />
+        <span id="colors-tone-label" style={{ fontSize: 12, color: '#666' }}>
           配色を切り替えると見本と実際の値が変わる
         </span>
       </div>

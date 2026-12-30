@@ -75,7 +75,7 @@ test.describe('グローバルナビゲーション', () => {
           'ユーザー',
           'サービスについて',
           'マイページ',
-          '設定',
+          'アプリ設定',
         ]) {
           await expect(
             menu.getByRole('link', { name, exact: true }),

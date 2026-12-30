@@ -1,0 +1,105 @@
+[
+  {
+    "target": "surface:0823ea3ce27f7918a50326e3690dbdb6daa10df7d6d7dfd33bf056ca233d35ea",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで「配色」の「クリーム＋紺」を選ぶと、その見本が選ばれた状態になり、画面の主色が変わる。3つの見本の色は互いに違い、選んだあとも変わらない。",
+        "basis": [
+          "src/components/blocks/TonePicker/TonePicker.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "tone-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ecd505c457cba7e67f8d1203d7b790e77069a12e917b9f212f237fc8dabc7fb1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで、目次は左、設定の4つの欄は右に並び、目次の各項目がそれぞれの欄へのリンクになっている。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e875ff547458af0c4ddd6b1dc8ff3b5773fd2fa261f12725f434aa7baf4efe33",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで目次の「アカウント」を押すと、その欄が画面に入り、目次の「アカウント」が今いる欄として示される。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで「ログアウト」を押すと、ボタンが送信中になる。",
+        "basis": [
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

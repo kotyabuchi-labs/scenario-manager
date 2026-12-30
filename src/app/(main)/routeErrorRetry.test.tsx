@@ -12,6 +12,7 @@ import ScenarioError from './scenarios/(browse)/[id]/error';
 import ScenarioEditError from './scenarios/[id]/edit/error';
 import ScenarioNewError from './scenarios/new/error';
 import SessionsError from './sessions/error';
+import SettingsError from './settings/error';
 import UserError from './users/[id]/error';
 
 import type { ErrorComponent } from 'next/dist/client/components/error-boundary';
@@ -42,6 +43,7 @@ describe('画面を取得できなかったときの「再試行」', () => {
     ['募集', RecruitmentsError as ErrorComponent],
     ['セッション', SessionsError as ErrorComponent],
     ['プロフィール設定', ProfileError as ErrorComponent],
+    ['アプリ設定', SettingsError as ErrorComponent],
     ['フィードバック詳細', FeedbackDetailError as ErrorComponent],
     ['公開プロフィール', UserError as ErrorComponent],
     ['シナリオの詳細', ScenarioError as ErrorComponent],

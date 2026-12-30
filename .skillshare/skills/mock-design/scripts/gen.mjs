@@ -66,7 +66,7 @@ const nav = [
   ...(guest ? [] : [item('me', 'マイページ', 'UserDetail.dc.html')]),
   '    <div style="flex-grow: 1"></div>',
   item('feedback', 'フィードバック', 'FeedbackMain.dc.html'),
-  ...(guest ? [] : [item('settings', '設定', 'Profile.dc.html')]),
+  ...(guest ? [] : [item('settings', 'アプリ設定', 'AppSettings.dc.html')]),
   '  </nav>',
 ].join('\n');
 
