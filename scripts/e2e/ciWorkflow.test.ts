@@ -132,3 +132,27 @@ it('外部のActionは、版をコメントに書いたコミットのSHAで固�
     'タグは別の中身に付け替えられるので、コミットのSHAと「# v1.2.3」の形のコメントで指定してください。',
   ).toEqual([]);
 });
+
+it('Claude の Action を使うワークフローでは、checkout の認証を残さない', () => {
+  // 残すと、Claude の push が GITHUB_TOKEN で行われる。その push では PR の CI が動かず、トークンも Claude から読める。
+  const directory = join(process.cwd(), '.github/workflows');
+  const sources = readdirSync(directory)
+    .map((name) => ({
+      name,
+      text: readFileSync(join(directory, name), 'utf8'),
+    }))
+    .filter(({ text }) =>
+      text.includes('uses: anthropics/claude-code-action@'),
+    );
+  expect(sources).not.toEqual([]);
+  expect(
+    sources.flatMap(({ name, text }) =>
+      text
+        .split(/^(?= {6}- )/mu)
+        .filter((step) => step.includes('uses: actions/checkout@'))
+        .filter((step) => !step.includes('persist-credentials: false'))
+        .map((step) => `${name}: ${step.trim()}`),
+    ),
+    'checkout に「persist-credentials: false」を付けてください。残すと、Claude の push で CI が動かなくなります。',
+  ).toEqual([]);
+});

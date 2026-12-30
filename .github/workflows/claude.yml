@@ -33,6 +33,8 @@ jobs:
         with:
           # 台帳の検査（e2e:ledger:check）が develop との共通祖先をたどる
           fetch-depth: 0
+          # Claude には Claude GitHub App の権限だけで push させる。checkout の認証が残ると GITHUB_TOKEN で push され、CI が動かない
+          persist-credentials: false
       - name: 依存関係と PandaCSS の生成物を用意する
         uses: ./.github/actions/setup
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298

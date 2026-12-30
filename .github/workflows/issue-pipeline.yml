@@ -89,6 +89,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          # Claude には Claude GitHub App の権限だけで push させる。checkout の認証が残ると GITHUB_TOKEN で push され、CI が動かない
+          persist-credentials: false
 
       - name: 状態ラベルを「調査中」「作業中」にする
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
